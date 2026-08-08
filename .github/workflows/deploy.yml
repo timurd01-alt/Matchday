@@ -89,6 +89,7 @@ jobs:
           API_FOOTBALL_KEY = "${{ secrets.API_FOOTBALL_KEY }}"
           BALLDONTLIE_KEY = "${{ secrets.BALLDONTLIE_KEY }}"
           BBS_API_KEY = "${{ secrets.BBS_API_KEY }}"
+          legacyodds_KEY = "${{ secrets.legacyodds_KEY }}"
           legacydata_KEY = "${{ secrets.legacydata_KEY }}"
           EOF
 

@@ -36,7 +36,7 @@ from provider_adapters import (ProviderError, BallDontLieAdapter,
                                BigBallsSportsAdapter,
                                CollegeBasketballDataAdapter,
                                CollegeFootballDataAdapter, NflverseAdapter,
-                               LegacyDataAdapter, SportmonksAdapter,
+                               LegacyDataAdapter, LegacyOddsAdapter, SportmonksAdapter,
                                APISportsAdapter, normalized_score,
                                season_form_from_matches, blend_season_history,
                                is_placeholder_team_name)
@@ -100,6 +100,10 @@ try:
 except Exception:
     BBS_PREGAME_ENABLED = os.environ.get("BBS_PREGAME_ENABLED", "")
 BBS_PREGAME_ENABLED = str(BBS_PREGAME_ENABLED).lower() in {"1", "true", "yes", "on"}
+try:
+    from config_keys import legacyodds_KEY
+except Exception:
+    legacyodds_KEY = os.environ.get("legacyodds_KEY", "")
 try:
     from config_keys import CFBD_KEY, CBBD_KEY
 except Exception:
@@ -258,6 +262,13 @@ legacydata_PREGAME_STALE_MAX_HOURS = 6
 BBS_PREGAME_CACHE_FILE = f"bbs_pregame_{COMP_KEY.lower()}_cache.json"
 BBS_PREGAME_CACHE_MIN = 45
 BBS_PREGAME_STALE_MAX_HOURS = 24
+legacyodds_CACHE_FILE = f"legacyodds_{COMP_KEY.lower()}_cache.json"
+# The free plan is capped at 2,500 returned objects per month across seven
+# Matchday competitions. One request per competition per day, capped at eight
+# events, remains inside that budget; hourly odds polling would not.
+legacyodds_CACHE_MIN = 1440
+legacyodds_STALE_MAX_HOURS = 30
+legacyodds_WINDOW_HOURS = 36
 
 DIAG = []
 _ODDS_CACHE = {"t": 0.0, "data": {}}
@@ -437,7 +448,7 @@ def _scrub(s):
     s = re.sub(r"(x-apisports-key['\"]?\s*[:=]\s*['\"]?)[A-Za-z0-9]+", r"\1***", s)
     for k in (FOOTBALL_DATA_KEY, ODDS_API_KEY, API_FOOTBALL_KEY,
               legacydata_KEY, SPORTMONKS_KEY, BALLDONTLIE_KEY, BBS_API_KEY,
-              CFBD_KEY, CBBD_KEY):
+              legacyodds_KEY, CFBD_KEY, CBBD_KEY):
         if k and len(str(k)) > 8:
             s = s.replace(str(k), "***")
     return s
@@ -820,6 +831,8 @@ def fetch_odds():
         if hn:
             rec["1x2"] = {"home_pct": round(hs["home"]/hn*100), "draw_pct": round(hs["draw"]/hn*100),
                           "away_pct": round(hs["away"]/hn*100), "books": hn,
+                          "source": "The Odds API consensus",
+                          "source_reference": "https://the-odds-api.com/",
                           "observed_at": datetime.datetime.fromtimestamp(
                               now, datetime.timezone.utc).isoformat().replace("+00:00", "Z")}
             # bookmaker disagreement: spread of the home-win % across books
@@ -4253,7 +4266,8 @@ def _market_snapshot_receipt(market, recorded_at):
     if observed is None or recorded is None or observed > recorded:
         return None
     return {
-        "source": "The Odds API consensus",
+        "source": market.get("source") or "The Odds API consensus",
+        "source_reference": market.get("source_reference") or "https://the-odds-api.com/",
         "observed_at": observed_at,
         "recorded_at": recorded_at,
         "snapshot_id": market.get("snapshot_id"),
@@ -4682,7 +4696,9 @@ def update_scorecard(matches):
             rec["post_lock_market_snapshot"] = {"h": mk.get("home_pct"), "d": mk.get("draw_pct"), "a": mk.get("away_pct")}
             rec["market_backfilled_at"] = _utc_now().isoformat().replace("+00:00", "Z")
             rec["post_lock_market_receipt"] = {
-                "source": "The Odds API consensus", "observed_at": mk.get("observed_at"),
+                "source": mk.get("source") or "The Odds API consensus",
+                "source_reference": mk.get("source_reference") or "https://the-odds-api.com/",
+                "observed_at": mk.get("observed_at"),
                 "recorded_at": rec["market_backfilled_at"], "snapshot_id": mk.get("snapshot_id"),
                 "books": mk.get("books"), "spread": mk.get("spread")}
             dirty = True
@@ -5764,6 +5780,118 @@ def fetch_legacydata_pregame_overlay(matches):
             "lineups": sum(bool(match.get("lineups")) for match in near)}
 
 
+def _merge_legacyodds_overlay(match, row):
+    """Restore only normalized, non-LegacyFeed fields from the quota-saving cache."""
+    if not isinstance(row, dict):
+        return {"markets": 0, "venues": 0}
+    markets = venues = 0
+    incoming = (row.get("markets") or {}).get("1x2")
+    if incoming and not (match.get("markets") or {}).get("1x2"):
+        match.setdefault("markets", {})["1x2"] = incoming
+        markets = 1
+    if row.get("venue") and not match.get("venue"):
+        match["venue"] = row["venue"]
+        venues = 1
+    provenance = match.setdefault("pregame_provenance", [])
+    for item in row.get("pregame_provenance") or []:
+        if item not in provenance:
+            provenance.append(item)
+    return {"markets": markets, "venues": venues}
+
+
+def fetch_legacyodds_overlay(matches):
+    """Fill missing pregame markets from the 2,500-object/month free tier.
+
+    LegacyOdds is a fallback, not another hourly poll. The primary Odds
+    API remains untouched when it returned a market. A 24-hour normalized
+    cache and eight-event response cap bound worst-case monthly consumption
+    across every supported Matchday competition. The API's player map is not
+    a lineup/injury feed and is intentionally never persisted or attached.
+    """
+    if COMP_KEY not in LegacyOddsAdapter.LEAGUES:
+        return {"markets": 0, "venues": 0}
+    if not legacyodds_KEY or "PASTE_" in str(legacyodds_KEY):
+        DIAG.append("LegacyOdds overlay: key not configured")
+        return {"markets": 0, "venues": 0}
+    now = datetime.datetime.now(datetime.timezone.utc)
+    near = []
+    for match in matches:
+        kickoff = _parse_kickoff(match.get("kickoff"))
+        if match.get("status") == "UPCOMING" and kickoff:
+            hours = (kickoff - now).total_seconds() / 3600
+            if 0 <= hours <= legacyodds_WINDOW_HOURS:
+                near.append(match)
+    missing = [match for match in near if not (match.get("markets") or {}).get("1x2")]
+    if not missing:
+        DIAG.append("LegacyOdds overlay: no missing near-term market")
+        return {"markets": 0, "venues": 0}
+
+    cached = None
+    try:
+        with open(legacyodds_CACHE_FILE, encoding="utf-8") as handle:
+            candidate = json.load(handle)
+        age = time.time() - float(candidate.get("t") or 0)
+        if age < legacyodds_CACHE_MIN * 60:
+            cached = candidate
+    except Exception:
+        cached = None
+
+    if cached is None:
+        observed_at = now.isoformat().replace("+00:00", "Z")
+        try:
+            adapter = LegacyOddsAdapter(legacyodds_KEY, COMP_KEY)
+            venue_was_missing = {str(match.get("id")): not bool(match.get("venue"))
+                                 for match in missing}
+            events = adapter.upcoming_events(
+                observed_at,
+                (now + datetime.timedelta(hours=legacyodds_WINDOW_HOURS))
+                .isoformat().replace("+00:00", "Z"),
+            )
+            result = adapter.attach_pregame(
+                missing, events, observed_at=observed_at,
+                has_draws=bool(COMP.get("has_draws")),
+            )
+            cached = {"t": time.time(), "observed_at": observed_at, "matches": {
+                str(match.get("id")): {
+                    "markets": {"1x2": (match.get("markets") or {}).get("1x2")}
+                               if ((match.get("markets") or {}).get("1x2") or {}).get("source")
+                               == "LegacyOdds consensus" else {},
+                    "venue": match.get("venue") if venue_was_missing.get(str(match.get("id"))) else None,
+                    "pregame_provenance": [item for item in match.get("pregame_provenance") or []
+                                             if item.get("source") == "LegacyOdds"],
+                } for match in missing
+            }}
+            tmp = legacyodds_CACHE_FILE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as handle:
+                json.dump(cached, handle, ensure_ascii=False)
+            os.replace(tmp, legacyodds_CACHE_FILE)
+            DIAG.append(f"LegacyOdds overlay: {result['markets']} market(s), "
+                        f"{result['venues']} venue(s), {len(events)} object(s)")
+            return result
+        except ProviderError as exc:
+            try:
+                with open(legacyodds_CACHE_FILE, encoding="utf-8") as handle:
+                    candidate = json.load(handle)
+                age = time.time() - float(candidate.get("t") or 0)
+                if age > legacyodds_STALE_MAX_HOURS * 3600:
+                    raise OSError("LegacyOdds cache exceeds bounded stale window")
+                cached = candidate
+                DIAG.append(f"LegacyOdds overlay: bounded stale cache after provider error — {_scrub(exc)}")
+            except Exception:
+                DIAG.append(f"LegacyOdds overlay unavailable — {_scrub(exc)}")
+                return {"markets": 0, "venues": 0}
+    else:
+        DIAG.append("LegacyOdds overlay: local cache")
+
+    totals = {"markets": 0, "venues": 0}
+    rows = cached.get("matches") if isinstance(cached, dict) else {}
+    for match in missing:
+        added = _merge_legacyodds_overlay(match, (rows or {}).get(str(match.get("id"))))
+        totals["markets"] += added["markets"]
+        totals["venues"] += added["venues"]
+    return totals
+
+
 def _merge_bbs_overlay(match, row):
     """Merge cached BBS fields without deleting a richer licensed overlay."""
     if not isinstance(row, dict):
@@ -5886,7 +6014,7 @@ def _injury_data_available(match):
 def record_market_snapshots(matches):
     """Persist authorized pregame consensus probabilities for later CLV/audits."""
     now = datetime.datetime.now(datetime.timezone.utc)
-    snapshots = []
+    batches = defaultdict(list)
     for match in matches:
         kickoff = _parse_kickoff(match.get("kickoff"))
         market = (match.get("markets") or {}).get("1x2") or {}
@@ -5902,7 +6030,7 @@ def record_market_snapshots(matches):
                 float(_ODDS_CACHE["t"]), datetime.timezone.utc).isoformat().replace("+00:00", "Z")
         if not observed_at:
             continue
-        snapshots.append({
+        snapshot = {
             "fixture_id": str(match.get("id")), "competition": COMP_KEY,
             "kickoff": match.get("kickoff"), "observed_at": observed_at,
             "participants": {
@@ -5916,25 +6044,31 @@ def record_market_snapshots(matches):
             "outcomes": {key: float(market[source_keys[key]]) / 100.0 for key in keys},
             "source_snapshot_id": market.get("snapshot_id") or
                                   f"{match.get('id')}:{observed_at}",
-        })
-    if not snapshots:
+        }
+        source = market.get("source") or "The Odds API consensus"
+        source_reference = market.get("source_reference") or "https://the-odds-api.com/"
+        batches[(source, source_reference)].append(snapshot)
+    if not batches:
         return 0
-    # Replaying a cache is not a new provider fetch. Keeping the batch fetch
-    # time tied to the newest actual quote also makes identical cache replays
-    # deduplicate in the append-only ledger.
-    fetched_at = max(snapshot["observed_at"] for snapshot in snapshots)
-    try:
-        result = market_snapshots.append_batch("market_snapshot_ledger.jsonl", {
-            "source": "The Odds API consensus",
-            "authorization_basis": "licensed",
-            "source_reference": "https://the-odds-api.com/",
-            "fetched_at": fetched_at, "snapshots": snapshots,
-        }, recorded_at=now.isoformat())
-        DIAG.append(f"market ledger: {'appended' if result['created'] else 'deduplicated'} "
-                    f"{len(snapshots)} pregame snapshot(s)")
-    except (OSError, ValueError) as exc:
-        DIAG.append(f"market ledger: snapshot rejected — {_scrub(exc)}")
-    return len(snapshots)
+    total = 0
+    for (source, source_reference), snapshots in batches.items():
+        # Replaying a cache is not a new provider fetch. Keeping each batch's
+        # fetch time tied to its actual quote also makes cache replays dedupe.
+        fetched_at = max(snapshot["observed_at"] for snapshot in snapshots)
+        try:
+            result = market_snapshots.append_batch("market_snapshot_ledger.jsonl", {
+                "source": source,
+                "authorization_basis": "licensed",
+                "source_reference": source_reference,
+                "fetched_at": fetched_at, "snapshots": snapshots,
+            }, recorded_at=now.isoformat())
+            DIAG.append(f"market ledger ({source}): "
+                        f"{'appended' if result['created'] else 'deduplicated'} "
+                        f"{len(snapshots)} pregame snapshot(s)")
+            total += len(snapshots)
+        except (OSError, ValueError) as exc:
+            DIAG.append(f"market ledger ({source}): snapshot rejected — {_scrub(exc)}")
+    return total
 
 
 
@@ -6146,6 +6280,8 @@ def build():
         if rec:
             m["markets"] = rec; merged += 1
             if how == "fuzzy": fuzzy += 1
+    print("Fetching fallback market context (LegacyOdds)…")
+    fetch_legacyodds_overlay(matches)
     record_market_snapshots(matches)
 
     if COMP["sport"] == "soccer":
