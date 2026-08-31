@@ -230,7 +230,16 @@ legal advice.
   expose a key in browser JavaScript, generated JSON, screenshots, or Git.
 - **LegacyFeed sourcing rule:** Direct LegacyFeed site/API access, scraping, images, video,
   article text, and bulk redistribution remain excluded because Matchday has
-  no licensed LegacyFeed developer feed. A narrowly reviewed, openly licensed
+  no licensed LegacyFeed developer feed.
+
+  **Amended 2026-08-31 by the owner:** the News-tab exclusion is lifted. LegacyFeed's
+  public college RSS feeds (`/legacyfeed/rss/ncf/news`, `/legacyfeed/rss/ncb/news`) are now
+  the college news source, and the `_is_legacyfeed()` intake rejection is removed.
+  Only the headline and the link are stored -- no article text, no images, no
+  bulk redistribution -- and LegacyFeed is credited by name on every item. The
+  residual risk is that these are publicly published feeds consumed without a
+  licence agreement rather than under one; that is a decision the owner has
+  taken knowingly. Every other clause of this rule still stands. A narrowly reviewed, openly licensed
   secondary release may be used only when its LegacyFeed provenance is explicit,
   the exact asset/schema/cadence has been verified, Matchday publishes only a
   normalized analytical view rather than the raw feed, and the UI identifies
