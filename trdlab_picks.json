@@ -1,7 +1,7 @@
 {
   "handoff_version": 11,
   "source": "trdlab",
-  "generated_at": "2026-11-03T02:40:48.659882+00:00",
+  "generated_at": "2026-11-03T02:50:43.061498+00:00",
   "sports": [
     "ncaaf",
     "ncaam"
@@ -17,8 +17,8 @@
       "pick_name": "Arizona Wildcats",
       "pick": "h",
       "model_pct": 85.7,
-      "market_pct": 64.5,
-      "edge_points": 21.2,
+      "market_pct": 64.6,
+      "edge_points": 21.1,
       "model_name": "NCAAM adjusted-efficiency model",
       "model_version": "hoops-0.1",
       "generated_at": "2026-11-03T01:59:57.356693+00:00",
@@ -718,7 +718,7 @@
       "edge_points": 2.4,
       "model_name": "NCAAM adjusted-efficiency model",
       "model_version": "hoops-0.1",
-      "generated_at": "2026-11-03T02:29:36.193372+00:00",
+      "generated_at": "2026-11-03T02:43:03.226738+00:00",
       "official_pick": false,
       "basis": "live_shadow_forecast",
       "moves_until_kickoff": false,
@@ -857,7 +857,16 @@
           "is_home": false,
           "model_pct": 0.2
         }
-      ]
+      ],
+      "projected_score": {
+        "home": 92,
+        "away": 56,
+        "simulations": 0
+      },
+      "model_line": {
+        "home_margin": 36.2,
+        "total": 147.7
+      }
     },
     {
       "event_id": "a621e112c59b5b8369f80c2fb55e615d",
@@ -889,7 +898,16 @@
           "is_home": false,
           "model_pct": 16.2
         }
-      ]
+      ],
+      "projected_score": {
+        "home": 79,
+        "away": 67,
+        "simulations": 0
+      },
+      "model_line": {
+        "home_margin": 12.2,
+        "total": 145.8
+      }
     },
     {
       "event_id": "c0ddb68355a79fb70194e95b75c037ca",
@@ -962,7 +980,16 @@
           "is_home": false,
           "model_pct": 0.1
         }
-      ]
+      ],
+      "projected_score": {
+        "home": 97,
+        "away": 58,
+        "simulations": 0
+      },
+      "model_line": {
+        "home_margin": 39.1,
+        "total": 155.9
+      }
     },
     {
       "event_id": "schedule:401909551",
@@ -1281,7 +1308,16 @@
           "is_home": true,
           "model_pct": 98.9
         }
-      ]
+      ],
+      "projected_score": {
+        "home": 83,
+        "away": 55,
+        "simulations": 0
+      },
+      "model_line": {
+        "home_margin": 28.1,
+        "total": 138.0
+      }
     },
     {
       "event_id": "schedule:401906757",
@@ -1846,7 +1882,16 @@
           "is_home": false,
           "model_pct": 6.0
         }
-      ]
+      ],
+      "projected_score": {
+        "home": 86,
+        "away": 67,
+        "simulations": 0
+      },
+      "model_line": {
+        "home_margin": 19.2,
+        "total": 152.6
+      }
     },
     {
       "event_id": "schedule:401917511",
@@ -2104,8 +2149,8 @@
       "pick_name": "UMass Minutemen",
       "pick": "h",
       "model_pct": 63.1,
-      "market_pct": 58.6,
-      "edge_points": 4.5,
+      "market_pct": 58.7,
+      "edge_points": 4.4,
       "model_name": "NCAAF adjusted-margin model",
       "model_version": "ncaaf-adjusted-9c494b27a36e",
       "generated_at": "2026-11-01T17:44:30.582667+00:00",
@@ -6245,8 +6290,8 @@
       "pick_name": "SMU Mustangs",
       "pick": "h",
       "model_pct": 69.7,
-      "market_pct": 66.4,
-      "edge_points": 3.3,
+      "market_pct": 66.5,
+      "edge_points": 3.2,
       "model_name": "NCAAF adjusted-margin model",
       "model_version": "ncaaf-adjusted-9c494b27a36e",
       "generated_at": "2026-11-01T17:44:56.850224+00:00",
@@ -13258,8 +13303,8 @@
       "pick_name": "Texas Tech Red Raiders",
       "pick": "h",
       "model_pct": 81.0,
-      "market_pct": 86.1,
-      "edge_points": -5.1,
+      "market_pct": 85.9,
+      "edge_points": -4.9,
       "model_name": "NCAAF adjusted-margin model",
       "model_version": "ncaaf-adjusted-9c494b27a36e",
       "generated_at": "2026-11-01T17:45:55.030459+00:00",
@@ -13340,8 +13385,8 @@
       "pick_name": "Hawaii Rainbow Warriors",
       "pick": "a",
       "model_pct": 70.6,
-      "market_pct": 74.7,
-      "edge_points": -4.1,
+      "market_pct": 74.8,
+      "edge_points": -4.2,
       "model_name": "NCAAF adjusted-margin model",
       "model_version": "ncaaf-adjusted-9c494b27a36e",
       "generated_at": "2026-11-01T17:47:56.600389+00:00",
@@ -56996,9 +57041,9 @@
         "market_pct": 19.7,
         "disagreement_points": 13.5,
         "best_price": 5.4,
-        "result": null,
-        "home_score": null,
-        "away_score": null
+        "result": "won",
+        "home_score": 71.0,
+        "away_score": 79.0
       }
     ],
     "considered": 18,
@@ -57053,7 +57098,7 @@
       "ncaaf",
       "ncaam"
     ],
-    "results": 601,
+    "results": 692,
     "fixtures": 627
   },
   "publication": {
@@ -62657,67 +62702,137 @@
           "duplicate_cards_not_counted": 0,
           "fbs_versus_fcs_not_counted": 0,
           "locked_selections": 350,
-          "graded_selections": 2,
-          "awaiting_result": 348
+          "graded_selections": 163,
+          "awaiting_result": 187
         },
         "record": {
-          "picks": 1,
-          "wins": 0,
-          "losses": 1,
-          "hit_rate_pct": 0.0,
-          "expected_hit_rate_pct": 85.5,
-          "calibration_gap_points": -85.5,
+          "picks": 82,
+          "wins": 62,
+          "losses": 20,
+          "hit_rate_pct": 75.6,
+          "expected_hit_rate_pct": 84.8,
+          "calibration_gap_points": -9.2,
           "confidence_interval_pct": [
-            0.0,
-            79.3
+            65.3,
+            83.6
           ]
         },
         "versus_market": {
-          "graded_priced_selections": 0,
-          "beat_market_pct": null,
+          "graded_priced_selections": 68,
+          "beat_market_pct": 67.6,
           "beat_market": {
-            "picks": 0,
-            "wins": 0,
-            "losses": 0,
+            "picks": 68,
+            "wins": 46,
+            "losses": 22,
             "ties": 0,
-            "hit_rate_pct": null,
-            "expected_hit_rate_pct": null,
-            "calibration_gap_points": null,
-            "confidence_interval_pct": null,
+            "hit_rate_pct": 67.6,
+            "expected_hit_rate_pct": 50.0,
+            "calibration_gap_points": 17.6,
+            "confidence_interval_pct": [
+              55.8,
+              77.6
+            ],
             "basis": "Brier score on the same selection, model versus the no-vig price at the lock deadline. A tie counts as not beating it."
           },
           "agreed_with_market": {
-            "picks": 0,
-            "wins": 0,
-            "losses": 0,
-            "hit_rate_pct": null,
-            "expected_hit_rate_pct": null,
-            "calibration_gap_points": null,
-            "confidence_interval_pct": null
+            "picks": 33,
+            "wins": 24,
+            "losses": 9,
+            "hit_rate_pct": 72.7,
+            "expected_hit_rate_pct": 85.6,
+            "calibration_gap_points": -12.9,
+            "confidence_interval_pct": [
+              55.8,
+              84.9
+            ]
           },
           "disagreed_with_market": {
-            "picks": 0,
-            "wins": 0,
+            "picks": 2,
+            "wins": 2,
             "losses": 0,
-            "hit_rate_pct": null,
-            "expected_hit_rate_pct": null,
-            "calibration_gap_points": null,
-            "confidence_interval_pct": null
+            "hit_rate_pct": 100.0,
+            "expected_hit_rate_pct": 71.6,
+            "calibration_gap_points": 28.4,
+            "confidence_interval_pct": [
+              34.2,
+              100.0
+            ]
           },
-          "disagreement_share_pct": null,
+          "disagreement_share_pct": 5.7,
           "basis": "no-vig consensus as it stood at the lock deadline, not the closing price"
         },
         "conviction": {
-          "available": false,
-          "reason": "No graded card carried a market price to compare against"
+          "available": true,
+          "underdog_lift_points": -4.9,
+          "contested_underdogs": 11,
+          "contested_band_pct": [
+            30.0,
+            50.0
+          ],
+          "mean_divergence_points": 6.7,
+          "outright_disagreements": {
+            "picks": 2,
+            "wins": 2,
+            "losses": 0,
+            "hit_rate_pct": 100.0
+          },
+          "boldest_calls": [
+            {
+              "event_name": "Pepperdine Waves at Cornell Big Red",
+              "selection": "Cornell Big Red",
+              "starts_at": "2026-11-02T23:00:00Z",
+              "model_pct": 81.7,
+              "market_pct": 40.3,
+              "divergence_points": 41.4,
+              "result": "win"
+            },
+            {
+              "event_name": "Miami (OH) RedHawks at James Madison Dukes",
+              "selection": "Miami (OH) RedHawks",
+              "starts_at": "2026-11-03T00:03:36Z",
+              "model_pct": 61.6,
+              "market_pct": 49.4,
+              "divergence_points": 12.2,
+              "result": "win"
+            }
+          ],
+          "basis": "no-vig consensus at the lock deadline, not the closing price"
         },
         "by_confidence": [
           {
+            "band": "50–60%",
+            "picks": 7,
+            "hit_rate_pct": 42.9,
+            "expected_hit_rate_pct": 55.9,
+            "calibration_gap_points": -13.0
+          },
+          {
+            "band": "60–70%",
+            "picks": 14,
+            "hit_rate_pct": 50.0,
+            "expected_hit_rate_pct": 63.5,
+            "calibration_gap_points": -13.5
+          },
+          {
+            "band": "70–80%",
+            "picks": 8,
+            "hit_rate_pct": 25.0,
+            "expected_hit_rate_pct": 76.2,
+            "calibration_gap_points": -51.2
+          },
+          {
             "band": "80–90%",
-            "picks": 1,
-            "hit_rate_pct": 0.0,
-            "expected_hit_rate_pct": 85.5,
-            "calibration_gap_points": -85.5
+            "picks": 8,
+            "hit_rate_pct": 75.0,
+            "expected_hit_rate_pct": 84.7,
+            "calibration_gap_points": -9.7
+          },
+          {
+            "band": "90–100%",
+            "picks": 45,
+            "hit_rate_pct": 97.8,
+            "expected_hit_rate_pct": 97.5,
+            "calibration_gap_points": 0.3
           }
         ],
         "recent": [
@@ -63248,8 +63363,8 @@
             "selection": "Marquette Golden Eagles",
             "probability_pct": 99.5,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "78–43"
           },
           {
             "event_name": "Le Moyne Dolphins at Nebraska Cornhuskers",
@@ -63258,8 +63373,8 @@
             "selection": "Nebraska Cornhuskers",
             "probability_pct": 100.0,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "106–64"
           },
           {
             "event_name": "Southern Indiana Screaming Eagles at Belmont Bruins",
@@ -63298,8 +63413,8 @@
             "selection": "Wisconsin Badgers",
             "probability_pct": 97.9,
             "market_probability_pct": 95.7,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "75–68"
           },
           {
             "event_name": "UNC Asheville Bulldogs at Richmond Spiders",
@@ -63308,8 +63423,8 @@
             "selection": "Richmond Spiders",
             "probability_pct": 84.5,
             "market_probability_pct": 85.6,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "100–77"
           },
           {
             "event_name": "Florida Gulf Coast Eagles at UCF Knights",
@@ -63318,8 +63433,8 @@
             "selection": "UCF Knights",
             "probability_pct": 96.0,
             "market_probability_pct": 95.6,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "96–95"
           },
           {
             "event_name": "NJIT Highlanders at Dayton Flyers",
@@ -63328,8 +63443,8 @@
             "selection": "Dayton Flyers",
             "probability_pct": 98.8,
             "market_probability_pct": 95.8,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "89–58"
           },
           {
             "event_name": "Ball State Cardinals at Georgia Southern Eagles",
@@ -63338,8 +63453,8 @@
             "selection": "Ball State Cardinals",
             "probability_pct": 64.6,
             "market_probability_pct": 56.8,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "67–55"
           },
           {
             "event_name": "Youngstown St Penguins at St. Bonaventure Bonnies",
@@ -63348,8 +63463,8 @@
             "selection": "St. Bonaventure Bonnies",
             "probability_pct": 66.8,
             "market_probability_pct": 81.8,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "71–79"
           },
           {
             "event_name": "Buffalo Bulls at Marshall Thundering Herd",
@@ -63358,8 +63473,8 @@
             "selection": "Marshall Thundering Herd",
             "probability_pct": 63.5,
             "market_probability_pct": 53.2,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "92–65"
           },
           {
             "event_name": "New Hampshire Wildcats at Brown Bears",
@@ -63368,8 +63483,8 @@
             "selection": "Brown Bears",
             "probability_pct": 85.4,
             "market_probability_pct": 79.3,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "55–59"
           },
           {
             "event_name": "Miami (OH) RedHawks at James Madison Dukes",
@@ -63378,8 +63493,8 @@
             "selection": "Miami (OH) RedHawks",
             "probability_pct": 61.6,
             "market_probability_pct": 49.4,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "77–86"
           },
           {
             "event_name": "Memphis Tigers at Iowa State Cyclones",
@@ -63388,8 +63503,8 @@
             "selection": "Iowa State Cyclones",
             "probability_pct": 97.2,
             "market_probability_pct": 87.7,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "76–80"
           },
           {
             "event_name": "Western Michigan Broncos at Old Dominion Monarchs",
@@ -63398,8 +63513,8 @@
             "selection": "Western Michigan Broncos",
             "probability_pct": 63.6,
             "market_probability_pct": 51.9,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "61–49"
           },
           {
             "event_name": "Howard Bison at Yale Bulldogs",
@@ -63408,8 +63523,8 @@
             "selection": "Yale Bulldogs",
             "probability_pct": 76.7,
             "market_probability_pct": 70.2,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "72–62"
           },
           {
             "event_name": "Vermont Catamounts at Iona Gaels",
@@ -63418,8 +63533,8 @@
             "selection": "Iona Gaels",
             "probability_pct": 53.1,
             "market_probability_pct": 51.0,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "56–55"
           },
           {
             "event_name": "Lafayette Leopards at Butler Bulldogs",
@@ -63428,8 +63543,8 @@
             "selection": "Butler Bulldogs",
             "probability_pct": 95.3,
             "market_probability_pct": 95.4,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "96–60"
           },
           {
             "event_name": "South Carolina Upstate Spartans at East Carolina Pirates",
@@ -63438,8 +63553,8 @@
             "selection": "East Carolina Pirates",
             "probability_pct": 76.8,
             "market_probability_pct": 86.4,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "83–70"
           },
           {
             "event_name": "Dartmouth Big Green at Marist Red Foxes",
@@ -63448,8 +63563,8 @@
             "selection": "Marist Red Foxes",
             "probability_pct": 72.0,
             "market_probability_pct": 70.3,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "62–69"
           },
           {
             "event_name": "LIU Sharks at Florida Atlantic Owls",
@@ -63458,8 +63573,8 @@
             "selection": "Florida Atlantic Owls",
             "probability_pct": 95.2,
             "market_probability_pct": 83.3,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "74–60"
           },
           {
             "event_name": "Eastern Michigan Eagles at Coastal Carolina Chanticleers",
@@ -63468,8 +63583,8 @@
             "selection": "Coastal Carolina Chanticleers",
             "probability_pct": 55.6,
             "market_probability_pct": 50.2,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "70–71"
           },
           {
             "event_name": "Elon Phoenix at Columbia Lions",
@@ -63478,8 +63593,8 @@
             "selection": "Columbia Lions",
             "probability_pct": 76.1,
             "market_probability_pct": 60.1,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "71–84"
           },
           {
             "event_name": "Massachusetts Minutemen at Troy Trojans",
@@ -63488,8 +63603,8 @@
             "selection": "Troy Trojans",
             "probability_pct": 78.9,
             "market_probability_pct": 59.0,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "60–71"
           },
           {
             "event_name": "Maine Black Bears at Providence Friars",
@@ -63498,8 +63613,8 @@
             "selection": "Providence Friars",
             "probability_pct": 98.3,
             "market_probability_pct": 97.6,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "83–56"
           },
           {
             "event_name": "New Haven Chargers at Syracuse Orange",
@@ -63508,8 +63623,8 @@
             "selection": "Syracuse Orange",
             "probability_pct": 98.5,
             "market_probability_pct": 97.6,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "74–58"
           },
           {
             "event_name": "Rider Broncs at Pittsburgh Panthers",
@@ -63518,8 +63633,8 @@
             "selection": "Pittsburgh Panthers",
             "probability_pct": 98.1,
             "market_probability_pct": 97.6,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "95–57"
           },
           {
             "event_name": "Stetson Hatters at Clemson Tigers",
@@ -63528,8 +63643,8 @@
             "selection": "Clemson Tigers",
             "probability_pct": 99.0,
             "market_probability_pct": 97.3,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "85–72"
           },
           {
             "event_name": "Bellarmine Knights at Vanderbilt Commodores",
@@ -63538,8 +63653,8 @@
             "selection": "Vanderbilt Commodores",
             "probability_pct": 99.6,
             "market_probability_pct": 97.9,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "93–47"
           },
           {
             "event_name": "Niagara Purple Eagles at West Virginia Mountaineers",
@@ -63548,8 +63663,8 @@
             "selection": "West Virginia Mountaineers",
             "probability_pct": 98.8,
             "market_probability_pct": 97.8,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "91–46"
           },
           {
             "event_name": "Bucknell Bison at Maryland Terrapins",
@@ -63558,8 +63673,8 @@
             "selection": "Maryland Terrapins",
             "probability_pct": 99.7,
             "market_probability_pct": 97.9,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "96–67"
           },
           {
             "event_name": "Eastern Illinois Panthers at Indiana Hoosiers",
@@ -63568,8 +63683,8 @@
             "selection": "Indiana Hoosiers",
             "probability_pct": 99.2,
             "market_probability_pct": 97.9,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "91–57"
           },
           {
             "event_name": "Western Carolina Catamounts at North Carolina Tar Heels",
@@ -63578,8 +63693,8 @@
             "selection": "North Carolina Tar Heels",
             "probability_pct": 95.8,
             "market_probability_pct": 95.6,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "80–72"
           },
           {
             "event_name": "Jackson State Tigers at Texas Tech Red Raiders",
@@ -63588,8 +63703,8 @@
             "selection": "Texas Tech Red Raiders",
             "probability_pct": 100.0,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "76–42"
           },
           {
             "event_name": "Quinnipiac Bobcats at Michigan State Spartans",
@@ -63598,8 +63713,8 @@
             "selection": "Michigan State Spartans",
             "probability_pct": 99.8,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "96–59"
           },
           {
             "event_name": "Notre Dame (MD) Gators at Delaware Blue Hens",
@@ -63608,8 +63723,8 @@
             "selection": "Delaware Blue Hens",
             "probability_pct": 93.2,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "105–44"
           },
           {
             "event_name": "MIT Engineers at Harvard Crimson",
@@ -63618,8 +63733,8 @@
             "selection": "Harvard Crimson",
             "probability_pct": 92.0,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "73–45"
           },
           {
             "event_name": "Little Rock Trojans at VCU Rams",
@@ -63638,8 +63753,8 @@
             "selection": "Stonehill Skyhawks",
             "probability_pct": 89.3,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "84–56"
           },
           {
             "event_name": "Army Black Knights at Duke Blue Devils",
@@ -63648,8 +63763,8 @@
             "selection": "Duke Blue Devils",
             "probability_pct": 100.0,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "84–50"
           },
           {
             "event_name": "Monmouth Hawks at St. John's Red Storm",
@@ -63658,8 +63773,8 @@
             "selection": "St. John's Red Storm",
             "probability_pct": 98.2,
             "market_probability_pct": 97.7,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "78–63"
           },
           {
             "event_name": "Miami Hurricanes at Florida Gators",
@@ -63668,8 +63783,8 @@
             "selection": "Florida Gators",
             "probability_pct": 90.1,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "77–67"
           },
           {
             "event_name": "Pepperdine Waves at Cornell Big Red",
@@ -63678,8 +63793,8 @@
             "selection": "Cornell Big Red",
             "probability_pct": 81.7,
             "market_probability_pct": 40.3,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "86–85"
           },
           {
             "event_name": "Oakland Golden Grizzlies at Michigan Wolverines",
@@ -63688,8 +63803,8 @@
             "selection": "Michigan Wolverines",
             "probability_pct": 99.4,
             "market_probability_pct": 97.1,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "84–68"
           },
           {
             "event_name": "Florida Gators at Miami Hurricanes",
@@ -63708,8 +63823,8 @@
             "selection": "McNeese Cowboys",
             "probability_pct": 84.4,
             "market_probability_pct": 61.1,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "99–78"
           },
           {
             "event_name": "UMBC Retrievers at George Mason Patriots",
@@ -63718,8 +63833,8 @@
             "selection": "George Mason Patriots",
             "probability_pct": 94.2,
             "market_probability_pct": 92.2,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "82–54"
           },
           {
             "event_name": "UTSA Roadrunners at San José State Spartans",
@@ -63728,8 +63843,8 @@
             "selection": "San José State Spartans",
             "probability_pct": 62.8,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "95–74"
           },
           {
             "event_name": "UTEP Miners at Northern Kentucky Norse",
@@ -63738,8 +63853,8 @@
             "selection": "UTEP Miners",
             "probability_pct": 62.9,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "84–76"
           },
           {
             "event_name": "Northern Kentucky Norse at UTEP Miners",
@@ -63758,8 +63873,8 @@
             "selection": "Murray State Racers",
             "probability_pct": 59.0,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "64–94"
           },
           {
             "event_name": "Winthrop Eagles at Queens University Royals",
@@ -63768,8 +63883,8 @@
             "selection": "Queens University Royals",
             "probability_pct": 63.6,
             "market_probability_pct": 52.3,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "103–98"
           },
           {
             "event_name": "Northern Illinois Huskies at Grambling Tigers",
@@ -63778,8 +63893,8 @@
             "selection": "Northern Illinois Huskies",
             "probability_pct": 77.9,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "89–87"
           },
           {
             "event_name": "St. Thomas Tommies at Presbyterian Blue Hose",
@@ -63788,8 +63903,8 @@
             "selection": "Presbyterian Blue Hose",
             "probability_pct": 55.6,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "78–87"
           },
           {
             "event_name": "Liberty Flames at High Point Panthers",
@@ -63798,8 +63913,8 @@
             "selection": "High Point Panthers",
             "probability_pct": 96.4,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "72–57"
           },
           {
             "event_name": "Paine Lions at Jacksonville Dolphins",
@@ -63808,8 +63923,8 @@
             "selection": "Jacksonville Dolphins",
             "probability_pct": 95.5,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "105–61"
           },
           {
             "event_name": "Saint Peter's Peacocks at Seton Hall Pirates",
@@ -63828,8 +63943,8 @@
             "selection": "Wisconsin Badgers",
             "probability_pct": 97.9,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "75–68"
           },
           {
             "event_name": "Colgate Raiders at Washington Huskies",
@@ -63858,8 +63973,8 @@
             "selection": "Boston University Terriers",
             "probability_pct": 60.2,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "93–85"
           },
           {
             "event_name": "Vermont Catamounts at Iona Gaels",
@@ -63868,8 +63983,8 @@
             "selection": "Iona Gaels",
             "probability_pct": 53.1,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "56–55"
           },
           {
             "event_name": "Lipscomb Bisons at Southeast Missouri State Redhawks",
@@ -63898,8 +64013,8 @@
             "selection": "Marist Red Foxes",
             "probability_pct": 72.0,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "62–69"
           },
           {
             "event_name": "UMBC Retrievers at George Mason Patriots",
@@ -63908,8 +64023,8 @@
             "selection": "George Mason Patriots",
             "probability_pct": 94.2,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "82–54"
           },
           {
             "event_name": "Le Moyne Dolphins at Nebraska Cornhuskers",
@@ -63918,8 +64033,8 @@
             "selection": "Nebraska Cornhuskers",
             "probability_pct": 100.0,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "106–64"
           },
           {
             "event_name": "Long Island University Sharks at Florida Atlantic Owls",
@@ -63928,8 +64043,8 @@
             "selection": "Florida Atlantic Owls",
             "probability_pct": 95.2,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "74–60"
           },
           {
             "event_name": "Adams State Grizzlies at California Golden Bears",
@@ -63948,8 +64063,8 @@
             "selection": "Clemson Tigers",
             "probability_pct": 99.0,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "85–72"
           },
           {
             "event_name": "Campbell Fighting Camels at NC State Wolfpack",
@@ -64058,8 +64173,8 @@
             "selection": "Indiana Hoosiers",
             "probability_pct": 99.2,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "91–57"
           },
           {
             "event_name": "Bucknell Bison at Maryland Terrapins",
@@ -64068,8 +64183,8 @@
             "selection": "Maryland Terrapins",
             "probability_pct": 99.7,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "96–67"
           },
           {
             "event_name": "North Dakota Fighting Hawks at Minnesota Golden Gophers",
@@ -64088,8 +64203,8 @@
             "selection": "Butler Bulldogs",
             "probability_pct": 95.3,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "96–60"
           },
           {
             "event_name": "North Carolina Central Eagles at Georgia Bulldogs",
@@ -64148,8 +64263,8 @@
             "selection": "Marquette Golden Eagles",
             "probability_pct": 99.5,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "78–43"
           },
           {
             "event_name": "Maine Black Bears at Providence Friars",
@@ -64158,8 +64273,8 @@
             "selection": "Providence Friars",
             "probability_pct": 98.3,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "83–56"
           },
           {
             "event_name": "Mount St. Mary's Mountaineers at Xavier Musketeers",
@@ -64168,8 +64283,8 @@
             "selection": "Xavier Musketeers",
             "probability_pct": 98.6,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "97–52"
           },
           {
             "event_name": "Rider Broncs at Pittsburgh Panthers",
@@ -64178,8 +64293,8 @@
             "selection": "Pittsburgh Panthers",
             "probability_pct": 98.1,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "95–57"
           },
           {
             "event_name": "New Haven Chargers at Syracuse Orange",
@@ -64188,8 +64303,8 @@
             "selection": "Syracuse Orange",
             "probability_pct": 98.5,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "74–58"
           },
           {
             "event_name": "Maryland Eastern Shore Hawks at Wake Forest Demon Deacons",
@@ -64228,8 +64343,8 @@
             "selection": "Georgia State Panthers",
             "probability_pct": 59.3,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "73–76"
           },
           {
             "event_name": "Buffalo Bulls at Marshall Thundering Herd",
@@ -64238,8 +64353,8 @@
             "selection": "Marshall Thundering Herd",
             "probability_pct": 63.5,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "92–65"
           },
           {
             "event_name": "Western Michigan Broncos at Old Dominion Monarchs",
@@ -64248,8 +64363,8 @@
             "selection": "Western Michigan Broncos",
             "probability_pct": 63.6,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "61–49"
           },
           {
             "event_name": "Eastern Michigan Eagles at Coastal Carolina Chanticleers",
@@ -64258,8 +64373,8 @@
             "selection": "Coastal Carolina Chanticleers",
             "probability_pct": 55.6,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "70–71"
           },
           {
             "event_name": "Toledo Rockets at Arkansas State Red Wolves",
@@ -64288,8 +64403,8 @@
             "selection": "Troy Trojans",
             "probability_pct": 78.9,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "60–71"
           },
           {
             "event_name": "Miami (OH) RedHawks at James Madison Dukes",
@@ -64298,8 +64413,8 @@
             "selection": "Miami (OH) RedHawks",
             "probability_pct": 61.6,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "77–86"
           },
           {
             "event_name": "Ohio Bobcats at South Alabama Jaguars",
@@ -64318,8 +64433,8 @@
             "selection": "Ball State Cardinals",
             "probability_pct": 64.6,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "67–55"
           },
           {
             "event_name": "NJIT Highlanders at Dayton Flyers",
@@ -64328,8 +64443,8 @@
             "selection": "Dayton Flyers",
             "probability_pct": 98.8,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "89–58"
           },
           {
             "event_name": "Navy Midshipmen at George Washington Revolutionaries",
@@ -64338,8 +64453,8 @@
             "selection": "George Washington Revolutionaries",
             "probability_pct": 82.6,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "91–39"
           },
           {
             "event_name": "The Citadel Bulldogs at Loyola Chicago Ramblers",
@@ -64358,8 +64473,8 @@
             "selection": "Richmond Spiders",
             "probability_pct": 84.5,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "100–77"
           },
           {
             "event_name": "Lehigh Mountain Hawks at Saint Louis Billikens",
@@ -64378,8 +64493,8 @@
             "selection": "St. Bonaventure Bonnies",
             "probability_pct": 66.8,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "71–79"
           },
           {
             "event_name": "Air Force Falcons at Wright State Raiders",
@@ -64388,8 +64503,8 @@
             "selection": "Wright State Raiders",
             "probability_pct": 96.7,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "102–71"
           },
           {
             "event_name": "Charleston Southern Buccaneers at South Florida Bulls",
@@ -64428,8 +64543,8 @@
             "selection": "Cincinnati Bearcats",
             "probability_pct": 96.8,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "79–53"
           },
           {
             "event_name": "Western Carolina Catamounts at North Carolina Tar Heels",
@@ -64438,8 +64553,8 @@
             "selection": "North Carolina Tar Heels",
             "probability_pct": 95.8,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "80–72"
           },
           {
             "event_name": "High Point Panthers at Liberty Flames",
@@ -64472,8 +64587,29 @@
             "score": null
           }
         ],
-        "underdog_wins": [],
-        "reportable": false,
+        "underdog_wins": [
+          {
+            "event_name": "Pepperdine Waves at Cornell Big Red",
+            "sport": "ncaam",
+            "starts_at": "2026-11-02T23:00:00Z",
+            "selection": "Cornell Big Red",
+            "probability_pct": 81.7,
+            "market_probability_pct": 40.3,
+            "result": "win",
+            "score": "86–85"
+          },
+          {
+            "event_name": "Miami (OH) RedHawks at James Madison Dukes",
+            "sport": "ncaam",
+            "starts_at": "2026-11-03T00:03:36Z",
+            "selection": "Miami (OH) RedHawks",
+            "probability_pct": 61.6,
+            "market_probability_pct": 49.4,
+            "result": "win",
+            "score": "77–86"
+          }
+        ],
+        "reportable": true,
         "minimum_picks_to_read": 50
       }
     },
