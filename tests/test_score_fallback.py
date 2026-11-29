@@ -173,6 +173,54 @@ class ScoreFallbackTests(unittest.TestCase):
         self.assertEqual(report["settled"], 1)
         self.assertEqual((match["score"]["home"], match["score"]["away"]), (67, 76))
 
+    def small_school(self, home_group="Big South", away_group=None, away="Clinton College"):
+        match = fixture("Winthrop", away, kickoff="2026-09-11T23:30:00Z")
+        match["home"]["group"], match["away"]["group"] = home_group, away_group
+        return match
+
+    def test_a_small_school_opponent_named_differently_still_settles(self):
+        """ESPN's "Clinton" is the schedule's "Clinton College" (2026-11-28)."""
+        match = self.small_school()
+        report, _ = self.run_with([match], [event(
+            team("Winthrop", "Winthrop Eagles"), team("Clinton", "Clinton Golden Bears"), 107, 68)])
+        self.assertEqual(report["settled"], 1)
+        self.assertEqual((match["score"]["home"], match["score"]["away"]), (107, 68))
+
+    def test_a_small_school_listed_at_home_keeps_our_sides(self):
+        match = fixture("Humboldt State", "Nevada", kickoff="2026-09-11T23:30:00Z")
+        match["away"]["group"] = "Mountain West"
+        self.run_with([match], [event(
+            team("Nevada", "Nevada Wolf Pack"),
+            team("Cal Poly Humboldt", "Cal Poly Humboldt Lumberjacks"), 87, 51)])
+        self.assertEqual((match["score"]["home"], match["score"]["away"]), (51, 87))
+
+    def test_no_shared_word_is_no_match(self):
+        match = self.small_school()
+        report, _ = self.run_with([match], [event(
+            team("Winthrop", "Winthrop Eagles"), team("Allen", "Allen Yellow Jackets"), 90, 60)])
+        self.assertEqual(report["settled"], 0)
+
+    def test_only_generic_words_in_common_is_no_match(self):
+        match = self.small_school(away="Paine College")
+        report, _ = self.run_with([match], [event(
+            team("Winthrop", "Winthrop Eagles"), team("Benedict College", "Benedict College Tigers"), 90, 60)])
+        self.assertEqual(report["settled"], 0)
+
+    def test_two_conference_teams_get_no_loose_match(self):
+        """Both sides on the schedule: an exact name pair is the only way in."""
+        match = self.small_school(away_group="SoCon", away="Clinton College")
+        report, _ = self.run_with([match], [event(
+            team("Winthrop", "Winthrop Eagles"), team("Clinton", "Clinton Golden Bears"), 107, 68)])
+        self.assertEqual(report["settled"], 0)
+
+    def test_a_team_with_two_games_on_the_board_gets_no_loose_match(self):
+        match = self.small_school()
+        report, _ = self.run_with([match], [
+            event(team("Winthrop", "Winthrop Eagles"), team("Clinton", "Clinton Golden Bears"), 107, 68),
+            event(team("Winthrop", "Winthrop Eagles"), team("Furman", "Furman Paladins"), 70, 72,
+                  date="2026-09-12T01:00Z", completed=False)])
+        self.assertEqual(report["settled"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

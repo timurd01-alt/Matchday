@@ -1,5 +1,7 @@
 # Matchday provider compliance notes
 
+Reviewed: 2026-11-29 (Build 1129B: the ESPN final-score fallback can now match a Division I team's game against a non-Division I opponent whose name differs between feeds, when the Division I side matches exactly, is in only one game on that date's board, and the opponent names share a distinctive word. Same approved public-facts scope as the 2026-09-12 amendment: home score, away score and "finished" only, for fixtures already on Matchday's schedule. No new source, field, request or redistribution.)
+
 Reviewed: 2026-11-28 (Build 1129A: the ESPN final-score fallback now also settles fixtures whose schedule kickoff is the midnight-Eastern date-only placeholder, matched on that date's board by both team names, and reads the existing `trdlab_handoff` school-name alias table. Same approved public-facts scope as the 2026-09-12 amendment and Build 1118B: home score, away score and "finished" only, for fixtures already on Matchday's schedule whose kickoff has passed. No new source, field, request type or redistribution.)
 
 Reviewed: 2026-11-23 (terms check, no sourcing change. Question: may the
