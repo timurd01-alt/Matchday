@@ -75299,23 +75299,23 @@
           "rule": "The scorecard freezes 60 minutes before kickoff. It stores the newest forecast generated at or before that moment, alongside the market price as it stood then, and is never rewritten afterwards."
         },
         "totals": {
-          "locked_events": 1483,
+          "locked_events": 1504,
           "duplicate_cards_not_counted": 0,
           "fbs_versus_fcs_not_counted": 0,
-          "locked_selections": 2966,
-          "graded_selections": 2946,
-          "awaiting_result": 20
+          "locked_selections": 3008,
+          "graded_selections": 2958,
+          "awaiting_result": 50
         },
         "record": {
-          "picks": 1474,
-          "wins": 1155,
-          "losses": 319,
-          "hit_rate_pct": 78.4,
+          "picks": 1480,
+          "wins": 1159,
+          "losses": 321,
+          "hit_rate_pct": 78.3,
           "expected_hit_rate_pct": 80.3,
           "calibration_gap_points": -2.0,
           "confidence_interval_pct": [
-            76.2,
-            80.4
+            76.1,
+            80.3
           ]
         },
         "versus_market": {
@@ -75474,35 +75474,35 @@
         "by_confidence": [
           {
             "band": "50–60%",
-            "picks": 237,
-            "hit_rate_pct": 49.8,
-            "expected_hit_rate_pct": 54.7,
-            "calibration_gap_points": -4.9
+            "picks": 238,
+            "hit_rate_pct": 49.6,
+            "expected_hit_rate_pct": 54.6,
+            "calibration_gap_points": -5.1
           },
           {
             "band": "60–70%",
-            "picks": 246,
-            "hit_rate_pct": 59.8,
+            "picks": 247,
+            "hit_rate_pct": 59.9,
             "expected_hit_rate_pct": 65.0,
-            "calibration_gap_points": -5.3
+            "calibration_gap_points": -5.1
           },
           {
             "band": "70–80%",
-            "picks": 179,
-            "hit_rate_pct": 67.0,
+            "picks": 180,
+            "hit_rate_pct": 66.7,
             "expected_hit_rate_pct": 75.4,
-            "calibration_gap_points": -8.4
+            "calibration_gap_points": -8.7
           },
           {
             "band": "80–90%",
-            "picks": 248,
+            "picks": 249,
             "hit_rate_pct": 86.7,
             "expected_hit_rate_pct": 85.5,
-            "calibration_gap_points": 1.2
+            "calibration_gap_points": 1.3
           },
           {
             "band": "90–100%",
-            "picks": 564,
+            "picks": 566,
             "hit_rate_pct": 98.4,
             "expected_hit_rate_pct": 97.1,
             "calibration_gap_points": 1.3
@@ -75510,14 +75510,224 @@
         ],
         "recent": [
           {
+            "event_name": "North Dakota Fighting Hawks at Green Bay Phoenix",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T19:00Z",
+            "selection": "Green Bay Phoenix",
+            "probability_pct": 71.2,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Howard Bison at Charleston Cougars",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T19:00Z",
+            "selection": "Charleston Cougars",
+            "probability_pct": 66.7,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "IU Indianapolis Jaguars at Tulsa Golden Hurricane",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T19:00Z",
+            "selection": "Tulsa Golden Hurricane",
+            "probability_pct": 86.8,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Utah State Aggies at New Mexico Lobos",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T19:00Z",
+            "selection": "Utah State Aggies",
+            "probability_pct": 69.6,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Central Connecticut Blue Devils at Fairfield Stags",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T19:00Z",
+            "selection": "Fairfield Stags",
+            "probability_pct": 57.6,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Quinnipiac Bobcats at Yale Bulldogs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T19:00Z",
+            "selection": "Yale Bulldogs",
+            "probability_pct": 70.6,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Davidson Wildcats at Florida Atlantic Owls",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T19:00Z",
+            "selection": "Davidson Wildcats",
+            "probability_pct": 60.3,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "New Hampshire Wildcats at Holy Cross Crusaders",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T19:00Z",
+            "selection": "New Hampshire Wildcats",
+            "probability_pct": 74.3,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Rice Owls at Arkansas State Red Wolves",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T19:00Z",
+            "selection": "Arkansas State Red Wolves",
+            "probability_pct": 63.5,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "NJIT Highlanders at Sacred Heart Pioneers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T19:00Z",
+            "selection": "Sacred Heart Pioneers",
+            "probability_pct": 80.5,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "UL Monroe Warhawks at Tulane Green Wave",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T19:00Z",
+            "selection": "Tulane Green Wave",
+            "probability_pct": 78.0,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "West Georgia Wolves at South Carolina Upstate Spartans",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T19:00Z",
+            "selection": "South Carolina Upstate Spartans",
+            "probability_pct": 51.2,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Canisius Golden Griffins at UIC Flames",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T18:30Z",
+            "selection": "UIC Flames",
+            "probability_pct": 95.6,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Dartmouth Big Green at App State Mountaineers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T18:00Z",
+            "selection": "App State Mountaineers",
+            "probability_pct": 76.9,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Radford Highlanders at UMass Lowell River Hawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T18:00Z",
+            "selection": "UMass Lowell River Hawks",
+            "probability_pct": 51.1,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Loyola Chicago Ramblers at Massachusetts Minutemen",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T18:00Z",
+            "selection": "Loyola Chicago Ramblers",
+            "probability_pct": 51.5,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Mitchell Mariners at New Haven Chargers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T18:00Z",
+            "selection": "New Haven Chargers",
+            "probability_pct": 88.5,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Memphis Tigers at Dayton Flyers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T18:00Z",
+            "selection": "Memphis Tigers",
+            "probability_pct": 78.3,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Merrimack Warriors at Colgate Raiders",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T17:00Z",
+            "selection": "Colgate Raiders",
+            "probability_pct": 55.1,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Niagara Purple Eagles at Maine Black Bears",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T17:00Z",
+            "selection": "Maine Black Bears",
+            "probability_pct": 55.8,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Louisville Cardinals at Creighton Bluejays",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T03:30Z",
+            "selection": "Louisville Cardinals",
+            "probability_pct": 61.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "69–96"
+          },
+          {
             "event_name": "Loyola Marymount Lions at UC San Diego Tritons",
             "sport": "ncaam",
             "starts_at": "2026-11-29T03:00Z",
             "selection": "Loyola Marymount Lions",
             "probability_pct": 50.9,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "84–77"
           },
           {
             "event_name": "California Golden Bears at Minnesota Golden Gophers",
@@ -75526,8 +75736,8 @@
             "selection": "Minnesota Golden Gophers",
             "probability_pct": 75.5,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "54–66"
           },
           {
             "event_name": "Stonehill Skyhawks at Notre Dame Fighting Irish",
@@ -75536,8 +75746,8 @@
             "selection": "Notre Dame Fighting Irish",
             "probability_pct": 98.8,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "70–51"
           },
           {
             "event_name": "Dallas Crusaders at Abilene Christian Wildcats",
@@ -75546,8 +75756,8 @@
             "selection": "Abilene Christian Wildcats",
             "probability_pct": 99.1,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "106–62"
           },
           {
             "event_name": "South Carolina State Bulldogs at Duquesne Dukes",
@@ -75556,8 +75766,8 @@
             "selection": "Duquesne Dukes",
             "probability_pct": 88.7,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "79–53"
           },
           {
             "event_name": "Morehead State Eagles at Charleston Southern Buccaneers",
@@ -90474,7 +90684,7 @@
         ],
         "reportable": true,
         "minimum_picks_to_read": 50,
-        "refreshed_at": "2026-11-29T02:24:56.117334+00:00"
+        "refreshed_at": "2026-11-29T18:31:35.912342+00:00"
       },
       "ncaaf": {
         "available": true,
