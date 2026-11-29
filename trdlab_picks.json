@@ -75299,83 +75299,83 @@
           "rule": "The scorecard freezes 60 minutes before kickoff. It stores the newest forecast generated at or before that moment, alongside the market price as it stood then, and is never rewritten afterwards."
         },
         "totals": {
-          "locked_events": 1211,
+          "locked_events": 1483,
           "duplicate_cards_not_counted": 0,
           "fbs_versus_fcs_not_counted": 0,
-          "locked_selections": 2422,
-          "graded_selections": 2402,
+          "locked_selections": 2966,
+          "graded_selections": 2946,
           "awaiting_result": 20
         },
         "record": {
-          "picks": 1202,
-          "wins": 958,
-          "losses": 244,
-          "hit_rate_pct": 79.7,
-          "expected_hit_rate_pct": 81.8,
-          "calibration_gap_points": -2.1,
+          "picks": 1474,
+          "wins": 1155,
+          "losses": 319,
+          "hit_rate_pct": 78.4,
+          "expected_hit_rate_pct": 80.3,
+          "calibration_gap_points": -2.0,
           "confidence_interval_pct": [
-            77.3,
-            81.9
+            76.2,
+            80.4
           ]
         },
         "versus_market": {
-          "graded_priced_selections": 655,
-          "beat_market_pct": 41.1,
+          "graded_priced_selections": 770,
+          "beat_market_pct": 41.8,
           "beat_market": {
-            "picks": 655,
-            "wins": 269,
-            "losses": 386,
+            "picks": 770,
+            "wins": 322,
+            "losses": 448,
             "ties": 0,
-            "hit_rate_pct": 41.1,
+            "hit_rate_pct": 41.8,
             "expected_hit_rate_pct": 50.0,
-            "calibration_gap_points": -8.9,
+            "calibration_gap_points": -8.2,
             "confidence_interval_pct": [
-              37.4,
-              44.9
+              38.4,
+              45.3
             ],
             "basis": "Brier score on the same selection, model versus the no-vig price at the lock deadline. A tie counts as not beating it."
           },
           "agreed_with_market": {
-            "picks": 320,
-            "wins": 253,
-            "losses": 67,
-            "hit_rate_pct": 79.1,
-            "expected_hit_rate_pct": 81.0,
-            "calibration_gap_points": -1.9,
+            "picks": 375,
+            "wins": 290,
+            "losses": 85,
+            "hit_rate_pct": 77.3,
+            "expected_hit_rate_pct": 80.0,
+            "calibration_gap_points": -2.7,
             "confidence_interval_pct": [
-              74.3,
-              83.2
+              72.8,
+              81.3
             ]
           },
           "disagreed_with_market": {
-            "picks": 48,
-            "wins": 30,
-            "losses": 18,
-            "hit_rate_pct": 62.5,
-            "expected_hit_rate_pct": 68.0,
-            "calibration_gap_points": -5.5,
+            "picks": 59,
+            "wins": 35,
+            "losses": 24,
+            "hit_rate_pct": 59.3,
+            "expected_hit_rate_pct": 67.1,
+            "calibration_gap_points": -7.8,
             "confidence_interval_pct": [
-              48.4,
-              74.8
+              46.6,
+              70.9
             ]
           },
-          "disagreement_share_pct": 13.0,
+          "disagreement_share_pct": 13.6,
           "basis": "no-vig consensus as it stood at the lock deadline, not the closing price"
         },
         "conviction": {
           "available": true,
-          "underdog_lift_points": -2.5,
-          "contested_underdogs": 105,
+          "underdog_lift_points": -2.4,
+          "contested_underdogs": 134,
           "contested_band_pct": [
             30.0,
             50.0
           ],
-          "mean_divergence_points": 6.5,
+          "mean_divergence_points": 6.3,
           "outright_disagreements": {
-            "picks": 22,
-            "wins": 9,
-            "losses": 13,
-            "hit_rate_pct": 40.9
+            "picks": 28,
+            "wins": 13,
+            "losses": 15,
+            "hit_rate_pct": 46.4
           },
           "boldest_calls": [
             {
@@ -75451,21 +75451,21 @@
               "result": "loss"
             },
             {
-              "event_name": "Miami (OH) RedHawks at James Madison Dukes",
-              "selection": "Miami (OH) RedHawks",
-              "starts_at": "2026-11-03T00:03:36Z",
-              "model_pct": 61.6,
-              "market_pct": 49.4,
-              "divergence_points": 12.2,
-              "result": "win"
+              "event_name": "Vermont Catamounts at Siena Saints",
+              "selection": "Vermont Catamounts",
+              "starts_at": "2026-11-25T00:00:00Z",
+              "model_pct": 57.6,
+              "market_pct": 43.4,
+              "divergence_points": 14.2,
+              "result": "loss"
             },
             {
-              "event_name": "Loyola Marymount Lions at South Alabama Jaguars",
-              "selection": "Loyola Marymount Lions",
-              "starts_at": "2026-11-13T01:00:00Z",
-              "model_pct": 61.6,
-              "market_pct": 49.6,
-              "divergence_points": 12.0,
+              "event_name": "Belmont Bruins at Akron Zips",
+              "selection": "Belmont Bruins",
+              "starts_at": "2026-11-24T17:30:00Z",
+              "model_pct": 54.4,
+              "market_pct": 41.6,
+              "divergence_points": 12.8,
               "result": "loss"
             }
           ],
@@ -75474,41 +75474,2761 @@
         "by_confidence": [
           {
             "band": "50–60%",
-            "picks": 171,
-            "hit_rate_pct": 48.0,
+            "picks": 237,
+            "hit_rate_pct": 49.8,
             "expected_hit_rate_pct": 54.7,
-            "calibration_gap_points": -6.7
+            "calibration_gap_points": -4.9
           },
           {
             "band": "60–70%",
-            "picks": 177,
-            "hit_rate_pct": 61.6,
-            "expected_hit_rate_pct": 65.2,
-            "calibration_gap_points": -3.7
+            "picks": 246,
+            "hit_rate_pct": 59.8,
+            "expected_hit_rate_pct": 65.0,
+            "calibration_gap_points": -5.3
           },
           {
             "band": "70–80%",
-            "picks": 142,
-            "hit_rate_pct": 64.8,
-            "expected_hit_rate_pct": 75.5,
-            "calibration_gap_points": -10.7
+            "picks": 179,
+            "hit_rate_pct": 67.0,
+            "expected_hit_rate_pct": 75.4,
+            "calibration_gap_points": -8.4
           },
           {
             "band": "80–90%",
-            "picks": 207,
-            "hit_rate_pct": 86.0,
+            "picks": 248,
+            "hit_rate_pct": 86.7,
             "expected_hit_rate_pct": 85.5,
-            "calibration_gap_points": 0.5
+            "calibration_gap_points": 1.2
           },
           {
             "band": "90–100%",
-            "picks": 505,
+            "picks": 564,
             "hit_rate_pct": 98.4,
-            "expected_hit_rate_pct": 97.2,
-            "calibration_gap_points": 1.2
+            "expected_hit_rate_pct": 97.1,
+            "calibration_gap_points": 1.3
           }
         ],
         "recent": [
+          {
+            "event_name": "Loyola Marymount Lions at UC San Diego Tritons",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T03:00Z",
+            "selection": "Loyola Marymount Lions",
+            "probability_pct": 50.9,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "California Golden Bears at Minnesota Golden Gophers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T01:00Z",
+            "selection": "Minnesota Golden Gophers",
+            "probability_pct": 75.5,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Stonehill Skyhawks at Notre Dame Fighting Irish",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T01:00Z",
+            "selection": "Notre Dame Fighting Irish",
+            "probability_pct": 98.8,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Dallas Crusaders at Abilene Christian Wildcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T01:00Z",
+            "selection": "Abilene Christian Wildcats",
+            "probability_pct": 99.1,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "South Carolina State Bulldogs at Duquesne Dukes",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T00:30Z",
+            "selection": "Duquesne Dukes",
+            "probability_pct": 88.7,
+            "market_probability_pct": null,
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Morehead State Eagles at Charleston Southern Buccaneers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T00:00Z",
+            "selection": "Charleston Southern Buccaneers",
+            "probability_pct": 67.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "88–86"
+          },
+          {
+            "event_name": "Rider Broncs at Army Black Knights",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T00:00Z",
+            "selection": "Army Black Knights",
+            "probability_pct": 72.2,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "65–64"
+          },
+          {
+            "event_name": "Utah Tech Trailblazers at Santa Clara Broncos",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T00:00Z",
+            "selection": "Santa Clara Broncos",
+            "probability_pct": 92.8,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "79–52"
+          },
+          {
+            "event_name": "Saint Joseph's Hawks at Monmouth Hawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T00:00Z",
+            "selection": "Saint Joseph's Hawks",
+            "probability_pct": 61.3,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "68–79"
+          },
+          {
+            "event_name": "Portland State Vikings at Southern Illinois Salukis",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T00:00Z",
+            "selection": "Southern Illinois Salukis",
+            "probability_pct": 70.0,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "80–85"
+          },
+          {
+            "event_name": "Bethune-Cookman Wildcats at San Francisco Dons",
+            "sport": "ncaam",
+            "starts_at": "2026-11-29T00:00Z",
+            "selection": "San Francisco Dons",
+            "probability_pct": 66.8,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "75–74"
+          },
+          {
+            "event_name": "Toccoa Falls Eagles at Middle Tennessee Blue Raiders",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T23:30Z",
+            "selection": "Middle Tennessee Blue Raiders",
+            "probability_pct": 100.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "91–56"
+          },
+          {
+            "event_name": "VMI Keydets at Richmond Spiders",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T23:00Z",
+            "selection": "Richmond Spiders",
+            "probability_pct": 84.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "89–87"
+          },
+          {
+            "event_name": "Trinity College of Jacksonville Eagles at Jacksonville Dolphins",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T23:00Z",
+            "selection": "Jacksonville Dolphins",
+            "probability_pct": 99.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "96–60"
+          },
+          {
+            "event_name": "Bucknell Bison at Pennsylvania Quakers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T23:00Z",
+            "selection": "Pennsylvania Quakers",
+            "probability_pct": 88.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "83–68"
+          },
+          {
+            "event_name": "Drake Bulldogs at North Dakota State Bison",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T23:00Z",
+            "selection": "Drake Bulldogs",
+            "probability_pct": 72.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "70–82"
+          },
+          {
+            "event_name": "South Alabama Jaguars at South Dakota State Jackrabbits",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T23:00Z",
+            "selection": "South Dakota State Jackrabbits",
+            "probability_pct": 69.4,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "72–82"
+          },
+          {
+            "event_name": "UC Irvine Anteaters at Seattle U Redhawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T22:00Z",
+            "selection": "Seattle U Redhawks",
+            "probability_pct": 58.3,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "80–83"
+          },
+          {
+            "event_name": "Northern Arizona Lumberjacks at Cal State Bakersfield Roadrunners",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T22:00Z",
+            "selection": "Cal State Bakersfield Roadrunners",
+            "probability_pct": 62.3,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "61–67"
+          },
+          {
+            "event_name": "Weber State Wildcats at Cal State Fullerton Titans",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T22:00Z",
+            "selection": "Cal State Fullerton Titans",
+            "probability_pct": 85.4,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "102–92"
+          },
+          {
+            "event_name": "Lincoln (CA) Oaklanders at UC Riverside Highlanders",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T22:00Z",
+            "selection": "UC Riverside Highlanders",
+            "probability_pct": 100.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "95–45"
+          },
+          {
+            "event_name": "Cal Poly Humboldt Lumberjacks at Nevada Wolf Pack",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T22:00Z",
+            "selection": "Nevada Wolf Pack",
+            "probability_pct": 97.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "87–51"
+          },
+          {
+            "event_name": "Maine Black Bears at Lafayette Leopards",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T21:30Z",
+            "selection": "Lafayette Leopards",
+            "probability_pct": 62.7,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "73–82"
+          },
+          {
+            "event_name": "Tennessee Tech Golden Eagles at Eastern Kentucky Colonels",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T21:00Z",
+            "selection": "Tennessee Tech Golden Eagles",
+            "probability_pct": 61.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "70–95"
+          },
+          {
+            "event_name": "McNeese Cowboys at Louisiana Ragin' Cajuns",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T21:00Z",
+            "selection": "McNeese Cowboys",
+            "probability_pct": 80.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "49–54"
+          },
+          {
+            "event_name": "Drexel Dragons at Mount St. Mary's Mountaineers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T21:00Z",
+            "selection": "Drexel Dragons",
+            "probability_pct": 70.4,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "60–70"
+          },
+          {
+            "event_name": "Delaware Blue Hens at Stony Brook Seawolves",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T21:00Z",
+            "selection": "Stony Brook Seawolves",
+            "probability_pct": 62.4,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "74–69"
+          },
+          {
+            "event_name": "San José State Spartans at Utah Valley Wolverines",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T21:00Z",
+            "selection": "Utah Valley Wolverines",
+            "probability_pct": 76.1,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "66–81"
+          },
+          {
+            "event_name": "Austin Peay Governors at Furman Paladins",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T21:00Z",
+            "selection": "Furman Paladins",
+            "probability_pct": 70.8,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "90–86"
+          },
+          {
+            "event_name": "Northern Colorado Bears at San Diego Toreros",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T21:00Z",
+            "selection": "San Diego Toreros",
+            "probability_pct": 85.4,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "78–66"
+          },
+          {
+            "event_name": "UMass Lowell River Hawks at American University Eagles",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T21:00Z",
+            "selection": "American University Eagles",
+            "probability_pct": 65.0,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "60–63"
+          },
+          {
+            "event_name": "North Texas Mean Green at Boise State Broncos",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T20:30Z",
+            "selection": "Boise State Broncos",
+            "probability_pct": 58.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "84–71"
+          },
+          {
+            "event_name": "Paul Quinn Tigers at Sam Houston Bearkats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T20:30Z",
+            "selection": "Sam Houston Bearkats",
+            "probability_pct": 98.3,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "73–61"
+          },
+          {
+            "event_name": "Merrimack Warriors at Hofstra Pride",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T20:30Z",
+            "selection": "Hofstra Pride",
+            "probability_pct": 64.4,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "54–65"
+          },
+          {
+            "event_name": "Towson Tigers at Buffalo Bulls",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T20:30Z",
+            "selection": "Towson Tigers",
+            "probability_pct": 58.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "69–73"
+          },
+          {
+            "event_name": "Brown Bears at Air Force Falcons",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T20:00Z",
+            "selection": "Brown Bears",
+            "probability_pct": 62.1,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "83–72"
+          },
+          {
+            "event_name": "Northern Illinois Huskies at Eastern Illinois Panthers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T20:00Z",
+            "selection": "Northern Illinois Huskies",
+            "probability_pct": 86.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "68–72"
+          },
+          {
+            "event_name": "Southeast Missouri State Redhawks at Kansas City Roos",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T20:00Z",
+            "selection": "Kansas City Roos",
+            "probability_pct": 59.2,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "91–83"
+          },
+          {
+            "event_name": "UT Rio Grande Valley Vaqueros at UNLV Rebels",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T20:00Z",
+            "selection": "UNLV Rebels",
+            "probability_pct": 77.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "99–76"
+          },
+          {
+            "event_name": "Denver Pioneers at New Mexico State Aggies",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T20:00Z",
+            "selection": "New Mexico State Aggies",
+            "probability_pct": 51.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "65–54"
+          },
+          {
+            "event_name": "Kentucky Christian Knights at UT Martin Skyhawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T20:00Z",
+            "selection": "UT Martin Skyhawks",
+            "probability_pct": 99.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "108–65"
+          },
+          {
+            "event_name": "Liberty Flames at UNC Wilmington Seahawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T20:00Z",
+            "selection": "UNC Wilmington Seahawks",
+            "probability_pct": 53.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "83–80"
+          },
+          {
+            "event_name": "Toledo Rockets at Valparaiso Beacons",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T20:00Z",
+            "selection": "Valparaiso Beacons",
+            "probability_pct": 58.2,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "74–64"
+          },
+          {
+            "event_name": "Western Illinois Leathernecks at Coastal Carolina Chanticleers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T20:00Z",
+            "selection": "Coastal Carolina Chanticleers",
+            "probability_pct": 74.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "60–57"
+          },
+          {
+            "event_name": "East Texas A&M Lions at Marshall Thundering Herd",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Marshall Thundering Herd",
+            "probability_pct": 83.8,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "88–59"
+          },
+          {
+            "event_name": "Ball State Cardinals at Southern Indiana Screaming Eagles",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Ball State Cardinals",
+            "probability_pct": 59.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "60–62"
+          },
+          {
+            "event_name": "Fordham Rams at Harvard Crimson",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Fordham Rams",
+            "probability_pct": 58.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "60–63"
+          },
+          {
+            "event_name": "Southwestern Christian U Eagles at Central Arkansas Bears",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Central Arkansas Bears",
+            "probability_pct": 98.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "120–68"
+          },
+          {
+            "event_name": "Chicago State Cougars at Bradley Braves",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Bradley Braves",
+            "probability_pct": 83.5,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "49–57"
+          },
+          {
+            "event_name": "Le Moyne Dolphins at Niagara Purple Eagles",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Le Moyne Dolphins",
+            "probability_pct": 55.4,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "75–83"
+          },
+          {
+            "event_name": "Marist Red Foxes at George Mason Patriots",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "George Mason Patriots",
+            "probability_pct": 86.3,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "75–42"
+          },
+          {
+            "event_name": "Sacramento State Hornets at Presbyterian Blue Hose",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Presbyterian Blue Hose",
+            "probability_pct": 52.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "74–72"
+          },
+          {
+            "event_name": "The Citadel Bulldogs at High Point Panthers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "High Point Panthers",
+            "probability_pct": 98.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "95–89"
+          },
+          {
+            "event_name": "Prairie View A&M Panthers at Iowa Hawkeyes",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Iowa Hawkeyes",
+            "probability_pct": 98.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "88–47"
+          },
+          {
+            "event_name": "Troy Trojans at Chattanooga Mocs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Chattanooga Mocs",
+            "probability_pct": 63.3,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "80–62"
+          },
+          {
+            "event_name": "Georgia Southern Eagles at UNC Asheville Bulldogs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "UNC Asheville Bulldogs",
+            "probability_pct": 50.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "91–84"
+          },
+          {
+            "event_name": "Delaware State Hornets at North Carolina A&T Aggies",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "North Carolina A&T Aggies",
+            "probability_pct": 69.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "72–61"
+          },
+          {
+            "event_name": "Central Connecticut Blue Devils at Navy Midshipmen",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Central Connecticut Blue Devils",
+            "probability_pct": 52.6,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "50–49"
+          },
+          {
+            "event_name": "North Florida Ospreys at Columbia Lions",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Columbia Lions",
+            "probability_pct": 91.1,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "89–93"
+          },
+          {
+            "event_name": "New College Mighty Banyans at Stetson Hatters",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Stetson Hatters",
+            "probability_pct": 81.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "94–48"
+          },
+          {
+            "event_name": "Manhattan Jaspers at Morgan State Bears",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Morgan State Bears",
+            "probability_pct": 58.3,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "60–86"
+          },
+          {
+            "event_name": "Clinton Golden Bears at Winthrop Eagles",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T19:00Z",
+            "selection": "Winthrop Eagles",
+            "probability_pct": 99.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "107–68"
+          },
+          {
+            "event_name": "Lehigh Mountain Hawks at Pepperdine Waves",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T18:30Z",
+            "selection": "Lehigh Mountain Hawks",
+            "probability_pct": 52.9,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "88–82"
+          },
+          {
+            "event_name": "North Carolina Central Eagles at Gardner-Webb Runnin' Bulldogs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T18:00Z",
+            "selection": "North Carolina Central Eagles",
+            "probability_pct": 52.3,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "82–69"
+          },
+          {
+            "event_name": "Alcorn State Braves at Georgia Tech Yellow Jackets",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T18:00Z",
+            "selection": "Georgia Tech Yellow Jackets",
+            "probability_pct": 98.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "97–77"
+          },
+          {
+            "event_name": "Vermont Catamounts at Colgate Raiders",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T18:00Z",
+            "selection": "Vermont Catamounts",
+            "probability_pct": 61.7,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "63–58"
+          },
+          {
+            "event_name": "Hampton Pirates at Radford Highlanders",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T18:00Z",
+            "selection": "Radford Highlanders",
+            "probability_pct": 62.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "74–54"
+          },
+          {
+            "event_name": "Wofford Terriers at Purdue Fort Wayne Mastodons",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T18:00Z",
+            "selection": "Purdue Fort Wayne Mastodons",
+            "probability_pct": 65.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "92–87"
+          },
+          {
+            "event_name": "IU Columbus Crimson Pride at Indiana State Sycamores",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T18:00Z",
+            "selection": "Indiana State Sycamores",
+            "probability_pct": 96.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "91–41"
+          },
+          {
+            "event_name": "Robert Morris Colonials at Northern Iowa Panthers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T18:00Z",
+            "selection": "Northern Iowa Panthers",
+            "probability_pct": 61.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "71–60"
+          },
+          {
+            "event_name": "Elon Phoenix at NC State Wolfpack",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T17:00Z",
+            "selection": "NC State Wolfpack",
+            "probability_pct": 87.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "96–72"
+          },
+          {
+            "event_name": "St. Thomas Tommies at Princeton Tigers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T17:00Z",
+            "selection": "St. Thomas Tommies",
+            "probability_pct": 61.3,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "77–76"
+          },
+          {
+            "event_name": "Siena Saints at Seton Hall Pirates",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T17:00Z",
+            "selection": "Seton Hall Pirates",
+            "probability_pct": 89.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "92–89"
+          },
+          {
+            "event_name": "Omaha Mavericks at Jacksonville State Gamecocks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T03:30Z",
+            "selection": "Jacksonville State Gamecocks",
+            "probability_pct": 68.7,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "69–78"
+          },
+          {
+            "event_name": "Wichita State Shockers at Kentucky Wildcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T02:00Z",
+            "selection": "Kentucky Wildcats",
+            "probability_pct": 56.9,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "71–73"
+          },
+          {
+            "event_name": "Pacific Tigers at UC Davis Aggies",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T01:00Z",
+            "selection": "Pacific Tigers",
+            "probability_pct": 56.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "61–78"
+          },
+          {
+            "event_name": "Northeastern Huskies at Northwestern Wildcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T01:00Z",
+            "selection": "Northwestern Wildcats",
+            "probability_pct": 82.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "65–61"
+          },
+          {
+            "event_name": "Idaho Vandals at Washington State Cougars",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T01:00Z",
+            "selection": "Washington State Cougars",
+            "probability_pct": 75.3,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "69–61"
+          },
+          {
+            "event_name": "North Dakota State Bison at North Texas Mean Green",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T01:00Z",
+            "selection": "North Texas Mean Green",
+            "probability_pct": 74.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "75–73"
+          },
+          {
+            "event_name": "Missouri State Bears at Oral Roberts Golden Eagles",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T01:00Z",
+            "selection": "Missouri State Bears",
+            "probability_pct": 52.5,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "72–66"
+          },
+          {
+            "event_name": "Lane College Dragons at Little Rock Trojans",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T01:00Z",
+            "selection": "Little Rock Trojans",
+            "probability_pct": 87.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "88–58"
+          },
+          {
+            "event_name": "Oakland Golden Grizzlies at Houston Cougars",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T00:30Z",
+            "selection": "Houston Cougars",
+            "probability_pct": 99.8,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "77–46"
+          },
+          {
+            "event_name": "Charleston Southern Buccaneers at East Tennessee State Buccaneers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T00:00Z",
+            "selection": "East Tennessee State Buccaneers",
+            "probability_pct": 78.0,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "67–76"
+          },
+          {
+            "event_name": "West Virginia Mountaineers at North Carolina Tar Heels",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T00:00Z",
+            "selection": "West Virginia Mountaineers",
+            "probability_pct": 51.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "59–72"
+          },
+          {
+            "event_name": "North Carolina Wesleyan Battling Bishops at East Carolina Pirates",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T00:00Z",
+            "selection": "East Carolina Pirates",
+            "probability_pct": 93.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "92–43"
+          },
+          {
+            "event_name": "Lehigh Mountain Hawks at UC Santa Barbara Gauchos",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T00:00Z",
+            "selection": "UC Santa Barbara Gauchos",
+            "probability_pct": 79.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "75–43"
+          },
+          {
+            "event_name": "UCF Knights at Georgia Bulldogs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-28T00:00Z",
+            "selection": "Georgia Bulldogs",
+            "probability_pct": 68.4,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "76–88"
+          },
+          {
+            "event_name": "Towson Tigers at Pennsylvania Quakers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T23:40Z",
+            "selection": "Pennsylvania Quakers",
+            "probability_pct": 61.6,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "61–72"
+          },
+          {
+            "event_name": "Southern Wesleyan Warriors at South Carolina Upstate Spartans",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T23:00Z",
+            "selection": "South Carolina Upstate Spartans",
+            "probability_pct": 97.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "87–78"
+          },
+          {
+            "event_name": "Bowling Green Falcons at Indiana Hoosiers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T23:00Z",
+            "selection": "Indiana Hoosiers",
+            "probability_pct": 93.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "93–57"
+          },
+          {
+            "event_name": "Western Kentucky Hilltoppers at Illinois Fighting Illini",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T23:00Z",
+            "selection": "Illinois Fighting Illini",
+            "probability_pct": 98.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "116–76"
+          },
+          {
+            "event_name": "Drake Bulldogs at Boise State Broncos",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T22:30Z",
+            "selection": "Boise State Broncos",
+            "probability_pct": 60.4,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "88–71"
+          },
+          {
+            "event_name": "Old Dominion Monarchs at Virginia Tech Hokies",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T22:00Z",
+            "selection": "Virginia Tech Hokies",
+            "probability_pct": 85.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "70–61"
+          },
+          {
+            "event_name": "Marquette Golden Eagles at Texas A&M Aggies",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T22:00Z",
+            "selection": "Marquette Golden Eagles",
+            "probability_pct": 59.8,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "78–76"
+          },
+          {
+            "event_name": "Villanova Wildcats at Kansas Jayhawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T22:00Z",
+            "selection": "Kansas Jayhawks",
+            "probability_pct": 82.3,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "65–50"
+          },
+          {
+            "event_name": "Niagara Purple Eagles at Lafayette Leopards",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T21:30Z",
+            "selection": "Lafayette Leopards",
+            "probability_pct": 68.4,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "82–54"
+          },
+          {
+            "event_name": "Cincinnati Bearcats at Boston College Eagles",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T21:30Z",
+            "selection": "Cincinnati Bearcats",
+            "probability_pct": 75.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "59–70"
+          },
+          {
+            "event_name": "UMBC Retrievers at George Washington Revolutionaries",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T21:00Z",
+            "selection": "George Washington Revolutionaries",
+            "probability_pct": 96.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "91–51"
+          },
+          {
+            "event_name": "Radford Highlanders at American University Eagles",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T21:00Z",
+            "selection": "American University Eagles",
+            "probability_pct": 66.2,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "64–62"
+          },
+          {
+            "event_name": "Arkansas-Pine Bluff Golden Lions at Missouri Tigers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T21:00Z",
+            "selection": "Missouri Tigers",
+            "probability_pct": 100.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "97–61"
+          },
+          {
+            "event_name": "Colgate Raiders at Hofstra Pride",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T20:30Z",
+            "selection": "Hofstra Pride",
+            "probability_pct": 60.4,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "49–75"
+          },
+          {
+            "event_name": "La Salle Explorers at Bucknell Bison",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T20:30Z",
+            "selection": "La Salle Explorers",
+            "probability_pct": 68.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "86–89"
+          },
+          {
+            "event_name": "Bellarmine Knights at Butler Bulldogs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T20:00Z",
+            "selection": "Butler Bulldogs",
+            "probability_pct": 91.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "92–56"
+          },
+          {
+            "event_name": "Auburn Montgomery Senators at UAB Blazers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T20:00Z",
+            "selection": "UAB Blazers",
+            "probability_pct": 99.2,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "102–62"
+          },
+          {
+            "event_name": "Princeton Tigers at UNC Wilmington Seahawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T20:00Z",
+            "selection": "UNC Wilmington Seahawks",
+            "probability_pct": 62.8,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "68–66"
+          },
+          {
+            "event_name": "Texas State Bobcats at Louisiana Tech Bulldogs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T20:00Z",
+            "selection": "Texas State Bobcats",
+            "probability_pct": 83.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "70–78"
+          },
+          {
+            "event_name": "Maine Black Bears at Le Moyne Dolphins",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T19:00Z",
+            "selection": "Maine Black Bears",
+            "probability_pct": 50.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "86–90"
+          },
+          {
+            "event_name": "Navy Midshipmen at Fairfield Stags",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T19:00Z",
+            "selection": "Fairfield Stags",
+            "probability_pct": 60.3,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "75–59"
+          },
+          {
+            "event_name": "Fresno State Bulldogs at South Alabama Jaguars",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T19:00Z",
+            "selection": "Fresno State Bulldogs",
+            "probability_pct": 52.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "61–81"
+          },
+          {
+            "event_name": "Southern Jaguars at Vanderbilt Commodores",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T19:00Z",
+            "selection": "Vanderbilt Commodores",
+            "probability_pct": 99.8,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "111–56"
+          },
+          {
+            "event_name": "Bryant & Stratton (OH) Bobcats at Youngstown State Penguins",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T18:00Z",
+            "selection": "Youngstown State Penguins",
+            "probability_pct": 96.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "96–66"
+          },
+          {
+            "event_name": "UMass Lowell River Hawks at Hampton Pirates",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T18:00Z",
+            "selection": "UMass Lowell River Hawks",
+            "probability_pct": 63.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "55–72"
+          },
+          {
+            "event_name": "Merrimack Warriors at Vermont Catamounts",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T18:00Z",
+            "selection": "Vermont Catamounts",
+            "probability_pct": 65.5,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "57–75"
+          },
+          {
+            "event_name": "St. Thomas Tommies at Liberty Flames",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T17:00Z",
+            "selection": "St. Thomas Tommies",
+            "probability_pct": 52.4,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "76–67"
+          },
+          {
+            "event_name": "Virginia Cavaliers at Xavier Musketeers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T16:00Z",
+            "selection": "Virginia Cavaliers",
+            "probability_pct": 72.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "71–83"
+          },
+          {
+            "event_name": "Pacific Tigers at Omaha Mavericks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T03:30Z",
+            "selection": "Pacific Tigers",
+            "probability_pct": 75.4,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "62–71"
+          },
+          {
+            "event_name": "Jacksonville State Gamecocks at UC Davis Aggies",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T01:00Z",
+            "selection": "UC Davis Aggies",
+            "probability_pct": 52.2,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "68–63"
+          },
+          {
+            "event_name": "DePaul Blue Demons at Pittsburgh Panthers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T00:00Z",
+            "selection": "Pittsburgh Panthers",
+            "probability_pct": 50.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "71–64"
+          },
+          {
+            "event_name": "SMU Mustangs at LSU Tigers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-27T00:00Z",
+            "selection": "LSU Tigers",
+            "probability_pct": 51.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "95–86"
+          },
+          {
+            "event_name": "Saint Mary's Gaels at UCLA Bruins",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T22:00Z",
+            "selection": "UCLA Bruins",
+            "probability_pct": 69.6,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "70–85"
+          },
+          {
+            "event_name": "Utah State Aggies at USC Trojans",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T21:30Z",
+            "selection": "USC Trojans",
+            "probability_pct": 58.1,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "74–78"
+          },
+          {
+            "event_name": "Arkansas Razorbacks at Michigan State Spartans",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T21:30Z",
+            "selection": "Michigan State Spartans",
+            "probability_pct": 66.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "70–67"
+          },
+          {
+            "event_name": "Georgetown Hoyas at Texas Longhorns",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T19:30Z",
+            "selection": "Texas Longhorns",
+            "probability_pct": 86.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "92–83"
+          },
+          {
+            "event_name": "South Carolina Gamecocks at Arizona State Sun Devils",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T19:00Z",
+            "selection": "Arizona State Sun Devils",
+            "probability_pct": 55.8,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "73–80"
+          },
+          {
+            "event_name": "Boston College Eagles at UCF Knights",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T18:30Z",
+            "selection": "Boston College Eagles",
+            "probability_pct": 53.2,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "73–75"
+          },
+          {
+            "event_name": "Oklahoma Sooners at Purdue Boilermakers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T17:00Z",
+            "selection": "Purdue Boilermakers",
+            "probability_pct": 69.5,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "63–70"
+          },
+          {
+            "event_name": "Army Black Knights at UTSA Roadrunners",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T17:00Z",
+            "selection": "UTSA Roadrunners",
+            "probability_pct": 80.0,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "61–79"
+          },
+          {
+            "event_name": "Georgia Bulldogs at Cincinnati Bearcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T16:00Z",
+            "selection": "Cincinnati Bearcats",
+            "probability_pct": 64.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "83–81"
+          },
+          {
+            "event_name": "Incarnate Word Cardinals at Hawai'i Rainbow Warriors",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T04:59Z",
+            "selection": "Hawai'i Rainbow Warriors",
+            "probability_pct": 86.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "83–81"
+          },
+          {
+            "event_name": "Pacific Tigers at Jacksonville State Gamecocks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T03:30Z",
+            "selection": "Pacific Tigers",
+            "probability_pct": 58.1,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "83–76"
+          },
+          {
+            "event_name": "Eastern Washington Eagles at Loyola Marymount Lions",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T02:00Z",
+            "selection": "Loyola Marymount Lions",
+            "probability_pct": 67.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "81–72"
+          },
+          {
+            "event_name": "Mississippi Valley State Delta Devils at New Mexico Lobos",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T02:00Z",
+            "selection": "New Mexico Lobos",
+            "probability_pct": 99.4,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "100–77"
+          },
+          {
+            "event_name": "Northwest Indian RedHawks at Montana State Bobcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T02:00Z",
+            "selection": "Montana State Bobcats",
+            "probability_pct": 100.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "110–43"
+          },
+          {
+            "event_name": "Omaha Mavericks at UC Davis Aggies",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T01:00Z",
+            "selection": "UC Davis Aggies",
+            "probability_pct": 71.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "80–78"
+          },
+          {
+            "event_name": "Cal State Bakersfield Roadrunners at Pepperdine Waves",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T01:00Z",
+            "selection": "Pepperdine Waves",
+            "probability_pct": 63.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "70–68"
+          },
+          {
+            "event_name": "Wake Forest Demon Deacons at Mississippi State Bulldogs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T00:30Z",
+            "selection": "Mississippi State Bulldogs",
+            "probability_pct": 65.5,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "71–78"
+          },
+          {
+            "event_name": "Northeastern Huskies at Wisconsin Badgers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T00:00Z",
+            "selection": "Wisconsin Badgers",
+            "probability_pct": 90.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "91–54"
+          },
+          {
+            "event_name": "Norfolk State Spartans at NC State Wolfpack",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T00:00Z",
+            "selection": "NC State Wolfpack",
+            "probability_pct": 98.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "80–49"
+          },
+          {
+            "event_name": "SMU Mustangs at Utah State Aggies",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T00:00Z",
+            "selection": "Utah State Aggies",
+            "probability_pct": 67.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "93–59"
+          },
+          {
+            "event_name": "Longwood Lancers at George Mason Patriots",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T00:00Z",
+            "selection": "George Mason Patriots",
+            "probability_pct": 84.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "93–58"
+          },
+          {
+            "event_name": "St. Thomas Tommies at UNC Wilmington Seahawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T00:00Z",
+            "selection": "UNC Wilmington Seahawks",
+            "probability_pct": 51.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "86–77"
+          },
+          {
+            "event_name": "Northern Illinois Huskies at SIU Edwardsville Cougars",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T00:00Z",
+            "selection": "Northern Illinois Huskies",
+            "probability_pct": 62.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "65–68"
+          },
+          {
+            "event_name": "Bellarmine Knights at Northern Kentucky Norse",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T00:00Z",
+            "selection": "Northern Kentucky Norse",
+            "probability_pct": 58.9,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "52–66"
+          },
+          {
+            "event_name": "South Carolina Upstate Spartans at The Citadel Bulldogs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T00:00Z",
+            "selection": "The Citadel Bulldogs",
+            "probability_pct": 62.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "72–54"
+          },
+          {
+            "event_name": "UConn Huskies at Duke Blue Devils",
+            "sport": "ncaam",
+            "starts_at": "2026-11-26T00:00:00Z",
+            "selection": "Duke Blue Devils",
+            "probability_pct": 52.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "77–63"
+          },
+          {
+            "event_name": "UAlbany Great Danes at Syracuse Orange",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T23:00Z",
+            "selection": "Syracuse Orange",
+            "probability_pct": 97.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "74–53"
+          },
+          {
+            "event_name": "Bethune-Cookman Wildcats at Richmond Spiders",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T23:00Z",
+            "selection": "Richmond Spiders",
+            "probability_pct": 77.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "86–79"
+          },
+          {
+            "event_name": "Cal State Northridge Matadors at Weber State Wildcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T23:00Z",
+            "selection": "Cal State Northridge Matadors",
+            "probability_pct": 61.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "67–89"
+          },
+          {
+            "event_name": "West Florida Argonauts at Northwestern State Demons",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T23:00Z",
+            "selection": "Northwestern State Demons",
+            "probability_pct": 93.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "71–57"
+          },
+          {
+            "event_name": "Memphis Tigers at Penn State Nittany Lions",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T22:00Z",
+            "selection": "Memphis Tigers",
+            "probability_pct": 63.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "70–83"
+          },
+          {
+            "event_name": "Holy Cross Crusaders at Dartmouth Big Green",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T22:00Z",
+            "selection": "Dartmouth Big Green",
+            "probability_pct": 81.3,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "65–67"
+          },
+          {
+            "event_name": "Alcorn State Braves at Texas State Bobcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T22:00Z",
+            "selection": "Texas State Bobcats",
+            "probability_pct": 99.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "97–70"
+          },
+          {
+            "event_name": "Portland State Vikings at UC Riverside Highlanders",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T22:00Z",
+            "selection": "UC Riverside Highlanders",
+            "probability_pct": 58.2,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "65–72"
+          },
+          {
+            "event_name": "Southern Jaguars at Nebraska Cornhuskers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T22:00Z",
+            "selection": "Nebraska Cornhuskers",
+            "probability_pct": 99.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "101–72"
+          },
+          {
+            "event_name": "South Carolina Gamecocks at USC Trojans",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T21:30Z",
+            "selection": "USC Trojans",
+            "probability_pct": 85.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "71–69"
+          },
+          {
+            "event_name": "Prairie View A&M Panthers at Marshall Thundering Herd",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T21:00Z",
+            "selection": "Marshall Thundering Herd",
+            "probability_pct": 87.2,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "64–58"
+          },
+          {
+            "event_name": "Georgia State Panthers at Florida Gulf Coast Eagles",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T21:00Z",
+            "selection": "Georgia State Panthers",
+            "probability_pct": 62.0,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "77–72"
+          },
+          {
+            "event_name": "Liberty Flames at Princeton Tigers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T21:00Z",
+            "selection": "Liberty Flames",
+            "probability_pct": 58.8,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "79–72"
+          },
+          {
+            "event_name": "Grambling Tigers at LSU New Orleans Privateers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T21:00Z",
+            "selection": "Grambling Tigers",
+            "probability_pct": 53.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "80–81"
+          },
+          {
+            "event_name": "Bethesda Flames at Utah Tech Trailblazers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T21:00Z",
+            "selection": "Utah Tech Trailblazers",
+            "probability_pct": 100.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "124–54"
+          },
+          {
+            "event_name": "Arkansas State Red Wolves at Florida International Panthers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T20:30Z",
+            "selection": "Florida International Panthers",
+            "probability_pct": 58.3,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "88–92"
+          },
+          {
+            "event_name": "Jackson State Tigers at Oklahoma State Cowboys",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T20:00Z",
+            "selection": "Oklahoma State Cowboys",
+            "probability_pct": 99.4,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "93–58"
+          },
+          {
+            "event_name": "Akron Zips at App State Mountaineers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T20:00Z",
+            "selection": "Akron Zips",
+            "probability_pct": 51.1,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "76–66"
+          },
+          {
+            "event_name": "Texas A&M Aggies at Xavier Musketeers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T19:30Z",
+            "selection": "Texas A&M Aggies",
+            "probability_pct": 62.9,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "88–83"
+          },
+          {
+            "event_name": "Johnson & Wales Griffins at Brown Bears",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T19:00Z",
+            "selection": "Brown Bears",
+            "probability_pct": 99.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "98–52"
+          },
+          {
+            "event_name": "Abilene Christian Wildcats at South Dakota State Jackrabbits",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T19:00Z",
+            "selection": "South Dakota State Jackrabbits",
+            "probability_pct": 82.8,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "95–101"
+          },
+          {
+            "event_name": "Manhattan Jaspers at NJIT Highlanders",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T19:00Z",
+            "selection": "Manhattan Jaspers",
+            "probability_pct": 53.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "70–81"
+          },
+          {
+            "event_name": "Warner Royals at North Florida Ospreys",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T19:00Z",
+            "selection": "North Florida Ospreys",
+            "probability_pct": 84.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "100–68"
+          },
+          {
+            "event_name": "Saint Peter's Peacocks at Columbia Lions",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T19:00Z",
+            "selection": "Columbia Lions",
+            "probability_pct": 93.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "65–44"
+          },
+          {
+            "event_name": "Montreat Cavaliers at Western Carolina Catamounts",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T19:00Z",
+            "selection": "Western Carolina Catamounts",
+            "probability_pct": 92.4,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "100–42"
+          },
+          {
+            "event_name": "Arkansas-Pine Bluff Golden Lions at South Dakota Coyotes",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T19:00Z",
+            "selection": "South Dakota Coyotes",
+            "probability_pct": 94.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "86–50"
+          },
+          {
+            "event_name": "Arizona State Sun Devils at LSU Tigers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T19:00Z",
+            "selection": "LSU Tigers",
+            "probability_pct": 62.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "94–92"
+          },
+          {
+            "event_name": "Tulane Green Wave at Davidson Wildcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T18:30Z",
+            "selection": "Davidson Wildcats",
+            "probability_pct": 79.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "74–47"
+          },
+          {
+            "event_name": "Eastern Kentucky Colonels at Miami (OH) RedHawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T18:00Z",
+            "selection": "Miami (OH) RedHawks",
+            "probability_pct": 82.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "85–72"
+          },
+          {
+            "event_name": "Southern Utah Thunderbirds at Long Beach State Beach",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T18:00Z",
+            "selection": "Long Beach State Beach",
+            "probability_pct": 56.2,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "65–64"
+          },
+          {
+            "event_name": "Lindenwood Lions at Stony Brook Seawolves",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T18:00Z",
+            "selection": "Stony Brook Seawolves",
+            "probability_pct": 74.1,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "69–63"
+          },
+          {
+            "event_name": "Yale Bulldogs at Wright State Raiders",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T17:30Z",
+            "selection": "Wright State Raiders",
+            "probability_pct": 79.2,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "70–72"
+          },
+          {
+            "event_name": "Vermont State Randolph Knights at Fairleigh Dickinson Knights",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T17:00Z",
+            "selection": "Fairleigh Dickinson Knights",
+            "probability_pct": 90.4,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "123–48"
+          },
+          {
+            "event_name": "Penn State Abington Nittany Lions at Saint Joseph's Hawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T17:00Z",
+            "selection": "Saint Joseph's Hawks",
+            "probability_pct": 99.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "104–48"
+          },
+          {
+            "event_name": "Virginia Cavaliers at Marquette Golden Eagles",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T17:00Z",
+            "selection": "Virginia Cavaliers",
+            "probability_pct": 52.2,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "54–60"
+          },
+          {
+            "event_name": "Mercy Mavericks at Fordham Rams",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T16:00Z",
+            "selection": "Fordham Rams",
+            "probability_pct": 93.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "104–56"
+          },
+          {
+            "event_name": "Northern Iowa Panthers at Charlotte 49ers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T16:00Z",
+            "selection": "Charlotte 49ers",
+            "probability_pct": 69.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "85–72"
+          },
+          {
+            "event_name": "Rice Owls at Ohio Bobcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T16:00Z",
+            "selection": "Ohio Bobcats",
+            "probability_pct": 67.0,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "74–82"
+          },
+          {
+            "event_name": "St. Bonaventure Bonnies at Belmont Bruins",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T15:00Z",
+            "selection": "St. Bonaventure Bonnies",
+            "probability_pct": 56.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "68–71"
+          },
+          {
+            "event_name": "Gonzaga Bulldogs at Kansas St Wildcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T05:30:00Z",
+            "selection": "Gonzaga Bulldogs",
+            "probability_pct": 87.0,
+            "market_probability_pct": 89.8,
+            "result": "win",
+            "score": "61–101"
+          },
+          {
+            "event_name": "Colorado Buffaloes at Stanford Cardinal",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T04:59:00Z",
+            "selection": "Stanford Cardinal",
+            "probability_pct": 54.1,
+            "market_probability_pct": 55.8,
+            "result": "loss",
+            "score": "65–70"
+          },
+          {
+            "event_name": "Oregon Ducks at St. John's Red Storm",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T03:30:00Z",
+            "selection": "St. John's Red Storm",
+            "probability_pct": 79.5,
+            "market_probability_pct": 63.7,
+            "result": "win",
+            "score": "90–79"
+          },
+          {
+            "event_name": "Baylor Bears at Alabama Crimson Tide",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T03:00:00Z",
+            "selection": "Baylor Bears",
+            "probability_pct": 53.7,
+            "market_probability_pct": 47.2,
+            "result": "win",
+            "score": "63–68"
+          },
+          {
+            "event_name": "Saint Louis Billikens at Grand Canyon Lopes",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T02:55Z",
+            "selection": "Saint Louis Billikens",
+            "probability_pct": 60.9,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "91–88"
+          },
+          {
+            "event_name": "Sam Houston St Bearkats at Washington St Cougars",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T02:00:00Z",
+            "selection": "Sam Houston Bearkats",
+            "probability_pct": 53.0,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "80–73"
+          },
+          {
+            "event_name": "Idaho State Bengals at Boise State Broncos",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T02:00:00Z",
+            "selection": "Boise State Broncos",
+            "probability_pct": 90.0,
+            "market_probability_pct": 93.2,
+            "result": "win",
+            "score": "88–71"
+          },
+          {
+            "event_name": "Evansville Purple Aces at Missouri Tigers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T02:00:00Z",
+            "selection": "Missouri Tigers",
+            "probability_pct": 99.0,
+            "market_probability_pct": 97.3,
+            "result": "win",
+            "score": "78–67"
+          },
+          {
+            "event_name": "UNC Asheville Bulldogs at Florida St Seminoles",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T02:00:00Z",
+            "selection": "Florida State Seminoles",
+            "probability_pct": 96.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "97–61"
+          },
+          {
+            "event_name": "UNC Greensboro Spartans at UC Santa Barbara Gauchos",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T02:00:00Z",
+            "selection": "UC Santa Barbara Gauchos",
+            "probability_pct": 86.1,
+            "market_probability_pct": 93.1,
+            "result": "win",
+            "score": "85–65"
+          },
+          {
+            "event_name": "Louisiana Christian Wildcats at Louisiana Ragin' Cajuns",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:30Z",
+            "selection": "Louisiana Ragin' Cajuns",
+            "probability_pct": 82.2,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "91–24"
+          },
+          {
+            "event_name": "UTEP Miners at Charleston Cougars",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:30:00Z",
+            "selection": "Charleston Cougars",
+            "probability_pct": 54.6,
+            "market_probability_pct": 51.5,
+            "result": "loss",
+            "score": "69–80"
+          },
+          {
+            "event_name": "Army Black Knights at Air Force Falcons",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:00Z",
+            "selection": "Army Black Knights",
+            "probability_pct": 52.1,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "88–79"
+          },
+          {
+            "event_name": "Arkansas Baptist Buffaloes at Little Rock Trojans",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:00Z",
+            "selection": "Little Rock Trojans",
+            "probability_pct": 97.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "82–47"
+          },
+          {
+            "event_name": "Oral Roberts Golden Eagles at UT-Arlington Mavericks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:00:00Z",
+            "selection": "UT Arlington Mavericks",
+            "probability_pct": 65.2,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "80–84"
+          },
+          {
+            "event_name": "Bucknell Bison at Cornell Big Red",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:00:00Z",
+            "selection": "Cornell Big Red",
+            "probability_pct": 86.3,
+            "market_probability_pct": 81.8,
+            "result": "win",
+            "score": "92–71"
+          },
+          {
+            "event_name": "Green Bay Phoenix at UMKC Kangaroos",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:00:00Z",
+            "selection": "Green Bay Phoenix",
+            "probability_pct": 53.1,
+            "market_probability_pct": 48.6,
+            "result": "win",
+            "score": "72–77"
+          },
+          {
+            "event_name": "Drexel Dragons at Pennsylvania Quakers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:00:00Z",
+            "selection": "Pennsylvania Quakers",
+            "probability_pct": 66.2,
+            "market_probability_pct": 70.6,
+            "result": "win",
+            "score": "89–74"
+          },
+          {
+            "event_name": "Lipscomb Bisons at Auburn Tigers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:00:00Z",
+            "selection": "Auburn Tigers",
+            "probability_pct": 93.8,
+            "market_probability_pct": 96.0,
+            "result": "win",
+            "score": "101–66"
+          },
+          {
+            "event_name": "Texas Tech Red Raiders at Louisville Cardinals",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:00:00Z",
+            "selection": "Texas Tech Red Raiders",
+            "probability_pct": 77.2,
+            "market_probability_pct": 62.5,
+            "result": "loss",
+            "score": "72–64"
+          },
+          {
+            "event_name": "Central Michigan Chippewas at Notre Dame Fighting Irish",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:00:00Z",
+            "selection": "Notre Dame Fighting Irish",
+            "probability_pct": 94.8,
+            "market_probability_pct": 94.1,
+            "result": "win",
+            "score": "88–70"
+          },
+          {
+            "event_name": "Clemson Tigers at Washington Huskies",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:00:00Z",
+            "selection": "Clemson Tigers",
+            "probability_pct": 62.0,
+            "market_probability_pct": 54.0,
+            "result": "loss",
+            "score": "64–63"
+          },
+          {
+            "event_name": "Florida A&M Rattlers at South Alabama Jaguars",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:00:00Z",
+            "selection": "South Alabama Jaguars",
+            "probability_pct": 88.9,
+            "market_probability_pct": 92.8,
+            "result": "win",
+            "score": "74–49"
+          },
+          {
+            "event_name": "Alabama A&M Bulldogs at North Alabama Lions",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:00:00Z",
+            "selection": "North Alabama Lions",
+            "probability_pct": 63.1,
+            "market_probability_pct": 58.3,
+            "result": "win",
+            "score": "77–74"
+          },
+          {
+            "event_name": "Purdue Fort Wayne Mastodons at Southeast Missouri State Redhawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:30Z",
+            "selection": "Purdue Fort Wayne Mastodons",
+            "probability_pct": 52.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "75–80"
+          },
+          {
+            "event_name": "Arlington Baptist Patriots at East Texas A&M Lions",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:30Z",
+            "selection": "East Texas A&M Lions",
+            "probability_pct": 99.3,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "79–51"
+          },
+          {
+            "event_name": "High Point Panthers at Duquesne Dukes",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:30:39Z",
+            "selection": "High Point Panthers",
+            "probability_pct": 89.0,
+            "market_probability_pct": 80.3,
+            "result": "win",
+            "score": "70–75"
+          },
+          {
+            "event_name": "West Georgia Wolves at Tennessee Tech Golden Eagles",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:30:00Z",
+            "selection": "Tennessee Tech Golden Eagles",
+            "probability_pct": 91.1,
+            "market_probability_pct": 91.0,
+            "result": "win",
+            "score": "124–85"
+          },
+          {
+            "event_name": "Alcorn St Braves at Louisiana Tech Bulldogs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:30:00Z",
+            "selection": "Louisiana Tech Bulldogs",
+            "probability_pct": 91.5,
+            "market_probability_pct": 91.8,
+            "result": "win",
+            "score": "83–41"
+          },
+          {
+            "event_name": "Houston Christian Huskies at UL Monroe Warhawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:30:00Z",
+            "selection": "Houston Christian Huskies",
+            "probability_pct": 53.6,
+            "market_probability_pct": 54.5,
+            "result": "win",
+            "score": "58–84"
+          },
+          {
+            "event_name": "Gardner-Webb Runnin' Bulldogs at Bowling Green Falcons",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00Z",
+            "selection": "Bowling Green Falcons",
+            "probability_pct": 84.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "91–65"
+          },
+          {
+            "event_name": "Mount St. Mary's Mountaineers at Morgan State Bears",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00Z",
+            "selection": "Morgan State Bears",
+            "probability_pct": 51.0,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "74–75"
+          },
+          {
+            "event_name": "Rider Broncs at Loyola Maryland Greyhounds",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00Z",
+            "selection": "Loyola Maryland Greyhounds",
+            "probability_pct": 59.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "71–54"
+          },
+          {
+            "event_name": "Campbell Fighting Camels at Coastal Carolina Chanticleers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Campbell Fighting Camels",
+            "probability_pct": 52.9,
+            "market_probability_pct": 44.6,
+            "result": "win",
+            "score": "66–70"
+          },
+          {
+            "event_name": "Stetson Hatters at South Florida Bulls",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "South Florida Bulls",
+            "probability_pct": 94.5,
+            "market_probability_pct": 92.3,
+            "result": "win",
+            "score": "100–67"
+          },
+          {
+            "event_name": "Samford Bulldogs at Georgia Tech Yellow Jackets",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Georgia Tech Yellow Jackets",
+            "probability_pct": 73.1,
+            "market_probability_pct": 81.3,
+            "result": "loss",
+            "score": "81–92"
+          },
+          {
+            "event_name": "Tarleton State Texans at Weber State Wildcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Tarleton State Texans",
+            "probability_pct": 62.4,
+            "market_probability_pct": 51.4,
+            "result": "loss",
+            "score": "89–87"
+          },
+          {
+            "event_name": "Vermont Catamounts at Siena Saints",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Vermont Catamounts",
+            "probability_pct": 57.6,
+            "market_probability_pct": 43.4,
+            "result": "loss",
+            "score": "98–88"
+          },
+          {
+            "event_name": "Jacksonville Dolphins at Indiana Hoosiers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Indiana Hoosiers",
+            "probability_pct": 97.3,
+            "market_probability_pct": 97.2,
+            "result": "win",
+            "score": "82–64"
+          },
+          {
+            "event_name": "Coppin St Eagles at Villanova Wildcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Villanova Wildcats",
+            "probability_pct": 98.9,
+            "market_probability_pct": 97.3,
+            "result": "win",
+            "score": "70–52"
+          },
+          {
+            "event_name": "Binghamton Bearcats at Lehigh Mountain Hawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Lehigh Mountain Hawks",
+            "probability_pct": 76.8,
+            "market_probability_pct": 76.2,
+            "result": "loss",
+            "score": "83–90"
+          },
+          {
+            "event_name": "Georgia Southern Eagles at Bellarmine Knights",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Georgia Southern Eagles",
+            "probability_pct": 61.0,
+            "market_probability_pct": 55.5,
+            "result": "loss",
+            "score": "82–67"
+          },
+          {
+            "event_name": "Boston Univ. Terriers at Harvard Crimson",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Harvard Crimson",
+            "probability_pct": 60.8,
+            "market_probability_pct": 64.4,
+            "result": "loss",
+            "score": "72–81"
+          },
+          {
+            "event_name": "Delaware St Hornets at Chattanooga Mocs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Chattanooga Mocs",
+            "probability_pct": 87.4,
+            "market_probability_pct": 90.4,
+            "result": "win",
+            "score": "79–66"
+          },
+          {
+            "event_name": "New Hampshire Wildcats at Seton Hall Pirates",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Seton Hall Pirates",
+            "probability_pct": 88.9,
+            "market_probability_pct": 94.1,
+            "result": "win",
+            "score": "73–27"
+          },
+          {
+            "event_name": "Vanderbilt Commodores at Ohio State Buckeyes",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Vanderbilt Commodores",
+            "probability_pct": 70.8,
+            "market_probability_pct": 54.7,
+            "result": "win",
+            "score": "66–72"
+          },
+          {
+            "event_name": "Milwaukee Panthers at Florida Gators",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Florida Gators",
+            "probability_pct": 99.5,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "76–67"
+          },
+          {
+            "event_name": "Bryant Bulldogs at Marist Red Foxes",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Marist Red Foxes",
+            "probability_pct": 66.3,
+            "market_probability_pct": 63.9,
+            "result": "win",
+            "score": "58–57"
+          },
+          {
+            "event_name": "Nevada Wolf Pack at Santa Clara Broncos",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Nevada Wolf Pack",
+            "probability_pct": 54.0,
+            "market_probability_pct": 51.4,
+            "result": "win",
+            "score": "66–85"
+          },
+          {
+            "event_name": "UMBC Retrievers at Iowa Hawkeyes",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Iowa Hawkeyes",
+            "probability_pct": 98.6,
+            "market_probability_pct": 96.2,
+            "result": "win",
+            "score": "87–48"
+          },
+          {
+            "event_name": "Hampton Pirates at Old Dominion Monarchs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Old Dominion Monarchs",
+            "probability_pct": 76.1,
+            "market_probability_pct": 77.0,
+            "result": "win",
+            "score": "71–59"
+          },
+          {
+            "event_name": "Charleston Southern Buccaneers at James Madison Dukes",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "James Madison Dukes",
+            "probability_pct": 79.3,
+            "market_probability_pct": 88.0,
+            "result": "win",
+            "score": "82–58"
+          },
+          {
+            "event_name": "Lamar Cardinals at Robert Morris Colonials",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T23:30:00Z",
+            "selection": "Lamar Cardinals",
+            "probability_pct": 59.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "62–87"
+          },
+          {
+            "event_name": "Elon Phoenix at Furman Paladins",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T23:30:00Z",
+            "selection": "Furman Paladins",
+            "probability_pct": 65.4,
+            "market_probability_pct": 76.8,
+            "result": "win",
+            "score": "82–60"
+          },
+          {
+            "event_name": "Sacred Heart Pioneers at Rutgers Scarlet Knights",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T23:00:00Z",
+            "selection": "Rutgers Scarlet Knights",
+            "probability_pct": 95.9,
+            "market_probability_pct": 95.3,
+            "result": "win",
+            "score": "106–73"
+          },
+          {
+            "event_name": "Mercer Bears at Florida Atlantic Owls",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T23:00:00Z",
+            "selection": "Florida Atlantic Owls",
+            "probability_pct": 70.0,
+            "market_probability_pct": 72.0,
+            "result": "win",
+            "score": "95–84"
+          },
+          {
+            "event_name": "Eastern Michigan Eagles at Kennesaw St Owls",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T23:00:00Z",
+            "selection": "Kennesaw State Owls",
+            "probability_pct": 65.8,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "56–60"
+          },
+          {
+            "event_name": "Southern Indiana Screaming Eagles at VMI Keydets",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T23:00:00Z",
+            "selection": "VMI Keydets",
+            "probability_pct": 66.0,
+            "market_probability_pct": 66.9,
+            "result": "win",
+            "score": "87–83"
+          },
+          {
+            "event_name": "Queens University Royals at Wofford Terriers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T23:00:00Z",
+            "selection": "Queens University Royals",
+            "probability_pct": 51.1,
+            "market_probability_pct": 50.0,
+            "result": "loss",
+            "score": "86–77"
+          },
+          {
+            "event_name": "DePaul Blue Demons at Purdue Boilermakers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T23:00:00Z",
+            "selection": "Purdue Boilermakers",
+            "probability_pct": 57.0,
+            "market_probability_pct": 62.7,
+            "result": "loss",
+            "score": "56–65"
+          },
+          {
+            "event_name": "Emerson Lions at Quinnipiac Bobcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T22:30Z",
+            "selection": "Quinnipiac Bobcats",
+            "probability_pct": 99.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "85–57"
+          },
+          {
+            "event_name": "Kent State Golden Flashes at Wyoming Cowboys",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T22:30:00Z",
+            "selection": "Wyoming Cowboys",
+            "probability_pct": 85.3,
+            "market_probability_pct": 78.9,
+            "result": "loss",
+            "score": "75–78"
+          },
+          {
+            "event_name": "Creighton Bluejays at Michigan Wolverines",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T22:30:00Z",
+            "selection": "Michigan Wolverines",
+            "probability_pct": 68.1,
+            "market_probability_pct": 65.4,
+            "result": "loss",
+            "score": "73–99"
+          },
+          {
+            "event_name": "Providence Friars at Arizona Wildcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T22:00Z",
+            "selection": "Arizona Wildcats",
+            "probability_pct": 79.0,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "84–66"
+          },
+          {
+            "event_name": "Bloomsburg Huskies at Wagner Seahawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T22:00Z",
+            "selection": "Wagner Seahawks",
+            "probability_pct": 84.8,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "96–44"
+          },
+          {
+            "event_name": "San Diego St Aztecs at Iowa State Cyclones",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T22:00:00Z",
+            "selection": "Iowa State Cyclones",
+            "probability_pct": 70.2,
+            "market_probability_pct": 74.1,
+            "result": "win",
+            "score": "81–68"
+          },
+          {
+            "event_name": "Illinois St Redbirds at Tulsa Golden Hurricane",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T21:30:00Z",
+            "selection": "Tulsa Golden Hurricane",
+            "probability_pct": 56.9,
+            "market_probability_pct": 51.7,
+            "result": "loss",
+            "score": "67–79"
+          },
+          {
+            "event_name": "New Haven Chargers at Lindenwood Lions",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T21:00:00Z",
+            "selection": "Lindenwood Lions",
+            "probability_pct": 50.1,
+            "market_probability_pct": 54.4,
+            "result": "loss",
+            "score": "60–63"
+          },
+          {
+            "event_name": "Arkansas State Red Wolves at Long Beach State Beach",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T20:45Z",
+            "selection": "Arkansas State Red Wolves",
+            "probability_pct": 64.7,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "81–106"
+          },
+          {
+            "event_name": "Appalachian St Mountaineers at Yale Bulldogs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T20:00:00Z",
+            "selection": "App State Mountaineers",
+            "probability_pct": 56.3,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "57–50"
+          },
+          {
+            "event_name": "Miami Hurricanes at TCU Horned Frogs",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T20:00:00Z",
+            "selection": "Miami Hurricanes",
+            "probability_pct": 70.7,
+            "market_probability_pct": 70.5,
+            "result": "loss",
+            "score": "84–71"
+          },
+          {
+            "event_name": "Tennessee Volunteers at Maryland Terrapins",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T20:00:00Z",
+            "selection": "Tennessee Volunteers",
+            "probability_pct": 70.0,
+            "market_probability_pct": 65.0,
+            "result": "win",
+            "score": "64–72"
+          },
+          {
+            "event_name": "North Dakota Fighting Hawks at Detroit Mercy Titans",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T20:00:00Z",
+            "selection": "North Dakota Fighting Hawks",
+            "probability_pct": 76.4,
+            "market_probability_pct": 61.8,
+            "result": "win",
+            "score": "67–77"
+          },
+          {
+            "event_name": "Ole Miss Rebels at BYU Cougars",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T19:30:00Z",
+            "selection": "Ole Miss Rebels",
+            "probability_pct": 50.1,
+            "market_probability_pct": 49.2,
+            "result": "win",
+            "score": "63–73"
+          },
+          {
+            "event_name": "San Francisco Dons at Oregon State Beavers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T19:00Z",
+            "selection": "Oregon State Beavers",
+            "probability_pct": 74.8,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "87–73"
+          },
+          {
+            "event_name": "Oregon St Beavers at San Francisco Dons",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T19:00:00Z",
+            "selection": "Oregon State Beavers",
+            "probability_pct": 80.2,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "73–87"
+          },
+          {
+            "event_name": "Oklahoma Sooners at Pittsburgh Panthers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T18:30Z",
+            "selection": "Pittsburgh Panthers",
+            "probability_pct": 54.3,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "79–68"
+          },
+          {
+            "event_name": "UIC Flames at Rice Owls",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T18:30:00Z",
+            "selection": "UIC Flames",
+            "probability_pct": 72.2,
+            "market_probability_pct": 66.2,
+            "result": "loss",
+            "score": "68–67"
+          },
+          {
+            "event_name": "Pittsburgh Panthers at Oklahoma Sooners",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T18:30:00Z",
+            "selection": "Pittsburgh Panthers",
+            "probability_pct": 64.1,
+            "market_probability_pct": 54.9,
+            "result": "win",
+            "score": "68–79"
+          },
+          {
+            "event_name": "Vermont State Randolph Knights at Stonehill Skyhawks",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T18:00Z",
+            "selection": "Stonehill Skyhawks",
+            "probability_pct": 87.9,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "112–64"
+          },
+          {
+            "event_name": "Southern Utah Thunderbirds at Florida International Panthers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T18:00Z",
+            "selection": "Florida International Panthers",
+            "probability_pct": 77.3,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "81–66"
+          },
+          {
+            "event_name": "SE Louisiana Lions at Northern Colorado Bears",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T17:30Z",
+            "selection": "Northern Colorado Bears",
+            "probability_pct": 62.3,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "60–70"
+          },
+          {
+            "event_name": "Belmont Bruins at Akron Zips",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T17:30:00Z",
+            "selection": "Belmont Bruins",
+            "probability_pct": 54.4,
+            "market_probability_pct": 41.6,
+            "result": "loss",
+            "score": "87–64"
+          },
+          {
+            "event_name": "Ohio Bobcats at New Mexico State Aggies",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T16:00Z",
+            "selection": "Ohio Bobcats",
+            "probability_pct": 63.6,
+            "market_probability_pct": null,
+            "result": "win",
+            "score": "68–69"
+          },
+          {
+            "event_name": "New Mexico St Aggies at Ohio Bobcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T16:00:00Z",
+            "selection": "Ohio Bobcats",
+            "probability_pct": 69.4,
+            "market_probability_pct": 63.6,
+            "result": "win",
+            "score": "69–68"
+          },
+          {
+            "event_name": "Wright St Raiders at St. Bonaventure Bonnies",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T15:00:00Z",
+            "selection": "Wright State Raiders",
+            "probability_pct": 63.7,
+            "market_probability_pct": null,
+            "result": "loss",
+            "score": "72–70"
+          },
+          {
+            "event_name": "San José St Spartans at UC San Diego Tritons",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T04:59:00Z",
+            "selection": "UC San Diego Tritons",
+            "probability_pct": 51.5,
+            "market_probability_pct": 53.7,
+            "result": "loss",
+            "score": "79–88"
+          },
+          {
+            "event_name": "Colorado St Rams at Arizona Wildcats",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T04:30:00Z",
+            "selection": "Arizona Wildcats",
+            "probability_pct": 86.9,
+            "market_probability_pct": 91.7,
+            "result": "win",
+            "score": "96–83"
+          },
           {
             "event_name": "Eastern Washington Eagles at UNLV Rebels",
             "sport": "ncaam",
@@ -75516,8 +78236,8 @@
             "selection": "UNLV Rebels",
             "probability_pct": 83.5,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "82–61"
           },
           {
             "event_name": "Alabama State Hornets at California Golden Bears",
@@ -75526,8 +78246,8 @@
             "selection": "California Golden Bears",
             "probability_pct": 92.0,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "96–54"
           },
           {
             "event_name": "UNC Greensboro Spartans at Pepperdine Waves",
@@ -75536,8 +78256,8 @@
             "selection": "Pepperdine Waves",
             "probability_pct": 60.5,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "89–62"
           },
           {
             "event_name": "VCU Rams at Providence Friars",
@@ -75546,8 +78266,8 @@
             "selection": "VCU Rams",
             "probability_pct": 61.4,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "72–66"
           },
           {
             "event_name": "Dickinson State Blue Hawks at Idaho Vandals",
@@ -75556,8 +78276,8 @@
             "selection": "Idaho Vandals",
             "probability_pct": 94.0,
             "market_probability_pct": null,
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "88–47"
           },
           {
             "event_name": "Monmouth Hawks at North Carolina Tar Heels",
@@ -87642,6 +90362,16 @@
             "score": "64–76"
           },
           {
+            "event_name": "Campbell Fighting Camels at Coastal Carolina Chanticleers",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T00:00:00Z",
+            "selection": "Campbell Fighting Camels",
+            "probability_pct": 52.9,
+            "market_probability_pct": 44.6,
+            "result": "win",
+            "score": "66–70"
+          },
+          {
             "event_name": "UNC Asheville Bulldogs at West Georgia Wolves",
             "sport": "ncaam",
             "starts_at": "2026-11-12T00:00:00Z",
@@ -87660,6 +90390,16 @@
             "market_probability_pct": 45.3,
             "result": "win",
             "score": "78–87"
+          },
+          {
+            "event_name": "Baylor Bears at Alabama Crimson Tide",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T03:00:00Z",
+            "selection": "Baylor Bears",
+            "probability_pct": 53.7,
+            "market_probability_pct": 47.2,
+            "result": "win",
+            "score": "63–68"
           },
           {
             "event_name": "Ohio Bobcats at South Alabama Jaguars",
@@ -87682,6 +90422,16 @@
             "score": "76–68"
           },
           {
+            "event_name": "Green Bay Phoenix at UMKC Kangaroos",
+            "sport": "ncaam",
+            "starts_at": "2026-11-25T01:00:00Z",
+            "selection": "Green Bay Phoenix",
+            "probability_pct": 53.1,
+            "market_probability_pct": 48.6,
+            "result": "win",
+            "score": "72–77"
+          },
+          {
             "event_name": "Loyola Marymount Lions at Troy Trojans",
             "sport": "ncaam",
             "starts_at": "2026-11-11T00:00:00Z",
@@ -87702,6 +90452,16 @@
             "score": "64–69"
           },
           {
+            "event_name": "Ole Miss Rebels at BYU Cougars",
+            "sport": "ncaam",
+            "starts_at": "2026-11-24T19:30:00Z",
+            "selection": "Ole Miss Rebels",
+            "probability_pct": 50.1,
+            "market_probability_pct": 49.2,
+            "result": "win",
+            "score": "63–73"
+          },
+          {
             "event_name": "Miami (OH) RedHawks at James Madison Dukes",
             "sport": "ncaam",
             "starts_at": "2026-11-03T00:03:36Z",
@@ -87714,7 +90474,7 @@
         ],
         "reportable": true,
         "minimum_picks_to_read": 50,
-        "refreshed_at": "2026-11-24T18:45:01.244083+00:00"
+        "refreshed_at": "2026-11-29T02:24:56.117334+00:00"
       },
       "ncaaf": {
         "available": true,
