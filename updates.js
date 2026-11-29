@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1129B",
+  "tag": "Fix",
+  "title": "Scores for games against small-college opponents",
+  "items": [
+   "Basketball games against schools outside Division I, such as Winthrop vs. Clinton College or Nevada vs. Humboldt State, now pick up their final score even when the two schedules spell the opponent differently."
+  ]
+ },
+ {
   "date": "Build 1129S642",
   "tag": "Data",
   "title": "Engine publication refreshed",
