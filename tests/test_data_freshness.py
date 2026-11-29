@@ -64,6 +64,22 @@ class UnsettledTests(unittest.TestCase):
         m = _match("A", "B", "2026-09-03T23:00:00Z", status="FINISHED", score={"home": 28, "away": 17})
         self.assertFalse(data_freshness._unsettled(m, NOW))
 
+    def test_date_only_kickoff_is_not_late_while_its_day_is_still_on(self):
+        """04:00Z in September is midnight Eastern, a placeholder for 'some time today'.
+
+        Judged as a real kickoff it went "unsettled" at 12:00Z, hours before a
+        Saturday game had started; the scheduled runs failed every weekend on it.
+        """
+        m = _match("Alabama", "Auburn", "2026-09-05T04:00:00Z")
+        self.assertFalse(data_freshness._unsettled(m, NOW))
+        evening = NOW.replace(hour=23)
+        self.assertFalse(data_freshness._unsettled(m, evening))
+
+    def test_date_only_kickoff_is_late_once_its_day_and_the_grace_are_over(self):
+        m = _match("Alabama", "Auburn", "2026-09-05T04:00:00Z")
+        next_noon = NOW + datetime.timedelta(days=1)
+        self.assertTrue(data_freshness._unsettled(m, next_noon))
+
     def test_missing_kickoff_is_not_reported(self):
         """No kickoff means no expectation; it cannot be judged late."""
         self.assertFalse(data_freshness._unsettled(_match("A", "B", None), NOW))

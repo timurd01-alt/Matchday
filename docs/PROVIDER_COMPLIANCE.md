@@ -1,5 +1,7 @@
 # Matchday provider compliance notes
 
+Reviewed: 2026-11-28 (Build 1129A: the ESPN final-score fallback now also settles fixtures whose schedule kickoff is the midnight-Eastern date-only placeholder, matched on that date's board by both team names, and reads the existing `trdlab_handoff` school-name alias table. Same approved public-facts scope as the 2026-09-12 amendment and Build 1118B: home score, away score and "finished" only, for fixtures already on Matchday's schedule whose kickoff has passed. No new source, field, request type or redistribution.)
+
 Reviewed: 2026-11-23 (terms check, no sourcing change. Question: may the
 conference QB availability facts collected by `qb_availability.py` since
 2026-10-25 also feed TRDLab's QB-injury shadow experiment? Terms read live:

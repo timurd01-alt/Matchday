@@ -134,6 +134,45 @@ class ScoreFallbackTests(unittest.TestCase):
         report = score_fallback.settle([match], "NCAAM", now=now, fetch=lambda url: 1 / 0)
         self.assertEqual(report["candidates"], 0)
 
+    def test_a_date_only_kickoff_settles_from_that_days_board(self):
+        """04:00Z in September is midnight Eastern: a date, not a time.
+
+        CFBD and CBBD stamp an unannounced kickoff that way, and requiring it
+        to agree with the real tip within the tolerance meant no such game was
+        ever settled -- Alabama-Auburn sat at 05:00Z on 2026-11-28 and tipped at
+        00:30Z the next day.
+        """
+        match = fixture("Boston College", "Rutgers", kickoff="2026-09-11T04:00:00Z")
+        report, asked = self.run_with([match], [event(
+            team("Boston College", "Boston College Eagles"),
+            team("Rutgers", "Rutgers Scarlet Knights"), 28, 21, date="2026-09-11T23:30Z")])
+        self.assertEqual(report["settled"], 1)
+        self.assertEqual((match["score"]["home"], match["score"]["away"]), (28, 21))
+        self.assertIn("dates=20260911", asked[0])
+
+    def test_a_date_only_kickoff_still_needs_both_names(self):
+        match = fixture("Miami", "Florida A&M", kickoff="2026-09-11T04:00:00Z")
+        report, _ = self.run_with([match], [event(
+            team("Miami (OH)", "Miami (OH) RedHawks"), team("Florida A&M", "Florida A&M Rattlers"),
+            20, 17, date="2026-09-11T23:30Z")])
+        self.assertEqual(report["settled"], 0)
+
+    def test_a_timed_kickoff_far_from_the_board_is_still_refused(self):
+        """Only the midnight-Eastern stamp is exempt from the tolerance."""
+        match = fixture("Boston College", "Rutgers", kickoff="2026-09-11T05:00:00Z")
+        report, _ = self.run_with([match], [event(
+            team("Boston College", "Boston College Eagles"),
+            team("Rutgers", "Rutgers Scarlet Knights"), 28, 21, date="2026-09-11T23:30Z")])
+        self.assertEqual(report["settled"], 0)
+
+    def test_a_campus_name_the_feeds_disagree_on_matches_through_the_alias_table(self):
+        match = fixture("St. Thomas-Minnesota", "Liberty", kickoff="2026-09-11T23:30:00Z")
+        report, _ = self.run_with([match], [event(
+            team("Liberty", "Liberty Flames"),
+            team("St. Thomas", "St. Thomas Tommies", "St Thomas"), 76, 67)])
+        self.assertEqual(report["settled"], 1)
+        self.assertEqual((match["score"]["home"], match["score"]["away"]), (67, 76))
+
 
 if __name__ == "__main__":
     unittest.main()

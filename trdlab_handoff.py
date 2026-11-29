@@ -121,6 +121,7 @@ _BASKETBALL_SCHOOLS = {
     "Allen Yellow Jackets": "Allen University",
     "Northwestern (OK) Rangers": "Northwestern Oklahoma State",
     "St. Thomas Tommies": "St. Thomas-Minnesota",
+    "Bryant & Stratton (OH) Bobcats": "Bryant & Stratton (Ohio)",
     "Midway Eagles": "Midway University",
     "Bridgewater Eagles": "Bridgewater College (VA)",
     "Lawrence Vikings": "Lawrence University",

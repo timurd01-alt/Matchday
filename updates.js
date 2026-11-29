@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1129A",
+  "tag": "Fix",
+  "title": "Finished games no longer stay marked upcoming",
+  "items": [
+   "Games listed without a set start time now pick up their final score once they finish. Before, Saturday games like Alabama vs. Auburn and late-week basketball tournament games could stay marked upcoming for days.",
+   "A few schools that two schedules spell differently, such as St. Thomas (Minnesota), now match their final scores too."
+  ]
+ },
+ {
   "date": "Build 1129S640",
   "tag": "Data",
   "title": "Engine publication refreshed",

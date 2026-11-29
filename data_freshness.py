@@ -44,6 +44,8 @@ import json
 import pathlib
 from typing import Any
 
+from score_fallback import time_unknown
+
 
 SCHEMA_VERSION = 1
 
@@ -300,6 +302,11 @@ def _unsettled(match: dict, now: datetime.datetime) -> bool:
     kickoff = _parse_iso(match.get("kickoff") or match.get("date"))
     if kickoff is None:
         return False
+    if time_unknown(kickoff):
+        # Only the date is known (see score_fallback.time_unknown). The game can
+        # tip any time that day, so the grace runs from the day's end, not from
+        # its first minute.
+        kickoff += datetime.timedelta(days=1)
     if (now - kickoff).total_seconds() / 3600.0 < SETTLE_GRACE_HOURS:
         return False
     status = str(match.get("status") or "").upper()

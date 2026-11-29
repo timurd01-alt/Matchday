@@ -51,6 +51,11 @@ LOOKBACK_DAYS = 10
 KICKOFF_TOLERANCE_HOURS = 6.0
 SOURCE_LABEL = "ESPN scoreboard (final score only)"
 
+try:
+    from trdlab_handoff import _BASKETBALL_SCHOOLS as _SCHOOL_ALIASES
+except Exception:  # the fallback must never fail a build over a name table
+    _SCHOOL_ALIASES = {}
+
 
 def _fold(name) -> str:
     text = unicodedata.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode()
@@ -74,6 +79,27 @@ def _eastern_day(kickoff: dt.datetime) -> str:
     except Exception:
         local = kickoff - dt.timedelta(hours=4)
     return local.strftime("%Y%m%d")
+
+
+def time_unknown(kickoff: dt.datetime | None) -> bool:
+    """True for the midnight-Eastern stamp a schedule carries before a time is set.
+
+    CFBD and CBBD both file a game whose kickoff is unannounced at 00:00
+    US Eastern on its date (05:00Z in winter, 04:00Z in summer). That is a
+    date, not a time: Alabama-Auburn on 2026-11-28 sat at 05:00Z while it was
+    played at 00:30Z the next day. Read as a time it put every such game more
+    than KICKOFF_TOLERANCE_HOURS from the scoreboard's real tip, so not one of
+    them was ever settled here, and the freshness alarm flagged each of them
+    eight hours after "kickoff" -- that morning, before it had started.
+    """
+    if kickoff is None:
+        return False
+    try:
+        from zoneinfo import ZoneInfo
+        local = kickoff.astimezone(ZoneInfo("America/New_York"))
+    except Exception:
+        return False
+    return (local.hour, local.minute, local.second) == (0, 0, 0)
 
 
 def _fetch(url: str):
@@ -104,8 +130,13 @@ def _finals(payload) -> list[dict]:
 
             def names(side):
                 team = side.get("team") or {}
-                return {_fold(team.get(key)) for key in
-                        ("location", "displayName", "shortDisplayName")} - {""}
+                found = {_fold(team.get(key)) for key in
+                         ("location", "displayName", "shortDisplayName")}
+                # The schedule's own name where the two feeds disagree on
+                # the campus ("St. Thomas" vs "St. Thomas-Minnesota"): the same
+                # table the handoff join already uses.
+                found.add(_fold(_SCHOOL_ALIASES.get(team.get("displayName"))))
+                return found - {""}
 
             finals.append({"kickoff": kickoff, "home": names(home), "away": names(away),
                            "home_score": home_score, "away_score": away_score})
@@ -151,9 +182,13 @@ def settle(matches: list[dict], competition: str, now: dt.datetime | None = None
     for match, kickoff in pending:
         home = _fold((match.get("home") or {}).get("name"))
         away = _fold((match.get("away") or {}).get("name"))
+        # A date-only kickoff has no time to agree with; the board is already
+        # that date's, and both names plus a single hit still have to hold.
+        dated_only = time_unknown(kickoff)
         hits = []
         for final in by_day.get(_eastern_day(kickoff), []):
-            if abs((final["kickoff"] - kickoff).total_seconds()) > KICKOFF_TOLERANCE_HOURS * 3600:
+            if not dated_only and (abs((final["kickoff"] - kickoff).total_seconds())
+                                   > KICKOFF_TOLERANCE_HOURS * 3600):
                 continue
             if home in final["home"] and away in final["away"]:
                 hits.append((final["home_score"], final["away_score"]))
