@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1129D",
+  "tag": "Update",
+  "title": "New Top 25 ballot, and a note on update timing",
+  "items": [
+   "This week's Top 25 ballot is in, with movement measured against last week's.",
+   "A note now sits in the footer of the welcome page: the person behind the site is dealing with computer problems, so updates may be late or uneven until that is sorted."
+  ]
+ },
+ {
   "date": "Build 1129C",
   "tag": "Fix",
   "title": "Conference championship games show up again",
