@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1129C",
+  "tag": "Fix",
+  "title": "Conference championship games show up again",
+  "items": [
+   "The football schedule had stopped learning about new games while its main data source was out of calls for the month, so the Dec. 4-5 conference championships and any Your Team next game that depends on them were missing. The schedule now adds those games, with their kickoff times, from ESPN's public scoreboard whenever that happens."
+  ]
+ },
+ {
   "date": "Build 1129B",
   "tag": "Fix",
   "title": "Scores for games against small-college opponents",

@@ -1591,6 +1591,18 @@ def fetch_college_bundle():
                             + (f"; {len(moved['errors'])} day(s) failed" if moved["errors"] else ""))
             except Exception as exc:
                 DIAG.append(f"kickoff-time fallback: skipped ({exc})")
+            # A frozen schedule also never learns games scheduled after it froze --
+            # the conference championships, set only once the regular season ends.
+            try:
+                import schedule_fallback
+                added = schedule_fallback.add_missing_fixtures(
+                    all_matches, COMP_KEY, extra=bundle.get("history") or [])
+                DIAG.append(f"missing-fixture fallback: added {added['added']} game(s) "
+                            f"ESPN lists that the schedule lacks across {added['days']} day(s)"
+                            + (f"; {added['skipped']} unmatched" if added["skipped"] else "")
+                            + (f"; {len(added['errors'])} day(s) failed" if added["errors"] else ""))
+            except Exception as exc:
+                DIAG.append(f"missing-fixture fallback: skipped ({exc})")
     # Retain the complete licensed season only in memory for local aggregate
     # model training; the public dashboard still receives the bounded window.
     adapter._model_history = all_matches + list(bundle.get("history") or [])

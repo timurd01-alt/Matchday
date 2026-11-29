@@ -1,5 +1,13 @@
 # Matchday provider compliance notes
 
+Reviewed: 2026-11-29 (owner decision: while CFBD is dark, `schedule_fallback.py`
+may also **add** a game ESPN's public scoreboard lists for the next ten days
+that the frozen schedule lacks -- the conference championships. Same public
+schedule facts already allowed: the two teams, the announced kickoff time, the
+venue name and the game's published title. A game is added only when both teams
+already exist on Matchday's schedule and ESPN marks the time announced. No
+statistics, odds, logos, images or raw payload are taken.)
+
 Reviewed: 2026-11-29 (Build 1129B: the ESPN final-score fallback can now match a Division I team's game against a non-Division I opponent whose name differs between feeds, when the Division I side matches exactly, is in only one game on that date's board, and the opponent names share a distinctive word. Same approved public-facts scope as the 2026-09-12 amendment: home score, away score and "finished" only, for fixtures already on Matchday's schedule. No new source, field, request or redistribution.)
 
 Reviewed: 2026-11-28 (Build 1129A: the ESPN final-score fallback now also settles fixtures whose schedule kickoff is the midnight-Eastern date-only placeholder, matched on that date's board by both team names, and reads the existing `trdlab_handoff` school-name alias table. Same approved public-facts scope as the 2026-09-12 amendment and Build 1118B: home score, away score and "finished" only, for fixtures already on Matchday's schedule whose kickoff has passed. No new source, field, request type or redistribution.)
@@ -322,7 +330,7 @@ feeds; no new provider, endpoint family, raw-feed display, or redistribution beh
   | Final scores | home score, away score, finished status -- only for a fixture already on Matchday's own schedule whose kickoff has passed (`score_fallback.py`, and the TRDLab handoff's `results`) |
   | AP Top 25 | rank and team name only; the poll belongs to the AP, ESPN is only the carrier (`ap_poll.py`) |
   | College news | headline and link only, ESPN credited on every item (public RSS feeds) |
-  | Fixture schedule | teams, date, announced kickoff time -- public knowledge, allowed by the owner's 2026-09-23 decision; used to fix kickoff times on Matchday's own schedule (`schedule_fallback.py`) and to fill fixtures from the TRDLab handoff's `fixtures` |
+  | Fixture schedule | teams, date, announced kickoff time -- public knowledge, allowed by the owner's 2026-09-23 decision; used to fix kickoff times on, and add championship games missing from, Matchday's own schedule while CFBD is dark (`schedule_fallback.py`) and to fill fixtures from the TRDLab handoff's `fixtures` |
 
   Everything else stays excluded from ESPN: statistics, box scores,
   play-by-play, odds (ESPN BET quotes are dropped in `provider_adapters.py`),

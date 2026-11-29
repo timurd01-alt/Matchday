@@ -18,6 +18,14 @@ PROVIDER_COMPLIANCE.md: ESPN's public schedule and score facts are allowed):
   fixtures already on Matchday's schedule. It never adds a fixture, and it only
   writes a time ESPN marks as valid (`timeValid`), so a placeholder is never
   swapped for another placeholder.
+* `add_missing_fixtures()` (owner decision 2026-11-29, PROVIDER_COMPLIANCE.md)
+  adds a game ESPN's public scoreboard lists for the coming days that the
+  frozen schedule never learned of -- the conference championships, whose
+  pairings are only set once the regular season ends, so a schedule frozen
+  earlier never contains them. It takes team names, kickoff time, venue name
+  and the game's published title (e.g. "SEC Championship") and nothing else.
+  It adds a game only when both teams resolve to a team already on Matchday's
+  schedule and the kickoff time is announced.
 """
 
 from __future__ import annotations
@@ -193,4 +201,112 @@ def refresh_kickoffs(matches: list[dict[str, Any]], comp: str,
             match["kickoff"] = announced
             match["kickoff_source"] = SOURCE_LABEL
             report["updated"] += 1
+    return report
+
+
+ADDED_SOURCE_LABEL = "ESPN scoreboard (schedule facts only)"
+
+
+def _events(payload) -> list[dict[str, Any]]:
+    """Not-yet-started games on one scoreboard: ids, names, announced time."""
+    games = []
+    for event in (payload or {}).get("events") or []:
+        for competition in event.get("competitions") or []:
+            if competition.get("timeValid") is False:
+                continue
+            state = ((competition.get("status") or event.get("status") or {})
+                     .get("type") or {}).get("state")
+            if state in ("in", "post"):
+                continue
+            sides = {c.get("homeAway"): c for c in competition.get("competitors") or []}
+            home, away = sides.get("home"), sides.get("away")
+            kickoff = score_fallback._parse(competition.get("date") or event.get("date"))
+            if not home or not away or kickoff is None or not event.get("id"):
+                continue
+            notes = [n.get("headline") for n in competition.get("notes") or [] if n.get("headline")]
+            games.append({
+                "id": str(event["id"]), "kickoff": kickoff,
+                "home": _espn_names(home), "away": _espn_names(away),
+                "venue": ((competition.get("venue") or {}).get("fullName") or ""),
+                "title": notes[0] if notes else ""})
+    return games
+
+
+def _espn_names(side: dict[str, Any]) -> list[str]:
+    team = side.get("team") or {}
+    names = [team.get(key) for key in ("location", "shortDisplayName", "displayName")]
+    return [name for name in names if name]
+
+
+def _resolve(names: list[str], known: dict[str, str]) -> str | None:
+    """The schedule's spelling for an ESPN team, only when every spelling agrees."""
+    found = {_schedule_name(name, known) for name in names} - {None}
+    return found.pop() if len(found) == 1 else None
+
+
+def _team_row(name: str, matches: Iterable[dict[str, Any]]) -> dict[str, Any]:
+    for match in matches:
+        for side in ("home", "away"):
+            team = match.get(side) or {}
+            if team.get("name") == name:
+                return {key: team.get(key) for key in _TEAM_FIELDS}
+    return {"name": name, "code": name[:3].upper(), "group": None}
+
+
+def add_missing_fixtures(matches: list[dict[str, Any]], comp: str,
+                         extra: Iterable[dict[str, Any]] = (),
+                         now: dt.datetime | None = None,
+                         fetch: Callable[[str], Any] = score_fallback._fetch) -> dict[str, Any]:
+    """Append games the frozen schedule lacks, in place. Never edits an existing one."""
+    template = score_fallback.SCOREBOARD.get(comp)
+    report = {"candidates": 0, "added": 0, "days": 0, "skipped": 0, "errors": []}
+    if not template:
+        return report
+    now = now or dt.datetime.now(dt.timezone.utc)
+    pool = list(matches or []) + list(extra or [])
+    known = _known_names(pool)
+    on_schedule = set()
+    for match in matches or []:
+        kickoff = score_fallback._parse(match.get("kickoff"))
+        if kickoff is None:
+            continue
+        day = dt.date.fromisoformat(score_fallback._eastern_day(kickoff))
+        pair = frozenset(score_fallback._fold((match.get(side) or {}).get("name"))
+                         for side in ("home", "away"))
+        for shift in (-1, 0, 1):
+            on_schedule.add((pair, day + dt.timedelta(days=shift)))
+    start = dt.date.fromisoformat(score_fallback._eastern_day(now))
+    for offset in range(LOOKAHEAD_DAYS + 1):
+        day = start + dt.timedelta(days=offset)
+        try:
+            board = _events(fetch(template.format(day=day.strftime("%Y%m%d"))))
+            report["days"] += 1
+        except Exception as exc:
+            report["errors"].append(f"{day}: {exc}")
+            continue
+        for game in board:
+            if game["kickoff"] <= now:
+                continue
+            gday = dt.date.fromisoformat(score_fallback._eastern_day(game["kickoff"]))
+            home, away = _resolve(game["home"], known), _resolve(game["away"], known)
+            if not home or not away or home == away:
+                report["skipped"] += 1
+                continue
+            pair = frozenset((score_fallback._fold(home), score_fallback._fold(away)))
+            if (pair, gday) in on_schedule:
+                continue
+            report["candidates"] += 1
+            title = game["title"]
+            fixture = _core({
+                "id": f"espn-{game['id']}", "provider_id": game["id"],
+                "stage": title if "championship" in title.lower() else "Upcoming",
+                "venue": game["venue"] or None,
+                "kickoff": game["kickoff"].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "status": "UPCOMING", "minute": None, "score": {"home": None, "away": None},
+                "data_source": ADDED_SOURCE_LABEL,
+                "home": _team_row(home, pool), "away": _team_row(away, pool)})
+            matches.append(fixture)
+            for shift in (-1, 0, 1):
+                on_schedule.add((pair, gday + dt.timedelta(days=shift)))
+            report["added"] += 1
     return report

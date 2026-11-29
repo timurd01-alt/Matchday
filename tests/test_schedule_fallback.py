@@ -71,6 +71,86 @@ class RefreshKickoffTests(unittest.TestCase):
         self.assertEqual(len(report["errors"]), 1)
 
 
+def board_event(event_id, home, away, date, headline="", valid=True, state="pre"):
+    return {"id": event_id, "competitions": [{
+        "date": date, "timeValid": valid, "status": {"type": {"state": state}},
+        "venue": {"fullName": "Neutral Stadium"},
+        "notes": [{"headline": headline}] if headline else [],
+        "competitors": [
+            {"homeAway": "home", "team": {"location": home, "displayName": f"{home} Cats"}},
+            {"homeAway": "away", "team": {"location": away, "displayName": f"{away} Dogs"}}]}]}
+
+
+class AddMissingFixtureTests(unittest.TestCase):
+    NOW = dt.datetime(2026, 11, 29, 20, 0, tzinfo=dt.timezone.utc)
+
+    def schedule(self):
+        past = [fixture("Georgia", "Alabama", "2026-11-21T20:00:00Z", status="FINISHED"),
+                fixture("Texas", "Oklahoma", "2026-11-21T20:00:00Z", status="FINISHED")]
+        for match in past:
+            match["home"]["group"], match["away"]["group"] = "SEC", "SEC"
+        return past
+
+    def run_with(self, matches, events, **kwargs):
+        board = {"events": events}
+        return schedule_fallback.add_missing_fixtures(
+            matches, "NCAAF", now=self.NOW, fetch=lambda url: board, **kwargs)
+
+    def test_a_championship_the_schedule_lacks_is_added(self):
+        matches = self.schedule()
+        report = self.run_with(matches, [board_event(
+            "401", "Texas", "Georgia", "2026-12-05T21:00Z", "SEC Championship")])
+        added = matches[-1]
+        self.assertEqual(report["added"], 1)
+        self.assertEqual((added["id"], added["status"], added["stage"]),
+                         ("espn-401", "UPCOMING", "SEC Championship"))
+        self.assertEqual(added["kickoff"], "2026-12-05T21:00:00Z")
+        self.assertEqual((added["home"]["name"], added["home"]["group"]), ("Texas", "SEC"))
+        self.assertEqual(added["data_source"], schedule_fallback.ADDED_SOURCE_LABEL)
+
+    def test_a_game_already_on_the_schedule_is_not_duplicated(self):
+        matches = self.schedule() + [fixture("Texas", "Georgia", "2026-12-05T05:00:00Z")]
+        report = self.run_with(matches, [board_event(
+            "401", "Georgia", "Texas", "2026-12-05T21:00Z", "SEC Championship")])
+        self.assertEqual((report["added"], len(matches)), (0, 3))
+
+    def test_a_second_pass_adds_nothing_more(self):
+        matches = self.schedule()
+        events = [board_event("401", "Texas", "Georgia", "2026-12-05T21:00Z", "SEC Championship")]
+        self.run_with(matches, events)
+        self.assertEqual(self.run_with(matches, events)["added"], 0)
+
+    def test_an_unknown_team_or_unannounced_time_is_never_added(self):
+        matches = self.schedule()
+        report = self.run_with(matches, [
+            board_event("1", "Texas", "Nowhere State", "2026-12-05T21:00Z"),
+            board_event("2", "Texas", "Georgia", "2026-12-05T05:00Z", valid=False)])
+        self.assertEqual((report["added"], len(matches)), (0, 2))
+        self.assertGreaterEqual(report["skipped"], 1)
+
+    def test_games_already_started_or_over_are_never_added(self):
+        matches = self.schedule()
+        report = self.run_with(matches, [
+            board_event("1", "Texas", "Georgia", "2026-11-29T17:00Z", state="in"),
+            board_event("2", "Texas", "Georgia", "2026-12-05T21:00Z", state="post")])
+        self.assertEqual(report["added"], 0)
+
+    def test_a_failed_day_adds_nothing_and_does_not_raise(self):
+        matches = self.schedule()
+
+        def boom(url):
+            raise OSError("scoreboard down")
+        report = schedule_fallback.add_missing_fixtures(matches, "NCAAF", now=self.NOW, fetch=boom)
+        self.assertEqual((report["added"], len(matches), len(report["errors"])), (0, 2, 10))
+
+    def test_history_teams_are_known_too(self):
+        matches = [fixture("Texas", "Oklahoma", "2026-11-21T20:00:00Z", status="FINISHED")]
+        history = [fixture("Georgia", "Alabama", "2026-10-01T20:00:00Z", status="FINISHED")]
+        report = self.run_with(matches, [board_event(
+            "401", "Texas", "Georgia", "2026-12-05T21:00Z", "SEC Championship")], extra=history)
+        self.assertEqual(report["added"], 1)
+
+
 class LastGoodBundleTests(unittest.TestCase):
     def write(self, name, payload):
         handle = tempfile.NamedTemporaryFile("w", suffix=name, delete=False, encoding="utf-8")
