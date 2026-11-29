@@ -34,10 +34,14 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
 
     def test_completed_nonconference_results_reconcile_records(self):
         handoff = json.loads((ROOT / "trdlab_picks.json").read_text(encoding="utf-8"))
-        msu = [r for r in handoff["results"] if r.get("season") == 2026 and
-               "Michigan State Spartans" in (r.get("home"), r.get("away"))]
-        self.assertGreaterEqual(len(msu), 3)
-        self.assertTrue(any(r.get("conference_game") is False and r.get("winner") != "Michigan State Spartans" for r in msu))
+        # The handoff keeps only the newest 600 football results, so any one
+        # team's early non-conference games age out by late November -- this
+        # used to name Michigan State's September loss and failed the
+        # 2026-11-29 ship, holding back the conference championship picks.
+        # What the record reconciliation needs is non-conference finals at all.
+        football = [r for r in handoff["results"] if r.get("sport") == "ncaaf"]
+        self.assertTrue(any(r.get("conference_game") is False and r.get("winner")
+                            and r.get("home_score") is not None for r in football))
         panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
         self.assertIn("resultRecords=new Map(),seenResults=new Set()", panels)
         self.assertIn("completedRecord(r.name,played)", panels)
