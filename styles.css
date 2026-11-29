@@ -306,7 +306,7 @@ body.modalOpen{overflow:hidden}.matchModal{position:fixed;inset:0;z-index:99;dis
   .insight .seclbl:first-child{margin-top:2px}
   .ins-summary{line-height:1.55}
   .vhead{margin-bottom:16px;font-family:var(--display);font-size:var(--fs-2xl);font-weight:var(--fw-bold);letter-spacing:.02em}
-  .wxchip{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:var(--fs-2xs);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+  .wxchip{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:var(--fs-2xs);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 7px;white-space:nowrap;flex:0 0 auto}
   .wxchip b{color:var(--text);font-weight:var(--fw-bold)}
   .sportSel{background:var(--bg2);color:var(--muted);border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:var(--fs-xs);padding:4px 8px;margin-left:12px;cursor:pointer;outline:none;transition:border-color .15s ease,color .15s ease}
   .sportSel:hover,.sportSel:focus{border-color:var(--line2);color:var(--text)}
