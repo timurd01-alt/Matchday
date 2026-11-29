@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1129E",
+  "tag": "Fix",
+  "title": "Weather chip no longer wraps onto two lines",
+  "items": [
+   "On game cards, the weather chip's Open-Meteo credit broke across two lines whenever the chip also showed a rain chance, making that chip taller than the others. It now stays on one line."
+  ]
+ },
+ {
   "date": "Build 1129D",
   "tag": "Update",
   "title": "New Top 25 ballot, and a note on update timing",
