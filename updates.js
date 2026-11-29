@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1129F",
+  "tag": "Fix",
+  "title": "Cleaner label on games past tip time",
+  "items": [
+   "Game cards that are past their start time but have no status yet now read \"awaiting update\" on two tidy lines instead of \"awaiting status update\" wrapped onto three."
+  ]
+ },
+ {
   "date": "Build 1129E",
   "tag": "Fix",
   "title": "Weather chip no longer wraps onto two lines",
