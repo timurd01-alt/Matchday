@@ -2,10 +2,10 @@
 // Every number here comes from trdlab_picks.json, filtered to the
 // current playing week. Regenerate with: python social_export.py --js
 window.MATCHDAY_SOCIAL = {
-  "week": "WEEK OF NOV 24",
+  "week": "WEEK OF NOV 30",
   "season": "2026 SEASON",
-  "published": "2026-11-22",
-  "generated_at": "2026-11-24T22:53:25Z",
+  "published": "2026-11-29",
+  "generated_at": "2026-11-30T03:49:40Z",
   "logos": {
     "Georgia Bulldogs": "logos/georgia.png",
     "GEORGIA": "logos/georgia.png",
@@ -13,175 +13,179 @@ window.MATCHDAY_SOCIAL = {
     "Notre Dame Fighting Irish": "logos/notreDame.png",
     "NOTRE DAME": "logos/notreDame.png",
     "Notre Dame": "logos/notreDame.png",
-    "Miami Hurricanes": "logos/miami.png",
-    "MIAMI": "logos/miami.png",
-    "Miami": "logos/miami.png",
-    "Wake Forest Demon Deacons": "logos/wakeForest.png",
-    "WAKE FOREST": "logos/wakeForest.png",
-    "Wake Forest": "logos/wakeForest.png",
-    "Alabama Crimson Tide": "logos/alabama.png",
-    "ALABAMA": "logos/alabama.png",
-    "Alabama": "logos/alabama.png",
-    "Texas Longhorns": "logos/texas.png",
-    "TEXAS": "logos/texas.png",
-    "Texas": "logos/texas.png",
     "Ohio State Buckeyes": "logos/ohioState.png",
     "OHIO STATE": "logos/ohioState.png",
     "Ohio State": "logos/ohioState.png",
+    "Wake Forest Demon Deacons": "logos/wakeForest.png",
+    "WAKE FOREST": "logos/wakeForest.png",
+    "Wake Forest": "logos/wakeForest.png",
+    "Miami Hurricanes": "logos/miami.png",
+    "MIAMI": "logos/miami.png",
+    "Miami": "logos/miami.png",
+    "Texas Longhorns": "logos/texas.png",
+    "TEXAS": "logos/texas.png",
+    "Texas": "logos/texas.png",
     "Indiana Hoosiers": "logos/indiana.png",
     "INDIANA": "logos/indiana.png",
     "Indiana": "logos/indiana.png",
-    "Oregon Ducks": "logos/oregon.png",
-    "OREGON": "logos/oregon.png",
-    "Oregon": "logos/oregon.png",
     "Utah Utes": "logos/utah.png",
     "UTAH": "logos/utah.png",
     "Utah": "logos/utah.png",
+    "Alabama Crimson Tide": "logos/alabama.png",
+    "ALABAMA": "logos/alabama.png",
+    "Alabama": "logos/alabama.png",
+    "Oregon Ducks": "logos/oregon.png",
+    "OREGON": "logos/oregon.png",
+    "Oregon": "logos/oregon.png",
     "Tennessee Volunteers": "logos/tennessee.png",
     "TENNESSEE": "logos/tennessee.png",
     "Tennessee": "logos/tennessee.png",
-    "LSU Tigers": "logos/lsu.png",
-    "LSU": "logos/lsu.png",
-    "Texas Tech Red Raiders": "logos/texas.png",
-    "TEXAS TECH": "logos/texasTech.png",
-    "Texas Tech": "logos/texasTech.png",
     "Iowa Hawkeyes": "logos/iowa.png",
     "IOWA": "logos/iowa.png",
     "Iowa": "logos/iowa.png",
+    "Texas Tech Red Raiders": "logos/texas.png",
+    "TEXAS TECH": "logos/texasTech.png",
+    "Texas Tech": "logos/texasTech.png",
+    "LSU Tigers": "logos/lsu.png",
+    "LSU": "logos/lsu.png",
     "Ole Miss Rebels": "logos/oleMiss.png",
     "OLE MISS": "logos/oleMiss.png",
     "Ole Miss": "logos/oleMiss.png",
+    "USC Trojans": "logos/usc.png",
+    "USC": "logos/usc.png",
+    "BYU Cougars": "logos/byu.png",
+    "BYU": "logos/byu.png",
     "Louisville Cardinals": "logos/louisville.png",
     "LOUISVILLE": "logos/louisville.png",
     "Louisville": "logos/louisville.png",
-    "BYU Cougars": "logos/byu.png",
-    "BYU": "logos/byu.png",
-    "Nebraska Cornhuskers": "logos/nebraska.png",
-    "NEBRASKA CORNHUSKERS": "logos/nebraska.png",
-    "USC Trojans": "logos/usc.png",
-    "USC": "logos/usc.png",
     "Arizona Wildcats": "logos/arizona.png",
     "ARIZONA": "logos/arizona.png",
     "Arizona": "logos/arizona.png",
     "Oklahoma Sooners": "logos/oklahoma.png",
     "OKLAHOMA": "logos/oklahoma.png",
     "Oklahoma": "logos/oklahoma.png",
-    "UCLA Bruins": "logos/ucla.png",
-    "UCLA": "logos/ucla.png",
-    "Duke Blue Devils": "logos/duke.png",
-    "DUKE": "logos/duke.png",
-    "Duke": "logos/duke.png",
+    "Nebraska Cornhuskers": "logos/nebraska.png",
+    "NEBRASKA CORNHUSKERS": "logos/nebraska.png",
+    "Florida Gators": "logos/florida.png",
+    "FLORIDA GATORS": "logos/florida.png",
     "Missouri Tigers": "logos/missouri.png",
     "MISSOURI": "logos/missouri.png",
     "Missouri": "logos/missouri.png",
+    "Auburn Tigers": "logos/auburn.png",
+    "AUBURN": "logos/auburn.png",
+    "Auburn": "logos/auburn.png",
     "Northwestern Wildcats": "logos/northwestern.png",
     "NORTHWESTERN": "logos/northwestern.png",
     "Northwestern": "logos/northwestern.png",
-    "Cincinnati Bearcats": "logos/cincinnati.png",
-    "CINCINNATI BEARCATS": "logos/cincinnati.png",
-    "UCF Knights": "logos/ucf.png",
-    "UCF": "logos/ucf.png"
+    "UCLA Bruins": "logos/ucla.png",
+    "UCLA": "logos/ucla.png",
+    "Georgia Southern Eagles": "logos/georgia.png",
+    "GEORGIA SOUTHERN": "logos/georgiaSouthern.png",
+    "Georgia Southern": "logos/georgiaSouthern.png",
+    "Louisiana Tech Bulldogs": "logos/LouisianaTech.png",
+    "LOUISIANA TECH": "logos/LouisianaTech.png",
+    "Louisiana Tech": "logos/LouisianaTech.png"
   },
   "top25": [
     [
       "Georgia Bulldogs",
-      42.71
+      45.07
     ],
     [
       "Notre Dame Fighting Irish",
-      41.07
-    ],
-    [
-      "Miami Hurricanes",
-      38.12
-    ],
-    [
-      "Wake Forest Demon Deacons",
-      37.85
-    ],
-    [
-      "Alabama Crimson Tide",
-      37.32
-    ],
-    [
-      "Texas Longhorns",
-      36.87
+      41.7
     ],
     [
       "Ohio State Buckeyes",
-      36.73
+      38.7
+    ],
+    [
+      "Wake Forest Demon Deacons",
+      38.21
+    ],
+    [
+      "Miami Hurricanes",
+      37.9
+    ],
+    [
+      "Texas Longhorns",
+      37.0
     ],
     [
       "Indiana Hoosiers",
-      36.58
-    ],
-    [
-      "Oregon Ducks",
-      36.56
+      36.66
     ],
     [
       "Utah Utes",
-      35.56
+      35.85
+    ],
+    [
+      "Alabama Crimson Tide",
+      35.72
+    ],
+    [
+      "Oregon Ducks",
+      35.02
     ],
     [
       "Tennessee Volunteers",
-      34.64
-    ],
-    [
-      "LSU Tigers",
-      32.72
-    ],
-    [
-      "Texas Tech Red Raiders",
-      32.26
+      34.54
     ],
     [
       "Iowa Hawkeyes",
-      32.22
+      33.48
+    ],
+    [
+      "Texas Tech Red Raiders",
+      32.92
+    ],
+    [
+      "LSU Tigers",
+      32.78
     ],
     [
       "Ole Miss Rebels",
-      31.73
-    ],
-    [
-      "Louisville Cardinals",
-      31.0
-    ],
-    [
-      "BYU Cougars",
-      29.06
-    ],
-    [
-      "Nebraska Cornhuskers",
-      29.02
+      32.65
     ],
     [
       "USC Trojans",
-      28.81
+      31.45
+    ],
+    [
+      "BYU Cougars",
+      30.26
+    ],
+    [
+      "Louisville Cardinals",
+      29.68
     ],
     [
       "Arizona Wildcats",
-      28.67
+      29.44
     ],
     [
       "Oklahoma Sooners",
-      28.31
+      28.76
     ],
     [
-      "UCLA Bruins",
-      27.92
+      "Nebraska Cornhuskers",
+      27.69
     ],
     [
-      "Duke Blue Devils",
-      27.62
+      "Florida Gators",
+      27.19
     ],
     [
       "Missouri Tigers",
-      27.18
+      27.16
+    ],
+    [
+      "Auburn Tigers",
+      27.04
     ],
     [
       "Northwestern Wildcats",
-      26.35
+      26.85
     ]
   ],
   "upset": {
@@ -196,38 +200,38 @@ window.MATCHDAY_SOCIAL = {
   "slate": [
     {
       "rank": 1,
-      "away": "TEXAS TECH",
-      "home": "LOUISVILLE",
-      "time": "TUE · 8:00 PM ET",
-      "hook": "#13 vs #16"
+      "away": "TEXAS",
+      "home": "GEORGIA",
+      "time": "SAT · 4:00 PM ET",
+      "hook": "#6 vs #1"
     },
     {
       "rank": 2,
-      "away": "NEBRASKA CORNHUSKERS",
-      "home": "IOWA",
-      "time": "FRI · 12:00 PM ET",
-      "hook": "#18 vs #14"
+      "away": "WAKE FOREST",
+      "home": "MIAMI",
+      "time": "SAT · 12:00 PM ET",
+      "hook": "#4 vs #5"
     },
     {
       "rank": 3,
-      "away": "DUKE",
-      "home": "WAKE FOREST",
-      "time": "SAT · 3:30 PM ET",
-      "hook": "#23 vs #4"
+      "away": "TEXAS TECH",
+      "home": "UTAH",
+      "time": "FRI · 8:00 PM ET",
+      "hook": "#13 vs #8"
     },
     {
       "rank": 4,
-      "away": "GEORGIA",
-      "home": "CINCINNATI BEARCATS",
-      "time": "THU · 11:00 AM ET",
-      "hook": "RANKED #1 ON THE ROAD"
+      "away": "INDIANA",
+      "home": "UCLA",
+      "time": "SAT · 8:00 PM ET",
+      "hook": "RANKED #7 ON THE ROAD"
     },
     {
       "rank": 5,
-      "away": "UCF",
-      "home": "GEORGIA",
+      "away": "LOUISIANA TECH",
+      "home": "GEORGIA SOUTHERN",
       "time": "FRI · 7:00 PM ET",
-      "hook": "RANKED #1 AT HOME"
+      "hook": "SAT KICKOFF"
     }
   ]
 };
