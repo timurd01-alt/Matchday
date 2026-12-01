@@ -1486,8 +1486,11 @@ const RS_ZOOM_CHARTS={
     // The zone stands in for the median lines; mx/my keep the shared helpers safe.
     return {pts,mx:D.cutRoad,my:D.cutRating,zone:{x:D.cutRoad,y:D.cutRating,n:pts.filter(p=>p.zone).length},
       logoIf:p=>p.zone||Number(p.row?.rank)<=10,
+      // Tapping the zone zooms to its neighbourhood: the top 12.5% on both
+      // measures, so the teams just outside sit beside the ones inside.
+      zoomSet:()=>pts.filter(p=>p.y>=D.wideRating&&p.x>=D.wideRoad),
       fx:v=>(v>0?'+':'')+v.toFixed(0),fy:v=>v.toFixed(0),
-      xl:'road form, per 100 possessions →',yl:'rating →',groups:{e:'',s:'',t:'',u:''}};
+      xl:'road form, per 100 possessions →',yl:'rating →',groups:{z:'Around the contender zone'}};
   },
 };
 /* Contender zone (basketball). Matchday's power rating against road form:
@@ -1555,7 +1558,8 @@ function rsContenderData(){
     const nearRating=cut(ratings,2*RS_CONTENDER.pct),nearRoad=cut(roads,2*RS_CONTENDER.pct);
     teams.forEach(t=>{t.zone=t.rating>=cutRating&&t.road>=cutRoad;t.near=!t.zone&&t.rating>=nearRating&&t.road>=nearRoad});
     const order=teams.slice().sort((a,b)=>b.road-a.road);order.forEach((t,i)=>{t.roadRank=i+1});
-    data={teams,cutRating,cutRoad,roadGames:teams.map(t=>t.n).sort((a,b)=>a-b)[Math.floor(teams.length/2)]};
+    const wideRating=cut(ratings,2.5*RS_CONTENDER.pct),wideRoad=cut(roads,2.5*RS_CONTENDER.pct);
+    data={teams,cutRating,cutRoad,wideRating,wideRoad,roadGames:teams.map(t=>t.n).sort((a,b)=>a-b)[Math.floor(teams.length/2)]};
   }
   _rsContenderCache={F,data};
   return data;
@@ -1621,7 +1625,7 @@ function rsContender(){
   const D=rsContenderData();
   return `<section class="rsBlock rsSpan8 rsChartBlock rsZoomBlock rsContender" data-chart="contender" data-zoom="all">${rsTop('Contender zone','blend',`${c.pts.length} teams · median ${D.roadGames} road game${D.roadGames===1?'':'s'}`)}`
     +`<div class="rsZoomHead"></div><div class="rsPlot">${rsZoomCharts(c,'all')}</div>`
-    +`<div class="rsLegend"><span><i class="rsZoneKey" aria-hidden="true"></i>Top 5% in rating and road form</span><span>Road form: away results, opponent-adjusted</span><span>Logos: zone and top 10</span></div>`
+    +`<div class="rsLegend"><span><i class="rsZoneKey" aria-hidden="true"></i>Top 5% in rating and road form</span><span>Road form: away results, opponent-adjusted</span><span>Tap the zone to zoom in</span></div>`
     +`<div class="rsReadout" aria-live="polite">Tap any team to see its numbers.</div></section>`;
 }
 function rsContenderNotes(){
@@ -1653,14 +1657,14 @@ function rsZoomCharts(c,key){
   // full chart leaves a strip above the plot for the top two corner labels.
   const pt=key==='all'?30:16;
   // A crowded corner (basketball) gets more height so its logos can spread.
-  const big=key!=='all'&&c.pts.filter(p=>{const hi=p.y>=c.my,r=p.x>=c.mx;return key==='e'?hi&&r:key==='s'?hi&&!r:key==='t'?!hi&&r:!hi&&!r}).length>40?1.3:1;
+  const big=key!=='all'&&(c.zoomSet?c.zoomSet(key):c.pts.filter(p=>{const hi=p.y>=c.my,r=p.x>=c.mx;return key==='e'?hi&&r:key==='s'?hi&&!r:key==='t'?!hi&&r:!hi&&!r})).length>40?1.3:1;
   return rsZoomDraw(c,key,1000,Math.round((440+pt-16)*big),56,16,pt,44,'rsWide')+rsZoomDraw(c,key,640,Math.round((380+pt-16)*big),52,14,pt,44,'rsMid')
     +rsZoomDraw(c,key,340,Math.round(((key==='all'?380:420)+pt-16)*big),38,14,pt,40,'rsTall');
 }
 function rsZoomDraw(c,key,W,H,PL,PR,PT,PB,cls){
   const inGroup=(p,g)=>{const hi=p.y>=c.my,right=p.x>=c.mx;
     return g==='e'?hi&&right:g==='s'?hi&&!right:g==='t'?!hi&&right:!hi&&!right};
-  const zoom=key!=='all',set=zoom?c.pts.filter(p=>inGroup(p,key)):c.pts;
+  const zoom=key!=='all',set=zoom?(c.zoomSet?c.zoomSet(key):c.pts.filter(p=>inGroup(p,key))):c.pts;
   const xs=set.map(p=>p.x),ys=set.map(p=>p.y);
   let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const px=(x1-x0)*.06||1,py=(y1-y0)*.06||1;x0-=px;x1+=px;y0-=py;y1+=py;
@@ -1672,12 +1676,14 @@ function rsZoomDraw(c,key,W,H,PL,PR,PT,PB,cls){
   const logoCut=crowded?set.map(p=>Number(p.row?.rank)||999).sort((a,b)=>a-b)[ZOOM_LOGOS-1]:Infinity;
   let g=`<line class="scAx" x1="${PL}" y1="${H-PB}" x2="${W-PR}" y2="${H-PB}"/><line class="scAx" x1="${PL}" y1="${PT}" x2="${PL}" y2="${H-PB}"/>`
     +rsAxisTicks(sx,sy,x0,x1,y0,y1,W,H,PL,PB,c.fx,c.fy);
-  if(!zoom&&c.zone){
+  if(c.zone){
     // A shaded zone instead of median quadrants: everything at or past both cuts.
-    const zx=sx(c.zone.x),zy=sy(c.zone.y);
+    // Clipped to the plot, which a zoomed view can start inside of.
+    const zx=Math.max(PL,sx(c.zone.x)),zy=Math.min(H-PB,sy(c.zone.y));
     g+=`<rect class="rsZone" x="${zx.toFixed(1)}" y="${PT}" width="${(W-PR-zx).toFixed(1)}" height="${(zy-PT).toFixed(1)}"/>`
-      +`<line class="rsZoneEdge" x1="${zx.toFixed(1)}" y1="${PT}" x2="${zx.toFixed(1)}" y2="${zy.toFixed(1)}"/><line class="rsZoneEdge" x1="${zx.toFixed(1)}" y1="${zy.toFixed(1)}" x2="${W-PR}" y2="${zy.toFixed(1)}"/>`
-      +`<text class="rsZqL" x="${(W-PR-6).toFixed(1)}" y="${PT-8}" text-anchor="end">Contender zone ${c.zone.n}</text>`;
+      +`<line class="rsZoneEdge" x1="${zx.toFixed(1)}" y1="${PT}" x2="${zx.toFixed(1)}" y2="${zy.toFixed(1)}"/><line class="rsZoneEdge" x1="${zx.toFixed(1)}" y1="${zy.toFixed(1)}" x2="${W-PR}" y2="${zy.toFixed(1)}"/>`;
+    if(!zoom)g+=`<rect class="rsZq" x="${zx.toFixed(1)}" y="${PT}" width="${(W-PR-zx).toFixed(1)}" height="${(zy-PT).toFixed(1)}" onclick="rsZoomSet(this,'z')"><title>Zoom into the contender zone</title></rect>`
+      +`<text class="rsZqL" x="${(W-PR-6).toFixed(1)}" y="${PT-8}" text-anchor="end">Contender zone ${c.zone.n} ›</text>`;
   }else if(!zoom){
     const mx=sx(c.mx),my=sy(c.my);
     [['s',PL,PT,mx-PL,my-PT],['e',mx,PT,W-PR-mx,my-PT],['u',PL,my,mx-PL,H-PB-my],['t',mx,my,W-PR-mx,H-PB-my]].forEach(([k,x,y,w,h])=>{

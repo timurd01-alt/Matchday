@@ -6,11 +6,12 @@ window.SYSTEM_UPDATES=[
  {
   "date": "Build 1201E",
   "tag": "Research",
-  "title": "Basketball heat index",
+  "title": "Basketball heat index, contender zone zoom",
   "items": [
    "New basketball Research chart: the ten hottest and ten coldest teams. Heat is a team's last five games, each adjusted for the opponent, against its own power rating.",
    "Beside it, the record: tested on the 2022–26 seasons, about 8% of a team's heat carried into its next two weeks beyond the rating. It held in all five seasons but cut prediction error by only 0.2%, so the chart describes rather than predicts.",
-   "Tabs list the Top 25 teams running hot or cold, and every team ten or more points per 100 possessions above or below its rating."
+   "Tabs list the Top 25 teams running hot or cold, and every team ten or more points per 100 possessions above or below its rating.",
+   "Contender zone: tap the shaded zone to zoom in on the 39 or so teams around it, each with its logo; ‹ All teams goes back."
   ]
  },
  {
