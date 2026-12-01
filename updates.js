@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1201D",
+  "tag": "Fix",
+  "title": "Basketball scorecard: missing market prices",
+  "items": [
+   "The basketball Scorecard now says how many graded picks carried a market price when the card locked. Against the market shows the count beside its title, for example 434 of 1528 picks.",
+   "Methodology explains the rest: a basketball card sometimes locks without a price, because the odds feed did not list the game or had no price an hour before tip-off. Those picks count in the model record but not in Against the price or Against the market, which is why those rows do not add up to the record.",
+   "Cards now also look for the price under the odds feed's own listing of a game, so fewer future basketball and football cards should lock without one. Locked cards are not rewritten.",
+   "Football's Scorecard is unchanged."
+  ]
+ },
+ {
   "date": "Build 1201C",
   "tag": "Research",
   "title": "Basketball contender zone",

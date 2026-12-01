@@ -4227,6 +4227,11 @@ span.rsSignal,:is(#view-score,#view-news) span.rsSignal,.scGap .scUnit{font-fami
   #view-news .rsTop{flex-wrap:wrap;row-gap:6px}
   #view-news .rsTop>.rsTitle{flex:1 1 100%}
   #view-news .rsTopAside{flex-shrink:1;flex-wrap:wrap;min-width:0}
+  /* Scorecard: only Against the market carries a long note (basketball's
+     priced-at-lock count), so only it moves the note under the title. */
+  #view-score .scMarketBlock .rsTop{flex-wrap:wrap;row-gap:6px}
+  #view-score .scMarketBlock .rsTop>.rsTitle{flex:1 1 100%}
+  #view-score .scMarketBlock .rsTopAside{flex-shrink:1;flex-wrap:wrap;min-width:0}
 }
 /* Model–market watch on phones, compact: each number carries its own label; tighter rows. */
 @media(max-width:700px){
