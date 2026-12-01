@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location(
-    "status_board", Path(__file__).resolve().parent / "automation" / "status_board.py")
+    "status_board", Path(__file__).resolve().parents[1] / "automation" / "status_board.py")
 sb = importlib.util.module_from_spec(_spec)
 sys.modules["status_board"] = sb  # dataclasses resolve annotations through it
 _spec.loader.exec_module(sb)
