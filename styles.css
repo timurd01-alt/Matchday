@@ -4623,3 +4623,16 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .homeHitGap{color:var(--muted);font-size:var(--fs-sm)}
 @container (min-width:280px){#view-home .homeHitGap{font-size:var(--fs-base)}}
 @container (max-width:220px){#view-home .homeSplits .splitMkt{display:none}}
+/* Contender zone (NCAAM Research): the shaded top-right region of rating x road form.
+   Lime is the interface colour for the zone; the record numbers are results, so green. */
+.rsScatter .rsZone{fill:rgba(180,214,44,.07)}
+.rsScatter .rsZoneEdge{stroke:var(--signal);stroke-width:1;stroke-dasharray:4 3;opacity:.7}
+.rsLegend .rsZoneKey{display:inline-block;width:12px;height:10px;border:1px dashed var(--signal);background:rgba(180,214,44,.12);box-sizing:border-box}
+/* Logos sit bare on this chart. */
+.rsContender .rsZLogo{filter:none}
+.rsZoneStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 10px}
+.rsZoneStats .rsBigStat{margin:0}
+#view-news .rsZoneStats .rsBigStat b{font-size:var(--fs-4xl);color:var(--win)}
+.rsZoneNote{margin:0 0 12px;color:var(--muted);font-size:var(--fs-sm);font-family:var(--sans)}
+/* Half-screen widths: the chart draws shorter, so the panel lists four teams and lets them stretch. */
+@media(min-width:1101px) and (max-width:1280px){#view-news .rsContenderNotes .rsQuadList>li:nth-child(5){display:none}}
