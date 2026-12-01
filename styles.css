@@ -4628,8 +4628,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .rsScatter .rsZone{fill:rgba(180,214,44,.07)}
 .rsScatter .rsZoneEdge{stroke:var(--signal);stroke-width:1;stroke-dasharray:4 3;opacity:.7}
 .rsLegend .rsZoneKey{display:inline-block;width:12px;height:10px;border:1px dashed var(--signal);background:rgba(180,214,44,.12);box-sizing:border-box}
-/* Logos sit bare on this chart. */
-.rsContender .rsZLogo{filter:none}
 .rsZoneStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 10px}
 .rsZoneStats .rsBigStat{margin:0}
 #view-news .rsZoneStats .rsBigStat b{font-size:var(--fs-4xl);color:var(--win)}
