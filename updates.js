@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1201E",
+  "tag": "Research",
+  "title": "Basketball heat index",
+  "items": [
+   "New basketball Research chart: the ten hottest and ten coldest teams. Heat is a team's last five games, each adjusted for the opponent, against its own power rating.",
+   "Beside it, the record: tested on the 2022–26 seasons, about 8% of a team's heat carried into its next two weeks beyond the rating. It held in all five seasons but cut prediction error by only 0.2%, so the chart describes rather than predicts.",
+   "Tabs list the Top 25 teams running hot or cold, and every team ten or more points per 100 possessions above or below its rating."
+  ]
+ },
+ {
   "date": "Build 1201D",
   "tag": "Fix",
   "title": "Basketball scorecard: missing market prices",

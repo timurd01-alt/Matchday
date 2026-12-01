@@ -1184,7 +1184,8 @@ function rsMethodology(football){
   const col2=`<p><b>Chart lines.</b> Each chart has two dashed lines at the median of each measure, so half the teams sit on each side of each line. The four groups beside a chart are the four corners those lines make.</p>`
     +(football?`<p><b>Success rate.</b> The share of plays that gain enough to stay on schedule for a first down. <b>Net points per success</b> is how much a successful play is worth on average.</p>`
       +`<p><b>EPA allowed.</b> Expected points a defense gives up per play; below zero means it wins the average snap. <b>Stop rate</b> is the share of plays it stops short of success.</p>`
-      :`<p><b>Contender zone.</b> Road form is a team's away-game results per 100 possessions, adjusted for each opponent's rating. The zone is the top 5% in both road form and rating. Over the 2022–26 tournaments it held every champion on Selection Sunday, but a zone drawn from the rating alone did almost as well, so it describes teams rather than predicts.</p>`);
+      :`<p><b>Contender zone.</b> Road form is a team's away-game results per 100 possessions, adjusted for each opponent's rating. The zone is the top 5% in both road form and rating. Over the 2022–26 tournaments it held every champion on Selection Sunday, but a zone drawn from the rating alone did almost as well, so it describes teams rather than predicts.</p>`
+      +`<p><b>Heat index.</b> A team's last five games, each adjusted for the opponent, minus its own rating, in points per 100 possessions. Tested on 2022–26, about 8% of a team's heat carried into its next two weeks beyond the rating, so it shows who is playing above or below their level rather than predicting.</p>`);
   return `<details class="scMethod rsMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div class="scMethodGrid"><div class="scMethodCol">${col1}</div><div class="scMethodCol">${col2}</div></div></details>`;
 }
 // The football week ("Week 4") from the next game on the schedule. The
@@ -1502,31 +1503,49 @@ const RS_ZOOM_CHARTS={
 const RS_CONTENDER={pct:.05,shrink:2,homeEdge:1.75,
   // Selection Sunday 2022-26: inside the zone / all, and a rating-only zone of the same size.
   record:{champ:[5,5],f4:[15,20],e8:[27,40],ratingOnly:[5,14,26],seasons:'2022–26'}};
-let _rsContenderCache=null;
-function rsContenderData(){
+/* This season's basketball finals resolved to rated teams, shared by the
+   contender zone and the heat index: each game once (some nights are
+   archived by two providers), with an estimated possession count from both
+   teams' tempo. Game scores built on it are opponent-adjusted, per 100
+   possessions, from the listed home/away side (no neutral-site flag). */
+let _rsHoopsFinalsCache=null;
+function rsHoopsFinals(){
   if(currentSportKey()!=='ncaam')return null;
   const table=collegeRankingTable(),rows=(table?.rankings||[]).filter(r=>Number.isFinite(Number(r.rating)));
   const prof=(typeof MATCHDAY_TRDLAB_NCAAM_PROFILES!=='undefined'&&MATCHDAY_TRDLAB_NCAAM_PROFILES?.teams)||{};
-  const games=window.MATCHDAY_TEAM_FORM?.ncaam||[];
-  if(_rsContenderCache&&_rsContenderCache.table===table&&_rsContenderCache.games===games)return _rsContenderCache.data;
+  const archived=window.MATCHDAY_TEAM_FORM?.ncaam||[];
+  if(_rsHoopsFinalsCache&&_rsHoopsFinalsCache.table===table&&_rsHoopsFinalsCache.archived===archived)return _rsHoopsFinalsCache.data;
   const net={},tempo={};
   rows.forEach(r=>{const p=prof[r.name];if(p&&[p.adj_o,p.adj_d,p.tempo].every(v=>Number.isFinite(Number(v)))){net[r.name]=p.adj_o-p.adj_d;tempo[r.name]=Number(p.tempo)}});
   const names=Object.keys(net);
   let data=null;
-  if(names.length>=50&&games.length){
+  if(names.length>=50&&archived.length){
     const meanT=names.reduce((a,n)=>a+tempo[n],0)/names.length,find=bbNameFinder(names,n=>n);
-    const road={},seen=new Map();
-    games.forEach(g=>{
+    const games=[],seen=new Map();
+    archived.forEach(g=>{
       if(g.status!=='FINISHED')return;
       const hs=Number(g.score?.home),as=Number(g.score?.away);if(!Number.isFinite(hs)||!Number.isFinite(as))return;
       const h=find(g.home?.name),a=find(g.away?.name);if(!h||!a||h===a)return;
-      // Some nights are archived by two providers: one copy per pairing within 18 hours.
       const t=Date.parse(g.kickoff),key=h+'|'+a,prev=seen.get(key)||[];
       if(prev.some(x=>Math.abs(x-t)<18*3600000))return;prev.push(t);seen.set(key,prev);
       const poss=tempo[h]+tempo[a]-meanT;if(!(poss>40))return;
-      (road[a]||=[]).push(100*(as-hs)/poss+net[h]+2*RS_CONTENDER.homeEdge);
+      games.push({h,a,t,hs,as,poss});
     });
-    const teams=rows.filter(r=>r.name in net).map(r=>{const list=road[r.name]||[],k=RS_CONTENDER.shrink;
+    games.sort((x,y)=>x.t-y.t);
+    data={rows:rows.filter(r=>r.name in net),net,games};
+  }
+  _rsHoopsFinalsCache={table,archived,data};
+  return data;
+}
+let _rsContenderCache=null;
+function rsContenderData(){
+  const F=rsHoopsFinals();
+  if(_rsContenderCache&&_rsContenderCache.F===F)return _rsContenderCache.data;
+  let data=null;
+  if(F){
+    const {net}=F,road={};
+    F.games.forEach(g=>{(road[g.a]||=[]).push(100*(g.as-g.hs)/g.poss+net[g.h]+2*RS_CONTENDER.homeEdge)});
+    const teams=F.rows.map(r=>{const list=road[r.name]||[],k=RS_CONTENDER.shrink;
       return {name:r.name,row:r,rating:Number(r.rating),n:list.length,road:(list.reduce((a,v)=>a+v,0)+k*net[r.name])/(list.length+k)}});
     // Percentile cut, as in the research: the top 5% of D1 on each axis.
     const cut=(vals,pct)=>{const s=vals.slice().sort((a,b)=>b-a);return s[Math.max(0,Math.floor(pct*(s.length-1)))]};
@@ -1538,8 +1557,64 @@ function rsContenderData(){
     const order=teams.slice().sort((a,b)=>b.road-a.road);order.forEach((t,i)=>{t.roadRank=i+1});
     data={teams,cutRating,cutRoad,roadGames:teams.map(t=>t.n).sort((a,b)=>a-b)[Math.floor(teams.length/2)]};
   }
-  _rsContenderCache={table,games,data};
+  _rsContenderCache={F,data};
   return data;
+}
+/* Heat index (basketball). A team's last five games, each opponent-adjusted
+   per 100 possessions, minus its own net rating: who is playing above or
+   below their level right now. Tested walk-forward on 2022-26 in
+   docs/research/2026-12-01-ncaam-heat-index.md: about 8% of a team's heat
+   shows up in its next two weeks beyond what the rating expects, the same in
+   all five seasons, and it cuts prediction error by only 0.2%. Descriptive. */
+const RS_HEAT={games:5,homeEdge:1.75,show:10,
+  record:{carry:'8%',seasons:'5/5',error:'0.2%',years:'2022–26'}};
+let _rsHeatCache=null;
+function rsHeatData(){
+  const F=rsHoopsFinals();
+  if(_rsHeatCache&&_rsHeatCache.F===F)return _rsHeatCache.data;
+  let data=null;
+  if(F){
+    const {net}=F,log={},e=2*RS_HEAT.homeEdge;
+    F.games.forEach(g=>{const m=100*(g.hs-g.as)/g.poss;
+      (log[g.h]||=[]).push({v:m+net[g.a]-e,w:g.hs>g.as});
+      (log[g.a]||=[]).push({v:-m+net[g.h]+e,w:g.as>g.hs})});
+    const N=RS_HEAT.games;
+    const teams=F.rows.filter(r=>(log[r.name]||[]).length>=N).map(r=>{const last=log[r.name].slice(-N),w=last.filter(x=>x.w).length;
+      return {name:r.name,row:r,heat:last.reduce((a,x)=>a+x.v,0)/N-net[r.name],form:`${w}-${N-w}`}});
+    if(teams.length>=40)data={teams:teams.sort((a,b)=>b.heat-a.heat)};
+  }
+  _rsHeatCache={F,data};
+  return data;
+}
+function rsHeat(){
+  const D=rsHeatData();if(!D)return '';
+  const n=RS_HEAT.show,hot=D.teams.slice(0,n),cold=D.teams.slice(-n).reverse();
+  const max=Math.max(...hot.concat(cold).map(t=>Math.abs(t.heat)))||1;
+  const row=(t,i,cls)=>`<li class="rsHeatRow"><span class="rsRank">${i+1}</span><span class="rsLogoName">${teamMark(t.name)}<span>${esc(rsShortName(t.name))}</span></span>`
+    +`<span class="rsNum rsMuted" title="Last ${RS_HEAT.games} games, won-lost">${t.form}</span>`
+    +`<span class="rsHeatBar ${cls}" aria-hidden="true"><b style="width:${(100*Math.abs(t.heat)/max).toFixed(1)}%"></b></span>`
+    +`<b class="rsNum ${cls}">${rsSigned(t.heat,1)}</b></li>`;
+  const col=(label,list,cls)=>`<div class="rsHeatCol"><div class="rsHeatHead"><span>${label}</span><span>Last ${RS_HEAT.games}</span><span></span><span>Heat</span></div><ol class="rsHeatList">${list.map((t,i)=>row(t,i,cls)).join('')}</ol></div>`;
+  return `<section class="rsBlock rsSpan8 rsHeat">${rsTop('Heat index','current',`last ${RS_HEAT.games} games vs rating · ${D.teams.length} teams`)}`
+    +`<div class="rsHeatCols">${col('Running hot',hot,'rsWin')}${col('Running cold',cold,'rsLoss')}</div>`
+    +`<div class="rsLegend"><span>Heat: points per 100 possessions above or below the team's own rating, each game adjusted for the opponent</span></div></section>`;
+}
+function rsHeatNotes(){
+  const D=rsHeatData();if(!D)return '';
+  const R=RS_HEAT.record,top=new Set((collegeRankingTable()?.rankings||[]).filter(r=>Number(r.rank)<=25).map(r=>r.name));
+  const shape=t=>({name:t.name,rank:t.row.rank,a:rsSigned(t.heat,1),b:t.form});
+  const groups=[
+    {label:'Top 25 · hot',what:'Top-25 teams playing above their rating.',rows:D.teams.filter(t=>top.has(t.name)&&t.heat>0).map(shape)},
+    {label:'Top 25 · cold',what:'Top-25 teams playing below their rating.',rows:D.teams.filter(t=>top.has(t.name)&&t.heat<0).reverse().map(shape)},
+    {label:'Hot · +10 or more',what:'Ten or more points per 100 above their rating.',rows:D.teams.filter(t=>t.heat>=10).map(shape)},
+    {label:'Cold · −10 or less',what:'Ten or more points per 100 below their rating.',rows:D.teams.filter(t=>t.heat<=-10).reverse().map(shape)},
+  ];
+  const stat=(v,l)=>`<div class="rsBigStat"><b>${v}</b><span>${l}</span></div>`;
+  return `<section class="rsBlock rsSpan4 rsHeatNotes">${rsTop('Does heat last?','',`tested ${R.years}`)}`
+    +`<span class="rsKicker">Next two weeks, beyond the rating</span>`
+    +`<div class="rsZoneStats">${stat(R.carry,'Of the heat carries on')}${stat(R.seasons,'Seasons it held')}${stat(R.error,'Less prediction error')}</div>`
+    +`<p class="rsZoneNote">Real but small: the rating already knows most of it. Descriptive, not a forecast.</p>`
+    +rsQuadTabs('heat',groups,'Heat','Last 5',5)+`</section>`;
 }
 function rsContender(){
   const c=RS_ZOOM_CHARTS.contender();if(!c)return '';
@@ -2018,7 +2093,7 @@ function collegeResearchModules(){
   const parts=[
     ['This week',grid(rsFeatured(),rsModelMarketWatch())],
     ['What the model is finding',grid(rsStat(),rsLongshots())+grid(rsScatter(),rsScatterNotes())
-      +(football?grid(rsEfficiency(),rsEfficiencyNotes()):grid(rsContender(),rsContenderNotes())+grid(rsBasketballTempo()))],
+      +(football?grid(rsEfficiency(),rsEfficiencyNotes()):grid(rsContender(),rsContenderNotes())+grid(rsHeat(),rsHeatNotes())+grid(rsBasketballTempo()))],
     ['The bigger picture',grid(rsSchedules(),rsConferences())
       +(football?grid(rsDefence(),rsDefenceNotes()):grid(rsBasketballDefense()))],
   ].filter(([,body])=>body).map(([label,body],i)=>rsPart(String(i+1).padStart(2,'0'),label,body)).join('');
