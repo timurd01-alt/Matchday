@@ -1183,7 +1183,8 @@ function rsMethodology(football){
     +`<p><b>Strength of schedule.</b> The average rating of the opponents a team has faced.</p>`;
   const col2=`<p><b>Chart lines.</b> Each chart has two dashed lines at the median of each measure, so half the teams sit on each side of each line. The four groups beside a chart are the four corners those lines make.</p>`
     +(football?`<p><b>Success rate.</b> The share of plays that gain enough to stay on schedule for a first down. <b>Net points per success</b> is how much a successful play is worth on average.</p>`
-      +`<p><b>EPA allowed.</b> Expected points a defense gives up per play; below zero means it wins the average snap. <b>Stop rate</b> is the share of plays it stops short of success.</p>`:'');
+      +`<p><b>EPA allowed.</b> Expected points a defense gives up per play; below zero means it wins the average snap. <b>Stop rate</b> is the share of plays it stops short of success.</p>`
+      :`<p><b>Contender zone.</b> Road form is a team's away-game results per 100 possessions, adjusted for each opponent's rating. The zone is the top 5% in both road form and rating. Over the 2022–26 tournaments it held every champion on Selection Sunday, but a zone drawn from the rating alone did almost as well, so it describes teams rather than predicts.</p>`);
   return `<details class="scMethod rsMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div class="scMethodGrid"><div class="scMethodCol">${col1}</div><div class="scMethodCol">${col2}</div></div></details>`;
 }
 // The football week ("Week 4") from the next game on the schedule. The
@@ -1477,7 +1478,95 @@ const RS_ZOOM_CHARTS={
       // Phone corners have half the width; the full name stays in the zoomed header.
       short:{e:'Efficient',s:'Bursts',t:'Chain movers',u:'Struggling'}};
   },
+  contender(){
+    const D=rsContenderData();if(!D)return null;
+    const pts=D.teams.map(t=>({name:t.name,row:t.row,x:t.road,y:t.rating,zone:t.zone,
+      data:`data-m1l="Rating" data-m1="${t.rating.toFixed(1)}" data-m2l="Road form" data-m2="${rsSigned(t.road,1)}" data-m3l="Road games" data-m3="${t.n}" data-games="${esc(t.row.season_games??'')}"`}));
+    // The zone stands in for the median lines; mx/my keep the shared helpers safe.
+    return {pts,mx:D.cutRoad,my:D.cutRating,zone:{x:D.cutRoad,y:D.cutRating,n:pts.filter(p=>p.zone).length},
+      logoIf:p=>p.zone||Number(p.row?.rank)<=10,
+      fx:v=>(v>0?'+':'')+v.toFixed(0),fy:v=>v.toFixed(0),
+      xl:'road form, per 100 possessions →',yl:'rating →',groups:{e:'',s:'',t:'',u:''}};
+  },
 };
+/* Contender zone (basketball). Matchday's power rating against road form:
+   how a team plays away from home, adjusted for the opponent. The zone is the
+   top 5% on both. Tested on the 2022-26 tournaments in
+   docs/research/2026-12-01-ncaam-contender-zone.md: every champion started
+   inside it, but a rating-only zone of the same size did almost as well, so
+   the chart is descriptive and feeds no pick.
+   Road game score = 100 x margin / estimated possessions + opponent's net
+   rating + home edge; a team's road form shrinks toward its own net rating by
+   two games, so two lucky December wins cannot top the chart. The research
+   used exactly this formula: listed home/away only, no neutral-site flag. */
+const RS_CONTENDER={pct:.05,shrink:2,homeEdge:1.75,
+  // Selection Sunday 2022-26: inside the zone / all, and a rating-only zone of the same size.
+  record:{champ:[5,5],f4:[15,20],e8:[27,40],ratingOnly:[5,14,26],seasons:'2022–26'}};
+let _rsContenderCache=null;
+function rsContenderData(){
+  if(currentSportKey()!=='ncaam')return null;
+  const table=collegeRankingTable(),rows=(table?.rankings||[]).filter(r=>Number.isFinite(Number(r.rating)));
+  const prof=(typeof MATCHDAY_TRDLAB_NCAAM_PROFILES!=='undefined'&&MATCHDAY_TRDLAB_NCAAM_PROFILES?.teams)||{};
+  const games=window.MATCHDAY_TEAM_FORM?.ncaam||[];
+  if(_rsContenderCache&&_rsContenderCache.table===table&&_rsContenderCache.games===games)return _rsContenderCache.data;
+  const net={},tempo={};
+  rows.forEach(r=>{const p=prof[r.name];if(p&&[p.adj_o,p.adj_d,p.tempo].every(v=>Number.isFinite(Number(v)))){net[r.name]=p.adj_o-p.adj_d;tempo[r.name]=Number(p.tempo)}});
+  const names=Object.keys(net);
+  let data=null;
+  if(names.length>=50&&games.length){
+    const meanT=names.reduce((a,n)=>a+tempo[n],0)/names.length,find=bbNameFinder(names,n=>n);
+    const road={},seen=new Map();
+    games.forEach(g=>{
+      if(g.status!=='FINISHED')return;
+      const hs=Number(g.score?.home),as=Number(g.score?.away);if(!Number.isFinite(hs)||!Number.isFinite(as))return;
+      const h=find(g.home?.name),a=find(g.away?.name);if(!h||!a||h===a)return;
+      // Some nights are archived by two providers: one copy per pairing within 18 hours.
+      const t=Date.parse(g.kickoff),key=h+'|'+a,prev=seen.get(key)||[];
+      if(prev.some(x=>Math.abs(x-t)<18*3600000))return;prev.push(t);seen.set(key,prev);
+      const poss=tempo[h]+tempo[a]-meanT;if(!(poss>40))return;
+      (road[a]||=[]).push(100*(as-hs)/poss+net[h]+2*RS_CONTENDER.homeEdge);
+    });
+    const teams=rows.filter(r=>r.name in net).map(r=>{const list=road[r.name]||[],k=RS_CONTENDER.shrink;
+      return {name:r.name,row:r,rating:Number(r.rating),n:list.length,road:(list.reduce((a,v)=>a+v,0)+k*net[r.name])/(list.length+k)}});
+    // Percentile cut, as in the research: the top 5% of D1 on each axis.
+    const cut=(vals,pct)=>{const s=vals.slice().sort((a,b)=>b-a);return s[Math.max(0,Math.floor(pct*(s.length-1)))]};
+    const ratings=teams.map(t=>t.rating),roads=teams.map(t=>t.road);
+    const cutRating=cut(ratings,RS_CONTENDER.pct),cutRoad=cut(roads,RS_CONTENDER.pct);
+    // "Just outside": top 10% on both, not in the zone. A watch list, not tested.
+    const nearRating=cut(ratings,2*RS_CONTENDER.pct),nearRoad=cut(roads,2*RS_CONTENDER.pct);
+    teams.forEach(t=>{t.zone=t.rating>=cutRating&&t.road>=cutRoad;t.near=!t.zone&&t.rating>=nearRating&&t.road>=nearRoad});
+    const order=teams.slice().sort((a,b)=>b.road-a.road);order.forEach((t,i)=>{t.roadRank=i+1});
+    data={teams,cutRating,cutRoad,roadGames:teams.map(t=>t.n).sort((a,b)=>a-b)[Math.floor(teams.length/2)]};
+  }
+  _rsContenderCache={table,games,data};
+  return data;
+}
+function rsContender(){
+  const c=RS_ZOOM_CHARTS.contender();if(!c)return '';
+  const D=rsContenderData();
+  return `<section class="rsBlock rsSpan8 rsChartBlock rsZoomBlock rsContender" data-chart="contender" data-zoom="all">${rsTop('Contender zone','blend',`${c.pts.length} teams · median ${D.roadGames} road game${D.roadGames===1?'':'s'}`)}`
+    +`<div class="rsZoomHead"></div><div class="rsPlot">${rsZoomCharts(c,'all')}</div>`
+    +`<div class="rsLegend"><span><i class="rsZoneKey" aria-hidden="true"></i>Top 5% in rating and road form</span><span>Road form: away results, opponent-adjusted</span><span>Logos: zone and top 10</span></div>`
+    +`<div class="rsReadout" aria-live="polite">Tap any team to see its numbers.</div></section>`;
+}
+function rsContenderNotes(){
+  const D=rsContenderData();if(!D)return '';
+  const R=RS_CONTENDER.record,rank=t=>`#${t.roadRank}`;
+  const shape=t=>({name:t.name,rank:t.row.rank,a:t.rating.toFixed(1),b:rank(t)});
+  const byRating=list=>list.slice().sort((p,q)=>q.rating-p.rating).map(shape);
+  const groups=[
+    {label:'In the zone',what:'Top 5% in rating and in road form.',rows:byRating(D.teams.filter(t=>t.zone))},
+    {label:'Just outside',what:'Top 10% on both, not in the zone.',rows:byRating(D.teams.filter(t=>t.near))},
+    {label:'Rating only',what:'Top 5% in rating, road form below the cut.',rows:byRating(D.teams.filter(t=>!t.zone&&t.rating>=D.cutRating))},
+    {label:'Road only',what:'Top 5% in road form, rating below the cut.',rows:byRating(D.teams.filter(t=>!t.zone&&t.road>=D.cutRoad))},
+  ];
+  const stat=(v,l)=>`<div class="rsBigStat"><b>${v[0]}/${v[1]}</b><span>${l}</span></div>`;
+  return `<section class="rsBlock rsSpan4 rsContenderNotes">${rsTop('Zone record','',`tested ${R.seasons}`)}`
+    +`<span class="rsKicker">Inside the zone on Selection Sunday, ${R.seasons}</span>`
+    +`<div class="rsZoneStats">${stat(R.champ,'Champions')}${stat(R.f4,'Final Four')}${stat(R.e8,'Elite Eight')}</div>`
+    +`<p class="rsZoneNote">A rating-only zone of the same size caught ${R.ratingOnly.join(' · ')}. Descriptive, not a forecast.</p>`
+    +rsQuadTabs('contender',groups,'Rating','Road',5)+`</section>`;
+}
 function rsZoomBlock(kind,c,title,chip,aside){
   return `<section class="rsBlock rsSpan8 rsChartBlock rsZoomBlock" data-chart="${kind}" data-zoom="all">${rsTop(title,chip,aside)}`
     +`<div class="rsZoomHead"></div><div class="rsPlot">${rsZoomCharts(c,'all')}</div>`
@@ -1508,7 +1597,13 @@ function rsZoomDraw(c,key,W,H,PL,PR,PT,PB,cls){
   const logoCut=crowded?set.map(p=>Number(p.row?.rank)||999).sort((a,b)=>a-b)[ZOOM_LOGOS-1]:Infinity;
   let g=`<line class="scAx" x1="${PL}" y1="${H-PB}" x2="${W-PR}" y2="${H-PB}"/><line class="scAx" x1="${PL}" y1="${PT}" x2="${PL}" y2="${H-PB}"/>`
     +rsAxisTicks(sx,sy,x0,x1,y0,y1,W,H,PL,PB,c.fx,c.fy);
-  if(!zoom){
+  if(!zoom&&c.zone){
+    // A shaded zone instead of median quadrants: everything at or past both cuts.
+    const zx=sx(c.zone.x),zy=sy(c.zone.y);
+    g+=`<rect class="rsZone" x="${zx.toFixed(1)}" y="${PT}" width="${(W-PR-zx).toFixed(1)}" height="${(zy-PT).toFixed(1)}"/>`
+      +`<line class="rsZoneEdge" x1="${zx.toFixed(1)}" y1="${PT}" x2="${zx.toFixed(1)}" y2="${zy.toFixed(1)}"/><line class="rsZoneEdge" x1="${zx.toFixed(1)}" y1="${zy.toFixed(1)}" x2="${W-PR}" y2="${zy.toFixed(1)}"/>`
+      +`<text class="rsZqL" x="${(W-PR-6).toFixed(1)}" y="${PT-8}" text-anchor="end">Contender zone ${c.zone.n}</text>`;
+  }else if(!zoom){
     const mx=sx(c.mx),my=sy(c.my);
     [['s',PL,PT,mx-PL,my-PT],['e',mx,PT,W-PR-mx,my-PT],['u',PL,my,mx-PL,H-PB-my],['t',mx,my,W-PR-mx,H-PB-my]].forEach(([k,x,y,w,h])=>{
       const right=k==='e'||k==='t',topRow=k==='e'||k==='s',n=c.pts.filter(p=>inGroup(p,k)).length;
@@ -1520,7 +1615,7 @@ function rsZoomDraw(c,key,W,H,PL,PR,PT,PB,cls){
   // Logos are nudged apart so overlapping teams stay visible; the nudge is a
   // few pixels, about one logo width at most.
   const rank=p=>Number(p.row?.rank)||999;
-  const pts=set.map(p=>({p,x:sx(p.x),y:sy(p.y),logo:zoom?rank(p)<=logoCut:rank(p)<=10}));
+  const pts=set.map(p=>({p,x:sx(p.x),y:sy(p.y),logo:zoom?rank(p)<=logoCut:c.logoIf?c.logoIf(p):rank(p)<=10}));
   const logos=pts.filter(q=>q.logo),gap=L*(dense?1.02:.92);
   const clampX=v=>Math.max(PL+L/2,Math.min(W-PR-L/2,v)),clampY=v=>Math.max(PT+L/2,Math.min(H-PB-L/2,v));
   for(let it=0;it<(dense?90:40);it++){for(let a=0;a<logos.length;a++)for(let b=a+1;b<logos.length;b++){
@@ -1923,7 +2018,7 @@ function collegeResearchModules(){
   const parts=[
     ['This week',grid(rsFeatured(),rsModelMarketWatch())],
     ['What the model is finding',grid(rsStat(),rsLongshots())+grid(rsScatter(),rsScatterNotes())
-      +(football?grid(rsEfficiency(),rsEfficiencyNotes()):grid(rsBasketballTempo()))],
+      +(football?grid(rsEfficiency(),rsEfficiencyNotes()):grid(rsContender(),rsContenderNotes())+grid(rsBasketballTempo()))],
     ['The bigger picture',grid(rsSchedules(),rsConferences())
       +(football?grid(rsDefence(),rsDefenceNotes()):grid(rsBasketballDefense()))],
   ].filter(([,body])=>body).map(([label,body],i)=>rsPart(String(i+1).padStart(2,'0'),label,body)).join('');
