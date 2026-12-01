@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1130A",
+  "tag": "Automation",
+  "title": "A one-page status check for the publishing computer",
+  "items": [
+   "A new read-only page on the publishing computer shows, in one place, whether the site's data is fresh, the last deploy and weekly ship, the scheduled jobs, and the machine's health.",
+   "Problems are listed first; nothing on the public site changes."
+  ]
+ },
+ {
   "date": "Build 1129F",
   "tag": "Fix",
   "title": "Cleaner label on games past tip time",
