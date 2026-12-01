@@ -764,7 +764,19 @@ function _scBands(bands){
 /* Picks that agreed with the market and picks that disagreed. The lift stat
    never renders without the record it earned taking that side: showing it
    alone would claim an edge the results do not support. */
-function _scMarket(vm,c){
+/* Basketball locks often store no market price: the odds feed never listed
+   the game (most small-conference games, and every game while its credits were
+   spent), or listed it without a price an hour before tip-off. Those picks are
+   in the record but in neither market row, so the rows cannot add up to it.
+   The count is the record minus the priced picks, both already on the page. */
+function _scUnpriced(vm,rec){
+  if(currentSportKey()!=='ncaam')return null;
+  const total=Number(rec?.picks);
+  const priced=(Number(vm?.agreed_with_market?.picks)||0)+(Number(vm?.disagreed_with_market?.picks)||0);
+  return Number.isFinite(total)&&total>priced?{priced,total,missing:total-priced}:null;
+}
+function _scMarket(vm,c,rec){
+  const unpriced=_scUnpriced(vm,rec);
   const d=c&&c.available!==false?c.outright_disagreements:null;
   const lift=c?.underdog_lift_points;
   const stats=(d&&d.picks&&lift!=null)
@@ -787,7 +799,8 @@ function _scMarket(vm,c){
       +`<span class="scVsGap">${_scGap(b.calibration_gap_points,'')}</span></div></div>`;
   }).join('');
   const share=Number(vm?.disagreement_share_pct);
-  return `<section class="rsBlock rsSpan12">${rsTop('Against the market','graded')}`
+  const aside=unpriced?`<span title="${unpriced.missing} graded picks had no market price when the card locked. They count in the model record, not in these rows.">Priced at lock · ${unpriced.priced} of ${unpriced.total} picks</span>`:'';
+  return `<section class="rsBlock rsSpan12 scMarketBlock">${rsTop('Against the market','graded',aside)}`
     +`<div class="rsSplit"><div class="rsSplitMain">${stats}`
     +`</div>`
     +(rows?`<div class="rsSplitSide">${rows}<div class="scRangeKey"><span><i class="scKeyFill"></i>Hit rate</span><span><i class="scKeyRef"></i>Expected</span></div></div>`:'')
@@ -839,10 +852,12 @@ function renderScore(){
   const bmCi=bm&&Array.isArray(bm.confidence_interval_pct)?bm.confidence_interval_pct:null;
   const straddles=bmCi&&Number(bmCi[0])<50&&Number(bmCi[1])>50;
   const pending=Number(totals.awaiting_result)||0;
+  const unpriced=_scUnpriced(vm,rec);
   // Two fixed columns, not CSS columns: flowed text split wherever it
   // balanced, so a column could open on an unlabelled paragraph.
   const method=`<details class="scMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div class="scMethodGrid"><div class="scMethodCol">`
     +`<p><b>Locking.</b> The latest forecast at or before 60 minutes to kickoff, and the market price then, are recorded and never changed. Only verified final results are graded.</p>`
+    +(unpriced?`<p><b>Missing prices.</b> A basketball card sometimes locks without a market price: the odds feed did not list the game, or had no price for it an hour before tip-off. ${unpriced.missing} of ${unpriced.total} graded picks have none. They count in the model record but not in Against the price or Against the market.</p>`:'')
     +`<p><b>Model record</b> is wins over graded picks. <b>Expected</b> is the average probability the model gave its picks; the gap between the two is calibration.</p>`
     +`<p><b>Against the price</b> is how often the model's probability beat the locked market price${Number.isFinite(priced)?` across ${priced} priced selections`:''}${bm&&bm.wins!=null?` <span class="nowrap">(${bm.wins}–${bm.losses}${bm.ties?`, ${bm.ties} tied`:''})</span>`:''}. Two forecasters on the same games are a coin flip at 50%.${vm.basis?` Price: ${esc(vm.basis)}.`:''}</p>`
     +`<p><b>Intervals</b> are 95% confidence intervals; small samples move the point estimate a long way.</p>`
@@ -876,7 +891,7 @@ function renderScore(){
     +`<div class="scIntro">${method}</div>`+reportable
     +`<section class="collegeResearch scorecardPage">`
     +part('01','The record',grid(record,price))
-    +part('02','Against the market',grid(_scMarket(vm,sc.conviction)))
+    +part('02','Against the market',grid(_scMarket(vm,sc.conviction,rec)))
     +part('03','Calibration and results',grid(_scBands(sc.by_confidence),_scRecent(sc.recent||[])))
     +`</section>`;
 }
