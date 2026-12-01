@@ -4,7 +4,7 @@
 
 Preserve the engine: formulas/source code, configuration, dependency lockfiles,
 feature definitions, fitted weights and calibration, saved team-rating state,
-manual ballots, and learned RAPM parameter files. These are the parts that must
+manual ballots, locked and manual pick records, and learned RAPM parameter files. These are the parts that must
 survive a new computer or a damaged/deleted fixture database.
 
 The routine backup excludes fixture tables, raw provider responses, game/play
@@ -52,7 +52,7 @@ The earlier full-database backup tools are optional, not the routine plan.
 3. From the engine recovery package, seed a NEW database with saved math:
 
    ```powershell
-   python backup_engine.py restore --state "state/sigma-main.sqlite3" --output "C:/TRDLabData/recovered.sqlite3"
+   python backup_engine.py restore --state "state/trdlab-main.sqlite3" --output "C:/TRDLabData/recovered.sqlite3"
    ```
 
    The tool refuses an existing destination and checks the package checksum and
@@ -96,7 +96,7 @@ The earlier full-database backup tools are optional, not the routine plan.
    Rebuild derived ratings with the saved model/settings once inputs are complete.
    A controlled refresh can use `refresh run ... --no-publish`; review the results
    before exporting the Matchday handoff and resuming scheduled tasks. Restore
-   small Matchday/Sigma-local model-state snapshots to new filenames the same
+   small Matchday/TRDLab-local model-state snapshots to new filenames the same
    way if needed; their other tables are recreated by their applications.
 
 ## What can and cannot be recreated

@@ -16,7 +16,10 @@ import sys
 import zipfile
 
 MODEL_TABLES = ('hoops_weights', 'model_reports', 'model_runs', 'model_run_metadata',
-                'hoops_ratings', 'ballot_editions', 'ballot_rankings')
+                'hoops_ratings', 'ballot_editions', 'ballot_rankings',
+                # Locked and manual pick records: small, and cannot be recollected.
+                'manual_picks', 'scorecard_locks', 'scorecard_results',
+                'upset_picks', 'upset_picks_voided', 'underdog_log')
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', '.browser-profile', '.worktrees',
              '.matchday-status-worktree', 'data', 'archive', 'output', 'reports',
              'dist', '_site', '.venv', 'venv', 'logs', '.claude', '.codex', '.aws'}
@@ -121,8 +124,8 @@ def create(destination, desktop, main_db):
             with zipfile.ZipFile(archive) as z:
                 if z.testzip() is not None:
                     raise ValueError('Engine archive CRC failed')
-        for label, database in [('sigma-main', main_db), ('sigma-local', desktop/'TRDLab/data/trdlab.sqlite3'),
-                                ('matchday', desktop/'matchday/data/trdlab.sqlite3')]:
+        for label, database in [('trdlab-main', main_db), ('trdlab-local', desktop/'TRDLab/data/betbetter.sqlite3'),
+                                ('matchday', desktop/'matchday/data/betbetter.sqlite3')]:
             if database.is_file():
                 report['model_state'][label] = export_state(database, root/'state'/(label+'.sqlite3'))
         learned = root / 'learned-rapm'
