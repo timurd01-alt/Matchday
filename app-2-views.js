@@ -240,9 +240,10 @@ function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH=
   const comp=String(DATA.comp_key||(/ncaam/.test(String(DATA_FILE||''))?'ncaam':'ncaaf')).toLowerCase();
   if(!fromFetch)commLoad(comp);
   const eligible=(DATA.matches||[]).filter(m=>isCommunityPickOpen(m)).sort((a,b)=>(a.kickoff||'').localeCompare(b.kickoff||''));
-  const firstKick=eligible.length?kickMs(eligible[0]):0;
-  // A missing market can expose an entire season at once; show the next slate.
-  const open=eligible.filter(m=>communityPickProbs(m).source==='trdlab'||kickMs(m)<=firstKick+4*864e5).slice(0,40);
+  // The whole week is open: isCommunityPickOpen already limits picks to games
+  // kicking off in the next seven days, so a full basketball week (~300 games)
+  // is listed rather than cut at 40 or at a shorter slate window.
+  const open=eligible;
   const picks=db.picks||{};
   const draft=btmDraft();Object.keys(draft).forEach(id=>{if(picks[id]?.pick===draft[id]||!open.some(m=>String(m.id)===String(id)))delete draft[id]});
   const nDraft=Object.keys(draft).length;

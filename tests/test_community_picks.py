@@ -44,9 +44,16 @@ class CommunityPickAvailabilityTests(unittest.TestCase):
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         self.assertIn("kickoff-now<=7*864e5", core)
 
-    def test_model_fallback_is_limited_to_the_next_fixture_slate(self):
-        self.assertIn("firstKick+4*864e5", self.source)
-        self.assertIn(".slice(0,40)", self.source)
+    def test_every_game_open_this_week_is_listed(self):
+        # The seven-day open window is the only bound; no game cap or shorter
+        # slate window cuts the week short.
+        render = self.source[self.source.index("function renderCommunity("):]
+        render = render[:render.index("const picks=db.picks")]
+        self.assertIn("const open=eligible;", render)
+        self.assertNotIn(".slice(0,40)", render)
+        self.assertNotIn("firstKick", render)
+        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
+        self.assertIn("kickoff-now<=7*864e5", core)
 
     def test_model_only_picks_are_labeled_live_and_not_certain(self):
         # The modelling engine is private and is not named anywhere a visitor

@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1201A",
+  "tag": "Fix",
+  "title": "Community picks cover the whole week",
+  "items": [
+   "Community picks now list every game kicking off in the next seven days. Before, the list stopped at 40 games, which on a basketball week left most of the slate (often 250+ games) unpickable.",
+   "The first 12 games still show by default; Show all opens the rest of the week."
+  ]
+ },
+ {
   "date": "Build 1130A",
   "tag": "Automation",
   "title": "A one-page status check for the publishing computer",
