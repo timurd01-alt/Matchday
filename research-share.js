@@ -145,7 +145,9 @@ async function rsSharePaintScatter(ctx,box,spec,block){
   // Drawn smaller and scaled up, so ticks and logos read on a phone-sized post.
   const {c,key}=spec,k=box.w>1000?1.5:1.35;
   const W=Math.round(box.w/k),H=Math.round(box.h/k);
-  const svgHtml=rsZoomDraw(c,key,W,H,56,16,key==='all'?30:16,44,'rsWide');
+  const shown=key==='all'?null:rsShareZoomTeams(c,key).shown;
+  const chart=shown?{...c,zoomSet:()=>shown,allLogos:true}:c;
+  const svgHtml=rsZoomDraw(chart,key,W,H,56,16,key==='all'?30:16,44,'rsWide');
   const host=document.createElement('div');
   host.setAttribute('aria-hidden','true');
   host.style.cssText=`position:fixed;left:-20000px;top:0;width:${W}px;visibility:hidden;pointer-events:none`;
@@ -166,6 +168,9 @@ async function rsSharePaintScatter(ctx,box,spec,block){
     for(const e of els){
       const tag=e.tagName.toLowerCase(),s=getComputedStyle(e),cls=e.getAttribute('class')||'';
       if(cls.includes('rsZHit')||tag==='title')continue;
+      // A zoomed card shows teams as logos only: the gray dots for teams past
+      // the logo cut read as stray marks once the image leaves the page.
+      if(key!=='all'&&tag==='circle')continue;
       const op=s.opacity===''?1:num(s.opacity);
       const fill=s.fill&&s.fill!=='none'&&!/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(s.fill)?s.fill:null;
       const stroke=s.stroke&&s.stroke!=='none'?s.stroke:null;
@@ -184,6 +189,7 @@ async function rsSharePaintScatter(ctx,box,spec,block){
       }else if(tag==='image'){
         const img=imgs.get(e),x=attr(e,'x'),y=attr(e,'y'),w=attr(e,'width'),h=attr(e,'height');
         if(img)ctx.drawImage(img,x,y,w,h);
+        else rsShareMonogram(ctx,e.nextElementSibling?.dataset.team||'',x,y,w);
       }else if(tag==='text'){
         let t=e.textContent||'';if(s.textTransform==='uppercase')t=t.toUpperCase();
         const anchor=e.getAttribute('text-anchor')||s.textAnchor||'start';
@@ -198,13 +204,24 @@ async function rsSharePaintScatter(ctx,box,spec,block){
     ctx.restore();ctx.globalAlpha=1;
   }finally{host.remove()}
 }
+/* A zoomed card shows every team as a logo and nothing else. Past 40 teams
+   the page keeps logos for the 40 best-rated and dots for the rest; the card
+   leaves the rest out, says so in its subtitle, and fits its axes to the
+   teams it shows, so no half of the chart is left empty. */
+function rsShareZoomTeams(c,key){
+  const set=c.zoomSet?c.zoomSet(key):c.pts.filter(p=>{const hi=p.y>=c.my,r=p.x>=c.mx;return key==='e'?hi&&r:key==='s'?hi&&!r:key==='t'?!hi&&r:!hi&&!r});
+  const rank=p=>Number(p.row?.rank)||999,cut=set.length>40&&!c.allLogos?set.map(rank).sort((a,b)=>a-b)[39]:Infinity;
+  return {set,shown:set.filter(p=>rank(p)<=cut)};
+}
 function rsShareScatterText(kind,spec){
-  const {c,key}=spec,n=key==='all'?c.pts.length:(c.zoomSet?c.zoomSet(key):null)?.length;
-  const zoomN=key==='all'?0:(n??c.pts.filter(p=>{const hi=p.y>=c.my,r=p.x>=c.mx;return key==='e'?hi&&r:key==='s'?hi&&!r:key==='t'?!hi&&r:!hi&&!r}).length);
+  const {c,key}=spec;
+  const Z=key==='all'?null:rsShareZoomTeams(c,key);
+  const zoomN=Z?Z.set.length:0,shown=Z?Z.shown.length:0;
   const base={rating:`${c.pts.length} teams · power rating against strength of schedule`,
     efficiency:`${c.pts.length} FBS offenses · opponent-adjusted`,
     contender:`${c.pts.length} teams · rating against road form`}[kind];
-  const sub=key==='all'?base:`${c.groups[key]} · ${zoomN} teams`;
+  const sub=key==='all'?base:shown<zoomN?`${c.groups[key]} · top ${shown} of ${zoomN} teams by power rating`:`${c.groups[key]} · ${zoomN} teams`;
+  if(key!=='all')return {sub,legend:kind==='contender'?[{zone:true,text:'Top 5% in rating and road form'}]:[{text:'Zoomed into one corner of the chart'}]};
   const football=currentSportKey()!=='ncaam';
   const legend=kind==='contender'?[{zone:true,text:'Top 5% in rating and road form'},{text:'Logos: zone and top 10'}]
     :[...(football?[{dot:rsShareCss('--muted'),text:'Power Four'},{dot:rsShareCss('--faint'),ring:true,text:'Group of Five'}]:[]),

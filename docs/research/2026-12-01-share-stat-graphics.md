@@ -74,3 +74,7 @@ Wide 1200×675 and Square 1080×1080, exported at 2×. The Featured read,
 Model–market watch, Longshots, Risers and Track record cards were not built.
 `tests/test_research_share.py` holds the image rules: no market field, the
 address and the independence line always drawn.
+
+Build 1201G (owner request): zoomed cards draw logos only. Gray dots for
+teams past the 40-logo cut are left out, the axes fit the teams shown, and
+the subtitle says "top 40 of N teams by power rating".
