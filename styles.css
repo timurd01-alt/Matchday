@@ -4662,3 +4662,22 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   .rsHeatHead span:nth-child(2),.rsHeatRow>.rsMuted{display:none}}
 /* Phones: the two lists stack, six teams each. */
 @media(max-width:600px){.rsHeatCols{grid-template-columns:1fr;gap:18px}.rsHeatRow:nth-child(n+7){display:none}}
+/* Share a Research chart as an image (research-share.js). The button sits with
+   the chart's badge; the window reuses the "View all" dialog. */
+.rsShareBtn{display:inline-flex;align-items:center;gap:6px;min-height:24px;margin:-1px 0;padding:0 9px;border:1px solid var(--line2);border-radius:2px;background:transparent;color:var(--signal);font-family:var(--mono);font-size:var(--fs-2xs);font-weight:var(--fw-bold);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.rsShareBtn:hover{border-color:var(--signal)}
+.rsShareBtn:focus-visible,.rsShareAct:focus-visible,.rsShare .rsFilterChip:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.rsShareBtn svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rsShare{display:grid;gap:12px;padding-top:12px}
+.rsShareShapes{display:flex;gap:8px}
+.rsShare .rsFilterChip{font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;font-size:var(--fs-2xs);border-radius:2px}
+.rsSharePreview{display:grid;place-items:center;min-height:200px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.rsSharePreview img{display:block;width:100%;height:auto;max-height:58vh;object-fit:contain}
+.rsSharePreview img[hidden],.rsShareWait[hidden]{display:none}
+.rsShareWait{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);padding:40px 0}
+.rsShareActions{display:flex;flex-wrap:wrap;gap:8px}
+.rsShareAct{flex:1 1 140px;min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);color:var(--text);font-family:var(--mono);font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.rsShareAct:hover:not(:disabled){border-color:var(--signal)}
+.rsShareAct.rsSharePrimary{background:var(--signal);border-color:var(--signal);color:var(--bg)}
+.rsShareAct:disabled{opacity:.45;cursor:default}
+.rsShareStatus{margin:0;min-height:1.2em;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}

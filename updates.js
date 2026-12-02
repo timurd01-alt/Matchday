@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1201F",
+  "tag": "Research",
+  "title": "Share Research charts as images",
+  "items": [
+   "Research charts now have a Share button: Rating vs schedule, Efficiency, Defense against a real zero, the Contender zone and the Heat index.",
+   "It makes an image of exactly what you are looking at, zoomed corner included, with the chart's title, its badge, the date and the site address. Pick Wide for posts and link previews or Square for Instagram.",
+   "On a phone, Share opens your phone's share sheet. Download PNG and Copy image work everywhere else.",
+   "Market numbers and bookmakers never appear on a shared image, and every image says Matchday is independent and not affiliated with any team or league."
+  ]
+ },
+ {
   "date": "Build 1201E",
   "tag": "Research",
   "title": "Basketball heat index, contender zone zoom",
