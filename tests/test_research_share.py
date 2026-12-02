@@ -45,6 +45,14 @@ class ResearchShareTests(unittest.TestCase):
         # rating and efficiency come through rsZoomBlock's chart kind.
         self.assertIn("rsTop(title,chip,aside,'',kind)", self.views)
 
+    def test_zoomed_images_show_logos_only(self):
+        # Build 1201G: gray dots for teams past the logo cut read as stray
+        # marks on a shared image, so a zoomed card draws logos only, fits its
+        # axes to them, and states how many of the corner's teams it shows.
+        self.assertIn("if(key!=='all'&&tag==='circle')continue;", self.src)
+        self.assertIn("zoomSet:()=>shown,allLogos:true", self.src)
+        self.assertIn("top ${shown} of ${zoomN} teams by power rating", self.src)
+
 
 if __name__ == "__main__":
     unittest.main()
