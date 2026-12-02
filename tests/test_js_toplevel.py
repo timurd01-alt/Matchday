@@ -135,7 +135,8 @@ class ShippedBundleTests(unittest.TestCase):
 
     BUNDLE = ("translations.js", "updates.js", "app-1-core.js",
               "official-selections.js", "app-2-views.js",
-              "app-3-panels.js", "app-4-features.js", "research-signals.js")
+              "app-3-panels.js", "app-4-features.js", "research-signals.js",
+              "research-share.js")
 
     def declarations(self):
         out = {}

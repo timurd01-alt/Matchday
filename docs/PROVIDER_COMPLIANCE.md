@@ -1,5 +1,18 @@
 # Matchday provider compliance notes
 
+Reviewed: 2026-12-01 (Build 1201F: Research charts can be saved or shared as a
+PNG drawn in the visitor's browser. Each image shows one chart or a short
+ranked list (at most ten rows a side) of Matchday-derived figures already on
+the page: power rating, strength of schedule, contender zone, heat index, and
+the TRDLab efficiency and defense figures computed from play-by-play under the
+2026-09-23 owner decision. No market price, bookmaker name, raw payload or
+whole table is drawn, so The Odds API terms (updated 2026-08-31: derived values
+may be displayed; raw data may not be redistributed as a product or
+downloadable data files) are not engaged. School marks are the existing local
+`klunn91/team-logos` set, for identification only, and every image carries
+"Independent - not affiliated with any team or league". No new provider,
+endpoint, request or server.)
+
 Reviewed: 2026-11-29 (owner decision: while CFBD is dark, `schedule_fallback.py`
 may also **add** a game ESPN's public scoreboard lists for the next ten days
 that the frozen schedule lacks -- the conference championships. Same public

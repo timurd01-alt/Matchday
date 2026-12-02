@@ -1211,9 +1211,10 @@ function rsChip(kind){
 function rsTitleCase(t){return String(t).replace(/(^|[\s(/–-])([a-z])([a-z']*)/g,(m,pre,c,rest)=>(c+rest)==='vs'?m:pre+c.toUpperCase()+rest)}
 // phoneTitle: shown instead of title on phones, where a group panel stands in
 // for the chart it sits beside on desktop.
-function rsTop(title,kind,aside,phoneTitle){
+// share: a research-share.js card kind; the chart gets a Share button.
+function rsTop(title,kind,aside,phoneTitle,share){
   const t=phoneTitle?`<span class="rsDeskTitle">${rsTitleCase(title)}</span><span class="rsPhoneTitle">${rsTitleCase(phoneTitle)}</span>`:rsTitleCase(title);
-  return `<div class="rsTop"><h3 class="rsTitle">${t}</h3><span class="rsTopAside">${aside?`<span class="rsAside">${aside}</span>`:''}${rsChip(kind)}</span></div>`;
+  return `<div class="rsTop"><h3 class="rsTitle">${t}</h3><span class="rsTopAside">${aside?`<span class="rsAside">${aside}</span>`:''}${rsChip(kind)}${share&&typeof rsShareBtn==='function'?rsShareBtn(share):''}</span></div>`;
 }
 function rsTeamRow(name){
   const t=(collegeRankingTable()?.rankings||[]).find(r=>bbNameMatches(r.name,name));
@@ -1599,7 +1600,7 @@ function rsHeat(){
     +`<span class="rsHeatBar ${cls}" aria-hidden="true"><b style="width:${(100*Math.abs(t.heat)/max).toFixed(1)}%"></b></span>`
     +`<b class="rsNum ${cls}">${rsSigned(t.heat,1)}</b></li>`;
   const col=(label,list,cls)=>`<div class="rsHeatCol"><div class="rsHeatHead"><span>${label}</span><span>Last ${RS_HEAT.games}</span><span></span><span>Heat</span></div><ol class="rsHeatList">${list.map((t,i)=>row(t,i,cls)).join('')}</ol></div>`;
-  return `<section class="rsBlock rsSpan8 rsHeat">${rsTop('Heat index','current',`last ${RS_HEAT.games} games vs rating · ${D.teams.length} teams`)}`
+  return `<section class="rsBlock rsSpan8 rsHeat">${rsTop('Heat index','current',`last ${RS_HEAT.games} games vs rating · ${D.teams.length} teams`,'','heat')}`
     +`<div class="rsHeatCols">${col('Running hot',hot,'rsWin')}${col('Running cold',cold,'rsLoss')}</div>`
     +`<div class="rsLegend"><span>Heat: points per 100 possessions above or below the team's own rating, each game adjusted for the opponent</span></div></section>`;
 }
@@ -1623,7 +1624,7 @@ function rsHeatNotes(){
 function rsContender(){
   const c=RS_ZOOM_CHARTS.contender();if(!c)return '';
   const D=rsContenderData();
-  return `<section class="rsBlock rsSpan8 rsChartBlock rsZoomBlock rsContender" data-chart="contender" data-zoom="all">${rsTop('Contender zone','blend',`${c.pts.length} teams · median ${D.roadGames} road game${D.roadGames===1?'':'s'}`)}`
+  return `<section class="rsBlock rsSpan8 rsChartBlock rsZoomBlock rsContender" data-chart="contender" data-zoom="all">${rsTop('Contender zone','blend',`${c.pts.length} teams · median ${D.roadGames} road game${D.roadGames===1?'':'s'}`,'','contender')}`
     +`<div class="rsZoomHead"></div><div class="rsPlot">${rsZoomCharts(c,'all')}</div>`
     +`<div class="rsLegend"><span><i class="rsZoneKey" aria-hidden="true"></i>Top 5% in rating and road form</span><span>Road form: away results, opponent-adjusted</span><span>Tap the zone to zoom in</span></div>`
     +`<div class="rsReadout" aria-live="polite">Tap any team to see its numbers.</div></section>`;
@@ -1647,7 +1648,7 @@ function rsContenderNotes(){
     +rsQuadTabs('contender',groups,'Rating','Road',5)+`</section>`;
 }
 function rsZoomBlock(kind,c,title,chip,aside){
-  return `<section class="rsBlock rsSpan8 rsChartBlock rsZoomBlock" data-chart="${kind}" data-zoom="all">${rsTop(title,chip,aside)}`
+  return `<section class="rsBlock rsSpan8 rsChartBlock rsZoomBlock" data-chart="${kind}" data-zoom="all">${rsTop(title,chip,aside,'',kind)}`
     +`<div class="rsZoomHead"></div><div class="rsPlot">${rsZoomCharts(c,'all')}</div>`
     +`<div class="rsLegend">${currentSportKey()==='ncaam'?'<span>Basketball teams</span>':'<span><i class="dotKeyP"></i>Power Four</span><span><i class="dotKeyG"></i>Group of Five</span>'}<span>Logos: top 10 · tap a corner to zoom in</span></div><div class="rsReadout" aria-live="polite">Tap any team to see its numbers.</div>`
     +`</section>`;
@@ -2007,7 +2008,7 @@ function rsDefence(){
       +`<span class="rsNum"><b class="${neg?'rsWin':'rsLoss'}">${r.v>0?'+':'−'}${Math.abs(r.v).toFixed(3)}</b></span>`
       +`<span class="rsDivStop">${Math.round(r.stop*100)}% stopped</span></li>`;
   };
-  return `<section class="rsBlock rsSpan8">${rsTop('Defense against a real zero','current','EPA allowed per play · opponent-adjusted')}`
+  return `<section class="rsBlock rsSpan8">${rsTop('Defense against a real zero','current','EPA allowed per play · opponent-adjusted','','defence')}`
     +`<div class="rsDivHead"><span>Best 8</span><span>← defense wins the down · offense gains →</span><span></span><span>Stop rate</span></div>`
     +`<ul class="rsDiv">${D.best.map(row).join('')}</ul>`
     +`<div class="rsDivHead rsDivGap"><span>Worst 8</span><span></span><span></span><span></span></div>`
