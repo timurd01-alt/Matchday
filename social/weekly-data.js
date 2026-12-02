@@ -2,10 +2,10 @@
 // Every number here comes from trdlab_picks.json, filtered to the
 // current playing week. Regenerate with: python social_export.py --js
 window.MATCHDAY_SOCIAL = {
-  "week": "WEEK OF NOV 30",
+  "week": "WEEK OF DEC 02",
   "season": "2026 SEASON",
-  "published": "2026-11-29",
-  "generated_at": "2026-11-30T03:49:40Z",
+  "published": "2026-11-30",
+  "generated_at": "2026-12-02T11:31:40Z",
   "logos": {
     "Georgia Bulldogs": "logos/georgia.png",
     "GEORGIA": "logos/georgia.png",
@@ -76,116 +76,108 @@ window.MATCHDAY_SOCIAL = {
     "Auburn": "logos/auburn.png",
     "Northwestern Wildcats": "logos/northwestern.png",
     "NORTHWESTERN": "logos/northwestern.png",
-    "Northwestern": "logos/northwestern.png",
-    "UCLA Bruins": "logos/ucla.png",
-    "UCLA": "logos/ucla.png",
-    "Georgia Southern Eagles": "logos/georgia.png",
-    "GEORGIA SOUTHERN": "logos/georgiaSouthern.png",
-    "Georgia Southern": "logos/georgiaSouthern.png",
-    "Louisiana Tech Bulldogs": "logos/LouisianaTech.png",
-    "LOUISIANA TECH": "logos/LouisianaTech.png",
-    "Louisiana Tech": "logos/LouisianaTech.png"
+    "Northwestern": "logos/northwestern.png"
   },
   "top25": [
     [
       "Georgia Bulldogs",
-      45.07
+      45.03
     ],
     [
       "Notre Dame Fighting Irish",
-      41.7
+      41.67
     ],
     [
       "Ohio State Buckeyes",
-      38.7
+      38.67
     ],
     [
       "Wake Forest Demon Deacons",
-      38.21
+      38.18
     ],
     [
       "Miami Hurricanes",
-      37.9
+      37.88
     ],
     [
       "Texas Longhorns",
-      37.0
+      36.97
     ],
     [
       "Indiana Hoosiers",
-      36.66
+      36.63
     ],
     [
       "Utah Utes",
-      35.85
+      35.82
     ],
     [
       "Alabama Crimson Tide",
-      35.72
+      35.69
     ],
     [
       "Oregon Ducks",
-      35.02
+      35.0
     ],
     [
       "Tennessee Volunteers",
-      34.54
+      34.52
     ],
     [
       "Iowa Hawkeyes",
-      33.48
+      33.45
     ],
     [
       "Texas Tech Red Raiders",
-      32.92
+      32.9
     ],
     [
       "LSU Tigers",
-      32.78
+      32.75
     ],
     [
       "Ole Miss Rebels",
-      32.65
+      32.63
     ],
     [
       "USC Trojans",
-      31.45
+      31.43
     ],
     [
       "BYU Cougars",
-      30.26
+      30.24
     ],
     [
       "Louisville Cardinals",
-      29.68
+      29.66
     ],
     [
       "Arizona Wildcats",
-      29.44
+      29.41
     ],
     [
       "Oklahoma Sooners",
-      28.76
+      28.74
     ],
     [
       "Nebraska Cornhuskers",
-      27.69
+      27.67
     ],
     [
       "Florida Gators",
-      27.19
+      27.17
     ],
     [
       "Missouri Tigers",
-      27.16
+      27.14
     ],
     [
       "Auburn Tigers",
-      27.04
+      27.02
     ],
     [
       "Northwestern Wildcats",
-      26.85
+      26.83
     ]
   ],
   "upset": {
@@ -214,24 +206,24 @@ window.MATCHDAY_SOCIAL = {
     },
     {
       "rank": 3,
+      "away": "ALABAMA",
+      "home": "MIAMI",
+      "time": "WED · 9:15 PM ET",
+      "hook": "#9 vs #5"
+    },
+    {
+      "rank": 4,
       "away": "TEXAS TECH",
       "home": "UTAH",
       "time": "FRI · 8:00 PM ET",
       "hook": "#13 vs #8"
     },
     {
-      "rank": 4,
-      "away": "INDIANA",
-      "home": "UCLA",
-      "time": "SAT · 8:00 PM ET",
-      "hook": "RANKED #7 ON THE ROAD"
-    },
-    {
       "rank": 5,
-      "away": "LOUISIANA TECH",
-      "home": "GEORGIA SOUTHERN",
-      "time": "FRI · 7:00 PM ET",
-      "hook": "SAT KICKOFF"
+      "away": "USC",
+      "home": "OREGON",
+      "time": "SAT · 4:00 PM ET",
+      "hook": "#16 vs #10"
     }
   ]
 };
