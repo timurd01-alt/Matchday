@@ -3,183 +3,183 @@
   "season": 2026,
   "source": "CFP selection committee via ESPN public rankings",
   "source_url": "https://collegefootballplayoff.com/rankings",
-  "published_on": "2026-11-24",
-  "fetched_on": "2026-11-29",
+  "published_on": "2026-12-01",
+  "fetched_on": "2026-12-02",
   "rankings": [
     {
       "rank": 1,
       "name": "Georgia Bulldogs",
       "previous_rank": 1,
       "movement": 0,
-      "record": "10-1"
+      "record": "11-1"
     },
     {
       "rank": 2,
       "name": "Utah Utes",
       "previous_rank": 2,
       "movement": 0,
-      "record": "11-0"
+      "record": "12-0"
     },
     {
       "rank": 3,
       "name": "Texas Longhorns",
-      "previous_rank": 5,
-      "movement": 2,
-      "record": "9-2"
+      "previous_rank": 3,
+      "movement": 0,
+      "record": "10-2"
     },
     {
       "rank": 4,
       "name": "Notre Dame Fighting Irish",
-      "previous_rank": 6,
-      "movement": 2,
-      "record": "10-1"
+      "previous_rank": 4,
+      "movement": 0,
+      "record": "11-1"
     },
     {
       "rank": 5,
       "name": "Tennessee Volunteers",
-      "previous_rank": 9,
-      "movement": 4,
-      "record": "9-2"
+      "previous_rank": 5,
+      "movement": 0,
+      "record": "10-2"
     },
     {
       "rank": 6,
-      "name": "Alabama Crimson Tide",
-      "previous_rank": 3,
-      "movement": -3,
-      "record": "9-2"
+      "name": "Miami Hurricanes",
+      "previous_rank": 7,
+      "movement": 1,
+      "record": "11-1"
     },
     {
       "rank": 7,
-      "name": "Miami Hurricanes",
-      "previous_rank": 7,
-      "movement": 0,
-      "record": "10-1"
+      "name": "Wake Forest Demon Deacons",
+      "previous_rank": 8,
+      "movement": 1,
+      "record": "11-1"
     },
     {
       "rank": 8,
-      "name": "Wake Forest Demon Deacons",
-      "previous_rank": 11,
-      "movement": 3,
-      "record": "10-1"
+      "name": "BYU Cougars",
+      "previous_rank": 10,
+      "movement": 2,
+      "record": "10-2"
     },
     {
       "rank": 9,
-      "name": "UCLA Bruins",
-      "previous_rank": 4,
-      "movement": -5,
-      "record": "10-1"
+      "name": "Texas Tech Red Raiders",
+      "previous_rank": 11,
+      "movement": 2,
+      "record": "11-1"
     },
     {
       "rank": 10,
-      "name": "BYU Cougars",
-      "previous_rank": 10,
-      "movement": 0,
-      "record": "9-2"
+      "name": "Iowa Hawkeyes",
+      "previous_rank": 13,
+      "movement": 3,
+      "record": "10-2"
     },
     {
       "rank": 11,
-      "name": "Texas Tech Red Raiders",
-      "previous_rank": 12,
-      "movement": 1,
-      "record": "10-1"
+      "name": "Indiana Hoosiers",
+      "previous_rank": 14,
+      "movement": 3,
+      "record": "10-2"
     },
     {
       "rank": 12,
-      "name": "Oregon Ducks",
-      "previous_rank": 13,
-      "movement": 1,
-      "record": "8-3"
+      "name": "USC Trojans",
+      "previous_rank": 15,
+      "movement": 3,
+      "record": "9-3"
     },
     {
       "rank": 13,
-      "name": "Iowa Hawkeyes",
-      "previous_rank": 15,
-      "movement": 2,
-      "record": "9-2"
+      "name": "Alabama Crimson Tide",
+      "previous_rank": 6,
+      "movement": -7,
+      "record": "9-3"
     },
     {
       "rank": 14,
-      "name": "Indiana Hoosiers",
-      "previous_rank": 8,
-      "movement": -6,
-      "record": "9-2"
+      "name": "UCLA Bruins",
+      "previous_rank": 9,
+      "movement": -5,
+      "record": "10-2"
     },
     {
       "rank": 15,
-      "name": "USC Trojans",
-      "previous_rank": 18,
-      "movement": 3,
-      "record": "8-3"
+      "name": "Oklahoma Sooners",
+      "previous_rank": 17,
+      "movement": 2,
+      "record": "8-4"
     },
     {
       "rank": 16,
       "name": "Arizona Wildcats",
-      "previous_rank": 19,
-      "movement": 3,
-      "record": "8-3"
+      "previous_rank": 16,
+      "movement": 0,
+      "record": "9-3"
     },
     {
       "rank": 17,
-      "name": "Oklahoma Sooners",
-      "previous_rank": 22,
-      "movement": 5,
-      "record": "7-4"
+      "name": "Oregon Ducks",
+      "previous_rank": 12,
+      "movement": -5,
+      "record": "8-4"
     },
     {
       "rank": 18,
       "name": "Houston Cougars",
-      "previous_rank": 20,
-      "movement": 2,
-      "record": "8-3"
+      "previous_rank": 18,
+      "movement": 0,
+      "record": "9-3"
     },
     {
       "rank": 19,
-      "name": "Louisville Cardinals",
-      "previous_rank": 23,
-      "movement": 4,
-      "record": "8-3"
+      "name": "Florida Gators",
+      "previous_rank": 20,
+      "movement": 1,
+      "record": "8-4"
     },
     {
       "rank": 20,
-      "name": "Florida Gators",
-      "previous_rank": 24,
-      "movement": 4,
-      "record": "7-4"
+      "name": "Ohio State Buckeyes",
+      "previous_rank": 21,
+      "movement": 1,
+      "record": "8-4"
     },
     {
       "rank": 21,
-      "name": "Ohio State Buckeyes",
-      "previous_rank": 14,
-      "movement": -7,
-      "record": "7-4"
+      "name": "Ole Miss Rebels",
+      "previous_rank": 22,
+      "movement": 1,
+      "record": "8-4"
     },
     {
       "rank": 22,
-      "name": "Ole Miss Rebels",
-      "previous_rank": 25,
-      "movement": 3,
-      "record": "7-4"
+      "name": "Washington Huskies",
+      "previous_rank": 24,
+      "movement": 2,
+      "record": "8-4"
     },
     {
       "rank": 23,
-      "name": "Missouri Tigers",
+      "name": "Auburn Tigers",
       "previous_rank": null,
       "movement": null,
-      "record": "7-4"
+      "record": "8-4"
     },
     {
       "rank": 24,
-      "name": "Washington Huskies",
+      "name": "Kentucky Wildcats",
       "previous_rank": null,
       "movement": null,
-      "record": "7-4"
+      "record": "8-4"
     },
     {
       "rank": 25,
-      "name": "Nebraska Cornhuskers",
+      "name": "Wisconsin Badgers",
       "previous_rank": null,
       "movement": null,
-      "record": "7-4"
+      "record": "8-4"
     }
   ]
 }
