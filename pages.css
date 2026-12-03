@@ -136,3 +136,6 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--signal);outline-of
    with an odd last tile spanning the row. */
 .pgTourney .pgTiles{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 @media(max-width:860px){.pgTourney .pgTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pgTourney .pgTile:last-child:nth-child(odd){grid-column:1/-1}}
+.pgList{margin:4px 0 0;padding-left:18px;line-height:1.6}
+.pgList li{margin:4px 0}
+.pgList a{display:inline-block;padding:6px 0;font-family:var(--mono);font-weight:var(--fw-semibold)}

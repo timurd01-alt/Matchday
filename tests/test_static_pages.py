@@ -74,6 +74,39 @@ class BuiltSite(unittest.TestCase):
             for s in slugs:
                 self.assertIn(f"/{cfg['path']}/teams/{s}/", self.pages)
 
+    def test_each_sport_publishes_its_ratings_and_record_as_csv(self):
+        import csv
+        for key, cfg in bsp.SPORTS.items():
+            self.assertIn(f"/{cfg['path']}/data/", self.pages)
+            folder = self.tmp / cfg["path"] / "data"
+            with open(folder / "ratings.csv", encoding="utf-8", newline="") as handle:
+                ratings = list(csv.reader(handle))
+            teams = (self.snap.get(cfg["rankings"]) or {}).get("rankings") or []
+            self.assertEqual(ratings[0], bsp.RATING_COLUMNS)
+            self.assertEqual(len(ratings) - 1, len(teams))
+            with open(folder / "record.csv", encoding="utf-8", newline="") as handle:
+                record = list(csv.reader(handle))
+            self.assertEqual(record[0], bsp.RECORD_COLUMNS)
+            self.assertTrue(all(r[5] in ("win", "loss") for r in record[1:]), key)
+            # A score is two numbers or nothing, never a half-parsed string.
+            self.assertTrue(all(r[6].isdigit() == r[7].isdigit() for r in record[1:]), key)
+
+    def test_the_market_price_never_reaches_a_download(self):
+        # The Odds API terms allow a derived value on a page, not in a file.
+        for cfg in bsp.SPORTS.values():
+            for name in ("ratings.csv", "record.csv"):
+                header = (self.tmp / cfg["path"] / "data" / name).read_text(encoding="utf-8").splitlines()[0]
+                self.assertNotIn("market", header)
+
+    def test_the_app_links_a_team_to_the_page_this_build_writes(self):
+        # app-3-panels.js mirrors slug(); the two must agree or the link 404s.
+        source = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
+        self.assertIn("function teamPageSlug(name)", source)
+        self.assertIn(".replace(/['.&]/g,'')", source)
+        self.assertIn("ncaaf:'college-football',ncaam:'college-basketball'", source)
+        self.assertEqual({k: c["path"] for k, c in bsp.SPORTS.items()},
+                         {"ncaaf": "college-football", "ncaam": "college-basketball"})
+
     def test_no_internal_link_is_broken(self):
         broken = set()
         for html in self.pages.values():
