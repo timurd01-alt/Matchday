@@ -430,6 +430,107 @@ function _cfpOutRow(nodes,official){
   const teams=_cfpFirstFourOut(nodes);if(!teams.length)return '';
   return `<section class="cfpOut" aria-labelledby="cfp-out-title"><h3 id="cfp-out-title">First four out</h3><div class="cfpOutGrid">${teams.map(t=>`<article class="cfpOutTeam">${teamMark(t.name)}<div><b>${esc(t.name)}</b><span>${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'&&/CFP/.test(MATCHDAY_CFB_BRACKET_SOURCE)?'CFP':'AP'} #${esc(t.rank)}${t.record?' · '+esc(t.record):''}</span></div></article>`).join('')}</div></section>`;
 }
+// Title odds. Every team's chance to reach each round of the 12-team field,
+// worked out exactly over every path (not sampled) from the Matchday power
+// rating. One game uses the engine's own matchup rule for this rating
+// (ballot.py): the final margin is normal around the rating gap with about
+// 14 points of spread, and the higher seed hosts the first round for 2.5
+// points. Quarterfinals onward are neutral sites. A finished game is settled.
+const CFP_ODDS_SIGMA=14,CFP_ODDS_HOME_EDGE=2.5;
+let _cfpWhatIf=null;
+function _cfpNormCdf(z){
+  // erf by Abramowitz & Stegun 7.1.26 (error under 2e-7).
+  const x=Math.abs(z)/Math.SQRT2,t=1/(1+0.3275911*x);
+  const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+  return z<0?(1-y)/2:(1+y)/2;
+}
+function _cfpRatingOf(name){
+  const rows=typeof MATCHDAY_CFB_RANKINGS!=='undefined'&&Array.isArray(MATCHDAY_CFB_RANKINGS?.rankings)?MATCHDAY_CFB_RANKINGS.rankings:[];
+  const key=n=>{try{return typeof primaryTeamLogo==='function'?primaryTeamLogo(n)||'':''}catch(e){return ''}};
+  let row=rows.find(r=>r.name===name);
+  if(!row){const k=key(name);if(k)row=rows.find(r=>key(r.name)===k)}
+  const v=Number(row?.rating);
+  return row&&row.rating!=null&&Number.isFinite(v)?v:null;
+}
+// Returns {teams:[{name,seed,rating,qf,sf,final,title}]} or null when the
+// field is incomplete or any team lacks a rating. `swap` = {in,out} puts
+// `in` into `out`'s slot and seed; it never touches the bracket drawing.
+function _cfpOdds(nodes,swap){
+  if(!Array.isArray(nodes)||nodes.length!==11)return null;
+  const rename=name=>swap&&name===swap.out?swap.in:name;
+  const seedOf=new Map();
+  nodes.forEach(n=>n.teams.forEach(t=>{if(!_cfpPlaceholder(t)&&t.seed>=1&&t.seed<=12)seedOf.set(rename(t.name),t.seed)}));
+  if(seedOf.size!==12||new Set(seedOf.values()).size!==12)return null;
+  const rating=new Map();
+  for(const name of seedOf.keys()){const r=_cfpRatingOf(name);if(r==null)return null;rating.set(name,r)}
+  const memo=new Map();
+  const solve=n=>{
+    if(memo.has(n.id))return memo.get(n.id);
+    const kids=nodes.filter(k=>k.next===n.id).map(solve);
+    if(kids.some(k=>!k))return null;
+    const fed=new Set(kids.flatMap(k=>[...k.win.keys()]));
+    const fixed=n.teams.filter(t=>!_cfpPlaceholder(t)).map(t=>rename(t.name)).filter(name=>!fed.has(name)&&rating.has(name));
+    const slots=[...kids.map(k=>k.win),...fixed.map(name=>new Map([[name,1]]))];
+    if(slots.length!==2)return null;
+    const win=new Map();
+    const done=_cfpWinner(n.m,n.label),settled=!_cfpPlaceholder(done)&&slots.some(s=>s.has(rename(done.name)));
+    if(settled)win.set(rename(done.name),1);
+    else for(const [a,pa] of slots[0])for(const [b,pb] of slots[1]){
+      const edge=n.id.startsWith('fr')?(seedOf.get(a)<seedOf.get(b)?CFP_ODDS_HOME_EDGE:-CFP_ODDS_HOME_EDGE):0;
+      const p=_cfpNormCdf((rating.get(a)-rating.get(b)+edge)/CFP_ODDS_SIGMA);
+      win.set(a,(win.get(a)||0)+pa*pb*p);win.set(b,(win.get(b)||0)+pa*pb*(1-p));
+    }
+    const out={slots,win};memo.set(n.id,out);return out;
+  };
+  const final=nodes.find(n=>n.id==='final');
+  if(!final||!solve(final))return null;
+  const reach=prefix=>{const m=new Map();nodes.filter(n=>n.id.startsWith(prefix)).forEach(n=>memo.get(n.id).slots.forEach(s=>s.forEach((p,name)=>m.set(name,(m.get(name)||0)+p))));return m};
+  const qf=reach('qf'),sf=reach('sf'),fin=reach('final'),title=memo.get('final').win;
+  const teams=[...seedOf].map(([name,seed])=>({name,seed,rating:rating.get(name),qf:qf.get(name)||0,sf:sf.get(name)||0,final:fin.get(name)||0,title:title.get(name)||0}));
+  teams.sort((a,b)=>b.title-a.title||b.final-a.final||a.seed-b.seed);
+  return {teams};
+}
+function _cfpPct(p){
+  if(p>=1)return '100';if(p<=0)return '0';
+  if(p>=.995)return '>99';if(p<.005)return '<1';
+  return String(Math.round(p*100));
+}
+function _cfpWhatIfChange(){
+  const box=document.querySelector('.cfpWhatIf');if(!box)return;
+  const add=box.querySelector('[data-cfp-in]')?.value||'',out=box.querySelector('[data-cfp-out]')?.value||'';
+  const focus=document.activeElement?.getAttribute?.('data-cfp-in')!=null?'[data-cfp-in]':document.activeElement?.getAttribute?.('data-cfp-out')!=null?'[data-cfp-out]':null;
+  _cfpWhatIf={in:add,out};
+  _cfpRefreshOdds(focus);
+}
+function _cfpWhatIfReset(){_cfpWhatIf=null;_cfpRefreshOdds('[data-cfp-in]')}
+function _cfpRefreshOdds(focus){
+  const old=document.querySelector('.cfpOdds');if(!old)return;
+  const official=old.getAttribute('data-official')==='1';
+  const open=old.querySelector('details')?.open;
+  old.outerHTML=_cfpOddsBlock(_cfpBracketTree(),official);
+  const now=document.querySelector('.cfpOdds');
+  if(now&&open)now.querySelector('details').open=true;
+  if(now&&focus)now.querySelector(focus)?.focus();
+}
+function _cfpOddsBlock(nodes,official){
+  const outTeams=official?[]:_cfpFirstFourOut(nodes).filter(t=>_cfpRatingOf(t.name)!=null);
+  const base=_cfpOdds(nodes,null);if(!base)return '';
+  const field=base.teams.slice().sort((a,b)=>b.seed-a.seed);
+  const want=_cfpWhatIf||{in:'',out:''};
+  const valid=want.in&&want.out&&outTeams.some(t=>t.name===want.in)&&field.some(t=>t.name===want.out);
+  const odds=valid?_cfpOdds(nodes,{in:want.in,out:want.out}):base;
+  if(!odds)return '';
+  const opt=(v,label,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(label)}</option>`;
+  const short=n=>typeof homeShort==='function'?homeShort(n):n;
+  const whatIf=outTeams.length?`<div class="cfpWhatIf"><span>What if</span><select data-cfp-in aria-label="Team to put in the field" onchange="_cfpWhatIfChange()">${opt('','First four out',!want.in)}${outTeams.map(t=>opt(t.name,short(t.name),t.name===want.in)).join('')}</select><span>replaces</span><select data-cfp-out aria-label="Team it replaces" onchange="_cfpWhatIfChange()">${opt('','A team in the field',!want.out)}${field.map(t=>opt(t.name,t.seed+' · '+short(t.name),t.name===want.out)).join('')}</select>${valid?'<button type="button" onclick="_cfpWhatIfReset()">Reset</button>':''}</div>`:'';
+  const asOf=typeof MATCHDAY_CFB_RANKINGS!=='undefined'&&MATCHDAY_CFB_RANKINGS?.published_on?MATCHDAY_CFB_RANKINGS.published_on:'';
+  const rounds=t=>[['QF',t.qf],['Semi',t.sf],['Final',t.final]].map(([k,p])=>`<div><dt>${k}</dt><dd>${_cfpPct(p)}</dd></div>`).join('');
+  const cards=odds.teams.map(t=>{
+    const swapped=valid&&t.name===want.in;
+    return `<article class="cfpOddsTeam${swapped?' isSwapped':''}">${teamMark(t.name)}<div class="cfpOddsName"><b>${esc(t.name)}</b><span>${swapped?'In for '+esc(short(want.out))+' · ':''}Seed ${t.seed} · Rating ${t.rating.toFixed(1)}</span></div><strong class="cfpOddsTitle" aria-label="${esc(_cfpPct(t.title))} percent to win the title">${esc(_cfpPct(t.title))}<small>%</small></strong><dl class="cfpOddsRounds" aria-label="Chance to reach each round, percent">${rounds(t)}</dl></article>`;
+  }).join('');
+  return `<section class="cfpOdds" data-official="${official?1:0}" aria-labelledby="cfp-odds-title"><div class="cfpOddsHead"><h3 id="cfp-odds-title">Title odds${valid?' · what if':''}</h3>${whatIf}</div><div class="cfpOddsGrid">${cards}</div><details class="scMethod cfpOddsMethod"><summary>How these odds work <span aria-hidden="true">ⓘ</span></summary><div><p>Each game is decided by the gap between the two teams' Matchday power ratings${asOf?' (as of '+esc(asOf)+')':''}. College football final margins land about 14 points either side of a fair line, so a 7-point favorite wins about 69% of the time.</p><p>First-round games are on the higher seed's campus, worth 2.5 points to the host. Quarterfinals, semifinals and the title game are at neutral sites.</p><p>The odds are worked out exactly over every path through the bracket above, not sampled, so they only move when the ratings or the field do. A finished game counts as settled. Big percentage is the title; QF, Semi and Final are the chance to reach that round.</p>${official?'':'<p>Until the committee announces the field, it is a projection, and conference championship games can still change it.</p>'}</div></details></section>`;
+}
 function _cfpResponsiveBracket(nodes,trophy){
   const order=[1,4,2,3];
   const compact=nodes.map(n=>{
@@ -448,7 +549,7 @@ function _renderCFPBracket(host){
   const nodes=_cfpBracketTree();
   if(!nodes.length){host.innerHTML='<div class="vhead">CFP Playoff</div><div class="empty">The playoff bracket is waiting for complete seed information.</div>';return}
   const trophy=`<g class="cfpTrophy" transform="translate(720 151)" aria-hidden="true"><path d="M 0 -39 C -34 -13 -26 12 0 28 C 26 12 34 -13 0 -39 Z M 0 -29 V 17 M -8 -12 H 8 M -8 -3 H 8 M -8 6 H 8 M -13 23 L -9 47 H 9 L 13 23 M -20 49 H 20"/><path d="M -26 56 H 26"/></g>`;
-  host.innerHTML=`<section class="cfpShell"><header class="cfpHero"><div><span class="cfpEyebrow">College Football Playoff</span><h2>The Road to a Champion</h2></div><span class="cfpBadge">${official?'Playoff bracket':'Projected field'}</span></header>${official?'':`<p class="hint">Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the AP Poll'}. Conference champions remain projected; this is not the official CFP bracket.</p>`}${_cfpResponsiveBracket(nodes,trophy)}<div class="cfpCanvas"><svg class="cfpDiagram" viewBox="17 96 1406 432" role="img" aria-labelledby="cfp-title cfp-description"><title id="cfp-title">Connected College Football Playoff bracket</title><desc id="cfp-description">${official?'Official matchups and unresolved paths.':`Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the current AP Poll'}. Not the official CFP bracket.`} Seeds 1–4 enter in the quarterfinals. First-round games on the outside feed quarterfinals, then semifinals, and the championship in the center. ${esc(nodes.map(n=>n.label+': '+n.teams.map(t=>(t.seed?'seed '+t.seed+' ':'')+t.name).join(' versus ')).join('. '))}</desc>${trophy}<text x="720" y="238" text-anchor="middle" class="cfpChampLabel">NATIONAL CHAMPIONSHIP</text>${nodes.map(n=>_cfpSvgConnector(n,nodes)).join('')}${nodes.map(_cfpSvgCard).join('')}<text x="720" y="418" text-anchor="middle" class="cfpCenterNote">TWO SIDES. ONE CHAMPION.</text><text x="720" y="440" text-anchor="middle" class="cfpCenterSub">Follow the lines to the title.</text></svg></div><footer class="cfpFoot"><span><i aria-hidden="true"></i> Winner advances along the connected path</span><span>12 teams · 4 rounds · No reseeding</span></footer>${_cfpOutRow(nodes,official)}</section>`;
+  host.innerHTML=`<section class="cfpShell"><header class="cfpHero"><div><span class="cfpEyebrow">College Football Playoff</span><h2>The Road to a Champion</h2></div><span class="cfpBadge">${official?'Playoff bracket':'Projected field'}</span></header>${official?'':`<p class="hint">Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the AP Poll'}. Conference champions remain projected; this is not the official CFP bracket.</p>`}${_cfpResponsiveBracket(nodes,trophy)}<div class="cfpCanvas"><svg class="cfpDiagram" viewBox="17 96 1406 432" role="img" aria-labelledby="cfp-title cfp-description"><title id="cfp-title">Connected College Football Playoff bracket</title><desc id="cfp-description">${official?'Official matchups and unresolved paths.':`Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the current AP Poll'}. Not the official CFP bracket.`} Seeds 1–4 enter in the quarterfinals. First-round games on the outside feed quarterfinals, then semifinals, and the championship in the center. ${esc(nodes.map(n=>n.label+': '+n.teams.map(t=>(t.seed?'seed '+t.seed+' ':'')+t.name).join(' versus ')).join('. '))}</desc>${trophy}<text x="720" y="238" text-anchor="middle" class="cfpChampLabel">NATIONAL CHAMPIONSHIP</text>${nodes.map(n=>_cfpSvgConnector(n,nodes)).join('')}${nodes.map(_cfpSvgCard).join('')}<text x="720" y="418" text-anchor="middle" class="cfpCenterNote">TWO SIDES. ONE CHAMPION.</text><text x="720" y="440" text-anchor="middle" class="cfpCenterSub">Follow the lines to the title.</text></svg></div><footer class="cfpFoot"><span><i aria-hidden="true"></i> Winner advances along the connected path</span><span>12 teams · 4 rounds · No reseeding</span></footer>${_cfpOddsBlock(nodes,official)}${_cfpOutRow(nodes,official)}</section>`;
 
 }
 
