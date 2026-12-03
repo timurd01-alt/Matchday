@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1203A",
+  "tag": "Behind the scenes",
+  "title": "Groundwork for new data sources",
+  "items": [
+   "Preparation for a change in where some scores, polls, news headlines and basketball box scores come from. The new sources are built but switched off: nothing on the site changes yet.",
+   "They will only be turned on once every tab is checked to come out the same."
+  ]
+ },
+ {
   "date": "Build 1202D",
   "tag": "Feature",
   "title": "Learn: Correlation vs. causation",
