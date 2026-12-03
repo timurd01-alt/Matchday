@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1203F",
+  "tag": "Fix",
+  "title": "Research: no basketball game left out of the box-score charts",
+  "items": [
+   "A few finished games had a score but no box score in CollegeBasketballData, so the Research charts counted one game fewer for those teams (Penn State and Mississippi State, Northwestern and Northeastern, Missouri State).",
+   "Those box scores now come from NCAA.com; the game list itself still comes from CollegeBasketballData, so exhibitions stay out."
+  ]
+ },
+ {
   "date": "Build 1203E",
   "tag": "Data",
   "title": "Trying new sources for polls, news and box scores",

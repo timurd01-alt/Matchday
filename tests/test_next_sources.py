@@ -122,6 +122,44 @@ class BoxFile(unittest.TestCase):
         self.assertEqual(sides[0][3], {"fgm": 29, "fga": 59, "threes": 5, "orb": 14, "drb": 23, "turnovers": 13})
         self.assertEqual(cache["box_averages"]["cbbd-1"][0]["rebounds"], "37")
 
+    def test_a_box_cbbd_never_filled_comes_from_ncaa_com(self):
+        import basketball_research as br
+        teams = [{"id": 1, "displayName": "Penn State Nittany Lions", "school": "Penn State", "shortDisplayName": "Penn State"},
+                 {"id": 2, "displayName": "Mississippi State Bulldogs", "school": "Mississippi State", "shortDisplayName": "Mississippi St"},
+                 {"id": 3, "displayName": "Detroit Mercy Titans", "school": "Detroit Mercy", "shortDisplayName": "Detroit Mercy"}]
+        # CBBD: the game is final with its score, but /games/teams has no box for it.
+        games = [{"id": 77, "status": "final", "startDate": "2026-11-28T00:30:00.000Z", "homeTeamId": 1,
+                  "homeTeam": "Penn State", "homePoints": 68, "awayTeamId": 2, "awayTeam": "Mississippi State", "awayPoints": 63}]
+        board = {"games": [
+            {"game": {"gameID": "6667302", "gameState": "final", "finalMessage": "FINAL",
+                      "home": {"score": "63", "names": {"short": "Mississippi St."}},
+                      "away": {"score": "68", "names": {"short": "Penn St."}}}},
+            # An exhibition NCAA.com lists and CBBD does not: never added.
+            {"game": {"gameID": "6653175", "gameState": "final", "finalMessage": "FINAL",
+                      "home": {"score": "75", "names": {"short": "Detroit Mercy"}},
+                      "away": {"score": "82", "names": {"short": "Wayne St. (MI)"}}}}]}
+        stats = lambda fgm, fga, fta, orb, trb, tov, pts, ast, threes: {
+            "fieldGoalsMade": str(fgm), "fieldGoalsAttempted": str(fga), "freeThrowsAttempted": str(fta),
+            "offensiveRebounds": str(orb), "totalRebounds": str(trb), "turnovers": str(tov), "points": str(pts),
+            "assists": str(ast), "threePointsMade": str(threes)}
+        box = {"teamBoxscore": [{"teamId": 1967, "teamStats": stats(21, 54, 21, 12, 47, 14, 68, 15, 11)},
+                                {"teamId": 807, "teamStats": stats(20, 61, 27, 13, 37, 5, 63, 12, 6)}]}
+        calls = []
+        def fetch(path):
+            calls.append(path)
+            return box if "boxscore" in path else (board if path.endswith("2026/11/27") else {})
+        get = lambda provider, path, params: {"/teams": teams, "/games": games}.get(path, [])
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(br, "CACHE", Path(tmp) / "b.json"):
+            cache = br.refresh_cbbd(get=get, today=dt.date(2026, 11, 29), ncaa_fetch=fetch)
+        self.assertEqual(list(cache["games"]), ["cbbd-77"])
+        minutes, sides = cache["games"]["cbbd-77"]
+        self.assertEqual((minutes, sides[0][:2], sides[1][:2]),
+                         (40, ["Penn State Nittany Lions", 68], ["Mississippi State Bulldogs", 63]))
+        self.assertAlmostEqual(sides[0][2], 65.975)            # ESPN's possessions for this game, exactly
+        self.assertEqual(sides[0][3], {"fgm": 21, "fga": 54, "threes": 11, "orb": 12, "drb": 35, "turnovers": 14})
+        self.assertEqual(cache["box_averages"]["cbbd-77"][1]["rebounds"], "37")
+        self.assertEqual([c for c in calls if "boxscore" in c], ["/game/6667302/boxscore"])
+
     def test_cbbd_box_reread_is_rationed_and_the_espn_path_starts_clean(self):
         import basketball_research as br
         calls = []
