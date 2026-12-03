@@ -117,3 +117,21 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--signal);outline-of
   .pgMain{padding:14px 12px 32px}
   .pgTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Team page: rating this season. The chart and its four tiles share a row,
+   at equal height, so neither side is left half empty. */
+.pgHistory{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.pgHistory .pgTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pgHistory .pgTile>b{font-size:var(--fs-4xl)}
+.pgChart{margin:0;display:flex;align-items:center;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.pgChart svg{display:block;width:100%;height:auto}
+.pgChartGrid line{stroke:var(--line);stroke-width:1}
+.pgChartGrid text,.pgChartAxis{fill:var(--muted);font-family:var(--mono);font-size:var(--fs-xs)}
+.pgChartLine{fill:none;stroke:var(--signal);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.pgChartDots circle{fill:var(--signal);stroke:var(--panel);stroke-width:1.5}
+.pgChartEnd{fill:var(--text);font-family:var(--display);font-weight:var(--fw-bold);font-size:var(--fs-xl)}
+@media(max-width:900px){.pgHistory{grid-template-columns:minmax(0,1fr)}}
+/* Up to five tournament tiles: one row when they fit, otherwise two columns
+   with an odd last tile spanning the row. */
+.pgTourney .pgTiles{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+@media(max-width:860px){.pgTourney .pgTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pgTourney .pgTile:last-child:nth-child(odd){grid-column:1/-1}}
