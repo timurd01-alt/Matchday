@@ -46,6 +46,21 @@ def _refresh_cfbd_quota_free(headers, timeout=25):
                                        url="https://api.collegefootballdata.com/info")
 
 
+# Budget tier by endpoint for the shared CFBD/CBBD pool (quota_budget.json):
+# games and box scores feed lock, grading and every score on the site, so they
+# are never paced out; slow reference data waits first.
+ENDPOINT_TIERS = {"/games": 1, "/games/teams": 1, "/scoreboard": 1, "/lines": 2, "/rankings": 3,
+                  "/teams": 4, "/teams/fbs": 4, "/teams/roster": 4, "/records": 4, "/talent": 4,
+                  "/recruiting": 4, "/stats": 4, "/ratings": 4, "/draft": 4, "/coaches": 4, "/calendar": 4}
+
+
+def endpoint_tier(url):
+    path = urllib.parse.urlparse(url).path.rstrip("/") or "/"
+    while path and path not in ENDPOINT_TIERS:
+        path = path.rsplit("/", 1)[0]
+    return ENDPOINT_TIERS.get(path)
+
+
 def _get_json(url, headers=None, timeout=25, provider=None):
     """`provider`, when given, gates the call against provider_quota's ledger
     before it fires and records whatever quota header this response carried
@@ -53,13 +68,14 @@ def _get_json(url, headers=None, timeout=25, provider=None):
     (tests, or a provider provider_quota doesn't know about) behave exactly
     as before."""
     if provider:
+        tier = endpoint_tier(url) if provider in ("cfbd", "cbbd") else None
         try:
-            provider_quota.check(provider)
+            provider_quota.check(provider, tier=tier)
         except provider_quota.QuotaExceededError as exc:
             if provider == "cfbd" and provider_quota.claim_free_probe(provider):
                 try:
                     _refresh_cfbd_quota_free(headers or {}, timeout)
-                    provider_quota.check(provider)
+                    provider_quota.check(provider, tier=tier)
                 except Exception as refresh_exc:
                     provider_quota.record_block(provider)
                     raise ProviderError(str(refresh_exc)) from refresh_exc

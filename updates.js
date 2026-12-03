@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1203B",
+  "tag": "Behind the scenes",
+  "title": "Data calls paced to last the month",
+  "items": [
+   "The college football and basketball data feeds share one monthly allowance. The site now paces its calls against what is actually left, so the allowance lasts to the end of each month.",
+   "Game schedules and scores always come first; slow-moving reference data waits when a day's share is used. Nothing on the site changes."
+  ]
+ },
+ {
   "date": "Build 1203A",
   "tag": "Behind the scenes",
   "title": "Groundwork for new data sources",

@@ -250,6 +250,14 @@ def _record_one(state, key, spec, headers, body, now, endpoint=None):
     if remaining_raw is not None:
         try:
             entry["remaining"] = int(float(remaining_raw))
+            # The pool's count at the day's first sighting. CFBD and CBBD
+            # share one pool with the TRDLab engine, so the drop from here is
+            # everyone's spend today, not just this site's.
+            today = _period_start("calendar_day", now).isoformat()
+            if entry.get("pool_day") != today:
+                entry["pool_day"], entry["pool_day_start"] = today, entry["remaining"]
+            else:
+                entry["pool_day_start"] = max(int(entry.get("pool_day_start") or 0), entry["remaining"])
         except (TypeError, ValueError):
             pass
     limit_raw = _header(headers, spec.get("limit_header") or "") if spec.get("limit_header") else None
@@ -680,6 +688,14 @@ def budget_decision(provider, tier, state, spec, now, budget=None):
     days_total = _days_in_period(spec, now)
     day_index = min(days_total, max(1, now.day if spec["window"] == "calendar_month" else 1))
     days_left = max(1, days_total - day_index + 1)
+    today = _period_start("calendar_day", now).isoformat()
+    shared = rules.get("shared_pool") and entry.get("pool_day") == today and isinstance(entry.get("remaining"), int)
+    if shared:
+        # One pool for this site and the engine: pace by the pool's own count,
+        # so the engine's calls count against the day too (owner, 2026-12-03:
+        # the code must know how much is left and make it last the month).
+        start = int(entry["pool_day_start"])
+        remaining_budget = max(0, start - int(rules.get("pool_reserve") or 0))
     allowance = max(float(rules.get("daily_floor") or 0),
                     remaining_budget / days_left)
     shares = (budget.get("defaults") or {}).get("tier_day_share") or {}
@@ -691,8 +707,9 @@ def budget_decision(provider, tier, state, spec, now, budget=None):
     # A counter from an earlier day is not today's spend. Reading it as such
     # would ration a fresh day against yesterday's total and refuse calls that
     # have a full allowance waiting for them.
-    today = _period_start("calendar_day", now).isoformat()
     spent_today = int(entry.get("spent_today") or 0) if entry.get("spend_day") == today else 0
+    if shared:
+        spent_today = max(spent_today, int(entry["pool_day_start"]) - int(entry["remaining"]))
     if spent_today < allowance * share:
         return None
     if tier == 1 and rules.get("tier1_may_exceed_daily"):
