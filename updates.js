@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1203D",
+  "tag": "Fix",
+  "title": "Football and basketball data paced by what is left each day",
+  "items": [
+   "College football updates had paused since this morning: the quota guard measured the month's calls against the calendar, and an early-month burst put it a few days ahead.",
+   "The guard now divides the calls actually left by the days actually left, so scores, schedules and lines keep updating, and game-day calls are the last ones held back."
+  ]
+ },
+ {
   "date": "Build 1203C",
   "tag": "Fix",
   "title": "CFP projection: conference champions come from the title games",

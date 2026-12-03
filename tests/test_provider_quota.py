@@ -209,9 +209,14 @@ class QuotaModuleTests(unittest.TestCase):
         pq.check("odds_api", state_path=self.path)
 
     def test_cfbd_known_free_tier_limit_enables_monthly_pacing(self):
+        """With the budget advisory, the month-to-date pace still guards CFBD.
+        (Enforced, the shared-pool daily allowance replaces it: see
+        SharedPoolPacing.)"""
+        from unittest import mock
         self._freeze(datetime.datetime(2026, 3, 5, 12, 0, tzinfo=datetime.timezone.utc))
+        advisory = {**pq.load_budget(), "enforce": False}
         pq.record_response("cfbd", {"X-CallLimit-Remaining": "700"}, state_path=self.path)
-        with self.assertRaises(pq.QuotaExceededError):
+        with mock.patch.object(pq, "load_budget", return_value=advisory),                 self.assertRaises(pq.QuotaExceededError):
             pq.check("cfbd", state_path=self.path)
         with open(self.path, encoding="utf-8") as handle:
             self.assertEqual(json.load(handle)["cfbd"]["limit"], 1000)
@@ -635,3 +640,22 @@ class SharedPoolPacing(unittest.TestCase):
             self.assertIsNotNone(reason)   # 20 spent > (781-40)/29 x 0.35, though the site made 2 calls
             self.assertIn("allowance", reason)
             self.assertIsNone(pq.budget_decision("cbbd", 1, state, spec, now, budget=pq.load_budget()))
+
+    def test_early_month_burst_does_not_block_the_shared_pool(self):
+        """219 of 1,000 spent by Dec 3 is ahead of the month-to-date pace, but
+        781 left over 29 days is ~25 a day: game calls must still go out."""
+        from unittest import mock
+        now = datetime.datetime(2026, 12, 3, 12, tzinfo=datetime.timezone.utc)
+        with mock.patch.object(pq, "_now", return_value=now):
+            pq.record_response("cfbd", {"X-CallLimit-Remaining": "781"}, state_path=self.path)
+            pq.check("cfbd", state_path=self.path, tier=1)
+            pq.check("cfbd", state_path=self.path, tier=2)
+
+    def test_pace_rule_still_guards_when_budget_is_advisory(self):
+        from unittest import mock
+        now = datetime.datetime(2026, 12, 3, 12, tzinfo=datetime.timezone.utc)
+        advisory = {**pq.load_budget(), "enforce": False}
+        with mock.patch.object(pq, "_now", return_value=now),                 mock.patch.object(pq, "load_budget", return_value=advisory):
+            pq.record_response("cfbd", {"X-CallLimit-Remaining": "781"}, state_path=self.path)
+            with self.assertRaises(pq.QuotaExceededError):
+                pq.check("cfbd", state_path=self.path, tier=1)
