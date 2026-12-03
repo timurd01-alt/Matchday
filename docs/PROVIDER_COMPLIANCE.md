@@ -1,5 +1,21 @@
 # Matchday provider compliance notes
 
+Reviewed: 2026-12-03 (Build 1203G, owner decision 2026-12-02: everything from
+CFBD/CBBD from now on, all stored data kept. TRDLab, the owner's private engine,
+no longer makes any ESPN request: its scoreboard, game summaries and
+play-by-play, public odds, injuries and roster reads are switched off. Schedule,
+results, box scores, football plays and pregame lines come from
+CollegeFootballData and CollegeBasketballData on the existing keys and shared
+monthly allowance (paced in TRDLab's `quota.py`); live state and final scores
+from NCAA.com's public scoreboard through the free ncaa-api relay -- the same
+public facts as the ESPN final-score scope (two teams, score, status), no
+statistics, logos, images or raw payload published. The free price behind a
+pick's market percentage, when The Odds API has none, is now CBBD/CFBD's
+DraftKings line instead of ESPN's public odds; only the derived percentage is
+shown, never the line, book or raw payload. ESPN rows already stored are kept,
+archived and private. The site's own ESPN final-score and schedule fallbacks
+are unchanged by this entry.)
+
 Reviewed: 2026-12-01 (Build 1201F: Research charts can be saved or shared as a
 PNG drawn in the visitor's browser. Each image shows one chart or a short
 ranked list (at most ten rows a side) of Matchday-derived figures already on

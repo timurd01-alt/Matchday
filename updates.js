@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1203G",
+  "tag": "Data",
+  "title": "Picks, ratings and scores now read from CollegeFootballData and CollegeBasketballData",
+  "items": [
+   "The model behind the picks now takes every schedule, final score, box score and play from CollegeFootballData and CollegeBasketballData, with live scores from the NCAA.com scoreboard.",
+   "When a game has no price from The Odds API, the market percentage beside a pick now comes from the DraftKings line CollegeBasketballData and CollegeFootballData publish.",
+   "Nothing already published changes: past results, ratings and graded picks stay as they were."
+  ]
+ },
+ {
   "date": "Build 1203F",
   "tag": "Fix",
   "title": "Research: no basketball game left out of the box-score charts",

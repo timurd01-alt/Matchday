@@ -115,7 +115,10 @@ try {
         # play-by-play yet); that is reported, not fatal.
         # The five-minute poller is paused for the run, and it is what fetches
         # final scores -- so fetch them here first, or late Saturday games are
-        # still unfinished when the refresh grades the week.
+        # still unfinished when the refresh grades the week. Since the switch
+        # off ESPN (2026-12-03) a forced cycle also reads CBBD's results and
+        # box scores, the rest of the season's schedule and the week's lines,
+        # and promotes them and CFBD's games and plays into the live tables.
         Run 'fetch finals' $TRDLab $PythonPath @('-m','trdlab','once','--force') -Soft
         Run 'refresh run' $TRDLab $PythonPath @('-m','trdlab','refresh','run','--handoff=') -Soft
         # Refresh already grades completed games. Report any remaining backlog
@@ -125,22 +128,19 @@ try {
         RunForecastSlate 'ncaaf'
         }
         if ($Sport -ne 'ncaaf') {
-        # Basketball: posted rosters first (a late transfer or a new posting
-        # changes the preseason), then the season rated against its prior, the
-        # Top 25, and the picks read from those ratings.
+        # Basketball: the season rated against its prior, the Top 25, and the
+        # picks read from those ratings. This week's results and box scores
+        # came in with 'fetch finals' (CBBD): the rating solves on box-score
+        # possessions. Rosters stay the preseason's -- the prior was set from
+        # them -- until CBBD's take over at the next preseason; ESPN's roster,
+        # results, box-score and schedule reads stopped with the switch.
         $hoopsSeason = if ((Get-Date).Month -ge 7) { (Get-Date).Year + 1 } else { (Get-Date).Year }
-        Run 'basketball rosters' $TRDLab $PythonPath @('-m','trdlab','hoops','rosters') -Soft
-        # This week's results and their box scores before rating: the rating
-        # solves on box-score possessions, and without them it re-stored the
-        # preseason prior every week (2026-11-06: zero 2026-27 box scores).
-        Run 'basketball results' $TRDLab $PythonPath @('-m','trdlab','hoops','backfill','--season',"$hoopsSeason",'--league','ncaam') -Soft
-        Run 'basketball box scores' $TRDLab $PythonPath @('-m','trdlab','hoops','boxes','--season',"$hoopsSeason",'--limit','2000') -Soft
         Run 'basketball ratings' $TRDLab $PythonPath @('-m','trdlab','hoops','rate','--league','ncaam','--project','--season',"$hoopsSeason") -Soft
         Run 'basketball Top 25' $TRDLab $PythonPath @('-m','trdlab','poll','publish','--sport','ncaam') -Soft
         RunForecastSlate 'ncaam'
-        # Bracketology: the season's schedule topped up, then the field projected
-        # with last week's file kept for movement arrows.
-        Run 'basketball schedule' $TRDLab $PythonPath @('-m','trdlab','hoops','backfill','--season',"$hoopsSeason",'--league','ncaam') -Soft
+        # Bracketology: the field projected over the rest of the season's
+        # schedule (read weekly from CBBD by the cycle), with last week's file
+        # kept for movement arrows.
         $bkOut = Join-Path $TRDLab 'output\bracketology_ncaam.json'
         $bkPrev = Join-Path $TRDLab 'output\bracketology_ncaam.previous.json'
         if (Test-Path $bkOut) { Copy-Item -Force $bkOut $bkPrev }
