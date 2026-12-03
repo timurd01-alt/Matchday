@@ -159,20 +159,68 @@ CFP_FIRST_ROUND = ((5, 12), (6, 11), (7, 10), (8, 9))
 CFP_QUARTERS = ((1, (8, 9)), (2, (7, 10)), (3, (6, 11)), (4, (5, 12)))
 
 
-def projected_champions(rows: list[dict]) -> dict[str, dict]:
-    """The best-rated team in each conference, as that conference's projected
-    champion.
+def title_games(document: dict, rows: list[dict]) -> dict[str, dict]:
+    """conference -> its championship game: both participants' rows, and the
+    winner's once it is played.
 
-    No title game has been played, so this is a projection like everything else
-    in the bracket. It is the only piece the ratings cannot state directly: a
-    champion is decided on a field, and the highest-rated team in a conference
-    is the honest stand-in for one until it is.
+    A conference's champion comes out of its title game. Before this existed
+    the bracket projected each conference's highest-rated team, which in
+    championship week 2026 sent James Madison (rated best in the Sun Belt) to
+    the playoff although the Sun Belt final was Louisiana Tech at Georgia
+    Southern. A title game is a meeting of two members of one conference in the
+    first eight days of December; Army-Navy, a week later, is not one.
+    """
+    by_key = {_team_key(r.get("team_name") or r.get("name")): r for r in rows}
+    conference_of = lambda row: str((row or {}).get("conference") or "").strip()
+    found: dict[str, dict] = {}
+
+    def window(day: str) -> bool:
+        return len(day) >= 10 and day[5:7] == "12" and "01" <= day[8:10] <= "08"
+
+    for game in document.get("fixtures") or []:
+        if game.get("sport") != "ncaaf" or not window(str(game.get("kickoff") or "")[:10]):
+            continue
+        home, away = by_key.get(_team_key(game.get("home"))), by_key.get(_team_key(game.get("away")))
+        conference = conference_of(home)
+        if home and away and conference and conference == conference_of(away) \
+                and conference not in NON_CONFERENCE_GROUPS:
+            found[conference] = {"teams": [home, away], "winner": None}
+    for game in document.get("results") or []:
+        if game.get("sport") != "ncaaf" or not window(str(game.get("played_on") or game.get("kickoff") or "")[:10]):
+            continue
+        home, away = by_key.get(_team_key(game.get("home"))), by_key.get(_team_key(game.get("away")))
+        conference = conference_of(home)
+        if home and away and conference and conference == conference_of(away) \
+                and conference not in NON_CONFERENCE_GROUPS:
+            winner = by_key.get(_team_key(game.get("winner")))
+            found[conference] = {"teams": [home, away], "winner": winner}
+    return found
+
+
+def projected_champions(rows: list[dict], titles: dict[str, dict] | None = None) -> dict[str, dict]:
+    """Each conference's projected champion.
+
+    Where a title game is set, the champion is one of its two teams: the winner
+    once it is played, until then the better-ranked of the two. Elsewhere the
+    best-rated team in the conference stands in, as before -- a champion is
+    decided on a field, and until one is, the rating is the honest guess.
     """
     best: dict[str, dict] = {}
+    rank_of = {_team_key(r.get("team_name") or r.get("name")): r.get("rank") for r in rows}
+    for conference, game in (titles or {}).items():
+        if game.get("winner"):
+            winner_key = _team_key(game["winner"].get("team_name") or game["winner"].get("name"))
+            best[conference] = next((r for r in rows if _team_key(r.get("team_name") or r.get("name")) == winner_key),
+                                    game["winner"])
+            continue
+        ranked = [r for r in rows if _team_key(r.get("team_name") or r.get("name")) in
+                  {_team_key(t.get("team_name") or t.get("name")) for t in game["teams"]} and r.get("rank")]
+        if ranked:
+            best[conference] = min(ranked, key=lambda r: r["rank"])
     for row in rows:
         conference = str(row.get("conference") or "").strip()
         rank = row.get("rank")
-        if not conference or conference in NON_CONFERENCE_GROUPS or not rank:
+        if not conference or conference in NON_CONFERENCE_GROUPS or not rank or conference in (titles or {}):
             continue
         if conference not in best or rank < best[conference]["rank"]:
             best[conference] = row
@@ -191,7 +239,7 @@ def cfp_field(entry: dict) -> list[dict]:
                   key=lambda r: r["rank"])
     if len(rows) < CFP_FIELD:
         return []
-    champions = projected_champions(rows)
+    champions = projected_champions(rows, entry.get("title_games"))
     auto = [champions[c] for c in CFP_POWER_FOUR if c in champions]
     other = sorted((champions[c] for c in CFP_OTHER_AUTO if c in champions),
                    key=lambda r: r["rank"])
@@ -264,7 +312,8 @@ def build(path: pathlib.Path = SNAPSHOT) -> str:
                    # The published poll is the first 25 of the same table.
                    "top25": [r for r in rows if (r.get("rank") or 999) <= 25]}
         if sport == "ncaaf":
-            payload["projected_bracket"] = cfp_bracket(entry)
+            raw = entry.get("rankings") or []
+            payload["projected_bracket"] = cfp_bracket({**entry, "title_games": title_games(document, raw)})
         blocks.append(f"  const {const}={json.dumps(payload, ensure_ascii=False)};")
 
     # The official poll and the model power rating are deliberately separate.
@@ -293,7 +342,8 @@ def build(path: pathlib.Path = SNAPSHOT) -> str:
                                                key=lambda r: r.get("rank") or 9999), 1):
         if rated.get("team_key") not in ap_keys:
             bracket_rows.append({**rated, "rank": 1000 + model_rank})
-    bracket = cfp_bracket({"rankings": bracket_rows}) if len(ap_keys) == 25 else []
+    bracket = cfp_bracket({"rankings": bracket_rows, "title_games": title_games(document, bracket_rows)}) \
+        if len(ap_keys) == 25 else []
     poll_payload = {**poll, "rankings": []}
     for row in poll_rows:
         rated = by_name.get(_team_key(row.get("name"))) or {}
