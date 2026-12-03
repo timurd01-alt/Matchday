@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1203C",
+  "tag": "Fix",
+  "title": "CFP projection: conference champions come from the title games",
+  "items": [
+   "In championship week the projected bracket now takes each conference's champion from its title game: the better-ranked of the two teams until it is played, then the winner.",
+   "That moves the Group of Five spot to Boise State (Pac-12 title game against San Diego State). James Madison is not in the Sun Belt final, so it no longer takes the spot.",
+   "Conferences without a title game still use their best-rated team."
+  ]
+ },
+ {
   "date": "Build 1203B",
   "tag": "Behind the scenes",
   "title": "Data calls paced to last the month",

@@ -547,3 +547,40 @@ class TeamNameKeyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConferenceTitleGames(unittest.TestCase):
+    """A conference champion comes out of its title game (championship week 2026:
+    James Madison, best-rated in the Sun Belt, was projected into the playoff
+    although the Sun Belt final was Louisiana Tech at Georgia Southern)."""
+
+    def _rows(self):
+        def row(name, conference, rank):
+            return {"team_name": name, "team_key": name.lower(), "conference": conference, "rank": rank}
+        return [row("James Madison Dukes", "Sun Belt", 1049), row("Boise State Broncos", "Pac-12", 1061),
+                row("Georgia Southern Eagles", "Sun Belt", 1066), row("Louisiana Tech Bulldogs", "Sun Belt", 1071),
+                row("San Diego State Aztecs", "Pac-12", 1095), row("Army Black Knights", "American Athletic", 1100),
+                row("Navy Midshipmen", "American Athletic", 1101)]
+
+    def _document(self, results=()):
+        fixture = lambda day, away, home: {"sport": "ncaaf", "kickoff": f"2026-12-{day}T01:00Z", "away": away, "home": home}
+        return {"fixtures": [fixture("05", "Louisiana Tech Bulldogs", "Georgia Southern Eagles"),
+                             fixture("05", "San Diego State Aztecs", "Boise State Broncos"),
+                             fixture("12", "Navy Midshipmen", "Army Black Knights")],
+                "results": list(results)}
+
+    def test_champion_is_a_title_game_participant(self):
+        rows = self._rows()
+        titles = build_cfb_snapshot.title_games(self._document(), rows)
+        self.assertEqual(set(titles), {"Sun Belt", "Pac-12"})       # Army-Navy is not a title game
+        champions = build_cfb_snapshot.projected_champions(rows, titles)
+        self.assertEqual(champions["Sun Belt"]["team_name"], "Georgia Southern Eagles")
+        self.assertEqual(champions["Pac-12"]["team_name"], "Boise State Broncos")
+
+    def test_a_played_title_game_names_its_winner(self):
+        rows = self._rows()
+        result = {"sport": "ncaaf", "played_on": "2026-12-05", "home": "Boise State Broncos",
+                  "away": "San Diego State Aztecs", "winner": "San Diego State Aztecs"}
+        titles = build_cfb_snapshot.title_games(self._document([result]), rows)
+        champions = build_cfb_snapshot.projected_champions(rows, titles)
+        self.assertEqual(champions["Pac-12"]["team_name"], "San Diego State Aztecs")
