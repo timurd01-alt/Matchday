@@ -90,7 +90,7 @@ let odds=context._cfpOdds(context._cfpBracketTree(),null);
 for(const [k,total] of [['qf',8],['sf',4],['final',2],['title',1]])near(odds.teams.reduce((s,t)=>s+t[k],0),total,k+' sums to the slots in that round');
 const by=n=>odds.teams.find(t=>t.name==='School '+n);
 // Equal ratings: only the first-round host edge separates teams.
-near(by(1).qf,1,'bye');near(by(8).qf,context._cfpNormCdf(2.5/14),'host edge');near(by(9).qf,1-context._cfpNormCdf(2.5/14),'visitor');
+near(by(1).qf,1,'bye');near(by(8).qf,context._cfpNormCdf(2.97/17),'host edge');near(by(9).qf,1-context._cfpNormCdf(2.97/17),'visitor');
 near(by(1).sf,0.5,'quarterfinal is neutral');near(by(1).title,0.125,'byes split the title evenly');
 // A better rating wins more; order follows title odds.
 context.MATCHDAY_CFB_RANKINGS=rate(n=>40-n);
@@ -112,6 +112,20 @@ assert.equal(context._cfpOdds(context._cfpBracketTree(),null),null);
 assert.equal(context._cfpOddsBlock(context._cfpBracketTree(),false),'');
 assert.equal(context._cfpOdds(context._cfpBracketTree().filter(n=>n.id!=='qf1'),null),null);
 assert.deepEqual([1,0,0.996,0.004,0.5].map(context._cfpPct),['100','0','>99','<1','50']);
+// The shared game rule: symmetric, home field moves it, a neutral tie is a coin flip.
+near(context.matchupWinProb('ncaaf',7,0,0),context._cfpNormCdf(0.85*7/17),'football rule');
+near(context.matchupWinProb('ncaam',0,0,1),context._cfpNormCdf(3.2/11),'home court');
+near(context.matchupWinProb('ncaaf',30,24,1)+context.matchupWinProb('ncaaf',24,30,-1),1,'symmetric');
+near(context.matchupWinProb('ncaam',12,12,0),0.5,'even');
+// The Matchup block reads only the published table, and says nothing without one.
+context.DATA.comp_key='NCAAF';
+context.MATCHDAY_CFB_RANKINGS={rankings:[{name:'Top',rating:30,rank:1},{name:'Next',rating:20,rank:2},{name:'Unrated',rating:null,rank:3}]};
+let html=context.matchupBlockHTML();
+assert.ok(html.includes('Top by 8.5'),'neutral by default, top two teams');
+assert.ok(!html.includes('Unrated'),'a team without a rating is not offered');
+assert.ok(html.includes('>'+Math.round(100*context._cfpNormCdf(0.5))+'<small>'),'win chance shown');
+context.DATA.comp_key='NCAAM';assert.equal(context.matchupBlockHTML(),'');
+context.DATA.comp_key='NFL';assert.equal(context.matchupBlockHTML(),'');
 console.log('CFP title odds checks passed');
 """
         result = subprocess.run(['node', '-e', script], cwd=ROOT, capture_output=True, text=True)

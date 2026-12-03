@@ -430,13 +430,24 @@ function _cfpOutRow(nodes,official){
   const teams=_cfpFirstFourOut(nodes);if(!teams.length)return '';
   return `<section class="cfpOut" aria-labelledby="cfp-out-title"><h3 id="cfp-out-title">First four out</h3><div class="cfpOutGrid">${teams.map(t=>`<article class="cfpOutTeam">${teamMark(t.name)}<div><b>${esc(t.name)}</b><span>${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'&&/CFP/.test(MATCHDAY_CFB_BRACKET_SOURCE)?'CFP':'AP'} #${esc(t.rank)}${t.record?' · '+esc(t.record):''}</span></div></article>`).join('')}</div></section>`;
 }
+// One game between two rated teams, by the engine's own rule for each
+// published power rating. Shared by the CFP title odds and the Matchup tool.
+// Football: the published rating is the engine's stored margin rating. Its
+// fitted calibration (as of 2026-11-30) turns a rating gap into a projected
+// margin at 0.85 points per rating point, and real margins scatter about 17
+// points around that (the out-of-sample sigma; hoops/cli NCAAF_MARGIN_SIGMA).
+// Home field is the fitted 1.22 rating points plus the 1.93-point intercept,
+// about 3.0 points of margin. Basketball: the same rating Bracketology uses,
+// with its matchup rule (hoops/resume.py): one point per point, 11 points of
+// spread, 3.2 points of home court.
+const MATCHUP_RULES={ncaaf:{slope:0.85,home:2.97,sigma:17},ncaam:{slope:1,home:3.2,sigma:11}};
+// site: 1 = the first team is at home, 0 = neutral, -1 = the second team is.
+function matchupMargin(sport,ra,rb,site){const r=MATCHUP_RULES[sport];return r.slope*(ra-rb)+(site||0)*r.home}
+function matchupWinProb(sport,ra,rb,site){return _cfpNormCdf(matchupMargin(sport,ra,rb,site)/MATCHUP_RULES[sport].sigma)}
 // Title odds. Every team's chance to reach each round of the 12-team field,
 // worked out exactly over every path (not sampled) from the Matchday power
-// rating. One game uses the engine's own matchup rule for this rating
-// (ballot.py): the final margin is normal around the rating gap with about
-// 14 points of spread, and the higher seed hosts the first round for 2.5
-// points. Quarterfinals onward are neutral sites. A finished game is settled.
-const CFP_ODDS_SIGMA=14,CFP_ODDS_HOME_EDGE=2.5;
+// rating, one game at a time by MATCHUP_RULES.ncaaf. The higher seed hosts
+// the first round; quarterfinals onward are neutral. A finished game is settled.
 let _cfpWhatIf=null;
 function _cfpNormCdf(z){
   // erf by Abramowitz & Stegun 7.1.26 (error under 2e-7).
@@ -476,8 +487,8 @@ function _cfpOdds(nodes,swap){
     const done=_cfpWinner(n.m,n.label),settled=!_cfpPlaceholder(done)&&slots.some(s=>s.has(rename(done.name)));
     if(settled)win.set(rename(done.name),1);
     else for(const [a,pa] of slots[0])for(const [b,pb] of slots[1]){
-      const edge=n.id.startsWith('fr')?(seedOf.get(a)<seedOf.get(b)?CFP_ODDS_HOME_EDGE:-CFP_ODDS_HOME_EDGE):0;
-      const p=_cfpNormCdf((rating.get(a)-rating.get(b)+edge)/CFP_ODDS_SIGMA);
+      const site=n.id.startsWith('fr')?(seedOf.get(a)<seedOf.get(b)?1:-1):0;
+      const p=matchupWinProb('ncaaf',rating.get(a),rating.get(b),site);
       win.set(a,(win.get(a)||0)+pa*pb*p);win.set(b,(win.get(b)||0)+pa*pb*(1-p));
     }
     const out={slots,win};memo.set(n.id,out);return out;
@@ -529,7 +540,59 @@ function _cfpOddsBlock(nodes,official){
     const swapped=valid&&t.name===want.in;
     return `<article class="cfpOddsTeam${swapped?' isSwapped':''}">${teamMark(t.name)}<div class="cfpOddsName"><b>${esc(t.name)}</b><span>${swapped?'In for '+esc(short(want.out))+' · ':''}Seed ${t.seed} · Rating ${t.rating.toFixed(1)}</span></div><strong class="cfpOddsTitle" aria-label="${esc(_cfpPct(t.title))} percent to win the title">${esc(_cfpPct(t.title))}<small>%</small></strong><dl class="cfpOddsRounds" aria-label="Chance to reach each round, percent">${rounds(t)}</dl></article>`;
   }).join('');
-  return `<section class="cfpOdds" data-official="${official?1:0}" aria-labelledby="cfp-odds-title"><div class="cfpOddsHead"><h3 id="cfp-odds-title">Title odds${valid?' · what if':''}</h3>${whatIf}</div><div class="cfpOddsGrid">${cards}</div><details class="scMethod cfpOddsMethod"><summary>How these odds work <span aria-hidden="true">ⓘ</span></summary><div><p>Each game is decided by the gap between the two teams' Matchday power ratings${asOf?' (as of '+esc(asOf)+')':''}. College football final margins land about 14 points either side of a fair line, so a 7-point favorite wins about 69% of the time.</p><p>First-round games are on the higher seed's campus, worth 2.5 points to the host. Quarterfinals, semifinals and the title game are at neutral sites.</p><p>The odds are worked out exactly over every path through the bracket above, not sampled, so they only move when the ratings or the field do. A finished game counts as settled. Big percentage is the title; QF, Semi and Final are the chance to reach that round.</p>${official?'':'<p>Until the committee announces the field, it is a projection, and conference championship games can still change it.</p>'}</div></details></section>`;
+  return `<section class="cfpOdds" data-official="${official?1:0}" aria-labelledby="cfp-odds-title"><div class="cfpOddsHead"><h3 id="cfp-odds-title">Title odds${valid?' · what if':''}</h3>${whatIf}</div><div class="cfpOddsGrid">${cards}</div><details class="scMethod cfpOddsMethod"><summary>How these odds work <span aria-hidden="true">ⓘ</span></summary><div><p>Each game is decided by the gap between the two teams' Matchday power ratings${asOf?' (as of '+esc(asOf)+')':''}. It is the same rule as the model's game forecasts: a rating gap becomes a projected margin, and real margins land about 17 points either side of it, so a team rated 7 points better wins about 64% of the time on a neutral field.</p><p>First-round games are on the higher seed's campus, worth about 3 points to the host. Quarterfinals, semifinals and the title game are at neutral sites.</p><p>The odds are worked out exactly over every path through the bracket above, not sampled, so they only move when the ratings or the field do. A finished game counts as settled. Big percentage is the title; QF, Semi and Final are the chance to reach that round.</p>${official?'':'<p>Until the committee announces the field, it is a projection, and conference championship games can still change it.</p>'}</div></details></section>`;
+}
+// Matchup: any two rated teams, at either's home or on a neutral field, by
+// MATCHUP_RULES. Sits at the top of the Rankings tab. Reads only the
+// published power rating, so it can never disagree with the table below it.
+const _matchupState={};
+function _matchupTable(){
+  const key=String(DATA.comp_key||'').toLowerCase();
+  const t=key==='ncaam'?(typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'?MATCHDAY_NCAAM_RANKINGS:null)
+    :key==='ncaaf'?(typeof MATCHDAY_CFB_RANKINGS!=='undefined'?MATCHDAY_CFB_RANKINGS:null):null;
+  const num=v=>v!=null&&v!==''&&Number.isFinite(Number(v));
+  const rows=(t?.rankings||[]).filter(r=>r.name&&num(r.rating)&&num(r.rank));
+  return MATCHUP_RULES[key]&&rows.length>=2?{key,rows}:null;
+}
+function matchupBlockHTML(){
+  const t=_matchupTable();if(!t)return '';
+  const byName=new Map(t.rows.map(r=>[r.name,r]));
+  const ranked=t.rows.slice().sort((a,b)=>a.rank-b.rank);
+  const st=_matchupState[t.key]||{};
+  const a=byName.get(st.a)||ranked[0],b=byName.get(st.b)&&st.b!==a.name?byName.get(st.b):ranked.find(r=>r.name!==a.name);
+  const site=[1,0,-1].includes(st.site)?st.site:0;
+  _matchupState[t.key]={a:a.name,b:b.name,site};
+  const short=n=>typeof homeShort==='function'?homeShort(n):n;
+  const pa=matchupWinProb(t.key,Number(a.rating),Number(b.rating),site),margin=matchupMargin(t.key,Number(a.rating),Number(b.rating),site);
+  const pct=p=>p>=.995?'>99':p<.005?'<1':String(Math.round(p*100));
+  const alpha=t.rows.slice().sort((x,y)=>short(x.name).localeCompare(short(y.name)));
+  const select=(which,sel)=>`<select data-mu="${which}" aria-label="${which==='a'?'First':'Second'} team" onchange="_matchupChange(this)">${alpha.map(r=>`<option value="${esc(r.name)}"${r.name===sel.name?' selected':''}>${esc(short(r.name))} (#${r.rank})</option>`).join('')}</select>`;
+  const side=(r,p,cls)=>`<div class="matchupSide ${cls}">${teamMark(r.name)}${select(cls==='isA'?'a':'b',r)}<strong class="matchupPct" aria-label="${esc(short(r.name))} ${esc(pct(p))} percent to win">${esc(pct(p))}<small>%</small></strong><span class="matchupMeta">Rating ${Number(r.rating).toFixed(1)} · #${r.rank}</span></div>`;
+  const siteBtn=(v,label)=>`<button type="button" data-mu-site="${v}" aria-pressed="${site===v}" onclick="_matchupSite(${v})">${esc(label)}</button>`;
+  const fav=Math.abs(margin)<0.05?'Even':`${esc(short(margin>0?a.name:b.name))} by ${Math.abs(margin).toFixed(1)}`;
+  return `<section class="matchup" aria-labelledby="matchup-title"><div class="seclbl" id="matchup-title">Matchup</div><div class="matchupCard">${side(a,pa,'isA')}<div class="matchupMid"><div class="matchupSite" role="group" aria-label="Where the game is played">${siteBtn(1,'At '+short(a.name))}${siteBtn(0,'Neutral')}${siteBtn(-1,'At '+short(b.name))}</div><div class="matchupLine"><span>Projected margin</span><b>${fav}</b></div><div class="matchupBar" aria-hidden="true"><i style="width:${(pa*100).toFixed(1)}%"></i></div></div>${side(b,1-pa,'isB')}</div><details class="scMethod matchupMethod"><summary>How this works <span aria-hidden="true">ⓘ</span></summary><div><p>${t.key==='ncaaf'?`It uses the same rule as the model's game forecasts. The rating gap becomes a projected margin at 0.85 points per rating point, and home field adds about 3 points. Real margins land about 17 points either side of the projection.`:`It uses the same rule as Bracketology. The rating gap is the projected margin, and home court adds 3.2 points. Real margins land about 11 points either side of the projection.`}</p><p>It uses the power rating only, so injuries, rest and travel are not in it. The game forecasts on the Games tab can add those, so a game there can read differently.</p></div></details></section>`;
+}
+function _matchupRender(focus){
+  const old=document.querySelector('#view-groups .matchup');if(!old)return;
+  const open=old.querySelector('details')?.open;
+  old.outerHTML=matchupBlockHTML();
+  const now=document.querySelector('#view-groups .matchup');
+  if(now&&open)now.querySelector('details').open=true;
+  if(now&&focus)now.querySelector(focus)?.focus();
+}
+function _matchupChange(sel){
+  const t=_matchupTable();if(!t)return;
+  const st=_matchupState[t.key]||{};const which=sel.getAttribute('data-mu');
+  const other=which==='a'?st.b:st.a;
+  // Picking the team already on the other side swaps the two.
+  if(sel.value===other){_matchupState[t.key]={...st,a:st.b,b:st.a,site:-(st.site||0)}}
+  else _matchupState[t.key]={...st,[which]:sel.value};
+  _matchupRender(`[data-mu="${which}"]`);
+}
+function _matchupSite(v){
+  const t=_matchupTable();if(!t)return;
+  _matchupState[t.key]={...(_matchupState[t.key]||{}),site:v};
+  _matchupRender(`[data-mu-site="${v}"]`);
 }
 function _cfpResponsiveBracket(nodes,trophy){
   const order=[1,4,2,3];
