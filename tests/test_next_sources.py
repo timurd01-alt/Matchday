@@ -1,0 +1,113 @@
+"""The post-ESPN sources produce exactly what the ESPN paths' parsers already read."""
+import datetime as dt
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import ap_poll
+import cfp_poll
+import next_sources as ns
+import score_fallback
+
+
+def _ncaa_board(state="final"):
+    return {"games": [{"game": {"gameID": "77", "gameState": state, "startTimeEpoch": "1796338800",
+                                "startTime": "6:00 PM ET",
+                                "home": {"score": "72", "names": {"short": "Indiana", "full": ""}},
+                                "away": {"score": "60", "names": {"short": "Western Ill.", "full": ""}}}}]}
+
+
+class Scoreboard(unittest.TestCase):
+    def test_espn_shape_for_the_fallback_parsers(self):
+        board = ns.scoreboard("https://site.api.espn.com/.../mens-college-basketball/scoreboard?dates=20261203&groups=50",
+                              fetch=lambda path: _ncaa_board())
+        finals = score_fallback._finals(board)
+        self.assertEqual(len(finals), 1)
+        self.assertIn("westernillinois", "".join(finals[0]["away"]).replace(" ", ""))
+        self.assertEqual((finals[0]["home_score"], finals[0]["away_score"]), (72, 60))
+
+    def test_games_in_progress_are_not_finals(self):
+        board = ns.scoreboard("https://x/basketball/scoreboard?dates=20261203", fetch=lambda path: _ncaa_board("live"))
+        self.assertEqual(score_fallback._finals(board), [])
+
+    def test_off_by_default(self):
+        with mock.patch.dict(os.environ, {"MATCHDAY_SOURCES": ""}):
+            self.assertFalse(ns.enabled())
+            self.assertEqual(score_fallback._label(), score_fallback.SOURCE_LABEL)
+
+
+class Polls(unittest.TestCase):
+    def _cbbd(self, provider, path, params):
+        if path == "/teams":
+            return [{"school": "Houston", "displayName": "Houston Cougars"}, {"school": "Duke", "displayName": "Duke Blue Devils"}]
+        rows = []
+        for week, order in ((4, ["Duke", "Houston"]), (5, ["Houston", "Duke"])):
+            rows += [{"season": 2027, "seasonType": "regular", "week": week, "pollDate": f"2026-11-{23 + 7 * (week - 4)}",
+                      "team": t, "ranking": i + 1} for i, t in enumerate(order)]
+        return rows
+
+    def test_ap_basketball_shape_previous_and_period(self):
+        payload = ns.rankings("ncaam", today=dt.date(2026, 12, 3), get=self._cbbd)
+        poll = payload["rankings"][0]
+        self.assertEqual(ap_poll.poll_period(payload)["period"], "Week 5")
+        self.assertEqual(poll["ranks"][0], {"current": 1, "previous": 2, "team": {"displayName": "Houston Cougars"},
+                                            "recordSummary": poll["ranks"][0]["recordSummary"]})
+
+    def test_cfp_release_is_the_tuesday_after_the_week(self):
+        get = lambda provider, path, params: [{"week": 14, "seasonType": "regular", "endDate": "2026-11-29T05:00:00.000Z"}]
+        self.assertEqual(ns._cfp_release(get, 2026, {"week": 14, "seasonType": "regular"}), "2026-12-01")
+
+    def test_cadence_rereads_only_in_the_release_window(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, calls = Path(tmp) / "c.json", []
+            load = lambda: (calls.append(1), {"rankings": [{"ranks": [{"current": 1}]}]})[1]
+            monday = dt.datetime(2026, 11, 30, 20, tzinfo=dt.timezone.utc)      # AP basketball window
+            ns.cached("ap-ncaam", load, monday, path)
+            ns.cached("ap-ncaam", load, monday + dt.timedelta(hours=1), path)
+            ns.cached("ap-ncaam", load, monday + dt.timedelta(hours=3), path)
+            self.assertEqual(len(calls), 2)
+            # Off the release day: never re-read once a poll is stored.
+            thursday = dt.datetime(2026, 12, 3, 12, tzinfo=dt.timezone.utc)
+            for hours in (0, 5, 30, 90):
+                ns.cached("ap-ncaam", load, thursday + dt.timedelta(hours=hours), path)
+            self.assertEqual(len(calls), 2)
+            # An empty store is filled whenever it is found empty.
+            ns.cached("cfp", load, thursday, path)
+            self.assertEqual(len(calls), 3)
+
+    def test_cfp_module_uses_the_next_path_only_when_enabled(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"MATCHDAY_SOURCES": "next"}), \
+                mock.patch.object(ns, "cached", return_value={"rankings": []}) as cached:
+            cfp_poll.refresh(path=Path(tmp) / "cfp.json", today=dt.date(2026, 12, 3))
+            self.assertTrue(cached.called)
+
+
+class BoxFile(unittest.TestCase):
+    def test_cbbd_rows_keep_the_espn_scripts_shape(self):
+        import basketball_research as br
+        stats = lambda pts, fgm, fga, fta, orb, drb, tov: {
+            "points": {"total": pts}, "fieldGoals": {"made": fgm, "attempted": fga},
+            "threePointFieldGoals": {"made": 5}, "freeThrows": {"attempted": fta},
+            "rebounds": {"offensive": orb, "defensive": drb, "total": orb + drb}, "turnovers": {"total": tov}, "assists": 12}
+        rows = [{"gameId": 1, "teamId": 1, "team": "Duke", "gameMinutes": 40, "startDate": "2026-11-08T00:00:00.000Z",
+                 "teamStats": stats(84, 29, 59, 20, 14, 23, 13)},
+                {"gameId": 1, "teamId": 2, "team": "Army", "gameMinutes": 40, "startDate": "2026-11-08T00:00:00.000Z",
+                 "teamStats": stats(50, 18, 52, 10, 10, 18, 24)}]
+        teams = [{"id": 1, "displayName": "Duke Blue Devils", "school": "Duke", "shortDisplayName": "Duke"},
+                 {"id": 2, "displayName": "Army Black Knights", "school": "Army", "shortDisplayName": "Army"}]
+        get = lambda provider, path, params: teams if path == "/teams" else rows
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(br, "CACHE", Path(tmp) / "b.json"):
+            cache = br.refresh_cbbd(get=get, today=dt.date(2026, 11, 9))
+        minutes, sides = cache["games"]["cbbd-1"]
+        self.assertEqual(minutes, 40)
+        self.assertEqual(sides[0][:2], ["Duke Blue Devils", 84])
+        self.assertAlmostEqual(sides[0][2], 59 - 14 + 13 + .475 * 20)
+        self.assertEqual(sides[0][3], {"fgm": 29, "fga": 59, "threes": 5, "orb": 14, "drb": 23, "turnovers": 13})
+        self.assertEqual(cache["box_averages"]["cbbd-1"][0]["rebounds"], "37")
+
+
+if __name__ == "__main__":
+    unittest.main()

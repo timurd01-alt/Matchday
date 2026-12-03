@@ -57,6 +57,11 @@ except Exception:  # the fallback must never fail a build over a name table
     _SCHOOL_ALIASES = {}
 
 
+def _label() -> str:
+    import next_sources
+    return next_sources.SCORE_LABEL if next_sources.enabled() else SOURCE_LABEL
+
+
 def _fold(name) -> str:
     text = unicodedata.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode()
     text = text.lower().replace("&", " and ")
@@ -103,6 +108,9 @@ def time_unknown(kickoff: dt.datetime | None) -> bool:
 
 
 def _fetch(url: str):
+    import next_sources
+    if next_sources.enabled():
+        return next_sources.scoreboard(url)
     # urllib's own User-Agent. The scoreboard answers 403 to the "Matchday/1.0"
     # agent the other adapters send (checked 2026-09-12) and 200 to the default;
     # nothing here dresses the request up as a browser.
@@ -266,6 +274,6 @@ def settle(matches: list[dict], competition: str, now: dt.datetime | None = None
         match["status"] = "FINISHED"
         match["minute"] = None
         match["score"] = normalized_score(home_score, away_score, True)
-        match["score_source"] = SOURCE_LABEL
+        match["score_source"] = _label()
         report["settled"] += 1
     return report

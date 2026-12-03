@@ -71,5 +71,80 @@ def refresh():
         day += dt.timedelta(days=1)
 
 
+def refresh_cbbd(get=None, today=None):
+    """The same file from CollegeBasketballData's team box scores.
+
+    `/games/teams` gives both teams' box for up to 3,000 games a call, where
+    ESPN needed one summary per game. Rows keep the ESPN script's exact shape
+    -- [minutes, [[name, points, possessions, factors], ...]] and the
+    box_averages list -- so every chart reads them unchanged. A finished
+    season is read once; after that only the last three days are re-read.
+    """
+    import next_sources
+    get = get or next_sources._provider_get
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    start = dt.date(today.year if today.month >= 8 else today.year - 1, 11, 1)
+    season = start.year + 1
+    cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+    if cache.get("season_start") != start.isoformat() or cache.get("source") != "cbbd":
+        cache = {"season_start": start.isoformat(), "source": "cbbd", "games": {}, "box_averages": {}}
+    teams = {t["id"]: t for t in get("cbbd", "/teams", {"season": season})}
+    first = max(start, dt.date.fromisoformat(cache.get("through", start.isoformat())) - dt.timedelta(days=3))
+    lo = first
+    while lo <= today:
+        hi = min(today, lo + dt.timedelta(days=20))
+        rows = get("cbbd", "/games/teams", {"season": season, "startDateRange": f"{lo}T00:00:00Z",
+                                            "endDateRange": f"{hi + dt.timedelta(days=1)}T06:00:00Z"})
+        by_game = {}
+        for row in rows:
+            by_game.setdefault(row["gameId"], []).append(row)
+        settled_before = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)
+        for game_id, sides in by_game.items():
+            if len(sides) != 2:
+                continue
+            # ESPN's script took completed games only. CBBD shows a game in
+            # progress with partial stats, so a game is taken three hours
+            # after tip; the three-day re-read picks up anything later.
+            tip = dt.datetime.fromisoformat(str(sides[0].get("startDate")).replace("Z", "+00:00").replace(".000", ""))
+            if tip > settled_before:
+                continue
+            out, averages = [], []
+            for side in sides:
+                own, team = side.get("teamStats") or {}, teams.get(side.get("teamId")) or {}
+                name = team.get("displayName") or side.get("team")
+                fga = (own.get("fieldGoals") or {}).get("attempted")
+                fta = (own.get("freeThrows") or {}).get("attempted")
+                orb = (own.get("rebounds") or {}).get("offensive")
+                tov = (own.get("turnovers") or {}).get("total")
+                points = (own.get("points") or {}).get("total")
+                if None in (fga, fta, orb, tov, points):
+                    out = []
+                    break
+                possessions = fga - orb + tov + .475 * fta
+                if possessions <= 0:
+                    out = []
+                    break
+                out.append([name, int(points), possessions, dict(
+                    fgm=(own.get("fieldGoals") or {}).get("made"), fga=fga,
+                    threes=(own.get("threePointFieldGoals") or {}).get("made"), orb=orb,
+                    drb=(own.get("rebounds") or {}).get("defensive"), turnovers=tov)])
+                averages.append({"name": name, "school": team.get("school") or side.get("team"),
+                                 "short": team.get("shortDisplayName") or team.get("school"),
+                                 "points": int(points),
+                                 "rebounds": None if (own.get("rebounds") or {}).get("total") is None
+                                 else str((own.get("rebounds") or {}).get("total")),
+                                 "assists": None if own.get("assists") is None else str(own.get("assists"))})
+            key = f"cbbd-{game_id}"
+            if len(out) == 2:
+                cache["games"][key] = [int(sides[0].get("gameMinutes") or 40), out]
+            if len(averages) == 2:
+                cache["box_averages"][key] = averages
+        cache["through"] = hi.isoformat()
+        lo = hi + dt.timedelta(days=1)
+    CACHE.write_text(json.dumps(cache, separators=(",", ":")))
+    return cache
+
+
 if __name__ == "__main__":
-    refresh()
+    import next_sources
+    refresh_cbbd() if next_sources.enabled() else refresh()

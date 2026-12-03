@@ -60,3 +60,4 @@ posts/research-*.html
 .tiktok_token.json
 .tiktok_token.json.tmp
 promotion_readiness.json
+next_sources_cache.json

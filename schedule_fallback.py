@@ -49,6 +49,13 @@ _CORE_FIELDS = ("id", "provider_id", "stage", "venue", "kickoff", "status", "min
 _TEAM_FIELDS = ("name", "code", "group")
 
 
+def _label(espn: str) -> str:
+    import next_sources
+    if not next_sources.enabled():
+        return espn
+    return "NCAA.com scoreboard via ncaa-api (kickoff time only)" if "kickoff" in espn else next_sources.SCHEDULE_LABEL
+
+
 def _core(match: dict[str, Any]) -> dict[str, Any]:
     out = {key: match.get(key) for key in _CORE_FIELDS if key in match}
     for side in ("home", "away"):
@@ -199,7 +206,7 @@ def refresh_kickoffs(matches: list[dict[str, Any]], comp: str,
         announced = hits[0].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         if announced != match.get("kickoff"):
             match["kickoff"] = announced
-            match["kickoff_source"] = SOURCE_LABEL
+            match["kickoff_source"] = _label(SOURCE_LABEL)
             report["updated"] += 1
     return report
 
@@ -303,7 +310,7 @@ def add_missing_fixtures(matches: list[dict[str, Any]], comp: str,
                 "venue": game["venue"] or None,
                 "kickoff": game["kickoff"].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "status": "UPCOMING", "minute": None, "score": {"home": None, "away": None},
-                "data_source": ADDED_SOURCE_LABEL,
+                "data_source": _label(ADDED_SOURCE_LABEL),
                 "home": _team_row(home, pool), "away": _team_row(away, pool)})
             matches.append(fixture)
             for shift in (-1, 0, 1):

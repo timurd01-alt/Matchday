@@ -6,7 +6,11 @@ import ap_poll
 
 SNAPSHOT = pathlib.Path("cfp_poll_snapshot.json")
 
-def refresh(path=SNAPSHOT, today=None, fetch=ap_poll._download_rankings):
+def refresh(path=SNAPSHOT, today=None, fetch=None):
+    import next_sources
+    if fetch is None:
+        fetch = (lambda: next_sources.cached("cfp", next_sources.cfp_rankings)) if next_sources.enabled() \
+            else ap_poll._download_rankings
     today = today or dt.datetime.now(dt.timezone.utc).date()
     season = today.year if today.month >= 7 else today.year - 1
     previous = {}
@@ -29,7 +33,8 @@ def refresh(path=SNAPSHOT, today=None, fetch=ap_poll._download_rankings):
         if previous.get("published_on", "") > published:
             return previous
         document = {"poll_name": "CFP committee rankings", "season": season,
-                    "source": "CFP selection committee via ESPN public rankings",
+                    "source": "CFP selection committee via " + ("CollegeFootballData" if next_sources.enabled()
+                                                                       else "ESPN public rankings"),
                     "source_url": "https://collegefootballplayoff.com/rankings",
                     "published_on": published, "fetched_on": today.isoformat(), "rankings": rows}
         path.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8", newline="\n")

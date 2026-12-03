@@ -34,6 +34,9 @@ NCAAM_RANKINGS = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-
 
 
 def _download_ncaam_rankings() -> dict:
+    import next_sources
+    if next_sources.enabled():
+        return next_sources.cached("ap-ncaam", lambda: next_sources.rankings("ncaam"))
     with urllib.request.urlopen(NCAAM_RANKINGS, timeout=20) as response:
         return json.load(response)
 
@@ -59,6 +62,9 @@ def poll_period(payload: dict) -> dict:
 
 
 def _download_rankings() -> dict:
+    import next_sources
+    if next_sources.enabled():
+        return next_sources.cached("ap-ncaaf", lambda: next_sources.rankings("ncaaf"))
     with urllib.request.urlopen(RANKINGS, timeout=20) as response:
         return json.load(response)
 
@@ -111,6 +117,9 @@ def extract_poll(payload: dict) -> list[dict]:
 
 
 def _download(day: dt.date) -> dict:
+    import next_sources
+    if next_sources.enabled():
+        return {"events": []}   # no scoreboard reconstruction: the poll comes from /rankings
     query = urllib.parse.urlencode({"dates": day.strftime("%Y%m%d"), "groups": "80", "limit": "300"})
     with urllib.request.urlopen(f"{SCOREBOARD}?{query}", timeout=15) as response:
         return json.load(response)
@@ -138,6 +147,13 @@ def extract(payloads: list[dict]) -> list[dict]:
     if conflicts or set(by_rank) != set(range(1, 26)):
         return []
     return [{"rank": rank, "name": by_rank[rank]} for rank in range(1, 26)]
+
+
+def _source_label(sport: str) -> str:
+    import next_sources
+    if next_sources.enabled():
+        return "CollegeBasketballData AP Top 25" if sport == "ncaam" else "CollegeFootballData AP Top 25"
+    return "ESPN scoreboard published AP rank"
 
 
 def load(path: pathlib.Path = SNAPSHOT) -> dict:
@@ -200,7 +216,7 @@ def refresh(path: pathlib.Path = SNAPSHOT, today: dt.date | None = None,
         row["movement"] = prior - row["rank"] if isinstance(prior, int) else None
     document = {
         "poll_name": "AP Top 25",
-        "source": "ESPN scoreboard published AP rank",
+        "source": _source_label(sport),
         "fetched_on": today.isoformat(),
         **period,
         "rankings": rows,
