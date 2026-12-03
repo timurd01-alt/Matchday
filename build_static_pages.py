@@ -29,7 +29,9 @@ slides and its address would stop working within days.
 
 from __future__ import annotations
 
+import csv
 import datetime as dt
+import io
 import json
 import os
 import pathlib
@@ -777,7 +779,8 @@ def _sport_pages(site: Site, sport: Sport, generated: str) -> None:
                      + f'<p class="pgMore"><a href="/{sport.path}/games/">All games and graded picks</a></p>')
     body += _section("Top 25 by power rating", _table(head, _ratings_rows(sport, sport.teams[:25]), {0, 3, 4, 5})
                      + f'<p class="pgMore"><a href="/{sport.path}/teams/">All {len(sport.teams)} teams</a></p>')
-    body += _section("The public record", _record_tiles(sport))
+    body += _section("The public record", _record_tiles(sport)
+                     + f'<p class="pgMore"><a href="/{sport.path}/data/">Download the ratings and record (CSV)</a></p>')
     body += _explain("What a power rating is", [
         f"A rating is how many points a team is better than {sport.cfg['average']} on a neutral field, "
         f"adjusted for the opponents it has played. <a href=\"/learn/what-a-rating-is/\">What a rating is</a>.",
@@ -816,6 +819,92 @@ def _sport_pages(site: Site, sport: Sport, generated: str) -> None:
         heading=f"{label} games", tag="forecasts · graded picks",
         body=body, lastmod=generated[:10], changefreq="hourly", priority="0.8",
         app=f"/?view=games&sport={sport.key}",
+    )
+
+
+# --------------------------------------------------------------------------
+# Downloads: the ratings and the graded record as CSV
+# --------------------------------------------------------------------------
+
+RATING_COLUMNS = ["rank", "team", "conference", "rating", "offense", "defense", "schedule",
+                  "wins", "losses", "edition"]
+RECORD_COLUMNS = ["date", "away", "home", "pick", "matchday_win_chance_pct", "result",
+                  "home_score", "away_score"]
+
+
+def _csv(rows: list[list]) -> str:
+    buffer = io.StringIO()
+    csv.writer(buffer, lineterminator="\n").writerows(rows)
+    return buffer.getvalue()
+
+
+def ratings_csv(sport: "Sport") -> str:
+    edition = sport.table.get("published_on") or ""
+    return _csv([RATING_COLUMNS] + [
+        [t.get("rank"), t["name"], t.get("conference") or "", t.get("rating"), t.get("adj_o"), t.get("adj_d"),
+         t.get("sos"), t.get("wins"), t.get("losses"), edition] for t in sport.teams])
+
+
+def record_csv(sport: "Sport") -> str:
+    """Every graded locked pick, oldest first.
+
+    Matchday's own numbers and public final scores only. The market price
+    stays off the file: The Odds API terms allow a derived value on a page but
+    not a downloadable data file built from it.
+    """
+    rows = []
+    for g in sorted(sport.graded(), key=lambda g: g["when"]):
+        row = g["locked"]
+        if row.get("result") not in ("win", "loss"):
+            continue
+        # The scorecard writes the score home first ("24–17").
+        score = re.findall(r"\d+", str(row.get("score") or ""))
+        home_score, away_score = (score[0], score[1]) if len(score) == 2 else ("", "")
+        rows.append([f"{g['when']:%Y-%m-%d}", g["away"], g["home"], row.get("selection") or "",
+                     row.get("probability_pct"), row["result"], home_score, away_score])
+    return _csv([RECORD_COLUMNS] + rows)
+
+
+def _data_page(site: Site, sport: "Sport", generated: str) -> None:
+    label, season = sport.cfg["label"], sport.table.get("season")
+    edition = sport.table.get("published_on") or ""
+    folder = site.out / sport.path / "data"
+    folder.mkdir(parents=True, exist_ok=True)
+    ratings, record = ratings_csv(sport), record_csv(sport)
+    (folder / "ratings.csv").write_text(ratings, encoding="utf-8", newline="\n")
+    (folder / "record.csv").write_text(record, encoding="utf-8", newline="\n")
+    graded = record.count("\n") - 1
+    cite = (f"Matchday Terminal, {label.lower()} power ratings (edition {edition}) and graded pick record, "
+            f"{BASE_URL}{sport.path}/data/, retrieved {generated[:10]}.")
+    body = "  " + _tiles([
+        ("Teams rated", str(len(sport.teams)), f"edition {edition}"),
+        ("Graded picks", str(graded), "every pick locked before the start"),
+    ]) + "\n"
+    body += _section("Download", (
+        f'<ul class="pgList"><li><a href="/{sport.path}/data/ratings.csv" download>ratings.csv</a> · '
+        f'every rated team: {", ".join(RATING_COLUMNS)}</li>'
+        f'<li><a href="/{sport.path}/data/record.csv" download>record.csv</a> · '
+        f'every graded pick, oldest first: {", ".join(RECORD_COLUMNS)}</li></ul>'))
+    body += _section("Cite it", f"<p>{_esc(cite)}</p>")
+    body += _explain("What is in the files", [
+        f"<b>rating</b> is points better than {sport.cfg['average']} on a neutral field. <b>offense</b> and "
+        "<b>defense</b> are points scored and allowed against an average opponent (basketball: per 100 "
+        "possessions), so lower is better for defense. <b>schedule</b> "
+        "is strength of schedule. <b>edition</b> is the date the ratings were published.",
+        "<b>pick</b> and <b>matchday_win_chance_pct</b> are the forecast as it was frozen 60 minutes before "
+        "the start; it is never rewritten afterwards. <b>result</b> is whether that pick won.",
+        "Both files are rebuilt with every deploy. The market price shown on the site is left out: it comes "
+        "from a provider whose terms do not allow it in a downloadable file.",
+    ])
+    site.write(
+        f"{sport.path}/data/",
+        title=f"{label} data: {season} power ratings and graded picks (CSV)",
+        description=(f"Download Matchday's {label.lower()} power ratings for {len(sport.teams)} teams and "
+                     f"every graded pick as CSV, free, with a citation line."),
+        crumbs=[(label, f"{sport.path}/"), ("Data", f"{sport.path}/data/")],
+        heading=f"{label} data", tag="CSV · free to use with credit",
+        body=body, lastmod=generated[:10], changefreq="daily", priority="0.6",
+        app=f"/?view=score&sport={sport.key}",
     )
 
 
@@ -989,6 +1078,7 @@ def render(out: str | pathlib.Path, build_id: str | None = None, keep: bool = Fa
             continue
         _sport_pages(site, sport, generated)
         _team_page(site, sport)
+        _data_page(site, sport, generated)
         for game in sport.games.values():
             _game_page(site, sport, game, generated)
     if STYLESHEET.is_file():
