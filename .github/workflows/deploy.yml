@@ -108,6 +108,10 @@ jobs:
       # 56 modules / 818 tests, verified passing together and in reverse
       # order, so this closed the gap without changing any test.
       - name: Run required test suite
+        # The suite pins its own sources; the job's live-trial flag must not
+        # leak into the tests of the default path.
+        env:
+          MATCHDAY_SOURCES: ""
         run: python -m unittest discover -p "test_*.py"
 
       - name: Recover published last-good fixtures after a cold cache miss
