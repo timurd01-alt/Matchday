@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1202B",
+  "tag": "Feature",
+  "title": "Team pages: rating this season and tournament odds",
+  "items": [
+   "Every team page now shows its power rating week by week this season as a small line chart, with four tiles beside it: where it started, its best and lowest rank, and how many rating points it has gained or lost.",
+   "Men's basketball team pages add tournament odds: the chance to make the field, the likeliest seed, and, for teams in the projected bracket, the chance to reach the Sweet 16, reach the Final Four and win the title. They are the same numbers as the Bracketology tab.",
+   "The history is kept from each weekly ratings edition since the start of the season and adds the new one every week. Nothing else on the team pages or in the app changes."
+  ]
+ },
+ {
   "date": "Build 1202A",
   "tag": "Feature",
   "title": "CFP Playoff: title odds for every team in the field",

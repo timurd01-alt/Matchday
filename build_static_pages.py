@@ -43,6 +43,8 @@ from post_layout import BASE_URL, SOCIAL_IMAGE_URL, _esc
 SNAPSHOT = pathlib.Path("matchday-cfb-snapshot.js")
 LEARN_SOURCE = pathlib.Path("app-learn.js")
 STYLESHEET = pathlib.Path("pages.css")
+HISTORY = pathlib.Path("rating_history.json")
+BRACKETOLOGY = pathlib.Path("bracketology_ncaam.json")
 
 SPORTS = {
     "ncaaf": {
@@ -52,6 +54,9 @@ SPORTS = {
         "profiles": "MATCHDAY_TRDLAB_TEAM_PROFILES",
         "average": "an average FBS team",
         "start": "kickoff",
+        # Month-day the season opens; the rating line starts at the last
+        # edition before it (the preseason rating) and runs weekly after.
+        "opens": (8, 20),
     },
     "ncaam": {
         "path": "college-basketball",
@@ -60,6 +65,7 @@ SPORTS = {
         "profiles": "MATCHDAY_TRDLAB_NCAAM_PROFILES",
         "average": "an average Division I team",
         "start": "tipoff",
+        "opens": (11, 1),
     },
 }
 
@@ -290,7 +296,8 @@ def _green(text: str) -> str:
 # --------------------------------------------------------------------------
 
 class Sport:
-    def __init__(self, key: str, snap: dict, now: dt.datetime | None = None):
+    def __init__(self, key: str, snap: dict, now: dt.datetime | None = None,
+                 history: dict | None = None, bracketology: dict | None = None):
         self.key, self.cfg = key, SPORTS[key]
         # Eastern wall time of this build. The snapshot is only as new as the
         # engine's last push, so some of its "upcoming" games have started.
@@ -307,6 +314,9 @@ class Sport:
         self.rank = {k: _ranks(self.teams, k, hi) for k, hi in
                      (("sos", True), ("adj_o", True), ("adj_d", False))}
         self.app = f"/?view=home&sport={key}"
+        self.weeks = _weekly(((history or {}).get(key) or {}).get("editions") or {}, self.cfg["opens"])
+        self.tourney = _tourney_by_name(bracketology) if key == "ncaam" else {}
+        self.tourney_as_of = str((bracketology or {}).get("as_of") or "")[:10]
         self.games = self._games(snap)
         self._upcoming = sorted((g for g in self.games.values() if "pick" in g and g["when"] > self.now),
                                 key=lambda g: g["when"])
@@ -362,6 +372,141 @@ class Sport:
 
 
 # --------------------------------------------------------------------------
+# Rating history and tournament odds
+# --------------------------------------------------------------------------
+
+def _load_json(path: pathlib.Path) -> dict:
+    try:
+        return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _weekly(editions: dict, opens: tuple[int, int]) -> list[tuple[dt.date, dict]]:
+    """One edition per week, the latest, from the preseason edition onward.
+
+    A Sunday ship and a Monday or Tuesday correction are the same week, so
+    dates are grouped by the ISO week of the date two days earlier.
+    """
+    weeks: dict = {}
+    for date in sorted(editions):
+        try:
+            day = dt.date.fromisoformat(date)
+        except ValueError:
+            continue
+        weeks[(day - dt.timedelta(days=2)).isocalendar()[:2]] = (day, editions[date])
+    rows = sorted(weeks.values(), key=lambda r: r[0])
+    if not rows:
+        return []
+    last = rows[-1][0]
+    start = dt.date(last.year, *opens)
+    if start > last:
+        start = dt.date(last.year - 1, *opens)
+    before = [r for r in rows if r[0] < start]
+    return before[-1:] + [r for r in rows if r[0] >= start]
+
+
+def _tourney_by_name(bracketology: dict | None) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for row in ((bracketology or {}).get("teams") or {}).values():
+        if row.get("team_name"):
+            out[row["team_name"]] = row
+    # A team in the field carries round odds for the bracket as drawn.
+    for row in (bracketology or {}).get("field") or []:
+        if row.get("team_name"):
+            out[row["team_name"]] = {**out.get(row["team_name"], {}), **row}
+    return out
+
+
+def _chance(p) -> str:
+    if p is None:
+        return ""
+    v = float(p) * 100
+    if 0 < v < 0.1:
+        return "<0.1%"
+    if 99.9 < v < 100:
+        return ">99.9%"
+    return f"{v:.1f}%"
+
+
+def _md(day: dt.date) -> str:
+    return f"{day:%b} {day.day}"
+
+
+def _history_section(name: str, sport: "Sport") -> str:
+    points = [(day, *teams[name]) for day, teams in sport.weeks if name in teams]
+    if len(points) < 2:
+        return ""
+    opens = dt.date(points[-1][0].year, *sport.cfg["opens"])
+    if opens > points[-1][0]:
+        opens = dt.date(opens.year - 1, *sport.cfg["opens"])
+    preseason = points[0][0] < opens
+    label = lambda i: "Preseason" if i == 0 and preseason else _md(points[i][0])
+    ratings = [p[1] for p in points]
+    lo, hi = min(ratings), max(ratings)
+    if hi - lo < 4:
+        lo, hi = lo - (4 - (hi - lo)) / 2, hi + (4 - (hi - lo)) / 2
+    W, H, L, R, T, B = 640, 180, 44, 74, 16, 28
+    x = lambda i: L + (W - L - R) * i / (len(points) - 1)
+    y = lambda v: T + (H - T - B) * (1 - (v - lo) / (hi - lo))
+    grid = "".join(f'<line x1="{L}" x2="{W - R}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>'
+                   f'<text x="{L - 8}" y="{y(v) + 4:.1f}" text-anchor="end">{v:.1f}</text>'
+                   for v in (hi, (hi + lo) / 2, lo))
+    line = " ".join(f"{x(i):.1f},{y(p[1]):.1f}" for i, p in enumerate(points))
+    dots = "".join(f'<circle cx="{x(i):.1f}" cy="{y(p[1]):.1f}" r="{4.5 if i == len(points) - 1 else 2.5}">'
+                   f'<title>{_esc(label(i))}: rating {p[1]:.2f}, #{p[2]}</title></circle>'
+                   for i, p in enumerate(points))
+    end = points[-1]
+    first = points[0]
+    owner = name + ("'" if name.endswith("s") else "'s")
+    summary = (f"{owner} power rating by week, from {first[1]:.1f} (#{first[2]}) "
+               f"{'in the preseason' if preseason else 'on ' + label(0)} to {end[1]:.1f} (#{end[2]}) on {_md(end[0])}.")
+    chart = (f'<figure class="pgChart"><svg viewBox="0 0 {W} {H}" role="img" aria-label="{_esc(summary)}">'
+             f'<g class="pgChartGrid">{grid}</g><polyline class="pgChartLine" points="{line}"/>'
+             f'<g class="pgChartDots">{dots}</g>'
+             f'<text class="pgChartEnd" x="{x(len(points) - 1) + 10:.1f}" y="{y(end[1]) + 4:.1f}">{end[1]:.1f}</text>'
+             f'<text class="pgChartAxis" x="{L}" y="{H - 6}">{_esc(label(0))}</text>'
+             f'<text class="pgChartAxis" x="{W - R}" y="{H - 6}" text-anchor="end">{_esc(label(len(points) - 1))}</text>'
+             f'</svg></figure>')
+    best = min(range(len(points)), key=lambda i: (points[i][2], points[i][0]))
+    worst = min(range(len(points)), key=lambda i: (-points[i][2], points[i][0]))
+    change = end[1] - first[1]
+    tone = "pct" if change > 0 else "loss" if change < 0 else ""
+    tiles = _tiles([
+        ("Start", f"#{first[2]}", f"{label(0)} · rating {first[1]:.1f}"),
+        ("Best rank", f"#{points[best][2]}", "now" if points[best][2] == end[2] and best == len(points) - 1
+         else f"first on {label(best)}"),
+        ("Lowest rank", f"#{points[worst][2]}", f"first on {label(worst)}"),
+        ("Change", f'<span class="{tone}">{change:+.1f}</span>' if tone else f"{change:+.1f}",
+         "rating points since the preseason" if preseason else f"rating points since {label(0)}"),
+    ])
+    note = (f'<p class="pgNote">One point per weekly ratings edition, {len(points)} in all. '
+            f'<a href="/learn/what-a-rating-is/">What a rating is</a>.</p>')
+    return _section("Rating this season", f'<div class="pgHistory">{chart}{tiles}</div>{note}')
+
+
+def _tourney_section(name: str, sport: "Sport") -> str:
+    row = sport.tourney.get(name)
+    odds = (row or {}).get("odds") or {}
+    if odds.get("make_field") is None:
+        return ""
+    seeds = {k: v for k, v in (odds.get("seed") or {}).items() if k != "out" and v}
+    likely = max(seeds.items(), key=lambda kv: (kv[1], -int(kv[0]))) if seeds and odds["make_field"] >= 0.05 else None
+    rounds = odds.get("rounds") or {}
+    tiles = _tiles([
+        ("Make the field", _green(_chance(odds["make_field"])), "at-large or automatic bid"),
+        ("Likeliest seed", likely[0] if likely else "", f"{_chance(likely[1])} chance" if likely else ""),
+        ("Sweet 16", _green(_chance(rounds.get("S16"))) if rounds.get("S16") is not None else "", ""),
+        ("Final Four", _green(_chance(rounds.get("F4"))) if rounds.get("F4") is not None else "", ""),
+        ("Title", _green(_chance(rounds.get("champion"))) if rounds.get("champion") is not None else "", ""),
+    ])
+    note = (f'<p class="pgNote">From bracketology{" as of " + _esc(sport.tourney_as_of) if sport.tourney_as_of else ""}. '
+            + ("Round odds are for the bracket as it is drawn today. " if rounds else "")
+            + f'<a href="/?view=bracket&amp;sport=ncaam">See the projected bracket in the app</a>.</p>')
+    return _section("Tournament odds", f'<div class="pgTourney">{tiles}</div>' + note)
+
+
+# --------------------------------------------------------------------------
 # Team pages
 # --------------------------------------------------------------------------
 
@@ -385,6 +530,9 @@ def _team_page(site: Site, sport: Sport) -> None:
              f"{_ordinal(sport.rank['adj_d'][name])}" if name in sport.rank["adj_d"] else ""),
         ])
         body = "  " + tiles + "\n"
+        body += _history_section(name, sport)
+        if sport.key == "ncaam":
+            body += _tourney_section(name, sport)
 
         ahead = [g for g in sport.upcoming() if name in (g["home"], g["away"])]
         rows = []
@@ -833,7 +981,8 @@ def render(out: str | pathlib.Path, build_id: str | None = None, keep: bool = Fa
     snap = load_snapshot()
     generated = str(snap.get("MATCHDAY_TRDLAB_GENERATED_AT") or dt.datetime.now(dt.timezone.utc).isoformat())
     site = Site(out, build_id or os.environ.get("GITHUB_SHA", "dev")[:8], keep)
-    sports = {key: Sport(key, snap) for key in SPORTS}
+    history, bracketology = _load_json(HISTORY), _load_json(BRACKETOLOGY)
+    sports = {key: Sport(key, snap, history=history, bracketology=bracketology) for key in SPORTS}
     _learn_pages(site, sports, generated)
     for sport in sports.values():
         if not sport.teams:
