@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1202D",
+  "tag": "Feature",
+  "title": "Learn: Correlation vs. causation",
+  "items": [
+   "A new lesson for fans: why a stat that goes with winning often does not cause it. The scoreboard drives the stats, a hidden third factor can drive both, and some records are mostly luck that does not repeat.",
+   "It uses this season's games: the team with better EPA per play won about 88% of them, but the team that ran more plays won only about 54%, barely better than a coin flip.",
+   "It ends with how the model avoids the trap, and three questions to ask about any stat. The glossary adds Correlation, Causation and Regression to the mean."
+  ]
+ },
+ {
   "date": "Build 1202C",
   "tag": "Feature",
   "title": "Rankings: Matchup tool, and playoff odds on the game-forecast rule",
