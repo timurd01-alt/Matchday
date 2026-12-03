@@ -12,6 +12,10 @@
   const card=()=>g('MATCHDAY_TRDLAB_SCORECARD')?.sports?.ncaaf||null;
   const results=()=>(g('MATCHDAY_TRDLAB_RESULTS')||[]).filter(r=>r.play_metrics&&r.play_metrics.home&&r.play_metrics.away&&r.sport==='ncaaf');
   const short=n=>typeof rsShortName==='function'?rsShortName(n):String(n||'');
+  // Of this season's football finals on file, how often the team ahead on one
+  // stat also won. Ties on the stat, and tied scores, are left out.
+  const statWins=key=>{let n=0,w=0;results().forEach(r=>{const h=r.play_metrics.home[key],a=r.play_metrics.away[key];
+    if(h==null||a==null||h===a||r.home_score===r.away_score)return;n++;if((h>a)===(r.home_score>r.away_score))w++});return n>=50?{n,pct:Math.round(w/n*100)}:null};
   const mark=n=>typeof teamMark==='function'?teamMark(n):'';
   const f1=v=>Number(v).toFixed(1);
 
@@ -87,7 +91,18 @@
       ['Locked, then graded','Every pick freezes an hour before kickoff, with the market price as it stood at that moment, and is graded once the game is final. A locked pick is never edited, so the record cannot be improved after the fact.'],
       ['The season so far',sc?.record?`<div class="lnStats">${stat(`${sc.record.wins}–${sc.record.losses}`,'record')}${stat(`${Math.round(sc.record.hit_rate_pct)}%`,'won')}${stat(`${Math.round(sc.record.expected_hit_rate_pct)}%`,'the model expected')}</div>`:''],
       ['Why the record alone misleads','Picking every favorite wins most college football games, so a strong record is the minimum, not the proof. The better questions: did picks win about as often as the model said, and how did the model do when it disagreed with the market?'],
-      ['',go('score','Open the Scorecard')]]}}
+      ['',go('score','Open the Scorecard')]]}},
+    {id:'correlation',title:'Correlation vs. causation',hook:'Why the stat that explains a win rarely predicts the next one.',
+     figure:()=>{const p=statWins('plays');return p?{big:`${p.pct}%`,cap:'won by the team that ran more plays'}:null},
+     sections:()=>{const plays=statWins('plays'),epa=statWins('epa_per_play'),succ=statWins('success_rate');return [
+      ['The idea','Two things that rise and fall together are correlated. That does not mean one causes the other. In sports the usual reason is the scoreboard itself: what a team does during a game depends on whether it is already winning.'],
+      ['The score drives the stats','Teams that run the ball a lot win a lot, but mostly because a team with a lead runs to burn the clock, and a team that is behind throws. In basketball the winning team shoots more free throws at the end, because the losing team fouls on purpose to stop the clock. In both cases the result causes the stat, not the other way around.'],
+      ['This season, in numbers',plays&&epa?`<div class="lnStats lnStatsRow">${stat(`${epa.pct}%`,'better EPA per play')}${succ?stat(`${succ.pct}%`,'better success rate'):''}${stat(`${plays.pct}%`,'more plays run')}</div><p>The share of games won by the team that was ahead on each stat, from ${plays.n} college football finals on file this season. EPA almost always agrees with the score because it measures the game itself, and you only know it once the game is over. Running more plays barely beats a coin flip.</p>`:''],
+      ['A hidden third factor','Sometimes a third thing drives both. Big crowds go with winning at home, but the best programs also draw the biggest crowds, so part of that edge is simply the better team. Before crediting the crowd, ask what else comes with it.'],
+      ['Luck that looks like skill','Some records are mostly chance. Who falls on a fumble, or how a run of one-score games breaks, swings a season, and it tends not to repeat. A team that won every close game last year usually splits them the next. That is regression to the mean: an extreme result drifts back toward normal.'],
+      ['How Matchday handles it','The model only uses what is known before kickoff, mostly ratings built from games already played and where the game is. Every input is judged on games it had not seen, so a pattern that only shows up after the fact, or only in one season, does not survive. Picks lock an hour before kickoff, so nothing from the game itself can leak in.'],
+      ['Three questions to ask','Could the score have caused the stat? Could something else cause both? Does it hold up next season, on games nobody has looked at yet? A claim that passes all three is worth taking seriously.'],
+      ['',go('score','See how the forecasts hold up')]]}},
   ];
 
   const GLOSSARY=[
@@ -126,6 +141,9 @@
     ['First Four','The four play-in games for the last at-large teams and the lowest seeds.'],
     ['Preseason rating','A team\'s starting rating before games, from last season and its roster changes.'],
     ['FCS','The football division below FBS; games against FCS opponents are not graded.'],
+    ['Correlation','Two things that tend to move together. It does not say which, if either, causes the other.'],
+    ['Causation','One thing actually making another happen. Proving it needs more than a pattern in past results.'],
+    ['Regression to the mean','An extreme result, often lucky, drifting back toward normal the next time.'],
   ];
 
   let OPEN=null,lastFocus=null;
@@ -152,8 +170,8 @@
 
   window.renderLearn=function(){
     const host=document.getElementById('view-learn');if(!host)return;
-    const topics={rating:['Ratings','How team strength is measured.'],sos:['Schedule','Why the opponents matter as much as the record.'],probability:['Probability','What a win chance tells you—and what it cannot.'],market:['Market','How the model compares with sportsbook expectations.'],efficiency:['Football','Understand EPA, success rate and the story behind the score.'],basketball:['Basketball','Read the game through possessions, tempo and efficiency.'],preseason:['Preseason','Where the starting ratings come from, and why they change.'],scorecard:['Results','Follow every locked pick through to its final result.']};
-    const icons={rating:'M5 19V13M12 19V8M19 19V4',sos:'M4 18l5-5 4 2 7-10M15 5h5v5',probability:'M12 3a9 9 0 1 0 9 9h-9V3Zm4 0v5h5',market:'M4 8h16M4 16h16M7 5 4 8l3 3M17 13l3 3-3 3',efficiency:'M4 17C4 8 8 4 20 4c0 12-4 16-16 16v-3Zm5-2 6-6M9 10l5 5M12 7l5 5',basketball:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3v18M6 5c6 5 6 9 0 14M18 5c-6 5-6 9 0 14',preseason:'M5 5h14v16H5V5Zm3-2v4m8-4v4M5 10h14M9 15h6',scorecard:'M5 3h14v18H5V3Zm3 5 2 2 5-5M8 14h8M8 17h5'};
+    const topics={rating:['Ratings','How team strength is measured.'],sos:['Schedule','Why the opponents matter as much as the record.'],probability:['Probability','What a win chance tells you—and what it cannot.'],market:['Market','How the model compares with sportsbook expectations.'],efficiency:['Football','Understand EPA, success rate and the story behind the score.'],basketball:['Basketball','Read the game through possessions, tempo and efficiency.'],preseason:['Preseason','Where the starting ratings come from, and why they change.'],scorecard:['Results','Follow every locked pick through to its final result.'],correlation:['Thinking','Why the stat that explains a win rarely predicts the next one.']};
+    const icons={rating:'M5 19V13M12 19V8M19 19V4',sos:'M4 18l5-5 4 2 7-10M15 5h5v5',probability:'M12 3a9 9 0 1 0 9 9h-9V3Zm4 0v5h5',market:'M4 8h16M4 16h16M7 5 4 8l3 3M17 13l3 3-3 3',efficiency:'M4 17C4 8 8 4 20 4c0 12-4 16-16 16v-3Zm5-2 6-6M9 10l5 5M12 7l5 5',basketball:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3v18M6 5c6 5 6 9 0 14M18 5c-6 5-6 9 0 14',preseason:'M5 5h14v16H5V5Zm3-2v4m8-4v4M5 10h14M9 15h6',scorecard:'M5 3h14v18H5V3Zm3 5 2 2 5-5M8 14h8M8 17h5',correlation:'M4 4v16h16M8 15h.01M11 11h.01M14 13h.01M17 7h.01'};
     const cards=LESSONS.map(l=>{
       const [category,description]=topics[l.id];
       return `<button type="button" class="lnCard" onclick="window.__learnOpen('${l.id}')"><span class="lnTopic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[l.id]}"/></svg>${category}</span><strong>${esc(l.title)}</strong><span class="lnDescription">${esc(description)}</span><span class="lnRead">Explore topic <span aria-hidden="true">↗</span></span></button>`;
