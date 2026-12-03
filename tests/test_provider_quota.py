@@ -92,14 +92,17 @@ class QuotaModuleTests(unittest.TestCase):
 
     def test_header_less_responses_cannot_step_over_the_reserve(self):
         """The regression this exists for: without a local debit the ledger
-        reads 30 forever and check() never refuses, however many calls fire."""
+        reads 30 forever and check() never refuses, however many calls fire.
+        The daily budget is switched off here: this is the reserve's test."""
+        from unittest import mock
         self._freeze(datetime.datetime(2026, 8, 28, 12, tzinfo=datetime.timezone.utc))
-        pq.record_response("cfbd", {"X-CallLimit-Remaining": "30"}, state_path=self.path)
-        for _ in range(5):
-            pq.check("cfbd", state_path=self.path)
-            pq.record_response("cfbd", {}, state_path=self.path)
-        with self.assertRaises(pq.QuotaExceededError):
-            pq.check("cfbd", state_path=self.path)
+        with mock.patch.object(pq, "load_budget", return_value={"enforce": False, "providers": {}}):
+            pq.record_response("cfbd", {"X-CallLimit-Remaining": "30"}, state_path=self.path)
+            for _ in range(5):
+                pq.check("cfbd", state_path=self.path)
+                pq.record_response("cfbd", {}, state_path=self.path)
+            with self.assertRaises(pq.QuotaExceededError):
+                pq.check("cfbd", state_path=self.path)
 
     def test_a_real_header_overrides_the_local_estimate(self):
         """The debit is a stand-in between observations, never a competitor
@@ -603,3 +606,32 @@ class BudgetRationingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class SharedPoolPacing(unittest.TestCase):
+    """CFBD/CBBD share one pool with the TRDLab engine: the day's spend is the
+    pool's own drop, so the engine's calls count against the site's allowance."""
+
+    def setUp(self):
+        import tempfile, pathlib
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = pathlib.Path(self.tmp.name) / "state.json"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_engine_spend_counts_against_the_site(self):
+        from unittest import mock
+        now = datetime.datetime(2026, 12, 3, 12, tzinfo=datetime.timezone.utc)
+        with mock.patch.object(pq, "_now", return_value=now):
+            pq.record_response("cbbd", {"X-CallLimit-Remaining": "781"}, state_path=self.path)
+            # The engine spends 20 from the same pool; the site sees the count fall.
+            pq.record_response("cbbd", {"X-CallLimit-Remaining": "761"}, state_path=self.path)
+            with open(self.path, encoding="utf-8") as handle:
+                state = json.load(handle)
+            spec = pq.PROVIDER_SPECS["cbbd"]
+            reason = pq.budget_decision("cbbd", 4, state, spec, now, budget=pq.load_budget())
+            self.assertIsNotNone(reason)   # 20 spent > (781-40)/29 x 0.35, though the site made 2 calls
+            self.assertIn("allowance", reason)
+            self.assertIsNone(pq.budget_decision("cbbd", 1, state, spec, now, budget=pq.load_budget()))
