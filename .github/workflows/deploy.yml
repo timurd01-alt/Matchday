@@ -43,6 +43,9 @@ jobs:
       # authorize one bootstrap response so real provider headers can seed the
       # private ledger; ordinary dispatches remain protected too.
       MATCHDAY_QUOTA_ALLOW_BOOTSTRAP: ${{ github.event_name == 'workflow_dispatch' && inputs.quota_bootstrap && '1' || '0' }}
+      # Live trial of the new sources (owner, 2026-12-03), reversible: delete
+      # this line (or set it to anything but "next") to go back.
+      MATCHDAY_SOURCES: next
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

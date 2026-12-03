@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1203E",
+  "tag": "Data",
+  "title": "Trying new sources for polls, news and box scores",
+  "items": [
+   "The AP and CFP polls now come from CollegeFootballData and CollegeBasketballData, read on the days the polls are released.",
+   "College football and basketball headlines now include LegacyBoard, alongside CBS and LegacyNews.",
+   "Basketball box scores for the Research tab are read once a day, early morning Eastern, after the night's games.",
+   "Late scores and kickoff times are confirmed against the LegacyBoard scoreboard."
+  ]
+ },
+ {
   "date": "Build 1203D",
   "tag": "Fix",
   "title": "Football and basketball data paced by what is left each day",
