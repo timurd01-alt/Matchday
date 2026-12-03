@@ -173,6 +173,13 @@ jobs:
       - name: Rebuild the TRDLab repair layer from the committed handoff
         run: python build_cfb_snapshot.py
 
+      # The snapshot holds only the current ratings edition, so each one is
+      # recorded here before the next replaces it. Team pages draw the rating
+      # line from this file; it never fails the deploy.
+      - name: Record the ratings edition in the rating history
+        continue-on-error: true
+        run: python rating_history.py
+
       # Both product loops run before next_task.py so their reports are on
       # disk when it ranks. Neither can fail the build: an undersized tap
       # target and a thin pick log are things to work on, not reasons to stop
@@ -258,6 +265,7 @@ jobs:
           # matches nothing, which would fail the job -- and with it the
           # deploy -- on a run where nothing was wrong.
           if [ -f basketball_box_totals.json ]; then git add -- basketball_box_totals.json; fi
+          if [ -f rating_history.json ]; then git add -- rating_history.json; fi
           published=$(ls posts.json 2>/dev/null || true)
           if [ -n "$published" ]; then
             git add -- $published
