@@ -4119,7 +4119,9 @@ span.rsSignal,:is(#view-score,#view-news) span.rsSignal,.scGap .scUnit{font-fami
 .lnCard .lnDescription{font:var(--fw-regular) var(--fs-md)/1.6 var(--sans);color:var(--muted);margin:10px 0 20px}
 .lnRead{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;font:var(--fw-bold) var(--fs-sm) var(--mono);color:var(--signal)}
 .lnRead span{font-size:var(--fs-xl);color:var(--signal)}
-@media(max-width:1100px){.lnGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* A last card alone on its row spans the row, so no row is left mostly empty. */
+.lnGrid>.lnCard:last-child:nth-child(4n+1){grid-column:1/-1}
+@media(max-width:1100px){.lnGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lnGrid>.lnCard:last-child:nth-child(4n+1){grid-column:auto}.lnGrid>.lnCard:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:520px){.lnGrid{grid-template-columns:1fr}.lnCard{min-height:0;padding:22px}.lnIntro{padding-top:12px}}
 .lnCount{font-family:var(--mono);font-size:var(--fs-2xs);letter-spacing:.1em;color:var(--signal);font-weight:var(--fw-bold)}
 .lnFigure{font-family:var(--display);font-size:var(--fs-6xl);font-weight:var(--fw-bold);line-height:1;color:var(--win);margin-top:4px}
@@ -4162,6 +4164,8 @@ span.rsSignal,:is(#view-score,#view-news) span.rsSignal,.scGap .scUnit{font-fami
 .lnCal i b{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--win)}
 .lnCal i s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text)}
 .lnStats{display:flex;gap:28px;flex-wrap:wrap}
+/* Stats that must read side by side, on every width. */
+.lnStatsRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:12px 20px}.lnStatsRow+p{margin-top:12px}
 .lnStat b{display:block;font-family:var(--display);font-size:var(--fs-5xl);font-weight:var(--fw-bold);color:var(--win);line-height:1}
 .lnStat span{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
 .lnGo{background:none;border:1px solid var(--signal);border-radius:10px;padding:10px 16px;color:var(--signal);font-family:var(--mono);font-size:var(--fs-sm);font-weight:var(--fw-bold);cursor:pointer}
