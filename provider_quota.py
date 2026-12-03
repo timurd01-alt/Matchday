@@ -549,7 +549,27 @@ def _check_one(state, key, spec, now):
     if entry["remaining"] <= spec["reserve"]:
         return (f"{key}: {entry['remaining']} remaining, at or below the "
                 f"{spec['reserve']}-call safety reserve (observed {entry.get('observed_at', '?')})")
+    if _daily_allowance_paces(key):
+        return None
     return _pace_reason(key, spec, entry, now)
+
+
+def _daily_allowance_paces(key):
+    """True when the enforced daily allowance, not the month-to-date pace,
+    rations this provider.
+
+    The pace rule allows `ceiling x fraction of the month elapsed` and nothing
+    more, so a burst early in the month -- a day of verification work on
+    2026-12-03 -- blocked every CFBD call, finals included, until the calendar
+    caught up four days later. The shared-pool allowance divides what is
+    actually left by the days actually left, and spares lock-window calls
+    (tier 1) longest, which is what the owner asked of it: know how much is
+    left and make it last the month. Only while the budget is enforced; in
+    advisory mode the pace rule stays the guard.
+    """
+    budget = load_budget()
+    rules = (budget.get("providers") or {}).get(key.split(":")[0]) or {}
+    return budget.get("enforce") is True and bool(rules.get("shared_pool"))
 
 
 def check(provider, state_path=None, tier=None):
