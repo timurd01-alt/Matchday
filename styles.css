@@ -1636,6 +1636,8 @@ body.modalOpen{overflow:hidden}.matchModal{position:fixed;inset:0;z-index:99;dis
 .tpCode{font-family:var(--mono);font-size:var(--fs-sm);color:var(--signal);letter-spacing:.08em;font-weight:var(--fw-bold)}
 .tpName{font-family:var(--display);font-weight:var(--fw-bold);font-size:var(--fs-title);line-height:1;margin-top:4px;letter-spacing:.02em}
 .tpMeta{font-family:var(--mono);font-size:var(--fs-sm);color:var(--muted);margin-top:8px}
+.tpPageLink{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:6px;font-family:var(--mono);font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--signal);text-decoration:none;letter-spacing:.04em}
+.tpPageLink:hover,.tpPageLink:focus-visible{text-decoration:underline}
 .tpBody{overflow:auto;padding:18px 20px 24px}
 .tpStatGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:16px}
 .tpStat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 13px}

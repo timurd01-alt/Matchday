@@ -1,5 +1,7 @@
 # Matchday provider compliance notes
 
+Reviewed: 2026-12-03 (Build 1203H: each sport publishes two CSV downloads, `/<sport>/data/ratings.csv` and `/<sport>/data/record.csv`. They hold Matchday's own ratings, the locked picks with the model's own probability, the graded result and the final score (public facts). The market probability is deliberately left out: The Odds API terms bar raw or derived data as downloadable data files, and CBBD/CFBD DraftKings lines are never shown at all. No new provider calls, logos or payloads.)
+
 Reviewed: 2026-12-03 (Build 1203G, owner decision 2026-12-02: everything from
 CFBD/CBBD from now on, all stored data kept. TRDLab, the owner's private engine,
 no longer makes any ESPN request: its scoreboard, game summaries and

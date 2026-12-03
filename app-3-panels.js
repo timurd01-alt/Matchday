@@ -867,6 +867,7 @@ function renderScore(){
     +(scope.winner_note?`<p><b>It predicts ${esc(scope.predicts||'who wins')}.</b> ${esc(scope.winner_note)}</p>`:'')
     +(scope.spread_note?`<p><b>It does not predict ${esc(scope.does_not_predict||'the spread')}.</b> ${esc(scope.spread_note)}</p>`:'')
     +(scope.conviction_note?`<p><b>Edge.</b> ${esc(scope.conviction_note)}</p>`:'')
+    +(TEAM_PAGE_PATHS[String(DATA.comp_key||'').toLowerCase()]?`<p><b>Download.</b> <a class="tpPageLink" href="/${TEAM_PAGE_PATHS[String(DATA.comp_key||'').toLowerCase()]}/data/">Every graded pick and the ratings as CSV <span aria-hidden="true">→</span></a></p>`:'')
     +`</div></div></details>`;
   const reportable=sc.reportable===false
     ? `<div class="banner" style="margin-bottom:14px"><b>Not yet a reportable record.</b> `
@@ -1260,6 +1261,15 @@ function computeTeamProfile(name){
     next, recent: finished.slice(0,5).reverse()
   };
 }
+// The static team page (build_static_pages.py) for a rated team: the same
+// rankings table and the same slug rule, so the link exists exactly when the
+// page does. Without it the pages could only be reached from search.
+const TEAM_PAGE_PATHS={ncaaf:'college-football',ncaam:'college-basketball'};
+function teamPageSlug(name){return String(name||'').normalize('NFKD').replace(/[^ -]/g,'').toLowerCase().replace(/['.&]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+function teamPageLink(p){
+  const base=TEAM_PAGE_PATHS[String(DATA.comp_key||'').toLowerCase()],sl=p?.ratingRow?.name&&teamPageSlug(p.ratingRow.name);
+  return base&&sl?`<a class="tpPageLink" href="/${base}/teams/${sl}/">Full team page <span aria-hidden="true">→</span></a>`:'';
+}
 function teamProfileHTML(p){
   const twoWay=TWO_WAY_COMPETITIONS.has(String(DATA.comp_key||'').toLowerCase());
   const winPct=p.pld?((Number(p.w)||0)/p.pld*100).toFixed(1)+'%':'—';
@@ -1275,7 +1285,7 @@ function teamProfileHTML(p){
   const record=(p.w!=null)?`${p.w}-${p.l}${!twoWay&&p.d!=null?`-${p.d}`:''}`:'—';
   return `<div class="tpHead"><button class="modalClose" onclick="closeTeamModal()" aria-label="Close">×</button>
     <div class="tpCode">${esc(p.code)}</div><div class="tpName">${teamMark(p.name)}${esc(p.name)}</div>
-    <div class="tpMeta">${p.pos?`Power #${p.pos} · `:''}${p.conference?`${esc(p.conference)} · `:''}${record!=='—'?`record ${record}`:'record pending'}${p.published?` · rating ${esc(p.published)}`:''}</div></div>
+    <div class="tpMeta">${p.pos?`Power #${p.pos} · `:''}${p.conference?`${esc(p.conference)} · `:''}${record!=='—'?`record ${record}`:'record pending'}${p.published?` · rating ${esc(p.published)}`:''}</div>${teamPageLink(p)}</div>
     <div class="tpBody">
       <div class="tpStatGrid">
         ${p.w!=null&&p.pld?`<div class="tpStat"><span class="tpStatLbl">Win rate</span><b>${winPct}</b></div>`:''}

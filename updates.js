@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1203H",
+  "tag": "Feature",
+  "title": "Team pages one tap away, and the ratings and record as CSV",
+  "items": [
+   "The team pop-up now links to that team's full page: its rating this season, week by week, its games and its graded picks. Until now those pages could only be found from a search engine.",
+   "Each sport has a data page with two free downloads: every rated team (rank, rating, offense, defense, schedule, record) and every graded pick (the locked pick, the win chance it was given, the result and the final score), with a line to cite it by.",
+   "Find them under Download in the Scorecard's Methodology, and in Rankings under Matchup's How this works.",
+   "The market price stays off the files: its provider's terms allow it on a page but not in a download."
+  ]
+ },
+ {
   "date": "Build 1203S667",
   "tag": "Data",
   "title": "Engine publication refreshed",
