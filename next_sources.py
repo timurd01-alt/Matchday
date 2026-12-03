@@ -296,7 +296,10 @@ def cached(key: str, load, now: dt.datetime | None = None, path: pathlib.Path | 
     age = now - dt.datetime.fromisoformat(entry["at"]) if entry.get("at") else None
     if have and age is not None and age < dt.timedelta(hours=2):
         return entry["data"]
-    data = load()
+    try:
+        data = load()
+    except Exception:  # noqa: BLE001 -- a refused (quota) or failed read keeps the last poll
+        return entry.get("data") or {}
     if (data or {}).get("rankings") and (data["rankings"][0].get("ranks")):
         store[key] = {"at": now.isoformat(), "data": data}
         path.write_text(json.dumps(store), encoding="utf-8", newline="\n")

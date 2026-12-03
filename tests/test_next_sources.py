@@ -85,6 +85,20 @@ class Polls(unittest.TestCase):
             self.assertTrue(cached.called)
 
 
+class RefusedRead(unittest.TestCase):
+    def test_a_quota_refusal_keeps_the_stored_poll(self):
+        import provider_quota
+        def refused():
+            raise provider_quota.QuotaExceededError("cfbd: tier-3 call declined")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "c.json"
+            self.assertEqual(ns.cached("ap-ncaaf", refused, path=path), {})
+            stored = {"rankings": [{"ranks": [{"current": 1}]}]}
+            path.write_text(json.dumps({"ap-ncaaf": {"at": "2026-11-01T00:00:00+00:00", "data": stored}}))
+            sunday = dt.datetime(2026, 12, 6, 18, tzinfo=dt.timezone.utc)   # inside the release window
+            self.assertEqual(ns.cached("ap-ncaaf", refused, now=sunday, path=path), stored)
+
+
 class BoxFile(unittest.TestCase):
     def test_cbbd_rows_keep_the_espn_scripts_shape(self):
         import basketball_research as br
@@ -107,6 +121,29 @@ class BoxFile(unittest.TestCase):
         self.assertAlmostEqual(sides[0][2], 59 - 14 + 13 + .475 * 20)
         self.assertEqual(sides[0][3], {"fgm": 29, "fga": 59, "threes": 5, "orb": 14, "drb": 23, "turnovers": 13})
         self.assertEqual(cache["box_averages"]["cbbd-1"][0]["rebounds"], "37")
+
+    def test_cbbd_box_reread_is_rationed_and_the_espn_path_starts_clean(self):
+        import basketball_research as br
+        calls = []
+        def get(provider, path, params):
+            calls.append(path)
+            return [{"id": 1, "displayName": "Duke Blue Devils"}] if path == "/teams" else []
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(br, "CACHE", Path(tmp) / "b.json"):
+            Path(tmp, "b.json").write_text(json.dumps({"season_start": "2026-11-01", "source": "cbbd",
+                                                       "games": {"cbbd-1": [40, []]}, "box_averages": {}}))
+            br.refresh_cbbd(get=get, today=dt.date(2026, 11, 9))
+            self.assertEqual(calls.count("/teams"), 1)
+            n = len(calls)
+            br.refresh_cbbd(get=get, today=dt.date(2026, 11, 9))   # same box day: no calls
+            self.assertEqual(len(calls), n)
+            self.assertEqual(br._box_day(dt.datetime(2026, 12, 4, 9, 59, tzinfo=dt.timezone.utc)), "2026-12-03")
+            self.assertEqual(br._box_day(dt.datetime(2026, 12, 4, 10, 0, tzinfo=dt.timezone.utc)), "2026-12-04")
+            self.assertNotIn("teams", json.loads(Path(tmp, "b.json").read_text()))
+            # Back on ESPN, CBBD-keyed games are dropped, not mixed in.
+            with mock.patch.object(br, "get", return_value={"events": []}),                     mock.patch.object(br.dt, "datetime", wraps=dt.datetime) as clock:
+                clock.now.return_value = dt.datetime(2026, 11, 9, 12, tzinfo=dt.timezone.utc)
+                br.refresh()
+            self.assertNotIn("cbbd-1", json.loads(Path(tmp, "b.json").read_text())["games"])
 
 
 if __name__ == "__main__":

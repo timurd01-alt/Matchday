@@ -43,7 +43,9 @@ def refresh():
     today = dt.datetime.now(dt.timezone.utc).date()
     start = dt.date(today.year if today.month >= 8 else today.year - 1, 11, 1)
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
-    if cache.get("season_start") != start.isoformat():
+    if cache.get("season_start") != start.isoformat() or cache.get("source") == "cbbd":
+        # A file written by the CBBD path keys its games by CBBD id; keeping
+        # them would count every game twice once ESPN's ids were added.
         cache = {"season_start": start.isoformat(), "games": {}}
     # Revisit recent finals to collect late box scores. Existing finals need no summary call.
     day = max(start, dt.date.fromisoformat(cache.get("through", start.isoformat())) - dt.timedelta(days=3))
@@ -71,6 +73,17 @@ def refresh():
         day += dt.timedelta(days=1)
 
 
+# One read a day, on the first refresh after 10:00 UTC (5 AM ET): the last
+# tip-offs (10:30 PM ET, West Coast) are over by about 12:30 AM ET and CBBD's
+# box stats have settled by then. Each read re-reads three days, so a late
+# correction is still caught. About one call a day from the shared pool.
+DAILY_READ_UTC_HOUR = 10
+
+
+def _box_day(when: dt.datetime) -> str:
+    return (when - dt.timedelta(hours=DAILY_READ_UTC_HOUR)).date().isoformat()
+
+
 def refresh_cbbd(get=None, today=None):
     """The same file from CollegeBasketballData's team box scores.
 
@@ -88,7 +101,26 @@ def refresh_cbbd(get=None, today=None):
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     if cache.get("season_start") != start.isoformat() or cache.get("source") != "cbbd":
         cache = {"season_start": start.isoformat(), "source": "cbbd", "games": {}, "box_averages": {}}
-    teams = {t["id"]: t for t in get("cbbd", "/teams", {"season": season})}
+    now = dt.datetime.now(dt.timezone.utc)
+    read_at = cache.get("read_at")
+    if read_at and _box_day(dt.datetime.fromisoformat(read_at)) == _box_day(now) and cache.get("games"):
+        # The shared CBBD/CFBD pool allows ~25 calls a day for everything; a
+        # re-read every refresh would spend half of it here.
+        return cache
+    # The team list lives in its own CI-cached file: the box file is embedded
+    # in the site's JavaScript, and the list changes once a season.
+    teams_file = CACHE.with_name("cbbd_teams_cache.json")
+    try:
+        stored = json.loads(teams_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        stored = {}
+    teams = {int(k): v for k, v in (stored.get("teams") or {}).items()} if stored.get("season") == season else {}
+    if not teams:
+        teams = {t["id"]: {"displayName": t.get("displayName"), "school": t.get("school"),
+                           "shortDisplayName": t.get("shortDisplayName")}
+                 for t in get("cbbd", "/teams", {"season": season})}
+        teams_file.write_text(json.dumps({"season": season, "teams": {str(k): v for k, v in teams.items()}}),
+                              encoding="utf-8")
     first = max(start, dt.date.fromisoformat(cache.get("through", start.isoformat())) - dt.timedelta(days=3))
     lo = first
     while lo <= today:
@@ -141,6 +173,7 @@ def refresh_cbbd(get=None, today=None):
                 cache["box_averages"][key] = averages
         cache["through"] = hi.isoformat()
         lo = hi + dt.timedelta(days=1)
+    cache["read_at"] = now.isoformat()
     CACHE.write_text(json.dumps(cache, separators=(",", ":")))
     return cache
 
