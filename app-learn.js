@@ -26,6 +26,7 @@
       +`<em>${fmt(r.value)}</em></div>`).join('')}</div>`;
   };
   const stat=(big,label)=>`<div class="lnStat"><b>${big}</b><span>${esc(label)}</span></div>`;
+  const goSport=(view,sport,label)=>`<a class="lnGo" href="/?view=${view}&sport=${sport}">${esc(label)} <span aria-hidden="true">→</span></a>`;
   const go=(view,label)=>`<button type="button" class="lnGo" onclick="window.__learnClose();setView('${view}')">${esc(label)} <span aria-hidden="true">→</span></button>`;
 
   const LESSONS=[
@@ -103,6 +104,26 @@
       ['How Matchday handles it','The model only uses what is known before kickoff, mostly ratings built from games already played and where the game is. Every input is judged on games it had not seen, so a pattern that only shows up after the fact, or only in one season, does not survive. Picks lock an hour before kickoff, so nothing from the game itself can leak in.'],
       ['Three questions to ask','Could the score have caused the stat? Could something else cause both? Does it hold up next season, on games nobody has looked at yet? A claim that passes all three is worth taking seriously.'],
       ['',go('score','See how the forecasts hold up')]]}},
+    {id:'net',title:'NET and quadrants',hook:'How the selection committee sorts a résumé, and why it is not a power rating.',
+     figure:()=>({big:'Q1',cap:'the wins the committee looks at first'}),
+     sections:()=>[
+      ['What the NET is','The NET (NCAA Evaluation Tool) is the sorting tool the men\'s basketball selection committee has used since the 2018-19 season. Since 2020-21 it has two parts: a results-based Team Value Index (who you beat, where, and who you lost to) and an adjusted net efficiency (points scored minus points allowed per 100 possessions, adjusted for the opponent and the site).'],
+      ['Quadrants','Every game is filed into one of four quadrants by the opponent\'s NET rank and where it was played. Quadrant 1 is a home game against a top-30 team, a neutral-site game against a top-50 team, or a road game against a top-75 team. Quadrant 2 is home 31-75, neutral 51-100, away 76-135. Quadrant 3 is home 76-160, neutral 101-200, away 136-240. Everything below that is Quadrant 4.'],
+      ['Why the road counts more','Winning away from home is harder, so the bar for a Quadrant 1 game is lower on the road: beating the 70th-best team at its place counts the same as beating the 25th-best at yours.'],
+      ['How the committee uses it','The NET is a sorting tool, not a formula that picks the field. Each team gets a team sheet with its NET, its record in each quadrant, its schedule strength and a few other results-based and predictive measures. Quadrant 1 wins and Quadrant 3 or 4 losses tend to get the most attention.'],
+      ['Résumé or strength?','Matchday\'s power rating answers how good a team is: how many points better than an average team on a neutral floor. Quadrant records answer what a team has accomplished. The committee seeds mostly on accomplishment, so a team can rate higher here and still be seeded lower, or the other way around.'],
+      ['Reading it in March','When a bubble team has more Quadrant 1 wins but a worse power rating than a rival, expect the committee to lean toward the wins. When two résumés look alike, strength of schedule and bad losses usually break the tie.'],
+      ['',goSport('bracket','ncaam','Open basketball Bracketology')]]},
+    {id:'bracketguide',title:'Filling out a bracket',hook:'Seeds, upsets and why a favorite\'s chances shrink round by round.',
+     figure:()=>({big:'12%',cap:'chance a 70% favorite wins six in a row'}),
+     sections:()=>[
+      ['The field','Matchday\'s Bracketology projects a 68-team field: one automatic bid for each conference tournament champion, and at-large bids for the best of the rest. Four play-in games, the First Four, cut it to 64 before the first round.'],
+      ['Seeds are a forecast','The committee seeds teams 1 to 16 in each of four regions, and a 1 seed plays a 16 seed, a 2 plays a 15, and so on. Seeds are the committee\'s view of strength and résumé on Selection Sunday, so a seed and a rating can disagree, and the rating is often the better guide to a single game.'],
+      ['Upsets are normal','The middle of the bracket is where seeds mislead most. A 12 seed beats a 5 seed about a third of the time, and the 8-9 games are close to coin flips. A bracket with no first-round upsets is almost certainly wrong somewhere.'],
+      ['Chances multiply','A team that is a 70% favorite in every game has only about a 12% chance to win all six, because 0.7 multiplied by itself six times is 0.12. That is why even the best team in the country is usually an underdog against the field.'],
+      ['Using the numbers','Bracketology shows each team\'s chance to reach every round, which already multiplies those chances through every possible path. For a single game, the Matchup tool in Rankings gives each team\'s chance on a neutral floor.'],
+      ['Picking for a pool','In a pool, the champion pick decides the most points. Taking the team with the best chance to win it all is the steady choice; a less popular team with a close chance can pay off in a big pool, because fewer people share the pick.'],
+      ['',goSport('bracket','ncaam','Open basketball Bracketology')]]},
   ];
 
   const GLOSSARY=[
@@ -144,6 +165,9 @@
     ['Correlation','Two things that tend to move together. It does not say which, if either, causes the other.'],
     ['Causation','One thing actually making another happen. Proving it needs more than a pattern in past results.'],
     ['Regression to the mean','An extreme result, often lucky, drifting back toward normal the next time.'],
+    ['NET','The NCAA Evaluation Tool: the selection committee\'s sorting tool, built from results and adjusted efficiency.'],
+    ['Quadrant','A game\'s tier on a team sheet, set by the opponent\'s NET rank and the site. Quadrant 1 is the hardest.'],
+    ['Team sheet','The one-page résumé the committee reads for each team: NET, record by quadrant and schedule strength.'],
   ];
 
   let OPEN=null,lastFocus=null;
@@ -170,8 +194,8 @@
 
   window.renderLearn=function(){
     const host=document.getElementById('view-learn');if(!host)return;
-    const topics={rating:['Ratings','How team strength is measured.'],sos:['Schedule','Why the opponents matter as much as the record.'],probability:['Probability','What a win chance tells you—and what it cannot.'],market:['Market','How the model compares with sportsbook expectations.'],efficiency:['Football','Understand EPA, success rate and the story behind the score.'],basketball:['Basketball','Read the game through possessions, tempo and efficiency.'],preseason:['Preseason','Where the starting ratings come from, and why they change.'],scorecard:['Results','Follow every locked pick through to its final result.'],correlation:['Thinking','Why the stat that explains a win rarely predicts the next one.']};
-    const icons={rating:'M5 19V13M12 19V8M19 19V4',sos:'M4 18l5-5 4 2 7-10M15 5h5v5',probability:'M12 3a9 9 0 1 0 9 9h-9V3Zm4 0v5h5',market:'M4 8h16M4 16h16M7 5 4 8l3 3M17 13l3 3-3 3',efficiency:'M4 17C4 8 8 4 20 4c0 12-4 16-16 16v-3Zm5-2 6-6M9 10l5 5M12 7l5 5',basketball:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3v18M6 5c6 5 6 9 0 14M18 5c-6 5-6 9 0 14',preseason:'M5 5h14v16H5V5Zm3-2v4m8-4v4M5 10h14M9 15h6',scorecard:'M5 3h14v18H5V3Zm3 5 2 2 5-5M8 14h8M8 17h5',correlation:'M4 4v16h16M8 15h.01M11 11h.01M14 13h.01M17 7h.01'};
+    const topics={rating:['Ratings','How team strength is measured.'],sos:['Schedule','Why the opponents matter as much as the record.'],probability:['Probability','What a win chance tells you—and what it cannot.'],market:['Market','How the model compares with sportsbook expectations.'],efficiency:['Football','Understand EPA, success rate and the story behind the score.'],basketball:['Basketball','Read the game through possessions, tempo and efficiency.'],preseason:['Preseason','Where the starting ratings come from, and why they change.'],scorecard:['Results','Follow every locked pick through to its final result.'],correlation:['Thinking','Why the stat that explains a win rarely predicts the next one.'],net:['Selection','How the committee reads a résumé: NET and quadrants.'],bracketguide:['March','Seeds, upsets and how chances shrink round by round.']};
+    const icons={rating:'M5 19V13M12 19V8M19 19V4',sos:'M4 18l5-5 4 2 7-10M15 5h5v5',probability:'M12 3a9 9 0 1 0 9 9h-9V3Zm4 0v5h5',market:'M4 8h16M4 16h16M7 5 4 8l3 3M17 13l3 3-3 3',efficiency:'M4 17C4 8 8 4 20 4c0 12-4 16-16 16v-3Zm5-2 6-6M9 10l5 5M12 7l5 5',basketball:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3v18M6 5c6 5 6 9 0 14M18 5c-6 5-6 9 0 14',preseason:'M5 5h14v16H5V5Zm3-2v4m8-4v4M5 10h14M9 15h6',scorecard:'M5 3h14v18H5V3Zm3 5 2 2 5-5M8 14h8M8 17h5',correlation:'M4 4v16h16M8 15h.01M11 11h.01M14 13h.01M17 7h.01',net:'M4 4h16v16H4zM12 4v16M4 12h16',bracketguide:'M3 5h5v4h4M3 19h5v-4h4M12 9v6h5M17 12h4'};
     const cards=LESSONS.map(l=>{
       const [category,description]=topics[l.id];
       return `<button type="button" class="lnCard" onclick="window.__learnOpen('${l.id}')"><span class="lnTopic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[l.id]}"/></svg>${category}</span><strong>${esc(l.title)}</strong><span class="lnDescription">${esc(description)}</span><span class="lnRead">Explore topic <span aria-hidden="true">↗</span></span></button>`;

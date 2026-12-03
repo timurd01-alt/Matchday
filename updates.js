@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1203I",
+  "tag": "Feature",
+  "title": "Learn: NET and quadrants, and filling out a bracket",
+  "items": [
+   "New lesson, NET and quadrants: what the selection committee's sorting tool is made of, how every game is filed into Quadrants 1 to 4 by opponent and site, and why a résumé and a power rating can disagree.",
+   "New lesson, Filling out a bracket: how the field and seeds work, how often upsets happen, why a favorite's chances shrink round by round, and where to find each team's odds in Bracketology.",
+   "Three glossary terms added: NET, Quadrant and Team sheet. Both lessons also have their own pages under Learn."
+  ]
+ },
+ {
   "date": "Build 1203H",
   "tag": "Feature",
   "title": "Team pages one tap away, and the ratings and record as CSV",
