@@ -290,8 +290,10 @@ def _build_rss_feeds(key, comp, news_term):
     # Three outlets per sport, so diverseNews() has something to round-robin
     # across. One feed would have made "Latest from multiple sources" a label
     # for a single source.
+    import next_sources
     if key == "NCAAF":
         feeds.extend([
+            next_sources.news_feeds("NCAAF")[0] if next_sources.enabled() else
             ("LegacyFeed College Football", "https://www.legacyfeed.com/legacyfeed/rss/ncf/news"),
             ("LegacyNews", "https://www.legacynews/rss/headlines/college-football/"),
             ("LegacyNews", "https://sports.legacynews.com/college-football/rss.xml"),
@@ -299,6 +301,7 @@ def _build_rss_feeds(key, comp, news_term):
         return feeds
     if key == "NCAAM":
         feeds.extend([
+            next_sources.news_feeds("NCAAM")[0] if next_sources.enabled() else
             ("LegacyFeed College Basketball", "https://www.legacyfeed.com/legacyfeed/rss/ncb/news"),
             ("LegacyNews", "https://www.legacynews/rss/headlines/college-basketball/"),
             ("LegacyNews", "https://sports.legacynews.com/college-basketball/rss.xml"),
