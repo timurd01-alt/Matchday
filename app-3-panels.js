@@ -1777,6 +1777,10 @@ renderGroups=function(){
   if(!host.querySelector('.rankingsIntro'))host.insertAdjacentHTML('afterbegin',`<section class="rankingsIntro">
     <div class="vhead">Rankings</div>
   </section>`);
+  // The Matchup tool lives inside the intro, so the section ordering below,
+  // which places everything after the intro, never moves it.
+  const introEl=host.querySelector('.rankingsIntro');
+  if(introEl&&!introEl.querySelector('.matchup')&&typeof matchupBlockHTML==='function')introEl.insertAdjacentHTML('beforeend',matchupBlockHTML());
   const ballot=host.querySelector('.ballotSection');
   if(ballot&&!host.querySelector('[data-ranking-section="top25"]'))ballot.insertAdjacentHTML('beforebegin',`<div class="seclbl" data-ranking-section="top25">Top 25</div>`);
   const power=host.querySelector('.pollSection:not(.ballotSection):not(.officialPoll)');
