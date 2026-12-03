@@ -8,8 +8,8 @@
     "3": "Standings, rankings, tables. Visible, but a few hours stale changes nothing a reader would notice.",
     "4": "Leaders, talent, season backfill, advanced metrics. Slow-moving; a day stale is indistinguishable from fresh."
   },
-  "enforce": false,
-  "enforce_note": "Advisory until a full period of spend accounting exists. The allowances below are derived from a ceiling and a calendar, not from measured behaviour, so enforcing them today would ration real calls against a guess -- the same mistake as the fixed cache TTLs this replaces. While false, budget_decision() still computes and reports every refusal it would have made, so a month of hindsight is available before anything is actually declined. Set true once usage_report() shows where the budget really goes.",
+  "enforce": true,
+  "enforce_note": "Enforced from 2026-12-03 on the owner's instruction that the code must know how much is left and make it last the entire month. November's accounting showed where the budget goes: the site 488 calls, the TRDLab engine about 500, from one shared CFBD/CBBD pool that ran dry on Nov 30. For cfbd and cbbd the allowance is paced from the pool's own count (shared_pool), which includes the engine's calls.",
   "defaults": {
     "tier": 3,
     "tier_day_share": {
@@ -25,14 +25,18 @@
       "ceiling": 1000,
       "daily_floor": 8,
       "tier1_may_exceed_daily": true,
-      "note": "Free tier verified at 1,000/month. NCAAF plays Saturdays, so an even daily split starves the day that matters; day_share lets a game day borrow against the quiet days around it."
+      "note": "Free tier verified at 1,000/month. NCAAF plays Saturdays, so an even daily split starves the day that matters; day_share lets a game day borrow against the quiet days around it.",
+      "shared_pool": true,
+      "pool_reserve": 40
     },
     "cbbd": {
       "period": "calendar_month",
-      "ceiling": null,
+      "ceiling": 1000,
       "daily_floor": 8,
       "tier1_may_exceed_daily": true,
-      "note": "No verified ceiling is configured, so no daily allowance can be derived. Enforcement stays reserve-only until a real ceiling is read off a live response."
+      "note": "One pool with CFBD (sharedPool true on /info, monthlyLimit 1000, verified 2026-12-02), shared with the TRDLab engine.",
+      "shared_pool": true,
+      "pool_reserve": 40
     },
     "odds_api": {
       "period": "calendar_month",
