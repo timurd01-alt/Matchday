@@ -239,6 +239,54 @@ function teamFormHTML(name,results){
   const rows=row('Overall',p.form)+row('Home',p.formHome)+row('Away',p.formAway);
   return rows?`<div class="tpSeclbl">Form <span class="tpFaint">· oldest to newest</span></div>${rows}`:'';
 }
+/* Scouting read: a written take on how the team wins, from the same numbers
+   as the tables above, ranked against every team Matchday rates. Matchday has
+   no play-type data (run/pass, zone/man), so it reads results, never schemes,
+   and says so on the card. */
+function tmScoutRank(src,name,get,high){
+  const me=Number(get(src[name]||{}));if(!Number.isFinite(me))return null;
+  let of=0,better=0;
+  for(const p of Object.values(src)){const v=Number(get(p||{}));if(!Number.isFinite(v))continue;of++;if(high?v>me:v<me)better++}
+  return {rank:better+1,of,q:(better+1)/of};
+}
+const tmScoutCard=(label,lines)=>`<div class="tpScoutCard"><span class="tpStatLbl">${esc(label)}</span>${lines.filter(Boolean).map(l=>`<p>${l}</p>`).join('')}</div>`;
+function tmScoutSection(cards,of){
+  return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Scouting read</h3><span class="rsAside">how it wins, in words</span></div><div class="tpScout">${cards}</div>
+    <p class="tpWhyNote">Written from the numbers above, each ranked against the ${of} teams Matchday rates. Matchday has no play-type data, so this describes how the team wins and loses possessions, not its schemes.</p></section>`;
+}
+function teamScoutHoopsHTML(name,prof,ranks,factorsRanked){
+  const src=MATCHDAY_TRDLAB_NCAAM_PROFILES?.teams||{};
+  const F={
+    efg:{off:true,high:true,good:'Shoots well: an effective field-goal rate of {v}',bad:'Shot-making: an effective field-goal rate of only {v}',route:'Make it score from the floor; this offense misses more than most.'},
+    tov_rate:{off:true,high:false,good:'Protects the ball: turns it over on just {v} of trips',bad:'Ball security: turns it over on {v} of trips',route:'Pressure the ball; turnovers are where its possessions leak.'},
+    orb_rate:{off:true,high:true,good:'Crashes the offensive glass: rebounds {v} of its own misses',bad:'Second chances: rebounds only {v} of its own misses',route:'A miss usually ends its trip, so a defense can load up on the first shot.'},
+    ft_rate:{off:true,high:true,good:'Gets to the line: a free-throw rate of {v}',bad:'Getting to the line: a free-throw rate of {v}',route:'It rarely draws fouls, so a defense can play physical without paying for it at the line.'},
+    def_efg:{off:false,high:false,good:'Contests shots: opponents post an effective field-goal rate of {v}',bad:'Shot defense: opponents post an effective field-goal rate of {v}',route:'Shots go in against this defense; generate clean looks and take them.'},
+    def_tov_rate:{off:false,high:true,good:'Forces turnovers on {v} of opponent trips',bad:'Forcing mistakes: opponents turn it over on only {v} of trips',route:'This defense rarely takes the ball away, so a patient offense gets a shot almost every trip.'},
+    def_orb_rate:{off:false,high:false,good:'Finishes possessions on the glass: allows only {v} offensive rebounds',bad:'Defensive rebounding: allows {v} offensive rebounds',route:'Crash the offensive glass; second chances are there.'},
+    def_ft_rate:{off:false,high:false,good:'Defends without fouling: an opponent free-throw rate of {v}',bad:'Fouling: an opponent free-throw rate of {v}',route:'Attack the rim and draw fouls; this defense sends opponents to the line.'},
+  };
+  const rows=Object.entries(F).map(([k,f])=>{
+    const own=Number(ranks?.[k]),r=own>0&&factorsRanked?{rank:own,of:factorsRanked,q:own/factorsRanked}:tmScoutRank(src,name,p=>p[k],f.high);
+    return r&&prof[k]!=null?{k,f,r,v:tmPct(prof[k]*100)}:null}).filter(Boolean);
+  if(rows.length<8)return '';
+  const of=rows[0].r.of,say=(row,which)=>`${row.f[which].replace('{v}',row.v)} (${tmOrd(row.r.rank)}).`;
+  const best=off=>rows.filter(x=>x.f.off===off).sort((a,b)=>a.r.rank-b.r.rank);
+  const lead=(list,label)=>{const [a,b]=list;const first=a.r.q<=.5?say(a,'good'):`${label} ${say(a,'bad').replace(/^[^:]+: /,'')}`;
+    return [first,b&&b.r.q<=.25?say(b,'good'):''];};
+  const pace=tmScoutRank(src,name,p=>p.tempo,true);
+  const paceLine=pace&&prof.tempo?(pace.q<=.25?`Plays fast: about ${tmNum(prof.tempo)} possessions a game (${tmOrd(pace.rank)} of ${pace.of}).`
+    :pace.q>=.75?`Slows the game down: about ${tmNum(prof.tempo)} possessions a game, among the slower teams (${tmOrd(pace.rank)} of ${pace.of}).`
+    :`Plays at an ordinary pace: about ${tmNum(prof.tempo)} possessions a game.`):'';
+  const worst=rows.slice().sort((a,b)=>b.r.rank-a.r.rank)[0];
+  const hurt=worst.r.q>.5?[say(worst,'bad'),`<b>Opponents' route:</b> ${worst.f.route}`]
+    :[`No soft spot in the four factors: all eight sit in the top half of Division I. The lowest is ${worst.f.bad.replace(/^[^:]+: /,'').replace('{v}',worst.v)}, ${tmOrd(worst.r.rank)} of ${worst.r.of}.`,`<b>Opponents' best route:</b> ${worst.f.route}`];
+  const dr=tmScoutRank(src,name,p=>p.adj_d,false);
+  const defLine=dr&&prof.adj_d!=null?`Adjusted defense: ${tmNum(prof.adj_d)} points allowed per 100 possessions (${tmOrd(dr.rank)} of ${dr.of}).`:'';
+  return tmScoutSection(tmScoutCard('How it plays',[paceLine,...lead(best(true),'Its best offensive number:')])
+    +tmScoutCard('How it defends',[defLine,...lead(best(false),'Its best defensive number:')])
+    +tmScoutCard('Where it can be hurt',hurt),of);
+}
 function teamStyleHTML(name,ranks,factorsRanked){
   const prof=teamsProfile(name)||{};const rk=k=>ranks?.[k]?` <small class="tmRank">${tmOrd(ranks[k])}</small>`:'';
   if(currentSportKey()==='ncaaf'&&prof.ppa_adj!=null){
@@ -253,7 +301,7 @@ function teamStyleHTML(name,ranks,factorsRanked){
       <div class="teamTableWrap"><table class="pollTable teamFactors"><thead><tr><th></th><th>Shooting (eFG%)</th><th>Turnover rate</th><th>Off. rebound rate</th><th>Free-throw rate</th></tr></thead><tbody>
       <tr><td>Offense</td><td>${cell('efg')}</td><td>${cell('tov_rate')}</td><td>${cell('orb_rate')}</td><td>${cell('ft_rate')}</td></tr>
       <tr><td>Defense</td><td>${cell('def_efg')}</td><td>${cell('def_tov_rate')}</td><td>${cell('def_orb_rate')}</td><td>${cell('def_ft_rate')}</td></tr></tbody></table></div>
-      <p class="tpWhyNote">${factorsRanked?`Each rank is out of ${factorsRanked} Division I teams, 1st being best: the lowest turnover rate on offense, the most turnovers forced on defense. `:''}${prof.tempo?`Tempo ${tmNum(prof.tempo)} possessions per game. `:''}${tmLesson('basketball','The four factors explained')}</p></section>`;
+      <p class="tpWhyNote">${factorsRanked?`Each rank is out of ${factorsRanked} Division I teams, 1st being best: the lowest turnover rate on offense, the most turnovers forced on defense. `:''}${prof.tempo?`Tempo ${tmNum(prof.tempo)} possessions per game. `:''}${tmLesson('basketball','The four factors explained')}</p></section>`+teamScoutHoopsHTML(name,prof,ranks,factorsRanked);
   }
   return '';
 }
