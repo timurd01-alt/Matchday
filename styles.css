@@ -4761,8 +4761,13 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .rsShare{display:grid;gap:12px;padding-top:12px}
 .rsShareShapes{display:flex;gap:8px}
 .rsShare .rsFilterChip{font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;font-size:var(--fs-2xs);border-radius:2px}
-.rsSharePreview{display:grid;place-items:center;min-height:200px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.rsSharePreview img{display:block;width:100%;height:auto;max-height:58vh;object-fit:contain}
+/* The preview takes the card's own shape: a portrait or story card was letterboxed
+   in a wide box and read as a square with empty bands (owner, 2026-12-04). */
+.rsSharePreview{display:grid;place-items:center;min-height:200px}
+.rsSharePreview img{display:block;width:auto;height:auto;max-width:100%;max-height:58vh;border:1px solid var(--line);border-radius:var(--r)}
+/* Tall cards: the window narrows to the card, so it does not sit in empty sides. */
+@media(min-width:601px){.rsDialogSheet:has(.rsShare [data-shape=portrait][aria-pressed=true]){width:min(520px,calc(100vw - 24px))}}
+@media(min-width:601px){.rsDialogSheet:has(.rsShare [data-shape=story][aria-pressed=true]){width:min(440px,calc(100vw - 24px))}}
 .rsSharePreview img[hidden],.rsShareWait[hidden]{display:none}
 .rsShareWait{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);padding:40px 0}
 .rsShareActions{display:flex;flex-wrap:wrap;gap:8px}
