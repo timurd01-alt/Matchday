@@ -63,11 +63,11 @@
 .bkTabs button,.bkRegions button,.bkAsOf button,.bkUnavailable button{font-family:var(--mono)}
 
 /* Full bracket shares the CFP card and connector palette, without an outer box. */
-.bkConnections path{stroke:#ad9563;stroke-width:2.5;opacity:1;stroke-linejoin:round}
+.bkConnections path{stroke:color-mix(in srgb,var(--signal) 45%,var(--line));stroke-width:2.5;opacity:1;stroke-linejoin:round}
 .bkFullBoard{display:block;min-width:0;padding:0;position:relative}
 .bkFullPosition{position:absolute;width:220px}
-.bkFullFinal .bkGame{border:2px solid #d6bd80}
-.bkFullFinal .bkGameMeta{color:#d6bd80}
+.bkFullFinal .bkGame{border:2px solid var(--signal)}
+.bkFullFinal .bkGameMeta{color:var(--signal)}
 
 
 .bkFullPosition .bkGame footer{display:none}
@@ -113,16 +113,16 @@
 .bkNational{display:grid;grid-template-columns:minmax(220px,1fr) minmax(240px,1.15fr) minmax(220px,1fr);gap:56px;align-items:end;width:100%;max-width:1180px;margin:0 auto;padding:12px 12px 28px}
 .bkNatCenter{display:flex;flex-direction:column;align-items:stretch}
 .bkChampPick{border:1px solid var(--signal);border-radius:7px;padding:8px 10px;margin:0 0 22px;background:color-mix(in srgb,var(--signal) 6%,var(--bg2))}.bkChampPick>span{display:block;font:var(--fw-semibold) var(--fs-3xs) var(--mono);color:var(--signal);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}.bkChampPick .bkTeam small{color:var(--win)}
-.bkNatCenter>.bkGame,.bkFullFinal .bkGame{border:2px solid #d6bd80}
+.bkNatCenter>.bkGame,.bkFullFinal .bkGame{border:2px solid var(--signal)}
 @media(max-width:760px){.bkNational{grid-template-columns:1fr;gap:20px;max-width:420px}.bkNatCenter{order:-1}.bkNational .bkConnections{display:none}}
 .bkFirstFour{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:4px 0 12px}.bkFFGame h3{font:var(--fw-semibold) var(--fs-md) var(--mono);color:var(--signal);letter-spacing:.05em;margin:0 0 10px}
 @media(max-width:1100px){.bkFirstFour{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.bkFirstFour{grid-template-columns:1fr}}
 .bkZoomBox{position:relative}.bkZoomBox>.bkFullBoard{transform-origin:0 0}
 .bkZoomControls{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.bkZoomControls button{min-width:44px}.bkZoomControls button:disabled{opacity:.4;cursor:default}.bkZoomControls output{font:var(--fw-medium) var(--fs-sm) var(--mono);color:var(--muted);min-width:42px;text-align:right}
-/* Shared with the football bracket: outlined gold trophy, caps card labels, slim cards. */
-.bkChampHead{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 14px}.bkChampHead span{font:var(--fw-bold) var(--fs-xs) var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:#d6bd80;text-align:center}
-.bkTrophy{width:58px;height:87px;fill:none;stroke:#d6bd80;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.bkMetaCaps{text-transform:uppercase;letter-spacing:.7px;font-weight:var(--fw-semibold)}.bkNatCenter .bkMetaCaps,.bkFullFinal .bkMetaCaps{color:#d6bd80}
+/* Shared with the football bracket: outlined lime trophy, caps card labels, slim cards. */
+.bkChampHead{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 14px}.bkChampHead span{font:var(--fw-bold) var(--fs-xs) var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--signal);text-align:center}
+.bkTrophy{width:58px;height:87px;fill:none;stroke:var(--signal);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.bkMetaCaps{text-transform:uppercase;letter-spacing:.7px;font-weight:var(--fw-semibold)}.bkNatCenter .bkMetaCaps,.bkFullFinal .bkMetaCaps{color:var(--signal)}
 .bkFullPosition{width:170px}.bkFullTrophy{position:absolute;width:170px}
 .bkGameMini .bkGameTeam{min-height:30px;padding:0 6px;gap:2px}.bkGameMini .bkTeam{min-height:30px;min-width:0;padding:2px 0;gap:6px}.bkGameMini .bkTeam b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bkGameMini .bkTeam>span:nth-child(2){overflow:hidden}.bkGameMini .bkOpen,.bkGame.bkGameMini .bkLikely .bkTeam small,.bkGameMini .bkTeam small{display:none}.bkGameMini .bkSeed{font-size:11px;width:16px}.bkGameMini .bkSlot{min-height:30px;padding:4px 8px;font-size:11px}
 /* Bracket picker and the full bracket's paired scrollbars. */
@@ -130,3 +130,9 @@
 .bkTopScroll{overflow-x:auto;overflow-y:hidden;height:16px;margin:0 4px 4px}.bkTopScroll>div{height:1px}
 .bkGameMini .bkTeam b{font-size:14px}.bkGameMini .bkGameTeam,.bkGameMini .bkTeam{min-height:32px}.bkGameMini .bkSeed{font-size:12px}
 @media(max-width:600px){.bkPicker select{min-width:0;flex:1}}
+/* Full bracket, one simulated tournament: the side that went on stays bright,
+   the side that went out is dimmed. No check mark: these games are not real. */
+.bkSimOut .bkTeam b{color:var(--muted);font-weight:var(--fw-medium)}.bkSimOut .teamMark{opacity:.45}
+.bkSimWin .bkTeam b{color:var(--text)}
+.bkSimNote{align-self:center;font:var(--fw-semibold) var(--fs-xs) var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--signal);padding:0 6px}
+.bkSimChamp{display:flex;justify-content:center;margin:-4px 0 0}.bkSimChamp .bkTeam{justify-content:center}.bkSimChamp .bkTeam b{font-size:var(--fs-md);color:var(--text)}.bkSimChamp .bkOpen{display:none}
