@@ -164,6 +164,36 @@ window.MatchdayBracketology=(()=>{
     const semi=(g,i)=>`<section class="bkNatSide">${gameCard(g,d,true,`Semifinal ${i+1} · ${String(g.label||'').replace(/^Final Four · /,'')}`)}</section>`;
     return `<div class="bkBracketFrame" role="region" tabindex="0" aria-label="National bracket"><div class="bkBracketColumns bkNational">${semi(semis[0],0)}<section class="bkNatCenter">${championHead}${champ&&d.bracket.kind!=='official'?`<div class="bkChampPick"><span>Projected champion</span>${teamButton(champ.key,`${odds(champ.p)} to win the title`)}</div>`:''}${gameCard(final,d,true,'Title game')}</section>${semi(semis[1],1)}</div></div>`;
   }
+  // The full bracket plays one tournament through: one of the engine's own
+  // sample runs, drawn once per visit and kept while the page is open. Real
+  // results win over the sample, and a sample winner that cannot be in a game
+  // (its feeder went the other way for real) falls back to the stronger side.
+  function simulatedRun(d){
+    const runs=d.sample_tournaments?.tournaments;
+    if(d.bracket.kind==='official'&&d.bracket.games.every(g=>g.winner_key))return null;
+    if(!Array.isArray(runs)||!runs.length)return null;
+    if(state.sim?.build!==d.build_id||!runs[state.sim.i])state.sim={build:d.build_id,i:Math.floor(Math.random()*runs.length)};
+    const run=runs[state.sim.i]?.winners||{},byId=new Map(d.bracket.games.map(g=>[g.id,g])),winners=new Map(),entrants=new Map();
+    const strength=key=>{const r=d.teams[key]?.odds?.rounds?.champion;return number(r)?r:-1};
+    function winnerOf(g){
+      if(!g)return null;if(winners.has(g.id))return winners.get(g.id);
+      const two=g.slots.map(s=>s.team_key||(s.source_game?winnerOf(byId.get(s.source_game)):null));entrants.set(g.id,two);
+      let w=g.winner_key&&two.includes(g.winner_key)?g.winner_key:two.includes(run[g.id])?run[g.id]:null;
+      if(!w&&two.every(Boolean))w=strength(two[0])>=strength(two[1])?two[0]:two[1];
+      winners.set(g.id,w);return w;
+    }
+    d.bracket.games.forEach(winnerOf);
+    return {winners,entrants,of:Number(d.sample_tournaments.simulations)||Number(d.simulations)||null};
+  }
+  function simCard(g,d,sim,meta=''){
+    const head=meta?`<div class="bkGameMeta bkMetaCaps">${h(meta)}</div>`:'';
+    const won=sim.winners.get(g.id);
+    return `<article class="bkGame bkGameCompact bkGameMini" data-game="${h(g.id)}">${head}${(sim.entrants.get(g.id)||[]).map(key=>{
+      if(!key)return `<div class="bkSlot"><span aria-hidden="true">—</span><span>Awaiting team</span></div>`;
+      const seed=d.field.find(f=>f.team_key===key)?.seed;
+      return `<div class="bkGameTeam ${won===key?'bkSimWin':won?'bkSimOut':''}"><span class="bkSeed">${value(seed)}</span>${teamButton(key,'','',true)}</div>`;
+    }).join('')}</article>`;
+  }
   function fullBracket(d){
     const games=d.bracket.games.filter(g=>g.round!=='FF'),positions=new Map(),roots=games.filter(g=>!g.next_game);
     const rounds=d.rounds.filter(r=>games.some(g=>g.round===r.key));
@@ -180,7 +210,8 @@ window.MatchdayBracketology=(()=>{
     if(final){const branches=feeders(final);const placed=branches.map((g,i)=>place(g,i%2));positions.set(final.id,{x:center,y:placed.length?placed.reduce((sum,p)=>sum+p.y,0)/placed.length:60})}
     games.filter(g=>!positions.has(g.id)).forEach(g=>place(g,0));
     const height=Math.max(...cursors)+40,width=center*2+170,z=state.zoom??1,finalPos=final&&positions.get(final.id);
-    return `<nav class="bkRegions" aria-label="Bracket layout"><button type="button" data-full="false" aria-pressed="false">By region</button><button type="button" data-full="true" aria-pressed="true">Full bracket</button><button type="button" data-scroll="-1" aria-label="Scroll bracket left">←</button><button type="button" data-scroll="1" aria-label="Scroll bracket right">→</button><span class="bkZoomControls" role="group" aria-label="Zoom"><button type="button" data-zoom="-1" aria-label="Zoom out"${z<=.4?' disabled':''}>−</button><button type="button" data-zoom="fit">Fit</button><button type="button" data-zoom="1" aria-label="Zoom in"${z>=1?' disabled':''}>+</button><output aria-live="polite">${Math.round(z*100)}%</output></span></nav><div class="bkTopScroll" aria-hidden="true"><div style="width:${Math.ceil(width*z)}px"></div></div><div class="bkBracketFrame bkFullFrame" tabindex="0" role="region" aria-label="Full bracket, scroll horizontally"><div class="bkZoomBox" style="width:${Math.ceil(width*z)}px;height:${Math.ceil(height*z)}px"><div class="bkBracketColumns bkFullBoard" style="width:${width}px;height:${height}px;transform:scale(${z})">${finalPos?`<div class="bkFullTrophy" style="left:${finalPos.x}px;top:${Math.max(0,finalPos.y-190)}px">${championHead}</div>`:''}${games.map(g=>{const p=positions.get(g.id);return `<div class="bkFullPosition ${g===final?'bkFullFinal':''}" style="left:${p.x}px;top:${p.y}px">${gameCard(g,d,'mini',g===final?'Title game':'')}</div>`}).join('')}</div></div></div>`;
+    const sim=simulatedRun(d);
+    return `<nav class="bkRegions" aria-label="Bracket layout"><button type="button" data-full="false" aria-pressed="false">By region</button><button type="button" data-full="true" aria-pressed="true">Full bracket</button>${sim?`<span class="bkSimNote">${sim.of?`One of ${h(sim.of.toLocaleString('en-US'))} simulated tournaments`:'One simulated tournament'}</span>`:''}<button type="button" data-scroll="-1" aria-label="Scroll bracket left">←</button><button type="button" data-scroll="1" aria-label="Scroll bracket right">→</button><span class="bkZoomControls" role="group" aria-label="Zoom"><button type="button" data-zoom="-1" aria-label="Zoom out"${z<=.4?' disabled':''}>−</button><button type="button" data-zoom="fit">Fit</button><button type="button" data-zoom="1" aria-label="Zoom in"${z>=1?' disabled':''}>+</button><output aria-live="polite">${Math.round(z*100)}%</output></span></nav><div class="bkTopScroll" aria-hidden="true"><div style="width:${Math.ceil(width*z)}px"></div></div><div class="bkBracketFrame bkFullFrame" tabindex="0" role="region" aria-label="Full bracket, scroll horizontally"><div class="bkZoomBox" style="width:${Math.ceil(width*z)}px;height:${Math.ceil(height*z)}px"><div class="bkBracketColumns bkFullBoard" style="width:${width}px;height:${height}px;transform:scale(${z})">${finalPos?`<div class="bkFullTrophy" style="left:${finalPos.x}px;top:${Math.max(0,finalPos.y-190)}px">${championHead}${sim&&sim.winners.get(final.id)?`<div class="bkSimChamp">${teamButton(sim.winners.get(final.id),'','',true)}</div>`:''}</div>`:''}${games.map(g=>{const p=positions.get(g.id);return `<div class="bkFullPosition ${g===final?'bkFullFinal':''}" style="left:${p.x}px;top:${p.y}px">${sim?simCard(g,d,sim,g===final?'Title game':''):gameCard(g,d,'mini',g===final?'Title game':'')}</div>`}).join('')}</div></div></div>`;
   }
   function connectBracket(host,d){
     const board=host.querySelector('.bkBracketColumns');if(!board)return;

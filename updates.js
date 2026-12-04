@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1204K",
+  "tag": "Feature",
+  "title": "Full bracket plays one simulated tournament",
+  "items": [
+   "NCAAM Bracketology, Full bracket: instead of the likeliest team in every slot, which crowned the top-rated team every time, the bracket now plays one of the engine's simulated tournaments through, upsets included. The run is drawn once when you open the page and stays put while you browse.",
+   "The full bracket's lines, trophy and title game use the site's lime, matching the football bracket, instead of gold."
+  ]
+ },
+ {
   "date": "Build 1204J",
   "tag": "Design",
   "title": "Fewer notes across the site; team names in one face",
