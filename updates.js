@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1204G",
+  "tag": "Fix",
+  "title": "Game share card: size ceilings and no overlapping text",
+  "items": [
+   "The game forecast card's logos, score and win chances now have a ceiling, so a tall card fills without anything getting oversized.",
+   "Record lines fit their column, and the win-chance numbers step down before they touch the label. Checked on every game this week in all three shapes."
+  ]
+ },
+ {
   "date": "Build 1204F",
   "tag": "Feature",
   "title": "Scouting read on basketball team pages; bigger, fuller share cards",
