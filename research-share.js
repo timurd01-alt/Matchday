@@ -111,54 +111,58 @@ function rsShareFrame(ctx,W,H,{title,chip,sub,legend}){
   // Frame type grows with the card: a tall card is read on a phone held
   // upright, where 13px reads as a smudge.
   const k=H>W*1.5?1.45:H>W?1.3:1.15,z=n=>Math.round(n*k);
+  // The header and footer grow further on a tall card: Story is read full
+  // screen on a phone, where the frame type sat small above a big scoreboard.
+  const kh=H>W*1.5?1.85:H>W?1.5:1.15,zh=n=>Math.round(n*kh),kf=H>W*1.5?1.6:H>W?1.35:1.15,zf=n=>Math.round(n*kf);
   ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
   // The site's logo (the app icon); the bare M only if the icon failed to load.
-  const LS=z(32),tx=pad+LS+z(12);
-  if(RS_SHARE_MARK_IMG)ctx.drawImage(RS_SHARE_MARK_IMG,pad,pad-z(6),LS,LS);
+  const LS=zh(32),tx=pad+LS+zh(12);
+  if(RS_SHARE_MARK_IMG)ctx.drawImage(RS_SHARE_MARK_IMG,pad,pad-zh(6),LS,LS);
   else{ctx.save();ctx.translate(pad,pad);ctx.scale(20/182,20/182);ctx.fillStyle=C.brand;
     ctx.fill(new Path2D('M0 0 94 79 188 0v146l-39 36V86l-55 45-55-45v96L0 146Z'));ctx.restore()}
-  rsShareText(ctx,'MATCHDAY TERMINAL',tx,pad+z(16),{font:`700 ${z(15)}px ${M}`,color:C.text,spacing:1.5});
-  ctx.font=`700 ${z(15)}px ${M}`;
-  rsShareText(ctx,rsShareSport().toUpperCase(),tx+ctx.measureText('MATCHDAY TERMINAL').width+z(36),pad+z(16),{font:`600 ${z(13)}px ${M}`,color:C.muted,spacing:1.2});
+  rsShareText(ctx,'MATCHDAY TERMINAL',tx,pad+zh(16),{font:`700 ${zh(15)}px ${M}`,color:C.text,spacing:1.5});
+  ctx.font=`700 ${zh(15)}px ${M}`;
+  rsShareText(ctx,rsShareSport().toUpperCase(),tx+ctx.measureText('MATCHDAY TERMINAL').width+zh(36),pad+zh(16),{font:`600 ${zh(13)}px ${M}`,color:C.muted,spacing:1.2});
   // Badge, as on the page: a coloured dot and the kind in capitals.
   const chips={forecast:['Forecast',C.signal],current:['Season','#6cb6ff'],season:['Season to date','#6cb6ff'],blend:['Rating','#e0b44c'],live:['Live',C.signal],graded:['Graded',C.text]};
   const [label,col]=chips[chip]||['',C.muted];
   if(label){
-    ctx.font=`700 ${z(13)}px ${M}`;if('letterSpacing' in ctx)ctx.letterSpacing='1.3px';
+    ctx.font=`700 ${zh(13)}px ${M}`;if('letterSpacing' in ctx)ctx.letterSpacing='1.3px';
     const tw=ctx.measureText(label.toUpperCase()).width;if('letterSpacing' in ctx)ctx.letterSpacing='0px';
-    const cw=tw+z(34),cx=W-pad-cw,cy=pad-z(2),ch=z(24);
+    const cw=tw+zh(34),cx=W-pad-cw,cy=pad-zh(2),ch=zh(24);
     ctx.strokeStyle=col+'66';ctx.lineWidth=1;ctx.strokeRect(cx+.5,cy+.5,cw,ch);
-    ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx+z(13),cy+ch/2,z(3.5),0,Math.PI*2);ctx.fill();
-    rsShareText(ctx,label.toUpperCase(),cx+z(23),cy+ch/2+z(5),{font:`700 ${z(13)}px ${M}`,color:col,spacing:1.3});
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx+zh(13),cy+ch/2,zh(3.5),0,Math.PI*2);ctx.fill();
+    rsShareText(ctx,label.toUpperCase(),cx+zh(23),cy+ch/2+zh(5),{font:`700 ${zh(13)}px ${M}`,color:col,spacing:1.3});
   }
-  const tFont=`700 ${z(W>1100?46:42)}px ${D}`,sFont=`500 ${z(17)}px ${M}`;
-  rsShareText(ctx,rsShareFit(ctx,title,tFont,W-2*pad),pad,pad+z(78),{font:tFont,color:C.text,spacing:.5});
-  if(sub)rsShareText(ctx,rsShareFit(ctx,sub,sFont,W-2*pad),pad,pad+z(110),{font:sFont,color:C.muted});
+  const tFont=`700 ${zh(W>1100?46:42)}px ${D}`,sFont=`500 ${zh(17)}px ${M}`;
+  let tf=tFont;for(let sz=zh(W>1100?46:42);sz>zh(30);sz--){tf=`700 ${sz}px ${D}`;ctx.font=tf;if(ctx.measureText(title).width<=W-2*pad)break}
+  rsShareText(ctx,rsShareFit(ctx,title,tf,W-2*pad),pad,pad+zh(78),{font:tf,color:C.text,spacing:.5});
+  if(sub)rsShareText(ctx,rsShareFit(ctx,sub,sFont,W-2*pad),pad,pad+zh(110),{font:sFont,color:C.muted});
   // Footer.
   const fy=H-pad;
-  ctx.fillStyle=C.line;ctx.fillRect(pad,fy-z(42),W-2*pad,1);
-  const right=`${RS_SHARE_SITE} · ${rsShareDate()}`,fF=`700 ${z(15)}px ${M}`;
+  ctx.fillStyle=C.line;ctx.fillRect(pad,fy-zf(42),W-2*pad,1);
+  const right=`${RS_SHARE_SITE} · ${rsShareDate()}`,fF=`700 ${zf(15)}px ${M}`;
   ctx.font=fF;const rw=ctx.measureText(right).width;
-  rsShareText(ctx,RS_SHARE_SITE,W-pad-rw,fy-z(9),{font:fF,color:C.signal});
-  rsShareText(ctx,` · ${rsShareDate()}`,W-pad,fy-z(9),{font:fF,color:C.muted,align:'right'});
-  rsShareText(ctx,'Independent · not affiliated with any team or league',W-pad,fy+z(11),{font:`400 ${z(12)}px ${M}`,color:C.faint,align:'right'});
+  rsShareText(ctx,RS_SHARE_SITE,W-pad-rw,fy-zf(9),{font:fF,color:C.signal});
+  rsShareText(ctx,` · ${rsShareDate()}`,W-pad,fy-zf(9),{font:fF,color:C.muted,align:'right'});
+  rsShareText(ctx,'Independent · not affiliated with any team or league',W-pad,fy+zf(11),{font:`400 ${zf(12)}px ${M}`,color:C.faint,align:'right'});
   // On a tall card the legend gets its own line above the rule; beside the
   // address it would be cut short.
-  const own=H>W,ly=own?fy-z(42)-z(16):fy-z(9);
+  const own=H>W,ly=own?fy-zf(42)-zf(16):fy-zf(9);
   let lx=pad;
   (legend||[]).forEach(item=>{
     if(item.dot){
-      ctx.beginPath();ctx.arc(lx+5,ly-z(5),4.5,0,Math.PI*2);
+      ctx.beginPath();ctx.arc(lx+5,ly-zf(5),4.5,0,Math.PI*2);
       if(item.ring){ctx.strokeStyle=item.dot;ctx.lineWidth=1.4;ctx.stroke()}else{ctx.fillStyle=item.dot;ctx.fill()}
       lx+=16;
     }
     if(item.zone){ctx.fillStyle='rgba(180,214,44,.18)';ctx.fillRect(lx,ly-11,14,12);ctx.strokeStyle=C.signal;ctx.setLineDash([3,2]);ctx.strokeRect(lx+.5,ly-10.5,13,11);ctx.setLineDash([]);lx+=20}
-    const font=`500 ${z(13)}px ${M}`;
+    const font=`500 ${zf(13)}px ${M}`;
     const t=rsShareFit(ctx,item.text,font,Math.max(40,(own?W-pad:W-pad-rw-40)-lx));
     lx+=rsShareText(ctx,t,lx,ly,{font,color:C.faint})+22;
   });
-  const top=pad+z(sub?130:100);
-  return {x:pad,y:top,w:W-2*pad,h:H-pad-z(own&&legend?.length?96:58)-top,C};
+  const top=pad+zh(sub?130:100);
+  return {x:pad,y:top,w:W-2*pad,h:H-pad-zf(own&&legend?.length?84:58)-top,C};
 }
 
 /* Scatter charts: draw the chart with the page's own function at the card's
@@ -384,9 +388,10 @@ async function rsSharePaintGame(ctx,box,spec){
     const teamsH=s+ng+nameF+mg+metaF,scoreH=hasScore?scoreF+Math.round(s*.07)+metaF:0,chanceH=Math.round(pf*1.32)+barH;
     return {s,nameF,metaF,scoreF,pf,barH,ng,mg,teamsH,scoreH,chanceH,T:teamsH+scoreH+chanceH};
   };
-  let L=lay(Math.round(box.w*.32));while(L.s>90&&L.T>box.h*.86)L=lay(L.s-4);
-  const n=hasScore?3:2,gap=(box.h-L.T)/(n+1);
-  let y=box.y+gap;
+  let L=lay(Math.round(box.w*.32));while(L.s>90&&L.T>box.h*.9)L=lay(L.s-4);
+  // Space goes between the parts; the card's top and bottom keep a slim margin.
+  const n=hasScore?3:2,gap=(box.h-L.T)/(n-1+.5);
+  let y=box.y+gap*.25;
   [['home',spec.home,lh],['away',spec.away,la]].forEach(([side,t,img],i)=>{
     const cx=box.x+box.w*(i?.75:.25);
     logo(img,t.name,cx-L.s/2,y,L.s);
