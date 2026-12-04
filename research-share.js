@@ -366,7 +366,7 @@ async function rsSharePaintGame(ctx,box,spec){
       const tx=left?box.x+s+20:box.x+box.w-s-20,align=left?'left':'right';
       const [nm,nf]=fitName(t.name,nameF,room);
       rsShareText(ctx,nm,tx,y0+s/2+(t.meta?-4:nameF*.35),{font:nf,color:C.text,align});
-      if(t.meta)rsShareText(ctx,t.meta,tx,y0+s/2+metaF+12,{font:`500 ${metaF}px ${M}`,color:C.muted,align});
+      if(t.meta){const mf=`500 ${metaF}px ${M}`;rsShareText(ctx,rsShareFit(ctx,t.meta,mf,room),tx,y0+s/2+metaF+12,{font:mf,color:C.muted,align})}
     });
     if(hasScore){
       score(cx,y0+s/2+scoreF*.3,scoreF);
@@ -379,12 +379,12 @@ async function rsSharePaintGame(ctx,box,spec){
   // fitted to the card, largest first, until the three parts fill about 86%
   // of its height, so the type grows into the space instead of gaps taking it.
   const lay=s=>{
-    const nameF=Math.round(s*.26),metaF=Math.round(Math.max(24,s*.13)),scoreF=Math.round(Math.min(box.w*.24,s*1.05));
-    const pf=Math.round(Math.min(box.w*.165,s*.6)),barH=Math.round(Math.max(24,s*.13)),ng=Math.round(s*.1),mg=Math.round(s*.05);
+    const nameF=Math.round(s*.26),metaF=Math.round(Math.max(24,s*.13)),scoreF=Math.round(Math.min(box.w*.19,s*1.05));
+    const pf=Math.round(Math.min(box.w*.13,s*.6)),barH=Math.round(Math.max(24,s*.13)),ng=Math.round(s*.1),mg=Math.round(s*.05);
     const teamsH=s+ng+nameF+mg+metaF,scoreH=hasScore?scoreF+Math.round(s*.07)+metaF:0,chanceH=Math.round(pf*1.32)+barH;
     return {s,nameF,metaF,scoreF,pf,barH,ng,mg,teamsH,scoreH,chanceH,T:teamsH+scoreH+chanceH};
   };
-  let L=lay(Math.round(box.w*.4));while(L.s>90&&L.T>box.h*.86)L=lay(L.s-4);
+  let L=lay(Math.round(box.w*.32));while(L.s>90&&L.T>box.h*.86)L=lay(L.s-4);
   const n=hasScore?3:2,gap=(box.h-L.T)/(n+1);
   let y=box.y+gap;
   [['home',spec.home,lh],['away',spec.away,la]].forEach(([side,t,img],i)=>{
@@ -392,7 +392,7 @@ async function rsSharePaintGame(ctx,box,spec){
     logo(img,t.name,cx-L.s/2,y,L.s);
     const [nm,nf]=fitName(t.name,L.nameF,box.w/2-Math.round(box.w*.06));
     rsShareText(ctx,nm,cx,y+L.s+L.ng+L.nameF*.8,{font:nf,color:C.text,align:'center'});
-    if(t.meta)rsShareText(ctx,t.meta,cx,y+L.s+L.ng+L.nameF+L.mg+L.metaF*.8,{font:`500 ${L.metaF}px ${M}`,color:C.muted,align:'center'});
+    if(t.meta){const mf=`500 ${L.metaF}px ${M}`;rsShareText(ctx,rsShareFit(ctx,t.meta,mf,box.w/2-Math.round(box.w*.06)),cx,y+L.s+L.ng+L.nameF+L.mg+L.metaF*.8,{font:mf,color:C.muted,align:'center'})}
   });
   y+=L.teamsH+gap;
   if(hasScore){
