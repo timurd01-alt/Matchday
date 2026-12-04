@@ -24,9 +24,29 @@ function teamsTable(){
     ?(typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'?MATCHDAY_NCAAM_RANKINGS:null)
     :(typeof MATCHDAY_CFB_RANKINGS!=='undefined'?MATCHDAY_CFB_RANKINGS:null);
 }
+// One resolution per name per ratings edition: the team view resolves every
+// archived game's two names, and the loose pass below scans the whole table.
+const TEAMS_RATED_MEMO={rows:null,map:new Map()};
 function teamsRated(name){
-  const rows=teamsTable()?.rankings||[],key=teamKey(name);
-  return rows.find(r=>r.name===name)||rows.find(r=>teamKey(r.name)===key)||rows.find(r=>bbNameMatches(r.name,name))||null;
+  const rows=teamsTable()?.rankings||[];
+  if(TEAMS_RATED_MEMO.rows!==rows){TEAMS_RATED_MEMO.rows=rows;TEAMS_RATED_MEMO.map=new Map()}
+  const memo=TEAMS_RATED_MEMO.map,k=String(name||'');
+  if(!memo.has(k))memo.set(k,teamsRatedFind(rows,name));
+  return memo.get(k);
+}
+function teamsRatedFind(rows,name){
+  const key=teamKey(name);
+  const exact=rows.find(r=>r.name===name)||rows.find(r=>teamKey(r.name)===key);
+  if(exact)return exact;
+  // The name matcher reads a short name as a prefix, so "Southern" matches
+  // Southern Jaguars and Southern Illinois Salukis alike, and "Jackson State"
+  // matched Jacksonville State. Of the matches, take the one that adds the
+  // least: whole words before partial ones, then the fewest extra words.
+  const words=n=>String(n||'').toLowerCase().replace(/[^a-z0-9& ]/g,' ').split(/\s+/).filter(Boolean);
+  const mine=words(name);
+  const fit=r=>{const w=words(r.name),whole=mine.every((x,i)=>w[i]===x)||w.every((x,i)=>mine[i]===x);return [whole?0:1,Math.abs(w.length-mine.length)]};
+  return rows.filter(r=>bbNameMatches(r.name,name))
+    .map(r=>[fit(r),r]).sort((a,b)=>a[0][0]-b[0][0]||a[0][1]-b[0][1])[0]?.[1]||null;
 }
 function teamsProfile(name){
   const src=currentSportKey()==='ncaam'
@@ -161,7 +181,17 @@ function teamGamesRows(name){
   // sports, so the rest of the season comes from Matchday's game archive:
   // every final, already in rated names, from team_extras (written at
   // deploy), then the app's own form archive for anything newer than that.
-  const same=(r,home,away,ms)=>near(r.ms,ms)&&((r.home===home&&r.away===away)||(r.home===away&&r.away===home));
+  // Names, not strings: an unrated opponent is "Merrimack Warriors" in the
+  // engine's results and "Merrimack" in the archive, and Wake Forest's 77-0
+  // was listed twice. Within 36 hours one name match on each side is one game.
+  const nm=(a,b)=>a===b||bbNameMatches(a,b);
+  // Or any game within three hours of one already listed: a team plays one
+  // game at a time, so a second source's copy is that game whatever it calls
+  // the opponent ("New Orleans" against "LSU New Orleans Privateers"), or a
+  // misnamed one (ESPN's Alabama State-"Georgia" was Georgia College, while
+  // Georgia played FGCU).
+  const same=(r,home,away,ms)=>Math.abs(r.ms-ms)<3*3600e3
+    ||(near(r.ms,ms)&&((nm(r.home,home)&&nm(r.away,away))||(nm(r.home,away)&&nm(r.away,home))));
   for(const [when,home,away,hs,as] of (TEAM_EXTRAS[key]?.season_games||[])){
     if(home!==name&&away!==name)continue;
     const ms=Date.parse(when.length<=10?when+'T12:00:00Z':when);
@@ -171,9 +201,12 @@ function teamGamesRows(name){
   for(const m of (window.MATCHDAY_TEAM_FORM?.[key]||[])){
     const ms=Date.parse(m.kickoff),hs=m.score?.home,as=m.score?.away;
     if(m.status!=='FINISHED'||!(ms>=cutoff)||!Number.isFinite(hs)||!Number.isFinite(as))continue;
-    if(!bbNameMatches(m.home?.name,name)&&!bbNameMatches(m.away?.name,name))continue;
-    const home=bbNameMatches(m.home?.name,name)?name:(teamsRated(m.home?.name)?.name||m.home?.name);
-    const away=bbNameMatches(m.away?.name,name)&&home!==name?name:(teamsRated(m.away?.name)?.name||m.away?.name);
+    // Resolved to the rated team, not matched loosely: "Southern" starts
+    // "Southern Illinois" too, and pulled the Jaguars' games onto its page.
+    const rh=teamsRated(m.home?.name)?.name,ra=teamsRated(m.away?.name)?.name;
+    if(rh!==name&&ra!==name)continue;
+    const home=rh===name?name:(rh||m.home?.name);
+    const away=ra===name&&home!==name?name:(ra||m.away?.name);
     if(results.some(r=>same(r,home,away,ms)))continue;
     results.push({home,away,ms,home_score:hs,away_score:as,winner:hs>as?home:as>hs?away:'',neutral:false});
   }

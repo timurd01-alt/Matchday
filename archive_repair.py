@@ -226,8 +226,19 @@ WRONG_LISTINGS: dict[str, str] = {
         "State (04:59Z) that night, and this game on Nov 24 at a neutral site: one game, listed twice."),
 }
 
+# Team names a provider got wrong, with the evidence: (side, was, now, why).
+# Only the name changes; the score is never touched.
+NAME_FIXES: dict[str, tuple[str, str, str, str]] = {
+    "ncaam-401925662": (
+        "away_name", "Georgia", "Georgia College",
+        "ESPN's 'Georgia' at Alabama State, 2026-11-10T00:00Z. Georgia played Florida Gulf Coast at "
+        "Stegeman Coliseum at that minute (ncaam-372740), and CBBD listed this game, at Alabama State's "
+        "Dunn-Oliver Acadome, as Alabama State v Georgia College (its 0-0 placeholder ncaam-374807)."),
+}
 
-def retire_twins(comp: str = "NCAAM", wrong: dict[str, str] | None = None) -> dict[str, int]:
+
+def retire_twins(comp: str = "NCAAM", wrong: dict[str, str] | None = None,
+                 names: dict[str, tuple[str, str, str, str]] | None = None) -> dict[str, int]:
     """Remove second copies of one game, keeping the season owner's row.
 
     * reversed -- a neutral-site game the providers list with home and away
@@ -238,6 +249,8 @@ def retire_twins(comp: str = "NCAAM", wrong: dict[str, str] | None = None) -> di
       round or one named identically (ESPN cut LSU's opponent to "LSU"). The owner's
       score stands (a settled score is never rewritten); both are logged.
     * wrong listing -- an owner row in WRONG_LISTINGS, removed with its evidence.
+    * name fix -- a team name in NAME_FIXES, corrected only while it still
+      reads as the wrong name; the score is untouched.
     * scoreless placeholder -- a college "final" of 0-0, which overtime makes
       impossible. `normalize_match` has refused these since CBBD was caught
       reporting unplayed games that way; two were archived before it did.
@@ -246,9 +259,11 @@ def retire_twins(comp: str = "NCAAM", wrong: dict[str, str] | None = None) -> di
     Every removed row is written whole to corrections.jsonl. Idempotent.
     """
     wrong = WRONG_LISTINGS if wrong is None else wrong
+    names = NAME_FIXES if names is None else names
     stamp = _now()
     log: list[dict[str, Any]] = []
-    counts = {"reversed": 0, "score_disagreement": 0, "wrong_listing": 0, "scoreless_placeholder": 0}
+    counts = {"reversed": 0, "score_disagreement": 0, "wrong_listing": 0, "scoreless_placeholder": 0,
+              "name_fix": 0}
     comp_dir = game_archive.GAMES_DIR / comp.lower()
     for partition in sorted(comp_dir.glob("*.csv")) if comp_dir.exists() else []:
         rows = game_archive.read_partition(partition)
@@ -304,8 +319,20 @@ def retire_twins(comp: str = "NCAAM", wrong: dict[str, str] | None = None) -> di
                               "for a game whose score was never reported, archived before normalize_match "
                               "refused them"}
                 counts["scoreless_placeholder"] += 1
+        renamed = False
+        for row in kept:
+            fix = names.get(str(row["game_id"]))
+            if fix and str(row["game_id"]) not in drop and row.get(fix[0]) == fix[1]:
+                before = {"home": row.get("home_name"), "away": row.get("away_name")}
+                row[fix[0]] = fix[2]
+                log.append({"at": stamp, "kind": "team_name_correction", "game_id": str(row["game_id"]),
+                            "partition": partition.as_posix(), "before": before,
+                            "after": {"home": row.get("home_name"), "away": row.get("away_name")},
+                            "score": [row.get("home_score"), row.get("away_score")], "reason": fix[3]})
+                counts["name_fix"] += 1
+                renamed = True
         log.extend(drop.values())
-        if corrections or drop:
+        if corrections or drop or renamed:
             game_archive._write_partition(partition, game_archive.GAME_FIELDS,
                                           [row for row in kept if str(row["game_id"]) not in drop])
     _log(log)

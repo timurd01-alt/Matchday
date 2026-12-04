@@ -12,8 +12,28 @@
 | `roster_talent.json` | The derived football talent tier per FBS team (2025 composite), already shown on roster cards |
 | `app-*.js` on `origin/main` @ `2dfab14` | What the site already shows |
 
-## What the site already covers
-Strength of schedule, strength of record (bracketology), quadrants, tempo and four factors with ranks, upsets lists, the heat index, the contender zone, head-to-head, streaks, calibration and the market split. No statistic below appears anywhere in the app today (checked by text search of the bundles).
+## What the site already covers (corrected after reading every tab)
+The first draft of this note said none of the ideas below were on the site.
+That was based on searching the code for keywords, and it was wrong. On
+2026-12-03 every tab was read live in both sports.
+
+| Idea | Already on the site |
+|---|---|
+| Conference strength | Research, Conference Landscape: mean rating per conference, plus strongest, most balanced and widest spread. Standings show each team's non-conference record. |
+| Weekly upsets against expectation | Home, Last week: the model's week against its expected hit rate ("53–19, 74% · 70% expected"), its best call and worst miss. |
+| Talent against results | Match window, Roster row: talent tier next to rating, offense and defense. |
+| CFP what-if | CFP Playoff tab, Title odds: What if / Replaces. |
+| Preseason influence | Learn has a Preseason ratings lesson. Team pages show preseason rank, the rating chart and the change since the start. Risers & Fallers shows the biggest move since the preseason. |
+| Record against the forecasts | Per game only. Team pages list each game's locked chance, and Longshots That Won lists the biggest upsets. There is no per-team total. |
+
+Also shown:
+
+- Football: EPA and success rate (with groups), net points per success, defense EPA and stop rate, toughest schedules, risers and fallers.
+- Basketball: four factors, pace, efficiency per 100, heat index, contender zone, shooting defense, defensive rebounding, and rebounds and assists per game in standings.
+- The match window's research rows: CPOE, explosiveness, line yards, power success, stuff rate, drive score rate.
+- Bracketology: seed list, bubble and tournament odds.
+
+**Sent to the browser but never displayed:** the scorecard's `conviction.boldest_calls`, the 10 biggest model-against-market disagreements per sport with their results. For example, North Texas 83% against a market 42.9% (lost), and Cornell 81.7% against 40.3% (won).
 
 ## Tests and results
 
@@ -52,13 +72,19 @@ Football talent tier against rating:
 - Biggest outliers: Wake Forest (Average tier, +38.2), James Madison (Weak tier, +19.1), Michigan (Elite tier, +20.3, the lowest of the Elite group).
 
 ## Conclusions
-Worth building, in order:
-1. **Conference strength.** Nothing like it exists. It is the main argument in both the CFP debate and basketball's conference season. All data is on hand.
-2. **Record against the forecasts**, shown with the close-game record and the finding that close-game records don't repeat. Only Matchday can show this, because it needs forecasts that were locked in public.
-3. **Talent against results** (football). It uses only the tier labels already shown, which is allowed under the 2026-09-27 compliance entry.
-4. **Weekly upset count against expectation**, as one line in the Last week recap. It answers "was it a crazy week?" honestly; so far the answer is always "no".
+Most of what this note first proposed is already built (see the table above). What is left that is new:
 
-Not worth building as team rankings: consistency, home-court strength and rest. All three are noise. Their findings could become one Learn lesson ("three things that don't repeat").
+1. **Per-team record against the forecasts** on the team page, as one line ("beat its locked forecasts by 3.3 wins"). It comes with the tested caveat that a good close-game record does not repeat (r = 0.03).
+2. **Boldest calls** on the Scorecard. The data already reaches the browser, and the list shows the model's biggest public disagreements with the market and how each one ended. That is accountability, not a betting signal.
+3. **One Learn lesson, "Three things that don't repeat"**: team-specific home court (r = 0.075), consistency (r ≈ 0.1) and close-game record (r = 0.03), with this note's numbers.
+
+Not worth building as team rankings: consistency, home-court strength and rest. All three are noise.
+
+## Data problems found while reading the tabs (fixed in Build 1203N)
+- The basketball Model–Market Watch printed "Kansas St vs Kansas State" for Seton Hall v Kansas State. The engine spells the side "Kansas St Wildcats", and the row compared names letter for letter.
+- Team pages listed games twice, and on the wrong team. The name lookup read a short name as a prefix, so "Southern" became Southern Illinois and "Jackson State" became Jacksonville State. Wake Forest's 77-0 over Merrimack also appeared twice. Football team pages now list exactly each team's record (134 of 134). Basketball's remaining differences are games played after the Dec 1 ratings edition.
+- ESPN's "Alabama State 77-79 Georgia" (Nov 10) was Georgia College: Georgia was playing FGCU at home at that minute. The archive name was corrected with the evidence logged; the score was not changed.
+- Still open, left as listed: CBBD has Pacific at Omaha's Las Vegas event and at UC Davis 90 minutes apart on Nov 27, and Bethesda at Southern Utah and at Pepperdine 30 minutes apart on Nov 8. One listing in each pair is wrong, and nothing on hand says which.
 
 ## Caveats
 - The basketball reliability tests use last season's in-sample margin ratings, not TRDLab's ratings.

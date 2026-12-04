@@ -1299,7 +1299,10 @@ function rsModelMarketWatch(){
       const pickIsDog=mk<50,other=(p.sides||[]).find(s=>s.selection&&!bbNameMatches(s.selection,p.pick_name))?.selection;
       const sel=pickIsDog?p.pick_name:other,model=pickIsDog?md:100-md,market=pickIsDog?mk:100-mk;
       if(!sel||!(model>market)||market>=50||market<15)return null;
-      return {selection:sel,home:p.home,away:p.away,kickoff:p.kickoff,model_pct:model,market_pct:market,disagreement_points:model-market};
+      // The side's own spelling can differ from the game's ("Kansas St Wildcats"
+      // against "Kansas State Wildcats"); the row names the game's team.
+      const team=[p.home,p.away].find(n=>n&&bbNameMatches(n,sel))||sel;
+      return {selection:team,home:p.home,away:p.away,kickoff:p.kickoff,model_pct:model,market_pct:market,disagreement_points:model-market};
     }).filter(c=>c&&!have.has(teamKey(c.selection))&&!isFeatured(c))
       .sort((a,b)=>b.disagreement_points-a.disagreement_points);
     calls.push(...extra);
@@ -1326,7 +1329,10 @@ function rsModelMarketWatch(){
   if(!calls.length&&currentSportKey()!=='ncaam')return '';
   const rows=calls.map(p=>{
     const model=Number(p.model_pct),market=p.market_pct==null?NaN:Number(p.market_pct),gap=p.disagreement_points==null?NaN:Number(p.disagreement_points);
-    const away=String(p.selection||'').toLowerCase()===String(p.away||'').toLowerCase();
+    // By name, not spelling: an exact compare once took Kansas State as its own
+    // opponent and printed "Kansas St vs Kansas State" for Seton Hall's game.
+    const sel=String(p.selection||'').toLowerCase(),same=n=>sel===String(n||'').toLowerCase();
+    const away=same(p.away)||(!same(p.home)&&bbNameMatches(p.selection,p.away));
     const status=p.market_pct==null?'Awaiting price':typeof upsetStatusText==='function'?upsetStatusText(p,away):'';
     // Both teams: the underdog the model likes first, then its opponent.
     const opp=away?p.home:p.away,mark=n=>typeof teamMark==='function'?teamMark(n):'';

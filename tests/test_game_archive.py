@@ -572,9 +572,14 @@ class ArchiveRepairTest(ArchiveTestCase):
             game("ncaam-4", "cbbd", "2026-11-10T00:00:00Z", "Alabama State", "Georgia College", 0, 0),
             game("ncaam-403", "espn", "2026-11-10T00:00Z", "Alabama State", "Georgia", 77, 79),
             game("ncaam-5", "cbbd", "2026-11-23T00:00:00Z", "Duke", "Army", 84, 50)])
-        result = archive_repair.retire_twins(wrong={"ncaam-3": "the teams played other opponents that night"})
+        result = archive_repair.retire_twins(
+            wrong={"ncaam-3": "the teams played other opponents that night"},
+            names={"ncaam-403": ("away_name", "Georgia", "Georgia College", "Georgia was playing FGCU")})
         self.assertEqual(result, {"reversed": 1, "score_disagreement": 1, "wrong_listing": 1,
-                                  "scoreless_placeholder": 1})
+                                  "scoreless_placeholder": 1, "name_fix": 1})
+        renamed = {row["game_id"]: row for row in self.read("NCAAM")}["ncaam-403"]
+        self.assertEqual((renamed["away_name"], renamed["home_score"], renamed["away_score"]),
+                         ("Georgia College", "77", "79"))
         self.assertEqual(sorted(row["game_id"] for row in self.read("NCAAM")),
                          ["ncaam-1", "ncaam-2", "ncaam-403", "ncaam-5"])
         # The owner's settled score stands; the disagreeing copy is logged whole.
@@ -582,9 +587,10 @@ class ArchiveRepairTest(ArchiveTestCase):
         self.assertEqual((disagreement["owner_copy"], disagreement["row"]["away_score"]), ("ncaam-2", "72"))
         self.assertEqual(sorted(e["kind"] for e in self.log()),
                          ["provisional_row_retired", "provisional_row_retired",
-                          "scoreless_placeholder_removed", "wrong_listing_removed"])
+                          "scoreless_placeholder_removed", "team_name_correction", "wrong_listing_removed"])
         self.assertEqual(game_archive.validate()["problems"], [])
-        again = archive_repair.retire_twins(wrong={"ncaam-3": "x"})
+        again = archive_repair.retire_twins(
+            wrong={"ncaam-3": "x"}, names={"ncaam-403": ("away_name", "Georgia", "Georgia College", "x")})
         self.assertEqual(sum(again.values()), 0)
 
     def test_a_zero_zero_college_final_fails_validation(self):

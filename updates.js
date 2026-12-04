@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1203N",
+  "tag": "Fix",
+  "title": "Team pages and Model–Market Watch: the right team every time",
+  "items": [
+   "Team pages no longer list a game twice or show another team's game. A short name like \"Southern\" was being matched to Southern Illinois, and \"Jackson State\" to Jacksonville State.",
+   "Every football team page now lists exactly the games in its record.",
+   "Opening a team whose name is spelled differently in two places now opens the right team.",
+   "Basketball Research: Model–Market Watch showed \"Kansas St vs Kansas State\" for Seton Hall vs Kansas State. It now names both teams correctly, with the right logos.",
+   "Game archive: ESPN's Nov 10 \"Alabama State 77–79 Georgia\" is corrected to Georgia College. Georgia was playing FGCU at home at that time. The score is unchanged and the correction is logged."
+  ]
+ },
+ {
   "date": "Build 1203M",
   "tag": "Fix",
   "title": "Game archive: every basketball game recorded once",
