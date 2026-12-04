@@ -47,7 +47,8 @@ PAGES = {
     "bowls": "List of NCAA Division I FBS football bowl records",
     "cfp": "College Football Playoff",
 }
-SOURCE_NOTE = "Public records compiled from Wikipedia list pages (CC BY-SA); facts only."
+SOURCE_NOTE = ("Public records compiled from Wikipedia list pages (CC BY-SA); facts only. "
+               "Program stories are written by Matchday from public sources.")
 
 # List spelling -> the school part of Matchday's name.
 ALIASES = {
@@ -97,6 +98,7 @@ ALIASES = {
     "Stony Brook": "Stony Brook", "Southern": "Southern", "Southern University": "Southern",
     "Tennessee–Martin": "UT Martin", "Tennessee Tech": "Tennessee Tech", "Louisiana Tech": "Louisiana Tech",
     "UTEP": "UTEP", "Texas–El Paso": "UTEP", "UConn": "UConn", "Utah State": "Utah State",
+    "Cal Baptist": "California Baptist", "IU Indy": "IU Indianapolis",
 }
 
 
@@ -220,7 +222,8 @@ EXTRA = {
 QUALIFIERS = {"state", "lowell", "a&t", "lynchburg", "tech", "a&m", "atlantic", "international", "gulf", "christian", "southern", "northern",
               "eastern", "western", "central", "baptist", "valley", "upstate", "military", "poly", "wesleyan",
               "southeastern", "st", "st.", "(oh)", "kentucky", "illinois", "michigan", "carolina", "texas",
-              "georgia", "washington", "colorado", "arizona", "new", "mexico", "dakota", "florida", "alabama"}
+              "georgia", "washington", "colorado", "arizona", "new", "mexico", "dakota", "florida", "alabama",
+              "indiana"}
 
 
 def first_col(key: str, header: str, *more: str) -> set[str]:
@@ -358,6 +361,16 @@ def football(names: list[str]) -> dict:
     return {"teams": out, "unmatched": sorted(set(unmatched))}
 
 
+# Corrections to a source list, each checked against the title-game record:
+# a team's title-game years must appear among its Final Four years. Butler
+# reached the 2010 and 2011 finals; the Final Four list gives "2009, 2010".
+FIXES = {
+    "ncaam": {
+        "Butler Bulldogs": {"final4_years": [2010, 2011]},
+    },
+}
+
+
 def names_for(var: str) -> list[str]:
     s = (ROOT / "matchday-cfb-snapshot.js").read_text(encoding="utf-8")
     i = s.index(var + "=") + len(var) + 1
@@ -374,8 +387,22 @@ def main(argv: list[str]) -> int:
         fetch()
     for sport, var, build in (("ncaam", "MATCHDAY_NCAAM_RANKINGS", basketball),
                               ("ncaaf", "MATCHDAY_CFB_RANKINGS", football)):
-        res = build(names_for(var))
-        payload = {"sport": sport, "source": SOURCE_NOTE, "teams": res["teams"]}
+        names = names_for(var)
+        res = build(names)
+        teams = res["teams"]
+        for name, fix in FIXES.get(sport, {}).items():
+            teams.setdefault(name, {}).update(fix)
+        # Each program's written history: Matchday's own words, kept by hand in
+        # team_stories_<sport>.json (see that file's _about). A story is shown
+        # even for a program with no title or tournament record.
+        stories = json.loads((ROOT / f"team_stories_{sport}.json").read_text(encoding="utf-8"))
+        stray = sorted(k for k in stories if not k.startswith("_") and k not in names)
+        if stray:
+            print(sport, "stories for names not in the ratings table:", stray)
+        for name, text in stories.items():
+            if name in names and text.strip():
+                teams.setdefault(name, {})["story"] = text.strip()
+        payload = {"sport": sport, "source": SOURCE_NOTE, "teams": teams}
         (ROOT / f"team_history_{sport}.json").write_bytes(
             (json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8"))
         print(sport, len(res["teams"]), "teams; unmatched:", res["unmatched"])

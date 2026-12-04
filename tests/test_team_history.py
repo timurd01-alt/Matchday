@@ -1,4 +1,4 @@
-"""Team page Program history (Build 1204L).
+"""Team page Program history (Builds 1204L and 1204P).
 
 team_history_<sport>.json is built from public-record lists by
 build_team_history.py. These tests pin a few facts that never change, the
@@ -24,7 +24,16 @@ class TeamHistoryDataTests(unittest.TestCase):
         self.assertEqual(teams["Kentucky Wildcats"]["tourney"]["first_bid"], 1942)
         # UMass is Massachusetts, never UMass Lowell.
         self.assertIn(1996, teams["Massachusetts Minutemen"]["final4_years"])
-        self.assertNotIn("UMass Lowell River Hawks", teams)
+        lowell = teams.get("UMass Lowell River Hawks", {})
+        self.assertNotIn("tourney", lowell)
+        self.assertNotIn("final4_years", lowell)
+
+    def test_title_games_sit_inside_final_fours(self):
+        # A finalist reached the Final Four that year; the list once gave
+        # Butler "2009, 2010" for its 2010 and 2011 runs.
+        for name, team in load("ncaam")["teams"].items():
+            finals = set(team.get("title_years", [])) | set(team.get("runner_up_years", []))
+            self.assertLessEqual(finals, set(team.get("final4_years", [])), name)
 
     def test_football_known_facts(self):
         teams = load("ncaaf")["teams"]
@@ -53,6 +62,36 @@ class TeamHistoryDataTests(unittest.TestCase):
         for sport in ("ncaam", "ncaaf"):
             self.assertIn("CC BY-SA", load(sport)["source"])
 
+    def test_every_rated_team_has_a_story(self):
+        snap = (ROOT / "matchday-cfb-snapshot.js").read_text(encoding="utf-8")
+        for sport, var in (("ncaam", "MATCHDAY_NCAAM_RANKINGS"), ("ncaaf", "MATCHDAY_CFB_RANKINGS")):
+            i = snap.index(var + "=") + len(var) + 1
+            names = {r["name"] for r in json.JSONDecoder().raw_decode(snap[i:])[0]["rankings"]}
+            teams = load(sport)["teams"]
+            missing = sorted(n for n in names if not (teams.get(n) or {}).get("story"))
+            self.assertEqual(missing, [], sport)
+
+    def test_stories_are_short_and_keyed_to_the_table(self):
+        for sport in ("ncaam", "ncaaf"):
+            stories = json.loads((ROOT / f"team_stories_{sport}.json").read_text(encoding="utf-8"))
+            teams = load(sport)["teams"]
+            for name, text in stories.items():
+                if name.startswith("_"):
+                    continue
+                self.assertIn(name, teams, f"{sport}: story for an unknown team")
+                self.assertEqual(teams[name]["story"], text.strip(), name)
+                # A paragraph or two, never a wall of text or a bare line.
+                self.assertTrue(15 <= len(text.split()) <= 130, f"{name}: {len(text.split())} words")
+                self.assertNotIn("<", text, name)
+
+    def test_vacated_and_missed_rows_stay_correct(self):
+        teams = load("ncaam")["teams"]
+        # Rows the matcher once missed: "Southern", "Cal Baptist", "IU Indy".
+        self.assertEqual(teams["Southern Jaguars"]["tourney"]["bids"], 9)
+        self.assertEqual(teams["California Baptist Lancers"]["tourney"]["first_bid"], 2026)
+        self.assertEqual(teams["IU Indianapolis Jaguars"]["tourney"]["first_bid"], 2003)
+        self.assertNotIn("tourney", teams.get("Southern Indiana Screaming Eagles", {}))
+
 
 class TeamHistoryPageTests(unittest.TestCase):
     def setUp(self):
@@ -70,6 +109,13 @@ class TeamHistoryPageTests(unittest.TestCase):
     def test_attribution_sits_in_the_collapsed_explanation(self):
         explain = self.src[self.src.index("function teamExplainHTML("):]
         self.assertIn("Wikipedia's list pages (CC BY-SA)", explain[:explain.index("<details")])
+        self.assertIn("written history above the numbers is Matchday's own", explain[:explain.index("<details")])
+
+    def test_story_renders_as_escaped_paragraphs(self):
+        body = self.src[self.src.index("function teamProgramHistoryHTML("):]
+        body = body[:body.index("\n}\n")]
+        self.assertIn("tpStory", body)
+        self.assertIn("<p>${esc(x)}</p>", body)
 
     def test_deploy_publishes_the_files(self):
         deploy = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")

@@ -4933,3 +4933,9 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .bowlTitle{min-width:0}.bowlTitle b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--text)}
 .bowlTitle+.bowlTop{margin-top:-4px}
 .bowlHead .bowlRecord{color:var(--win);font-weight:var(--fw-bold)}
+/* Team page, Program history: the written story above the tiles. */
+.tpStory{margin-bottom:16px}
+.tpStory p{margin:0 0 10px;font-size:var(--fs-md);line-height:1.6;color:var(--text)}
+.tpStory p:last-child{margin-bottom:0}
+.tpStoryCols{columns:2;column-gap:32px}
+@media(max-width:900px){.tpStoryCols{columns:1}}

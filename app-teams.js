@@ -437,11 +437,18 @@ function teamProgramHistoryHTML(name){
   if(!h)return '';
   const {tiles,miles}=currentSportKey()==='ncaam'?teamHistoryHoops(h):teamHistoryFootball(h);
   const have=tiles.filter(Boolean);
-  if(!have.length&&!miles.length)return '';
+  // The written history: Matchday's own words on what the program has done,
+  // why it matters and what it is like. Long stories set in two columns.
+  const paras=String(h.story||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const words=paras.join(' ').split(/\s+/).length;
+  // A long story reads in two columns; a short one runs as one paragraph so
+  // two brief lines never leave a half-empty block.
+  const story=!paras.length?'':words>=70?`<div class="tpStory tpStoryCols">${paras.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:`<div class="tpStory"><p>${esc(paras.join(' '))}</p></div>`;
+  if(!have.length&&!miles.length&&!story)return '';
   miles.sort((a,b)=>b.year-a.year);
   const SHOW=12,head=miles.slice(0,SHOW),rest=miles.slice(SHOW);
   const list=miles.length?`<div class="tpMiles${miles.length<4?' tpMilesOne':''}">${head.map(m=>m.html).join('')}</div>${rest.length?`<details class="tpMilesMore"><summary>${tmPlural(rest.length,'earlier milestone','earlier milestones')}</summary><div class="tpMiles">${rest.map(m=>m.html).join('')}</div></details>`:''}`:'';
-  return `<section class="rsBlock rsSpan12 tpHistory"><div class="tpStatGrid tpHistTiles">${have.join('')}</div>${list?`<div class="rsTop tpMilesTop"><h3 class="rsTitle">Milestones</h3><span class="rsAside">${tmPlural(miles.length,'entry','entries')}</span></div>${list}`:''}</section>`;
+  return `<section class="rsBlock rsSpan12 tpHistory">${story}${have.length?`<div class="tpStatGrid tpHistTiles">${have.join('')}</div>`:''}${list?`<div class="rsTop tpMilesTop"><h3 class="rsTitle">Milestones</h3><span class="rsAside">${tmPlural(miles.length,'entry','entries')}</span></div>${list}`:''}</section>`;
 }
 function teamExplainHTML(name,row,total){
   const rating=Number(row.rating)||0,average=currentSportKey()==='ncaam'?'an average Division I team':'an average FBS team';
@@ -454,8 +461,8 @@ function teamExplainHTML(name,row,total){
     `In the schedule, Matchday is the model's chance for this team: the pick locked before kickoff, or the current read for a game ahead. Market is the sportsbook price as a chance; a dash means no pick or no price.`,
     currentSportKey()==='ncaam'?`Four-factor ranks run from 1st, the best in Division I: the lowest turnover rate on offense, the most turnovers forced on defense. ${tmLesson('basketball','The four factors explained')}`
       :`Efficiency is expected points added per play and the share of plays that succeed, adjusted for the opponents faced. ${tmLesson('efficiency','Efficiency explained')}`,
-    currentSportKey()==='ncaam'?`Program history counts NCAA tournament appearances and results; a Final Four or title the NCAA later vacated may still be listed. Records are compiled from Wikipedia's list pages (CC BY-SA), facts only.`
-      :`Program history counts national titles in the poll era (since 1936) as Wikipedia's list credits them, with the poll that named each one, plus Heisman winners, bowl games and College Football Playoff appearances. Records are compiled from Wikipedia's list pages (CC BY-SA), facts only.`,
+    currentSportKey()==='ncaam'?`Program history counts NCAA tournament appearances and results; a Final Four or title the NCAA later vacated may still be listed. Records are compiled from Wikipedia's list pages (CC BY-SA), facts only. The written history above the numbers is Matchday's own, drawn from each program's Wikipedia article and public school history.`
+      :`Program history counts national titles in the poll era (since 1936) as Wikipedia's list credits them, with the poll that named each one, plus Heisman winners, bowl games and College Football Playoff appearances. Records are compiled from Wikipedia's list pages (CC BY-SA), facts only. The written history above the numbers is Matchday's own, drawn from each program's Wikipedia article and public school history.`,
     currentSportKey()==='ncaam'?`The scouting read is written from these numbers. Matchday has no play-type data, so it describes how the team wins and loses possessions, not its schemes.`
       :teamsProfile(name)?.style?`Play style counts the model's own play-by-play, leaving out garbage time (a lead of 28 or more in the 1st quarter, 24 in the 2nd, 21 in the 3rd, 16 in the 4th). Early downs are 1st and 2nd. Short yardage is 3rd or 4th and 2 or less. Going for it on 4th is a run or pass, against a punt or field-goal try. An explosive play is a run of 10 or more yards or a pass of 20 or more. The feed files quarterback scrambles as runs. EPA per run and per pass are adjusted for the opponents faced, like the efficiency numbers. Ranks are among FBS teams with at least four games.`:'',
   ].filter(Boolean);
