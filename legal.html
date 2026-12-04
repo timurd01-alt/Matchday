@@ -97,7 +97,7 @@ code{font-size:.92em;color:var(--text)}
       <a href="#terms">Terms of use</a>
       <a href="#sources">Data sources</a>
       <a href="#contact">Contact</a>
-      <div class="updated">Effective July 17, 2026<br>Updated November 14, 2026</div>
+      <div class="updated">Effective July 17, 2026<br>Updated December 4, 2026</div>
     </nav>
 
     <div>
@@ -107,11 +107,11 @@ code{font-size:.92em;color:var(--text)}
         <p>There are no accounts. You never give a name, email address or payment details. The site runs no advertising or analytics trackers and never sells personal information.</p>
 
         <h3>On your device</h3>
-        <p>Your browser remembers your settings: language, selected sport, favorite team, watchlist, and whether you have seen the welcome screen. It also keeps your community picks, a random device ID and your assigned display handle.</p>
+        <p>Your browser remembers your settings: language, selected sport, favorite team, watchlist, which alerts you have read, and whether you have seen the welcome screen. It also keeps your community picks, a random device ID and your assigned display handle.</p>
 
         <h3>Pick 'Em</h3>
-        <p>When you lock a pick, the site sends the pick, the game it belongs to, that game's kickoff time, your random device ID and your display handle. Picks are graded on the server from published results, so standings cannot be edited from the browser.</p>
-        <p>Other players see the share of picks on each side of a game and a feed of recent picks by display handle. Handles are assigned from a fixed list and cannot be typed in, so the site hosts no user-written text, images or profiles.</p>
+        <p>When you lock a pick, the site sends the pick, the game it belongs to and your random device ID. The server stores them with your display handle and that game's kickoff time, and refuses any change once the game starts. Picks are graded on the server from published results, so standings cannot be edited from the browser.</p>
+        <p>Other players see the share of picks on each side of a game, a feed of recent picks and a weekly and season leaderboard, all by display handle. Handles are assigned from a fixed list and cannot be typed in, so the site hosts no user-written text, images or profiles.</p>
         <p>This information is stored in a PostgreSQL database run through Vercel in the United States. If you are in the UK or the EEA, it is transferred outside your country.</p>
 
         <h3>How long it is kept</h3>
@@ -123,7 +123,7 @@ code{font-size:.92em;color:var(--text)}
           <li>Ask for your picks to be removed, or for a copy of them, by emailing <a href="mailto:timurd01@gmail.com">timurd01@gmail.com</a>. Include your display handle.</li>
         </ul>
         <p>This policy will be updated before any accounts, analytics or user-written profiles are added.</p>
-        <p>The site also loads the Inter typeface from Google Fonts, and its host keeps ordinary request logs (such as IP address and time) to run and secure the site. Links to data providers are governed by those sites' own policies.</p>
+        <p>The site loads its typefaces from Google Fonts, which receives your IP address when it does. The site is hosted on GitHub Pages and Pick 'Em runs on Vercel; both keep ordinary request logs (such as IP address and time) to run and secure the service. Links to data providers and news stories are governed by those sites' own policies.</p>
       </section>
 
       <section id="terms">
@@ -137,10 +137,11 @@ code{font-size:.92em;color:var(--text)}
 
         <h3>Estimates, not guarantees</h3>
         <p>Every probability, rating and pick is an estimate. Scores, schedules, rankings and odds can be late, incomplete, corrected or wrong, so check anything important yourself. Nothing here is financial or professional advice either.</p>
-        <p>Picks keep moving until they lock an hour before kickoff. Locked picks are graded once the game is final and never rewritten; the Scorecard shows that record in full. Football games between FBS and FCS teams are shown for reference but not graded.</p>
+        <p>Picks keep moving until they lock an hour before kickoff. Locked picks are graded once the game is final and never rewritten; the Scorecard shows that record in full. Football games against FCS teams and basketball games against non-Division I teams are shown for reference but not graded.</p>
 
         <h3 id="independent">Independent</h3>
         <p>Matchday Terminal is a non-commercial hobby project. It makes no money and has no plans to: there are no ads, subscriptions, affiliate links, paid placements or sponsorships. It is not affiliated with, sponsored by or endorsed by the NCAA, any conference, school, athlete, sportsbook or data provider, and it takes no payment to shape what it shows. Team names and logos belong to their owners and appear only to identify teams.</p>
+        <p>Each sport's ratings and graded pick record can be downloaded as CSV files from its data page. You are welcome to use them; please cite Matchday Terminal as shown there.</p>
 
         <h3>Availability</h3>
         <p>The site is under active development and may change, pause or stop. It is provided &ldquo;as is&rdquo;, without warranties of accuracy or availability, to the fullest extent the law allows. Please do not misuse it, interfere with it or try to reach systems that are not public.</p>
@@ -152,17 +153,20 @@ code{font-size:.92em;color:var(--text)}
         <table class="sources">
           <thead><tr><th scope="col">Source</th><th scope="col">What it supplies</th><th scope="col">Notes</th></tr></thead>
           <tbody>
-            <tr><td>CollegeFootballData</td><td>College football schedules, results, teams, conferences and venues</td><td>Via its API under its terms</td></tr>
-            <tr><td>CollegeBasketballData</td><td>Men's college basketball schedules, results and teams</td><td>Via its API under its terms</td></tr>
+            <tr><td>CollegeFootballData</td><td>College football schedules, results, play-by-play, teams, conferences and venues; the AP Top 25 and College Football Playoff rankings; the 247Sports Team Talent Composite; pregame lines</td><td>Via its API under its terms; a line is used only when The Odds API has no price, and is shown only as a win chance</td></tr>
+            <tr><td>CollegeBasketballData</td><td>Men's college basketball schedules, results, box scores, rosters and teams; the AP Top 25; pregame lines</td><td>Via its API under its terms; a line is used only when The Odds API has no price, and is shown only as a win chance</td></tr>
+            <tr><td>NCAA.com scoreboard</td><td>Final scores and kickoff times when the main feed is behind, and the bowl schedule</td><td>Public facts only (teams, time, score, status), read through the free ncaa-api relay</td></tr>
             <tr><td>The Odds API</td><td>Bookmaker prices, shown as the market's number</td><td>Informational only; never redistributed as a feed</td></tr>
             <tr><td>SportsGameOdds</td><td>Backup bookmaker prices when the main feed has none</td><td>Shown only inside the site's own analysis</td></tr>
-            <tr><td>ESPN public data</td><td>Final scores and the AP Top 25 (rank and team only)</td><td>Public facts only; no ESPN statistics, text or images</td></tr>
-            <tr><td>Open-Meteo</td><td>Game-day temperature and wind</td><td><a href="https://open-meteo.com/" rel="noopener" target="_blank">Weather data by Open-Meteo.com</a> (CC BY 4.0)</td></tr>
+            <tr><td>News outlets</td><td>Headlines from NCAA.com, CBS Sports and Yahoo Sports</td><td>Headline and link only; every story opens on the publisher's site</td></tr>
+            <tr><td>Wikipedia</td><td>Program history facts (titles, tournament and bowl records, award winners) and bowl names, stadiums and cities</td><td>Facts only, written up in Matchday's own words; <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a></td></tr>
+            <tr><td>Open-Meteo</td><td>Game-day temperature, wind and rain chance</td><td><a href="https://open-meteo.com/" rel="noopener" target="_blank">Weather data by Open-Meteo.com</a> (CC BY 4.0)</td></tr>
             <tr><td>School logos</td><td>Team marks next to names</td><td>Owned by each school; shown only to identify teams</td></tr>
           </tbody>
         </table>
-        <p>Picks, win probabilities and power ratings come from Matchday's own model, which reads these sources. Where a game has a bookmaker price, that price is one of the model's inputs; no outside poll or power rating feeds into it. The AP Top 25 is shown beside them, labeled as the Associated Press poll. How the numbers are made is explained on the <a href="qa.html">Q&amp;A page</a>.</p>
+        <p>Picks, win probabilities and power ratings come from Matchday's own model, which reads these sources. Where a game has a bookmaker price, that price is one of the model's inputs; no outside poll or power rating feeds into it. The AP Top 25 and the College Football Playoff rankings are shown beside them, labeled as the polls they are. How the numbers are made is explained on the <a href="qa.html">Q&amp;A page</a>.</p>
         <p>Brackets are projections until the real field is set, and are labeled that way. A rating published before a season starts is a preseason estimate, built from last season and roster changes, and is labeled as one.</p>
+        <p>Until December 3, 2026, some final scores, kickoff times, the AP Top 25, the College Football Playoff rankings and news headlines were read from ESPN's public pages, as public facts only. Those past results stay in the record; nothing is read from ESPN now.</p>
         <p>What the site can't show yet, such as live scores and box scores, and why, is on the <a href="roadmap.html">Roadmap &amp; limits page</a>.</p>
       </section>
 

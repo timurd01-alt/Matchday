@@ -98,7 +98,7 @@ strong{color:var(--text);font-weight:var(--fw-semibold)}
       <a href="#limits">Current limits</a>
       <a href="#next">What's next</a>
       <a href="#ideas">Suggest something</a>
-      <div class="updated">Updated October 21, 2026</div>
+      <div class="updated">Updated December 4, 2026</div>
     </nav>
 
     <div>
@@ -108,10 +108,10 @@ strong{color:var(--text);font-weight:var(--fw-semibold)}
         <p>Matchday Terminal is one person's project, built on free data sources. That keeps it independent, but some things you'd expect from a scores site aren't here yet. Here's why.</p>
 
         <h3>Updated hourly, not live</h3>
-        <p>Scores and odds refresh about once an hour, so a game in progress won't update in real time and a final score can take up to an hour to appear. Ratings, the Top 25s and the coming week's picks are rebuilt once a week, on Sunday after the weekend's games.</p>
+        <p>Scores refresh about once an hour, so a game in progress won't update in real time and a final score can take up to an hour to appear. Market prices refresh about every three hours in the day before a game. Ratings, the Top 25s and the coming week's picks are rebuilt once a week, on Sunday after the weekend's games; graded basketball picks are added to the Scorecard daily.</p>
 
         <h3>No box scores or play-by-play on the page</h3>
-        <p>The model reads game detail to measure teams: play-by-play efficiency in football, pace and points per possession in basketball. The sources that detail comes from don't allow it to be shown here, so the site shows the ratings and charts built from it, not the box scores themselves.</p>
+        <p>The model reads game detail to measure teams: play-by-play efficiency in football, pace and points per possession in basketball. The site shows the ratings and charts built from that detail, not the box scores or plays themselves.</p>
 
         <h3>Data budgets can run out</h3>
         <p>Free data sources limit how many requests the site can make each month. The site rations that budget, but if one runs out, that sport holds at its last published numbers until the budget resets rather than guessing.</p>
@@ -130,10 +130,10 @@ strong{color:var(--text);font-weight:var(--fw-semibold)}
         <p class="label">What's next</p>
         <h2>Planned, and what's in the way</h2>
         <p>These are goals, not promises, so there are no dates. Each one says what it's waiting on.</p>
-        <div class="plan"><b>Box scores</b><span>Waiting on a source that allows team stats to be shown, not just used.</span></div>
+        <div class="plan"><b>Box scores</b><span>The detail is already collected for the model; showing it on game pages waits on a check of the source's display terms.</span></div>
         <div class="plan"><b>Injury and availability reports</b><span>Waiting on a usable source for the conferences' pregame availability reports.</span></div>
-        <div class="plan"><b>Live scores</b><span>Needs a real-time feed; the site currently refreshes once an hour.</span></div>
-        <div class="plan"><b>Play-by-play</b><span>Needs a play-by-play source that can be shown, plus live updates.</span></div>
+        <div class="plan"><b>Live scores</b><span>Needs the site to update during games; it currently refreshes about once an hour.</span></div>
+        <div class="plan"><b>Play-by-play</b><span>Needs live updates, and the same check of the source's display terms as box scores.</span></div>
         <div class="plan"><b>In-game win probability</b><span>Needs live scores first, then an in-game model tested before it's published.</span></div>
         <p>Shipped changes are listed in the release notes on the site's Updates page.</p>
       </section>
@@ -141,7 +141,7 @@ strong{color:var(--text);font-weight:var(--fw-semibold)}
       <section id="ideas">
         <p class="label">Suggest something</p>
         <h2>Know a good data source?</h2>
-        <p>If you know a free source for box scores or live college scores, or there's something you'd like to see here, send an email.</p>
+        <p>If you know a free source for injury and availability reports, or there's something you'd like to see here, send an email.</p>
         <ul class="contact">
           <li><a href="mailto:timurd01@gmail.com">timurd01@gmail.com</a></li>
         </ul>
