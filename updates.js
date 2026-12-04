@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1204A",
+  "tag": "New",
+  "title": "Learn: Matchday findings, our research written up for everyone",
+  "items": [
+   "A new Matchday findings section on the Learn tab: six short articles on what we tested and what held up.",
+   "Build your own power rating, with code you can run on one season of final scores.",
+   "From a rating to a win chance, including how this season's locked picks compare with their stated chances.",
+   "Testing a model honestly, Metrics that matter, Three things that don't repeat, and What box-score splits add (almost nothing).",
+   "Each article has its own shareable page under matchdayterminal.com/learn/findings/."
+  ]
+ },
+ {
   "date": "Build 1203N",
   "tag": "Fix",
   "title": "Team pages and Model–Market Watch: the right team every time",
