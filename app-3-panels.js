@@ -2213,8 +2213,9 @@ function projectedPoints(m,p){
    It used to show the favoured team's name in headline type with one number
    beside it. A 50.7% pick is a coin flip, and the other side's 49.3% is the
    only thing on the panel that says so. */
-function trdlabModelRead(m,p){
-  const engine=p.model_name||'Matchday model',when=_bbStamp(p.generated_at);
+/* The forecast's numbers for one game, oriented to this game's home and away.
+   The game window's panel and its share card both read them from here. */
+function trdlabForecastNumbers(m,p){
   const homeName=m.home?.name||'Home',awayName=m.away?.name||'Away';
   // A missing number stays missing: Number(null) is 0, which once printed a
   // "0.0%" market price for a game that had none.
@@ -2239,6 +2240,11 @@ function trdlabModelRead(m,p){
   const hm=price==null?null:(pickHome?price:100-price),am=price==null?null:100-hm;
   const pts=projectedPoints(m,p);
   const fav=hp!=null&&ap!=null&&hp!==ap?(hp>ap?'home':'away'):'';
+  return {homeName,awayName,hp,ap,hm,am,pts,fav,num};
+}
+function trdlabModelRead(m,p){
+  const engine=p.model_name||'Matchday model',when=_bbStamp(p.generated_at);
+  const {homeName,awayName,hp,ap,hm,am,pts,fav,num}=trdlabForecastNumbers(m,p);
   const cell=(text,lead)=>`<b role="cell"${lead?' class="lead"':''}>${text}</b>`;
   const row=(cls,left,label,right,leftLeads,rightLeads)=>`<div class="h2hRow ${cls}" role="row">${cell(left,leftLeads)}<span role="rowheader">${label}</span>${cell(right,rightLeads)}</div>`;
   const rows=[
@@ -2254,9 +2260,25 @@ function trdlabModelRead(m,p){
   const x=m.markets?.['1x2']||{};
   const books=hm!=null&&num(x.books)?` It is the consensus of ${num(x.books)} books.`:'';
   return `<section class="analystPanel h2hPanel"><div class="analystTop"><div class="analystTitle">Live forecast · not locked yet</div>`
-    +`<details class="readHelp"><summary aria-label="About this forecast">?</summary><p>${esc(engine)}${when?` · ${esc(when)}`:''}${p.model_version?` · ${esc(p.model_version)}`:''}. ${esc(p.integrity_note||'This read may change before kickoff and is not a locked, graded pick.')}${hm!=null?` Market is the sportsbook price with its margin removed, read as a win chance.${books}`:''}</p></details></div>`
+    +`${hp!=null&&ap!=null&&typeof rsShareBtn==='function'?rsShareBtn('game',{match:m.id}):''}<details class="readHelp"><summary aria-label="About this forecast">?</summary><p>${esc(engine)}${when?` · ${esc(when)}`:''}${p.model_version?` · ${esc(p.model_version)}`:''}. ${esc(p.integrity_note||'This read may change before kickoff and is not a locked, graded pick.')}${hm!=null?` Market is the sportsbook price with its margin removed, read as a win chance.${books}`:''}</p></details></div>`
     +`<div class="h2h" role="table" aria-label="Head to head: win chance, projected score and market">${rows}</div>`
     +`</section>`;
+}
+/* Share card for the game window (research-share.js draws it): Matchday's own
+   forecast only, both teams with win chance and projected score. No market
+   figure goes on a shared image. */
+function gameShareSpec(id){
+  const m=(typeof BYID!=='undefined'&&BYID[id])||(DATA.matches||[]).find(x=>String(x.id)===String(id));if(!m)return null;
+  const p=typeof trdlabReadFor==='function'?trdlabReadFor(m):null;if(!p)return null;
+  const f=trdlabForecastNumbers(m,p);if(f.hp==null||f.ap==null)return null;
+  const meta=t=>{try{return (teamStandingsMeta(t,m._comp,{})||[]).join(' · ')}catch(e){return ''}};
+  const k=Date.parse(m.kickoff||'');
+  const when=Number.isFinite(k)?new Date(k).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):'';
+  const venue=typeof m.venue==='string'?m.venue:m.venue?.name||'';
+  const short=n=>typeof rsShortName==='function'?rsShortName(n):n;
+  return {title:`${short(f.homeName)} vs ${short(f.awayName)}`,sub:[when,venue,m.neutral?'Neutral site':''].filter(Boolean).join(' · '),
+    home:{name:f.homeName,meta:meta(m.home),pct:f.hp,pts:f.pts?.home},away:{name:f.awayName,meta:meta(m.away),pct:f.ap,pts:f.pts?.away},
+    legend:[{text:'Matchday forecast · may change before kickoff'}]};
 }
 function details(m){
   const bb=trdlabReadFor(m);

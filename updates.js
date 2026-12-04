@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1204E",
+  "tag": "Feature",
+  "title": "Share a game forecast or the projected playoff field",
+  "items": [
+   "Game window: a Share button draws a card with both teams, Matchday's win chance and projected score, in X, Portrait or Story shape. No market figures go on a shared image.",
+   "CFP tab: a Share button draws the projected 12-team field by seed with each team's title chance.",
+   "Game window: the forecast numbers are back at the panel edges, as before.",
+   "The share window now opens above the game window, and short lists fill the whole card."
+  ]
+ },
+ {
   "date": "Build 1204D",
   "tag": "Fix",
   "title": "Share window shows each card in its own shape",
