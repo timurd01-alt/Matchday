@@ -61,3 +61,5 @@ posts/research-*.html
 .tiktok_token.json.tmp
 promotion_readiness.json
 next_sources_cache.json
+# build_team_history.py page cache (facts are kept, pages are not)
+.history_src/

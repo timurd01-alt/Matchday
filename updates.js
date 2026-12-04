@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1204L",
+  "tag": "Feature",
+  "title": "Program history on every team page",
+  "items": [
+   "Team pages gain a Program history part: NCAA tournament appearances, Sweet 16s, Final Fours and titles for basketball; poll-era national titles, College Football Playoff runs, bowl record and Heisman winners for football.",
+   "Milestones list each program's title games (with opponent and score), Final Fours, national titles and Heisman winners, newest first.",
+   "Team pages no longer run wider than a phone screen."
+  ]
+ },
+ {
   "date": "Build 1204K",
   "tag": "Feature",
   "title": "Full bracket plays one simulated tournament",

@@ -324,6 +324,71 @@ function teamPastHTML(p,label){
     <div class="teamPast"><div class="tpStatGrid">${tmTile('Record',`${p.wins}–${p.n-p.wins}`,`${p.n} games`)+tmTile('Points per game',tmNum(p.scored),`allowed ${tmNum(p.allowed)}`)
       +tmTile('Average margin',tmNum(p.scored-p.allowed,1,true),'per game')+tmTile('Longest win streak',String(p.streak),'games')}</div><div class="teamPastGames">${rows}</div></div></section>`;
 }
+/* Program history: the program's record in public facts (team_history_<sport>.json,
+   built by build_team_history.py from Wikipedia's list pages). Tiles for the
+   counts, then the milestones, newest first. A team shows only what it has:
+   a tile at zero is left out, and a team with no record has no block. */
+const TEAM_HISTORY={};
+function teamsHistory(){
+  const key=currentSportKey(),have=TEAM_HISTORY[key];
+  if(have&&have!=='loading')return have;
+  if(!have&&key){
+    TEAM_HISTORY[key]='loading';
+    fetch(`team_history_${key}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+      TEAM_HISTORY[key]=j&&j.teams?j:{teams:{}};
+      if(VIEW==='teams'&&TEAM_SLUG&&currentSportKey()===key){renderTeams();stampView('teams')}
+    });
+  }
+  return null;
+}
+const tmPlural=(n,one,many)=>`${n} ${n===1?one:many}`;
+// A milestone: the year, what happened, and (for a title game) the opponent and score.
+const tmMile=(year,what,opp='',score='')=>({year,html:`<div class="tpMile"><b class="tpMileYr">${year}</b><span class="tpMileWhat">${what}${opp?` ${opp}`:''}</span>${score?`<b class="tpMileScore">${esc(score)}</b>`:''}</div>`});
+function teamHistoryHoops(h){
+  const t=h.tourney||{},f4=(h.final4_years||[]).length||t.final4||0,titles=(h.title_years||[]).length||t.titles||0;
+  const last=a=>a&&a.length?Math.max(...a):null;
+  const tiles=[
+    t.bids?tmTile('NCAA tournaments',String(t.bids),t.first_bid?`first in ${t.first_bid}`:''):'',
+    t.last_bid?tmTile('Last tournament',String(t.last_bid),t.last_win?`last win ${t.last_win}`:'no wins yet'):'',
+    t.sweet16?tmTile('Sweet 16s',String(t.sweet16),t.elite8?tmPlural(t.elite8,'Elite Eight','Elite Eights'):''):'',
+    f4?tmTile('Final Fours',String(f4),last(h.final4_years)?`last in ${last(h.final4_years)}`:''):'',
+    titles?tmTile('National titles',`<span class="tmPct">${titles}</span>`,last(h.title_years)?`last in ${last(h.title_years)}`:''):'',
+  ];
+  const games=new Map((h.title_games||[]).map(g=>[g.year,g]));
+  const miles=[];
+  for(const g of games.values()){
+    const [a,b]=String(g.score||'').split(/[–-]/),score=a&&b?(g.won?`${a.trim()}–${b.trim()}`:`${b.trim()}–${a.trim()}`):g.score;
+    miles.push(tmMile(g.year,g.won?'<em class="tpMileWin">National champion</em>':'Title game',tmOpp('vs',g.opponent),score?`${g.won?'W':'L'} ${score}`:''));
+  }
+  for(const y of h.final4_years||[])if(!games.has(y))miles.push(tmMile(y,'Final Four'));
+  return {tiles,miles};
+}
+function teamHistoryFootball(h){
+  const titles=h.poll_titles||[],heis=h.heisman||[],b=h.bowls,p=h.playoff;
+  const last=a=>a.length?Math.max(...a.map(x=>x.year)):null;
+  const tiles=[
+    titles.length?tmTile('National titles',`<span class="tmPct">${titles.length}</span>`,`since 1936, last in ${last(titles)}`):'',
+    p&&p.apps?tmTile('Playoff appearances',String(p.apps),`${p.wins}–${p.losses}${p.titles?` · ${tmPlural(p.titles,'title','titles')}`:''}`):'',
+    b&&b.games?tmTile('Bowl record',`${b.wins}–${b.losses}${b.ties?`–${b.ties}`:''}`,tmPlural(b.games,'bowl game','bowl games')):'',
+    b&&b.last_season?tmTile('Last bowl',String(b.last_season),`${b.last_game?`${esc(String(b.last_game).replace(/^\d{4}\s+/,''))} · `:''}${b.last_win?`last win ${b.last_win}`:'no bowl wins yet'}`):'',
+    heis.length?tmTile('Heisman winners',String(heis.length),`last ${esc(heis.slice().sort((x,y)=>y.year-x.year)[0].name)}`):'',
+  ];
+  const miles=[];
+  for(const t of titles)miles.push(tmMile(t.year,`<em class="tpMileWin">National champion</em>${t.poll?` <span class="tpFaint">${esc(t.poll)}</span>`:''}`));
+  for(const x of heis)miles.push(tmMile(x.year,`Heisman Trophy: <span class="tpMileName">${esc(x.name)}</span> <span class="tpFaint">${esc(x.position||'')}</span>`));
+  return {tiles,miles};
+}
+function teamProgramHistoryHTML(name){
+  const src=teamsHistory(),h=src?.teams?.[name];
+  if(!h)return '';
+  const {tiles,miles}=currentSportKey()==='ncaam'?teamHistoryHoops(h):teamHistoryFootball(h);
+  const have=tiles.filter(Boolean);
+  if(!have.length&&!miles.length)return '';
+  miles.sort((a,b)=>b.year-a.year);
+  const SHOW=12,head=miles.slice(0,SHOW),rest=miles.slice(SHOW);
+  const list=miles.length?`<div class="tpMiles${miles.length<4?' tpMilesOne':''}">${head.map(m=>m.html).join('')}</div>${rest.length?`<details class="tpMilesMore"><summary>${tmPlural(rest.length,'earlier milestone','earlier milestones')}</summary><div class="tpMiles">${rest.map(m=>m.html).join('')}</div></details>`:''}`:'';
+  return `<section class="rsBlock rsSpan12 tpHistory"><div class="tpStatGrid tpHistTiles">${have.join('')}</div>${list?`<div class="rsTop tpMilesTop"><h3 class="rsTitle">Milestones</h3><span class="rsAside">${tmPlural(miles.length,'entry','entries')}</span></div>${list}`:''}</section>`;
+}
 function teamExplainHTML(name,row,total){
   const rating=Number(row.rating)||0,average=currentSportKey()==='ncaam'?'an average Division I team':'an average FBS team';
   const paras=[
@@ -335,6 +400,8 @@ function teamExplainHTML(name,row,total){
     `In the schedule, Matchday is the model's chance for this team: the pick locked before kickoff, or the current read for a game ahead. Market is the sportsbook price as a chance; a dash means no pick or no price.`,
     currentSportKey()==='ncaam'?`Four-factor ranks run from 1st, the best in Division I: the lowest turnover rate on offense, the most turnovers forced on defense. ${tmLesson('basketball','The four factors explained')}`
       :`Efficiency is expected points added per play and the share of plays that succeed, adjusted for the opponents faced. ${tmLesson('efficiency','Efficiency explained')}`,
+    currentSportKey()==='ncaam'?`Program history counts NCAA tournament appearances and results; a Final Four or title the NCAA later vacated may still be listed. Records are compiled from Wikipedia's list pages (CC BY-SA), facts only.`
+      :`Program history counts national titles in the poll era (since 1936) as Wikipedia's list credits them, with the poll that named each one, plus Heisman winners, bowl games and College Football Playoff appearances. Records are compiled from Wikipedia's list pages (CC BY-SA), facts only.`,
     currentSportKey()==='ncaam'?`The scouting read is written from these numbers. Matchday has no play-type data, so it describes how the team wins and loses possessions, not its schemes.`:'',
   ].filter(Boolean);
   return `<details class="scMethod teamExplain"><summary>What these numbers mean <span aria-hidden="true">ⓘ</span></summary><div class="teamExplainBody">${paras.map(p=>`<p>${p}</p>`).join('')}</div></details>`;
@@ -363,6 +430,7 @@ function teamPageHTML(row,table){
     ['Games',teamGamesHTML(name,games)],
     ['Style of play',teamStyleHTML(name,ranks,ex?.factors_ranked)],
     [`Last season${ex?.past_label?`, ${esc(ex.past_label)}`:''}`,teamPastHTML(data.past,ex?.past_label)],
+    ['Program history',teamProgramHistoryHTML(name)],
   ].filter(x=>x[1]);
   // The address is pushed after this paints, so an in-app arrival is known by
   // the flag openTeamPage sets, a back/forward one by the entry's own count.
