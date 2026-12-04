@@ -52,6 +52,59 @@ class LearnSource(unittest.TestCase):
         self.assertEqual(len({bsp.slug(t) for t, _ in glossary}), len(glossary), "two terms share an anchor")
 
 
+class Findings(unittest.TestCase):
+    """The public Findings articles: one JSON file read by the app and the page builder."""
+
+    def setUp(self):
+        self.findings = bsp.load_findings(ROOT / "learn-findings.json")
+
+    def test_every_article_is_complete_and_has_a_unique_address(self):
+        self.assertGreaterEqual(len(self.findings), 6)
+        ids = [f["id"] for f in self.findings]
+        self.assertEqual(len(set(ids)), len(ids))
+        for f in self.findings:
+            self.assertRegex(f["id"], r"^[a-z0-9-]+$")
+            self.assertTrue(f["hook"] and f["summary"] and f["sport"] and f["date"], f["id"])
+            for title, blocks in f["sections"]:
+                self.assertTrue(title and blocks, f["id"])
+                for b in blocks:
+                    self.assertTrue({"p", "code", "table", "list"} & set(b), f"{f['id']}: {b}")
+
+    def test_no_article_names_the_engine_or_cites_espn(self):
+        # The engine is never named on the site, and ESPN-sourced statistics
+        # are not published (its terms bar using them to test models).
+        text = (ROOT / "learn-findings.json").read_text(encoding="utf-8").lower()
+        for word in ("trdlab", "sigma lab", "espn"):
+            self.assertNotIn(word, text)
+
+    def test_blocks_are_escaped(self):
+        self.assertEqual(bsp._finding_block({"p": "a<b", "note": True}), '<p class="pgNote">a&lt;b</p>')
+        self.assertIn("&lt;script&gt;", bsp._finding_block({"code": "<script>"}))
+
+    def test_each_article_gets_a_page_listing_all_of_them(self):
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        try:
+            site = bsp.Site(tmp, "test")
+            bsp._findings_pages(site, self.findings, "2026-12-04T00:00:00")
+            self.assertTrue((tmp / "learn" / "findings" / "index.html").is_file())
+            for f in self.findings:
+                html = (tmp / "learn" / "findings" / f["id"] / "index.html").read_text(encoding="utf-8")
+                self.assertEqual(html.count('aria-current="page"'), 1)
+                self.assertIn(f'href="/?view=learn&amp;finding={f["id"]}"', html)
+                self.assertIn('"@type": "Article"', html)
+            self.assertEqual(len(site.urls), len(self.findings) + 1)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_a_missing_file_publishes_nothing(self):
+        self.assertEqual(bsp.load_findings(ROOT / "no-such-file.json"), [])
+
+    def test_the_deploy_ships_the_file_the_app_fetches(self):
+        workflow = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+        self.assertIn("learn-findings.json", workflow)
+        self.assertIn("fetch('learn-findings.json')", (ROOT / "app-learn.js").read_text(encoding="utf-8"))
+
+
 class BuiltSite(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

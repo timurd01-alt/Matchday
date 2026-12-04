@@ -178,17 +178,53 @@
     const nav=`<nav class="lnNav">${prev?`<button type="button" onclick="window.__learnOpen('${prev.id}')"><span aria-hidden="true">←</span> ${esc(prev.title)}</button>`:'<span></span>'}${next?`<button type="button" onclick="window.__learnOpen('${next.id}')">${esc(next.title)} <span aria-hidden="true">→</span></button>`:''}</nav>`;
     return `<div class="lnSheet" role="dialog" aria-modal="true" aria-labelledby="lnTitle"><header class="lnHead"><div><span class="lnCount">Matchday field guide</span><h2 id="lnTitle">${esc(l.title)}</h2><p>${esc(l.hook)}</p></div><button type="button" class="lnClose" aria-label="Close lesson" onclick="window.__learnClose()">×</button></header><div class="lnBody">${body}${nav}</div></div>`;
   }
-  window.__learnOpen=id=>{
-    const l=LESSONS.find(x=>x.id===id);if(!l)return;
+  const showSheet=(id,html)=>{
     let host=document.getElementById('learnModal');
     if(!host){host=document.createElement('div');host.id='learnModal';host.className='lnModal';
       host.addEventListener('click',e=>{if(e.target===host)window.__learnClose()});
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&OPEN)window.__learnClose()});
       document.body.appendChild(host)}
     if(!OPEN)lastFocus=document.activeElement;
-    OPEN=id;host.innerHTML=lessonHTML(l);host.classList.add('show');host.scrollTop=0;
+    OPEN=id;host.innerHTML=html;host.classList.add('show');host.scrollTop=0;
     host.querySelector('.lnClose')?.focus();
   };
+  window.__learnOpen=id=>{
+    const l=LESSONS.find(x=>x.id===id);if(l)showSheet(id,lessonHTML(l));
+  };
+
+  /* Findings: what Matchday tested and what held up, written for the public.
+     The articles live in learn-findings.json, which the static page builder
+     also reads to publish /learn/findings/<id>/. They are fetched when Learn
+     first renders (or at idle), so the text is not on every page load. */
+  let FINDINGS=null,FINDINGS_P=null;
+  const loadFindings=()=>FINDINGS_P||(FINDINGS_P=fetch('learn-findings.json').then(r=>r.ok?r.json():null)
+    .then(d=>(FINDINGS=Array.isArray(d?.articles)?d.articles:[])).catch(()=>{FINDINGS_P=null;return []}));
+  const blockHTML=b=>b.code!=null?`<pre class="lnCode"><code>${esc(b.code)}</code></pre>`
+    :b.table?`<div class="lnTableWrap"><table class="lnTable"><thead><tr>${b.table.head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.table.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`
+    :b.list?`<ul class="lnList">${b.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`
+    :`<p${b.note?' class="lnNote"':''}>${esc(b.p||'')}</p>`;
+  function findingHTML(f){
+    const all=FINDINGS||[],i=all.indexOf(f),prev=all[i-1],next=all[i+1];
+    const body=f.sections.map(([t,blocks])=>`<section class="lnSection">${t?`<h3>${esc(t)}</h3>`:''}${blocks.map(blockHTML).join('')}</section>`).join('');
+    const page=`<section class="lnSection"><a class="lnGo" href="/learn/findings/${encodeURIComponent(f.id)}/" target="_blank" rel="noopener">Shareable page <span aria-hidden="true">↗</span></a></section>`;
+    const nav=`<nav class="lnNav">${prev?`<button type="button" onclick="window.__findingOpen('${prev.id}')"><span aria-hidden="true">←</span> ${esc(prev.title)}</button>`:'<span></span>'}${next?`<button type="button" onclick="window.__findingOpen('${next.id}')">${esc(next.title)} <span aria-hidden="true">→</span></button>`:''}</nav>`;
+    return `<div class="lnSheet" role="dialog" aria-modal="true" aria-labelledby="lnTitle"><header class="lnHead"><div><span class="lnCount">Matchday findings · ${esc(f.sport)}</span><h2 id="lnTitle">${esc(f.title)}</h2><p>${esc(f.hook)}</p></div><button type="button" class="lnClose" aria-label="Close finding" onclick="window.__learnClose()">×</button></header><div class="lnBody">${body}${page}${nav}</div></div>`;
+  }
+  window.__findingOpen=id=>{
+    const f=(FINDINGS||[]).find(x=>x.id===id);if(f){showSheet(id,findingHTML(f));return}
+    if(!FINDINGS)loadFindings().then(()=>{const g=FINDINGS.find(x=>x.id===id);if(g)showSheet(id,findingHTML(g))});
+  };
+  const findingCards=()=>(FINDINGS||[]).map(f=>`<button type="button" class="lnCard" onclick="window.__findingOpen('${f.id}')"><span class="lnTopic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7 15h10"/></svg>${esc(f.sport)}</span><strong>${esc(f.title)}</strong><span class="lnDescription">${esc(f.hook)}</span><span class="lnRead">Read finding <span aria-hidden="true">↗</span></span></button>`).join('');
+  let findingLinked=false;
+  const fillFindings=()=>{
+    const grid=document.getElementById('lnFindGrid');if(!grid||!FINDINGS)return;
+    const wrap=grid.closest('.lnFindings');if(!FINDINGS.length){if(wrap)wrap.hidden=true;return}
+    grid.innerHTML=findingCards();grid.removeAttribute('aria-busy');
+    // A shared link (?view=learn&finding=<id>) opens its article once.
+    const want=new URLSearchParams(location.search).get('finding');
+    if(want&&!findingLinked){findingLinked=true;window.__findingOpen(want)}
+  };
+  (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>loadFindings());
   window.__learnClose=()=>{const host=document.getElementById('learnModal');if(host)host.classList.remove('show');OPEN=null;lastFocus?.focus?.()};
   window.openLesson=id=>{setView('learn');window.__learnOpen(id)};
 
@@ -203,7 +239,9 @@
     const terms=GLOSSARY.map(([t,d])=>`<div data-term="${esc((t+' '+d).toLowerCase())}"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('');
     host.innerHTML=`<div class="lnIntro"><span class="lnEyebrow">THE MATCHDAY FIELD GUIDE</span><h1>Know what you’re looking at.</h1><p>The ratings, the probabilities, the record. Understand the numbers behind the game.</p></div>
       <div class="lnGrid">${cards}</div>
+      <section class="lnFindings" aria-labelledby="lnFindLabel"><h2 class="seclbl" id="lnFindLabel">Matchday findings</h2><div class="lnFindGrid" id="lnFindGrid"${FINDINGS?'':' aria-busy="true"'}>${findingCards()}</div></section>
       <div class="lnGlossary"><input type="search" class="lnSearch" placeholder="Search the glossary" aria-label="Search the glossary" oninput="window.__learnFilter(this.value)"><dl class="learnGlossary">${terms}</dl></div>`;
+    if(FINDINGS)fillFindings();else loadFindings().then(fillFindings);
   };
   window.__learnFilter=q=>{q=String(q||'').toLowerCase().trim();document.querySelectorAll('#view-learn .learnGlossary>div').forEach(d=>{d.hidden=!!q&&!d.dataset.term.includes(q)})};
 })();

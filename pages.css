@@ -103,6 +103,17 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--signal);outline-of
 .pgPager a{padding:10px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2);color:var(--text);font-size:var(--fs-md)}
 .pgPager a:hover{border-color:var(--signal);text-decoration:none}
 
+/* Findings: articles laid out like a lesson, with code, tables and lists. Cards three across so six fill two rows. */
+@media(min-width:1101px){.pgCards.pgCards3{grid-template-columns:repeat(3,minmax(0,1fr))}.pgCards3>.pgCard:last-child{grid-column:auto!important}}
+.pgFinding .pgSection>p+p,.pgFinding .pgSection>*+p,.pgFinding .pgSection>p+*{margin-top:12px}
+.pgCode{overflow-x:auto;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);color:var(--text);font-family:var(--mono);font-size:var(--fs-sm);line-height:1.55;white-space:pre}
+.pgFinding .pgScroll{display:inline-block;max-width:100%;vertical-align:top}
+.pgFindTable{width:auto}
+.pgFindTable tbody th{padding:8px 9px;border-top:1px solid var(--line);color:var(--text);font-family:var(--sans);font-size:var(--fs-md);font-weight:var(--fw-semibold);text-transform:none;letter-spacing:0}
+.pgFindTable thead th:not(:first-child){text-align:right}
+.pgList{max-width:75ch;padding-left:20px;color:var(--text);font-size:var(--fs-lg);line-height:1.6}
+.pgList li+li{margin-top:6px}
+
 .pgFoot{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line);color:var(--faint);font-size:var(--fs-sm)}
 .pgFoot nav{display:flex;gap:0 20px;flex-wrap:wrap}
 .pgFoot a{color:var(--muted)}
