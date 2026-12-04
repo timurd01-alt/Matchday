@@ -806,6 +806,42 @@ function _scMarket(vm,c,rec){
     +(rows?`<div class="rsSplitSide">${rows}<div class="scRangeKey"><span><i class="scKeyFill"></i>Hit rate</span><span><i class="scKeyRef"></i>Expected</span></div></div>`:'')
     +`</div></section>`;
 }
+/* Did the market come around: on graded games only, how the market's price for
+   the picked side moved between the first quote after the forecast was made and
+   the last before kickoff (line_movement.py). Moving toward the model's number
+   is evidence it knew something early. A look back for grading the model, never
+   shown for an upcoming game, and no odds formats, stakes or returns. */
+function lineMovement(){
+  const all=(typeof MATCHDAY_LINE_MOVEMENT!=='undefined')?MATCHDAY_LINE_MOVEMENT:null;
+  const m=all&&all[currentSportKey()];
+  return m&&m.available&&m.all&&Number(m.all.games)>0?m:null;
+}
+function _scMovement(m){
+  if(!m)return '';
+  const a=m.all,far=m.far_apart,ci=Array.isArray(a.confidence_interval_points)?a.confidence_interval_points:null;
+  const pts=v=>{const n=Number(v);return Number.isFinite(n)?n.toFixed(1):null};
+  const reach=Math.max(2,...[a.mean_points,ci?.[0],ci?.[1]].map(v=>Math.ceil(Math.abs(Number(v)||0)+.5)));
+  const stats=_scCompare([
+    ['Toward Matchday',_scPct(a.toward_pct),`${esc(a.toward)} of ${esc(a.games)} games`],
+    ['Away from it',_scPct(a.away_pct),`${esc(a.away)} games · ${esc(a.unchanged)} unchanged`],
+    ['Average move',_scGap(a.mean_points),'toward Matchday'],
+    ...(far&&Number(far.games)>0?[[`${esc(m.far_apart_points)}+ pts apart`,_scGap(far.mean_points),`${esc(far.games)} games`]]:[])]);
+  const range=_scRange({value:a.mean_points,ref:0,lo:ci?.[0],hi:ci?.[1],min:-reach,max:reach,refLabel:'No movement',
+    leftLabel:`← Moved away ${reach} pts`,rightLabel:`Moved toward ${reach} pts →`});
+  // Each group as one bar: toward Matchday, no move, away from it.
+  const split=(label,g)=>{
+    const n=Number(g?.games)||0;if(!n)return '';
+    const w=k=>(Number(g[k])||0)/n*100;
+    return `<div class="scVs"><div class="scVsHead"><b>${label}</b><span>${esc(g.toward)} toward · ${esc(g.unchanged)} no move · ${esc(g.away)} away</span></div>`
+      +`<div class="scMoveBar" role="img" aria-label="${esc(g.toward)} toward Matchday, ${esc(g.unchanged)} no move, ${esc(g.away)} away, of ${n} games">`
+      +`<i class="scMoveToward" style="width:${w('toward')}%"></i><i class="scMoveFlat" style="width:${w('unchanged')}%"></i><i class="scMoveAway" style="width:${w('away')}%"></i></div></div>`;
+  };
+  const bars=split('All graded games',a)+(far&&Number(far.games)>0?split(`${esc(m.far_apart_points)}+ pts apart at the start`,far):'');
+  return `<section class="rsBlock rsSpan12 scMarketBlock scMoveBlock">${rsTop('Did the market come around?','graded',`${esc(a.games)} graded games`)}`
+    +`<div class="rsSplit"><div class="rsSplitMain">${stats}</div>`
+    +`<div class="rsSplitSide">${bars}${range}<div class="scRangeKey"><span><i class="scKeyDot"></i>Average move</span><span><i class="scKeyRef"></i>No movement</span>${ci?'<span><i class="scKeyBand"></i>95% range</span>':''}`
+    +`<a class="scMoveLegal" href="legal.html#not-gambling-advice">Not betting advice</a></div></div></div></section>`;
+}
 function _scTeamLine(name,score,won,prefix){
   const short=typeof rsShortName==='function'?rsShortName(name):name;
   return `<div class="scTeam${won?' won':''}" title="${esc(name)}">${typeof teamMark==='function'?teamMark(name):''}`
@@ -860,6 +896,7 @@ function renderScore(){
     +(unpriced?`<p><b>Missing prices.</b> A basketball card sometimes locks without a market price: the odds feed did not list the game, or had no price for it an hour before tip-off. ${unpriced.missing} of ${unpriced.total} graded picks have none. They count in the model record but not in Against the price or Against the market.</p>`:'')
     +`<p><b>Model record</b> is wins over graded picks. <b>Expected</b> is the average probability the model gave its picks; the gap between the two is calibration.</p>`
     +`<p><b>Against the price</b> is how often the model's probability beat the locked market price${Number.isFinite(priced)?` across ${priced} priced selections`:''}${bm&&bm.wins!=null?` <span class="nowrap">(${bm.wins}–${bm.losses}${bm.ties?`, ${bm.ties} tied`:''})</span>`:''}. Two forecasters on the same games are a coin flip at 50%.${vm.basis?` Price: ${esc(vm.basis)}.`:''}</p>`
+    +(lineMovement()?`<p><b>Did the market come around</b> looks back at graded games only. For the side the model picked, it compares the market's win chance at the first price recorded after the forecast was made with the last price before kickoff, from one source per game. A move toward the model's number means the market later agreed more with it. Moves before the forecast existed are not counted. It grades the model; it is not a betting record or advice (<a href="legal.html#not-gambling-advice">Legal</a>). Median time between the two prices: ${esc(lineMovement().median_hours_tracked??'—')} hours.</p>`:'')
     +`<p><b>Intervals</b> are 95% confidence intervals; small samples move the point estimate a long way.</p>`
     +`<p><b>Sample.</b> ${esc(totals.graded_selections??'—')} graded selections across ${esc(totals.locked_events??'—')} locked cards; a card can carry more than one selection.${pending?` ${pending} await a final score.`:''}</p>`
     +`</div><div class="scMethodCol">`
@@ -892,7 +929,7 @@ function renderScore(){
     +`<div class="scIntro">${method}</div>`+reportable
     +`<section class="collegeResearch scorecardPage">`
     +part('01','The record',grid(record,price))
-    +part('02','Against the market',grid(_scMarket(vm,sc.conviction,rec)))
+    +part('02','Against the market',grid(_scMarket(vm,sc.conviction,rec))+grid(_scMovement(lineMovement())))
     +part('03','Calibration and results',grid(_scBands(sc.by_confidence),_scRecent(sc.recent||[])))
     +`</section>`;
 }
@@ -2211,21 +2248,15 @@ function trdlabModelRead(m,p){
     pts?row('h2hScore',pts.home,'Projected score',pts.away,pts.home>pts.away,pts.away>pts.home):'',
     hm!=null?row('h2hMarket',_bbPct(hm),'Market',_bbPct(am)):'',
   ].join('');
-  // Margin and combined points come from the projected score itself, so the
-  // window never shows two different margins. Plain words, whole numbers: not
-  // a spread or an over/under.
-  const by=pts?Math.abs(pts.home-pts.away):0;
-  const x=m.markets?.['1x2']||{},arrow=v=>v>0?`▲${v}`:`▼${Math.abs(v)}`;
-  const moves=[[homeName,num(x.move?.h)],[awayName,num(x.move?.a)]].filter(([,v])=>v);
-  const note=[
-    pts?`${by?`${esc(pts.home>pts.away?homeName:awayName)} by ${by}`:'Level'} · ${pts.home+pts.away} points`:'',
-    hm!=null&&num(x.books)?`market from ${num(x.books)} books`:'',
-    hm!=null&&moves.length?`since open: ${moves.map(([t,v])=>`${esc(t)} ${arrow(v)}`).join(', ')}`:'',
-  ].filter(Boolean).join(' · ');
+  // No line under the table: it restated the projected score as a margin and
+  // a total ("Liberty by 13 · 47 points"), which the 30-17 row already says.
+  // The market's book count lives in the help text with the rest of the basis.
+  const x=m.markets?.['1x2']||{};
+  const books=hm!=null&&num(x.books)?` It is the consensus of ${num(x.books)} books.`:'';
   return `<section class="analystPanel h2hPanel"><div class="analystTop"><div class="analystTitle">Live forecast · not locked yet</div>`
-    +`<details class="readHelp"><summary aria-label="About this forecast">?</summary><p>${esc(engine)}${when?` · ${esc(when)}`:''}${p.model_version?` · ${esc(p.model_version)}`:''}. ${esc(p.integrity_note||'This read may change before kickoff and is not a locked, graded pick.')}${hm!=null?' Market is the sportsbook price with its margin removed, read as a win chance.':''}</p></details></div>`
+    +`<details class="readHelp"><summary aria-label="About this forecast">?</summary><p>${esc(engine)}${when?` · ${esc(when)}`:''}${p.model_version?` · ${esc(p.model_version)}`:''}. ${esc(p.integrity_note||'This read may change before kickoff and is not a locked, graded pick.')}${hm!=null?` Market is the sportsbook price with its margin removed, read as a win chance.${books}`:''}</p></details></div>`
     +`<div class="h2h" role="table" aria-label="Head to head: win chance, projected score and market">${rows}</div>`
-    +(note?`<p class="h2hNote">${note}</p>`:'')+`</section>`;
+    +`</section>`;
 }
 function details(m){
   const bb=trdlabReadFor(m);

@@ -45,6 +45,23 @@ class RefreshScorecardTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'shrank'):
             merge_scorecard(self.old, self.fresh, 'ncaam', self.now)
 
+    def test_a_shrink_explained_by_removed_duplicates_publishes(self):
+        # 2026-12-03: one card per game dropped 64 duplicate copies, and the
+        # guard refused every export after it as a shrinking record.
+        self.old['scorecard']['sports']['ncaam'] = {'available': True, 'record': {'picks': 5},
+                                                   'totals': {'duplicate_cards_not_counted': 0},
+                                                   'versus_market': {'agreed_with_market': {'picks': 3}}}
+        self.fresh['sports']['ncaam']['totals'] = {'duplicate_cards_not_counted': 3}
+        card = merge_scorecard(self.old, self.fresh, 'ncaam', self.now)['scorecard']['sports']['ncaam']
+        self.assertEqual(card['record']['picks'], 2)
+
+    def test_a_shrink_beyond_the_removed_duplicates_is_refused(self):
+        self.old['scorecard']['sports']['ncaam'] = {'available': True, 'record': {'picks': 9},
+                                                   'totals': {'duplicate_cards_not_counted': 2}}
+        self.fresh['sports']['ncaam']['totals'] = {'duplicate_cards_not_counted': 3}
+        with self.assertRaisesRegex(ValueError, 'shrank'):
+            merge_scorecard(self.old, self.fresh, 'ncaam', self.now)
+
     def test_only_requested_scorecard_changes(self):
         saved = deepcopy(self.old)
         result = merge_scorecard(self.old, self.fresh, 'ncaam', self.now)

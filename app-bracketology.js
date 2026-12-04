@@ -44,6 +44,16 @@ window.MatchdayBracketology=(()=>{
     }
     for(const group of Object.values(d.bubble||{}))if(!Array.isArray(group)||group.some(k=>!d.teams[k]))throw Error('The bubble contains an unknown team.');
     if((d.eliminated||[]).some(t=>!d.teams[t.team_key])||(d.bid_thieves||[]).some(t=>!d.teams[t.team_key])||(d.conferences||[]).some(c=>Object.keys(c.auto_bid_odds||{}).some(k=>!d.teams[k])||(c.tournament?.seeds||[]).some(k=>!d.teams[k])||Object.keys(c.tournament?.odds||{}).some(k=>!d.teams[k])))throw Error('A report refers to an unknown team.');
+    // The rooting guide is optional: older builds have none.
+    if(d.rooting!=null){
+      if(typeof d.rooting!=='object'||Array.isArray(d.rooting))throw Error('The rooting guide is malformed.');
+      for(const [key,rows] of Object.entries(d.rooting)){
+        if(!d.teams[key]||!Array.isArray(rows))throw Error('The rooting guide refers to an unknown team.');
+        for(const r of rows){
+          if(!d.teams[r.root_for]||!d.teams[r.against]||![r.if_root_wins,r.if_root_loses].every(p=>number(p)&&p>=0&&p<=1)||r.if_root_wins<r.if_root_loses)throw Error('A rooting guide row is invalid.');
+        }
+      }
+    }
     return d;
   }
   function current(){return state.compare&&state.data?.final_projection?state.data.final_projection:state.data}
