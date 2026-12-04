@@ -47,6 +47,7 @@ LEARN_SOURCE = pathlib.Path("app-learn.js")
 STYLESHEET = pathlib.Path("pages.css")
 HISTORY = pathlib.Path("rating_history.json")
 BRACKETOLOGY = pathlib.Path("bracketology_ncaam.json")
+ARCHIVE = pathlib.Path("archive/games")
 
 SPORTS = {
     "ncaaf": {
@@ -177,6 +178,11 @@ def _pct(value, places: int = 1) -> str:
 def _ordinal(n: int) -> str:
     suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
     return f"{n}{suffix}"
+
+
+# True: a higher value is better.
+FACTOR_DIRECTION = {"efg": True, "tov_rate": False, "orb_rate": True, "ft_rate": True,
+                    "def_efg": False, "def_tov_rate": True, "def_orb_rate": False, "def_ft_rate": False}
 
 
 def _ranks(rows: list[dict], key: str, high_is_first: bool = True) -> dict[str, int]:
@@ -315,7 +321,12 @@ class Sport:
         self.results = [r for r in snap.get("MATCHDAY_TRDLAB_RESULTS") or [] if r.get("sport") == key]
         self.rank = {k: _ranks(self.teams, k, hi) for k, hi in
                      (("sos", True), ("adj_o", True), ("adj_d", False))}
+        # Four factors ranked among the rated teams, each in the direction that
+        # helps: fewer turnovers on offense, more forced on defense.
+        rated = [{"name": n, **p} for n, p in self.profiles.items() if n in self.by_name]
+        self.factor_rank = {k: _ranks(rated, k, hi) for k, hi in FACTOR_DIRECTION.items()}
         self.app = f"/?view=home&sport={key}"
+        self.past = load_past_season(key, self.table.get("season"), self.teams)
         self.weeks = _weekly(((history or {}).get(key) or {}).get("editions") or {}, self.cfg["opens"])
         self.tourney = _tourney_by_name(bracketology) if key == "ncaam" else {}
         self.tourney_as_of = str((bracketology or {}).get("as_of") or "")[:10]
@@ -512,6 +523,106 @@ def _tourney_section(name: str, sport: "Sport") -> str:
 # Team pages
 # --------------------------------------------------------------------------
 
+# --------------------------------------------------------------------------
+# Last season, from Matchday's own game archive
+# --------------------------------------------------------------------------
+
+# Rated names the archive spells too differently for the prefix match.
+ARCHIVE_ALIASES = {"St. Thomas Tommies": "St. Thomas-Minnesota", "LSU New Orleans Privateers": "New Orleans"}
+
+
+def _previous_label(key: str, season) -> str:
+    """The archive's label for the season before this one (both sports -> "2025-26" this winter).
+
+    Basketball seasons are named for the year they end (2027 = 2026-27),
+    football for the year they start (2026 = 2026-27).
+    """
+    try:
+        year = int(season)
+    except (TypeError, ValueError):
+        return ""
+    start = year - 2 if key == "ncaam" else year - 1
+    return f"{start}-{str(start + 1)[2:]}"
+
+
+def load_past_season(key: str, season, teams: list[dict], archive: pathlib.Path = ARCHIVE) -> dict:
+    """Every rated team's finished games last season, keyed by its rated name.
+
+    The archive names schools the way its source did ("Duke"); the ratings use
+    full names ("Duke Blue Devils"). archive_backfill's matcher joins them and
+    refuses any short name two rated teams would both claim, so a game is never
+    filed under the wrong school. Teams it cannot place simply get no section.
+    """
+    import csv as _csv
+    label = _previous_label(key, season)
+    path = archive / key / f"{label}.csv"
+    if not label or not path.is_file():
+        return {}
+    with open(path, encoding="utf-8", newline="") as handle:
+        rows = [r for r in _csv.DictReader(handle) if r.get("status") == "FINISHED"
+                and str(r.get("home_score") or "").strip() and str(r.get("away_score") or "").strip()]
+    shorts = sorted({n for r in rows for n in (r["home_name"], r["away_name"]) if n})
+    try:
+        import archive_backfill
+        mapped = archive_backfill.handoff_name_map([t["name"] for t in teams], shorts)
+    except Exception:  # the section is optional; a matcher failure never fails the build
+        mapped = {}
+    known = set(shorts)
+    full_for = {}
+    for team in teams:
+        short = ARCHIVE_ALIASES.get(team["name"]) or mapped.get(team["name"])
+        if short in known:
+            full_for[short] = team["name"]
+    games: dict[str, list[dict]] = {}
+    for r in sorted(rows, key=lambda r: r.get("date_utc") or ""):
+        for side, other in (("home", "away"), ("away", "home")):
+            name = full_for.get(r[f"{side}_name"])
+            if not name:
+                continue
+            games.setdefault(name, []).append({
+                "date": (r.get("date_utc") or "")[:10], "home": side == "home",
+                "opponent": full_for.get(r[f"{other}_name"]) or r[f"{other}_name"],
+                "for": int(float(r[f"{side}_score"])), "against": int(float(r[f"{other}_score"])),
+                "post": (r.get("stage") or "").lower() == "postseason",
+            })
+    return {"label": label, "games": games}
+
+
+def _past_section(name: str, sport: "Sport") -> str:
+    past = sport.past or {}
+    games = (past.get("games") or {}).get(name) or []
+    if len(games) < 5:
+        return ""
+    wins = sum(g["for"] > g["against"] for g in games)
+    n = len(games)
+    scored, allowed = sum(g["for"] for g in games) / n, sum(g["against"] for g in games) / n
+    streak = best = 0
+    for g in games:
+        streak = streak + 1 if g["for"] > g["against"] else 0
+        best = max(best, streak)
+    post = [g for g in games if g["post"]]
+    tiles = _tiles([
+        ("Record", f"{wins}–{n - wins}", f"{n} games"),
+        ("Points per game", _esc(_num(scored)), f"allowed {_num(allowed)}"),
+        ("Average margin", _esc(_num(scored - allowed, sign=True)), "per game"),
+        ("Longest win streak", str(best), "games"),
+    ])
+    last = (post or games)[-6:]
+    rows = []
+    for g in last:
+        when = dt.date.fromisoformat(g["date"]) if g["date"] else None
+        won = g["for"] > g["against"]
+        rows.append([
+            _esc(f"{when:%b} {when.day}" if when else ""),
+            ("vs " if g["home"] or g["post"] else "at ") + sport.team_link(g["opponent"]),
+            f'<span class="{"win" if won else "loss"}">{"W" if won else "L"}</span> {g["for"]}–{g["against"]}',
+        ])
+    label = "Postseason" if post else "How it ended"
+    note = '<p class="pgNote">Every final from Matchday’s own game archive.</p>'
+    return _section(f"Last season, {past['label']}",
+                    tiles + f'<h3 class="pgSub">{label}</h3>' + _table(["Date", "Opponent", "Result"], rows, {2}) + note)
+
+
 def _team_page(site: Site, sport: Sport) -> None:
     total, edition = len(sport.teams), sport.table.get("published_on") or ""
     season = sport.table.get("season")
@@ -573,13 +684,20 @@ def _team_page(site: Site, sport: Sport) -> None:
                 ("Success rate allowed", _green(_pct((prof.get("def_success_rate_allowed_adj") or 0) * 100)), "defense"),
             ]))
         if sport.key == "ncaam" and prof.get("efg") is not None:
-            factor = lambda k: _green(_pct((prof.get(k) or 0) * 100))
+            ranked = len(sport.factor_rank["efg"])
+            factor = lambda k: (_green(_pct((prof.get(k) or 0) * 100))
+                                + (f'<small class="pgRank">{_ordinal(sport.factor_rank[k][name])}</small>'
+                                   if name in sport.factor_rank[k] else ""))
             body += _section("Four factors", _table(
                 ["", "Shooting (eFG%)", "Turnover rate", "Off. rebound rate", "Free-throw rate"],
                 [["Offense", factor("efg"), factor("tov_rate"), factor("orb_rate"), factor("ft_rate")],
                  ["Defense", factor("def_efg"), factor("def_tov_rate"), factor("def_orb_rate"), factor("def_ft_rate")]],
-                {1, 2, 3, 4}) + (f'<p class="pgNote">Tempo {_esc(_num(prof.get("tempo")))} possessions per game, '
-                                 f'over {int(prof.get("games") or 0)} games.</p>' if prof.get("tempo") else ""))
+                {1, 2, 3, 4}) + f'<p class="pgNote">Each rank is out of {ranked} Division I teams, 1st being best: '
+                'the lowest turnover rate on offense, the most turnovers forced on defense.'
+                + (f' Tempo {_esc(_num(prof.get("tempo")))} possessions per game, over {int(prof.get("games") or 0)} games.'
+                   if prof.get("tempo") else "") + '</p>')
+
+        body += _past_section(name, sport)
 
         margin = abs(float(rating or 0))
         verb = "beat" if (rating or 0) >= 0 else "lose to"
