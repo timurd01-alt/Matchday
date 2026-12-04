@@ -4926,3 +4926,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 @media(max-width:600px){.tpHistory .tpHistTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tpHistory .tpHistTiles>.tpStat:first-child:nth-last-child(odd){grid-column:1/-1}}
 /* Team page: the column never grows past the screen; wide tables scroll in their own wrap. */
 .collegeResearch.teamPage{grid-template-columns:minmax(0,1fr)}
+/* Team page, How it plays (football): eight tiles, four across. */
+.tpStyleGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.tpStyleGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
