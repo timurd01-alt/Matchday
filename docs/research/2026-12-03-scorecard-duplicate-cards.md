@@ -1,7 +1,8 @@
 # Games graded twice on the public scorecard (2026-12-03)
 
-**Status:** diagnosed, fix written and tested, **not installed**. Nothing on the
-site or in the engine changed.
+**Status:** installed 2026-12-03 (engine main `cf3c2d7`, copied into `Desktop\TRDLab`;
+the replaced file was identical to engine main `8c86fcc`). The public record
+corrects at the next scorecard export. Release note 1203K.
 **Found by:** the new `record.csv` download (Build 1203H), which lists every
 graded pick on one line each, made the same game visible twice.
 
@@ -48,10 +49,9 @@ Two kinds of copy fail that test:
   basketball pairs are this. Television moves do the same in football:
   Georgia Tech at Georgia 17:00 → 20:30Z, Oregon State at Fresno State 00:00 → 03:00Z.
 
-## The fix (written, tested, not installed)
+## The fix (installed 2026-12-03)
 
-Engine branch `scorecard-same-game`, commit `cf3c2d7`, in the TRDLab repository
-(not pushed). `same_game` now:
+Engine main, commit `cf3c2d7`. `same_game` now:
 
 - accepts either home/away order;
 - treats the same pairing within **36 hours** as one game (two teams never
@@ -78,15 +78,15 @@ Other callers of `_names_agree` (price matching, forecasts) are unchanged.
 being counted. The kept copy is the existing choice (`_card_rank`): the
 sportsbook card first, because it carries the market price.
 
-## To install
+## After install
 
-1. Push `scorecard-same-game` to the engine's main and copy `trdlab/scorecard.py`
-   into `Desktop\TRDLab` (the desktop copy was identical to engine main on
-   2026-12-03, so a straight copy is safe; back it up first).
+1. Done 2026-12-03: pushed to engine main and copied into `Desktop\TRDLab`. From
+   the same locks the live folder now counts 903 NCAAF and 1,628 NCAAM events
+   (was 911 and 1,692).
 2. The public record corrects at the next scorecard export: the Sunday ship for
    football, the daily or Monday run for basketball. `record.csv` follows it
    automatically.
-3. Worth a release note when it lands, since the published W–L moves.
+3. Release note 1203K explains the change to visitors.
 
 ## Caveats
 
