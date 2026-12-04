@@ -18,6 +18,9 @@ before and after so it can be audited or reversed:
   archived (`game_archive.retire_provisional`).
 * `restore` -- re-adds, as provisional rows, the 215 games Build 1112T removed
   with no CBBD copy, read back from their own `corrections.jsonl` entries.
+* `twins` -- second copies of one game (Build 1203M): neutral-site games
+  listed with home and away reversed, provider copies a point apart on the
+  score, and owner listings known to be wrong (`WRONG_LISTINGS`).
 
 Both are idempotent: a second run finds nothing to change.
 
@@ -25,6 +28,7 @@ Usage:
     python archive_repair.py names --handoff trdlab_picks.json --handoff old.json
     python archive_repair.py foreign-ids --handoff trdlab_picks.json
     python archive_repair.py restore
+    python archive_repair.py twins
 """
 
 from __future__ import annotations
@@ -207,19 +211,122 @@ def _load(paths: Sequence[str]) -> list[dict[str, Any]]:
     return documents
 
 
+# One game, two providers, scores a point or two apart (a late stat correction
+# one of them never took). Kickoffs must agree to the minute and both teams
+# match the same way round, so two different games cannot meet this.
+SCORE_DISAGREEMENT_POINTS = 2
+
+# Listings the season's own provider got wrong, each with the evidence. The
+# rules above cannot judge these: both rows come from the owner.
+WRONG_LISTINGS: dict[str, str] = {
+    "ncaam-372907": (
+        "CBBD listed Loyola Chicago at Seattle U, Redhawk Center, 2026-11-23T05:00Z, with the same 63-76 "
+        "final as its ncaam-378701, Seattle U v Loyola Chicago at Acrisure Arena, 2026-11-24T02:30Z. "
+        "TRDLab's results have Seattle U playing UC San Diego (02:45Z) and Loyola Chicago playing San Jose "
+        "State (04:59Z) that night, and this game on Nov 24 at a neutral site: one game, listed twice."),
+}
+
+
+def retire_twins(comp: str = "NCAAM", wrong: dict[str, str] | None = None) -> dict[str, int]:
+    """Remove second copies of one game, keeping the season owner's row.
+
+    * reversed -- a neutral-site game the providers list with home and away
+      the other way round; `game_archive.cross_id_duplicates` now sees these,
+      and `retire_provisional` retires the non-owner copy as it does for any twin.
+    * score disagreement -- a non-owner copy at the same minute, its score
+      within SCORE_DISAGREEMENT_POINTS, with both teams matching the same way
+      round or one named identically (ESPN cut LSU's opponent to "LSU"). The owner's
+      score stands (a settled score is never rewritten); both are logged.
+    * wrong listing -- an owner row in WRONG_LISTINGS, removed with its evidence.
+    * scoreless placeholder -- a college "final" of 0-0, which overtime makes
+      impossible. `normalize_match` has refused these since CBBD was caught
+      reporting unplayed games that way; two were archived before it did.
+      Removing one leaves the game's real score free to arrive.
+
+    Every removed row is written whole to corrections.jsonl. Idempotent.
+    """
+    wrong = WRONG_LISTINGS if wrong is None else wrong
+    stamp = _now()
+    log: list[dict[str, Any]] = []
+    counts = {"reversed": 0, "score_disagreement": 0, "wrong_listing": 0, "scoreless_placeholder": 0}
+    comp_dir = game_archive.GAMES_DIR / comp.lower()
+    for partition in sorted(comp_dir.glob("*.csv")) if comp_dir.exists() else []:
+        rows = game_archive.read_partition(partition)
+        kept, corrections = game_archive.retire_provisional(rows)
+        for entry in corrections:
+            entry.update(partition=partition.as_posix(),
+                         reason=entry["reason"] + "; listed with home and away reversed (neutral site)")
+        counts["reversed"] += len(corrections)
+        log.extend(corrections)
+
+        providers = {game_archive.canonical_source(row.get("source")) for row in kept}
+        owner = min(providers, key=lambda name: (game_archive.source_precedence(name), name)) if providers else ""
+        owned = [row for row in kept if game_archive.canonical_source(row.get("source")) == owner]
+        # "2026-11-04T00:00:00Z" and "2026-11-04T00:00Z" are one minute.
+        minute = lambda row: str(row.get("date_utc") or "")[:16]
+        drop: dict[str, dict[str, Any]] = {}
+        for row in kept:
+            if game_archive.canonical_source(row.get("source")) == owner:
+                continue
+            for twin in owned:
+                try:
+                    gap = max(abs(int(row["home_score"]) - int(twin["home_score"])),
+                              abs(int(row["away_score"]) - int(twin["away_score"])))
+                except (KeyError, TypeError, ValueError):
+                    continue
+                exact = lambda side: (game_archive._name_tokens(row.get(side)) == game_archive._name_tokens(twin.get(side)))
+                # Both teams, or one named identically: at one minute no team
+                # plays two games (ESPN cut LSU's opponent to "LSU").
+                if (minute(row) == minute(twin) and 0 < gap <= SCORE_DISAGREEMENT_POINTS
+                        and ((game_archive._same_team(row.get("home_name"), twin.get("home_name"))
+                              and game_archive._same_team(row.get("away_name"), twin.get("away_name")))
+                             or exact("home_name") or exact("away_name"))):
+                    drop[str(row["game_id"])] = {
+                        "at": stamp, "kind": "provisional_row_retired", "game_id": str(row["game_id"]),
+                        "partition": partition.as_posix(), "row": dict(row), "owner_copy": str(twin["game_id"]),
+                        "owner_score": [twin["home_score"], twin["away_score"]],
+                        "reason": f"same game as the {owner} row; the providers disagree on the score by "
+                                  f"{gap}, and the owner's settled score stands"}
+                    counts["score_disagreement"] += 1
+                    break
+        for row in kept:
+            if str(row["game_id"]) in wrong:
+                drop[str(row["game_id"])] = {
+                    "at": stamp, "kind": "wrong_listing_removed", "game_id": str(row["game_id"]),
+                    "partition": partition.as_posix(), "row": dict(row), "reason": wrong[str(row["game_id"])]}
+                counts["wrong_listing"] += 1
+            elif (comp.upper() in game_archive.SCORELESS_IMPOSSIBLE
+                  and str(row.get("home_score")) == "0" and str(row.get("away_score")) == "0"):
+                drop[str(row["game_id"])] = {
+                    "at": stamp, "kind": "scoreless_placeholder_removed", "game_id": str(row["game_id"]),
+                    "partition": partition.as_posix(), "row": dict(row),
+                    "reason": "a 0-0 final cannot happen in college basketball or football; a placeholder "
+                              "for a game whose score was never reported, archived before normalize_match "
+                              "refused them"}
+                counts["scoreless_placeholder"] += 1
+        log.extend(drop.values())
+        if corrections or drop:
+            game_archive._write_partition(partition, game_archive.GAME_FIELDS,
+                                          [row for row in kept if str(row["game_id"]) not in drop])
+    _log(log)
+    return counts
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("repair", choices=("names", "foreign-ids", "restore"))
+    parser.add_argument("repair", choices=("names", "foreign-ids", "restore", "twins"))
     parser.add_argument("--handoff", action="append", default=[],
                         help="a handoff document; repeatable, earliest first")
     args = parser.parse_args(argv)
-    if args.repair != "restore" and not args.handoff:
+    if args.repair not in ("restore", "twins") and not args.handoff:
         parser.error("--handoff is required for this repair")
     documents = _load(args.handoff)
     if args.repair == "names":
         result = correct_names(documents)
     elif args.repair == "foreign-ids":
         result = remove_foreign_ids(documents)
+    elif args.repair == "twins":
+        result = retire_twins()
     else:
         result = restore_removed()
     print(json.dumps(result))

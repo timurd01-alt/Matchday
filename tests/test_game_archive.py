@@ -463,6 +463,31 @@ class CrossIdDuplicateTest(ArchiveTestCase):
                 self.row("ncaam-2", "cbbd", "Duke", "Army", 84, 50, when="2026-11-09T16:30:00Z")]
         self.assertEqual(game_archive.cross_id_duplicates(rows), [])
 
+    def test_a_neutral_site_game_listed_the_other_way_round_is_reported(self):
+        # CBBD's Northern Illinois 87, Grambling 89 is ESPN's Grambling 89,
+        # Northern Illinois 87: 19 such games sat in 2026-27 NCAAM twice.
+        rows = [self.row("ncaam-1", "cbbd", "Northern Illinois", "Grambling", 87, 89),
+                self.row("ncaam-401", "espn", "Grambling St Tigers", "Northern Illinois Huskies", 89, 87)]
+        pairs = game_archive.cross_id_duplicates(rows)
+        self.assertEqual([(one["game_id"], two["game_id"]) for one, two in pairs], [("ncaam-1", "ncaam-401")])
+
+    def test_reversed_at_the_same_minute_one_identical_name_is_enough(self):
+        rows = [self.row("ncaam-1", "cbbd", "Bethesda University", "Pepperdine", 55, 91),
+                self.row("ncaam-401", "espn", "Pepperdine Waves", "Bethesda University", 91, 55)]
+        self.assertEqual(len(game_archive.cross_id_duplicates(rows)), 1)
+
+    def test_a_mirrored_score_against_another_opponent_next_day_is_silent(self):
+        # A tournament team can repeat a final on consecutive days; it cannot
+        # repeat it against the same opponent.
+        rows = [self.row("ncaam-1", "cbbd", "Duke", "Army", 84, 50),
+                self.row("ncaam-2", "cbbd", "Navy", "Duke", 50, 84, when="2026-11-03T16:30:00Z")]
+        self.assertEqual(game_archive.cross_id_duplicates(rows), [])
+
+    def test_a_reversed_rematch_days_later_is_silent(self):
+        rows = [self.row("ncaam-1", "cbbd", "Duke", "Army", 84, 50),
+                self.row("ncaam-2", "cbbd", "Army", "Duke", 50, 84, when="2026-11-09T16:30:00Z")]
+        self.assertEqual(game_archive.cross_id_duplicates(rows), [])
+
 
 class ArchiveRepairTest(ArchiveTestCase):
     def write(self, comp, rows):
@@ -531,6 +556,43 @@ class ArchiveRepairTest(ArchiveTestCase):
         relabelled = [entry["game_id"] for entry in self.log() if entry["kind"] == "provisional_relabel"]
         self.assertEqual(relabelled, ["ncaam-401999999"])
         self.assertEqual(archive_repair.remove_foreign_ids([handoff])["removed"], 0)
+
+    def test_twins_keeps_the_owner_row_of_each_doubled_game_and_logs_every_removal(self):
+        import archive_repair
+        base = {"comp": "NCAAM", "season": "2026-27", "status": "FINISHED", "first_seen": "x"}
+        def game(game_id, source, when, home, away, hs, as_):
+            return dict(base, game_id=game_id, source=source, date_utc=when, home_name=home,
+                        away_name=away, home_score=hs, away_score=as_)
+        self.write("NCAAM", [
+            game("ncaam-1", "cbbd", "2026-11-20T19:00:00Z", "Northern Illinois", "Grambling", 87, 89),
+            game("ncaam-401", "espn", "2026-11-20T19:00Z", "Grambling Tigers", "Northern Illinois Huskies", 89, 87),
+            game("ncaam-2", "cbbd", "2026-11-21T01:00:00Z", "LSU", "McNeese", 80, 71),
+            game("ncaam-402", "espn", "2026-11-21T01:00Z", "LSU", "LSU", 80, 72),
+            game("ncaam-3", "cbbd", "2026-11-22T05:00:00Z", "Seattle U", "Loyola Chicago", 70, 64),
+            game("ncaam-4", "cbbd", "2026-11-10T00:00:00Z", "Alabama State", "Georgia College", 0, 0),
+            game("ncaam-403", "espn", "2026-11-10T00:00Z", "Alabama State", "Georgia", 77, 79),
+            game("ncaam-5", "cbbd", "2026-11-23T00:00:00Z", "Duke", "Army", 84, 50)])
+        result = archive_repair.retire_twins(wrong={"ncaam-3": "the teams played other opponents that night"})
+        self.assertEqual(result, {"reversed": 1, "score_disagreement": 1, "wrong_listing": 1,
+                                  "scoreless_placeholder": 1})
+        self.assertEqual(sorted(row["game_id"] for row in self.read("NCAAM")),
+                         ["ncaam-1", "ncaam-2", "ncaam-403", "ncaam-5"])
+        # The owner's settled score stands; the disagreeing copy is logged whole.
+        disagreement = [e for e in self.log() if e["game_id"] == "ncaam-402"][0]
+        self.assertEqual((disagreement["owner_copy"], disagreement["row"]["away_score"]), ("ncaam-2", "72"))
+        self.assertEqual(sorted(e["kind"] for e in self.log()),
+                         ["provisional_row_retired", "provisional_row_retired",
+                          "scoreless_placeholder_removed", "wrong_listing_removed"])
+        self.assertEqual(game_archive.validate()["problems"], [])
+        again = archive_repair.retire_twins(wrong={"ncaam-3": "x"})
+        self.assertEqual(sum(again.values()), 0)
+
+    def test_a_zero_zero_college_final_fails_validation(self):
+        self.write("NCAAM", [{"game_id": "ncaam-4", "comp": "NCAAM", "season": "2026-27",
+                              "date_utc": "2026-11-10T00:00:00Z", "home_name": "Alabama State",
+                              "away_name": "Georgia College", "home_score": 0, "away_score": 0,
+                              "status": "FINISHED", "source": "cbbd", "first_seen": "x"}])
+        self.assertTrue(any("0-0 placeholder" in p for p in game_archive.validate()["problems"]))
 
 
 class ScorelessPlaceholderTest(unittest.TestCase):

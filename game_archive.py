@@ -539,8 +539,16 @@ def cross_id_duplicates(rows: Iterable[dict[str, Any]], window_hours: float = 36
     leading the other's) -- the naming differs across providers ("Saint
     Joseph's Long Island" against "St. Joseph's Long Island Golden Eagles"), so
     both sides are not required.
+
+    Or the same game with home and away the other way round. At a neutral
+    site the providers disagree on who is at home -- CBBD's Northern Illinois
+    87, Grambling 89 is ESPN's Grambling 89, Northern Illinois 87 -- and 19
+    such 2026-27 NCAAM games sat in the archive twice, invisible to the
+    same-orientation test. A reversed copy must mirror the score and match
+    on *both* sides, crosswise: one team playing on consecutive tournament
+    days can repeat a score, but never against the same opponent.
     """
-    by_score: dict[tuple[str, str], list[tuple[_dt.datetime, dict[str, Any]]]] = {}
+    by_score: dict[tuple[str, ...], list[tuple[_dt.datetime, dict[str, Any]]]] = {}
     for row in rows:
         try:
             when = _dt.datetime.fromisoformat(str(row.get("date_utc") or "").replace("Z", "+00:00"))
@@ -548,7 +556,8 @@ def cross_id_duplicates(rows: Iterable[dict[str, Any]], window_hours: float = 36
             continue
         if when.tzinfo is None:
             when = when.replace(tzinfo=_dt.timezone.utc)
-        key = (str(row.get("home_score")), str(row.get("away_score")))
+        # Either orientation of one final lands in the same bucket.
+        key = tuple(sorted((str(row.get("home_score")), str(row.get("away_score")))))
         by_score.setdefault(key, []).append((when, row))
     found: list[tuple[dict[str, Any], dict[str, Any]]] = []
     window = _dt.timedelta(hours=window_hours)
@@ -560,8 +569,21 @@ def cross_id_duplicates(rows: Iterable[dict[str, Any]], window_hours: float = 36
                     break
                 if str(row.get("game_id")) == str(other.get("game_id")):
                     continue
-                if (_same_team(row.get("home_name"), other.get("home_name"))
-                        or _same_team(row.get("away_name"), other.get("away_name"))):
+                same_way = (str(row.get("home_score")) == str(other.get("home_score"))
+                            and str(row.get("away_score")) == str(other.get("away_score")))
+                if same_way and (_same_team(row.get("home_name"), other.get("home_name"))
+                                 or _same_team(row.get("away_name"), other.get("away_name"))):
+                    found.append((row, other))
+                elif (not same_way
+                      and str(row.get("home_score")) == str(other.get("away_score"))
+                      and ((_same_team(row.get("home_name"), other.get("away_name"))
+                            and _same_team(row.get("away_name"), other.get("home_name")))
+                           # At the same minute one team named identically is
+                           # enough: no team plays two games at once. This is
+                           # "Bethesda University" against "Bethesda Flames".
+                           or (later == when
+                               and (_name_tokens(row.get("home_name")) == _name_tokens(other.get("away_name"))
+                                    or _name_tokens(row.get("away_name")) == _name_tokens(other.get("home_name")))))):
                     found.append((row, other))
     return found
 
@@ -601,6 +623,9 @@ def validate() -> dict[str, Any]:
                         problems.append(f"{where}: unparseable {field} {row.get(field)!r}")
                 if not _is_finished(row.get("status")):
                     problems.append(f"{where}: archived a non-final status {row.get('status')!r}")
+                if (str(row.get("comp") or "").upper() in SCORELESS_IMPOSSIBLE
+                        and str(row.get("home_score")) == "0" and str(row.get("away_score")) == "0"):
+                    problems.append(f"{where}: archived a 0-0 placeholder as a final")
             problems.extend(
                 f"{partition.as_posix()}: same game archived twice: {one.get('game_id')} "
                 f"({one.get('source')}) and {two.get('game_id')} ({two.get('source')})"
