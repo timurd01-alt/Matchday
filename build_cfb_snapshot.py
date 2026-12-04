@@ -26,6 +26,7 @@ import pathlib
 import re
 import sys
 
+import line_movement
 import trdlab_handoff
 import cfp_poll
 import ap_poll
@@ -464,6 +465,11 @@ def build(path: pathlib.Path = SNAPSHOT) -> str:
     blocks.append("  const MATCHDAY_TRDLAB_SCORECARD="
                   + json.dumps(document.get("scorecard") or {},
                                ensure_ascii=False) + ";")
+
+    # Did the market come around: price movement after each graded forecast,
+    # from the committed market ledger. Graded games only; {} on any failure.
+    blocks.append("  const MATCHDAY_LINE_MOVEMENT="
+                  + json.dumps(line_movement.build(document), ensure_ascii=False) + ";")
 
     picks = [p for p in (document.get("picks") or [])
              if str(p.get("basis") or "") == trdlab_handoff.LIVE_BASIS
