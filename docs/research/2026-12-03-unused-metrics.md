@@ -3,7 +3,9 @@
 **Status:** research only. No model, engine or site change.
 **Question:** CFBD offers endpoints the engine never reads: game havoc, passing/rushing/punting splits, WEPA, season overviews, game previews, postgame win probability and the excitement index. Do any of them, or the basketball box fields the model ignores, improve the forecasts?
 
-**Answer:** in football, no. In basketball, one does: three-point shooting luck. It is consistent over five seasons and significant out of sample against a margin-rating baseline. It has not yet been tested against TRDLab's own rating.
+**Answer:** in football, no. In basketball, one looks promising: three-point shooting luck. It is consistent over five seasons and significant out of sample against a margin-rating baseline. It has not yet been tested against TRDLab's own rating.
+
+**But the five seasons are ESPN box scores** (the engine's `hoops_team_box`, ingested by `trdlab/hoops/backfill.py` from ESPN's site API). ESPN's Disney Terms of Use (§2.A) bar using its data to test or validate any model, and the owner decided on 2026-12-02 that all data comes from CFBD/CBBD. So the result is a lead only. It cannot back a model change or a public claim until it is reproduced on CBBD box scores.
 
 ## What CFBD offers that we don't use
 Read from CFBD's public OpenAPI spec (`api-docs.json`):
@@ -66,7 +68,7 @@ Base MSE is 137 pts². In every season, about half of the margin a team gained o
 
 ## Conclusions
 1. **Football:** no unused CFBD metric improves the model on 2026. Don't buy or fetch the new endpoints for modeling.
-2. **Basketball, three-point luck:** significant and stable against a margin rating. The required next step is a walk-forward test inside TRDLab: recompute its efficiency ratings with three-point percentage regressed toward the league rate (slope about 0.5), and score the locks it would have made. Apply it only if the 95% interval against production excludes zero; otherwise register it as a shadow experiment.
+2. **Basketball, three-point luck:** significant and stable against a margin rating, **on ESPN data**. First, reproduce it on CBBD team box scores for 2022-2026, which costs CBBD quota for one season-range of `/games/teams` per season (count the calls before spending them). If it holds, the next step is a walk-forward test inside TRDLab: recompute its efficiency ratings with three-point percentage regressed toward the league rate (slope about 0.5), and score the locks it would have made. Apply it only if the 95% interval against production excludes zero; otherwise register it as a shadow experiment.
 3. **Football "deserved record"** (postgame win probability summed per team) predicts nothing the forecasts miss. It is still a good fan statistic: LSU is 7-5 with 8.9 deserved wins, and UTSA and Texas each have about 2 more wins than their box scores earned. As a descriptive stat it needs no extra calls, because the field is in the `/games` payload the engine already fetches.
 
 ## Caveats
