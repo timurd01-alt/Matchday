@@ -4929,3 +4929,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 /* Team page, How it plays (football): eight tiles, four across. */
 .tpStyleGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:900px){.tpStyleGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* CFP tab, Bowl season: the bowl's name leads each card; the model's bowl record in the header. */
+.bowlTitle{min-width:0}.bowlTitle b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--text)}
+.bowlTitle+.bowlTop{margin-top:-4px}
+.bowlHead .bowlRecord{color:var(--win);font-weight:var(--fw-bold)}

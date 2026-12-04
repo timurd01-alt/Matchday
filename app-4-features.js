@@ -651,7 +651,10 @@ function _bowlCard(g){
   const locked=done?_bowlLocked(g):null;
   const tag=done?(locked?`Locked ${esc(homeShort(locked.selection))} ${pct(Number(locked.probability_pct)/100)}%`:'Final')
     :g.state==='live'?'In progress':f?(f.kind==='model'?'Model forecast':'Rating estimate'):'Not rated';
-  return `<article class="bowlCard${done?' isDone':''}"><div class="bowlTop"><span>${esc(day)}</span><span class="bowlTag${f?.kind==='model'&&!done?' isModel':''}">${tag}</span></div>`
+  const tagHtml=`<span class="bowlTag${f?.kind==='model'&&!done?' isModel':''}">${tag}</span>`;
+  const top=g.bowl?`<div class="bowlTitle"><b title="${esc([g.stadium,g.city].filter(Boolean).join(', '))}">${esc(g.bowl)}</b></div><div class="bowlTop"><span>${esc([day,g.city].filter(Boolean).join(' · '))}</span>${tagHtml}</div>`
+    :`<div class="bowlTop"><span>${esc(day)}</span>${tagHtml}</div>`;
+  return `<article class="bowlCard${done?' isDone':''}">${top}`
     +row(g.away,f?.away,g.away_score,done&&as>hs)+row(g.home,f?.home,g.home_score,done&&hs>as)+`</article>`;
 }
 function _bowlSlateRender(host){
@@ -663,10 +666,13 @@ function _bowlSlateRender(host){
   const open=games.filter(g=>g.state!=='final'),done=games.filter(g=>g.state==='final').reverse();
   const ordered=[...open,...done],shown=BOWL_SLATE_ALL?ordered:ordered.slice(0,12);
   const rated=games.filter(g=>_bowlForecast(g)).length;
-  const html=`<section class="bowlSlate" aria-labelledby="bowl-title"><div class="bowlHead"><h3 id="bowl-title">Bowl season</h3><span>${games.length} bowls${done.length?` · ${done.length} played`:''}</span></div>`
+  let won=0,lost=0;
+  for(const g of done){const pick=_bowlLocked(g),hs=Number(g.home_score),as=Number(g.away_score);
+    if(!pick||hs===as)continue;const winner=hs>as?g.home:g.away;(pick.selection===winner?won++:lost++)}
+  const html=`<section class="bowlSlate" aria-labelledby="bowl-title"><div class="bowlHead"><h3 id="bowl-title">Bowl season</h3><span>${games.length} bowls${done.length?` · ${done.length} played`:''}${won+lost?` · Model <b class="bowlRecord">${won}–${lost}</b>`:''}</span></div>`
     +`<div class="bowlGrid">${shown.map(_bowlCard).join('')}</div>`
     +(ordered.length>shown.length||BOWL_SLATE_ALL&&ordered.length>12?`<button type="button" class="bowlMore" onclick="BOWL_SLATE_ALL=!BOWL_SLATE_ALL;_bowlSlateRender(document.getElementById('view-bracket'))">${BOWL_SLATE_ALL?'Show fewer':`View all ${ordered.length} bowls`}</button>`:'')
-    +`<details class="scMethod bowlMethod"><summary>How these work <span aria-hidden="true">ⓘ</span></summary><div><p><b>Model forecast</b> is the model's own read of the game, the same number as on the Games tab. Bowls further out show a <b>Rating estimate</b> until the model publishes one: the gap between the two Matchday power ratings on a neutral field, the rule the Matchup tool and the playoff odds use.</p><p>Neither knows which players sit out a bowl for the draft or the transfer portal, so bowl games are harder to call than the regular season. The playoff games are in the bracket above.</p><p>Once a bowl is played, its card shows the pick that was locked an hour before kickoff, never a number worked out after the result.</p><p>Matchups and scores come from NCAA.com's public scoreboard.${rated<games.length?` ${games.length-rated} game${games.length-rated===1?' has':'s have'} a team without a Matchday rating, so no chance is shown.`:''}</p></div></details></section>`;
+    +`<details class="scMethod bowlMethod"><summary>How these work <span aria-hidden="true">ⓘ</span></summary><div><p><b>Model forecast</b> is the model's own read of the game, the same number as on the Games tab. Bowls further out show a <b>Rating estimate</b> until the model publishes one: the gap between the two Matchday power ratings on a neutral field, the rule the Matchup tool and the playoff odds use.</p><p>Neither knows which players sit out a bowl for the draft or the transfer portal, so bowl games are harder to call than the regular season. The playoff games are in the bracket above.</p><p>Once a bowl is played, its card shows the pick that was locked an hour before kickoff, never a number worked out after the result.</p><p>Matchups and scores come from NCAA.com's public scoreboard; bowl names and sites from Wikipedia's bowl schedule. The model's bowl record counts only picks locked before kickoff.${rated<games.length?` ${games.length-rated} game${games.length-rated===1?' has':'s have'} a team without a Matchday rating, so no chance is shown.`:''}</p></div></details></section>`;
   (host.querySelector('.cfpShell')||host).insertAdjacentHTML('beforeend',html);
 }
 function renderBracket(){

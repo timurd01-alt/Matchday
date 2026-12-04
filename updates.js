@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1204O",
+  "tag": "Feature",
+  "title": "Bowl season: bowl names and the model's bowl record",
+  "items": [
+   "CFP Playoff tab, Bowl season: each card now leads with the bowl's name, with its date and city underneath.",
+   "Once bowls are played, the section header shows the model's record in them, counting only picks locked before kickoff.",
+   "The cards fill in by themselves when this season's pairings are announced on Sunday."
+  ]
+ },
+ {
   "date": "Build 1204N",
   "tag": "Feature",
   "title": "Football team pages: play style and a scouting read",

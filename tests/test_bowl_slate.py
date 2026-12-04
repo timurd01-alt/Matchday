@@ -59,5 +59,53 @@ class BowlSlate(unittest.TestCase):
         self.assertIn("python bowl_slate.py _site ||", workflow)
 
 
+WIKI_HTML = """<table class="wikitable"><caption>Non-College Football Playoff games</caption>
+<tr><th rowspan="2">Date</th><th rowspan="2">Time<br/>(EST)</th><th rowspan="2">Game</th><th rowspan="2">Site</th>
+<th rowspan="2">Teams</th><th rowspan="2">Results</th></tr><tr></tr>
+<tr><td rowspan="2">Dec 27</td><td>Noon</td><td><a title="2025 Pinstripe Bowl">Pinstripe Bowl</a></td>
+<td><a title="Yankee Stadium">Yankee Stadium</a><br/><a title="Bronx, New York">Bronx, New York</a></td>
+<td><a title="2025 Penn State Nittany Lions football team">Penn State Nittany Lions</a><sup><a title="note">[a]</a></sup> (5-6)<br/>
+<a title="2025 Clemson Tigers football team">Clemson Tigers</a> (7-5)</td><td></td></tr>
+<tr><td>3:30 pm</td><td>Mystery Bowl</td><td>Somewhere<br/>Town, State</td><td></td><td></td></tr>
+<tr><td>Jan 2</td><td>8:00 pm</td><td>TBD</td><td></td><td></td><td></td></tr>
+</table>"""
+
+
+class BowlNames(unittest.TestCase):
+    def rows(self):
+        return bowl_slate.wiki_bowls(2025, WIKI_HTML)
+
+    def test_the_schedule_table_is_read_with_spans_and_without_footnotes(self):
+        rows = self.rows()
+        self.assertEqual([r["bowl"] for r in rows], ["Pinstripe Bowl", "Mystery Bowl"])
+        first, second = rows
+        self.assertEqual((first["date"], first["stadium"], first["city"]), ("2025-12-27", "Yankee Stadium", "Bronx, New York"))
+        self.assertEqual(first["teams"], ["Penn State Nittany Lions", "Clemson Tigers"])
+        self.assertEqual(first["kickoff_est"].hour, 12)
+        self.assertEqual((second["date"], second["kickoff_est"].hour, second["kickoff_est"].minute), ("2025-12-27", 15, 30))
+
+    def test_games_match_by_teams_then_by_kickoff(self):
+        # 17:00Z is noon EST; 20:30Z is 3:30 pm EST.
+        slate = bowl_slate.build(2025, RATED, _board(_game(1, "Clemson", "Penn St.", epoch=1766854800),
+                                                     _game(2, "TCU", "Navy", epoch=1766867400)),
+                                 wiki=lambda season: WIKI_HTML)
+        by_id = {g["id"]: g for g in slate["games"]}
+        self.assertEqual((by_id["ncaa-1"]["bowl"], by_id["ncaa-1"]["city"]), ("Pinstripe Bowl", "Bronx, New York"))
+        self.assertEqual(by_id["ncaa-2"]["bowl"], "Mystery Bowl")
+        self.assertIn("Wikipedia", slate["source"])
+
+    def test_a_failed_name_read_keeps_the_slate(self):
+        def down(season):
+            raise OSError("wikipedia down")
+        slate = bowl_slate.build(2025, RATED, _board(_game(1, "Clemson", "Penn St.")), wiki=down)
+        self.assertEqual(len(slate["games"]), 1)
+        self.assertNotIn("bowl", slate["games"][0])
+
+    def test_no_bowls_listed_means_no_wikipedia_read(self):
+        calls = []
+        bowl_slate.build(2026, RATED, _board(), wiki=lambda season: calls.append(season) or "")
+        self.assertEqual(calls, [])
+
+
 if __name__ == "__main__":
     unittest.main()
