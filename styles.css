@@ -4897,3 +4897,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .h2hPanel .analystTop .rsShareBtn+.readHelp{margin-left:0}
 /* Phone: the label takes its own line and Share sits beside the ? below it. */
 @media(max-width:520px){.h2hPanel .analystTop{flex-flow:row wrap;align-items:center;row-gap:8px}.h2hPanel .analystTop>:first-child{flex:1 0 100%}}
+/* Team page game lists: the opponent's logo before its name. */
+.tmOpp{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.tmOpp .tmOppMark{width:24px;height:24px;flex:0 0 24px;border-radius:6px}
+.tmOpp .tmOppMark img{width:20px;height:20px;object-fit:contain}

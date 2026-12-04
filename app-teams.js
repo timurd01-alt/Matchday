@@ -100,6 +100,8 @@ const tmChance=p=>{if(p==null)return '—';const v=Number(p)*100;return v>0&&v<0
 const tmDay=iso=>{const d=new Date(iso.length<=10?iso+'T12:00:00Z':iso);return d.toLocaleDateString(uiLocale(),{month:'short',day:'numeric'})};
 const tmTile=(label,value,sub='')=>`<div class="tpStat"><span class="tpStatLbl">${esc(label)}</span><b>${value}</b>${sub?`<small>${sub}</small>`:''}</div>`;
 const tmTeamBtn=name=>teamsRated(name)?`<button type="button" class="teamLink" onclick="openTeamPage(this.dataset.team)" data-team="${esc(name)}">${esc(name)}</button>`:esc(name);
+// An opponent with its logo, as on the Games tab.
+const tmOpp=(prefix,name)=>`<span class="tmOpp">${typeof teamMark==='function'?teamMark(name,'tmOppMark'):''}<span>${prefix} ${tmTeamBtn(name)}</span></span>`;
 const tmLesson=(id,text)=>`<button type="button" class="teamLink teamLesson" onclick="openLesson('${id}')">${esc(text)}</button>`;
 
 // Basketball seasons are named for the year they end: 2027 is 2026-27.
@@ -223,12 +225,11 @@ function teamGamesHTML(name,games){
   const {upcoming,results}=games||teamGamesRows(name);
   if(!upcoming.length&&!results.length)return '';
   const pct=v=>v==null?'<span class="tpFaint">—</span>':`<span class="tmPct">${tmPct(v)}</span>`;
-  const up=upcoming.map(g=>{const home=g.home===name;return `<tr class="teamUpcoming"><td>${teamGameCell(g.home,g.away,g.ms)}</td><td>${home?'vs':'at'} ${tmTeamBtn(home?g.away:g.home)}</td><td><span class="teamWhen">${kickIn(new Date(g.ms).toISOString())}</span></td><td>${pct(g.model)}${g.locked?' <span class="tpFaint">locked</span>':''}</td><td>${pct(g.market)}</td></tr>`}).join('');
+  const up=upcoming.map(g=>{const home=g.home===name;return `<tr class="teamUpcoming"><td>${teamGameCell(g.home,g.away,g.ms)}</td><td>${tmOpp(home?'vs':'at',home?g.away:g.home)}</td><td><span class="teamWhen">${kickIn(new Date(g.ms).toISOString())}</span></td><td>${pct(g.model)}${g.locked?' <span class="tpFaint">locked</span>':''}</td><td>${pct(g.market)}</td></tr>`}).join('');
   const done=results.map(r=>{const home=r.home===name,mine=home?r.home_score:r.away_score,theirs=home?r.away_score:r.home_score,won=r.winner===name;
-    return `<tr><td>${teamGameCell(r.home,r.away,r.ms)}</td><td>${home||r.neutral?'vs':'at'} ${tmTeamBtn(home?r.away:r.home)}</td><td><span class="${won?'tmWin':'tmLoss'}">${won?'W':'L'}</span> ${Math.round(mine)}–${Math.round(theirs)}</td><td>${pct(r.model)}</td><td>${pct(r.market)}</td></tr>`}).join('');
+    return `<tr><td>${teamGameCell(r.home,r.away,r.ms)}</td><td>${tmOpp(home||r.neutral?'vs':'at',home?r.away:r.home)}</td><td><span class="${won?'tmWin':'tmLoss'}">${won?'W':'L'}</span> ${Math.round(mine)}–${Math.round(theirs)}</td><td>${pct(r.model)}</td><td>${pct(r.market)}</td></tr>`}).join('');
   return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Schedule and results</h3><span class="rsAside">${upcoming.length?`${upcoming.length} ahead · `:''}${results.length} played</span></div>
-    <div class="teamTableWrap"><table class="pollTable teamGames"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>Matchday</th><th>Market</th></tr></thead><tbody>${up}${done}</tbody></table></div>
-    <p class="tpWhyNote">Matchday is the model's chance for this team: for a played game, the pick locked before kickoff; for one ahead, the current read until it locks. Market is the sportsbook price as a chance. A dash means no pick or no price.</p></section>`;
+    <div class="teamTableWrap"><table class="pollTable teamGames"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>Matchday</th><th>Market</th></tr></thead><tbody>${up}${done}</tbody></table></div></section>`;
 }
 // Form comes from the same season list as the schedule table, so the strips
 // and the table can never disagree; neutral-site games count in Overall only.
@@ -251,8 +252,7 @@ function tmScoutRank(src,name,get,high){
 }
 const tmScoutCard=(label,lines)=>`<div class="tpScoutCard"><span class="tpStatLbl">${esc(label)}</span>${lines.filter(Boolean).map(l=>`<p>${l}</p>`).join('')}</div>`;
 function tmScoutSection(cards,of){
-  return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Scouting read</h3><span class="rsAside">how it wins, in words</span></div><div class="tpScout">${cards}</div>
-    <p class="tpWhyNote">Written from the numbers above, each ranked against the ${of} teams Matchday rates. Matchday has no play-type data, so this describes how the team wins and loses possessions, not its schemes.</p></section>`;
+  return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Scouting read</h3></div><div class="tpScout">${cards}</div></section>`;
 }
 function teamScoutHoopsHTML(name,prof,ranks,factorsRanked){
   const src=MATCHDAY_TRDLAB_NCAAM_PROFILES?.teams||{};
@@ -271,37 +271,40 @@ function teamScoutHoopsHTML(name,prof,ranks,factorsRanked){
     return r&&prof[k]!=null?{k,f,r,v:tmPct(prof[k]*100)}:null}).filter(Boolean);
   if(rows.length<8)return '';
   const of=rows[0].r.of,say=(row,which)=>`${row.f[which].replace('{v}',row.v)} (${tmOrd(row.r.rank)}).`;
+  // Each card carries three lines, so the three boxes read evenly: the
+  // overall number, then the two strongest factors on that side (a factor in
+  // the bottom half is described plainly, never praised).
   const best=off=>rows.filter(x=>x.f.off===off).sort((a,b)=>a.r.rank-b.r.rank);
-  const lead=(list,label)=>{const [a,b]=list;const first=a.r.q<=.5?say(a,'good'):`${label} ${say(a,'bad').replace(/^[^:]+: /,'')}`;
-    return [first,b&&b.r.q<=.25?say(b,'good'):''];};
+  const line=x=>say(x,x.r.q<=.5?'good':'bad');
   const pace=tmScoutRank(src,name,p=>p.tempo,true);
   const paceLine=pace&&prof.tempo?(pace.q<=.25?`Plays fast: about ${tmNum(prof.tempo)} possessions a game (${tmOrd(pace.rank)} of ${pace.of}).`
     :pace.q>=.75?`Slows the game down: about ${tmNum(prof.tempo)} possessions a game, among the slower teams (${tmOrd(pace.rank)} of ${pace.of}).`
     :`Plays at an ordinary pace: about ${tmNum(prof.tempo)} possessions a game.`):'';
   const worst=rows.slice().sort((a,b)=>b.r.rank-a.r.rank)[0];
-  const hurt=worst.r.q>.5?[say(worst,'bad'),`<b>Opponents' route:</b> ${worst.f.route}`]
-    :[`No soft spot in the four factors: all eight sit in the top half of Division I. The lowest is ${worst.f.bad.replace(/^[^:]+: /,'').replace('{v}',worst.v)}, ${tmOrd(worst.r.rank)} of ${worst.r.of}.`,`<b>Opponents' best route:</b> ${worst.f.route}`];
-  const dr=tmScoutRank(src,name,p=>p.adj_d,false);
+  const next=rows.slice().sort((a,b)=>b.r.rank-a.r.rank)[1];
+  const hurt=worst.r.q>.5?[say(worst,'bad'),`<b>Opponents' route:</b> ${worst.f.route}`,`Next weakest: ${say(next,'bad').replace(/^[^:]+: /,'')}`]
+    :[`No soft spot: all four factors on both ends sit in the top half of Division I.`,`The lowest is ${worst.f.bad.replace(/^[^:]+: /,'').replace('{v}',worst.v)}, ${tmOrd(worst.r.rank)} of ${worst.r.of}.`,`<b>Opponents' best route:</b> ${worst.f.route}`];
+  const dr=tmScoutRank(src,name,p=>p.adj_d,false),or=tmScoutRank(src,name,p=>p.adj_o,true);
   const defLine=dr&&prof.adj_d!=null?`Adjusted defense: ${tmNum(prof.adj_d)} points allowed per 100 possessions (${tmOrd(dr.rank)} of ${dr.of}).`:'';
-  return tmScoutSection(tmScoutCard('How it plays',[paceLine,...lead(best(true),'Its best offensive number:')])
-    +tmScoutCard('How it defends',[defLine,...lead(best(false),'Its best defensive number:')])
+  const offLine=or&&prof.adj_o!=null?`Adjusted offense: ${tmNum(prof.adj_o)} points per 100 possessions (${tmOrd(or.rank)} of ${or.of}).`:'';
+  const [o1]=best(true),[d1,d2]=best(false);
+  return tmScoutSection(tmScoutCard('How it plays',[offLine,line(o1),paceLine])
+    +tmScoutCard('How it defends',[defLine,line(d1),line(d2)])
     +tmScoutCard('Where it can be hurt',hurt),of);
 }
 function teamStyleHTML(name,ranks,factorsRanked){
   const prof=teamsProfile(name)||{};const rk=k=>ranks?.[k]?` <small class="tmRank">${tmOrd(ranks[k])}</small>`:'';
   if(currentSportKey()==='ncaaf'&&prof.ppa_adj!=null){
-    return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Efficiency, opponent-adjusted</h3><span class="rsAside">per play</span></div><div class="tpStatGrid">${
+    return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Efficiency, opponent-adjusted</h3></div><div class="tpStatGrid">${
       tmTile('EPA per play',tmNum(prof.ppa_adj,3,true),'offense')+tmTile('EPA allowed per play',tmNum(prof.def_ppa_allowed_adj,3,true),'defense')
-      +tmTile('Success rate',`<span class="tmPct">${tmPct((prof.success_rate_adj||0)*100)}</span>`,'offense')+tmTile('Success rate allowed',`<span class="tmPct">${tmPct((prof.def_success_rate_allowed_adj||0)*100)}</span>`,'defense')}</div>
-      <p class="tpWhyNote">Expected points added per play and the share of plays that succeed, adjusted for the defenses and offenses faced. ${tmLesson('efficiency','Efficiency explained')}</p></section>`;
+      +tmTile('Success rate',`<span class="tmPct">${tmPct((prof.success_rate_adj||0)*100)}</span>`,'offense')+tmTile('Success rate allowed',`<span class="tmPct">${tmPct((prof.def_success_rate_allowed_adj||0)*100)}</span>`,'defense')}</div></section>`;
   }
   if(currentSportKey()==='ncaam'&&prof.efg!=null){
     const cell=k=>`<span class="tmPct">${tmPct((prof[k]||0)*100)}</span>${rk(k)}`;
     return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Four factors</h3><span class="rsAside">${prof.games?`${Number(prof.games)} games`:''}</span></div>
       <div class="teamTableWrap"><table class="pollTable teamFactors"><thead><tr><th></th><th>Shooting (eFG%)</th><th>Turnover rate</th><th>Off. rebound rate</th><th>Free-throw rate</th></tr></thead><tbody>
       <tr><td>Offense</td><td>${cell('efg')}</td><td>${cell('tov_rate')}</td><td>${cell('orb_rate')}</td><td>${cell('ft_rate')}</td></tr>
-      <tr><td>Defense</td><td>${cell('def_efg')}</td><td>${cell('def_tov_rate')}</td><td>${cell('def_orb_rate')}</td><td>${cell('def_ft_rate')}</td></tr></tbody></table></div>
-      <p class="tpWhyNote">${factorsRanked?`Each rank is out of ${factorsRanked} Division I teams, 1st being best: the lowest turnover rate on offense, the most turnovers forced on defense. `:''}${prof.tempo?`Tempo ${tmNum(prof.tempo)} possessions per game. `:''}${tmLesson('basketball','The four factors explained')}</p></section>`+teamScoutHoopsHTML(name,prof,ranks,factorsRanked);
+      <tr><td>Defense</td><td>${cell('def_efg')}</td><td>${cell('def_tov_rate')}</td><td>${cell('def_orb_rate')}</td><td>${cell('def_ft_rate')}</td></tr></tbody></table></div></section>`+teamScoutHoopsHTML(name,prof,ranks,factorsRanked);
   }
   return '';
 }
@@ -311,13 +314,13 @@ function teamTourneyHTML(t,asOf){
   return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Tournament odds</h3><span class="rsAside">${asOf?`bracketology as of ${esc(asOf)}`:'bracketology'}</span></div><div class="tpStatGrid">${
     tmTile('Make the field',g(t.make_field),'at-large or automatic bid')+tmTile('Likeliest seed',t.seed?String(t.seed[0]):'—',t.seed?`${tmChance(t.seed[1])} chance`:'')
     +tmTile('Sweet 16',g(t.S16))+tmTile('Final Four',g(t.F4))+tmTile('Title',g(t.champion))}</div>
-    <p class="tpWhyNote">${t.S16!=null?'Round odds are for the bracket as it is drawn today. ':''}<button type="button" class="teamLink" onclick="setView('bracket')">See the projected bracket</button></p></section>`;
+    <p class="tpWhyNote"><button type="button" class="teamLink" onclick="setView('bracket')">See the projected bracket</button></p></section>`;
 }
 function teamPastHTML(p,label){
   if(!p)return '';
   // Each game is [date, home, opponent, for, against, postseason].
-  const rows=(p.last||[]).map(([date,home,opp,f,a,post])=>{const won=f>a;return `<div class="tpRecentRow"><i class="tpDot ${won?'W':'L'}">${won?'W':'L'}</i><span>${home||post?'vs':'at'} ${tmTeamBtn(opp)}</span><b>${f}–${a}</b><span class="tpFaint">${esc(date?tmDay(date):'')}</span></div>`}).join('');
-  return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">${p.post?'Postseason':'How it ended'}</h3><span class="rsAside">every final from Matchday’s game archive</span></div>
+  const rows=(p.last||[]).map(([date,home,opp,f,a,post])=>{const won=f>a;return `<div class="tpRecentRow"><i class="tpDot ${won?'W':'L'}">${won?'W':'L'}</i>${tmOpp(home||post?'vs':'at',opp)}<b>${f}–${a}</b><span class="tpFaint">${esc(date?tmDay(date):'')}</span></div>`}).join('');
+  return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">${p.post?'Postseason':'How it ended'}</h3></div>
     <div class="teamPast"><div class="tpStatGrid">${tmTile('Record',`${p.wins}–${p.n-p.wins}`,`${p.n} games`)+tmTile('Points per game',tmNum(p.scored),`allowed ${tmNum(p.allowed)}`)
       +tmTile('Average margin',tmNum(p.scored-p.allowed,1,true),'per game')+tmTile('Longest win streak',String(p.streak),'games')}</div><div class="teamPastGames">${rows}</div></div></section>`;
 }
@@ -329,6 +332,10 @@ function teamExplainHTML(name,row,total){
     row.adj_o!=null?`Against an average opponent it would be expected to score about ${tmNum(row.adj_o)} points and allow about ${tmNum(row.adj_d)}.`:'',
     Number(row.preseason_rank)>0?`It started the season ranked ${tmOrd(row.preseason_rank)} of ${total}. ${tmLesson('preseason','How preseason ratings are built')}`:'',
     `A win chance is how often a team would win the same game played many times. ${tmLesson('probability','Reading a win probability')}`,
+    `In the schedule, Matchday is the model's chance for this team: the pick locked before kickoff, or the current read for a game ahead. Market is the sportsbook price as a chance; a dash means no pick or no price.`,
+    currentSportKey()==='ncaam'?`Four-factor ranks run from 1st, the best in Division I: the lowest turnover rate on offense, the most turnovers forced on defense. ${tmLesson('basketball','The four factors explained')}`
+      :`Efficiency is expected points added per play and the share of plays that succeed, adjusted for the opponents faced. ${tmLesson('efficiency','Efficiency explained')}`,
+    currentSportKey()==='ncaam'?`The scouting read is written from these numbers. Matchday has no play-type data, so it describes how the team wins and loses possessions, not its schemes.`:'',
   ].filter(Boolean);
   return `<details class="scMethod teamExplain"><summary>What these numbers mean <span aria-hidden="true">ⓘ</span></summary><div class="teamExplainBody">${paras.map(p=>`<p>${p}</p>`).join('')}</div></details>`;
 }
@@ -349,7 +356,7 @@ function teamPageHTML(row,table){
   // a column 40% empty.
   const why=typeof ratingWhyHTML==='function'?ratingWhyHTML(row,table):'',games=teamGamesRows(name),form=teamFormHTML(name,games.results);
   const nowRow=(why||form?`<section class="rsBlock rsSpan12 teamWeek"><div class="teamWeekGrid${why&&form?'':' teamWeekOne'}">${why?`<div>${why}</div>`:''}${form?`<div>${form}</div>`:''}</div></section>`:'')
-    +(chart?`<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Rating this season</h3><span class="rsAside">one point per weekly edition</span></div>${chart}</section>`:'');
+    +(chart?`<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Rating this season</h3></div>${chart}</section>`:'');
   const part=(num,label,body)=>body?`<div class="rsPart"><h2 class="rsPartHead"><span>${num}</span>${label}</h2>${body}</div>`:'';
   const parts=[
     ['Rating',`<div class="tpStatGrid teamStats">${tiles}</div>${nowRow}${currentSportKey()==='ncaam'?teamTourneyHTML(data.tourney,ex?.tourney_as_of):''}`],

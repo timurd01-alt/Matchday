@@ -1714,12 +1714,11 @@ function ratingWhyHTML(row,table){
   const m=Number(row.movement);
   const move=!Number.isFinite(m)?'':m>0?`<b class="tpUp">▲${m}</b> to #${row.rank}`:m<0?`<b class="tpDown">▼${-m}</b> to #${row.rank}`:`unchanged at #${row.rank}`;
   const pre=Number(row.preseason_rank)>0?`preseason #${Number(row.preseason_rank)}`:'';
-  const rows=games.map(g=>`<div class="tpRecentRow"><i class="tpDot ${g.won?'W':'L'}">${g.won?'W':'L'}</i><span>${g.home||g.neutral?'vs':'@'} ${esc(g.opponent)}</span><b>${g.mine}-${g.theirs}</b><span class="tpFaint">${g.chance!=null?`model ${ratingChancePct(g.chance)}`:'no locked pick'}</span></div>`).join('');
+  const rows=games.map(g=>`<div class="tpRecentRow"><i class="tpDot ${g.won?'W':'L'}">${g.won?'W':'L'}</i><span class="tmOpp">${typeof teamMark==='function'?teamMark(g.opponent,'tmOppMark'):''}<span>${g.home||g.neutral?'vs':'@'} ${esc(g.opponent)}</span></span><b>${g.mine}-${g.theirs}</b><span class="tpFaint">${g.chance!=null?`model ${ratingChancePct(g.chance)}`:'no locked pick'}</span></div>`).join('');
   const quiet=!games.length&&Number.isFinite(m)&&m!==0?`<div class="tpWhyNote">Did not play this week; moved because teams around it did.</div>`:'';
   const head=[move,pre].filter(Boolean).join(' · ');
   if(!head&&!rows)return '';
-  return `<div class="tpSeclbl">This week <span class="tpFaint">· ${head}</span></div>${rows}${quiet}`
-    +`<div class="tpWhyNote">The rating measures how good a team is now, not what it has earned. Percentages are the model's chance for this team in its pick locked before kickoff.</div>`;
+  return `<div class="tpSeclbl">This week <span class="tpFaint">· ${head}</span></div>${rows}${quiet}`;
 }
 
 /* The published power rating, on the Conferences tab.
