@@ -247,7 +247,7 @@ function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH=
   const picks=db.picks||{};
   const draft=btmDraft();Object.keys(draft).forEach(id=>{if(picks[id]?.pick===draft[id]||!open.some(m=>String(m.id)===String(id)))delete draft[id]});
   const nDraft=Object.keys(draft).length;
-  let h=`<div class="vhead">Pick 'Em</div><p class="commLede">What other Matchday users are picking this week.</p>`;
+  let h=`<div class="vhead">Pick 'Em</div>`;
   // A background refresh re-renders right after a submit; it must not wipe the
   // message that says which picks went through.
   if(COMM_FLASH){h+=`<div class="commFlash" role="status">${esc(COMM_FLASH)}</div>`;if(!fromFetch&&!COMM_SUBMITTING)COMM_FLASH_SHOWN=true;}
@@ -526,7 +526,7 @@ function modTop25(){
   return `<section class="boardMod modTop25"><header><h3>Power rating</h3>`
     +`<span>${esc(table.basis?.label||'Model rating')}</span></header>${caption}`
     +`<ol class="modList">${body}</ol>`
-    +`<p class="modNote">${esc(String(table.note||'').replace(/\.\./g,'.'))}</p>`+`<p class="modNote">Full power rating of every rated team on the Conferences tab.</p></section>`;
+    +`<p class="modNote">${esc(String(table.note||'').replace(/\.\./g,'.'))}</p>`+`</section>`;
 }
 /* My Top 25: the owner's ballot, beside the power rating rather than instead of
    it. The order is a person's call; what travels with each team is the résumé
@@ -597,7 +597,7 @@ function modUpsets(){
       +`<span class="modTeam upLoser">${ranked(u.loser_rank,u.loser)}</span><b class="upScore upLoserScore">${Number(u.loser_score)}</b></li>`;
   }).join('');
   return `<section class="boardMod modScores modUpsets"><header><h3>Upsets</h3><span>biggest underdogs to win · pregame chance</span></header><ul class="modList">${body}</ul>`
-    +`<p class="modNote">Ranked by how little chance the closing line gave the winner. Numbers are power rating positions at kickoff.</p></section>`;
+    +`</section>`;
 }
 function modTopScores(){
   let done=(DATA.matches||[]).filter(m=>m.status==='FINISHED'
@@ -679,7 +679,7 @@ function modTopPick(){
     +`<div class="modPickNums"><b>${communityModelPctLabel(p.model_pct)}</b> model`
     +(Number.isFinite(Number(p.market_pct))?` · <b>${Number(p.market_pct).toFixed(1)}%</b> market`:'')
     +(Number.isFinite(gap)?` · gap ${gap>0?'+':''}${gap.toFixed(1)}`:'')+`</div>`
-    +`<p class="modNote">Not an official pick — a live model read that keeps moving until kickoff, and it is not graded. A wider model-market gap has predicted worse results on this engine's graded college samples, so the gap is context, not a signal.</p></section>`;
+    +`<p class="modNote">Not an official pick: a live read, not graded.</p></section>`;
 }
 function modStatOfWeek(){
   const table=collegeRankingTable();
@@ -745,7 +745,7 @@ function modRatingScatter(){
   <text class="scAxLbl" transform="rotate(-90 10 ${(H/2).toFixed(0)})" x="10" y="${(H/2).toFixed(0)}">rating →</text>
 </svg>
 <div class="scLegend"><span><i class="dotKeyP"></i>Power</span>${anyG5?'<span><i class="dotKeyG"></i>Group of Five</span>':''}<span class="scHint">lines are medians</span></div>
-<p class="modNote">Up and to the right is a strong rating earned against a hard schedule. Up and to the left is a rating built on a soft one — which is exactly what a rating alone would hide.</p></section>`;
+</section>`;
 }
 
 function modConferenceStrength(){
@@ -770,7 +770,7 @@ function modConferenceStrength(){
   }).join('');
   return `<section class="boardMod modConf"><header><h3>Conference strength</h3><span>mean rating</span></header>`
     +`<ul class="modList">${bars}</ul>`
-    +`<p class="modNote">Average opponent-adjusted rating across each conference's rated teams, with the number of teams counted. A mean rather than a best team, so one outlier cannot make a conference look deep.</p></section>`;
+    +`</section>`;
 }
 function modNotable(){
   const table=collegeRankingTable();
@@ -967,7 +967,7 @@ function modUpsetOfWeek(){
   };
   return `<section class="boardMod modUpset"><header><h3>${picks.length>1?'Upsets of the week':'Upset of the week'}</h3><span>up to 3 a week</span></header>
 ${picks.map(one).join('')}
-<p class="modNote">Up to three calls a week, picked from ${u.considered||0} games inside ${u.horizon_days||7} days: ${esc(u.basis||'')}. To watch and grade, not recommended bets.</p>
+<p class="modNote">To watch and grade, not recommended bets.</p>
 </section>`;
 }
 
@@ -1032,7 +1032,7 @@ function modToughestSchedules(){
     +`<td class="tsNum">${Number(r.rating).toFixed(2)}</td></tr>`).join('');
   return `<section class="boardMod modTough"><header><h3>Toughest schedules</h3><span>top 40 only</span></header>
 <table class="tsTable"><thead><tr><th>Team</th><th>Rk</th><th>SoS</th><th>Rating</th></tr></thead><tbody>${body}</tbody></table>
-<p class="modNote">Highest strength of schedule among ranked teams. Across the whole table the hardest schedules belong to teams nobody is ranking, which is true and says nothing.</p></section>`;
+</section>`;
 }
 
 function modConferenceTable(){
@@ -1053,7 +1053,7 @@ function modConferenceTable(){
     +`<td class="tsNum">${c.best.toFixed(1)}</td></tr>`).join('');
   return `<section class="boardMod modTier"><header><h3>Conference table</h3><span>every rated league</span></header>
 <table class="tsTable"><thead><tr><th>Conference</th><th>Teams</th><th>Mean</th><th>Best</th></tr></thead><tbody>${body}</tbody></table>
-<p class="modNote">Every conference with at least four rated teams, ordered by its average opponent-adjusted rating. Best shows the league's highest-rated team.</p></section>`;
+</section>`;
 }
 
 
@@ -1085,7 +1085,7 @@ function modConferenceParity(){
     +`<td>${c.top.toFixed(1)}</td><td>${c.bottom.toFixed(1)}</td></tr>`).join('');
   return `<section class="boardMod modParity"><header><h3>Conference parity</h3><span>every rated league</span></header>
 <table class="tsTable"><thead><tr><th>Conference</th><th>Spread</th><th>Best</th><th>Worst</th></tr></thead><tbody>${body}</tbody></table>
-<p class="modNote">Every conference with at least six rated teams, ordered from most to least spread. This measures how far apart a conference's own teams are, not how good it is.</p></section>`;
+</section>`;
 }
 
 function collegeModules(){

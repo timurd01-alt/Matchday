@@ -714,7 +714,7 @@ function renderWelcomeUpset(){
   host.innerHTML=`<div class="wuTop"><span>UPSET WATCH${others?` · +${others} more on the board`:''}</span>${Number.isFinite(gap)?`<em class="wuGap">+${gap.toFixed(1)} pts clear of the market</em>`:'<em>up to 3 calls a week</em>'}</div>`
     +`<div class="wuPick"><b>${esc(p.selection||'')}</b><span>${away?'at':'vs'} ${esc(opponent)}${when?` · ${esc(when)}`:''}</span></div>`
     +`<div class="wuBars">${bar('','model',model)}${Number.isFinite(market)?bar('mkt','market',market):''}</div>`
-    +`<p class="wuNote">The model's biggest contrarian call of the week — to watch and grade, not a recommended bet.</p>`;
+    +`<p class="wuNote">To watch and grade, not a recommended bet.</p>`;
 }
 // The record line under THE RECORD, summed from the scorecard's own graded
 // totals. Absent data hides it -- the gate never states a number it cannot source.
@@ -1000,7 +1000,7 @@ function gamesSummaryHTML(active,options={}){
     ||(week[0]&&{match:week[0],pick:'',model:null,market:null,difference:null});
   const top=[...comparable].sort((a,b)=>Math.abs(b.difference)-Math.abs(a.difference)||fixtureSort(a.match,b.match)).slice(0,6);
   const feature=featured?gamesFeaturedHTML(featured):`<div class="gamesEmpty">No games in the next seven days. The full schedule remains below.</div>`;
-  return `<section class="gamesLandingHead"><span>GAMES</span><h1>${esc(sport)}</h1><p>Predictions, market comparisons and the public record.</p></section>`
+  return `<section class="gamesLandingHead"><span>GAMES</span><h1>${esc(sport)}</h1></section>`
     +`<section class="gamesFeatured"><div class="gamesSectionHead"><span>This week's featured game</span><small>${featured?.model!=null?'Live model':'Next 7 days'}</small></div>${feature}</section>`
     +`<div class="gamesSupportGrid${top.length?'':' noComparisons'}">${top.length?`<div class="gamesMainCol">${gamesDifferencesHTML(top)}<div class="gamesSideCol gamesSideSpill"></div></div>`:''}<div class="gamesSideCol">${gamesRecordHTML()}${gamesNotableHTML()}${gamesBracketHTML()}</div></div>`
     +`<nav class="gamesExplore" aria-label="Explore Matchday"><span>Explore</span><div><button type="button" onclick="setView('groups')"><b>Rankings</b><small>Ratings and polls</small></button><button type="button" onclick="setView('news')"><b>Research</b><small>Analysis and methodology</small></button><button type="button" onclick="setView('results')"><b>Results</b><small>Finals and grading</small></button><button type="button" onclick="setView('community')"><b>Pick 'Em</b><small>Pick against the model</small></button></div></nav>`;
@@ -1060,7 +1060,7 @@ function renderHome(){
   const reads=week.map(gamesBoardRead).filter(Boolean),priced=reads.filter(r=>r.market!=null&&r.difference!=null);
   const edges=priced.filter(r=>Math.abs(r.difference)>=5).length;
   const sc=typeof trdlabScorecard==='function'?trdlabScorecard():null;
-  host.innerHTML=`<section class="homeIntro"><span>MATCHDAY TERMINAL</span><h1>College sports predictions &amp; research</h1><p>What matters now, before you choose where to go deeper.</p></section>`
+  host.innerHTML=`<section class="homeIntro"><span>MATCHDAY TERMINAL</span><h1>College sports predictions &amp; research</h1></section>`
     +`<section class="homeKpis" aria-label="This week's overview"><div title="Monday to Sunday, Central time, finished games included"><strong>${weekGameCount(DATA.matches,weekKeys)}</strong><span>Games this week</span></div><div><strong>${priced.length?edges:'—'}</strong><span>${priced.length?'Model / market gaps':'Edges awaiting market'}</span></div><div><strong>${Number(sc?.record?.picks)||0}</strong><span>Picks graded</span></div></section>`
     +homeWeekHTML()
     +homeLatestReactionHTML()
@@ -1905,7 +1905,7 @@ function renderMatches(){const M=DATA.matches||[];
   const dueToday=m=>{const ms=kickMs(m);return m.status==='LIVE'||(ms>0&&(ms<=now||(kickoffTimeTbd(m)?easternDayKey(ms):boardDayKey(ms))<=todayKey))};
   const shown=active.filter((m,i)=>i<MATCH_VISIBLE||dueToday(m)),remaining=Math.max(0,active.length-shown.length);
   const missing=DATA._missing?`<div class="banner" style="grid-column:1/-1"><b>No ${esc(DATA.competition||'this sport')} data yet.</b> Fetch it once its season is available — run the matching start file (e.g. start_ucl.bat) or keep an eye out when the season begins.</div>`:'';
-  const intro=`<div class="viewIntro gamesFixtureBoard"><div><div class="vhead">Games</div><p>This week comes first. Open any matchup for the full model, market and team analysis.</p></div><span>${filtered?`${active.length} of ${all.length}`:active.length} games</span></div>`;
+  const intro=`<div class="viewIntro gamesFixtureBoard"><div><div class="vhead">Games</div></div><span>${filtered?`${active.length} of ${all.length}`:active.length} games</span></div>`;
   const empty=filtered&&all.length
     ?`<div class="empty" style="grid-column:1/-1">No upcoming games match these filters. <button type="button" class="actionbtn" onclick="setGameFilter({kind:'all',conf:''})">Clear filters</button></div>`
     :`<div class="empty" style="grid-column:1/-1">No upcoming matches to analyze.</div>`;

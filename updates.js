@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1204J",
+  "tag": "Design",
+  "title": "Fewer notes across the site; team names in one face",
+  "items": [
+   "Removed the explanatory notes under blocks on Home, Games, Research, Standings, Pick 'Em and Bracketology; the Learn tab and each block's How this works panel carry the explanations. Short not-a-pick and not-a-bet lines stay.",
+   "Team names use one face everywhere, Inter semibold: fixed monospace names in the defense bars, light names in team-page lists and bold names in Games, standings and Home.",
+   "Model-Market Watch: both team names are white and full size, like every other team list."
+  ]
+ },
+ {
   "date": "Build 1204I",
   "tag": "Design",
   "title": "Team pages: opponent logos, fewer notes, even scouting cards",
