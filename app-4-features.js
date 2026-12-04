@@ -605,14 +605,31 @@ function _cfpResponsiveBracket(nodes,trophy){
   });
   return `<div class="cfpCompact" role="region" tabindex="0" aria-label="Playoff bracket. Scroll horizontally to follow the rounds."><svg viewBox="0 60 860 700" role="img" aria-label="Playoff bracket advancing from left to right">${trophy.replace('translate(720 151)','translate(760 238)')}<text x="760" y="319" text-anchor="middle" class="cfpChampLabel">NATIONAL<tspan x="760" dy="14">CHAMPIONSHIP</tspan></text>${compact.map(n=>_cfpSvgConnector(n,compact)).join('')}${compact.map(_cfpSvgCard).join('')}</svg></div>`;
 }
-function _renderCFPBracket(host){
-  const official=Array.isArray(DATA.bracket)&&DATA.bracket.some(r=>
+function _cfpOfficial(){
+  return Array.isArray(DATA.bracket)&&DATA.bracket.some(r=>
     !/project(?:ed|ion)/i.test(String(r.round||r.stage||r.name||''))
     &&(r.matches||[]).some(m=>!['PROJECTED','TBD'].includes(String(m.status||'').toUpperCase())));
+}
+/* Share card (research-share.js draws it): the field by seed, each team's
+   chance to win the title from Matchday's power rating, as on this tab. Seeds
+   are public (the poll the projection follows); the chances are Matchday's own. */
+function cfpShareSpec(){
+  const base=_cfpOdds(_cfpBracketTree(),null);if(!base)return null;
+  const official=_cfpOfficial();
+  const field=base.teams.slice().sort((a,b)=>a.seed-b.seed),top=Math.max(...field.map(t=>t.title))||1;
+  const row=t=>({name:t.name,rank:t.seed,frac:t.title/top,good:true,value:_cfpPct(t.title)+'%',meta:t.seed<=4?'Bye':`Rating ${t.rating.toFixed(1)}`});
+  const source=typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'&&MATCHDAY_CFB_BRACKET_SOURCE?MATCHDAY_CFB_BRACKET_SOURCE:'the AP Poll';
+  return {title:official?'Playoff field':'Projected playoff field',
+    sub:official?`Chance to win the title, from Matchday's power rating`:`Seeded from ${source} · chance to win the title, from Matchday's power rating`,
+    lists:[{label:'Seeds 1–6',rows:field.slice(0,6).map(row)},{label:'Seeds 7–12',rows:field.slice(6).map(row)}],
+    legend:[{text:official?'Title chance by seed':'Projection · not the official bracket'}]};
+}
+function _renderCFPBracket(host){
+  const official=_cfpOfficial();
   const nodes=_cfpBracketTree();
   if(!nodes.length){host.innerHTML='<div class="vhead">CFP Playoff</div><div class="empty">The playoff bracket is waiting for complete seed information.</div>';return}
   const trophy=`<g class="cfpTrophy" transform="translate(720 151)" aria-hidden="true"><path d="M 0 -39 C -34 -13 -26 12 0 28 C 26 12 34 -13 0 -39 Z M 0 -29 V 17 M -8 -12 H 8 M -8 -3 H 8 M -8 6 H 8 M -13 23 L -9 47 H 9 L 13 23 M -20 49 H 20"/><path d="M -26 56 H 26"/></g>`;
-  host.innerHTML=`<section class="cfpShell"><header class="cfpHero"><div><span class="cfpEyebrow">College Football Playoff</span><h2>The Road to a Champion</h2></div><span class="cfpBadge">${official?'Playoff bracket':'Projected field'}</span></header>${official?'':`<p class="hint">Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the AP Poll'}. Conference champions remain projected; this is not the official CFP bracket.</p>`}${_cfpResponsiveBracket(nodes,trophy)}<div class="cfpCanvas"><svg class="cfpDiagram" viewBox="17 96 1406 432" role="img" aria-labelledby="cfp-title cfp-description"><title id="cfp-title">Connected College Football Playoff bracket</title><desc id="cfp-description">${official?'Official matchups and unresolved paths.':`Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the current AP Poll'}. Not the official CFP bracket.`} Seeds 1–4 enter in the quarterfinals. First-round games on the outside feed quarterfinals, then semifinals, and the championship in the center. ${esc(nodes.map(n=>n.label+': '+n.teams.map(t=>(t.seed?'seed '+t.seed+' ':'')+t.name).join(' versus ')).join('. '))}</desc>${trophy}<text x="720" y="238" text-anchor="middle" class="cfpChampLabel">NATIONAL CHAMPIONSHIP</text>${nodes.map(n=>_cfpSvgConnector(n,nodes)).join('')}${nodes.map(_cfpSvgCard).join('')}<text x="720" y="418" text-anchor="middle" class="cfpCenterNote">TWO SIDES. ONE CHAMPION.</text><text x="720" y="440" text-anchor="middle" class="cfpCenterSub">Follow the lines to the title.</text></svg></div><footer class="cfpFoot"><span><i aria-hidden="true"></i> Winner advances along the connected path</span><span>12 teams · 4 rounds · No reseeding</span></footer>${_cfpOddsBlock(nodes,official)}${_cfpOutRow(nodes,official)}</section>`;
+  host.innerHTML=`<section class="cfpShell"><header class="cfpHero"><div><span class="cfpEyebrow">College Football Playoff</span><h2>The Road to a Champion</h2></div><span class="cfpHeroSide"><span class="cfpBadge">${official?'Playoff bracket':'Projected field'}</span>${typeof rsShareBtn==='function'&&_cfpOdds(nodes,null)?rsShareBtn('cfp'):''}</span></header>${official?'':`<p class="hint">Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the AP Poll'}. Conference champions remain projected; this is not the official CFP bracket.</p>`}${_cfpResponsiveBracket(nodes,trophy)}<div class="cfpCanvas"><svg class="cfpDiagram" viewBox="17 96 1406 432" role="img" aria-labelledby="cfp-title cfp-description"><title id="cfp-title">Connected College Football Playoff bracket</title><desc id="cfp-description">${official?'Official matchups and unresolved paths.':`Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the current AP Poll'}. Not the official CFP bracket.`} Seeds 1–4 enter in the quarterfinals. First-round games on the outside feed quarterfinals, then semifinals, and the championship in the center. ${esc(nodes.map(n=>n.label+': '+n.teams.map(t=>(t.seed?'seed '+t.seed+' ':'')+t.name).join(' versus ')).join('. '))}</desc>${trophy}<text x="720" y="238" text-anchor="middle" class="cfpChampLabel">NATIONAL CHAMPIONSHIP</text>${nodes.map(n=>_cfpSvgConnector(n,nodes)).join('')}${nodes.map(_cfpSvgCard).join('')}<text x="720" y="418" text-anchor="middle" class="cfpCenterNote">TWO SIDES. ONE CHAMPION.</text><text x="720" y="440" text-anchor="middle" class="cfpCenterSub">Follow the lines to the title.</text></svg></div><footer class="cfpFoot"><span><i aria-hidden="true"></i> Winner advances along the connected path</span><span>12 teams · 4 rounds · No reseeding</span></footer>${_cfpOddsBlock(nodes,official)}${_cfpOutRow(nodes,official)}</section>`;
   _bowlSlateMount(host);
 
 }
