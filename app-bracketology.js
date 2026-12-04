@@ -138,11 +138,11 @@ window.MatchdayBracketology=(()=>{
     const columns=d.rounds.filter(r=>games.some(g=>g.round===r.key));
     const last=columns[columns.length-1],nextRound=last&&d.rounds[d.rounds.findIndex(r=>r.key===last.key)+1];
     const contenders=nextRound&&state.region?[...new Set(games.flatMap(g=>g.slots.map(s=>s.team_key).filter(Boolean)))]
-      .map(key=>({key,p:d.teams[key]?.odds?.rounds?.[nextRound.key]})).filter(t=>number(t.p)).sort((a,b)=>b.p-a.p).slice(0,6):[];
-    const favourites=contenders.length&&last.key==='E8'?`<section class="bkRound bkRegionOdds"><h3>Region favourites</h3><div class="bkSupport"><p class="bkHint">Chance to win the ${h(state.region)} and reach the ${h(nextRound.label)}.</p>${contenders.map(t=>`<div class="bkConferenceTeam">${teamButton(t.key)}<span>${odds(t.p)}</span></div>`).join('')}</div></section>`:'';
-    return `${nav}<p class="bkHint">Select a school for its résumé. Scroll inside the bracket to follow the rounds.</p><div class="bkBracketFrame" role="region" tabindex="0" aria-label="${h(state.region)} bracket, scroll horizontally"><div class="bkBracketColumns">${columns.map(r=>`<section class="bkRound"><h3>${h(r.label)}</h3><div class="bkGames">${games.filter(g=>g.round===r.key).map(g=>{
+      .map(key=>({key,p:d.teams[key]?.odds?.rounds?.[nextRound.key]})).filter(t=>number(t.p)).sort((a,b)=>b.p-a.p).slice(0,16):[];
+    const favourites=contenders.length&&last.key==='E8'?`<section class="bkRegionOdds"><h3>Region favourites</h3><div class="bkSupport"><p class="bkHint">Chance to win the ${h(state.region)} and reach the ${h(nextRound.label)}.</p>${contenders.map(t=>`<div class="bkConferenceTeam">${teamButton(t.key)}<span>${odds(t.p)}</span></div>`).join('')}</div></section>`:'';
+    return `${nav}<p class="bkHint">Select a school for its résumé. Scroll inside the bracket to follow the rounds.</p><div class="bkRegionLayout"><div class="bkBracketFrame" role="region" tabindex="0" aria-label="${h(state.region)} bracket, scroll horizontally"><div class="bkBracketColumns">${columns.map(r=>`<section class="bkRound"><h3>${h(r.label)}</h3><div class="bkGames">${games.filter(g=>g.round===r.key).map(g=>{
       return gameCard(g,d,true);
-    }).join('')}</div></section>`).join('')}${favourites}</div></div>`;
+    }).join('')}</div></section>`).join('')}</div></div>${favourites}</div>`;
   }
   // Outlined gold trophy in the football bracket's style: the basketball title
   // trophy's ball on a tall banded pedestal.

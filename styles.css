@@ -3062,7 +3062,7 @@ body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}
 .newsKind{font-family:var(--mono);font-size:var(--fs-3xs);font-weight:var(--fw-bold);letter-spacing:.08em;text-transform:uppercase;color:var(--nk);border:1px solid color-mix(in srgb,var(--nk) 45%,transparent);background:color-mix(in srgb,var(--nk) 12%,transparent);border-radius:999px;padding:3px 7px}
 
 /* A single, connected CFP diagram scales as a whole; it never becomes a scroller. */
-.cfpShell{--cfp-gold:#d6bd80;--cfp-line:#ad9563;padding:8px 0 16px}
+.cfpShell{--cfp-gold:var(--signal);--cfp-line:color-mix(in srgb,var(--signal) 45%,var(--line));padding:8px 0 16px}
 .cfpHero{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0 16px}
 .cfpEyebrow{font:var(--fw-semibold) var(--fs-2xs) var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--signal)}
 .cfpHero h2{font:var(--fw-heavy) var(--fs-title)/1.1 var(--display);letter-spacing:.02em;margin:8px 0 0}
@@ -3075,7 +3075,7 @@ body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}
 .cfpCardDivider{stroke:var(--line);stroke-width:1}
 .cfpSvgMeta{fill:var(--muted);font:var(--fw-semibold) var(--fs-2xs) var(--mono);letter-spacing:.7px}
 .cfpSvgBye{fill:var(--cfp-gold);font:var(--fw-medium) var(--fs-3xs) var(--mono)}
-.cfpSvgSeed{fill:var(--cfp-gold);font:var(--fw-bold) var(--fs-base) var(--mono)}
+.cfpSvgSeed{fill:var(--muted);font:var(--fw-bold) var(--fs-base) var(--mono)}
 .cfpLogoTile{fill:#e4eae5}
 .cfpSvgName{fill:var(--text);font:var(--fw-bold) var(--fs-base) var(--sans)}
 .cfpSvgPath .cfpSvgName{fill:var(--muted);font-weight:var(--fw-medium);font-size:var(--fs-sm)}
@@ -4148,7 +4148,7 @@ a.lnGo{text-decoration:none}
 .lnBody{padding:8px 28px 26px}
 .lnSection{padding:18px 0;border-bottom:1px solid var(--line)}
 .lnSection h3{margin:0 0 10px;font-family:var(--sans);font-size:var(--fs-lg);font-weight:var(--fw-semibold);color:var(--text)}
-.lnSection p{margin:0;font-family:var(--sans);font-size:var(--fs-lg);line-height:1.65;color:var(--text);max-width:64ch}
+.lnSection p{margin:0;font-family:var(--sans);font-size:var(--fs-lg);line-height:1.65;color:var(--text)}.lnSection .lnBars+p{margin-top:12px}
 .lnNote{margin-top:10px!important;font-size:var(--fs-md)!important;color:var(--muted)!important}
 .lnBars{display:flex;flex-direction:column;gap:8px}
 .lnBar{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) 56px;align-items:center;gap:12px}
@@ -4873,3 +4873,12 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .homeRootTile>strong{font:var(--fw-bold) var(--fs-xl)/1 var(--mono);color:var(--win);white-space:nowrap}
 .homeRootTile>strong small{color:var(--muted);font-size:var(--fs-xs);font-weight:var(--fw-semibold)}
 @media(max-width:1100px){.homeRootRow{grid-template-columns:1fr}.homeRootTile:last-child{grid-column:auto}}
+/* Model–market watch: a long school name wraps onto a second line instead of
+   being cut mid-word ("Tennessee St…") while the row had room below it. */
+#view-news .rsWatchTeams .rsLogoName,#view-news .rsWatchTeams .rsWN{white-space:normal;overflow:visible;text-overflow:clip}
+#view-news .rsWatchTeams .rsWN{line-height:1.2;overflow-wrap:break-word}
+/* Laptop widths: the watch list takes the whole row so each game stays on one
+   line (stacking the teams read as wrapped, owner 2026-12-04), and the graded
+   bars sit beneath it, side by side. Phones keep their own layout. */
+#view-news .rsBlock:has(.rsWatchList){container-type:inline-size}
+@media(min-width:901px){@container (max-width:1180px){#view-news .rsBlock:has(.rsWatchList) .rsSplit{grid-template-columns:1fr;gap:18px;margin-top:0}#view-news .rsSplitSide:has(.rsHistBars){border-left:0;padding-left:0;border-top:1px solid var(--line2);padding-top:16px}#view-news .rsHistBars{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px}#view-news .rsHistBars .rsHistHead{grid-column:1/-1}#view-news .rsHistBars .rsSplitBar{grid-template-columns:minmax(0,1fr) minmax(60px,1fr) 44px}}}

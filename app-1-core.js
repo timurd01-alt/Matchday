@@ -157,7 +157,7 @@ function safeView(v){v=VIEW_ALIASES[v]||v;return VIEWS.has(v)?v:'home';}
 const SPORT_KIND={ncaaf:'college',ncaam:'college_basketball'};
 function currentSportKey(){const m=(DATA_FILE||'').match(/data_(\w+)\.json/);return m?m[1]:'';}
 function navProfile(){return SPORT_KIND[currentSportKey()]||'college';}
-const NAV_LABELS={college:{home:'Home',matches:'Games',groups:'Rankings',standings:'Conference Standings',news:'Research',bracket:'CFP Playoff'},college_basketball:{home:'Home',matches:'Games',groups:'Rankings',standings:'Conference Standings',news:'Research',bracket:'Bracketology'}};
+const NAV_LABELS={college:{home:'Home',matches:'Games',groups:'Rankings',standings:'Standings',news:'Research',bracket:'CFP Playoff'},college_basketball:{home:'Home',matches:'Games',groups:'Rankings',standings:'Standings',news:'Research',bracket:'Bracketology'}};
 function tottTitle(){return 'Team of the Tournament'}
 function applySportNav(){
   const prof=navProfile();
