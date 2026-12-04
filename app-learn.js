@@ -18,6 +18,12 @@
     if(h==null||a==null||h===a||r.home_score===r.away_score)return;n++;if((h>a)===(r.home_score>r.away_score))w++});return n>=50?{n,pct:Math.round(w/n*100)}:null};
   const mark=n=>typeof teamMark==='function'?teamMark(n):'';
   const f1=v=>Number(v).toFixed(1);
+  // Bracketology's snapshot loads on demand; a lesson that reads it re-renders once it arrives.
+  let BRK=null;
+  const loadBrk=()=>window.MatchdayBracketology?.snapshot?.().then(d=>{if(d)BRK=d;return BRK}).catch(()=>BRK)||Promise.resolve(BRK);
+  // Each conference's tournament favourite and its chance, shortest odds first.
+  const confFavs=()=>(BRK?.conferences||[]).map(c=>{const e=Object.entries(c.auto_bid_odds||{}).sort((x,y)=>y[1]-x[1])[0];
+    return e?{conf:c.conference,name:BRK.teams?.[e[0]]?.team_name||'',p:e[1]}:null}).filter(x=>x&&x.name).sort((x,y)=>y.p-x.p);
 
   const bars=(rows,{max,fmt=f1,tone='signal'}={})=>{
     const top=max??Math.max(...rows.map(r=>Math.abs(r.value)),1);
@@ -124,6 +130,15 @@
       ['Using the numbers','Bracketology shows each team\'s chance to reach every round, which already multiplies those chances through every possible path. For a single game, the Matchup tool in Rankings gives each team\'s chance on a neutral floor.'],
       ['Picking for a pool','In a pool, the champion pick decides the most points. Taking the team with the best chance to win it all is the steady choice; a less popular team with a close chance can pay off in a big pool, because fewer people share the pick.'],
       ['',goSport('bracket','ncaam','Open basketball Bracketology')]]},
+    {id:'conftourney',title:'Conference tournaments',hook:'One automatic bid per conference, and rarely a safe bet who takes it.',needs:'bracket',
+     figure:()=>{const f=confFavs(),n=f.filter(x=>x.p<.5).length;return f.length?{big:`${n} of ${f.length}`,cap:'conference favorites under 50% to win their tournament'}:null},
+     sections:()=>{const f=confFavs(),n=f.filter(x=>x.p<.5).length,sims=Number(BRK?.simulations);return [
+      ['The automatic bid','Every Division I conference sends the winner of its conference tournament to the NCAA field. Win three or four games in a few days and a team is in, whatever its record before that week.'],
+      ['Why favorites lose','A conference tournament is a short bracket, often on back-to-back days. A team that is a 75% favorite in each of three games wins all three only about 42% of the time, because 0.75 × 0.75 × 0.75 is 0.42.'],
+      [f.length?'This season\'s strongest favorites':'',f.length?bars(f.slice(0,8).map(x=>({label:short(x.name),team:x.name,value:x.p*100})),{max:100,fmt:v=>`${Math.round(v)}%`})+`<p>${n} of ${f.length} conference favorites are under 50% to win their tournament.</p>`:''],
+      ['Bid thieves','When a conference\'s best team would make the field at-large anyway, an upset champion takes the automatic bid and the favorite still gets in. That leaves one fewer at-large place for the bubble, so bubble teams root for favorites in other conferences\' tournaments.'],
+      ['How Matchday projects it',`Bracketology plays every conference tournament in its own format, seeded by projected conference finish${Number.isFinite(sims)?`, ${sims.toLocaleString('en-US')} times`:''}. Each percentage is the share of those simulations a team wins.`],
+      ['',goSport('bracket','ncaam','Open basketball Bracketology')]]}},
   ];
 
   const GLOSSARY=[
@@ -189,7 +204,8 @@
     host.querySelector('.lnClose')?.focus();
   };
   window.__learnOpen=id=>{
-    const l=LESSONS.find(x=>x.id===id);if(l)showSheet(id,lessonHTML(l));
+    const l=LESSONS.find(x=>x.id===id);if(!l)return;showSheet(id,lessonHTML(l));
+    if(l.needs==='bracket'&&!BRK)loadBrk().then(d=>{if(d&&OPEN===id){const host=document.getElementById('learnModal'),y=host?.scrollTop||0;showSheet(id,lessonHTML(l));if(host)host.scrollTop=y}});
   };
 
   /* Findings: what Matchday tested and what held up, written for the public.
@@ -230,8 +246,8 @@
 
   window.renderLearn=function(){
     const host=document.getElementById('view-learn');if(!host)return;
-    const topics={rating:['Ratings','How team strength is measured.'],sos:['Schedule','Why the opponents matter as much as the record.'],probability:['Probability','What a win chance tells you—and what it cannot.'],market:['Market','How the model compares with sportsbook expectations.'],efficiency:['Football','Understand EPA, success rate and the story behind the score.'],basketball:['Basketball','Read the game through possessions, tempo and efficiency.'],preseason:['Preseason','Where the starting ratings come from, and why they change.'],scorecard:['Results','Follow every locked pick through to its final result.'],correlation:['Thinking','Why the stat that explains a win rarely predicts the next one.'],net:['Selection','How the committee reads a résumé: NET and quadrants.'],bracketguide:['March','Seeds, upsets and how chances shrink round by round.']};
-    const icons={rating:'M5 19V13M12 19V8M19 19V4',sos:'M4 18l5-5 4 2 7-10M15 5h5v5',probability:'M12 3a9 9 0 1 0 9 9h-9V3Zm4 0v5h5',market:'M4 8h16M4 16h16M7 5 4 8l3 3M17 13l3 3-3 3',efficiency:'M4 17C4 8 8 4 20 4c0 12-4 16-16 16v-3Zm5-2 6-6M9 10l5 5M12 7l5 5',basketball:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3v18M6 5c6 5 6 9 0 14M18 5c-6 5-6 9 0 14',preseason:'M5 5h14v16H5V5Zm3-2v4m8-4v4M5 10h14M9 15h6',scorecard:'M5 3h14v18H5V3Zm3 5 2 2 5-5M8 14h8M8 17h5',correlation:'M4 4v16h16M8 15h.01M11 11h.01M14 13h.01M17 7h.01',net:'M4 4h16v16H4zM12 4v16M4 12h16',bracketguide:'M3 5h5v4h4M3 19h5v-4h4M12 9v6h5M17 12h4'};
+    const topics={rating:['Ratings','How team strength is measured.'],sos:['Schedule','Why the opponents matter as much as the record.'],probability:['Probability','What a win chance tells you—and what it cannot.'],market:['Market','How the model compares with sportsbook expectations.'],efficiency:['Football','Understand EPA, success rate and the story behind the score.'],basketball:['Basketball','Read the game through possessions, tempo and efficiency.'],preseason:['Preseason','Where the starting ratings come from, and why they change.'],scorecard:['Results','Follow every locked pick through to its final result.'],correlation:['Thinking','Why the stat that explains a win rarely predicts the next one.'],net:['Selection','How the committee reads a résumé: NET and quadrants.'],bracketguide:['March','Seeds, upsets and how chances shrink round by round.'],conftourney:['Conferences','Automatic bids, upset champions and bid thieves.']};
+    const icons={rating:'M5 19V13M12 19V8M19 19V4',sos:'M4 18l5-5 4 2 7-10M15 5h5v5',probability:'M12 3a9 9 0 1 0 9 9h-9V3Zm4 0v5h5',market:'M4 8h16M4 16h16M7 5 4 8l3 3M17 13l3 3-3 3',efficiency:'M4 17C4 8 8 4 20 4c0 12-4 16-16 16v-3Zm5-2 6-6M9 10l5 5M12 7l5 5',basketball:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3v18M6 5c6 5 6 9 0 14M18 5c-6 5-6 9 0 14',preseason:'M5 5h14v16H5V5Zm3-2v4m8-4v4M5 10h14M9 15h6',scorecard:'M5 3h14v18H5V3Zm3 5 2 2 5-5M8 14h8M8 17h5',correlation:'M4 4v16h16M8 15h.01M11 11h.01M14 13h.01M17 7h.01',net:'M4 4h16v16H4zM12 4v16M4 12h16',bracketguide:'M3 5h5v4h4M3 19h5v-4h4M12 9v6h5M17 12h4',conftourney:'M8 4h8v5a4 4 0 0 1-8 0V4ZM12 13v4M8 20h8M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4'};
     const cards=LESSONS.map(l=>{
       const [category,description]=topics[l.id];
       return `<button type="button" class="lnCard" onclick="window.__learnOpen('${l.id}')"><span class="lnTopic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[l.id]}"/></svg>${category}</span><strong>${esc(l.title)}</strong><span class="lnDescription">${esc(description)}</span><span class="lnRead">Explore topic <span aria-hidden="true">↗</span></span></button>`;
