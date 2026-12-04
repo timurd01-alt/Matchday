@@ -1632,7 +1632,7 @@ function rsContender(){
   const D=rsContenderData();
   return `<section class="rsBlock rsSpan8 rsChartBlock rsZoomBlock rsContender" data-chart="contender" data-zoom="all">${rsTop('Contender zone','blend',`${c.pts.length} teams · median ${D.roadGames} road game${D.roadGames===1?'':'s'}`,'','contender')}`
     +`<div class="rsZoomHead"></div><div class="rsPlot">${rsZoomCharts(c,'all')}</div>`
-    +`<div class="rsLegend"><span><i class="rsZoneKey" aria-hidden="true"></i>Top 5% in rating and road form</span><span>Road form: away results, opponent-adjusted</span><span>Tap the zone to zoom in</span></div>`
+    +`<div class="rsLegend"><span><i class="rsZoneKey" aria-hidden="true"></i>Top 5% in rating and road form</span><span>Road form: away results, opponent-adjusted</span><span>Tap the zone to zoom in</span>${rsLogoToggle(false)}</div>`
     +`<div class="rsReadout" aria-live="polite">Tap any team to see its numbers.</div></section>`;
 }
 function rsContenderNotes(){
@@ -1656,8 +1656,16 @@ function rsContenderNotes(){
 function rsZoomBlock(kind,c,title,chip,aside){
   return `<section class="rsBlock rsSpan8 rsChartBlock rsZoomBlock" data-chart="${kind}" data-zoom="all">${rsTop(title,chip,aside,'',kind)}`
     +`<div class="rsZoomHead"></div><div class="rsPlot">${rsZoomCharts(c,'all')}</div>`
-    +`<div class="rsLegend">${currentSportKey()==='ncaam'?'<span>Basketball teams</span>':'<span><i class="dotKeyP"></i>Power Four</span><span><i class="dotKeyG"></i>Group of Five</span>'}<span>Logos: top 10 · tap a corner to zoom in</span></div><div class="rsReadout" aria-live="polite">Tap any team to see its numbers.</div>`
+    +`<div class="rsLegend">${currentSportKey()==='ncaam'?'<span>Basketball teams</span>':'<span><i class="dotKeyP"></i>Power Four</span><span><i class="dotKeyG"></i>Group of Five</span>'}<span class="rsLogoNote">${rsLogoNote('all',false)}</span>${rsLogoToggle(false)}</div><div class="rsReadout" aria-live="polite">Tap any team to see its numbers.</div>`
     +`</section>`;
+}
+/* Every team's logo, on the full chart as well as in a zoomed corner (owner,
+   2026-12-04): one switch in the legend line, so it adds no row of its own. */
+function rsLogoToggle(all){
+  return `<button type="button" class="rsZoomBack rsLogoToggle" aria-pressed="${all}" onclick="rsZoomAllLogos(this)">${all?'Fewer logos':'Show all logos'}</button>`;
+}
+function rsLogoNote(key,all){
+  return all?'Logos: every team':key==='all'?'Logos: top 10 · tap a corner to zoom in':'Logos: top 40 in this corner';
 }
 function rsZoomCharts(c,key){
   // Wide for desktop, mid for tablets, tall for phones (CSS shows one). The
@@ -1676,10 +1684,12 @@ function rsZoomDraw(c,key,W,H,PL,PR,PT,PB,cls){
   let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const px=(x1-x0)*.06||1,py=(y1-y0)*.06||1;x0-=px;x1+=px;y0-=py;y1+=py;
   const sx=v=>PL+(v-x0)/((x1-x0)||1)*(W-PL-PR),sy=v=>H-PB-(v-y0)/((y1-y0)||1)*(H-PT-PB);
-  const wide=W>500,L=zoom?(wide?30:24):(wide?24:17);
+  // Every logo on the full chart: smaller marks, nudged apart like a crowded corner.
+  const all=!zoom&&!!c.allLogos;
+  const wide=W>500,L=zoom?(wide?30:24):all?(wide?18:13):(wide?24:17);
   // A basketball corner holds ~165 teams; every one as a logo was a solid
   // wall. Past ZOOM_LOGOS, the best-ranked keep logos and the rest are dots.
-  const ZOOM_LOGOS=40,dense=zoom&&set.length>ZOOM_LOGOS,crowded=dense&&!c.allLogos;
+  const ZOOM_LOGOS=40,crowded=zoom&&set.length>ZOOM_LOGOS&&!c.allLogos,dense=(zoom&&set.length>ZOOM_LOGOS)||all;
   const logoCut=crowded?set.map(p=>Number(p.row?.rank)||999).sort((a,b)=>a-b)[ZOOM_LOGOS-1]:Infinity;
   let g=`<line class="scAx" x1="${PL}" y1="${H-PB}" x2="${W-PR}" y2="${H-PB}"/><line class="scAx" x1="${PL}" y1="${PT}" x2="${PL}" y2="${H-PB}"/>`
     +rsAxisTicks(sx,sy,x0,x1,y0,y1,W,H,PL,PB,c.fx,c.fy);
@@ -1703,7 +1713,7 @@ function rsZoomDraw(c,key,W,H,PL,PR,PT,PB,cls){
   // Logos are nudged apart so overlapping teams stay visible; the nudge is a
   // few pixels, about one logo width at most.
   const rank=p=>Number(p.row?.rank)||999;
-  const pts=set.map(p=>({p,x:sx(p.x),y:sy(p.y),logo:zoom?rank(p)<=logoCut:c.logoIf?c.logoIf(p):rank(p)<=10}));
+  const pts=set.map(p=>({p,x:sx(p.x),y:sy(p.y),logo:zoom?rank(p)<=logoCut:all||(c.logoIf?c.logoIf(p):rank(p)<=10)}));
   const logos=pts.filter(q=>q.logo),gap=L*(dense?1.02:.92);
   const clampX=v=>Math.max(PL+L/2,Math.min(W-PR-L/2,v)),clampY=v=>Math.max(PT+L/2,Math.min(H-PB-L/2,v));
   for(let it=0;it<(dense?90:40);it++){for(let a=0;a<logos.length;a++)for(let b=a+1;b<logos.length;b++){
@@ -1726,15 +1736,20 @@ function rsZoomDraw(c,key,W,H,PL,PR,PT,PB,cls){
 }
 function rsZoomLogoNext(img){
   const rest=String(img.dataset.fb||'').split('|').filter(Boolean);
-  if(rest.length){img.dataset.fb=rest.slice(1).join('|');img.setAttribute('href','team-logos/'+rest[0])}
-  else img.remove();
+  if(rest.length){img.dataset.fb=rest.slice(1).join('|');img.setAttribute('href','team-logos/'+rest[0]);return}
+  // No logo on file: the team stays on the chart as a plain dot.
+  const w=Number(img.getAttribute('width'))||0,dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  dot.setAttribute('cx',(Number(img.getAttribute('x'))+w/2).toFixed(1));
+  dot.setAttribute('cy',(Number(img.getAttribute('y'))+w/2).toFixed(1));
+  dot.setAttribute('r','3.4');dot.setAttribute('class','dotG');
+  img.replaceWith(dot);
 }
-// Crowded corners show 40 logos by default; this switches to every team's logo
-// (and back) for the current zoom.
-function rsZoomAllLogos(el,key){
+// The full chart shows the top 10 logos and a crowded corner the top 40 by
+// default; this switches to every team's logo (and back), kept across zooms.
+function rsZoomAllLogos(el){
   const block=el.closest('.rsZoomBlock');if(!block)return;
   block.dataset.allLogos=block.dataset.allLogos==='1'?'0':'1';
-  rsZoomSet(el,key);
+  rsZoomSet(el,block.dataset.zoom||'all');
 }
 function rsZoomSet(el,key){
   const block=el.closest('.rsZoomBlock');if(!block)return;
@@ -1744,8 +1759,11 @@ function rsZoomSet(el,key){
   block.querySelector('.rsPlot').innerHTML=rsZoomCharts(c,key);
   const n=key==='all'?0:block.querySelectorAll('.rsTall [data-team]').length;
   block.querySelector('.rsZoomHead').innerHTML=key==='all'?''
-    :`<button type="button" class="rsZoomBack" onclick="rsZoomSet(this,'all')">‹ All teams</button><span>${esc(c.groups[key])} · ${n} teams${n>40&&!c.allLogos?' · logos for the top 40, dots for the rest':''}</span>`
-      +(n>40?`<button type="button" class="rsZoomBack" onclick="rsZoomAllLogos(this,'${key}')">${c.allLogos?'Top 40 logos only':`Show all ${n} logos`}</button>`:'');
+    :`<button type="button" class="rsZoomBack" onclick="rsZoomSet(this,'all')">‹ All teams</button><span>${esc(c.groups[key])} · ${n} teams${n>40&&!c.allLogos?' · logos for the top 40, dots for the rest':''}</span>`;
+  const toggle=block.querySelector('.rsLogoToggle');
+  if(toggle)toggle.outerHTML=rsLogoToggle(c.allLogos);
+  const note=block.querySelector('.rsLogoNote');
+  if(note)note.textContent=rsLogoNote(key,c.allLogos);
 }
 /* What the chart shows, stated: the two quadrants that matter and the
    top-25 extremes, all read from the same rows the chart plots. */

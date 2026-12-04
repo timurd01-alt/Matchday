@@ -4434,7 +4434,12 @@ a.lnGo{text-decoration:none}
 .h2h{display:grid;gap:10px}
 .h2hRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;gap:12px}
 .h2hRow>b{min-width:0;font-weight:var(--fw-bold)}
-.h2hRow>b:last-child{text-align:right}
+/* Each row reads like a scoreboard: the two numbers sit either side of the
+   label rather than at the panel's far edges, where a 76.6% and its 23.4%
+   were a whole screen apart. The bar below still spans the panel. */
+.h2hRow>b:first-child{text-align:right}
+.h2hRow>b:last-child{text-align:left}
+.h2hRow>span{min-width:9.5em}
 .h2hRow>span{color:var(--muted);font-family:var(--mono);font-size:var(--fs-2xs);font-weight:var(--fw-semibold);letter-spacing:.08em;text-transform:uppercase;text-align:center;white-space:nowrap}
 .h2hTeams>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-family:var(--display);font-size:var(--fs-lg);letter-spacing:.02em;text-transform:uppercase}
 .h2hWin>b{color:var(--text);font-family:var(--mono);font-size:var(--fs-hero);line-height:1}
@@ -4851,3 +4856,20 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 @media(max-width:640px){.pollTable.teamGames :is(th,td),.pollTable.teamFactors :is(th,td){display:table-cell;padding:7px 6px}}
 .teamGames td:first-child,.teamGames td:nth-child(3){white-space:nowrap}
 @media(max-width:520px){.teamStats,.teamHistoryTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.teamsTools input{width:100%}}
+/* Did the market come around: the Legal link sits at the end of the key row. */
+.scMoveBar{display:flex;height:10px;margin-top:8px;border-radius:999px;overflow:hidden;background:var(--bg2);border:1px solid var(--line)}.scMoveBar i{display:block;height:100%}.scMoveToward{background:var(--win)}.scMoveFlat{background:var(--bg2)}.scMoveAway{background:var(--muted)}.scMoveBlock .scVs+.scRange{margin-top:14px}
+.scMoveLegal{margin-left:auto;color:var(--muted);font-size:var(--fs-xs)}.scMoveLegal:hover{color:var(--signal)}
+/* Rooting guide (basketball, Your team): one boxed row of compact tiles under
+   the team's board, one per game, each with the field odds if the game goes
+   the other way and then your way. Percentages are results-green. */
+.homeRooting{display:grid;gap:8px;margin-top:12px}
+.homeRooting[hidden]{display:none}
+.homeRooting>.homeStakesHead{padding:0 2px}
+.homeRootRow{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));overflow:hidden;border:1px solid var(--line);border-radius:var(--r)}
+.homeRootTile{display:grid;grid-template-columns:minmax(0,max-content) minmax(48px,1fr) auto;align-items:center;gap:16px;min-width:0;padding:12px 16px;box-shadow:-1px 0 0 var(--line),0 -1px 0 var(--line)}.homeRootTile:last-child{grid-column:span var(--last,1)}.homeRootBar{position:relative;display:block;height:8px;border-radius:999px;background:var(--bg2);border:1px solid var(--line)}.homeRootBar>i{position:absolute;top:0;bottom:0;border-radius:999px;background:color-mix(in srgb,var(--win) 35%,transparent)}.homeRootBar>em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--win);transform:translateX(-50%)}
+.homeRootTile>span{display:grid;gap:3px;min-width:0}
+.homeRootTile b{font-family:var(--sans);font-size:var(--fs-base);font-weight:var(--fw-bold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.homeRootTile span>small{color:var(--muted);font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.homeRootTile>strong{font:var(--fw-bold) var(--fs-xl)/1 var(--mono);color:var(--win);white-space:nowrap}
+.homeRootTile>strong small{color:var(--muted);font-size:var(--fs-xs);font-weight:var(--fw-semibold)}
+@media(max-width:1100px){.homeRootRow{grid-template-columns:1fr}.homeRootTile:last-child{grid-column:auto}}

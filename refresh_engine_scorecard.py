@@ -12,6 +12,8 @@ from pathlib import Path
 import sqlite3
 import sys
 
+import check_handoff_integrity
+
 
 # A card still pending six hours after tip-off is overdue. A few are normal: an
 # exhibition opponent ESPN names differently from the odds feed, or a game the
@@ -42,12 +44,25 @@ def overdue_cards(card, now):
     return overdue, graded
 
 
+def duplicates_removed(old, card):
+    """How many more duplicate copies of a game the new card leaves uncounted."""
+    before = (old.get('totals') or {}).get('duplicate_cards_not_counted') or 0
+    after = (card.get('totals') or {}).get('duplicate_cards_not_counted') or 0
+    return max(0, int(after) - int(before))
+
+
 def merge_scorecard(document, exported, sport, now):
     card = deepcopy(exported['sports'][sport])
     if not card.get('available'):
         raise ValueError('Engine scorecard is unavailable; retaining published record')
     old = document.get('scorecard', {}).get('sports', {}).get(sport, {})
-    if card['record']['picks'] < old.get('record', {}).get('picks', 0):
+    # A graded record may only shrink by the duplicate copies the engine newly
+    # stopped counting (one card per game, engine cf3c2d7). Without this the
+    # 2026-12-03 duplicate fix could never publish: every export after it
+    # counted 64 fewer copies, and this guard refused each one as data loss,
+    # so the site kept showing the games graded twice.
+    allowance = duplicates_removed(old, card)
+    if card['record']['picks'] + allowance < old.get('record', {}).get('picks', 0):
         raise ValueError('Graded record shrank; manual review required')
     # The Scorecard, Research and Learn pages read the record against the
     # market: agreed vs disagreed with the lock-time price, and the outright
@@ -61,8 +76,15 @@ def merge_scorecard(document, exported, sport, now):
         raise ValueError('Engine card lacks outright market disagreements; retaining published record')
     for key in ('agreed_with_market', 'disagreed_with_market'):
         before = ((old.get('versus_market') or {}).get(key) or {}).get('picks', 0)
-        if market[key]['picks'] < before:
+        if market[key]['picks'] + allowance < before:
             raise ValueError('Market split ' + key + ' shrank; manual review required')
+    # Never publish a game graded twice (2026-12-03: 64 were). The engine stops
+    # a second lock and counts one card per game; this is the independent
+    # check, and it keeps the last good record live instead.
+    twins = check_handoff_integrity.duplicate_games(card, sport)
+    if twins:
+        raise ValueError('%d games graded twice; retaining published record (first: %s)'
+                         % (len(twins), twins[0]))
     overdue, graded = overdue_cards(card, now)
     if len(overdue) > max(OVERDUE_FLOOR, OVERDUE_SHARE * graded):
         raise ValueError('%d overdue ungraded cards against %d graded this week (first: %s); '

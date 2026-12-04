@@ -12,7 +12,13 @@
    one finding or a short list, never a whole table; no bookmaker names or
    prices; the badge, the date and "independent, not affiliated" always. */
 const RS_SHARE_SITE='matchdayterminal.com';
-const RS_SHARE_SIZES={wide:[1200,675],square:[1080,1080]};
+/* Social formats, not a square: a square card of a wide chart left bands of
+   empty space (owner, 2026-12-04). Each shape draws the chart at its own
+   proportions, so a tall card gets a tall chart.
+   x: 16:9, the X / link-preview shape. portrait: 4:5, the tallest feed post
+   (Instagram, Threads, Facebook). story: 9:16, TikTok, Reels and Stories. */
+const RS_SHARE_SIZES={x:[1200,675],portrait:[1080,1350],story:[1080,1920]};
+const RS_SHARE_SHAPES=[['x','X · 16:9'],['portrait','Portrait · 4:5'],['story','TikTok / Story · 9:16']];
 const RS_SHARE_SCALE=2;
 const RS_SHARE_LOGOS=new Map();
 // Card kinds: zoomable scatters share one painter; bar lists share another.
@@ -223,14 +229,14 @@ function rsShareScatterText(kind,spec){
   const sub=key==='all'?base:shown<zoomN?`${c.groups[key]} · top ${shown} of ${zoomN} teams by power rating`:`${c.groups[key]} · ${zoomN} teams`;
   if(key!=='all')return {sub,legend:kind==='contender'?[{zone:true,text:'Top 5% in rating and road form'}]:[{text:'Zoomed into one corner of the chart'}]};
   const football=currentSportKey()!=='ncaam';
-  const legend=kind==='contender'?[{zone:true,text:'Top 5% in rating and road form'},{text:'Logos: zone and top 10'}]
+  const legend=kind==='contender'?[{zone:true,text:'Top 5% in rating and road form'},{text:c.allLogos?'Logos: every team':'Logos: zone and top 10'}]
     :[...(football?[{dot:rsShareCss('--muted'),text:'Power Four'},{dot:rsShareCss('--faint'),ring:true,text:'Group of Five'}]:[]),
-      {text:key==='all'?'Logos: top 10 · lines are medians':'Zoomed into one corner of the chart'}];
+      {text:key==='all'?`${c.allLogos?'Logos: every team':'Logos: top 10'} · lines are medians`:'Zoomed into one corner of the chart'}];
   return {sub,legend};
 }
 
 /* Bar cards: two short ranked lists with a bar per row. Side by side on the
-   wide card, stacked on the square one. */
+   wide card, stacked on the tall ones. */
 function rsShareDefenceBars(){
   const D=typeof rsDefenceData==='function'?rsDefenceData():null;if(!D)return null;
   const max=Math.max(...[...D.best,...D.worst].map(r=>Math.abs(r.v)))||1;
@@ -255,7 +261,10 @@ async function rsSharePaintBars(ctx,box,spec){
   const colW=side?(box.w-48)/2:box.w;
   const rowsPer=Math.max(...spec.lists.map(l=>l.rows.length));
   const headH=30,blocks=side?1:spec.lists.length;
-  const rowH=Math.min(46,(box.h-blocks*headH-(blocks-1)*14)/(side?rowsPer:spec.lists.reduce((a,l)=>a+l.rows.length,0)));
+  // A tall card (portrait, story) lets rows grow to fill it instead of
+  // leaving the lower half empty; the type and logos scale with the row.
+  const tall=box.h>box.w*1.05;
+  const rowH=Math.min(tall?96:46,(box.h-blocks*headH-(blocks-1)*14)/(side?rowsPer:spec.lists.reduce((a,l)=>a+l.rows.length,0)));
   const logos=await Promise.all(spec.lists.flatMap(l=>l.rows).map(r=>rsShareTeamLogo(r.name)));
   let li=0;
   spec.lists.forEach((list,i)=>{
@@ -263,18 +272,18 @@ async function rsSharePaintBars(ctx,box,spec){
     let y=box.y+(side?0:spec.lists.slice(0,i).reduce((a,l)=>a+headH+14+l.rows.length*rowH,0));
     rsShareText(ctx,list.label.toUpperCase(),x,y+16,{font:`700 13px ${M}`,color:C.signal,spacing:1.3});
     y+=headH;
-    const logoS=Math.min(28,rowH-8),nameW=colW*.34,valueW=86,metaW=side?110:150;
+    const logoS=Math.min(tall?48:28,rowH-8),nameW=colW*.34,valueW=tall?110:86,metaW=side?110:tall?190:150;
     const barX=x+36+logoS+10+nameW,barW=colW-(barX-x)-valueW-metaW-12;
     list.rows.forEach((r,j)=>{
       const cy=y+j*rowH+rowH/2,logo=logos[li++];
       rsShareText(ctx,String(j+1),x,cy+5,{font:`600 14px ${M}`,color:C.faint});
       if(logo)ctx.drawImage(logo,x+30,cy-logoS/2,logoS,logoS);else rsShareMonogram(ctx,r.name,x+30,cy-logoS/2,logoS);
-      const nf=`700 ${Math.round(Math.min(24,rowH*.55))}px ${Sx}`;
+      const nf=`700 ${Math.round(Math.min(tall?36:24,rowH*.55))}px ${Sx}`;
       rsShareText(ctx,rsShareFit(ctx,rsShortName(r.name),nf,nameW-8),x+30+logoS+10,cy+7,{font:nf,color:C.text});
       ctx.fillStyle=track;ctx.beginPath();ctx.roundRect(barX,cy-5,barW,10,5);ctx.fill();
       ctx.fillStyle=r.good?win:loss;ctx.beginPath();ctx.roundRect(barX,cy-5,Math.max(6,barW*r.frac),10,5);ctx.fill();
-      rsShareText(ctx,r.value,barX+barW+12+valueW-8,cy+6,{font:`700 16px ${M}`,color:r.good?win:loss,align:'right'});
-      rsShareText(ctx,r.meta,x+colW,cy+5,{font:`500 13px ${M}`,color:C.muted,align:'right'});
+      rsShareText(ctx,r.value,barX+barW+12+valueW-8,cy+6,{font:`700 ${tall?22:16}px ${M}`,color:r.good?win:loss,align:'right'});
+      rsShareText(ctx,r.meta,x+colW,cy+5,{font:`500 ${tall?17:13}px ${M}`,color:C.muted,align:'right'});
       if(j<list.rows.length-1){ctx.fillStyle=C.line;ctx.fillRect(x,y+(j+1)*rowH,colW,1)}
     });
   });
@@ -282,7 +291,7 @@ async function rsSharePaintBars(ctx,box,spec){
 
 async function rsShareRender(kind,block,shape){
   const K=RS_SHARE_KINDS[kind];if(!K)return null;
-  const [W,H]=RS_SHARE_SIZES[shape]||RS_SHARE_SIZES.wide;
+  const [W,H]=RS_SHARE_SIZES[shape]||RS_SHARE_SIZES.x;
   await rsShareFonts();
   const canvas=document.createElement('canvas');canvas.width=W*RS_SHARE_SCALE;canvas.height=H*RS_SHARE_SCALE;
   const ctx=canvas.getContext('2d');ctx.scale(RS_SHARE_SCALE,RS_SHARE_SCALE);
@@ -309,7 +318,7 @@ function rsShareOpen(btn){
   const canFiles=typeof navigator.canShare==='function'&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]});
   const canCopy=typeof ClipboardItem!=='undefined'&&!!navigator.clipboard?.write;
   wrap.innerHTML=`<div class="rsShareShapes" role="group" aria-label="Image shape">`
-    +`<button type="button" class="rsFilterChip" data-shape="wide" aria-pressed="true">Wide</button><button type="button" class="rsFilterChip" data-shape="square" aria-pressed="false">Square</button></div>`
+    +RS_SHARE_SHAPES.map(([key,label],i)=>`<button type="button" class="rsFilterChip" data-shape="${key}" aria-pressed="${i===0}">${label}</button>`).join('')+`</div>`
     +`<div class="rsSharePreview"><img alt="" hidden><span class="rsShareWait">Drawing the image…</span></div>`
     +`<div class="rsShareActions">${canFiles?'<button type="button" class="rsShareAct rsSharePrimary" data-act="share" disabled>Share</button>':''}`
     +`<button type="button" class="rsShareAct${canFiles?'':' rsSharePrimary'}" data-act="download" disabled>Download PNG</button>`
@@ -318,7 +327,7 @@ function rsShareOpen(btn){
   rsShowDialog(`Share · ${K.title}`,[wrap],btn);
   const status=wrap.querySelector('.rsShareStatus'),img=wrap.querySelector('img'),wait=wrap.querySelector('.rsShareWait');
   const acts=[...wrap.querySelectorAll('.rsShareAct')];
-  const state=RS_SHARE_STATE={kind,block,shape:'wide',blob:null,url:null,rev:0,title:K.title};
+  const state=RS_SHARE_STATE={kind,block,shape:'x',blob:null,url:null,rev:0,title:K.title};
   const draw=async()=>{
     const rev=++state.rev;state.blob=null;acts.forEach(a=>a.disabled=true);wait.hidden=false;status.textContent='';
     try{

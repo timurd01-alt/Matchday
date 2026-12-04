@@ -14,6 +14,11 @@ Each check is a failure that reached the site without anything stopping it:
   showed a 16.5-point margin against a 4.2-point reality, because the score
   was conditioned on the favourite winning while the model's own line said
   6.4. A shown score must stay close to the model line it is drawn from.
+* duplicate games -- 2026-12-03: 64 games were graded twice on the public
+  scorecard (a neutral-site game listed both ways round, a copy at a
+  placeholder or TV-moved kickoff). The engine now refuses a second lock and
+  counts one card per game, and this is the independent second check: no
+  scorecard reaches the site with the same game graded twice.
 
 Run with no arguments it checks trdlab_picks.json next to it and exits
 non-zero on a failure, which stops the Sunday ship before the push.
@@ -96,9 +101,71 @@ def margin_gap(doc: dict) -> tuple[float, int]:
     return (sum(gaps) / len(gaps) if gaps else 0.0), len(gaps)
 
 
+# Two teams never meet twice inside a day and a half (the engine's own rule).
+DUPLICATE_WINDOW_HOURS = 36
+
+
+def _sides(row: dict) -> tuple[str, str] | None:
+    away, sep, home = str(row.get("event_name") or "").partition(" at ")
+    return (away.strip(), home.strip()) if sep else None
+
+
+def _final(row: dict) -> tuple[str, ...] | None:
+    score = str(row.get("score") or "")
+    parts = [p.strip() for p in score.replace("-", "–").split("–")]
+    return tuple(sorted(parts)) if len(parts) == 2 and all(p.isdigit() for p in parts) else None
+
+
+def duplicate_games(card: dict, sport: str) -> list[str]:
+    """Graded rows that are one game counted twice.
+
+    Two rows within 36 hours are one game when both teams match in either
+    order, or when one team matches and the final is identical. Feeds spell
+    the same school differently ("Oregon St" / "Oregon State", "LIU" / "Long
+    Island University"), and the identical final is what catches those: a team
+    does not finish two different games inside a day and a half with the same
+    score.
+    """
+    import trdlab_handoff as th
+
+    def norm(name: str) -> str:
+        if sport == "ncaam":
+            name = th._BASKETBALL_SCHOOLS.get(name, name)
+        return th._normalize(name)
+
+    rows = []
+    for row in card.get("recent") or []:
+        sides, kickoff = _sides(row), _kickoff(row.get("starts_at"))
+        if row.get("result") not in ("win", "loss") or sides is None or kickoff is None:
+            continue
+        rows.append((kickoff, norm(sides[0]), norm(sides[1]), _final(row), row))
+    rows.sort(key=lambda r: r[0])
+    window = dt.timedelta(hours=DUPLICATE_WINDOW_HOURS)
+    out = []
+    for i, (ka, a1, a2, fa, ra) in enumerate(rows):
+        for kb, b1, b2, fb, rb in rows[i + 1:]:
+            if kb - ka > window:
+                break
+            same = th._compatible
+            both = (same(a1, b1) and same(a2, b2)) or (same(a1, b2) and same(a2, b1))
+            one = same(a1, b1) or same(a2, b2) or same(a1, b2) or same(a2, b1)
+            if both or (one and fa is not None and fa == fb):
+                out.append(f"{ra.get('event_name')} ({ra.get('starts_at')}) and "
+                           f"{rb.get('event_name')} ({rb.get('starts_at')})")
+    return out
+
+
 def check(doc: dict, now: dt.datetime, sports: set[str] | None = None) -> tuple[bool, list[str]]:
     """`sports` is what this ship publishes; None means every sport."""
     problems, notes = [], []
+    for sport, card in sorted(((doc.get("scorecard") or {}).get("sports") or {}).items()):
+        if sports is not None and sport not in sports:
+            continue
+        twins = duplicate_games(card, sport)
+        notes.append(f"{len(twins)} {sport} games graded twice on the scorecard")
+        if twins:
+            problems.append(f"{len(twins)} {sport} games are graded twice on the scorecard: "
+                            + "; ".join(twins[:8]))
     if sports is not None and "ncaaf" not in sports:
         notes.append("football rows are carried over unchanged; football checks skipped")
         gap, n = margin_gap(doc)

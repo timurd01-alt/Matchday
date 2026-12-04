@@ -1648,7 +1648,10 @@ function homeYourTeamHTML(){
     const cells=[homeYourChangedHTML(y,fmt),...(y.cards.length?y.cards.map(r=>homeStakesCardHTML(r)):[next]),...y.watch.map(r=>homeStakesCardHTML(r))];
     // What changed spans the grid's first row, so the columns are sized for
     // the game cards below it.
-    return `<section class="homeYourTeam" aria-label="${esc(y.name)}">${head}${homeStakesGridOpen(Math.max(1,cells.length-1))}${cells.join('')}</div></section>`;
+    // Basketball: the rooting guide fills in once bracketology has loaded, and
+    // stays hidden for a team with nothing that clears its noise floor.
+    const rooting=currentSportKey()==='ncaam'?`<div class="homeRooting" data-home-rooting="${esc(y.name)}" hidden></div>`:'';
+    return `<section class="homeYourTeam" aria-label="${esc(y.name)}">${head}${homeStakesGridOpen(Math.max(1,cells.length-1))}${cells.join('')}</div>${rooting}</section>`;
   }).join('')+`</div>`;
 }
 function homeWeekHTML(){
@@ -1670,7 +1673,49 @@ function homeWeekHTML(){
   return `<section class="homeWeek" data-home-week><div class="gamesSectionHead homeWeekHead"><div class="homeWeekTabs" role="tablist" aria-label="The week">${tabs}</div><div class="homeWeekMeta"><small>${esc(meta)}</small>${links}</div></div>`
     +`<div id="homeWeekPanel" role="tabpanel" aria-labelledby="homeWeekTab-${tab}">${body}</div></section>`;
 }
+/* Rooting guide (basketball): this week's games whose result moves a followed
+   team's NCAA tournament odds most, from bracketology's own simulated seasons
+   (the engine splits them by who won each game; nothing is computed here).
+   One compact row of tiles, one per game; the engine sends at most five. */
+function homeRootingHTML(rows,teams,name){
+  const nm=k=>esc(homeShort(teams[k]?.team_name||k));
+  const odds=v=>window.MatchdayBracketology?.formatOdds?window.MatchdayBracketology.formatOdds(v):Math.round(v*100)+'%';
+  const day=d=>{const t=Date.parse(String(d||'')+'T12:00:00Z');return Number.isFinite(t)?new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}):''};
+  const tiles=rows.map(r=>{
+    const own=r.own_game,root=teams[r.root_for]?.team_name;
+    const head=own?`${homeSame(root,name)?'Win':'Root for'} vs ${nm(r.against)}`:`Root for ${nm(r.root_for)}`;
+    const sub=own?day(r.date):`over ${nm(r.against)} · ${esc(day(r.date))}`;
+    const tip=`${homeShort(name)} makes the field in ${odds(r.if_root_wins)} of simulated seasons when ${homeShort(root)} wins, ${odds(r.if_root_loses)} when ${homeShort(teams[r.against]?.team_name||'')} wins.`;
+    // The swing drawn on a 0–100% track: from the odds if it goes the other way to the odds if it goes yours.
+    const pct=v=>Math.max(0,Math.min(100,Number(v)*100));
+    const lo=pct(r.if_root_loses),hi=pct(r.if_root_wins);
+    return `<div class="homeRootTile" title="${esc(tip)}"><span><b>${head}</b><small>${sub}</small></span>`
+      +`<i class="homeRootBar" aria-hidden="true"><i style="left:${lo}%;width:${Math.max(.5,hi-lo)}%"></i><em style="left:${hi}%"></em></i>`
+      +`<strong><small>${odds(r.if_root_loses)} →</small> ${odds(r.if_root_wins)}</strong></div>`;
+  }).join('');
+  // Up to three across; more fold onto two lines, the last tile widening so no cell sits empty.
+  const n=rows.length,cols=n<=3?n:Math.ceil(n/2),rest=n%cols;
+  return `<span class="homeStakesHead"><em>Rooting guide</em><small title="Share of simulated seasons ${esc(homeShort(name))} makes the NCAA field, if each game goes the other way, then your way. Read off bracketology's simulations; shown only when the difference is well clear of simulation noise.">Tournament odds if it goes your way</small></span>`
+    +`<div class="homeRootRow" style="--n:${cols};--last:${rest?cols-rest+1:1}">${tiles}</div>`;
+}
+function homeRootingHydrate(){
+  const hosts=[...document.querySelectorAll('[data-home-rooting]')];
+  if(!hosts.length||!window.MatchdayBracketology?.snapshot)return;
+  window.MatchdayBracketology.snapshot().then(data=>{
+    const teams=data?.teams||{},guide=data?.rooting||{};
+    hosts.forEach(host=>{
+      if(!host.isConnected)return;
+      const name=host.dataset.homeRooting;
+      const key=Object.keys(teams).find(k=>homeSame(teams[k].team_name,name));
+      const rows=key&&Array.isArray(guide[key])?guide[key].filter(r=>teams[r.root_for]&&teams[r.against]):[];
+      if(!rows.length)return;
+      host.innerHTML=homeRootingHTML(rows,teams,teams[key].team_name);
+      host.hidden=false;
+    });
+  }).catch(()=>{});
+}
 function homeWeekHydrate(){
+  if(currentSportKey()==='ncaam')homeRootingHydrate();
   const host=document.querySelector('[data-home-stakes]');
   if(!host||currentSportKey()!=='ncaam')return;
   homeBasketballStakes().then(result=>{if(host.isConnected)host.innerHTML=homeStakesRowsHTML(result)})
