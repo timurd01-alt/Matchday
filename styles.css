@@ -3282,7 +3282,7 @@ body{font-variant-numeric:tabular-nums}
 .rsScatterTip b{display:block;font-weight:var(--fw-bold)}.rsScatterTip span{display:block;margin-top:2px;color:var(--muted);font-size:var(--fs-xs)}
 .rsScatterTip dl{display:flex;gap:18px;margin:8px 0 0}.rsScatterTip dt{font-size:var(--fs-2xs);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:var(--fw-bold)}.rsScatterTip dd{margin:2px 0 0;font-weight:var(--fw-semibold)}
 /* View all window. */
-.rsDialog{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(2,5,10,.72)}
+.rsDialog{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:24px;background:rgba(2,5,10,.72)}
 .rsDialog[hidden]{display:none}
 .rsDialogSheet{width:min(720px,100%);max-height:min(82vh,900px);display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);box-shadow:0 24px 80px rgba(0,0,0,.6);outline:none}
 .rsDialogHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}.rsDialogHead .seclbl{margin:0}
@@ -4434,12 +4434,7 @@ a.lnGo{text-decoration:none}
 .h2h{display:grid;gap:10px}
 .h2hRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;gap:12px}
 .h2hRow>b{min-width:0;font-weight:var(--fw-bold)}
-/* Each row reads like a scoreboard: the two numbers sit either side of the
-   label rather than at the panel's far edges, where a 76.6% and its 23.4%
-   were a whole screen apart. The bar below still spans the panel. */
-.h2hRow>b:first-child{text-align:right}
-.h2hRow>b:last-child{text-align:left}
-.h2hRow>span{min-width:9.5em}
+.h2hRow>b:last-child{text-align:right}
 .h2hRow>span{color:var(--muted);font-family:var(--mono);font-size:var(--fs-2xs);font-weight:var(--fw-semibold);letter-spacing:.08em;text-transform:uppercase;text-align:center;white-space:nowrap}
 .h2hTeams>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-family:var(--display);font-size:var(--fs-lg);letter-spacing:.02em;text-transform:uppercase}
 .h2hWin>b{color:var(--text);font-family:var(--mono);font-size:var(--fs-hero);line-height:1}
@@ -4887,3 +4882,9 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
    bars sit beneath it, side by side. Phones keep their own layout. */
 #view-news .rsBlock:has(.rsWatchList){container-type:inline-size}
 @media(min-width:901px){@container (max-width:1180px){#view-news .rsBlock:has(.rsWatchList) .rsSplit{grid-template-columns:1fr;gap:18px;margin-top:0}#view-news .rsSplitSide:has(.rsHistBars){border-left:0;padding-left:0;border-top:1px solid var(--line2);padding-top:16px}#view-news .rsHistBars{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px}#view-news .rsHistBars .rsHistHead{grid-column:1/-1}#view-news .rsHistBars .rsSplitBar{grid-template-columns:minmax(0,1fr) minmax(60px,1fr) 44px}}}
+.cfpHeroSide{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.h2hPanel .analystTop .rsShareBtn{margin-left:auto;margin-right:8px}
+.h2hPanel .analystTop .rsShareBtn+.readHelp{margin-left:0}
+/* Phone: the label takes its own line and Share sits beside the ? below it,
+   rather than each getting a line of its own. */
+@media(max-width:520px){.h2hPanel .analystTop{flex-flow:row wrap;align-items:center;row-gap:8px}.h2hPanel .analystTop>:first-child{flex:1 0 100%}}

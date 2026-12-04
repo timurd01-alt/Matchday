@@ -39,11 +39,19 @@ class ResearchShareTests(unittest.TestCase):
 
     def test_every_card_kind_has_a_button_on_the_page(self):
         kinds = re.findall(r"^\s{2}(\w+):\{title:", self.src, re.M)
-        self.assertEqual(sorted(kinds), ["contender", "defence", "efficiency", "heat", "rating"])
+        self.assertEqual(sorted(kinds), ["cfp", "contender", "defence", "efficiency", "game", "heat", "rating"])
         for kind in ("'contender'", "'heat'", "'defence'"):
             self.assertIn(f"'',{kind})", self.views)
         # rating and efficiency come through rsZoomBlock's chart kind.
         self.assertIn("rsTop(title,chip,aside,'',kind)", self.views)
+        # Build 1204E: the game window and the CFP tab carry their own cards.
+        root = Path(__file__).resolve().parents[1]
+        panels = (root / "app-3-panels.js").read_bytes().decode("utf-8")
+        features = (root / "app-4-features.js").read_bytes().decode("utf-8")
+        self.assertIn("rsShareBtn('game',{match:m.id})", panels)
+        self.assertIn("function gameShareSpec(id)", panels)
+        self.assertIn("rsShareBtn('cfp')", features)
+        self.assertIn("function cfpShareSpec()", features)
 
     def test_zoomed_images_show_logos_only(self):
         # Build 1201G: gray dots for teams past the logo cut read as stray

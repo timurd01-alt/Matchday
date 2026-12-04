@@ -302,7 +302,9 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
 
     def test_head_to_head_never_prints_a_missing_number_as_zero(self):
         panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
-        read = panels[panels.index("function trdlabModelRead(m,p){"):panels.index("function details(m){")]
+        # The numbers are read once in trdlabForecastNumbers (shared with the
+        # game share card since 1204E) and shown by trdlabModelRead.
+        read = panels[panels.index("function trdlabForecastNumbers(m,p){"):panels.index("function details(m){")]
         # Number(null) is 0; a game with no market once showed "0.0%".
         self.assertIn("const num=v=>v==null||v===''||!Number.isFinite(Number(v))?null:Number(v);", read)
         self.assertNotIn("_bbNum(p.market_pct)", read)

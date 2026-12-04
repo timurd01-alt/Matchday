@@ -28,11 +28,16 @@ const RS_SHARE_KINDS={
   contender:{title:'Contender zone',chip:'blend',scatter:true},
   defence:{title:'Defense against a real zero',chip:'current',bars:()=>rsShareDefenceBars()},
   heat:{title:'Heat index',chip:'current',bars:()=>rsShareHeatBars()},
+  // Beyond Research: the game window and the football playoff tab. Their data
+  // functions live beside the views they belong to (app-3-panels.js, app-4-features.js).
+  game:{title:'Game forecast',chip:'forecast',card:src=>typeof gameShareSpec==='function'?gameShareSpec(src.match):null},
+  cfp:{title:'Projected playoff field',chip:'forecast',bars:()=>typeof cfpShareSpec==='function'?cfpShareSpec():null},
 };
 let RS_SHARE_STATE=null;
 
-function rsShareBtn(kind){
-  return `<button type="button" class="rsShareBtn" data-share="${esc(kind)}" aria-haspopup="dialog" onclick="rsShareOpen(this)">`
+function rsShareBtn(kind,data){
+  const extra=Object.entries(data||{}).map(([k,v])=>` data-${k}="${esc(v)}"`).join('');
+  return `<button type="button" class="rsShareBtn" data-share="${esc(kind)}"${extra} aria-haspopup="dialog" onclick="rsShareOpen(this)">`
     +`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>Share</button>`;
 }
 
@@ -102,7 +107,7 @@ function rsShareFrame(ctx,W,H,{title,chip,sub,legend}){
   rsShareText(ctx,'MATCHDAY TERMINAL',pad+30,pad+16,{font:`700 15px ${M}`,color:C.text,spacing:1.5});
   rsShareText(ctx,rsShareSport().toUpperCase(),pad+30+ctx.measureText('MATCHDAY TERMINAL').width+40,pad+16,{font:`600 13px ${M}`,color:C.muted,spacing:1.2});
   // Badge, as on the page: a coloured dot and the kind in capitals.
-  const chips={current:['Season','#6cb6ff'],season:['Season to date','#6cb6ff'],blend:['Rating','#e0b44c'],live:['Live',C.signal],graded:['Graded',C.text]};
+  const chips={forecast:['Forecast',C.signal],current:['Season','#6cb6ff'],season:['Season to date','#6cb6ff'],blend:['Rating','#e0b44c'],live:['Live',C.signal],graded:['Graded',C.text]};
   const [label,col]=chips[chip]||['',C.muted];
   if(label){
     ctx.font=`700 13px ${M}`;if('letterSpacing' in ctx)ctx.letterSpacing='1.3px';
@@ -264,7 +269,9 @@ async function rsSharePaintBars(ctx,box,spec){
   // A tall card (portrait, story) lets rows grow to fill it instead of
   // leaving the lower half empty; the type and logos scale with the row.
   const tall=box.h>box.w*1.05;
-  const rowH=Math.min(tall?96:46,(box.h-blocks*headH-(blocks-1)*14)/(side?rowsPer:spec.lists.reduce((a,l)=>a+l.rows.length,0)));
+  // A short list (the six-a-side playoff field) grows its rows on a wide card
+  // too, rather than stopping at 46px and leaving a band under the last row.
+  const rowH=Math.min(tall?132:64,(box.h-blocks*headH-(blocks-1)*14)/(side?rowsPer:spec.lists.reduce((a,l)=>a+l.rows.length,0)));
   const logos=await Promise.all(spec.lists.flatMap(l=>l.rows).map(r=>rsShareTeamLogo(r.name)));
   let li=0;
   spec.lists.forEach((list,i)=>{
@@ -272,13 +279,13 @@ async function rsSharePaintBars(ctx,box,spec){
     let y=box.y+(side?0:spec.lists.slice(0,i).reduce((a,l)=>a+headH+14+l.rows.length*rowH,0));
     rsShareText(ctx,list.label.toUpperCase(),x,y+16,{font:`700 13px ${M}`,color:C.signal,spacing:1.3});
     y+=headH;
-    const logoS=Math.min(tall?48:28,rowH-8),nameW=colW*.34,valueW=tall?110:86,metaW=side?110:tall?190:150;
+    const logoS=Math.min(tall?48:rowH>50?36:28,rowH-8),nameW=colW*.34,valueW=tall?110:86,metaW=side?110:tall?190:150;
     const barX=x+36+logoS+10+nameW,barW=colW-(barX-x)-valueW-metaW-12;
     list.rows.forEach((r,j)=>{
       const cy=y+j*rowH+rowH/2,logo=logos[li++];
-      rsShareText(ctx,String(j+1),x,cy+5,{font:`600 14px ${M}`,color:C.faint});
+      rsShareText(ctx,String(r.rank??j+1),x,cy+5,{font:`600 14px ${M}`,color:C.faint});
       if(logo)ctx.drawImage(logo,x+30,cy-logoS/2,logoS,logoS);else rsShareMonogram(ctx,r.name,x+30,cy-logoS/2,logoS);
-      const nf=`700 ${Math.round(Math.min(tall?36:24,rowH*.55))}px ${Sx}`;
+      const nf=`700 ${Math.round(Math.min(tall?36:rowH>50?28:24,rowH*.55))}px ${Sx}`;
       rsShareText(ctx,rsShareFit(ctx,rsShortName(r.name),nf,nameW-8),x+30+logoS+10,cy+7,{font:nf,color:C.text});
       ctx.fillStyle=track;ctx.beginPath();ctx.roundRect(barX,cy-5,barW,10,5);ctx.fill();
       ctx.fillStyle=r.good?win:loss;ctx.beginPath();ctx.roundRect(barX,cy-5,Math.max(6,barW*r.frac),10,5);ctx.fill();
@@ -289,7 +296,81 @@ async function rsSharePaintBars(ctx,box,spec){
   });
 }
 
-async function rsShareRender(kind,block,shape){
+/* One game: both teams with Matchday's win chance and projected score. A wide
+   card sets the teams side by side; a tall one stacks them, spreading the rows
+   over the height so no band is left empty. The favourite's number is lime,
+   as the model reads are on the Games tab. */
+async function rsSharePaintGame(ctx,box,spec){
+  const {C}=box,M=rsShareCss('--mono'),D=rsShareCss('--display'),track=rsShareCss('--bg2');
+  const [lh,la]=await Promise.all([rsShareTeamLogo(spec.home.name),rsShareTeamLogo(spec.away.name)]);
+  const lead=spec.home.pct===spec.away.pct?'':spec.home.pct>spec.away.pct?'home':'away';
+  const pct=v=>`${Number(v).toFixed(1)}%`;
+  const colour=side=>lead===side?C.signal:C.text;
+  const logo=(img,name,x,y,s)=>{if(img)ctx.drawImage(img,x,y,s,s);else rsShareMonogram(ctx,name,x,y,s)};
+  const bar=(x,y,w,h)=>{
+    const hw=w*spec.home.pct/100;
+    ctx.fillStyle=track;ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fill();
+    ctx.fillStyle=lead==='away'?C.muted:C.signal;ctx.beginPath();ctx.roundRect(x,y,Math.max(h,hw-2),h,h/2);ctx.fill();
+    ctx.fillStyle=lead==='away'?C.signal:C.muted;ctx.beginPath();ctx.roundRect(x+hw+2,y,Math.max(h,w-hw-2),h,h/2);ctx.fill();
+  };
+  const sides=[['home',spec.home,lh],['away',spec.away,la]];
+  if(box.w>box.h*1.3){
+    const colW=box.w/2,s=Math.round(Math.min(box.h*.3,colW*.32));
+    const nameF=Math.round(s*.3),metaF=Math.round(Math.max(13,s*.13)),pctF=Math.round(s*.62),barH=12;
+    const total=s+20+nameF+10+metaF+24+pctF+16+metaF+30+barH;
+    let y0=box.y+Math.max(0,(box.h-total)/2);
+    sides.forEach(([side,t,img],i)=>{
+      const cx=box.x+colW*i+colW/2;let y=y0;
+      logo(img,t.name,cx-s/2,y,s);y+=s+20+nameF;
+      const nf=`700 ${nameF}px ${D}`;
+      rsShareText(ctx,rsShareFit(ctx,rsShortName(t.name),nf,colW-40),cx,y,{font:nf,color:C.text,align:'center'});y+=10+metaF;
+      if(t.meta)rsShareText(ctx,t.meta,cx,y,{font:`500 ${metaF}px ${M}`,color:C.muted,align:'center'});
+      y+=24+pctF;
+      rsShareText(ctx,pct(t.pct),cx,y,{font:`700 ${pctF}px ${D}`,color:colour(side),align:'center'});y+=16+metaF;
+      if(t.pts!=null)rsShareText(ctx,`PROJECTED ${t.pts}`,cx,y,{font:`700 ${metaF}px ${M}`,color:C.muted,align:'center',spacing:1.2});
+    });
+    rsShareText(ctx,'WIN CHANCE',box.x+box.w/2,y0+s/2+6,{font:`700 ${metaF}px ${M}`,color:C.faint,align:'center',spacing:1.4});
+    bar(box.x+box.w*.08,y0+total-barH,box.w*.84,barH);
+    return;
+  }
+  // Tall: home row, the split bar, away row, then the projected score.
+  const s=Math.round(Math.min(box.w*.24,box.h*.15)),pctF=Math.round(s*.5),nameF=Math.round(s*.26),metaF=Math.round(Math.max(14,s*.12));
+  const barH=Math.round(Math.max(12,s*.07)),scoreF=Math.round(s*.42),labF=metaF;
+  const parts=[s,barH,s,labF+14+scoreF];
+  const gap=(box.h-parts.reduce((a,v)=>a+v,0))/(parts.length+1);
+  let y=box.y+gap;
+  const row=([side,t,img])=>{
+    logo(img,t.name,box.x,y,s);
+    const tx=box.x+s+Math.round(s*.18),pw=(()=>{ctx.font=`700 ${pctF}px ${D}`;return ctx.measureText(pct(t.pct)).width})();
+    // A long name steps its size down to fit beside the number before it is
+    // ever cut short: "Prairie View A&M" should read in full.
+    const room=box.w-(tx-box.x)-pw-24,nm=rsShortName(t.name);let sz=nameF;
+    while(sz>Math.round(nameF*.62)){ctx.font=`700 ${sz}px ${D}`;if(ctx.measureText(nm).width<=room)break;sz--}
+    const nf=`700 ${sz}px ${D}`;
+    rsShareText(ctx,rsShareFit(ctx,nm,nf,room),tx,y+s/2-4,{font:nf,color:C.text});
+    if(t.meta)rsShareText(ctx,t.meta,tx,y+s/2+metaF+8,{font:`500 ${metaF}px ${M}`,color:C.muted});
+    rsShareText(ctx,pct(t.pct),box.x+box.w,y+s/2+pctF*.36,{font:`700 ${pctF}px ${D}`,color:colour(side),align:'right'});
+    y+=s+gap;
+  };
+  row(sides[0]);
+  bar(box.x,y,box.w,barH);y+=barH+gap;
+  row(sides[1]);
+  const h=spec.home.pts,a=spec.away.pts;
+  rsShareText(ctx,'PROJECTED SCORE',box.x+box.w/2,y+labF,{font:`700 ${labF}px ${M}`,color:C.faint,align:'center',spacing:1.4});
+  if(h!=null&&a!=null){
+    const sy=y+labF+14+scoreF*.85,cx=box.x+box.w/2,sf=`700 ${scoreF}px ${D}`;
+    rsShareText(ctx,'–',cx,sy,{font:sf,color:C.faint,align:'center'});
+    ctx.font=sf;const dw=ctx.measureText('–').width/2+scoreF*.35;
+    rsShareText(ctx,String(h),cx-dw,sy,{font:sf,color:colour('home'),align:'right'});
+    rsShareText(ctx,String(a),cx+dw,sy,{font:sf,color:colour('away'),align:'left'});
+    const nf=`600 ${metaF}px ${M}`;
+    ctx.font=sf;const hw=ctx.measureText(String(h)).width,aw=ctx.measureText(String(a)).width;
+    rsShareText(ctx,rsShortName(spec.home.name).toUpperCase(),cx-dw-hw-scoreF*.3,sy-scoreF*.32,{font:nf,color:C.muted,align:'right',spacing:1.1});
+    rsShareText(ctx,rsShortName(spec.away.name).toUpperCase(),cx+dw+aw+scoreF*.3,sy-scoreF*.32,{font:nf,color:C.muted,align:'left',spacing:1.1});
+  }
+}
+
+async function rsShareRender(kind,block,shape,src){
   const K=RS_SHARE_KINDS[kind];if(!K)return null;
   const [W,H]=RS_SHARE_SIZES[shape]||RS_SHARE_SIZES.x;
   await rsShareFonts();
@@ -300,9 +381,13 @@ async function rsShareRender(kind,block,shape){
     const t=rsShareScatterText(kind,spec);
     const box=rsShareFrame(ctx,W,H,{title:K.title,chip:K.chip,sub:t.sub,legend:t.legend});
     await rsSharePaintScatter(ctx,box,spec,block);
+  }else if(K.card){
+    const spec=K.card(src||{});if(!spec)return null;
+    const box=rsShareFrame(ctx,W,H,{title:spec.title||K.title,chip:K.chip,sub:spec.sub,legend:spec.legend});
+    await rsSharePaintGame(ctx,box,spec);
   }else{
     const spec=K.bars();if(!spec)return null;
-    const box=rsShareFrame(ctx,W,H,{title:K.title,chip:K.chip,sub:spec.sub,legend:spec.legend});
+    const box=rsShareFrame(ctx,W,H,{title:spec.title||K.title,chip:K.chip,sub:spec.sub,legend:spec.legend});
     await rsSharePaintBars(ctx,box,spec);
   }
   return canvas;
@@ -313,7 +398,9 @@ async function rsShareRender(kind,block,shape){
    share sheet from inside the tap itself. */
 function rsShareOpen(btn){
   const kind=btn.dataset.share,K=RS_SHARE_KINDS[kind];if(!K)return;
-  const block=btn.closest('.rsBlock');
+  const block=btn.closest('.rsBlock'),src={...btn.dataset};
+  // Cards outside Research name their own subject ("Utah vs Washington").
+  const title=(()=>{try{return (K.card?K.card(src):K.bars?.())?.title||K.title}catch(e){return K.title}})();
   const wrap=document.createElement('div');wrap.className='rsShare';
   const canFiles=typeof navigator.canShare==='function'&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]});
   const canCopy=typeof ClipboardItem!=='undefined'&&!!navigator.clipboard?.write;
@@ -324,14 +411,14 @@ function rsShareOpen(btn){
     +`<button type="button" class="rsShareAct${canFiles?'':' rsSharePrimary'}" data-act="download" disabled>Download PNG</button>`
     +(canCopy?'<button type="button" class="rsShareAct" data-act="copy" disabled>Copy image</button>':'')+`</div>`
     +`<p class="rsShareStatus" role="status" aria-live="polite"></p>`;
-  rsShowDialog(`Share · ${K.title}`,[wrap],btn);
+  rsShowDialog(`Share · ${title}`,[wrap],btn);
   const status=wrap.querySelector('.rsShareStatus'),img=wrap.querySelector('img'),wait=wrap.querySelector('.rsShareWait');
   const acts=[...wrap.querySelectorAll('.rsShareAct')];
-  const state=RS_SHARE_STATE={kind,block,shape:'x',blob:null,url:null,rev:0,title:K.title};
+  const state=RS_SHARE_STATE={kind,block,src,shape:'x',blob:null,url:null,rev:0,title};
   const draw=async()=>{
     const rev=++state.rev;state.blob=null;acts.forEach(a=>a.disabled=true);wait.hidden=false;status.textContent='';
     try{
-      const canvas=await rsShareRender(kind,block,state.shape);
+      const canvas=await rsShareRender(kind,block,state.shape,src);
       if(rev!==state.rev)return;
       if(!canvas){status.textContent='This chart has no data to share yet.';wait.hidden=true;return}
       const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
@@ -339,7 +426,7 @@ function rsShareOpen(btn){
       if(!blob){status.textContent='Could not make the image. Try again.';wait.hidden=true;return}
       if(state.url)URL.revokeObjectURL(state.url);
       state.blob=blob;state.url=URL.createObjectURL(blob);
-      img.src=state.url;img.alt=`${K.title}, as an image to share`;img.hidden=false;wait.hidden=true;
+      img.src=state.url;img.alt=`${title}, as an image to share`;img.hidden=false;wait.hidden=true;
       acts.forEach(a=>a.disabled=false);
     }catch(e){console.error(e);if(rev===state.rev){status.textContent='Could not make the image. Try again.';wait.hidden=true}}
   };
