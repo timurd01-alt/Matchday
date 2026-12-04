@@ -67,7 +67,15 @@ function rsShareLogo(files){
 }
 function rsShareTeamLogo(name){return rsShareLogo(typeof teamLogoCandidates==='function'?teamLogoCandidates(name):[])}
 
+// The site's own logo (the app icon), loaded once before the first card is
+// drawn. Same origin, so the canvas stays exportable.
+let RS_SHARE_MARK=null,RS_SHARE_MARK_IMG=null;
+function rsShareMark(){
+  if(!RS_SHARE_MARK)RS_SHARE_MARK=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src='icon-512.png?v=4'});
+  return RS_SHARE_MARK;
+}
 async function rsShareFonts(){
+  RS_SHARE_MARK_IMG=await rsShareMark();
   if(!document.fonts?.load)return;
   const d=rsShareCss('--display'),m=rsShareCss('--mono'),s=rsShareCss('--sans');
   await Promise.all([`700 40px ${d}`,`600 14px ${m}`,`700 14px ${m}`,`400 14px ${m}`,`500 14px ${s}`].map(f=>document.fonts.load(f).catch(()=>null)));
@@ -100,47 +108,57 @@ function rsShareFrame(ctx,W,H,{title,chip,sub,legend}){
   const C={bg:rsShareCss('--bg'),text:rsShareCss('--text'),muted:rsShareCss('--muted'),faint:rsShareCss('--faint'),
     line:rsShareCss('--line'),signal:rsShareCss('--signal'),brand:rsShareCss('--brand')};
   const D=rsShareCss('--display'),M=rsShareCss('--mono'),pad=Math.round(W*.04);
+  // Frame type grows with the card: a tall card is read on a phone held
+  // upright, where 13px reads as a smudge.
+  const k=H>W*1.5?1.45:H>W?1.3:1.15,z=n=>Math.round(n*k);
   ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
-  // The logo M, in the logo's own lime -- the one place --brand is used.
-  ctx.save();ctx.translate(pad,pad);ctx.scale(20/182,20/182);ctx.fillStyle=C.brand;
-  ctx.fill(new Path2D('M0 0 94 79 188 0v146l-39 36V86l-55 45-55-45v96L0 146Z'));ctx.restore();
-  rsShareText(ctx,'MATCHDAY TERMINAL',pad+30,pad+16,{font:`700 15px ${M}`,color:C.text,spacing:1.5});
-  rsShareText(ctx,rsShareSport().toUpperCase(),pad+30+ctx.measureText('MATCHDAY TERMINAL').width+40,pad+16,{font:`600 13px ${M}`,color:C.muted,spacing:1.2});
+  // The site's logo (the app icon); the bare M only if the icon failed to load.
+  const LS=z(32),tx=pad+LS+z(12);
+  if(RS_SHARE_MARK_IMG)ctx.drawImage(RS_SHARE_MARK_IMG,pad,pad-z(6),LS,LS);
+  else{ctx.save();ctx.translate(pad,pad);ctx.scale(20/182,20/182);ctx.fillStyle=C.brand;
+    ctx.fill(new Path2D('M0 0 94 79 188 0v146l-39 36V86l-55 45-55-45v96L0 146Z'));ctx.restore()}
+  rsShareText(ctx,'MATCHDAY TERMINAL',tx,pad+z(16),{font:`700 ${z(15)}px ${M}`,color:C.text,spacing:1.5});
+  ctx.font=`700 ${z(15)}px ${M}`;
+  rsShareText(ctx,rsShareSport().toUpperCase(),tx+ctx.measureText('MATCHDAY TERMINAL').width+z(36),pad+z(16),{font:`600 ${z(13)}px ${M}`,color:C.muted,spacing:1.2});
   // Badge, as on the page: a coloured dot and the kind in capitals.
   const chips={forecast:['Forecast',C.signal],current:['Season','#6cb6ff'],season:['Season to date','#6cb6ff'],blend:['Rating','#e0b44c'],live:['Live',C.signal],graded:['Graded',C.text]};
   const [label,col]=chips[chip]||['',C.muted];
   if(label){
-    ctx.font=`700 13px ${M}`;if('letterSpacing' in ctx)ctx.letterSpacing='1.3px';
+    ctx.font=`700 ${z(13)}px ${M}`;if('letterSpacing' in ctx)ctx.letterSpacing='1.3px';
     const tw=ctx.measureText(label.toUpperCase()).width;if('letterSpacing' in ctx)ctx.letterSpacing='0px';
-    const cw=tw+34,cx=W-pad-cw,cy=pad-2;
-    ctx.strokeStyle=col+'66';ctx.lineWidth=1;ctx.strokeRect(cx+.5,cy+.5,cw,24);
-    ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx+13,cy+12.5,3.5,0,Math.PI*2);ctx.fill();
-    rsShareText(ctx,label.toUpperCase(),cx+23,cy+17,{font:`700 13px ${M}`,color:col,spacing:1.3});
+    const cw=tw+z(34),cx=W-pad-cw,cy=pad-z(2),ch=z(24);
+    ctx.strokeStyle=col+'66';ctx.lineWidth=1;ctx.strokeRect(cx+.5,cy+.5,cw,ch);
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx+z(13),cy+ch/2,z(3.5),0,Math.PI*2);ctx.fill();
+    rsShareText(ctx,label.toUpperCase(),cx+z(23),cy+ch/2+z(5),{font:`700 ${z(13)}px ${M}`,color:col,spacing:1.3});
   }
-  const tFont=`700 ${W>1100?46:42}px ${D}`;
-  rsShareText(ctx,rsShareFit(ctx,title,tFont,W-2*pad),pad,pad+78,{font:tFont,color:C.text,spacing:.5});
-  if(sub)rsShareText(ctx,rsShareFit(ctx,sub,`500 16px ${M}`,W-2*pad),pad,pad+108,{font:`500 16px ${M}`,color:C.muted});
+  const tFont=`700 ${z(W>1100?46:42)}px ${D}`,sFont=`500 ${z(17)}px ${M}`;
+  rsShareText(ctx,rsShareFit(ctx,title,tFont,W-2*pad),pad,pad+z(78),{font:tFont,color:C.text,spacing:.5});
+  if(sub)rsShareText(ctx,rsShareFit(ctx,sub,sFont,W-2*pad),pad,pad+z(110),{font:sFont,color:C.muted});
   // Footer.
   const fy=H-pad;
-  ctx.fillStyle=C.line;ctx.fillRect(pad,fy-40,W-2*pad,1);
-  const right=`${RS_SHARE_SITE} · ${rsShareDate()}`;
-  ctx.font=`700 15px ${M}`;const rw=ctx.measureText(right).width;
-  rsShareText(ctx,RS_SHARE_SITE,W-pad-rw,fy-8,{font:`700 15px ${M}`,color:C.signal});
-  rsShareText(ctx,` · ${rsShareDate()}`,W-pad,fy-8,{font:`700 15px ${M}`,color:C.muted,align:'right'});
-  rsShareText(ctx,'Independent · not affiliated with any team or league',W-pad,fy+12,{font:`400 12px ${M}`,color:C.faint,align:'right'});
+  ctx.fillStyle=C.line;ctx.fillRect(pad,fy-z(42),W-2*pad,1);
+  const right=`${RS_SHARE_SITE} · ${rsShareDate()}`,fF=`700 ${z(15)}px ${M}`;
+  ctx.font=fF;const rw=ctx.measureText(right).width;
+  rsShareText(ctx,RS_SHARE_SITE,W-pad-rw,fy-z(9),{font:fF,color:C.signal});
+  rsShareText(ctx,` · ${rsShareDate()}`,W-pad,fy-z(9),{font:fF,color:C.muted,align:'right'});
+  rsShareText(ctx,'Independent · not affiliated with any team or league',W-pad,fy+z(11),{font:`400 ${z(12)}px ${M}`,color:C.faint,align:'right'});
+  // On a tall card the legend gets its own line above the rule; beside the
+  // address it would be cut short.
+  const own=H>W,ly=own?fy-z(42)-z(16):fy-z(9);
   let lx=pad;
   (legend||[]).forEach(item=>{
     if(item.dot){
-      ctx.beginPath();ctx.arc(lx+5,fy-13,4.5,0,Math.PI*2);
+      ctx.beginPath();ctx.arc(lx+5,ly-z(5),4.5,0,Math.PI*2);
       if(item.ring){ctx.strokeStyle=item.dot;ctx.lineWidth=1.4;ctx.stroke()}else{ctx.fillStyle=item.dot;ctx.fill()}
       lx+=16;
     }
-    if(item.zone){ctx.fillStyle='rgba(180,214,44,.18)';ctx.fillRect(lx,fy-19,14,12);ctx.strokeStyle=C.signal;ctx.setLineDash([3,2]);ctx.strokeRect(lx+.5,fy-18.5,13,11);ctx.setLineDash([]);lx+=20}
-    const font=`500 13px ${M}`;
-    const t=rsShareFit(ctx,item.text,font,Math.max(40,W-pad-rw-40-lx));
-    lx+=rsShareText(ctx,t,lx,fy-8,{font,color:C.faint})+22;
+    if(item.zone){ctx.fillStyle='rgba(180,214,44,.18)';ctx.fillRect(lx,ly-11,14,12);ctx.strokeStyle=C.signal;ctx.setLineDash([3,2]);ctx.strokeRect(lx+.5,ly-10.5,13,11);ctx.setLineDash([]);lx+=20}
+    const font=`500 ${z(13)}px ${M}`;
+    const t=rsShareFit(ctx,item.text,font,Math.max(40,(own?W-pad:W-pad-rw-40)-lx));
+    lx+=rsShareText(ctx,t,lx,ly,{font,color:C.faint})+22;
   });
-  return {x:pad,y:pad+(sub?128:100),w:W-2*pad,h:H-pad-56-(pad+(sub?128:100)),C};
+  const top=pad+z(sub?130:100);
+  return {x:pad,y:top,w:W-2*pad,h:H-pad-z(own&&legend?.length?96:58)-top,C};
 }
 
 /* Scatter charts: draw the chart with the page's own function at the card's
@@ -296,10 +314,11 @@ async function rsSharePaintBars(ctx,box,spec){
   });
 }
 
-/* One game: both teams with Matchday's win chance and projected score. A wide
-   card sets the teams side by side; a tall one stacks them, spreading the rows
-   over the height so no band is left empty. The favourite's number is lime,
-   as the model reads are on the Games tab. */
+/* One game, drawn as a scoreboard: the two teams face each other across the
+   top with the projected score between them, and the win chances sit at the
+   two ends of one thick bar below, as in the game window. A tall card stacks
+   the same three parts and spreads them over the height. The favourite's
+   number and its side of the bar are lime. */
 async function rsSharePaintGame(ctx,box,spec){
   const {C}=box,M=rsShareCss('--mono'),D=rsShareCss('--display'),track=rsShareCss('--bg2');
   const [lh,la]=await Promise.all([rsShareTeamLogo(spec.home.name),rsShareTeamLogo(spec.away.name)]);
@@ -307,67 +326,81 @@ async function rsSharePaintGame(ctx,box,spec){
   const pct=v=>`${Number(v).toFixed(1)}%`;
   const colour=side=>lead===side?C.signal:C.text;
   const logo=(img,name,x,y,s)=>{if(img)ctx.drawImage(img,x,y,s,s);else rsShareMonogram(ctx,name,x,y,s)};
-  const bar=(x,y,w,h)=>{
-    const hw=w*spec.home.pct/100;
-    ctx.fillStyle=track;ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fill();
-    ctx.fillStyle=lead==='away'?C.muted:C.signal;ctx.beginPath();ctx.roundRect(x,y,Math.max(h,hw-2),h,h/2);ctx.fill();
-    ctx.fillStyle=lead==='away'?C.signal:C.muted;ctx.beginPath();ctx.roundRect(x+hw+2,y,Math.max(h,w-hw-2),h,h/2);ctx.fill();
+  // A name steps its size down to fit its room before it is ever cut short.
+  const fitName=(name,size,room)=>{let sz=size;const nm=rsShortName(name);
+    while(sz>Math.round(size*.6)){ctx.font=`700 ${sz}px ${D}`;if(ctx.measureText(nm).width<=room)break;sz--}
+    const f=`700 ${sz}px ${D}`;return [rsShareFit(ctx,nm,f,room),f]};
+  const h=spec.home.pts,a=spec.away.pts,hasScore=h!=null&&a!=null;
+  // The projected score, centred on cx with its baseline at y.
+  const score=(cx,y,f)=>{
+    const sf=`700 ${f}px ${D}`;ctx.font=sf;const dw=ctx.measureText('–').width/2+f*.3;
+    rsShareText(ctx,'–',cx,y,{font:sf,color:C.faint,align:'center'});
+    rsShareText(ctx,String(h),cx-dw,y,{font:sf,color:colour('home'),align:'right'});
+    rsShareText(ctx,String(a),cx+dw,y,{font:sf,color:colour('away'),align:'left'});
+    ctx.font=sf;return dw+Math.max(ctx.measureText(String(h)).width,ctx.measureText(String(a)).width);
   };
-  const sides=[['home',spec.home,lh],['away',spec.away,la]];
+  // Win chance: the two numbers at the ends, the label between, the bar under.
+  const chance=(x,y,w,pf,barH,lf)=>{
+    // The two numbers step down until the label fits between them.
+    ctx.font=`700 ${lf}px ${M}`;const lw=ctx.measureText('WIN CHANCE').width+lf*1.4*10/10+48;
+    for(;pf>lf;pf--){ctx.font=`700 ${pf}px ${D}`;if(ctx.measureText(pct(spec.home.pct)).width+ctx.measureText(pct(spec.away.pct)).width+lw<=w)break}
+    rsShareText(ctx,pct(spec.home.pct),x,y,{font:`700 ${pf}px ${D}`,color:colour('home')});
+    rsShareText(ctx,pct(spec.away.pct),x+w,y,{font:`700 ${pf}px ${D}`,color:colour('away'),align:'right'});
+    rsShareText(ctx,'WIN CHANCE',x+w/2,y-pf*.32,{font:`700 ${lf}px ${M}`,color:C.faint,align:'center',spacing:1.4});
+    const by=y+Math.round(pf*.32),hw=w*spec.home.pct/100;
+    ctx.fillStyle=track;ctx.beginPath();ctx.roundRect(x,by,w,barH,barH/2);ctx.fill();
+    ctx.fillStyle=lead==='away'?C.muted:C.signal;ctx.beginPath();ctx.roundRect(x,by,Math.max(barH,hw-3),barH,barH/2);ctx.fill();
+    ctx.fillStyle=lead==='away'?C.signal:C.muted;ctx.beginPath();ctx.roundRect(x+hw+3,by,Math.max(barH,w-hw-3),barH,barH/2);ctx.fill();
+    return Math.round(pf*.32)+barH;
+  };
   if(box.w>box.h*1.3){
-    const colW=box.w/2,s=Math.round(Math.min(box.h*.3,colW*.32));
-    const nameF=Math.round(s*.3),metaF=Math.round(Math.max(13,s*.13)),pctF=Math.round(s*.62),barH=12;
-    const total=s+20+nameF+10+metaF+24+pctF+16+metaF+30+barH;
-    let y0=box.y+Math.max(0,(box.h-total)/2);
-    sides.forEach(([side,t,img],i)=>{
-      const cx=box.x+colW*i+colW/2;let y=y0;
-      logo(img,t.name,cx-s/2,y,s);y+=s+20+nameF;
-      const nf=`700 ${nameF}px ${D}`;
-      rsShareText(ctx,rsShareFit(ctx,rsShortName(t.name),nf,colW-40),cx,y,{font:nf,color:C.text,align:'center'});y+=10+metaF;
-      if(t.meta)rsShareText(ctx,t.meta,cx,y,{font:`500 ${metaF}px ${M}`,color:C.muted,align:'center'});
-      y+=24+pctF;
-      rsShareText(ctx,pct(t.pct),cx,y,{font:`700 ${pctF}px ${D}`,color:colour(side),align:'center'});y+=16+metaF;
-      if(t.pts!=null)rsShareText(ctx,`PROJECTED ${t.pts}`,cx,y,{font:`700 ${metaF}px ${M}`,color:C.muted,align:'center',spacing:1.2});
+    const s=Math.round(Math.min(box.h*.42,180)),nameF=Math.round(s*.27),metaF=Math.round(Math.max(20,s*.14));
+    const scoreF=Math.round(s*.72),pf=Math.round(s*.58),barH=Math.round(Math.max(20,s*.14)),lf=metaF;
+    const chanceH=pf+Math.round(pf*.32)+barH,gap=(box.h-s-chanceH)/3;
+    const y0=box.y+gap,cx=box.x+box.w/2;
+    const half=hasScore?(()=>{ctx.font=`700 ${scoreF}px ${D}`;return ctx.measureText('–').width/2+scoreF*.3+ctx.measureText('100').width})():60;
+    const room=box.w/2-s-20-half-28;
+    [['home',spec.home,lh],['away',spec.away,la]].forEach(([side,t,img])=>{
+      const left=side==='home',lx=left?box.x:box.x+box.w-s;
+      logo(img,t.name,lx,y0,s);
+      const tx=left?box.x+s+20:box.x+box.w-s-20,align=left?'left':'right';
+      const [nm,nf]=fitName(t.name,nameF,room);
+      rsShareText(ctx,nm,tx,y0+s/2+(t.meta?-4:nameF*.35),{font:nf,color:C.text,align});
+      if(t.meta)rsShareText(ctx,t.meta,tx,y0+s/2+metaF+12,{font:`500 ${metaF}px ${M}`,color:C.muted,align});
     });
-    rsShareText(ctx,'WIN CHANCE',box.x+box.w/2,y0+s/2+6,{font:`700 ${metaF}px ${M}`,color:C.faint,align:'center',spacing:1.4});
-    bar(box.x+box.w*.08,y0+total-barH,box.w*.84,barH);
+    if(hasScore){
+      score(cx,y0+s/2+scoreF*.3,scoreF);
+      rsShareText(ctx,'PROJECTED SCORE',cx,y0+s/2+scoreF*.3+metaF+18,{font:`700 ${metaF}px ${M}`,color:C.faint,align:'center',spacing:1.4});
+    }
+    chance(box.x,y0+s+gap+pf,box.w,pf,barH,lf);
     return;
   }
-  // Tall: home row, the split bar, away row, then the projected score.
-  const s=Math.round(Math.min(box.w*.24,box.h*.15)),pctF=Math.round(s*.5),nameF=Math.round(s*.26),metaF=Math.round(Math.max(14,s*.12));
-  const barH=Math.round(Math.max(12,s*.07)),scoreF=Math.round(s*.42),labF=metaF;
-  const parts=[s,barH,s,labF+14+scoreF];
-  const gap=(box.h-parts.reduce((a,v)=>a+v,0))/(parts.length+1);
-  let y=box.y+gap;
-  const row=([side,t,img])=>{
-    logo(img,t.name,box.x,y,s);
-    const tx=box.x+s+Math.round(s*.18),pw=(()=>{ctx.font=`700 ${pctF}px ${D}`;return ctx.measureText(pct(t.pct)).width})();
-    // A long name steps its size down to fit beside the number before it is
-    // ever cut short: "Prairie View A&M" should read in full.
-    const room=box.w-(tx-box.x)-pw-24,nm=rsShortName(t.name);let sz=nameF;
-    while(sz>Math.round(nameF*.62)){ctx.font=`700 ${sz}px ${D}`;if(ctx.measureText(nm).width<=room)break;sz--}
-    const nf=`700 ${sz}px ${D}`;
-    rsShareText(ctx,rsShareFit(ctx,nm,nf,room),tx,y+s/2-4,{font:nf,color:C.text});
-    if(t.meta)rsShareText(ctx,t.meta,tx,y+s/2+metaF+8,{font:`500 ${metaF}px ${M}`,color:C.muted});
-    rsShareText(ctx,pct(t.pct),box.x+box.w,y+s/2+pctF*.36,{font:`700 ${pctF}px ${D}`,color:colour(side),align:'right'});
-    y+=s+gap;
+  // Tall: teams side by side, the score, then the win-chance bar. Sizes are
+  // fitted to the card, largest first, until the three parts fill about 86%
+  // of its height, so the type grows into the space instead of gaps taking it.
+  const lay=s=>{
+    const nameF=Math.round(s*.26),metaF=Math.round(Math.max(24,s*.13)),scoreF=Math.round(Math.min(box.w*.24,s*1.05));
+    const pf=Math.round(Math.min(box.w*.165,s*.6)),barH=Math.round(Math.max(24,s*.13)),ng=Math.round(s*.1),mg=Math.round(s*.05);
+    const teamsH=s+ng+nameF+mg+metaF,scoreH=hasScore?scoreF+Math.round(s*.07)+metaF:0,chanceH=Math.round(pf*1.32)+barH;
+    return {s,nameF,metaF,scoreF,pf,barH,ng,mg,teamsH,scoreH,chanceH,T:teamsH+scoreH+chanceH};
   };
-  row(sides[0]);
-  bar(box.x,y,box.w,barH);y+=barH+gap;
-  row(sides[1]);
-  const h=spec.home.pts,a=spec.away.pts;
-  rsShareText(ctx,'PROJECTED SCORE',box.x+box.w/2,y+labF,{font:`700 ${labF}px ${M}`,color:C.faint,align:'center',spacing:1.4});
-  if(h!=null&&a!=null){
-    const sy=y+labF+14+scoreF*.85,cx=box.x+box.w/2,sf=`700 ${scoreF}px ${D}`;
-    rsShareText(ctx,'–',cx,sy,{font:sf,color:C.faint,align:'center'});
-    ctx.font=sf;const dw=ctx.measureText('–').width/2+scoreF*.35;
-    rsShareText(ctx,String(h),cx-dw,sy,{font:sf,color:colour('home'),align:'right'});
-    rsShareText(ctx,String(a),cx+dw,sy,{font:sf,color:colour('away'),align:'left'});
-    const nf=`600 ${metaF}px ${M}`;
-    ctx.font=sf;const hw=ctx.measureText(String(h)).width,aw=ctx.measureText(String(a)).width;
-    rsShareText(ctx,rsShortName(spec.home.name).toUpperCase(),cx-dw-hw-scoreF*.3,sy-scoreF*.32,{font:nf,color:C.muted,align:'right',spacing:1.1});
-    rsShareText(ctx,rsShortName(spec.away.name).toUpperCase(),cx+dw+aw+scoreF*.3,sy-scoreF*.32,{font:nf,color:C.muted,align:'left',spacing:1.1});
+  let L=lay(Math.round(box.w*.4));while(L.s>90&&L.T>box.h*.86)L=lay(L.s-4);
+  const n=hasScore?3:2,gap=(box.h-L.T)/(n+1);
+  let y=box.y+gap;
+  [['home',spec.home,lh],['away',spec.away,la]].forEach(([side,t,img],i)=>{
+    const cx=box.x+box.w*(i?.75:.25);
+    logo(img,t.name,cx-L.s/2,y,L.s);
+    const [nm,nf]=fitName(t.name,L.nameF,box.w/2-Math.round(box.w*.06));
+    rsShareText(ctx,nm,cx,y+L.s+L.ng+L.nameF*.8,{font:nf,color:C.text,align:'center'});
+    if(t.meta)rsShareText(ctx,t.meta,cx,y+L.s+L.ng+L.nameF+L.mg+L.metaF*.8,{font:`500 ${L.metaF}px ${M}`,color:C.muted,align:'center'});
+  });
+  y+=L.teamsH+gap;
+  if(hasScore){
+    score(box.x+box.w/2,y+L.scoreF*.8,L.scoreF);
+    rsShareText(ctx,'PROJECTED SCORE',box.x+box.w/2,y+L.scoreF+Math.round(L.s*.07)+L.metaF*.8,{font:`700 ${L.metaF}px ${M}`,color:C.faint,align:'center',spacing:1.4});
+    y+=L.scoreH+gap;
   }
+  chance(box.x,y+L.pf*.85,box.w,L.pf,L.barH,L.metaF);
 }
 
 async function rsShareRender(kind,block,shape,src){
