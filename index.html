@@ -209,6 +209,7 @@ document.addEventListener('click',function(event){
     </div>
     <div class="navGroup" data-group="competition">
     <button class="navbtn" data-primary data-mobile-primary data-v="groups" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v16"/></svg><span class="lbl">Rankings</span></button>
+    <button class="navbtn" data-primary data-v="teams" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M5.5 11h13"/></svg><span class="lbl">Teams</span></button>
     <button class="navbtn" data-primary data-v="standings" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M4 20v-8h5v8m0 0V5h6v15m0 0v-5h5v5"/></svg><span class="lbl">Conference Standings</span></button>
     <button class="navbtn" data-primary data-v="results" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/><circle cx="19" cy="18" r="2"/></svg><span class="lbl">Results</span></button>
     </div>
@@ -225,7 +226,7 @@ document.addEventListener('click',function(event){
     
     <button class="navbtn navMore" type="button" onclick="toggleNavSheet()" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span class="lbl">More</span></button>
   </nav>
-  <main class="content" tabindex="-1"><div id="alertBar" class="alertBar" style="display:none"></div><div class="view" id="view-home"><div class="empty">Loading…</div></div><div class="view" id="view-matches"><div class="empty">Loading…</div></div><div class="view" id="view-groups"></div><div class="view" id="view-standings"></div>
+  <main class="content" tabindex="-1"><div id="alertBar" class="alertBar" style="display:none"></div><div class="view" id="view-home"><div class="empty">Loading…</div></div><div class="view" id="view-matches"><div class="empty">Loading…</div></div><div class="view" id="view-groups"></div><div class="view" id="view-teams"></div><div class="view" id="view-standings"></div>
 <div class="view" id="view-score"></div><div class="view" id="view-bracket"></div><div class="view" id="view-results"></div><div class="view" id="view-news"></div><div class="view" id="view-reactions"></div><div class="view" id="view-learn"></div><div class="view" id="view-community"></div></main>
 </div>
 <script>
@@ -233,7 +234,7 @@ document.addEventListener('click',function(event){
 // to execute as soon as parsing finished, monopolizing the main thread before
 // a visitor's click could be dispatched. Start them only after entry (or
 // immediately for a visitor who already entered during this browser session).
-var MATCHDAY_FILES=['team-form-history.js','reactions-data.js','translations.js','updates.js','matchday-cfb-snapshot.js','app-1-core.js','app-2-views.js','app-3-panels.js','app-bracketology.js','app-4-features.js','research-signals.js','research-share.js','app-reactions.js','app-learn.js'];
+var MATCHDAY_FILES=['team-form-history.js','reactions-data.js','translations.js','updates.js','matchday-cfb-snapshot.js','app-1-core.js','app-2-views.js','app-3-panels.js','app-teams.js','app-bracketology.js','app-4-features.js','research-signals.js','research-share.js','app-reactions.js','app-learn.js'];
 function matchdayAsset(file){return file+'?v=__BUILD__'}
 window.startMatchdayApp=function(){
   if(window.MATCHDAY_APP_STARTING)return window.MATCHDAY_APP_STARTING;
