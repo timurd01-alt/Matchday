@@ -56037,7 +56037,25 @@
           "ppa_adj": 0.2037,
           "def_ppa_allowed_adj": -0.2631,
           "success_rate_adj": 0.5154,
-          "def_success_rate_allowed_adj": 0.3633
+          "def_success_rate_allowed_adj": 0.3633,
+          "style": {
+            "def_early_down_pass_rate": 0.4575,
+            "def_explosive_rate": 0.0924,
+            "def_pass_epa_adj": -0.2254,
+            "def_rush_epa_adj": -0.2322,
+            "def_sack_rate": 0.0831,
+            "early_down_pass_rate": 0.4667,
+            "explosive_rate": 0.1584,
+            "fourth_down_go_rate": 0.125,
+            "fourth_down_tries": 7,
+            "games": 12,
+            "pass_epa_adj": 0.3787,
+            "rush_epa_adj": 0.2368,
+            "rush_share": 0.4872,
+            "sack_rate": 0.0764,
+            "short_yardage_plays": 26,
+            "short_yardage_run_rate": 0.8077
+          }
         },
         "East Carolina Pirates": {
           "games": 12,
@@ -56054,7 +56072,25 @@
           "ppa_adj": -0.1938,
           "def_ppa_allowed_adj": -0.0199,
           "success_rate_adj": 0.3702,
-          "def_success_rate_allowed_adj": 0.415
+          "def_success_rate_allowed_adj": 0.415,
+          "style": {
+            "def_early_down_pass_rate": 0.4078,
+            "def_explosive_rate": 0.125,
+            "def_pass_epa_adj": 0.0875,
+            "def_rush_epa_adj": -0.0327,
+            "def_sack_rate": 0.078,
+            "early_down_pass_rate": 0.4463,
+            "explosive_rate": 0.1026,
+            "fourth_down_go_rate": 0.2697,
+            "fourth_down_tries": 24,
+            "games": 12,
+            "pass_epa_adj": -0.1693,
+            "rush_epa_adj": -0.0448,
+            "rush_share": 0.5228,
+            "sack_rate": 0.0418,
+            "short_yardage_plays": 32,
+            "short_yardage_run_rate": 0.8125
+          }
         },
         "Arkansas Razorbacks": {
           "games": 12,
@@ -56071,7 +56107,25 @@
           "ppa_adj": 0.0605,
           "def_ppa_allowed_adj": -0.0931,
           "success_rate_adj": 0.4874,
-          "def_success_rate_allowed_adj": 0.4265
+          "def_success_rate_allowed_adj": 0.4265,
+          "style": {
+            "def_early_down_pass_rate": 0.4772,
+            "def_explosive_rate": 0.1267,
+            "def_pass_epa_adj": -0.1069,
+            "def_rush_epa_adj": 0.1078,
+            "def_sack_rate": 0.0435,
+            "early_down_pass_rate": 0.4968,
+            "explosive_rate": 0.0987,
+            "fourth_down_go_rate": 0.1757,
+            "fourth_down_tries": 13,
+            "games": 12,
+            "pass_epa_adj": 0.0855,
+            "rush_epa_adj": 0.1678,
+            "rush_share": 0.4841,
+            "sack_rate": 0.0586,
+            "short_yardage_plays": 36,
+            "short_yardage_run_rate": 0.8889
+          }
         },
         "North Alabama Lions": {
           "games": 1,
@@ -56105,7 +56159,25 @@
           "ppa_adj": 0.1385,
           "def_ppa_allowed_adj": -0.1728,
           "success_rate_adj": 0.4755,
-          "def_success_rate_allowed_adj": 0.3733
+          "def_success_rate_allowed_adj": 0.3733,
+          "style": {
+            "def_early_down_pass_rate": 0.4771,
+            "def_explosive_rate": 0.1069,
+            "def_pass_epa_adj": -0.198,
+            "def_rush_epa_adj": -0.0584,
+            "def_sack_rate": 0.0672,
+            "early_down_pass_rate": 0.4549,
+            "explosive_rate": 0.1149,
+            "fourth_down_go_rate": 0.1842,
+            "fourth_down_tries": 14,
+            "games": 12,
+            "pass_epa_adj": 0.2156,
+            "rush_epa_adj": 0.1971,
+            "rush_share": 0.5008,
+            "sack_rate": 0.089,
+            "short_yardage_plays": 28,
+            "short_yardage_run_rate": 0.8214
+          }
         },
         "Baylor Bears": {
           "games": 12,
@@ -56122,7 +56194,25 @@
           "ppa_adj": 0.0165,
           "def_ppa_allowed_adj": -0.1686,
           "success_rate_adj": 0.4317,
-          "def_success_rate_allowed_adj": 0.3804
+          "def_success_rate_allowed_adj": 0.3804,
+          "style": {
+            "def_early_down_pass_rate": 0.4549,
+            "def_explosive_rate": 0.1164,
+            "def_pass_epa_adj": -0.2312,
+            "def_rush_epa_adj": -0.1328,
+            "def_sack_rate": 0.0991,
+            "early_down_pass_rate": 0.5271,
+            "explosive_rate": 0.0934,
+            "fourth_down_go_rate": 0.2667,
+            "fourth_down_tries": 24,
+            "games": 12,
+            "pass_epa_adj": 0.0154,
+            "rush_epa_adj": 0.0282,
+            "rush_share": 0.4268,
+            "sack_rate": 0.0633,
+            "short_yardage_plays": 34,
+            "short_yardage_run_rate": 0.6471
+          }
         },
         "Florida Atlantic Owls": {
           "games": 12,
@@ -56139,7 +56229,25 @@
           "ppa_adj": 0.0488,
           "def_ppa_allowed_adj": 0.0914,
           "success_rate_adj": 0.455,
-          "def_success_rate_allowed_adj": 0.4447
+          "def_success_rate_allowed_adj": 0.4447,
+          "style": {
+            "def_early_down_pass_rate": 0.4552,
+            "def_explosive_rate": 0.1562,
+            "def_pass_epa_adj": 0.1901,
+            "def_rush_epa_adj": 0.2189,
+            "def_sack_rate": 0.0485,
+            "early_down_pass_rate": 0.5649,
+            "explosive_rate": 0.0995,
+            "fourth_down_go_rate": 0.4286,
+            "fourth_down_tries": 27,
+            "games": 12,
+            "pass_epa_adj": 0.1429,
+            "rush_epa_adj": -0.0256,
+            "rush_share": 0.4388,
+            "sack_rate": 0.0291,
+            "short_yardage_plays": 48,
+            "short_yardage_run_rate": 0.7708
+          }
         },
         "Florida Gators": {
           "games": 12,
@@ -56156,7 +56264,25 @@
           "ppa_adj": 0.1706,
           "def_ppa_allowed_adj": -0.1416,
           "success_rate_adj": 0.5122,
-          "def_success_rate_allowed_adj": 0.3967
+          "def_success_rate_allowed_adj": 0.3967,
+          "style": {
+            "def_early_down_pass_rate": 0.5011,
+            "def_explosive_rate": 0.0912,
+            "def_pass_epa_adj": -0.0612,
+            "def_rush_epa_adj": -0.0121,
+            "def_sack_rate": 0.0703,
+            "early_down_pass_rate": 0.3782,
+            "explosive_rate": 0.1173,
+            "fourth_down_go_rate": 0.2388,
+            "fourth_down_tries": 16,
+            "games": 12,
+            "pass_epa_adj": 0.2742,
+            "rush_epa_adj": 0.1721,
+            "rush_share": 0.5798,
+            "sack_rate": 0.0581,
+            "short_yardage_plays": 38,
+            "short_yardage_run_rate": 0.8684
+          }
         },
         "Georgia Bulldogs": {
           "games": 12,
@@ -56173,7 +56299,25 @@
           "ppa_adj": 0.3186,
           "def_ppa_allowed_adj": -0.2995,
           "success_rate_adj": 0.5613,
-          "def_success_rate_allowed_adj": 0.3439
+          "def_success_rate_allowed_adj": 0.3439,
+          "style": {
+            "def_early_down_pass_rate": 0.4874,
+            "def_explosive_rate": 0.0921,
+            "def_pass_epa_adj": -0.3712,
+            "def_rush_epa_adj": -0.0937,
+            "def_sack_rate": 0.0905,
+            "early_down_pass_rate": 0.413,
+            "explosive_rate": 0.1551,
+            "fourth_down_go_rate": 0.1481,
+            "fourth_down_tries": 4,
+            "games": 12,
+            "pass_epa_adj": 0.5115,
+            "rush_epa_adj": 0.288,
+            "rush_share": 0.5461,
+            "sack_rate": 0.0594,
+            "short_yardage_plays": 27,
+            "short_yardage_run_rate": 0.7407
+          }
         },
         "Tennessee State Tigers": {
           "games": 1,
@@ -56207,7 +56351,25 @@
           "ppa_adj": 0.1132,
           "def_ppa_allowed_adj": -0.0954,
           "success_rate_adj": 0.5348,
-          "def_success_rate_allowed_adj": 0.4309
+          "def_success_rate_allowed_adj": 0.4309,
+          "style": {
+            "def_early_down_pass_rate": 0.4981,
+            "def_explosive_rate": 0.1016,
+            "def_pass_epa_adj": -0.062,
+            "def_rush_epa_adj": 0.0097,
+            "def_sack_rate": 0.0513,
+            "early_down_pass_rate": 0.4594,
+            "explosive_rate": 0.1164,
+            "fourth_down_go_rate": 0.2464,
+            "fourth_down_tries": 17,
+            "games": 12,
+            "pass_epa_adj": 0.1054,
+            "rush_epa_adj": 0.2491,
+            "rush_share": 0.5015,
+            "sack_rate": 0.0719,
+            "short_yardage_plays": 41,
+            "short_yardage_run_rate": 0.6098
+          }
         },
         "Youngstown State Penguins": {
           "games": 1,
@@ -56241,7 +56403,25 @@
           "ppa_adj": -0.0595,
           "def_ppa_allowed_adj": -0.2129,
           "success_rate_adj": 0.4032,
-          "def_success_rate_allowed_adj": 0.3902
+          "def_success_rate_allowed_adj": 0.3902,
+          "style": {
+            "def_early_down_pass_rate": 0.4797,
+            "def_explosive_rate": 0.1177,
+            "def_pass_epa_adj": -0.4086,
+            "def_rush_epa_adj": 0.0472,
+            "def_sack_rate": 0.0726,
+            "early_down_pass_rate": 0.4502,
+            "explosive_rate": 0.1074,
+            "fourth_down_go_rate": 0.1553,
+            "fourth_down_tries": 16,
+            "games": 12,
+            "pass_epa_adj": -0.1055,
+            "rush_epa_adj": 0.062,
+            "rush_share": 0.5119,
+            "sack_rate": 0.08,
+            "short_yardage_plays": 37,
+            "short_yardage_run_rate": 0.8378
+          }
         },
         "LSU Tigers": {
           "games": 12,
@@ -56258,7 +56438,25 @@
           "ppa_adj": 0.166,
           "def_ppa_allowed_adj": -0.2772,
           "success_rate_adj": 0.5423,
-          "def_success_rate_allowed_adj": 0.3389
+          "def_success_rate_allowed_adj": 0.3389,
+          "style": {
+            "def_early_down_pass_rate": 0.5119,
+            "def_explosive_rate": 0.0917,
+            "def_pass_epa_adj": -0.3065,
+            "def_rush_epa_adj": -0.2782,
+            "def_sack_rate": 0.0809,
+            "early_down_pass_rate": 0.5018,
+            "explosive_rate": 0.1073,
+            "fourth_down_go_rate": 0.303,
+            "fourth_down_tries": 20,
+            "games": 12,
+            "pass_epa_adj": 0.3768,
+            "rush_epa_adj": 0.0773,
+            "rush_share": 0.4689,
+            "sack_rate": 0.0665,
+            "short_yardage_plays": 34,
+            "short_yardage_run_rate": 0.7647
+          }
         },
         "Louisville Cardinals": {
           "games": 12,
@@ -56275,7 +56473,25 @@
           "ppa_adj": 0.1368,
           "def_ppa_allowed_adj": -0.2121,
           "success_rate_adj": 0.5083,
-          "def_success_rate_allowed_adj": 0.3706
+          "def_success_rate_allowed_adj": 0.3706,
+          "style": {
+            "def_early_down_pass_rate": 0.4586,
+            "def_explosive_rate": 0.0945,
+            "def_pass_epa_adj": -0.1508,
+            "def_rush_epa_adj": -0.0564,
+            "def_sack_rate": 0.0778,
+            "early_down_pass_rate": 0.4682,
+            "explosive_rate": 0.1594,
+            "fourth_down_go_rate": 0.0794,
+            "fourth_down_tries": 5,
+            "games": 12,
+            "pass_epa_adj": 0.2524,
+            "rush_epa_adj": 0.2597,
+            "rush_share": 0.4971,
+            "sack_rate": 0.0519,
+            "short_yardage_plays": 26,
+            "short_yardage_run_rate": 0.8846
+          }
         },
         "Ole Miss Rebels": {
           "games": 12,
@@ -56292,7 +56508,25 @@
           "ppa_adj": 0.2374,
           "def_ppa_allowed_adj": -0.1234,
           "success_rate_adj": 0.5565,
-          "def_success_rate_allowed_adj": 0.4006
+          "def_success_rate_allowed_adj": 0.4006,
+          "style": {
+            "def_early_down_pass_rate": 0.4096,
+            "def_explosive_rate": 0.1169,
+            "def_pass_epa_adj": -0.1075,
+            "def_rush_epa_adj": -0.0255,
+            "def_sack_rate": 0.0752,
+            "early_down_pass_rate": 0.5518,
+            "explosive_rate": 0.119,
+            "fourth_down_go_rate": 0.1296,
+            "fourth_down_tries": 7,
+            "games": 12,
+            "pass_epa_adj": 0.3477,
+            "rush_epa_adj": 0.3907,
+            "rush_share": 0.4333,
+            "sack_rate": 0.0224,
+            "short_yardage_plays": 31,
+            "short_yardage_run_rate": 0.9032
+          }
         },
         "Mississippi State Bulldogs": {
           "games": 12,
@@ -56309,7 +56543,25 @@
           "ppa_adj": 0.1045,
           "def_ppa_allowed_adj": -0.0768,
           "success_rate_adj": 0.488,
-          "def_success_rate_allowed_adj": 0.411
+          "def_success_rate_allowed_adj": 0.411,
+          "style": {
+            "def_early_down_pass_rate": 0.4905,
+            "def_explosive_rate": 0.1095,
+            "def_pass_epa_adj": -0.0181,
+            "def_rush_epa_adj": -0.0544,
+            "def_sack_rate": 0.0595,
+            "early_down_pass_rate": 0.5089,
+            "explosive_rate": 0.1196,
+            "fourth_down_go_rate": 0.2222,
+            "fourth_down_tries": 14,
+            "games": 12,
+            "pass_epa_adj": 0.1907,
+            "rush_epa_adj": 0.1544,
+            "rush_share": 0.4575,
+            "sack_rate": 0.0895,
+            "short_yardage_plays": 28,
+            "short_yardage_run_rate": 0.7143
+          }
         },
         "UL Monroe Warhawks": {
           "games": 12,
@@ -56326,7 +56578,25 @@
           "ppa_adj": -0.1581,
           "def_ppa_allowed_adj": 0.132,
           "success_rate_adj": 0.4199,
-          "def_success_rate_allowed_adj": 0.4759
+          "def_success_rate_allowed_adj": 0.4759,
+          "style": {
+            "def_early_down_pass_rate": 0.3764,
+            "def_explosive_rate": 0.1111,
+            "def_pass_epa_adj": 0.0237,
+            "def_rush_epa_adj": 0.1918,
+            "def_sack_rate": 0.0761,
+            "early_down_pass_rate": 0.4378,
+            "explosive_rate": 0.0982,
+            "fourth_down_go_rate": 0.2179,
+            "fourth_down_tries": 17,
+            "games": 12,
+            "pass_epa_adj": -0.1606,
+            "rush_epa_adj": -0.0204,
+            "rush_share": 0.5427,
+            "sack_rate": 0.0528,
+            "short_yardage_plays": 41,
+            "short_yardage_run_rate": 0.8293
+          }
         },
         "Arkansas-Pine Bluff Golden Lions": {
           "games": 1,
@@ -56360,7 +56630,25 @@
           "ppa_adj": 0.148,
           "def_ppa_allowed_adj": -0.1691,
           "success_rate_adj": 0.4619,
-          "def_success_rate_allowed_adj": 0.3986
+          "def_success_rate_allowed_adj": 0.3986,
+          "style": {
+            "def_early_down_pass_rate": 0.4878,
+            "def_explosive_rate": 0.1111,
+            "def_pass_epa_adj": -0.0982,
+            "def_rush_epa_adj": -0.0871,
+            "def_sack_rate": 0.0581,
+            "early_down_pass_rate": 0.4671,
+            "explosive_rate": 0.1223,
+            "fourth_down_go_rate": 0.1039,
+            "fourth_down_tries": 8,
+            "games": 12,
+            "pass_epa_adj": 0.3117,
+            "rush_epa_adj": 0.0115,
+            "rush_share": 0.4666,
+            "sack_rate": 0.0214,
+            "short_yardage_plays": 18,
+            "short_yardage_run_rate": 0.8333
+          }
         },
         "Oklahoma Sooners": {
           "games": 12,
@@ -56377,7 +56665,25 @@
           "ppa_adj": 0.0204,
           "def_ppa_allowed_adj": -0.2835,
           "success_rate_adj": 0.496,
-          "def_success_rate_allowed_adj": 0.3436
+          "def_success_rate_allowed_adj": 0.3436,
+          "style": {
+            "def_early_down_pass_rate": 0.4427,
+            "def_explosive_rate": 0.1215,
+            "def_pass_epa_adj": -0.3416,
+            "def_rush_epa_adj": -0.1089,
+            "def_sack_rate": 0.1007,
+            "early_down_pass_rate": 0.4261,
+            "explosive_rate": 0.091,
+            "fourth_down_go_rate": 0.1351,
+            "fourth_down_tries": 10,
+            "games": 12,
+            "pass_epa_adj": 0.1338,
+            "rush_epa_adj": 0.0412,
+            "rush_share": 0.513,
+            "sack_rate": 0.0682,
+            "short_yardage_plays": 34,
+            "short_yardage_run_rate": 0.7647
+          }
         },
         "UTEP Miners": {
           "games": 12,
@@ -56394,7 +56700,25 @@
           "ppa_adj": -0.2201,
           "def_ppa_allowed_adj": 0.1678,
           "success_rate_adj": 0.3461,
-          "def_success_rate_allowed_adj": 0.495
+          "def_success_rate_allowed_adj": 0.495,
+          "style": {
+            "def_early_down_pass_rate": 0.3963,
+            "def_explosive_rate": 0.1299,
+            "def_pass_epa_adj": 0.3326,
+            "def_rush_epa_adj": 0.1562,
+            "def_sack_rate": 0.0225,
+            "early_down_pass_rate": 0.42,
+            "explosive_rate": 0.1056,
+            "fourth_down_go_rate": 0.2133,
+            "fourth_down_tries": 16,
+            "games": 12,
+            "pass_epa_adj": -0.3744,
+            "rush_epa_adj": -0.0984,
+            "rush_share": 0.5362,
+            "sack_rate": 0.1562,
+            "short_yardage_plays": 31,
+            "short_yardage_run_rate": 0.7097
+          }
         },
         "Kent State Golden Flashes": {
           "games": 12,
@@ -56411,7 +56735,25 @@
           "ppa_adj": -0.3014,
           "def_ppa_allowed_adj": 0.1257,
           "success_rate_adj": 0.3321,
-          "def_success_rate_allowed_adj": 0.4747
+          "def_success_rate_allowed_adj": 0.4747,
+          "style": {
+            "def_early_down_pass_rate": 0.4017,
+            "def_explosive_rate": 0.1256,
+            "def_pass_epa_adj": 0.227,
+            "def_rush_epa_adj": 0.1825,
+            "def_sack_rate": 0.0717,
+            "early_down_pass_rate": 0.4922,
+            "explosive_rate": 0.1034,
+            "fourth_down_go_rate": 0.3014,
+            "fourth_down_tries": 22,
+            "games": 12,
+            "pass_epa_adj": -0.2766,
+            "rush_epa_adj": -0.2585,
+            "rush_share": 0.4565,
+            "sack_rate": 0.0634,
+            "short_yardage_plays": 27,
+            "short_yardage_run_rate": 0.8148
+          }
         },
         "South Carolina Gamecocks": {
           "games": 12,
@@ -56428,7 +56770,25 @@
           "ppa_adj": 0.1342,
           "def_ppa_allowed_adj": -0.1143,
           "success_rate_adj": 0.4914,
-          "def_success_rate_allowed_adj": 0.4113
+          "def_success_rate_allowed_adj": 0.4113,
+          "style": {
+            "def_early_down_pass_rate": 0.4449,
+            "def_explosive_rate": 0.1039,
+            "def_pass_epa_adj": 0.0605,
+            "def_rush_epa_adj": -0.1511,
+            "def_sack_rate": 0.0656,
+            "early_down_pass_rate": 0.4959,
+            "explosive_rate": 0.1227,
+            "fourth_down_go_rate": 0.2059,
+            "fourth_down_tries": 14,
+            "games": 12,
+            "pass_epa_adj": 0.18,
+            "rush_epa_adj": 0.2163,
+            "rush_share": 0.4752,
+            "sack_rate": 0.0621,
+            "short_yardage_plays": 33,
+            "short_yardage_run_rate": 0.7576
+          }
         },
         "Furman Paladins": {
           "games": 1,
@@ -56462,7 +56822,25 @@
           "ppa_adj": 0.0887,
           "def_ppa_allowed_adj": -0.3467,
           "success_rate_adj": 0.4974,
-          "def_success_rate_allowed_adj": 0.355
+          "def_success_rate_allowed_adj": 0.355,
+          "style": {
+            "def_early_down_pass_rate": 0.5319,
+            "def_explosive_rate": 0.0964,
+            "def_pass_epa_adj": -0.4515,
+            "def_rush_epa_adj": -0.0849,
+            "def_sack_rate": 0.1186,
+            "early_down_pass_rate": 0.3915,
+            "explosive_rate": 0.1092,
+            "fourth_down_go_rate": 0.2021,
+            "fourth_down_tries": 19,
+            "games": 12,
+            "pass_epa_adj": 0.0183,
+            "rush_epa_adj": 0.1942,
+            "rush_share": 0.6011,
+            "sack_rate": 0.0676,
+            "short_yardage_plays": 54,
+            "short_yardage_run_rate": 0.9444
+          }
         },
         "Texas Longhorns": {
           "games": 12,
@@ -56479,7 +56857,25 @@
           "ppa_adj": 0.114,
           "def_ppa_allowed_adj": -0.3289,
           "success_rate_adj": 0.4855,
-          "def_success_rate_allowed_adj": 0.3196
+          "def_success_rate_allowed_adj": 0.3196,
+          "style": {
+            "def_early_down_pass_rate": 0.5106,
+            "def_explosive_rate": 0.0722,
+            "def_pass_epa_adj": -0.3141,
+            "def_rush_epa_adj": -0.3075,
+            "def_sack_rate": 0.0674,
+            "early_down_pass_rate": 0.4981,
+            "explosive_rate": 0.11,
+            "fourth_down_go_rate": 0.1928,
+            "fourth_down_tries": 16,
+            "games": 12,
+            "pass_epa_adj": 0.1297,
+            "rush_epa_adj": 0.056,
+            "rush_share": 0.4765,
+            "sack_rate": 0.0784,
+            "short_yardage_plays": 39,
+            "short_yardage_run_rate": 0.7949
+          }
         },
         "Texas State Bobcats": {
           "games": 12,
@@ -56496,7 +56892,25 @@
           "ppa_adj": 0.0805,
           "def_ppa_allowed_adj": -0.0188,
           "success_rate_adj": 0.5063,
-          "def_success_rate_allowed_adj": 0.445
+          "def_success_rate_allowed_adj": 0.445,
+          "style": {
+            "def_early_down_pass_rate": 0.5443,
+            "def_explosive_rate": 0.0976,
+            "def_pass_epa_adj": 0.2211,
+            "def_rush_epa_adj": -0.0558,
+            "def_sack_rate": 0.022,
+            "early_down_pass_rate": 0.4052,
+            "explosive_rate": 0.1311,
+            "fourth_down_go_rate": 0.2833,
+            "fourth_down_tries": 17,
+            "games": 12,
+            "pass_epa_adj": 0.2407,
+            "rush_epa_adj": 0.0499,
+            "rush_share": 0.5505,
+            "sack_rate": 0.0304,
+            "short_yardage_plays": 36,
+            "short_yardage_run_rate": 0.8889
+          }
         },
         "Missouri State Bears": {
           "games": 12,
@@ -56513,7 +56927,25 @@
           "ppa_adj": -0.08,
           "def_ppa_allowed_adj": 0.1275,
           "success_rate_adj": 0.3979,
-          "def_success_rate_allowed_adj": 0.4986
+          "def_success_rate_allowed_adj": 0.4986,
+          "style": {
+            "def_early_down_pass_rate": 0.4667,
+            "def_explosive_rate": 0.1362,
+            "def_pass_epa_adj": 0.2295,
+            "def_rush_epa_adj": 0.1814,
+            "def_sack_rate": 0.0528,
+            "early_down_pass_rate": 0.4888,
+            "explosive_rate": 0.1027,
+            "fourth_down_go_rate": 0.2361,
+            "fourth_down_tries": 17,
+            "games": 12,
+            "pass_epa_adj": -0.0289,
+            "rush_epa_adj": -0.0578,
+            "rush_share": 0.4645,
+            "sack_rate": 0.056,
+            "short_yardage_plays": 37,
+            "short_yardage_run_rate": 0.7297
+          }
         },
         "Texas A&M Aggies": {
           "games": 12,
@@ -56530,7 +56962,25 @@
           "ppa_adj": 0.0488,
           "def_ppa_allowed_adj": -0.1722,
           "success_rate_adj": 0.4531,
-          "def_success_rate_allowed_adj": 0.3569
+          "def_success_rate_allowed_adj": 0.3569,
+          "style": {
+            "def_early_down_pass_rate": 0.4261,
+            "def_explosive_rate": 0.1177,
+            "def_pass_epa_adj": -0.0268,
+            "def_rush_epa_adj": -0.2023,
+            "def_sack_rate": 0.0429,
+            "early_down_pass_rate": 0.462,
+            "explosive_rate": 0.0865,
+            "fourth_down_go_rate": 0.2125,
+            "fourth_down_tries": 17,
+            "games": 12,
+            "pass_epa_adj": -0.0205,
+            "rush_epa_adj": 0.083,
+            "rush_share": 0.4992,
+            "sack_rate": 0.0651,
+            "short_yardage_plays": 39,
+            "short_yardage_run_rate": 0.7692
+          }
         },
         "Austin Peay Governors": {
           "games": 1,
@@ -56564,7 +57014,25 @@
           "ppa_adj": -0.0066,
           "def_ppa_allowed_adj": -0.1485,
           "success_rate_adj": 0.4466,
-          "def_success_rate_allowed_adj": 0.3998
+          "def_success_rate_allowed_adj": 0.3998,
+          "style": {
+            "def_early_down_pass_rate": 0.4907,
+            "def_explosive_rate": 0.1165,
+            "def_pass_epa_adj": -0.0781,
+            "def_rush_epa_adj": -0.1203,
+            "def_sack_rate": 0.0554,
+            "early_down_pass_rate": 0.5102,
+            "explosive_rate": 0.0961,
+            "fourth_down_go_rate": 0.2979,
+            "fourth_down_tries": 28,
+            "games": 12,
+            "pass_epa_adj": 0.0124,
+            "rush_epa_adj": 0.0582,
+            "rush_share": 0.4535,
+            "sack_rate": 0.0687,
+            "short_yardage_plays": 41,
+            "short_yardage_run_rate": 0.7073
+          }
         },
         "Utah Utes": {
           "games": 12,
@@ -56581,7 +57049,25 @@
           "ppa_adj": 0.2286,
           "def_ppa_allowed_adj": -0.2654,
           "success_rate_adj": 0.503,
-          "def_success_rate_allowed_adj": 0.3787
+          "def_success_rate_allowed_adj": 0.3787,
+          "style": {
+            "def_early_down_pass_rate": 0.5185,
+            "def_explosive_rate": 0.0967,
+            "def_pass_epa_adj": -0.3731,
+            "def_rush_epa_adj": -0.0869,
+            "def_sack_rate": 0.0487,
+            "early_down_pass_rate": 0.4603,
+            "explosive_rate": 0.1513,
+            "fourth_down_go_rate": 0.1569,
+            "fourth_down_tries": 8,
+            "games": 12,
+            "pass_epa_adj": 0.3224,
+            "rush_epa_adj": 0.3521,
+            "rush_share": 0.5132,
+            "sack_rate": 0.0541,
+            "short_yardage_plays": 37,
+            "short_yardage_run_rate": 0.7568
+          }
         },
         "Southern Miss Golden Eagles": {
           "games": 12,
@@ -56598,7 +57084,25 @@
           "ppa_adj": -0.1276,
           "def_ppa_allowed_adj": 0.0973,
           "success_rate_adj": 0.3897,
-          "def_success_rate_allowed_adj": 0.4856
+          "def_success_rate_allowed_adj": 0.4856,
+          "style": {
+            "def_early_down_pass_rate": 0.4262,
+            "def_explosive_rate": 0.1159,
+            "def_pass_epa_adj": 0.1524,
+            "def_rush_epa_adj": 0.1072,
+            "def_sack_rate": 0.0615,
+            "early_down_pass_rate": 0.4978,
+            "explosive_rate": 0.1066,
+            "fourth_down_go_rate": 0.3,
+            "fourth_down_tries": 24,
+            "games": 12,
+            "pass_epa_adj": -0.1867,
+            "rush_epa_adj": -0.031,
+            "rush_share": 0.459,
+            "sack_rate": 0.0424,
+            "short_yardage_plays": 33,
+            "short_yardage_run_rate": 0.6364
+          }
         },
         "Campbell Fighting Camels": {
           "games": 1,
@@ -56632,7 +57136,25 @@
           "ppa_adj": -0.094,
           "def_ppa_allowed_adj": 0.1507,
           "success_rate_adj": 0.406,
-          "def_success_rate_allowed_adj": 0.4507
+          "def_success_rate_allowed_adj": 0.4507,
+          "style": {
+            "def_early_down_pass_rate": 0.5284,
+            "def_explosive_rate": 0.1186,
+            "def_pass_epa_adj": 0.2367,
+            "def_rush_epa_adj": 0.2342,
+            "def_sack_rate": 0.0458,
+            "early_down_pass_rate": 0.4859,
+            "explosive_rate": 0.1073,
+            "fourth_down_go_rate": 0.2763,
+            "fourth_down_tries": 21,
+            "games": 12,
+            "pass_epa_adj": -0.171,
+            "rush_epa_adj": -0.0269,
+            "rush_share": 0.4758,
+            "sack_rate": 0.0807,
+            "short_yardage_plays": 47,
+            "short_yardage_run_rate": 0.6809
+          }
         },
         "Charlotte 49ers": {
           "games": 12,
@@ -56649,7 +57171,25 @@
           "ppa_adj": -0.1859,
           "def_ppa_allowed_adj": 0.1358,
           "success_rate_adj": 0.3653,
-          "def_success_rate_allowed_adj": 0.5053
+          "def_success_rate_allowed_adj": 0.5053,
+          "style": {
+            "def_early_down_pass_rate": 0.4357,
+            "def_explosive_rate": 0.1276,
+            "def_pass_epa_adj": 0.2574,
+            "def_rush_epa_adj": 0.1164,
+            "def_sack_rate": 0.0521,
+            "early_down_pass_rate": 0.4858,
+            "explosive_rate": 0.1136,
+            "fourth_down_go_rate": 0.2208,
+            "fourth_down_tries": 17,
+            "games": 12,
+            "pass_epa_adj": -0.173,
+            "rush_epa_adj": -0.129,
+            "rush_share": 0.4615,
+            "sack_rate": 0.0552,
+            "short_yardage_plays": 23,
+            "short_yardage_run_rate": 0.7826
+          }
         },
         "Minnesota Golden Gophers": {
           "games": 12,
@@ -56666,7 +57206,25 @@
           "ppa_adj": -0.0278,
           "def_ppa_allowed_adj": -0.099,
           "success_rate_adj": 0.3958,
-          "def_success_rate_allowed_adj": 0.388
+          "def_success_rate_allowed_adj": 0.388,
+          "style": {
+            "def_early_down_pass_rate": 0.4134,
+            "def_explosive_rate": 0.1436,
+            "def_pass_epa_adj": -0.0545,
+            "def_rush_epa_adj": 0.0356,
+            "def_sack_rate": 0.0586,
+            "early_down_pass_rate": 0.5161,
+            "explosive_rate": 0.0835,
+            "fourth_down_go_rate": 0.1264,
+            "fourth_down_tries": 11,
+            "games": 12,
+            "pass_epa_adj": -0.0238,
+            "rush_epa_adj": -0.0605,
+            "rush_share": 0.4278,
+            "sack_rate": 0.0365,
+            "short_yardage_plays": 24,
+            "short_yardage_run_rate": 0.7917
+          }
         },
         "Kansas Jayhawks": {
           "games": 12,
@@ -56683,7 +57241,25 @@
           "ppa_adj": 0.0612,
           "def_ppa_allowed_adj": -0.1479,
           "success_rate_adj": 0.4746,
-          "def_success_rate_allowed_adj": 0.3825
+          "def_success_rate_allowed_adj": 0.3825,
+          "style": {
+            "def_early_down_pass_rate": 0.417,
+            "def_explosive_rate": 0.1259,
+            "def_pass_epa_adj": -0.0088,
+            "def_rush_epa_adj": -0.0457,
+            "def_sack_rate": 0.0536,
+            "early_down_pass_rate": 0.3993,
+            "explosive_rate": 0.1548,
+            "fourth_down_go_rate": 0.3176,
+            "fourth_down_tries": 27,
+            "games": 12,
+            "pass_epa_adj": 0.1092,
+            "rush_epa_adj": 0.1827,
+            "rush_share": 0.5747,
+            "sack_rate": 0.038,
+            "short_yardage_plays": 46,
+            "short_yardage_run_rate": 0.8913
+          }
         },
         "Michigan Wolverines": {
           "games": 12,
@@ -56700,7 +57276,25 @@
           "ppa_adj": -0.0323,
           "def_ppa_allowed_adj": -0.1364,
           "success_rate_adj": 0.4283,
-          "def_success_rate_allowed_adj": 0.3861
+          "def_success_rate_allowed_adj": 0.3861,
+          "style": {
+            "def_early_down_pass_rate": 0.4464,
+            "def_explosive_rate": 0.0798,
+            "def_pass_epa_adj": -0.1728,
+            "def_rush_epa_adj": -0.0762,
+            "def_sack_rate": 0.0679,
+            "early_down_pass_rate": 0.3917,
+            "explosive_rate": 0.0814,
+            "fourth_down_go_rate": 0.1807,
+            "fourth_down_tries": 15,
+            "games": 12,
+            "pass_epa_adj": 0.0211,
+            "rush_epa_adj": 0.0655,
+            "rush_share": 0.5596,
+            "sack_rate": 0.0856,
+            "short_yardage_plays": 36,
+            "short_yardage_run_rate": 0.8333
+          }
         },
         "Towson Tigers": {
           "games": 2,
@@ -56734,7 +57328,25 @@
           "ppa_adj": 0.0252,
           "def_ppa_allowed_adj": 0.0237,
           "success_rate_adj": 0.4785,
-          "def_success_rate_allowed_adj": 0.4585
+          "def_success_rate_allowed_adj": 0.4585,
+          "style": {
+            "def_early_down_pass_rate": 0.4046,
+            "def_explosive_rate": 0.1401,
+            "def_pass_epa_adj": 0.1151,
+            "def_rush_epa_adj": 0.0836,
+            "def_sack_rate": 0.0445,
+            "early_down_pass_rate": 0.4576,
+            "explosive_rate": 0.1229,
+            "fourth_down_go_rate": 0.1867,
+            "fourth_down_tries": 14,
+            "games": 12,
+            "pass_epa_adj": -0.0283,
+            "rush_epa_adj": 0.0055,
+            "rush_share": 0.486,
+            "sack_rate": 0.0725,
+            "short_yardage_plays": 25,
+            "short_yardage_run_rate": 0.72
+          }
         },
         "Ohio State Buckeyes": {
           "games": 12,
@@ -56751,7 +57363,25 @@
           "ppa_adj": 0.1933,
           "def_ppa_allowed_adj": -0.1337,
           "success_rate_adj": 0.5363,
-          "def_success_rate_allowed_adj": 0.3614
+          "def_success_rate_allowed_adj": 0.3614,
+          "style": {
+            "def_early_down_pass_rate": 0.4977,
+            "def_explosive_rate": 0.0809,
+            "def_pass_epa_adj": -0.0548,
+            "def_rush_epa_adj": -0.1096,
+            "def_sack_rate": 0.0411,
+            "early_down_pass_rate": 0.4959,
+            "explosive_rate": 0.122,
+            "fourth_down_go_rate": 0.2321,
+            "fourth_down_tries": 13,
+            "games": 12,
+            "pass_epa_adj": 0.3398,
+            "rush_epa_adj": 0.2102,
+            "rush_share": 0.4667,
+            "sack_rate": 0.0457,
+            "short_yardage_plays": 25,
+            "short_yardage_run_rate": 0.6
+          }
         },
         "Arizona State Sun Devils": {
           "games": 12,
@@ -56768,7 +57398,25 @@
           "ppa_adj": 0.004,
           "def_ppa_allowed_adj": -0.124,
           "success_rate_adj": 0.4674,
-          "def_success_rate_allowed_adj": 0.4058
+          "def_success_rate_allowed_adj": 0.4058,
+          "style": {
+            "def_early_down_pass_rate": 0.5548,
+            "def_explosive_rate": 0.094,
+            "def_pass_epa_adj": -0.0749,
+            "def_rush_epa_adj": -0.127,
+            "def_sack_rate": 0.0585,
+            "early_down_pass_rate": 0.4865,
+            "explosive_rate": 0.1122,
+            "fourth_down_go_rate": 0.2118,
+            "fourth_down_tries": 18,
+            "games": 12,
+            "pass_epa_adj": 0.0623,
+            "rush_epa_adj": 0.1045,
+            "rush_share": 0.4803,
+            "sack_rate": 0.0638,
+            "short_yardage_plays": 39,
+            "short_yardage_run_rate": 0.6923
+          }
         },
         "Delaware Blue Hens": {
           "games": 12,
@@ -56785,7 +57433,25 @@
           "ppa_adj": -0.0518,
           "def_ppa_allowed_adj": 0.0518,
           "success_rate_adj": 0.4344,
-          "def_success_rate_allowed_adj": 0.4747
+          "def_success_rate_allowed_adj": 0.4747,
+          "style": {
+            "def_early_down_pass_rate": 0.5123,
+            "def_explosive_rate": 0.1297,
+            "def_pass_epa_adj": 0.1639,
+            "def_rush_epa_adj": 0.1812,
+            "def_sack_rate": 0.0483,
+            "early_down_pass_rate": 0.612,
+            "explosive_rate": 0.1248,
+            "fourth_down_go_rate": 0.3117,
+            "fourth_down_tries": 24,
+            "games": 12,
+            "pass_epa_adj": 0.0374,
+            "rush_epa_adj": -0.0424,
+            "rush_share": 0.3835,
+            "sack_rate": 0.0707,
+            "short_yardage_plays": 37,
+            "short_yardage_run_rate": 0.8108
+          }
         },
         "Florida State Seminoles": {
           "games": 12,
@@ -56802,7 +57468,25 @@
           "ppa_adj": 0.1006,
           "def_ppa_allowed_adj": -0.0439,
           "success_rate_adj": 0.459,
-          "def_success_rate_allowed_adj": 0.4096
+          "def_success_rate_allowed_adj": 0.4096,
+          "style": {
+            "def_early_down_pass_rate": 0.4426,
+            "def_explosive_rate": 0.1241,
+            "def_pass_epa_adj": 0.0418,
+            "def_rush_epa_adj": -0.0325,
+            "def_sack_rate": 0.0616,
+            "early_down_pass_rate": 0.4233,
+            "explosive_rate": 0.1361,
+            "fourth_down_go_rate": 0.2368,
+            "fourth_down_tries": 18,
+            "games": 12,
+            "pass_epa_adj": 0.0896,
+            "rush_epa_adj": 0.1596,
+            "rush_share": 0.5215,
+            "sack_rate": 0.0778,
+            "short_yardage_plays": 39,
+            "short_yardage_run_rate": 0.6923
+          }
         },
         "Troy Trojans": {
           "games": 12,
@@ -56819,7 +57503,25 @@
           "ppa_adj": -0.1843,
           "def_ppa_allowed_adj": -0.0022,
           "success_rate_adj": 0.3701,
-          "def_success_rate_allowed_adj": 0.4325
+          "def_success_rate_allowed_adj": 0.4325,
+          "style": {
+            "def_early_down_pass_rate": 0.4527,
+            "def_explosive_rate": 0.1008,
+            "def_pass_epa_adj": 0.0934,
+            "def_rush_epa_adj": -0.0174,
+            "def_sack_rate": 0.0571,
+            "early_down_pass_rate": 0.4278,
+            "explosive_rate": 0.1073,
+            "fourth_down_go_rate": 0.2903,
+            "fourth_down_tries": 27,
+            "games": 12,
+            "pass_epa_adj": -0.2339,
+            "rush_epa_adj": 0.001,
+            "rush_share": 0.5322,
+            "sack_rate": 0.0612,
+            "short_yardage_plays": 33,
+            "short_yardage_run_rate": 0.8182
+          }
         },
         "New Mexico Lobos": {
           "games": 12,
@@ -56836,7 +57538,25 @@
           "ppa_adj": -0.0351,
           "def_ppa_allowed_adj": -0.125,
           "success_rate_adj": 0.4168,
-          "def_success_rate_allowed_adj": 0.3845
+          "def_success_rate_allowed_adj": 0.3845,
+          "style": {
+            "def_early_down_pass_rate": 0.4789,
+            "def_explosive_rate": 0.0921,
+            "def_pass_epa_adj": -0.0098,
+            "def_rush_epa_adj": -0.1648,
+            "def_sack_rate": 0.0692,
+            "early_down_pass_rate": 0.3642,
+            "explosive_rate": 0.1486,
+            "fourth_down_go_rate": 0.3425,
+            "fourth_down_tries": 25,
+            "games": 12,
+            "pass_epa_adj": -0.0625,
+            "rush_epa_adj": 0.0002,
+            "rush_share": 0.6252,
+            "sack_rate": 0.0862,
+            "short_yardage_plays": 46,
+            "short_yardage_run_rate": 0.8261
+          }
         },
         "Kennesaw State Owls": {
           "games": 12,
@@ -56853,7 +57573,25 @@
           "ppa_adj": -0.0972,
           "def_ppa_allowed_adj": 0.0628,
           "success_rate_adj": 0.4257,
-          "def_success_rate_allowed_adj": 0.4701
+          "def_success_rate_allowed_adj": 0.4701,
+          "style": {
+            "def_early_down_pass_rate": 0.5,
+            "def_explosive_rate": 0.1209,
+            "def_pass_epa_adj": 0.1496,
+            "def_rush_epa_adj": 0.0961,
+            "def_sack_rate": 0.0455,
+            "early_down_pass_rate": 0.5271,
+            "explosive_rate": 0.1095,
+            "fourth_down_go_rate": 0.2174,
+            "fourth_down_tries": 15,
+            "games": 12,
+            "pass_epa_adj": -0.0251,
+            "rush_epa_adj": -0.1552,
+            "rush_share": 0.4525,
+            "sack_rate": 0.0382,
+            "short_yardage_plays": 42,
+            "short_yardage_run_rate": 0.8095
+          }
         },
         "UTSA Roadrunners": {
           "games": 12,
@@ -56870,7 +57608,25 @@
           "ppa_adj": -0.0354,
           "def_ppa_allowed_adj": -0.0117,
           "success_rate_adj": 0.4418,
-          "def_success_rate_allowed_adj": 0.407
+          "def_success_rate_allowed_adj": 0.407,
+          "style": {
+            "def_early_down_pass_rate": 0.4329,
+            "def_explosive_rate": 0.1034,
+            "def_pass_epa_adj": 0.0876,
+            "def_rush_epa_adj": 0.039,
+            "def_sack_rate": 0.0309,
+            "early_down_pass_rate": 0.4695,
+            "explosive_rate": 0.1182,
+            "fourth_down_go_rate": 0.2381,
+            "fourth_down_tries": 20,
+            "games": 12,
+            "pass_epa_adj": -0.0182,
+            "rush_epa_adj": 0.0693,
+            "rush_share": 0.5202,
+            "sack_rate": 0.0522,
+            "short_yardage_plays": 46,
+            "short_yardage_run_rate": 0.7826
+          }
         },
         "NC State Wolfpack": {
           "games": 12,
@@ -56887,7 +57643,25 @@
           "ppa_adj": 0.0469,
           "def_ppa_allowed_adj": -0.0418,
           "success_rate_adj": 0.4526,
-          "def_success_rate_allowed_adj": 0.4314
+          "def_success_rate_allowed_adj": 0.4314,
+          "style": {
+            "def_early_down_pass_rate": 0.5418,
+            "def_explosive_rate": 0.1283,
+            "def_pass_epa_adj": 0.0912,
+            "def_rush_epa_adj": 0.0852,
+            "def_sack_rate": 0.032,
+            "early_down_pass_rate": 0.4797,
+            "explosive_rate": 0.1022,
+            "fourth_down_go_rate": 0.1562,
+            "fourth_down_tries": 10,
+            "games": 12,
+            "pass_epa_adj": 0.2625,
+            "rush_epa_adj": 0.0665,
+            "rush_share": 0.4748,
+            "sack_rate": 0.0419,
+            "short_yardage_plays": 34,
+            "short_yardage_run_rate": 0.7647
+          }
         },
         "Tulsa Golden Hurricane": {
           "games": 12,
@@ -56904,7 +57678,25 @@
           "ppa_adj": 0.0127,
           "def_ppa_allowed_adj": -0.0814,
           "success_rate_adj": 0.4138,
-          "def_success_rate_allowed_adj": 0.3978
+          "def_success_rate_allowed_adj": 0.3978,
+          "style": {
+            "def_early_down_pass_rate": 0.4197,
+            "def_explosive_rate": 0.1038,
+            "def_pass_epa_adj": 0.1047,
+            "def_rush_epa_adj": -0.0889,
+            "def_sack_rate": 0.044,
+            "early_down_pass_rate": 0.507,
+            "explosive_rate": 0.1145,
+            "fourth_down_go_rate": 0.2967,
+            "fourth_down_tries": 27,
+            "games": 12,
+            "pass_epa_adj": 0.0331,
+            "rush_epa_adj": 0.0128,
+            "rush_share": 0.4578,
+            "sack_rate": 0.0528,
+            "short_yardage_plays": 28,
+            "short_yardage_run_rate": 0.75
+          }
         },
         "McNeese Cowboys": {
           "games": 1,
@@ -57023,7 +57815,25 @@
           "ppa_adj": 0.0827,
           "def_ppa_allowed_adj": -0.1206,
           "success_rate_adj": 0.5218,
-          "def_success_rate_allowed_adj": 0.4534
+          "def_success_rate_allowed_adj": 0.4534,
+          "style": {
+            "def_early_down_pass_rate": 0.4973,
+            "def_explosive_rate": 0.0914,
+            "def_pass_epa_adj": -0.0425,
+            "def_rush_epa_adj": -0.0658,
+            "def_sack_rate": 0.047,
+            "early_down_pass_rate": 0.53,
+            "explosive_rate": 0.1103,
+            "fourth_down_go_rate": 0.2576,
+            "fourth_down_tries": 17,
+            "games": 12,
+            "pass_epa_adj": 0.2839,
+            "rush_epa_adj": 0.1395,
+            "rush_share": 0.4579,
+            "sack_rate": 0.0678,
+            "short_yardage_plays": 30,
+            "short_yardage_run_rate": 0.8
+          }
         },
         "TCU Horned Frogs": {
           "games": 12,
@@ -57040,7 +57850,25 @@
           "ppa_adj": 0.0461,
           "def_ppa_allowed_adj": -0.1922,
           "success_rate_adj": 0.4612,
-          "def_success_rate_allowed_adj": 0.3657
+          "def_success_rate_allowed_adj": 0.3657,
+          "style": {
+            "def_early_down_pass_rate": 0.4848,
+            "def_explosive_rate": 0.104,
+            "def_pass_epa_adj": -0.0687,
+            "def_rush_epa_adj": -0.1647,
+            "def_sack_rate": 0.0642,
+            "early_down_pass_rate": 0.5203,
+            "explosive_rate": 0.0994,
+            "fourth_down_go_rate": 0.1807,
+            "fourth_down_tries": 15,
+            "games": 12,
+            "pass_epa_adj": 0.065,
+            "rush_epa_adj": 0.0274,
+            "rush_share": 0.4384,
+            "sack_rate": 0.0698,
+            "short_yardage_plays": 32,
+            "short_yardage_run_rate": 0.6562
+          }
         },
         "Bethune-Cookman Wildcats": {
           "games": 1,
@@ -57074,7 +57902,25 @@
           "ppa_adj": 0.0167,
           "def_ppa_allowed_adj": -0.0955,
           "success_rate_adj": 0.4698,
-          "def_success_rate_allowed_adj": 0.431
+          "def_success_rate_allowed_adj": 0.431,
+          "style": {
+            "def_early_down_pass_rate": 0.4547,
+            "def_explosive_rate": 0.1013,
+            "def_pass_epa_adj": 0.0284,
+            "def_rush_epa_adj": -0.0432,
+            "def_sack_rate": 0.0412,
+            "early_down_pass_rate": 0.4968,
+            "explosive_rate": 0.1169,
+            "fourth_down_go_rate": 0.1972,
+            "fourth_down_tries": 14,
+            "games": 12,
+            "pass_epa_adj": 0.0789,
+            "rush_epa_adj": 0.0874,
+            "rush_share": 0.4758,
+            "sack_rate": 0.0541,
+            "short_yardage_plays": 27,
+            "short_yardage_run_rate": 0.8148
+          }
         },
         "Idaho Vandals": {
           "games": 1,
@@ -57142,7 +57988,25 @@
           "ppa_adj": 0.1361,
           "def_ppa_allowed_adj": -0.2005,
           "success_rate_adj": 0.4892,
-          "def_success_rate_allowed_adj": 0.38
+          "def_success_rate_allowed_adj": 0.38,
+          "style": {
+            "def_early_down_pass_rate": 0.5448,
+            "def_explosive_rate": 0.0967,
+            "def_pass_epa_adj": -0.1309,
+            "def_rush_epa_adj": -0.2774,
+            "def_sack_rate": 0.0681,
+            "early_down_pass_rate": 0.4179,
+            "explosive_rate": 0.1456,
+            "fourth_down_go_rate": 0.1867,
+            "fourth_down_tries": 14,
+            "games": 12,
+            "pass_epa_adj": 0.1643,
+            "rush_epa_adj": 0.135,
+            "rush_share": 0.5559,
+            "sack_rate": 0.0596,
+            "short_yardage_plays": 45,
+            "short_yardage_run_rate": 0.9111
+          }
         },
         "Kansas State Wildcats": {
           "games": 12,
@@ -57159,7 +58023,25 @@
           "ppa_adj": 0.003,
           "def_ppa_allowed_adj": -0.0333,
           "success_rate_adj": 0.4638,
-          "def_success_rate_allowed_adj": 0.3851
+          "def_success_rate_allowed_adj": 0.3851,
+          "style": {
+            "def_early_down_pass_rate": 0.4252,
+            "def_explosive_rate": 0.1438,
+            "def_pass_epa_adj": 0.0339,
+            "def_rush_epa_adj": -0.0113,
+            "def_sack_rate": 0.0796,
+            "early_down_pass_rate": 0.4531,
+            "explosive_rate": 0.1158,
+            "fourth_down_go_rate": 0.1842,
+            "fourth_down_tries": 14,
+            "games": 12,
+            "pass_epa_adj": 0.0002,
+            "rush_epa_adj": 0.0413,
+            "rush_share": 0.5158,
+            "sack_rate": 0.0435,
+            "short_yardage_plays": 34,
+            "short_yardage_run_rate": 0.8529
+          }
         },
         "Nicholls Colonels": {
           "games": 2,
@@ -57193,7 +58075,25 @@
           "ppa_adj": 0.2358,
           "def_ppa_allowed_adj": -0.0573,
           "success_rate_adj": 0.5453,
-          "def_success_rate_allowed_adj": 0.4127
+          "def_success_rate_allowed_adj": 0.4127,
+          "style": {
+            "def_early_down_pass_rate": 0.4004,
+            "def_explosive_rate": 0.1325,
+            "def_pass_epa_adj": 0.0122,
+            "def_rush_epa_adj": 0.0328,
+            "def_sack_rate": 0.0749,
+            "early_down_pass_rate": 0.534,
+            "explosive_rate": 0.1404,
+            "fourth_down_go_rate": 0.2353,
+            "fourth_down_tries": 16,
+            "games": 12,
+            "pass_epa_adj": 0.2732,
+            "rush_epa_adj": 0.2255,
+            "rush_share": 0.4425,
+            "sack_rate": 0.0264,
+            "short_yardage_plays": 44,
+            "short_yardage_run_rate": 0.6136
+          }
         },
         "Arizona Wildcats": {
           "games": 12,
@@ -57210,7 +58110,25 @@
           "ppa_adj": 0.1634,
           "def_ppa_allowed_adj": -0.1376,
           "success_rate_adj": 0.4815,
-          "def_success_rate_allowed_adj": 0.396
+          "def_success_rate_allowed_adj": 0.396,
+          "style": {
+            "def_early_down_pass_rate": 0.4379,
+            "def_explosive_rate": 0.1228,
+            "def_pass_epa_adj": -0.0286,
+            "def_rush_epa_adj": -0.0275,
+            "def_sack_rate": 0.0625,
+            "early_down_pass_rate": 0.5516,
+            "explosive_rate": 0.1296,
+            "fourth_down_go_rate": 0.1864,
+            "fourth_down_tries": 11,
+            "games": 12,
+            "pass_epa_adj": 0.3019,
+            "rush_epa_adj": 0.08,
+            "rush_share": 0.4028,
+            "sack_rate": 0.0749,
+            "short_yardage_plays": 27,
+            "short_yardage_run_rate": 0.7778
+          }
         },
         "Northern Arizona Lumberjacks": {
           "games": 1,
@@ -57261,7 +58179,25 @@
           "ppa_adj": 0.1488,
           "def_ppa_allowed_adj": -0.1714,
           "success_rate_adj": 0.4799,
-          "def_success_rate_allowed_adj": 0.3773
+          "def_success_rate_allowed_adj": 0.3773,
+          "style": {
+            "def_early_down_pass_rate": 0.4874,
+            "def_explosive_rate": 0.0902,
+            "def_pass_epa_adj": -0.1709,
+            "def_rush_epa_adj": -0.1181,
+            "def_sack_rate": 0.0702,
+            "early_down_pass_rate": 0.4513,
+            "explosive_rate": 0.1215,
+            "fourth_down_go_rate": 0.2581,
+            "fourth_down_tries": 16,
+            "games": 12,
+            "pass_epa_adj": 0.257,
+            "rush_epa_adj": 0.1896,
+            "rush_share": 0.5277,
+            "sack_rate": 0.0195,
+            "short_yardage_plays": 41,
+            "short_yardage_run_rate": 0.8049
+          }
         },
         "Dixie State Trailblazers": {
           "games": 1,
@@ -57295,7 +58231,25 @@
           "ppa_adj": -0.0202,
           "def_ppa_allowed_adj": -0.0828,
           "success_rate_adj": 0.4614,
-          "def_success_rate_allowed_adj": 0.4118
+          "def_success_rate_allowed_adj": 0.4118,
+          "style": {
+            "def_early_down_pass_rate": 0.4352,
+            "def_explosive_rate": 0.1182,
+            "def_pass_epa_adj": 0.0307,
+            "def_rush_epa_adj": -0.1961,
+            "def_sack_rate": 0.0731,
+            "early_down_pass_rate": 0.4599,
+            "explosive_rate": 0.1303,
+            "fourth_down_go_rate": 0.2429,
+            "fourth_down_tries": 17,
+            "games": 12,
+            "pass_epa_adj": 0.1618,
+            "rush_epa_adj": 0.0766,
+            "rush_share": 0.5182,
+            "sack_rate": 0.0535,
+            "short_yardage_plays": 36,
+            "short_yardage_run_rate": 0.8611
+          }
         },
         "Boston College Eagles": {
           "games": 12,
@@ -57312,7 +58266,25 @@
           "ppa_adj": -0.0712,
           "def_ppa_allowed_adj": -0.05,
           "success_rate_adj": 0.4271,
-          "def_success_rate_allowed_adj": 0.4452
+          "def_success_rate_allowed_adj": 0.4452,
+          "style": {
+            "def_early_down_pass_rate": 0.4578,
+            "def_explosive_rate": 0.1257,
+            "def_pass_epa_adj": 0.0289,
+            "def_rush_epa_adj": -0.008,
+            "def_sack_rate": 0.0518,
+            "early_down_pass_rate": 0.3982,
+            "explosive_rate": 0.1472,
+            "fourth_down_go_rate": 0.2029,
+            "fourth_down_tries": 14,
+            "games": 12,
+            "pass_epa_adj": -0.1294,
+            "rush_epa_adj": 0.1395,
+            "rush_share": 0.5418,
+            "sack_rate": 0.0803,
+            "short_yardage_plays": 25,
+            "short_yardage_run_rate": 0.88
+          }
         },
         "Cincinnati Bearcats": {
           "games": 12,
@@ -57329,7 +58301,25 @@
           "ppa_adj": 0.0806,
           "def_ppa_allowed_adj": -0.0057,
           "success_rate_adj": 0.4861,
-          "def_success_rate_allowed_adj": 0.4702
+          "def_success_rate_allowed_adj": 0.4702,
+          "style": {
+            "def_early_down_pass_rate": 0.4766,
+            "def_explosive_rate": 0.1514,
+            "def_pass_epa_adj": 0.2021,
+            "def_rush_epa_adj": 0.0378,
+            "def_sack_rate": 0.0408,
+            "early_down_pass_rate": 0.405,
+            "explosive_rate": 0.1318,
+            "fourth_down_go_rate": 0.25,
+            "fourth_down_tries": 15,
+            "games": 12,
+            "pass_epa_adj": 0.1559,
+            "rush_epa_adj": 0.2462,
+            "rush_share": 0.5611,
+            "sack_rate": 0.0696,
+            "short_yardage_plays": 40,
+            "short_yardage_run_rate": 0.7
+          }
         },
         "Houston Cougars": {
           "games": 13,
@@ -57346,7 +58336,25 @@
           "ppa_adj": 0.2078,
           "def_ppa_allowed_adj": -0.0221,
           "success_rate_adj": 0.5291,
-          "def_success_rate_allowed_adj": 0.446
+          "def_success_rate_allowed_adj": 0.446,
+          "style": {
+            "def_early_down_pass_rate": 0.4884,
+            "def_explosive_rate": 0.146,
+            "def_pass_epa_adj": 0.044,
+            "def_rush_epa_adj": -0.0188,
+            "def_sack_rate": 0.0369,
+            "early_down_pass_rate": 0.4245,
+            "explosive_rate": 0.1225,
+            "fourth_down_go_rate": 0.274,
+            "fourth_down_tries": 20,
+            "games": 13,
+            "pass_epa_adj": 0.3928,
+            "rush_epa_adj": 0.23,
+            "rush_share": 0.5433,
+            "sack_rate": 0.0379,
+            "short_yardage_plays": 67,
+            "short_yardage_run_rate": 0.7015
+          }
         },
         "Oregon State Beavers": {
           "games": 12,
@@ -57363,7 +58371,25 @@
           "ppa_adj": 0.115,
           "def_ppa_allowed_adj": -0.0163,
           "success_rate_adj": 0.484,
-          "def_success_rate_allowed_adj": 0.4521
+          "def_success_rate_allowed_adj": 0.4521,
+          "style": {
+            "def_early_down_pass_rate": 0.427,
+            "def_explosive_rate": 0.1213,
+            "def_pass_epa_adj": 0.0287,
+            "def_rush_epa_adj": 0.1367,
+            "def_sack_rate": 0.076,
+            "early_down_pass_rate": 0.5852,
+            "explosive_rate": 0.1327,
+            "fourth_down_go_rate": 0.2586,
+            "fourth_down_tries": 15,
+            "games": 12,
+            "pass_epa_adj": 0.1335,
+            "rush_epa_adj": 0.208,
+            "rush_share": 0.3786,
+            "sack_rate": 0.026,
+            "short_yardage_plays": 23,
+            "short_yardage_run_rate": 0.8261
+          }
         },
         "Iowa State Cyclones": {
           "games": 12,
@@ -57380,7 +58406,25 @@
           "ppa_adj": 0.0711,
           "def_ppa_allowed_adj": -0.0335,
           "success_rate_adj": 0.4533,
-          "def_success_rate_allowed_adj": 0.4471
+          "def_success_rate_allowed_adj": 0.4471,
+          "style": {
+            "def_early_down_pass_rate": 0.4525,
+            "def_explosive_rate": 0.1135,
+            "def_pass_epa_adj": 0.2044,
+            "def_rush_epa_adj": -0.0066,
+            "def_sack_rate": 0.0372,
+            "early_down_pass_rate": 0.3938,
+            "explosive_rate": 0.1574,
+            "fourth_down_go_rate": 0.1857,
+            "fourth_down_tries": 13,
+            "games": 12,
+            "pass_epa_adj": 0.0498,
+            "rush_epa_adj": 0.2217,
+            "rush_share": 0.5571,
+            "sack_rate": 0.0586,
+            "short_yardage_plays": 25,
+            "short_yardage_run_rate": 0.84
+          }
         },
         "Southeast Missouri State Redhawks": {
           "games": 1,
@@ -57414,7 +58458,25 @@
           "ppa_adj": -0.1943,
           "def_ppa_allowed_adj": 0.0278,
           "success_rate_adj": 0.3817,
-          "def_success_rate_allowed_adj": 0.4751
+          "def_success_rate_allowed_adj": 0.4751,
+          "style": {
+            "def_early_down_pass_rate": 0.4302,
+            "def_explosive_rate": 0.1211,
+            "def_pass_epa_adj": 0.0906,
+            "def_rush_epa_adj": 0.1285,
+            "def_sack_rate": 0.0498,
+            "early_down_pass_rate": 0.499,
+            "explosive_rate": 0.1301,
+            "fourth_down_go_rate": 0.2125,
+            "fourth_down_tries": 17,
+            "games": 12,
+            "pass_epa_adj": -0.0688,
+            "rush_epa_adj": -0.1074,
+            "rush_share": 0.4687,
+            "sack_rate": 0.056,
+            "short_yardage_plays": 28,
+            "short_yardage_run_rate": 0.8571
+          }
         },
         "West Virginia Mountaineers": {
           "games": 12,
@@ -57431,7 +58493,25 @@
           "ppa_adj": 0.1325,
           "def_ppa_allowed_adj": 0.0436,
           "success_rate_adj": 0.4577,
-          "def_success_rate_allowed_adj": 0.4401
+          "def_success_rate_allowed_adj": 0.4401,
+          "style": {
+            "def_early_down_pass_rate": 0.4213,
+            "def_explosive_rate": 0.1662,
+            "def_pass_epa_adj": 0.3563,
+            "def_rush_epa_adj": 0.0118,
+            "def_sack_rate": 0.053,
+            "early_down_pass_rate": 0.2495,
+            "explosive_rate": 0.1489,
+            "fourth_down_go_rate": 0.2329,
+            "fourth_down_tries": 17,
+            "games": 12,
+            "pass_epa_adj": 0.2214,
+            "rush_epa_adj": 0.2277,
+            "rush_share": 0.6952,
+            "sack_rate": 0.0783,
+            "short_yardage_plays": 34,
+            "short_yardage_run_rate": 1.0
+          }
         },
         "Washington State Cougars": {
           "games": 12,
@@ -57448,7 +58528,25 @@
           "ppa_adj": -0.0822,
           "def_ppa_allowed_adj": -0.0635,
           "success_rate_adj": 0.4111,
-          "def_success_rate_allowed_adj": 0.4242
+          "def_success_rate_allowed_adj": 0.4242,
+          "style": {
+            "def_early_down_pass_rate": 0.4544,
+            "def_explosive_rate": 0.1286,
+            "def_pass_epa_adj": -0.018,
+            "def_rush_epa_adj": 0.0291,
+            "def_sack_rate": 0.0258,
+            "early_down_pass_rate": 0.4689,
+            "explosive_rate": 0.0877,
+            "fourth_down_go_rate": 0.1667,
+            "fourth_down_tries": 13,
+            "games": 12,
+            "pass_epa_adj": -0.1236,
+            "rush_epa_adj": 0.0514,
+            "rush_share": 0.5136,
+            "sack_rate": 0.082,
+            "short_yardage_plays": 26,
+            "short_yardage_run_rate": 0.8077
+          }
         },
         "Oregon Ducks": {
           "games": 12,
@@ -57465,7 +58563,25 @@
           "ppa_adj": 0.0709,
           "def_ppa_allowed_adj": -0.2133,
           "success_rate_adj": 0.4521,
-          "def_success_rate_allowed_adj": 0.3392
+          "def_success_rate_allowed_adj": 0.3392,
+          "style": {
+            "def_early_down_pass_rate": 0.4743,
+            "def_explosive_rate": 0.0984,
+            "def_pass_epa_adj": -0.2664,
+            "def_rush_epa_adj": -0.0594,
+            "def_sack_rate": 0.0698,
+            "early_down_pass_rate": 0.5158,
+            "explosive_rate": 0.1111,
+            "fourth_down_go_rate": 0.2159,
+            "fourth_down_tries": 19,
+            "games": 12,
+            "pass_epa_adj": 0.1763,
+            "rush_epa_adj": 0.0693,
+            "rush_share": 0.4444,
+            "sack_rate": 0.0308,
+            "short_yardage_plays": 47,
+            "short_yardage_run_rate": 0.6383
+          }
         },
         "Prairie View A&M Panthers": {
           "games": 1,
@@ -57550,7 +58666,25 @@
           "ppa_adj": 0.0294,
           "def_ppa_allowed_adj": -0.2666,
           "success_rate_adj": 0.465,
-          "def_success_rate_allowed_adj": 0.3652
+          "def_success_rate_allowed_adj": 0.3652,
+          "style": {
+            "def_early_down_pass_rate": 0.4361,
+            "def_explosive_rate": 0.0731,
+            "def_pass_epa_adj": -0.1463,
+            "def_rush_epa_adj": -0.261,
+            "def_sack_rate": 0.0769,
+            "early_down_pass_rate": 0.4465,
+            "explosive_rate": 0.1196,
+            "fourth_down_go_rate": 0.1,
+            "fourth_down_tries": 6,
+            "games": 12,
+            "pass_epa_adj": 0.0976,
+            "rush_epa_adj": 0.0653,
+            "rush_share": 0.5143,
+            "sack_rate": 0.0331,
+            "short_yardage_plays": 31,
+            "short_yardage_run_rate": 0.6774
+          }
         },
         "Pittsburgh Panthers": {
           "games": 12,
@@ -57567,7 +58701,25 @@
           "ppa_adj": -0.0681,
           "def_ppa_allowed_adj": -0.2351,
           "success_rate_adj": 0.4229,
-          "def_success_rate_allowed_adj": 0.3597
+          "def_success_rate_allowed_adj": 0.3597,
+          "style": {
+            "def_early_down_pass_rate": 0.546,
+            "def_explosive_rate": 0.1076,
+            "def_pass_epa_adj": -0.068,
+            "def_rush_epa_adj": -0.2247,
+            "def_sack_rate": 0.0633,
+            "early_down_pass_rate": 0.4698,
+            "explosive_rate": 0.1051,
+            "fourth_down_go_rate": 0.2405,
+            "fourth_down_tries": 19,
+            "games": 12,
+            "pass_epa_adj": -0.1474,
+            "rush_epa_adj": 0.0445,
+            "rush_share": 0.5015,
+            "sack_rate": 0.0422,
+            "short_yardage_plays": 32,
+            "short_yardage_run_rate": 0.8125
+          }
         },
         "UT Martin Skyhawks": {
           "games": 2,
@@ -57601,7 +58753,25 @@
           "ppa_adj": -0.1305,
           "def_ppa_allowed_adj": -0.0239,
           "success_rate_adj": 0.3807,
-          "def_success_rate_allowed_adj": 0.4676
+          "def_success_rate_allowed_adj": 0.4676,
+          "style": {
+            "def_early_down_pass_rate": 0.3769,
+            "def_explosive_rate": 0.1315,
+            "def_pass_epa_adj": 0.0513,
+            "def_rush_epa_adj": 0.0678,
+            "def_sack_rate": 0.0564,
+            "early_down_pass_rate": 0.4694,
+            "explosive_rate": 0.1152,
+            "fourth_down_go_rate": 0.1852,
+            "fourth_down_tries": 15,
+            "games": 12,
+            "pass_epa_adj": -0.1926,
+            "rush_epa_adj": 0.0409,
+            "rush_share": 0.4823,
+            "sack_rate": 0.0593,
+            "short_yardage_plays": 26,
+            "short_yardage_run_rate": 0.7308
+          }
         },
         "Northern Illinois Huskies": {
           "games": 12,
@@ -57618,7 +58788,25 @@
           "ppa_adj": -0.1445,
           "def_ppa_allowed_adj": 0.1878,
           "success_rate_adj": 0.4031,
-          "def_success_rate_allowed_adj": 0.5164
+          "def_success_rate_allowed_adj": 0.5164,
+          "style": {
+            "def_early_down_pass_rate": 0.3991,
+            "def_explosive_rate": 0.1466,
+            "def_pass_epa_adj": 0.3846,
+            "def_rush_epa_adj": 0.3278,
+            "def_sack_rate": 0.0565,
+            "early_down_pass_rate": 0.5086,
+            "explosive_rate": 0.1298,
+            "fourth_down_go_rate": 0.1846,
+            "fourth_down_tries": 12,
+            "games": 12,
+            "pass_epa_adj": -0.0788,
+            "rush_epa_adj": -0.0064,
+            "rush_share": 0.4466,
+            "sack_rate": 0.0517,
+            "short_yardage_plays": 22,
+            "short_yardage_run_rate": 0.8636
+          }
         },
         "Colorado State Rams": {
           "games": 12,
@@ -57635,7 +58823,25 @@
           "ppa_adj": 0.0728,
           "def_ppa_allowed_adj": 0.2971,
           "success_rate_adj": 0.4584,
-          "def_success_rate_allowed_adj": 0.6129
+          "def_success_rate_allowed_adj": 0.6129,
+          "style": {
+            "def_early_down_pass_rate": 0.3953,
+            "def_explosive_rate": 0.2004,
+            "def_pass_epa_adj": 0.5988,
+            "def_rush_epa_adj": 0.361,
+            "def_sack_rate": 0.0298,
+            "early_down_pass_rate": 0.4773,
+            "explosive_rate": 0.1143,
+            "fourth_down_go_rate": 0.339,
+            "fourth_down_tries": 20,
+            "games": 12,
+            "pass_epa_adj": 0.2332,
+            "rush_epa_adj": 0.2467,
+            "rush_share": 0.4952,
+            "sack_rate": 0.0264,
+            "short_yardage_plays": 37,
+            "short_yardage_run_rate": 0.7297
+          }
         },
         "Northwestern Wildcats": {
           "games": 12,
@@ -57652,7 +58858,25 @@
           "ppa_adj": 0.1698,
           "def_ppa_allowed_adj": -0.1058,
           "success_rate_adj": 0.5076,
-          "def_success_rate_allowed_adj": 0.44
+          "def_success_rate_allowed_adj": 0.44,
+          "style": {
+            "def_early_down_pass_rate": 0.4811,
+            "def_explosive_rate": 0.1165,
+            "def_pass_epa_adj": -0.0248,
+            "def_rush_epa_adj": 0.0769,
+            "def_sack_rate": 0.0343,
+            "early_down_pass_rate": 0.413,
+            "explosive_rate": 0.1413,
+            "fourth_down_go_rate": 0.1806,
+            "fourth_down_tries": 13,
+            "games": 12,
+            "pass_epa_adj": 0.2955,
+            "rush_epa_adj": 0.1691,
+            "rush_share": 0.5357,
+            "sack_rate": 0.0936,
+            "short_yardage_plays": 31,
+            "short_yardage_run_rate": 0.7742
+          }
         },
         "Miami (OH) RedHawks": {
           "games": 12,
@@ -57669,7 +58893,25 @@
           "ppa_adj": -0.1031,
           "def_ppa_allowed_adj": 0.0582,
           "success_rate_adj": 0.3865,
-          "def_success_rate_allowed_adj": 0.4678
+          "def_success_rate_allowed_adj": 0.4678,
+          "style": {
+            "def_early_down_pass_rate": 0.5451,
+            "def_explosive_rate": 0.089,
+            "def_pass_epa_adj": 0.1329,
+            "def_rush_epa_adj": 0.0725,
+            "def_sack_rate": 0.0444,
+            "early_down_pass_rate": 0.4086,
+            "explosive_rate": 0.1661,
+            "fourth_down_go_rate": 0.1728,
+            "fourth_down_tries": 14,
+            "games": 12,
+            "pass_epa_adj": -0.0593,
+            "rush_epa_adj": -0.0506,
+            "rush_share": 0.5256,
+            "sack_rate": 0.0875,
+            "short_yardage_plays": 26,
+            "short_yardage_run_rate": 0.7692
+          }
         },
         "Bowling Green Falcons": {
           "games": 12,
@@ -57686,7 +58928,25 @@
           "ppa_adj": -0.2513,
           "def_ppa_allowed_adj": 0.0699,
           "success_rate_adj": 0.3601,
-          "def_success_rate_allowed_adj": 0.4732
+          "def_success_rate_allowed_adj": 0.4732,
+          "style": {
+            "def_early_down_pass_rate": 0.3983,
+            "def_explosive_rate": 0.1226,
+            "def_pass_epa_adj": 0.0864,
+            "def_rush_epa_adj": 0.2249,
+            "def_sack_rate": 0.1074,
+            "early_down_pass_rate": 0.4035,
+            "explosive_rate": 0.0935,
+            "fourth_down_go_rate": 0.1039,
+            "fourth_down_tries": 8,
+            "games": 12,
+            "pass_epa_adj": -0.2208,
+            "rush_epa_adj": -0.2087,
+            "rush_share": 0.5323,
+            "sack_rate": 0.0618,
+            "short_yardage_plays": 24,
+            "short_yardage_run_rate": 0.75
+          }
         },
         "Arkansas State Red Wolves": {
           "games": 12,
@@ -57703,7 +58963,25 @@
           "ppa_adj": -0.1247,
           "def_ppa_allowed_adj": 0.1075,
           "success_rate_adj": 0.4534,
-          "def_success_rate_allowed_adj": 0.4915
+          "def_success_rate_allowed_adj": 0.4915,
+          "style": {
+            "def_early_down_pass_rate": 0.3996,
+            "def_explosive_rate": 0.1308,
+            "def_pass_epa_adj": 0.1488,
+            "def_rush_epa_adj": 0.0823,
+            "def_sack_rate": 0.0406,
+            "early_down_pass_rate": 0.492,
+            "explosive_rate": 0.113,
+            "fourth_down_go_rate": 0.2424,
+            "fourth_down_tries": 16,
+            "games": 12,
+            "pass_epa_adj": -0.0148,
+            "rush_epa_adj": -0.0407,
+            "rush_share": 0.4885,
+            "sack_rate": 0.0627,
+            "short_yardage_plays": 46,
+            "short_yardage_run_rate": 0.8478
+          }
         },
         "Georgia State Panthers": {
           "games": 12,
@@ -57720,7 +58998,25 @@
           "ppa_adj": -0.0262,
           "def_ppa_allowed_adj": 0.067,
           "success_rate_adj": 0.4257,
-          "def_success_rate_allowed_adj": 0.4513
+          "def_success_rate_allowed_adj": 0.4513,
+          "style": {
+            "def_early_down_pass_rate": 0.4497,
+            "def_explosive_rate": 0.1549,
+            "def_pass_epa_adj": 0.1677,
+            "def_rush_epa_adj": 0.2209,
+            "def_sack_rate": 0.0618,
+            "early_down_pass_rate": 0.4049,
+            "explosive_rate": 0.142,
+            "fourth_down_go_rate": 0.2419,
+            "fourth_down_tries": 15,
+            "games": 12,
+            "pass_epa_adj": -0.0058,
+            "rush_epa_adj": 0.1253,
+            "rush_share": 0.532,
+            "sack_rate": 0.0533,
+            "short_yardage_plays": 29,
+            "short_yardage_run_rate": 0.6207
+          }
         },
         "Utah State Aggies": {
           "games": 12,
@@ -57737,7 +59033,25 @@
           "ppa_adj": -0.0894,
           "def_ppa_allowed_adj": -0.1039,
           "success_rate_adj": 0.3934,
-          "def_success_rate_allowed_adj": 0.429
+          "def_success_rate_allowed_adj": 0.429,
+          "style": {
+            "def_early_down_pass_rate": 0.5365,
+            "def_explosive_rate": 0.0923,
+            "def_pass_epa_adj": -0.0569,
+            "def_rush_epa_adj": -0.0688,
+            "def_sack_rate": 0.0363,
+            "early_down_pass_rate": 0.4669,
+            "explosive_rate": 0.1111,
+            "fourth_down_go_rate": 0.1358,
+            "fourth_down_tries": 11,
+            "games": 12,
+            "pass_epa_adj": 0.0036,
+            "rush_epa_adj": -0.0622,
+            "rush_share": 0.5046,
+            "sack_rate": 0.0748,
+            "short_yardage_plays": 35,
+            "short_yardage_run_rate": 0.6571
+          }
         },
         "Virginia Cavaliers": {
           "games": 12,
@@ -57754,7 +59068,25 @@
           "ppa_adj": 0.0442,
           "def_ppa_allowed_adj": -0.1003,
           "success_rate_adj": 0.4417,
-          "def_success_rate_allowed_adj": 0.393
+          "def_success_rate_allowed_adj": 0.393,
+          "style": {
+            "def_early_down_pass_rate": 0.4701,
+            "def_explosive_rate": 0.1099,
+            "def_pass_epa_adj": -0.0845,
+            "def_rush_epa_adj": -0.0517,
+            "def_sack_rate": 0.0481,
+            "early_down_pass_rate": 0.4042,
+            "explosive_rate": 0.1142,
+            "fourth_down_go_rate": 0.25,
+            "fourth_down_tries": 20,
+            "games": 12,
+            "pass_epa_adj": 0.0444,
+            "rush_epa_adj": 0.0128,
+            "rush_share": 0.5536,
+            "sack_rate": 0.0748,
+            "short_yardage_plays": 31,
+            "short_yardage_run_rate": 0.9032
+          }
         },
         "Murray State Racers": {
           "games": 2,
@@ -57788,7 +59120,25 @@
           "ppa_adj": -0.2456,
           "def_ppa_allowed_adj": 0.0719,
           "success_rate_adj": 0.356,
-          "def_success_rate_allowed_adj": 0.4563
+          "def_success_rate_allowed_adj": 0.4563,
+          "style": {
+            "def_early_down_pass_rate": 0.4267,
+            "def_explosive_rate": 0.1418,
+            "def_pass_epa_adj": -0.0334,
+            "def_rush_epa_adj": 0.2108,
+            "def_sack_rate": 0.045,
+            "early_down_pass_rate": 0.5759,
+            "explosive_rate": 0.0912,
+            "fourth_down_go_rate": 0.1222,
+            "fourth_down_tries": 11,
+            "games": 12,
+            "pass_epa_adj": -0.2615,
+            "rush_epa_adj": -0.244,
+            "rush_share": 0.403,
+            "sack_rate": 0.075,
+            "short_yardage_plays": 29,
+            "short_yardage_run_rate": 0.8621
+          }
         },
         "Georgia Southern Eagles": {
           "games": 12,
@@ -57805,7 +59155,25 @@
           "ppa_adj": 0.0123,
           "def_ppa_allowed_adj": -0.1534,
           "success_rate_adj": 0.4614,
-          "def_success_rate_allowed_adj": 0.4191
+          "def_success_rate_allowed_adj": 0.4191,
+          "style": {
+            "def_early_down_pass_rate": 0.4335,
+            "def_explosive_rate": 0.1111,
+            "def_pass_epa_adj": -0.0834,
+            "def_rush_epa_adj": 0.0087,
+            "def_sack_rate": 0.0795,
+            "early_down_pass_rate": 0.5673,
+            "explosive_rate": 0.0994,
+            "fourth_down_go_rate": 0.1972,
+            "fourth_down_tries": 14,
+            "games": 12,
+            "pass_epa_adj": 0.2328,
+            "rush_epa_adj": -0.1706,
+            "rush_share": 0.4006,
+            "sack_rate": 0.0342,
+            "short_yardage_plays": 31,
+            "short_yardage_run_rate": 0.7419
+          }
         },
         "Middle Tennessee Blue Raiders": {
           "games": 12,
@@ -57822,7 +59190,25 @@
           "ppa_adj": -0.0435,
           "def_ppa_allowed_adj": 0.152,
           "success_rate_adj": 0.4329,
-          "def_success_rate_allowed_adj": 0.509
+          "def_success_rate_allowed_adj": 0.509,
+          "style": {
+            "def_early_down_pass_rate": 0.424,
+            "def_explosive_rate": 0.1456,
+            "def_pass_epa_adj": 0.2076,
+            "def_rush_epa_adj": 0.239,
+            "def_sack_rate": 0.0411,
+            "early_down_pass_rate": 0.5037,
+            "explosive_rate": 0.1275,
+            "fourth_down_go_rate": 0.2051,
+            "fourth_down_tries": 16,
+            "games": 12,
+            "pass_epa_adj": -0.009,
+            "rush_epa_adj": 0.0394,
+            "rush_share": 0.458,
+            "sack_rate": 0.0267,
+            "short_yardage_plays": 26,
+            "short_yardage_run_rate": 0.7308
+          }
         },
         "Hawai'i Rainbow Warriors": {
           "games": 12,
@@ -57839,7 +59225,25 @@
           "ppa_adj": -0.1094,
           "def_ppa_allowed_adj": 0.076,
           "success_rate_adj": 0.4044,
-          "def_success_rate_allowed_adj": 0.4637
+          "def_success_rate_allowed_adj": 0.4637,
+          "style": {
+            "def_early_down_pass_rate": 0.3777,
+            "def_explosive_rate": 0.1186,
+            "def_pass_epa_adj": 0.2119,
+            "def_rush_epa_adj": 0.0924,
+            "def_sack_rate": 0.0429,
+            "early_down_pass_rate": 0.6241,
+            "explosive_rate": 0.087,
+            "fourth_down_go_rate": 0.2323,
+            "fourth_down_tries": 23,
+            "games": 12,
+            "pass_epa_adj": -0.085,
+            "rush_epa_adj": -0.0945,
+            "rush_share": 0.3377,
+            "sack_rate": 0.0529,
+            "short_yardage_plays": 43,
+            "short_yardage_run_rate": 0.5581
+          }
         },
         "Notre Dame Fighting Irish": {
           "games": 12,
@@ -57856,7 +59260,25 @@
           "ppa_adj": 0.2475,
           "def_ppa_allowed_adj": -0.2051,
           "success_rate_adj": 0.5342,
-          "def_success_rate_allowed_adj": 0.3416
+          "def_success_rate_allowed_adj": 0.3416,
+          "style": {
+            "def_early_down_pass_rate": 0.432,
+            "def_explosive_rate": 0.0762,
+            "def_pass_epa_adj": -0.3722,
+            "def_rush_epa_adj": -0.1447,
+            "def_sack_rate": 0.0524,
+            "early_down_pass_rate": 0.5012,
+            "explosive_rate": 0.1124,
+            "fourth_down_go_rate": 0.4167,
+            "fourth_down_tries": 20,
+            "games": 12,
+            "pass_epa_adj": 0.3754,
+            "rush_epa_adj": 0.3356,
+            "rush_share": 0.501,
+            "sack_rate": 0.0038,
+            "short_yardage_plays": 35,
+            "short_yardage_run_rate": 0.8571
+          }
         },
         "Stanford Cardinal": {
           "games": 12,
@@ -57873,7 +59295,25 @@
           "ppa_adj": -0.0641,
           "def_ppa_allowed_adj": 0.0343,
           "success_rate_adj": 0.4382,
-          "def_success_rate_allowed_adj": 0.4572
+          "def_success_rate_allowed_adj": 0.4572,
+          "style": {
+            "def_early_down_pass_rate": 0.4731,
+            "def_explosive_rate": 0.1256,
+            "def_pass_epa_adj": 0.1204,
+            "def_rush_epa_adj": 0.0944,
+            "def_sack_rate": 0.039,
+            "early_down_pass_rate": 0.5203,
+            "explosive_rate": 0.1166,
+            "fourth_down_go_rate": 0.28,
+            "fourth_down_tries": 21,
+            "games": 12,
+            "pass_epa_adj": 0.1372,
+            "rush_epa_adj": 0.0557,
+            "rush_share": 0.4532,
+            "sack_rate": 0.027,
+            "short_yardage_plays": 29,
+            "short_yardage_run_rate": 0.7241
+          }
         },
         "Akron Zips": {
           "games": 12,
@@ -57890,7 +59330,25 @@
           "ppa_adj": -0.1592,
           "def_ppa_allowed_adj": 0.1838,
           "success_rate_adj": 0.4326,
-          "def_success_rate_allowed_adj": 0.5005
+          "def_success_rate_allowed_adj": 0.5005,
+          "style": {
+            "def_early_down_pass_rate": 0.4345,
+            "def_explosive_rate": 0.1147,
+            "def_pass_epa_adj": 0.2902,
+            "def_rush_epa_adj": 0.1786,
+            "def_sack_rate": 0.0209,
+            "early_down_pass_rate": 0.4587,
+            "explosive_rate": 0.1393,
+            "fourth_down_go_rate": 0.2,
+            "fourth_down_tries": 14,
+            "games": 12,
+            "pass_epa_adj": -0.216,
+            "rush_epa_adj": -0.0557,
+            "rush_share": 0.5,
+            "sack_rate": 0.0714,
+            "short_yardage_plays": 28,
+            "short_yardage_run_rate": 0.6786
+          }
         },
         "Wake Forest Demon Deacons": {
           "games": 12,
@@ -57907,7 +59365,25 @@
           "ppa_adj": 0.2865,
           "def_ppa_allowed_adj": -0.2037,
           "success_rate_adj": 0.5238,
-          "def_success_rate_allowed_adj": 0.4118
+          "def_success_rate_allowed_adj": 0.4118,
+          "style": {
+            "def_early_down_pass_rate": 0.514,
+            "def_explosive_rate": 0.0657,
+            "def_pass_epa_adj": -0.1919,
+            "def_rush_epa_adj": -0.2264,
+            "def_sack_rate": 0.0613,
+            "early_down_pass_rate": 0.5186,
+            "explosive_rate": 0.1505,
+            "fourth_down_go_rate": 0.2432,
+            "fourth_down_tries": 9,
+            "games": 12,
+            "pass_epa_adj": 0.4852,
+            "rush_epa_adj": 0.2427,
+            "rush_share": 0.4772,
+            "sack_rate": 0.053,
+            "short_yardage_plays": 21,
+            "short_yardage_run_rate": 0.8571
+          }
         },
         "Miami Hurricanes": {
           "games": 12,
@@ -57924,7 +59400,25 @@
           "ppa_adj": 0.211,
           "def_ppa_allowed_adj": -0.1704,
           "success_rate_adj": 0.5333,
-          "def_success_rate_allowed_adj": 0.3744
+          "def_success_rate_allowed_adj": 0.3744,
+          "style": {
+            "def_early_down_pass_rate": 0.6085,
+            "def_explosive_rate": 0.0843,
+            "def_pass_epa_adj": -0.1096,
+            "def_rush_epa_adj": -0.1764,
+            "def_sack_rate": 0.0658,
+            "early_down_pass_rate": 0.5029,
+            "explosive_rate": 0.1334,
+            "fourth_down_go_rate": 0.2553,
+            "fourth_down_tries": 12,
+            "games": 12,
+            "pass_epa_adj": 0.4368,
+            "rush_epa_adj": 0.1858,
+            "rush_share": 0.4662,
+            "sack_rate": 0.0412,
+            "short_yardage_plays": 29,
+            "short_yardage_run_rate": 0.7586
+          }
         },
         "New Hampshire Wildcats": {
           "games": 1,
@@ -57958,7 +59452,25 @@
           "ppa_adj": 0.0362,
           "def_ppa_allowed_adj": 0.0358,
           "success_rate_adj": 0.468,
-          "def_success_rate_allowed_adj": 0.4321
+          "def_success_rate_allowed_adj": 0.4321,
+          "style": {
+            "def_early_down_pass_rate": 0.4618,
+            "def_explosive_rate": 0.136,
+            "def_pass_epa_adj": -0.0709,
+            "def_rush_epa_adj": 0.1393,
+            "def_sack_rate": 0.0671,
+            "early_down_pass_rate": 0.4953,
+            "explosive_rate": 0.1107,
+            "fourth_down_go_rate": 0.3229,
+            "fourth_down_tries": 31,
+            "games": 12,
+            "pass_epa_adj": 0.0217,
+            "rush_epa_adj": 0.0694,
+            "rush_share": 0.4738,
+            "sack_rate": 0.0543,
+            "short_yardage_plays": 54,
+            "short_yardage_run_rate": 0.8704
+          }
         },
         "Duke Blue Devils": {
           "games": 12,
@@ -57975,7 +59487,25 @@
           "ppa_adj": 0.0871,
           "def_ppa_allowed_adj": -0.2003,
           "success_rate_adj": 0.4198,
-          "def_success_rate_allowed_adj": 0.4057
+          "def_success_rate_allowed_adj": 0.4057,
+          "style": {
+            "def_early_down_pass_rate": 0.4632,
+            "def_explosive_rate": 0.0966,
+            "def_pass_epa_adj": -0.0321,
+            "def_rush_epa_adj": -0.1512,
+            "def_sack_rate": 0.0475,
+            "early_down_pass_rate": 0.4847,
+            "explosive_rate": 0.1285,
+            "fourth_down_go_rate": 0.2267,
+            "fourth_down_tries": 17,
+            "games": 12,
+            "pass_epa_adj": 0.1168,
+            "rush_epa_adj": 0.1276,
+            "rush_share": 0.4687,
+            "sack_rate": 0.0147,
+            "short_yardage_plays": 30,
+            "short_yardage_run_rate": 0.6667
+          }
         },
         "California Golden Bears": {
           "games": 12,
@@ -57992,7 +59522,25 @@
           "ppa_adj": -0.053,
           "def_ppa_allowed_adj": -0.0642,
           "success_rate_adj": 0.405,
-          "def_success_rate_allowed_adj": 0.4364
+          "def_success_rate_allowed_adj": 0.4364,
+          "style": {
+            "def_early_down_pass_rate": 0.4587,
+            "def_explosive_rate": 0.1479,
+            "def_pass_epa_adj": -0.0998,
+            "def_rush_epa_adj": 0.1805,
+            "def_sack_rate": 0.0582,
+            "early_down_pass_rate": 0.5571,
+            "explosive_rate": 0.0857,
+            "fourth_down_go_rate": 0.225,
+            "fourth_down_tries": 18,
+            "games": 12,
+            "pass_epa_adj": 0.1391,
+            "rush_epa_adj": -0.1338,
+            "rush_share": 0.4045,
+            "sack_rate": 0.0429,
+            "short_yardage_plays": 32,
+            "short_yardage_run_rate": 0.625
+          }
         },
         "UCLA Bruins": {
           "games": 12,
@@ -58009,7 +59557,25 @@
           "ppa_adj": 0.0383,
           "def_ppa_allowed_adj": -0.176,
           "success_rate_adj": 0.4816,
-          "def_success_rate_allowed_adj": 0.3675
+          "def_success_rate_allowed_adj": 0.3675,
+          "style": {
+            "def_early_down_pass_rate": 0.4442,
+            "def_explosive_rate": 0.0931,
+            "def_pass_epa_adj": -0.156,
+            "def_rush_epa_adj": -0.0953,
+            "def_sack_rate": 0.0458,
+            "early_down_pass_rate": 0.4012,
+            "explosive_rate": 0.1322,
+            "fourth_down_go_rate": 0.1667,
+            "fourth_down_tries": 11,
+            "games": 12,
+            "pass_epa_adj": 0.2071,
+            "rush_epa_adj": 0.0825,
+            "rush_share": 0.5562,
+            "sack_rate": 0.0479,
+            "short_yardage_plays": 37,
+            "short_yardage_run_rate": 0.7838
+          }
         },
         "VMI Keydets": {
           "games": 1,
@@ -58043,7 +59609,25 @@
           "ppa_adj": 0.0397,
           "def_ppa_allowed_adj": 0.0042,
           "success_rate_adj": 0.4518,
-          "def_success_rate_allowed_adj": 0.4441
+          "def_success_rate_allowed_adj": 0.4441,
+          "style": {
+            "def_early_down_pass_rate": 0.4923,
+            "def_explosive_rate": 0.1212,
+            "def_pass_epa_adj": -0.0127,
+            "def_rush_epa_adj": 0.0075,
+            "def_sack_rate": 0.0613,
+            "early_down_pass_rate": 0.5257,
+            "explosive_rate": 0.1184,
+            "fourth_down_go_rate": 0.3378,
+            "fourth_down_tries": 25,
+            "games": 12,
+            "pass_epa_adj": 0.1896,
+            "rush_epa_adj": -0.0043,
+            "rush_share": 0.4498,
+            "sack_rate": 0.0817,
+            "short_yardage_plays": 43,
+            "short_yardage_run_rate": 0.6977
+          }
         },
         "SMU Mustangs": {
           "games": 12,
@@ -58060,7 +59644,25 @@
           "ppa_adj": 0.1189,
           "def_ppa_allowed_adj": -0.0258,
           "success_rate_adj": 0.5036,
-          "def_success_rate_allowed_adj": 0.4404
+          "def_success_rate_allowed_adj": 0.4404,
+          "style": {
+            "def_early_down_pass_rate": 0.4914,
+            "def_explosive_rate": 0.1055,
+            "def_pass_epa_adj": 0.0118,
+            "def_rush_epa_adj": 0.0926,
+            "def_sack_rate": 0.0656,
+            "early_down_pass_rate": 0.4922,
+            "explosive_rate": 0.1344,
+            "fourth_down_go_rate": 0.371,
+            "fourth_down_tries": 23,
+            "games": 12,
+            "pass_epa_adj": 0.3063,
+            "rush_epa_adj": 0.0474,
+            "rush_share": 0.4713,
+            "sack_rate": 0.0457,
+            "short_yardage_plays": 41,
+            "short_yardage_run_rate": 0.6829
+          }
         },
         "Florida A&M Rattlers": {
           "games": 1,
@@ -58094,7 +59696,25 @@
           "ppa_adj": 0.0062,
           "def_ppa_allowed_adj": 0.0414,
           "success_rate_adj": 0.4212,
-          "def_success_rate_allowed_adj": 0.4736
+          "def_success_rate_allowed_adj": 0.4736,
+          "style": {
+            "def_early_down_pass_rate": 0.4461,
+            "def_explosive_rate": 0.1511,
+            "def_pass_epa_adj": 0.2047,
+            "def_rush_epa_adj": 0.1076,
+            "def_sack_rate": 0.0414,
+            "early_down_pass_rate": 0.4605,
+            "explosive_rate": 0.0975,
+            "fourth_down_go_rate": 0.3284,
+            "fourth_down_tries": 22,
+            "games": 12,
+            "pass_epa_adj": 0.0845,
+            "rush_epa_adj": -0.0006,
+            "rush_share": 0.5124,
+            "sack_rate": 0.0764,
+            "short_yardage_plays": 37,
+            "short_yardage_run_rate": 0.8919
+          }
         },
         "Villanova Wildcats": {
           "games": 1,
@@ -58128,7 +59748,25 @@
           "ppa_adj": 0.1116,
           "def_ppa_allowed_adj": -0.0347,
           "success_rate_adj": 0.5057,
-          "def_success_rate_allowed_adj": 0.4608
+          "def_success_rate_allowed_adj": 0.4608,
+          "style": {
+            "def_early_down_pass_rate": 0.4555,
+            "def_explosive_rate": 0.1058,
+            "def_pass_epa_adj": 0.1381,
+            "def_rush_epa_adj": -0.013,
+            "def_sack_rate": 0.0321,
+            "early_down_pass_rate": 0.5122,
+            "explosive_rate": 0.1019,
+            "fourth_down_go_rate": 0.2817,
+            "fourth_down_tries": 20,
+            "games": 12,
+            "pass_epa_adj": 0.1428,
+            "rush_epa_adj": 0.0811,
+            "rush_share": 0.46,
+            "sack_rate": 0.0377,
+            "short_yardage_plays": 42,
+            "short_yardage_run_rate": 0.6905
+          }
         },
         "East Tennessee State Buccaneers": {
           "games": 1,
@@ -58179,7 +59817,25 @@
           "ppa_adj": -0.2974,
           "def_ppa_allowed_adj": -0.0584,
           "success_rate_adj": 0.3457,
-          "def_success_rate_allowed_adj": 0.4328
+          "def_success_rate_allowed_adj": 0.4328,
+          "style": {
+            "def_early_down_pass_rate": 0.4184,
+            "def_explosive_rate": 0.1133,
+            "def_pass_epa_adj": 0.0013,
+            "def_rush_epa_adj": -0.0098,
+            "def_sack_rate": 0.0665,
+            "early_down_pass_rate": 0.5087,
+            "explosive_rate": 0.1054,
+            "fourth_down_go_rate": 0.1316,
+            "fourth_down_tries": 10,
+            "games": 12,
+            "pass_epa_adj": -0.2318,
+            "rush_epa_adj": -0.2308,
+            "rush_share": 0.4632,
+            "sack_rate": 0.0841,
+            "short_yardage_plays": 19,
+            "short_yardage_run_rate": 0.8947
+          }
         },
         "Richmond Spiders": {
           "games": 1,
@@ -58230,7 +59886,25 @@
           "ppa_adj": 0.1125,
           "def_ppa_allowed_adj": 0.1342,
           "success_rate_adj": 0.4908,
-          "def_success_rate_allowed_adj": 0.4756
+          "def_success_rate_allowed_adj": 0.4756,
+          "style": {
+            "def_early_down_pass_rate": 0.4214,
+            "def_explosive_rate": 0.1467,
+            "def_pass_epa_adj": 0.2866,
+            "def_rush_epa_adj": 0.3078,
+            "def_sack_rate": 0.0404,
+            "early_down_pass_rate": 0.501,
+            "explosive_rate": 0.1029,
+            "fourth_down_go_rate": 0.2466,
+            "fourth_down_tries": 18,
+            "games": 12,
+            "pass_epa_adj": 0.3252,
+            "rush_epa_adj": 0.104,
+            "rush_share": 0.4678,
+            "sack_rate": 0.0574,
+            "short_yardage_plays": 33,
+            "short_yardage_run_rate": 0.7576
+          }
         },
         "Maine Black Bears": {
           "games": 2,
@@ -58281,7 +59955,25 @@
           "ppa_adj": -0.0331,
           "def_ppa_allowed_adj": -0.0452,
           "success_rate_adj": 0.4313,
-          "def_success_rate_allowed_adj": 0.4268
+          "def_success_rate_allowed_adj": 0.4268,
+          "style": {
+            "def_early_down_pass_rate": 0.4755,
+            "def_explosive_rate": 0.1169,
+            "def_pass_epa_adj": -0.0404,
+            "def_rush_epa_adj": 0.102,
+            "def_sack_rate": 0.0543,
+            "early_down_pass_rate": 0.5249,
+            "explosive_rate": 0.1029,
+            "fourth_down_go_rate": 0.2027,
+            "fourth_down_tries": 15,
+            "games": 12,
+            "pass_epa_adj": 0.0919,
+            "rush_epa_adj": 0.0024,
+            "rush_share": 0.4528,
+            "sack_rate": 0.0313,
+            "short_yardage_plays": 34,
+            "short_yardage_run_rate": 0.9412
+          }
         },
         "Wagner Seahawks": {
           "games": 2,
@@ -58349,7 +60041,25 @@
           "ppa_adj": -0.1277,
           "def_ppa_allowed_adj": 0.0924,
           "success_rate_adj": 0.4035,
-          "def_success_rate_allowed_adj": 0.4778
+          "def_success_rate_allowed_adj": 0.4778,
+          "style": {
+            "def_early_down_pass_rate": 0.4205,
+            "def_explosive_rate": 0.1317,
+            "def_pass_epa_adj": -0.0371,
+            "def_rush_epa_adj": 0.2421,
+            "def_sack_rate": 0.0579,
+            "early_down_pass_rate": 0.3138,
+            "explosive_rate": 0.0889,
+            "fourth_down_go_rate": 0.3973,
+            "fourth_down_tries": 29,
+            "games": 12,
+            "pass_epa_adj": -0.3418,
+            "rush_epa_adj": 0.0648,
+            "rush_share": 0.6581,
+            "sack_rate": 0.04,
+            "short_yardage_plays": 50,
+            "short_yardage_run_rate": 0.92
+          }
         },
         "William & Mary Tribe": {
           "games": 1,
@@ -58383,7 +60093,25 @@
           "ppa_adj": -0.0695,
           "def_ppa_allowed_adj": 0.0036,
           "success_rate_adj": 0.4076,
-          "def_success_rate_allowed_adj": 0.4536
+          "def_success_rate_allowed_adj": 0.4536,
+          "style": {
+            "def_early_down_pass_rate": 0.42,
+            "def_explosive_rate": 0.1377,
+            "def_pass_epa_adj": -0.0826,
+            "def_rush_epa_adj": 0.2085,
+            "def_sack_rate": 0.0604,
+            "early_down_pass_rate": 0.3992,
+            "explosive_rate": 0.1341,
+            "fourth_down_go_rate": 0.2532,
+            "fourth_down_tries": 20,
+            "games": 12,
+            "pass_epa_adj": 0.0021,
+            "rush_epa_adj": 0.0127,
+            "rush_share": 0.5521,
+            "sack_rate": 0.0701,
+            "short_yardage_plays": 35,
+            "short_yardage_run_rate": 0.8286
+          }
         },
         "UConn Huskies": {
           "games": 12,
@@ -58400,7 +60128,25 @@
           "ppa_adj": -0.0231,
           "def_ppa_allowed_adj": 0.0493,
           "success_rate_adj": 0.453,
-          "def_success_rate_allowed_adj": 0.4672
+          "def_success_rate_allowed_adj": 0.4672,
+          "style": {
+            "def_early_down_pass_rate": 0.5137,
+            "def_explosive_rate": 0.0857,
+            "def_pass_epa_adj": 0.2264,
+            "def_rush_epa_adj": 0.0388,
+            "def_sack_rate": 0.0478,
+            "early_down_pass_rate": 0.4067,
+            "explosive_rate": 0.1623,
+            "fourth_down_go_rate": 0.3,
+            "fourth_down_tries": 18,
+            "games": 12,
+            "pass_epa_adj": 0.0714,
+            "rush_epa_adj": 0.1662,
+            "rush_share": 0.5286,
+            "sack_rate": 0.0852,
+            "short_yardage_plays": 33,
+            "short_yardage_run_rate": 0.697
+          }
         },
         "Charleston Southern Buccaneers": {
           "games": 2,
@@ -58485,7 +60231,25 @@
           "ppa_adj": -0.1898,
           "def_ppa_allowed_adj": 0.0529,
           "success_rate_adj": 0.3816,
-          "def_success_rate_allowed_adj": 0.4822
+          "def_success_rate_allowed_adj": 0.4822,
+          "style": {
+            "def_early_down_pass_rate": 0.3846,
+            "def_explosive_rate": 0.1068,
+            "def_pass_epa_adj": 0.1345,
+            "def_rush_epa_adj": 0.1268,
+            "def_sack_rate": 0.0757,
+            "early_down_pass_rate": 0.415,
+            "explosive_rate": 0.1239,
+            "fourth_down_go_rate": 0.1486,
+            "fourth_down_tries": 11,
+            "games": 12,
+            "pass_epa_adj": -0.2234,
+            "rush_epa_adj": -0.0001,
+            "rush_share": 0.5375,
+            "sack_rate": 0.0566,
+            "short_yardage_plays": 28,
+            "short_yardage_run_rate": 0.6429
+          }
         },
         "UAB Blazers": {
           "games": 12,
@@ -58502,7 +60266,25 @@
           "ppa_adj": -0.261,
           "def_ppa_allowed_adj": -0.1314,
           "success_rate_adj": 0.4071,
-          "def_success_rate_allowed_adj": 0.4104
+          "def_success_rate_allowed_adj": 0.4104,
+          "style": {
+            "def_early_down_pass_rate": 0.3176,
+            "def_explosive_rate": 0.1038,
+            "def_pass_epa_adj": -0.1151,
+            "def_rush_epa_adj": -0.0589,
+            "def_sack_rate": 0.0705,
+            "early_down_pass_rate": 0.3403,
+            "explosive_rate": 0.0949,
+            "fourth_down_go_rate": 0.1294,
+            "fourth_down_tries": 11,
+            "games": 12,
+            "pass_epa_adj": -0.4033,
+            "rush_epa_adj": -0.0941,
+            "rush_share": 0.5971,
+            "sack_rate": 0.1014,
+            "short_yardage_plays": 35,
+            "short_yardage_run_rate": 0.9429
+          }
         },
         "Indiana Hoosiers": {
           "games": 12,
@@ -58519,7 +60301,25 @@
           "ppa_adj": 0.0854,
           "def_ppa_allowed_adj": -0.2246,
           "success_rate_adj": 0.4599,
-          "def_success_rate_allowed_adj": 0.3444
+          "def_success_rate_allowed_adj": 0.3444,
+          "style": {
+            "def_early_down_pass_rate": 0.5123,
+            "def_explosive_rate": 0.0923,
+            "def_pass_epa_adj": -0.2586,
+            "def_rush_epa_adj": -0.1497,
+            "def_sack_rate": 0.0753,
+            "early_down_pass_rate": 0.4203,
+            "explosive_rate": 0.1519,
+            "fourth_down_go_rate": 0.1486,
+            "fourth_down_tries": 11,
+            "games": 12,
+            "pass_epa_adj": 0.202,
+            "rush_epa_adj": 0.0243,
+            "rush_share": 0.5175,
+            "sack_rate": 0.0519,
+            "short_yardage_plays": 30,
+            "short_yardage_run_rate": 0.6333
+          }
         },
         "North Texas Mean Green": {
           "games": 12,
@@ -58536,7 +60336,25 @@
           "ppa_adj": 0.0864,
           "def_ppa_allowed_adj": 0.0421,
           "success_rate_adj": 0.4784,
-          "def_success_rate_allowed_adj": 0.442
+          "def_success_rate_allowed_adj": 0.442,
+          "style": {
+            "def_early_down_pass_rate": 0.3872,
+            "def_explosive_rate": 0.1341,
+            "def_pass_epa_adj": 0.2883,
+            "def_rush_epa_adj": 0.0508,
+            "def_sack_rate": 0.0493,
+            "early_down_pass_rate": 0.4645,
+            "explosive_rate": 0.1483,
+            "fourth_down_go_rate": 0.3433,
+            "fourth_down_tries": 23,
+            "games": 12,
+            "pass_epa_adj": 0.2638,
+            "rush_epa_adj": 0.0999,
+            "rush_share": 0.5127,
+            "sack_rate": 0.0261,
+            "short_yardage_plays": 45,
+            "short_yardage_run_rate": 0.7333
+          }
         },
         "Hampton Pirates": {
           "games": 1,
@@ -58570,7 +60388,25 @@
           "ppa_adj": -0.0288,
           "def_ppa_allowed_adj": 0.079,
           "success_rate_adj": 0.4244,
-          "def_success_rate_allowed_adj": 0.4736
+          "def_success_rate_allowed_adj": 0.4736,
+          "style": {
+            "def_early_down_pass_rate": 0.4269,
+            "def_explosive_rate": 0.1203,
+            "def_pass_epa_adj": 0.136,
+            "def_rush_epa_adj": 0.1901,
+            "def_sack_rate": 0.068,
+            "early_down_pass_rate": 0.3514,
+            "explosive_rate": 0.1008,
+            "fourth_down_go_rate": 0.2394,
+            "fourth_down_tries": 17,
+            "games": 12,
+            "pass_epa_adj": -0.1611,
+            "rush_epa_adj": 0.0251,
+            "rush_share": 0.6236,
+            "sack_rate": 0.0544,
+            "short_yardage_plays": 38,
+            "short_yardage_run_rate": 0.8421
+          }
         },
         "Michigan State Spartans": {
           "games": 12,
@@ -58587,7 +60423,25 @@
           "ppa_adj": -0.0518,
           "def_ppa_allowed_adj": -0.0577,
           "success_rate_adj": 0.4683,
-          "def_success_rate_allowed_adj": 0.4153
+          "def_success_rate_allowed_adj": 0.4153,
+          "style": {
+            "def_early_down_pass_rate": 0.4755,
+            "def_explosive_rate": 0.1167,
+            "def_pass_epa_adj": 0.0764,
+            "def_rush_epa_adj": -0.0278,
+            "def_sack_rate": 0.068,
+            "early_down_pass_rate": 0.4256,
+            "explosive_rate": 0.0662,
+            "fourth_down_go_rate": 0.3067,
+            "fourth_down_tries": 23,
+            "games": 12,
+            "pass_epa_adj": 0.0407,
+            "rush_epa_adj": -0.0478,
+            "rush_share": 0.5252,
+            "sack_rate": 0.0664,
+            "short_yardage_plays": 48,
+            "short_yardage_run_rate": 0.625
+          }
         },
         "Toledo Rockets": {
           "games": 12,
@@ -58604,7 +60458,25 @@
           "ppa_adj": -0.0944,
           "def_ppa_allowed_adj": 0.0008,
           "success_rate_adj": 0.4098,
-          "def_success_rate_allowed_adj": 0.4133
+          "def_success_rate_allowed_adj": 0.4133,
+          "style": {
+            "def_early_down_pass_rate": 0.4597,
+            "def_explosive_rate": 0.0979,
+            "def_pass_epa_adj": 0.3217,
+            "def_rush_epa_adj": -0.0374,
+            "def_sack_rate": 0.0489,
+            "early_down_pass_rate": 0.4464,
+            "explosive_rate": 0.1263,
+            "fourth_down_go_rate": 0.2535,
+            "fourth_down_tries": 18,
+            "games": 12,
+            "pass_epa_adj": 0.0715,
+            "rush_epa_adj": -0.057,
+            "rush_share": 0.5099,
+            "sack_rate": 0.0435,
+            "short_yardage_plays": 35,
+            "short_yardage_run_rate": 0.7429
+          }
         },
         "Nebraska Cornhuskers": {
           "games": 12,
@@ -58621,7 +60493,25 @@
           "ppa_adj": 0.0967,
           "def_ppa_allowed_adj": -0.1264,
           "success_rate_adj": 0.497,
-          "def_success_rate_allowed_adj": 0.3759
+          "def_success_rate_allowed_adj": 0.3759,
+          "style": {
+            "def_early_down_pass_rate": 0.5035,
+            "def_explosive_rate": 0.1149,
+            "def_pass_epa_adj": -0.1904,
+            "def_rush_epa_adj": -0.0062,
+            "def_sack_rate": 0.0689,
+            "early_down_pass_rate": 0.4724,
+            "explosive_rate": 0.1212,
+            "fourth_down_go_rate": 0.3188,
+            "fourth_down_tries": 22,
+            "games": 12,
+            "pass_epa_adj": 0.1274,
+            "rush_epa_adj": 0.1863,
+            "rush_share": 0.489,
+            "sack_rate": 0.0485,
+            "short_yardage_plays": 38,
+            "short_yardage_run_rate": 0.7895
+          }
         },
         "Ohio Bobcats": {
           "games": 11,
@@ -58638,7 +60528,25 @@
           "ppa_adj": -0.0572,
           "def_ppa_allowed_adj": 0.1067,
           "success_rate_adj": 0.4398,
-          "def_success_rate_allowed_adj": 0.4701
+          "def_success_rate_allowed_adj": 0.4701,
+          "style": {
+            "def_early_down_pass_rate": 0.4684,
+            "def_explosive_rate": 0.1217,
+            "def_pass_epa_adj": 0.169,
+            "def_rush_epa_adj": 0.2173,
+            "def_sack_rate": 0.053,
+            "early_down_pass_rate": 0.4427,
+            "explosive_rate": 0.1436,
+            "fourth_down_go_rate": 0.2742,
+            "fourth_down_tries": 17,
+            "games": 11,
+            "pass_epa_adj": -0.0683,
+            "rush_epa_adj": 0.0742,
+            "rush_share": 0.5306,
+            "sack_rate": 0.0485,
+            "short_yardage_plays": 29,
+            "short_yardage_run_rate": 0.7931
+          }
         },
         "South Dakota State Jackrabbits": {
           "games": 1,
@@ -58672,7 +60580,25 @@
           "ppa_adj": -0.1523,
           "def_ppa_allowed_adj": 0.2315,
           "success_rate_adj": 0.3968,
-          "def_success_rate_allowed_adj": 0.4866
+          "def_success_rate_allowed_adj": 0.4866,
+          "style": {
+            "def_early_down_pass_rate": 0.3865,
+            "def_explosive_rate": 0.1299,
+            "def_pass_epa_adj": 0.4541,
+            "def_rush_epa_adj": 0.1439,
+            "def_sack_rate": 0.0641,
+            "early_down_pass_rate": 0.464,
+            "explosive_rate": 0.1297,
+            "fourth_down_go_rate": 0.2162,
+            "fourth_down_tries": 16,
+            "games": 12,
+            "pass_epa_adj": -0.1388,
+            "rush_epa_adj": -0.0753,
+            "rush_share": 0.4828,
+            "sack_rate": 0.0413,
+            "short_yardage_plays": 23,
+            "short_yardage_run_rate": 0.6087
+          }
         },
         "Boise State Broncos": {
           "games": 12,
@@ -58689,7 +60615,25 @@
           "ppa_adj": 0.1742,
           "def_ppa_allowed_adj": 0.0155,
           "success_rate_adj": 0.4712,
-          "def_success_rate_allowed_adj": 0.4508
+          "def_success_rate_allowed_adj": 0.4508,
+          "style": {
+            "def_early_down_pass_rate": 0.5403,
+            "def_explosive_rate": 0.1142,
+            "def_pass_epa_adj": 0.0191,
+            "def_rush_epa_adj": 0.016,
+            "def_sack_rate": 0.0464,
+            "early_down_pass_rate": 0.4024,
+            "explosive_rate": 0.1417,
+            "fourth_down_go_rate": 0.3871,
+            "fourth_down_tries": 24,
+            "games": 12,
+            "pass_epa_adj": 0.2884,
+            "rush_epa_adj": 0.1618,
+            "rush_share": 0.5409,
+            "sack_rate": 0.0208,
+            "short_yardage_plays": 37,
+            "short_yardage_run_rate": 0.7297
+          }
         },
         "Marshall Thundering Herd": {
           "games": 12,
@@ -58706,7 +60650,25 @@
           "ppa_adj": -0.183,
           "def_ppa_allowed_adj": 0.0713,
           "success_rate_adj": 0.4468,
-          "def_success_rate_allowed_adj": 0.475
+          "def_success_rate_allowed_adj": 0.475,
+          "style": {
+            "def_early_down_pass_rate": 0.4746,
+            "def_explosive_rate": 0.1287,
+            "def_pass_epa_adj": 0.0977,
+            "def_rush_epa_adj": 0.1793,
+            "def_sack_rate": 0.035,
+            "early_down_pass_rate": 0.3938,
+            "explosive_rate": 0.1308,
+            "fourth_down_go_rate": 0.12,
+            "fourth_down_tries": 9,
+            "games": 12,
+            "pass_epa_adj": -0.1168,
+            "rush_epa_adj": -0.0359,
+            "rush_share": 0.5509,
+            "sack_rate": 0.0615,
+            "short_yardage_plays": 30,
+            "short_yardage_run_rate": 0.8
+          }
         },
         "Penn State Nittany Lions": {
           "games": 12,
@@ -58723,7 +60685,25 @@
           "ppa_adj": 0.0618,
           "def_ppa_allowed_adj": -0.1567,
           "success_rate_adj": 0.4195,
-          "def_success_rate_allowed_adj": 0.3881
+          "def_success_rate_allowed_adj": 0.3881,
+          "style": {
+            "def_early_down_pass_rate": 0.488,
+            "def_explosive_rate": 0.1113,
+            "def_pass_epa_adj": -0.2962,
+            "def_rush_epa_adj": 0.0476,
+            "def_sack_rate": 0.0556,
+            "early_down_pass_rate": 0.4401,
+            "explosive_rate": 0.1002,
+            "fourth_down_go_rate": 0.2727,
+            "fourth_down_tries": 21,
+            "games": 12,
+            "pass_epa_adj": 0.1992,
+            "rush_epa_adj": 0.0459,
+            "rush_share": 0.5183,
+            "sack_rate": 0.0528,
+            "short_yardage_plays": 34,
+            "short_yardage_run_rate": 0.7941
+          }
         },
         "Indiana State Sycamores": {
           "games": 1,
@@ -58757,7 +60737,25 @@
           "ppa_adj": -0.0146,
           "def_ppa_allowed_adj": -0.0118,
           "success_rate_adj": 0.3912,
-          "def_success_rate_allowed_adj": 0.4665
+          "def_success_rate_allowed_adj": 0.4665,
+          "style": {
+            "def_early_down_pass_rate": 0.4215,
+            "def_explosive_rate": 0.1231,
+            "def_pass_epa_adj": 0.1742,
+            "def_rush_epa_adj": 0.0324,
+            "def_sack_rate": 0.0459,
+            "early_down_pass_rate": 0.4625,
+            "explosive_rate": 0.1242,
+            "fourth_down_go_rate": 0.1429,
+            "fourth_down_tries": 9,
+            "games": 12,
+            "pass_epa_adj": 0.2064,
+            "rush_epa_adj": -0.0795,
+            "rush_share": 0.4837,
+            "sack_rate": 0.0475,
+            "short_yardage_plays": 24,
+            "short_yardage_run_rate": 0.625
+          }
         },
         "USC Trojans": {
           "games": 12,
@@ -58774,7 +60772,25 @@
           "ppa_adj": 0.257,
           "def_ppa_allowed_adj": -0.0395,
           "success_rate_adj": 0.5537,
-          "def_success_rate_allowed_adj": 0.4373
+          "def_success_rate_allowed_adj": 0.4373,
+          "style": {
+            "def_early_down_pass_rate": 0.4494,
+            "def_explosive_rate": 0.0984,
+            "def_pass_epa_adj": 0.0088,
+            "def_rush_epa_adj": 0.0309,
+            "def_sack_rate": 0.0519,
+            "early_down_pass_rate": 0.5151,
+            "explosive_rate": 0.1192,
+            "fourth_down_go_rate": 0.3448,
+            "fourth_down_tries": 20,
+            "games": 12,
+            "pass_epa_adj": 0.4985,
+            "rush_epa_adj": 0.0716,
+            "rush_share": 0.462,
+            "sack_rate": 0.0277,
+            "short_yardage_plays": 34,
+            "short_yardage_run_rate": 0.7941
+          }
         },
         "Washington Huskies": {
           "games": 12,
@@ -58791,7 +60807,25 @@
           "ppa_adj": 0.1371,
           "def_ppa_allowed_adj": -0.1072,
           "success_rate_adj": 0.4798,
-          "def_success_rate_allowed_adj": 0.3797
+          "def_success_rate_allowed_adj": 0.3797,
+          "style": {
+            "def_early_down_pass_rate": 0.4774,
+            "def_explosive_rate": 0.1128,
+            "def_pass_epa_adj": -0.1623,
+            "def_rush_epa_adj": -0.0061,
+            "def_sack_rate": 0.0489,
+            "early_down_pass_rate": 0.5524,
+            "explosive_rate": 0.1122,
+            "fourth_down_go_rate": 0.1294,
+            "fourth_down_tries": 11,
+            "games": 12,
+            "pass_epa_adj": 0.1421,
+            "rush_epa_adj": 0.1394,
+            "rush_share": 0.4067,
+            "sack_rate": 0.0835,
+            "short_yardage_plays": 27,
+            "short_yardage_run_rate": 0.5556
+          }
         },
         "Wisconsin Badgers": {
           "games": 12,
@@ -58808,7 +60842,25 @@
           "ppa_adj": 0.0688,
           "def_ppa_allowed_adj": -0.2103,
           "success_rate_adj": 0.4499,
-          "def_success_rate_allowed_adj": 0.3769
+          "def_success_rate_allowed_adj": 0.3769,
+          "style": {
+            "def_early_down_pass_rate": 0.463,
+            "def_explosive_rate": 0.0703,
+            "def_pass_epa_adj": -0.2008,
+            "def_rush_epa_adj": -0.1112,
+            "def_sack_rate": 0.0453,
+            "early_down_pass_rate": 0.4133,
+            "explosive_rate": 0.1296,
+            "fourth_down_go_rate": 0.2034,
+            "fourth_down_tries": 12,
+            "games": 12,
+            "pass_epa_adj": 0.1047,
+            "rush_epa_adj": 0.1538,
+            "rush_share": 0.5511,
+            "sack_rate": 0.0447,
+            "short_yardage_plays": 30,
+            "short_yardage_run_rate": 0.7
+          }
         },
         "Howard Bison": {
           "games": 2,
@@ -58842,7 +60894,25 @@
           "ppa_adj": -0.1895,
           "def_ppa_allowed_adj": 0.1313,
           "success_rate_adj": 0.3823,
-          "def_success_rate_allowed_adj": 0.4966
+          "def_success_rate_allowed_adj": 0.4966,
+          "style": {
+            "def_early_down_pass_rate": 0.4857,
+            "def_explosive_rate": 0.1164,
+            "def_pass_epa_adj": 0.371,
+            "def_rush_epa_adj": 0.0561,
+            "def_sack_rate": 0.0458,
+            "early_down_pass_rate": 0.5184,
+            "explosive_rate": 0.086,
+            "fourth_down_go_rate": 0.2133,
+            "fourth_down_tries": 16,
+            "games": 12,
+            "pass_epa_adj": -0.2411,
+            "rush_epa_adj": -0.1456,
+            "rush_share": 0.4413,
+            "sack_rate": 0.0355,
+            "short_yardage_plays": 30,
+            "short_yardage_run_rate": 0.8
+          }
         },
         "Temple Owls": {
           "games": 12,
@@ -58859,7 +60929,25 @@
           "ppa_adj": -0.0917,
           "def_ppa_allowed_adj": 0.1583,
           "success_rate_adj": 0.4148,
-          "def_success_rate_allowed_adj": 0.5232
+          "def_success_rate_allowed_adj": 0.5232,
+          "style": {
+            "def_early_down_pass_rate": 0.3763,
+            "def_explosive_rate": 0.1217,
+            "def_pass_epa_adj": 0.3574,
+            "def_rush_epa_adj": 0.1659,
+            "def_sack_rate": 0.0503,
+            "early_down_pass_rate": 0.4008,
+            "explosive_rate": 0.1481,
+            "fourth_down_go_rate": 0.1493,
+            "fourth_down_tries": 10,
+            "games": 12,
+            "pass_epa_adj": -0.1335,
+            "rush_epa_adj": 0.0518,
+            "rush_share": 0.5717,
+            "sack_rate": 0.0752,
+            "short_yardage_plays": 32,
+            "short_yardage_run_rate": 0.7812
+          }
         },
         "San Diego State Aztecs": {
           "games": 12,
@@ -58876,7 +60964,25 @@
           "ppa_adj": -0.1382,
           "def_ppa_allowed_adj": -0.0259,
           "success_rate_adj": 0.4079,
-          "def_success_rate_allowed_adj": 0.4871
+          "def_success_rate_allowed_adj": 0.4871,
+          "style": {
+            "def_early_down_pass_rate": 0.4107,
+            "def_explosive_rate": 0.0938,
+            "def_pass_epa_adj": 0.009,
+            "def_rush_epa_adj": 0.0031,
+            "def_sack_rate": 0.0675,
+            "early_down_pass_rate": 0.4228,
+            "explosive_rate": 0.1179,
+            "fourth_down_go_rate": 0.1447,
+            "fourth_down_tries": 11,
+            "games": 12,
+            "pass_epa_adj": -0.2528,
+            "rush_epa_adj": 0.0231,
+            "rush_share": 0.5396,
+            "sack_rate": 0.0246,
+            "short_yardage_plays": 29,
+            "short_yardage_run_rate": 0.7241
+          }
         },
         "Louisiana Ragin' Cajuns": {
           "games": 12,
@@ -58893,7 +60999,25 @@
           "ppa_adj": -0.0741,
           "def_ppa_allowed_adj": -0.0458,
           "success_rate_adj": 0.453,
-          "def_success_rate_allowed_adj": 0.4584
+          "def_success_rate_allowed_adj": 0.4584,
+          "style": {
+            "def_early_down_pass_rate": 0.4638,
+            "def_explosive_rate": 0.1137,
+            "def_pass_epa_adj": -0.0401,
+            "def_rush_epa_adj": -0.0044,
+            "def_sack_rate": 0.0407,
+            "early_down_pass_rate": 0.349,
+            "explosive_rate": 0.1398,
+            "fourth_down_go_rate": 0.1765,
+            "fourth_down_tries": 12,
+            "games": 12,
+            "pass_epa_adj": -0.06,
+            "rush_epa_adj": 0.0291,
+            "rush_share": 0.6134,
+            "sack_rate": 0.0643,
+            "short_yardage_plays": 27,
+            "short_yardage_run_rate": 0.8889
+          }
         },
         "Western Illinois Leathernecks": {
           "games": 1,
@@ -58978,7 +61102,25 @@
           "ppa_adj": -0.1084,
           "def_ppa_allowed_adj": 0.0701,
           "success_rate_adj": 0.3728,
-          "def_success_rate_allowed_adj": 0.4715
+          "def_success_rate_allowed_adj": 0.4715,
+          "style": {
+            "def_early_down_pass_rate": 0.3989,
+            "def_explosive_rate": 0.0943,
+            "def_pass_epa_adj": 0.1827,
+            "def_rush_epa_adj": 0.1297,
+            "def_sack_rate": 0.0464,
+            "early_down_pass_rate": 0.3893,
+            "explosive_rate": 0.0978,
+            "fourth_down_go_rate": 0.1875,
+            "fourth_down_tries": 18,
+            "games": 12,
+            "pass_epa_adj": -0.1704,
+            "rush_epa_adj": 0.0032,
+            "rush_share": 0.5698,
+            "sack_rate": 0.0394,
+            "short_yardage_plays": 53,
+            "short_yardage_run_rate": 0.8868
+          }
         },
         "Eastern Washington Eagles": {
           "games": 1,
@@ -59029,7 +61171,25 @@
           "ppa_adj": -0.0883,
           "def_ppa_allowed_adj": -0.0373,
           "success_rate_adj": 0.3679,
-          "def_success_rate_allowed_adj": 0.4219
+          "def_success_rate_allowed_adj": 0.4219,
+          "style": {
+            "def_early_down_pass_rate": 0.3929,
+            "def_explosive_rate": 0.1032,
+            "def_pass_epa_adj": -0.0497,
+            "def_rush_epa_adj": 0.0564,
+            "def_sack_rate": 0.0735,
+            "early_down_pass_rate": 0.3952,
+            "explosive_rate": 0.1194,
+            "fourth_down_go_rate": 0.1795,
+            "fourth_down_tries": 14,
+            "games": 12,
+            "pass_epa_adj": -0.1477,
+            "rush_epa_adj": 0.0203,
+            "rush_share": 0.5357,
+            "sack_rate": 0.05,
+            "short_yardage_plays": 28,
+            "short_yardage_run_rate": 0.8214
+          }
         },
         "Rice Owls": {
           "games": 12,
@@ -59046,7 +61206,25 @@
           "ppa_adj": -0.0876,
           "def_ppa_allowed_adj": 0.1204,
           "success_rate_adj": 0.4041,
-          "def_success_rate_allowed_adj": 0.4552
+          "def_success_rate_allowed_adj": 0.4552,
+          "style": {
+            "def_early_down_pass_rate": 0.4235,
+            "def_explosive_rate": 0.1131,
+            "def_pass_epa_adj": 0.1922,
+            "def_rush_epa_adj": 0.1519,
+            "def_sack_rate": 0.0372,
+            "early_down_pass_rate": 0.2225,
+            "explosive_rate": 0.1221,
+            "fourth_down_go_rate": 0.3976,
+            "fourth_down_tries": 33,
+            "games": 12,
+            "pass_epa_adj": -0.2266,
+            "rush_epa_adj": 0.1009,
+            "rush_share": 0.7527,
+            "sack_rate": 0.0886,
+            "short_yardage_plays": 35,
+            "short_yardage_run_rate": 0.8857
+          }
         },
         "Navy Midshipmen": {
           "games": 11,
@@ -59063,7 +61241,25 @@
           "ppa_adj": 0.0133,
           "def_ppa_allowed_adj": 0.0966,
           "success_rate_adj": 0.4786,
-          "def_success_rate_allowed_adj": 0.4305
+          "def_success_rate_allowed_adj": 0.4305,
+          "style": {
+            "def_early_down_pass_rate": 0.4682,
+            "def_explosive_rate": 0.1282,
+            "def_pass_epa_adj": 0.2838,
+            "def_rush_epa_adj": -0.0163,
+            "def_sack_rate": 0.0607,
+            "early_down_pass_rate": 0.1667,
+            "explosive_rate": 0.1604,
+            "fourth_down_go_rate": 0.3538,
+            "fourth_down_tries": 23,
+            "games": 11,
+            "pass_epa_adj": 0.0853,
+            "rush_epa_adj": 0.1829,
+            "rush_share": 0.8129,
+            "sack_rate": 0.0924,
+            "short_yardage_plays": 45,
+            "short_yardage_run_rate": 1.0
+          }
         },
         "Wyoming Cowboys": {
           "games": 12,
@@ -59080,7 +61276,25 @@
           "ppa_adj": -0.1071,
           "def_ppa_allowed_adj": 0.0557,
           "success_rate_adj": 0.4214,
-          "def_success_rate_allowed_adj": 0.4928
+          "def_success_rate_allowed_adj": 0.4928,
+          "style": {
+            "def_early_down_pass_rate": 0.3922,
+            "def_explosive_rate": 0.1245,
+            "def_pass_epa_adj": 0.0948,
+            "def_rush_epa_adj": 0.1621,
+            "def_sack_rate": 0.0636,
+            "early_down_pass_rate": 0.376,
+            "explosive_rate": 0.1377,
+            "fourth_down_go_rate": 0.2368,
+            "fourth_down_tries": 18,
+            "games": 12,
+            "pass_epa_adj": -0.1315,
+            "rush_epa_adj": -0.0477,
+            "rush_share": 0.5728,
+            "sack_rate": 0.0733,
+            "short_yardage_plays": 34,
+            "short_yardage_run_rate": 0.7647
+          }
         },
         "Idaho State Bengals": {
           "games": 1,
@@ -59114,7 +61328,25 @@
           "ppa_adj": 0.057,
           "def_ppa_allowed_adj": 0.0791,
           "success_rate_adj": 0.476,
-          "def_success_rate_allowed_adj": 0.4385
+          "def_success_rate_allowed_adj": 0.4385,
+          "style": {
+            "def_early_down_pass_rate": 0.3773,
+            "def_explosive_rate": 0.1449,
+            "def_pass_epa_adj": 0.0135,
+            "def_rush_epa_adj": 0.1993,
+            "def_sack_rate": 0.09,
+            "early_down_pass_rate": 0.4346,
+            "explosive_rate": 0.1506,
+            "fourth_down_go_rate": 0.0968,
+            "fourth_down_tries": 6,
+            "games": 12,
+            "pass_epa_adj": 0.1095,
+            "rush_epa_adj": 0.1154,
+            "rush_share": 0.5411,
+            "sack_rate": 0.0395,
+            "short_yardage_plays": 30,
+            "short_yardage_run_rate": 0.7333
+          }
         },
         "Southern Utah Thunderbirds": {
           "games": 1,
@@ -59148,7 +61380,25 @@
           "ppa_adj": -0.3087,
           "def_ppa_allowed_adj": 0.2076,
           "success_rate_adj": 0.3479,
-          "def_success_rate_allowed_adj": 0.487
+          "def_success_rate_allowed_adj": 0.487,
+          "style": {
+            "def_early_down_pass_rate": 0.4365,
+            "def_explosive_rate": 0.1164,
+            "def_pass_epa_adj": 0.2921,
+            "def_rush_epa_adj": 0.2324,
+            "def_sack_rate": 0.0261,
+            "early_down_pass_rate": 0.525,
+            "explosive_rate": 0.0642,
+            "fourth_down_go_rate": 0.1316,
+            "fourth_down_tries": 10,
+            "games": 12,
+            "pass_epa_adj": -0.3919,
+            "rush_epa_adj": -0.2545,
+            "rush_share": 0.4244,
+            "sack_rate": 0.0612,
+            "short_yardage_plays": 24,
+            "short_yardage_run_rate": 0.75
+          }
         },
         "South Dakota Coyotes": {
           "games": 1,
@@ -59199,7 +61449,25 @@
           "ppa_adj": 0.0796,
           "def_ppa_allowed_adj": -0.0176,
           "success_rate_adj": 0.4761,
-          "def_success_rate_allowed_adj": 0.4338
+          "def_success_rate_allowed_adj": 0.4338,
+          "style": {
+            "def_early_down_pass_rate": 0.4681,
+            "def_explosive_rate": 0.1011,
+            "def_pass_epa_adj": 0.0817,
+            "def_rush_epa_adj": -0.0534,
+            "def_sack_rate": 0.0745,
+            "early_down_pass_rate": 0.4771,
+            "explosive_rate": 0.1042,
+            "fourth_down_go_rate": 0.1884,
+            "fourth_down_tries": 13,
+            "games": 12,
+            "pass_epa_adj": 0.1617,
+            "rush_epa_adj": 0.0706,
+            "rush_share": 0.507,
+            "sack_rate": 0.0315,
+            "short_yardage_plays": 33,
+            "short_yardage_run_rate": 0.8182
+          }
         },
         "San José State Spartans": {
           "games": 13,
@@ -59216,7 +61484,25 @@
           "ppa_adj": -0.2021,
           "def_ppa_allowed_adj": -0.0368,
           "success_rate_adj": 0.3614,
-          "def_success_rate_allowed_adj": 0.4775
+          "def_success_rate_allowed_adj": 0.4775,
+          "style": {
+            "def_early_down_pass_rate": 0.4283,
+            "def_explosive_rate": 0.1155,
+            "def_pass_epa_adj": -0.0076,
+            "def_rush_epa_adj": 0.0905,
+            "def_sack_rate": 0.0866,
+            "early_down_pass_rate": 0.5026,
+            "explosive_rate": 0.1022,
+            "fourth_down_go_rate": 0.1491,
+            "fourth_down_tries": 17,
+            "games": 13,
+            "pass_epa_adj": -0.16,
+            "rush_epa_adj": -0.2047,
+            "rush_share": 0.4587,
+            "sack_rate": 0.0484,
+            "short_yardage_plays": 33,
+            "short_yardage_run_rate": 0.8182
+          }
         },
         "Duquesne Dukes": {
           "games": 2,
@@ -59284,7 +61570,25 @@
           "ppa_adj": 0.049,
           "def_ppa_allowed_adj": 0.1275,
           "success_rate_adj": 0.481,
-          "def_success_rate_allowed_adj": 0.4497
+          "def_success_rate_allowed_adj": 0.4497,
+          "style": {
+            "def_early_down_pass_rate": 0.4221,
+            "def_explosive_rate": 0.1238,
+            "def_pass_epa_adj": 0.0967,
+            "def_rush_epa_adj": 0.2094,
+            "def_sack_rate": 0.0547,
+            "early_down_pass_rate": 0.1213,
+            "explosive_rate": 0.1342,
+            "fourth_down_go_rate": 0.4154,
+            "fourth_down_tries": 27,
+            "games": 12,
+            "pass_epa_adj": -0.0239,
+            "rush_epa_adj": 0.1386,
+            "rush_share": 0.8616,
+            "sack_rate": 0.0714,
+            "short_yardage_plays": 64,
+            "short_yardage_run_rate": 0.9844
+          }
         },
         "Houston Christian Huskies": {
           "games": 2,
@@ -59335,7 +61639,25 @@
           "ppa_adj": -0.2102,
           "def_ppa_allowed_adj": 0.0226,
           "success_rate_adj": 0.4098,
-          "def_success_rate_allowed_adj": 0.467
+          "def_success_rate_allowed_adj": 0.467,
+          "style": {
+            "def_early_down_pass_rate": 0.4601,
+            "def_explosive_rate": 0.1173,
+            "def_pass_epa_adj": 0.0989,
+            "def_rush_epa_adj": 0.0032,
+            "def_sack_rate": 0.0571,
+            "early_down_pass_rate": 0.5009,
+            "explosive_rate": 0.1259,
+            "fourth_down_go_rate": 0.3544,
+            "fourth_down_tries": 28,
+            "games": 12,
+            "pass_epa_adj": -0.1517,
+            "rush_epa_adj": -0.1634,
+            "rush_share": 0.4724,
+            "sack_rate": 0.0268,
+            "short_yardage_plays": 42,
+            "short_yardage_run_rate": 0.7381
+          }
         },
         "South Florida Bulls": {
           "games": 12,
@@ -59352,7 +61674,25 @@
           "ppa_adj": -0.0951,
           "def_ppa_allowed_adj": 0.0553,
           "success_rate_adj": 0.408,
-          "def_success_rate_allowed_adj": 0.465
+          "def_success_rate_allowed_adj": 0.465,
+          "style": {
+            "def_early_down_pass_rate": 0.4718,
+            "def_explosive_rate": 0.1187,
+            "def_pass_epa_adj": 0.1368,
+            "def_rush_epa_adj": 0.0715,
+            "def_sack_rate": 0.0698,
+            "early_down_pass_rate": 0.4615,
+            "explosive_rate": 0.1152,
+            "fourth_down_go_rate": 0.275,
+            "fourth_down_tries": 22,
+            "games": 12,
+            "pass_epa_adj": -0.1308,
+            "rush_epa_adj": -0.0166,
+            "rush_share": 0.5185,
+            "sack_rate": 0.0828,
+            "short_yardage_plays": 35,
+            "short_yardage_run_rate": 0.9143
+          }
         },
         "UT Rio Grande Valley": {
           "games": 1,
@@ -59386,7 +61726,25 @@
           "ppa_adj": 0.0558,
           "def_ppa_allowed_adj": 0.1072,
           "success_rate_adj": 0.4632,
-          "def_success_rate_allowed_adj": 0.4973
+          "def_success_rate_allowed_adj": 0.4973,
+          "style": {
+            "def_early_down_pass_rate": 0.4256,
+            "def_explosive_rate": 0.1395,
+            "def_pass_epa_adj": 0.2884,
+            "def_rush_epa_adj": 0.1391,
+            "def_sack_rate": 0.0164,
+            "early_down_pass_rate": 0.1659,
+            "explosive_rate": 0.1301,
+            "fourth_down_go_rate": 0.3485,
+            "fourth_down_tries": 23,
+            "games": 11,
+            "pass_epa_adj": -0.0092,
+            "rush_epa_adj": 0.1178,
+            "rush_share": 0.8171,
+            "sack_rate": 0.045,
+            "short_yardage_plays": 43,
+            "short_yardage_run_rate": 0.9302
+          }
         },
         "Bryant Bulldogs": {
           "games": 1,
@@ -59522,7 +61880,25 @@
           "ppa_adj": -0.0968,
           "def_ppa_allowed_adj": -0.1017,
           "success_rate_adj": 0.3986,
-          "def_success_rate_allowed_adj": 0.4426
+          "def_success_rate_allowed_adj": 0.4426,
+          "style": {
+            "def_early_down_pass_rate": 0.4369,
+            "def_explosive_rate": 0.1055,
+            "def_pass_epa_adj": -0.1417,
+            "def_rush_epa_adj": -0.023,
+            "def_sack_rate": 0.0812,
+            "early_down_pass_rate": 0.3816,
+            "explosive_rate": 0.1298,
+            "fourth_down_go_rate": 0.2763,
+            "fourth_down_tries": 21,
+            "games": 12,
+            "pass_epa_adj": -0.0155,
+            "rush_epa_adj": -0.1762,
+            "rush_share": 0.5734,
+            "sack_rate": 0.0362,
+            "short_yardage_plays": 39,
+            "short_yardage_run_rate": 0.7692
+          }
         },
         "Montana State Bobcats": {
           "games": 1,
@@ -59607,7 +61983,25 @@
           "ppa_adj": -0.1954,
           "def_ppa_allowed_adj": -0.0059,
           "success_rate_adj": 0.4037,
-          "def_success_rate_allowed_adj": 0.4617
+          "def_success_rate_allowed_adj": 0.4617,
+          "style": {
+            "def_early_down_pass_rate": 0.4942,
+            "def_explosive_rate": 0.1175,
+            "def_pass_epa_adj": 0.0736,
+            "def_rush_epa_adj": 0.1393,
+            "def_sack_rate": 0.0627,
+            "early_down_pass_rate": 0.4335,
+            "explosive_rate": 0.1195,
+            "fourth_down_go_rate": 0.2361,
+            "fourth_down_tries": 17,
+            "games": 12,
+            "pass_epa_adj": -0.2052,
+            "rush_epa_adj": -0.0633,
+            "rush_share": 0.5121,
+            "sack_rate": 0.0364,
+            "short_yardage_plays": 31,
+            "short_yardage_run_rate": 0.8387
+          }
         },
         "Appalachian State Mountaineers": {
           "games": 12,
@@ -59624,7 +62018,25 @@
           "ppa_adj": -0.1181,
           "def_ppa_allowed_adj": 0.0196,
           "success_rate_adj": 0.4079,
-          "def_success_rate_allowed_adj": 0.4546
+          "def_success_rate_allowed_adj": 0.4546,
+          "style": {
+            "def_early_down_pass_rate": 0.4349,
+            "def_explosive_rate": 0.0984,
+            "def_pass_epa_adj": 0.048,
+            "def_rush_epa_adj": 0.0667,
+            "def_sack_rate": 0.0312,
+            "early_down_pass_rate": 0.4824,
+            "explosive_rate": 0.1223,
+            "fourth_down_go_rate": 0.1978,
+            "fourth_down_tries": 18,
+            "games": 12,
+            "pass_epa_adj": -0.0422,
+            "rush_epa_adj": -0.077,
+            "rush_share": 0.4891,
+            "sack_rate": 0.0665,
+            "short_yardage_plays": 35,
+            "short_yardage_run_rate": 0.7143
+          }
         },
         "South Alabama Jaguars": {
           "games": 12,
@@ -59641,7 +62053,25 @@
           "ppa_adj": 0.0113,
           "def_ppa_allowed_adj": 0.1075,
           "success_rate_adj": 0.4176,
-          "def_success_rate_allowed_adj": 0.4882
+          "def_success_rate_allowed_adj": 0.4882,
+          "style": {
+            "def_early_down_pass_rate": 0.4654,
+            "def_explosive_rate": 0.1329,
+            "def_pass_epa_adj": 0.2244,
+            "def_rush_epa_adj": 0.2009,
+            "def_sack_rate": 0.0659,
+            "early_down_pass_rate": 0.352,
+            "explosive_rate": 0.1216,
+            "fourth_down_go_rate": 0.3298,
+            "fourth_down_tries": 31,
+            "games": 12,
+            "pass_epa_adj": 0.1554,
+            "rush_epa_adj": 0.0107,
+            "rush_share": 0.6078,
+            "sack_rate": 0.0333,
+            "short_yardage_plays": 47,
+            "short_yardage_run_rate": 0.8085
+          }
         },
         "Jacksonville State Gamecocks": {
           "games": 11,
@@ -59658,7 +62088,25 @@
           "ppa_adj": -0.0234,
           "def_ppa_allowed_adj": 0.0467,
           "success_rate_adj": 0.4403,
-          "def_success_rate_allowed_adj": 0.4615
+          "def_success_rate_allowed_adj": 0.4615,
+          "style": {
+            "def_early_down_pass_rate": 0.4784,
+            "def_explosive_rate": 0.1024,
+            "def_pass_epa_adj": 0.0676,
+            "def_rush_epa_adj": 0.1786,
+            "def_sack_rate": 0.0631,
+            "early_down_pass_rate": 0.4744,
+            "explosive_rate": 0.1389,
+            "fourth_down_go_rate": 0.3175,
+            "fourth_down_tries": 20,
+            "games": 11,
+            "pass_epa_adj": -0.0056,
+            "rush_epa_adj": -0.0212,
+            "rush_share": 0.5035,
+            "sack_rate": 0.0385,
+            "short_yardage_plays": 35,
+            "short_yardage_run_rate": 0.7143
+          }
         },
         "Mercyhurst Lakers": {
           "games": 3,
@@ -59862,7 +62310,25 @@
           "ppa_adj": 0.0316,
           "def_ppa_allowed_adj": -0.046,
           "success_rate_adj": 0.4971,
-          "def_success_rate_allowed_adj": 0.417
+          "def_success_rate_allowed_adj": 0.417,
+          "style": {
+            "def_early_down_pass_rate": 0.5258,
+            "def_explosive_rate": 0.0914,
+            "def_pass_epa_adj": -0.0076,
+            "def_rush_epa_adj": -0.0103,
+            "def_sack_rate": 0.0484,
+            "early_down_pass_rate": 0.3474,
+            "explosive_rate": 0.1763,
+            "fourth_down_go_rate": 0.2308,
+            "fourth_down_tries": 12,
+            "games": 12,
+            "pass_epa_adj": 0.1974,
+            "rush_epa_adj": 0.1293,
+            "rush_share": 0.6169,
+            "sack_rate": 0.0531,
+            "short_yardage_plays": 37,
+            "short_yardage_run_rate": 0.8919
+          }
         },
         "Stonehill Skyhawks": {
           "games": 2,
@@ -59930,7 +62396,25 @@
           "ppa_adj": -0.0108,
           "def_ppa_allowed_adj": -0.0674,
           "success_rate_adj": 0.4368,
-          "def_success_rate_allowed_adj": 0.4167
+          "def_success_rate_allowed_adj": 0.4167,
+          "style": {
+            "def_early_down_pass_rate": 0.4455,
+            "def_explosive_rate": 0.1202,
+            "def_pass_epa_adj": -0.0324,
+            "def_rush_epa_adj": 0.0246,
+            "def_sack_rate": 0.0781,
+            "early_down_pass_rate": 0.4632,
+            "explosive_rate": 0.1281,
+            "fourth_down_go_rate": 0.2157,
+            "fourth_down_tries": 11,
+            "games": 12,
+            "pass_epa_adj": 0.2299,
+            "rush_epa_adj": 0.0391,
+            "rush_share": 0.516,
+            "sack_rate": 0.0778,
+            "short_yardage_plays": 29,
+            "short_yardage_run_rate": 0.8621
+          }
         },
         "Norfolk State Spartans": {
           "games": 1,

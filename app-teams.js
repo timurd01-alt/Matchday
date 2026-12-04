@@ -241,9 +241,9 @@ function teamFormHTML(name,results){
   return rows?`<div class="tpSeclbl">Form <span class="tpFaint">· oldest to newest</span></div>${rows}`:'';
 }
 /* Scouting read: a written take on how the team wins, from the same numbers
-   as the tables above, ranked against every team Matchday rates. Matchday has
-   no play-type data (run/pass, zone/man), so it reads results, never schemes,
-   and says so on the card. */
+   as the tables above, ranked against every team Matchday rates. Football reads
+   the model's own play-by-play (run/pass, 4th downs, explosives); basketball has
+   no play-type data, so it reads the four factors, never schemes. */
 function tmScoutRank(src,name,get,high){
   const me=Number(get(src[name]||{}));if(!Number.isFinite(me))return null;
   let of=0,better=0;
@@ -292,12 +292,66 @@ function teamScoutHoopsHTML(name,prof,ranks,factorsRanked){
     +tmScoutCard('How it defends',[defLine,line(d1),line(d2)])
     +tmScoutCard('Where it can be hurt',hurt),of);
 }
+/* How it plays (football): tendencies and run/pass efficiency from the
+   model's own play-by-play (profile.style, garbage time left out), ranked
+   against every FBS team that has them. Descriptive only: nothing here feeds
+   a rating or a pick. The scouting read under it is written from the same
+   numbers. */
+function teamPlayStyleHTML(name,prof){
+  const st=prof?.style;if(!st||st.early_down_pass_rate==null||st.rush_epa_adj==null||st.pass_epa_adj==null)return '';
+  const src=MATCHDAY_TRDLAB_TEAM_PROFILES?.teams||{};
+  const rk=(k,high)=>tmScoutRank(src,name,p=>p?.style?.[k],high);
+  const pc=v=>tmPct(Number(v)*100),ep=v=>tmNum(v,3,true);
+  const most=r=>r?`${tmOrd(r.rank)} most of ${r.of}`:'',fewest=r=>r?`${tmOrd(r.rank)} fewest of ${r.of}`:'',of=r=>r?`${tmOrd(r.rank)} of ${r.of}`:'';
+  const pass=rk('early_down_pass_rate',true),go=rk('fourth_down_go_rate',true),sy=rk('short_yardage_run_rate',true),boom=rk('explosive_rate',true);
+  const run=rk('rush_epa_adj',true),air=rk('pass_epa_adj',true),dRun=rk('def_rush_epa_adj',false),dAir=rk('def_pass_epa_adj',false);
+  const dBoom=rk('def_explosive_rate',false),dSack=rk('def_sack_rate',true);
+  if(!pass||!run||!air||!dRun||!dAir)return '';
+  // A tendency is ranked from whichever end is nearer: "3rd fewest", not "136th most".
+  const near=(k,r)=>{if(!r)return '';const f=rk(k,false);return f&&f.rank<r.rank?fewest(f):most(r)};
+  const tiles=tmTile('Early-down passing',`<span class="tmPct">${pc(st.early_down_pass_rate)}</span>`,near('early_down_pass_rate',pass))
+    +tmTile('Goes for it on 4th',`<span class="tmPct">${pc(st.fourth_down_go_rate)}</span>`,go?`${st.fourth_down_tries} tries · ${near('fourth_down_go_rate',go)}`:'')
+    +tmTile('Runs on 3rd/4th & short',`<span class="tmPct">${pc(st.short_yardage_run_rate)}</span>`,near('short_yardage_run_rate',sy))
+    +tmTile('Explosive plays',`<span class="tmPct">${pc(st.explosive_rate)}</span>`,near('explosive_rate',boom))
+    +tmTile('EPA per run',ep(st.rush_epa_adj),of(run))+tmTile('EPA per pass',ep(st.pass_epa_adj),of(air))
+    +tmTile('EPA per run allowed',ep(st.def_rush_epa_adj),of(dRun))+tmTile('EPA per pass allowed',ep(st.def_pass_epa_adj),of(dAir));
+  const fewPass=rk('early_down_pass_rate',false);
+  const identity=pass.q<=.2?`Pass-first: throws on ${pc(st.early_down_pass_rate)} of early downs (${most(pass)}).`
+    :fewPass&&fewPass.q<=.2?`Run-first: throws on only ${pc(st.early_down_pass_rate)} of early downs (${fewest(fewPass)}).`
+    :`Balanced: throws on ${pc(st.early_down_pass_rate)} of early downs, near the middle of FBS.`;
+  const strong=air.rank<=run.rank?['passing game',ep(st.pass_epa_adj),'pass',air,'run',ep(st.rush_epa_adj),run]:['run game',ep(st.rush_epa_adj),'run',run,'pass',ep(st.pass_epa_adj),air];
+  const halves=`Its ${strong[0]} is the stronger half: ${strong[1]} EPA per ${strong[2]} (${of(strong[3])}), against ${strong[5]} per ${strong[4]} (${tmOrd(strong[6].rank)}).`;
+  const fewBoom=rk('explosive_rate',false),fewGo=rk('fourth_down_go_rate',false);
+  const bigLine=boom&&boom.q<=.25?`Hits big plays: ${pc(st.explosive_rate)} of its snaps go 10+ yards on the ground or 20+ in the air (${most(boom)}).`
+    :fewBoom&&fewBoom.q<=.25?`Rarely hits big plays: ${pc(st.explosive_rate)} of its snaps go 10+ on the ground or 20+ in the air (${fewest(fewBoom)}).`:'';
+  const goLine=go&&go.q<=.2?`Aggressive on 4th down: goes for it ${pc(st.fourth_down_go_rate)} of the time (${most(go)}).`
+    :fewGo&&fewGo.q<=.2?`Conservative on 4th down: goes for it only ${pc(st.fourth_down_go_rate)} of the time (${fewest(fewGo)}).`:'';
+  const defs=[['run',dRun,st.def_rush_epa_adj,'Stops the run'],['pass',dAir,st.def_pass_epa_adj,'Defends the pass']].sort((a,b)=>a[1].rank-b[1].rank);
+  // Both halves of the defense always get a line, graded by rank, then big plays.
+  const grade=(d,good,bad,mid)=>d[1].q<=.33?good:d[1].q>.67?bad:mid;
+  const defLines=defs.map(d=>`${d[0]==='run'?grade(d,'Stops the run','Gives ground on the run','Run defense, mid-pack'):grade(d,'Defends the pass','Gives up yards through the air','Pass defense, mid-pack')}: ${ep(d[2])} EPA per ${d[0]} allowed (${of(d[1])}).`);
+  const manyBoom=rk('def_explosive_rate',true);
+  if(dBoom&&dBoom.q<=.25)defLines.push(`Limits big plays: ${pc(st.def_explosive_rate)} of opponent snaps go for 10+ on the ground or 20+ in the air (${fewest(dBoom)}).`);
+  else if(manyBoom&&manyBoom.q<=.25)defLines.push(`Gives up big plays: ${pc(st.def_explosive_rate)} of opponent snaps go for 10+ on the ground or 20+ in the air (${most(manyBoom)}).`);
+  else if(dSack&&dSack.q<=.25)defLines.push(`Gets after the quarterback: sacks on ${pc(st.def_sack_rate)} of opponent pass plays (${of(dSack)}).`);
+  else if(dBoom)defLines.push(`Allows big plays on ${pc(st.def_explosive_rate)} of opponent snaps, about average (${near('def_explosive_rate',manyBoom)}).`);
+  const weakD=defs[1],weakO=strong[6],weakOName=strong[4];
+  const hurt=weakD[1].q>.5
+    ?[`${weakD[0]==='run'?'Run':'Pass'} defense: ${ep(weakD[2])} EPA per ${weakD[0]} allowed (${of(weakD[1])}).`,`<b>Opponents' route:</b> ${weakD[0]==='run'?'run at it; this defense gives ground on the ground.':'throw on it; this pass defense gives up yards through the air.'}`]
+    :[`No soft spot on defense: run ${tmOrd(dRun.rank)} and pass ${tmOrd(dAir.rank)} of ${dRun.of}, both in the top half.`];
+  if(weakO.q>.5)hurt.push(`<b>Against its offense:</b> ${weakOName==='pass'?`crowd the line; its passing game ranks ${of(weakO)}.`:`drop into coverage; its run game ranks ${of(weakO)}.`}`);
+  else hurt.push(`<b>Against its offense:</b> no half to sell out against; run ${tmOrd(run.rank)} and pass ${tmOrd(air.rank)}, both in the top half.`);
+  const playLines=[identity,halves,bigLine,goLine].filter(Boolean);
+  if(playLines.length<3&&sy&&st.short_yardage_run_rate!=null)playLines.push(`On 3rd or 4th and short it runs ${pc(st.short_yardage_run_rate)} of the time (${near('short_yardage_run_rate',sy)}).`);
+  return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Play style</h3><span class="rsAside">${Number(st.games)} games</span></div><div class="tpStatGrid tpStyleGrid">${tiles}</div></section>`
+    +tmScoutSection(tmScoutCard('How it plays',playLines)+tmScoutCard('How it defends',defLines)+tmScoutCard('Where it can be hurt',hurt),run.of);
+}
 function teamStyleHTML(name,ranks,factorsRanked){
   const prof=teamsProfile(name)||{};const rk=k=>ranks?.[k]?` <small class="tmRank">${tmOrd(ranks[k])}</small>`:'';
   if(currentSportKey()==='ncaaf'&&prof.ppa_adj!=null){
     return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Efficiency, opponent-adjusted</h3></div><div class="tpStatGrid">${
       tmTile('EPA per play',tmNum(prof.ppa_adj,3,true),'offense')+tmTile('EPA allowed per play',tmNum(prof.def_ppa_allowed_adj,3,true),'defense')
-      +tmTile('Success rate',`<span class="tmPct">${tmPct((prof.success_rate_adj||0)*100)}</span>`,'offense')+tmTile('Success rate allowed',`<span class="tmPct">${tmPct((prof.def_success_rate_allowed_adj||0)*100)}</span>`,'defense')}</div></section>`;
+      +tmTile('Success rate',`<span class="tmPct">${tmPct((prof.success_rate_adj||0)*100)}</span>`,'offense')+tmTile('Success rate allowed',`<span class="tmPct">${tmPct((prof.def_success_rate_allowed_adj||0)*100)}</span>`,'defense')}</div></section>`+teamPlayStyleHTML(name,prof);
   }
   if(currentSportKey()==='ncaam'&&prof.efg!=null){
     const cell=k=>`<span class="tmPct">${tmPct((prof[k]||0)*100)}</span>${rk(k)}`;
@@ -402,7 +456,8 @@ function teamExplainHTML(name,row,total){
       :`Efficiency is expected points added per play and the share of plays that succeed, adjusted for the opponents faced. ${tmLesson('efficiency','Efficiency explained')}`,
     currentSportKey()==='ncaam'?`Program history counts NCAA tournament appearances and results; a Final Four or title the NCAA later vacated may still be listed. Records are compiled from Wikipedia's list pages (CC BY-SA), facts only.`
       :`Program history counts national titles in the poll era (since 1936) as Wikipedia's list credits them, with the poll that named each one, plus Heisman winners, bowl games and College Football Playoff appearances. Records are compiled from Wikipedia's list pages (CC BY-SA), facts only.`,
-    currentSportKey()==='ncaam'?`The scouting read is written from these numbers. Matchday has no play-type data, so it describes how the team wins and loses possessions, not its schemes.`:'',
+    currentSportKey()==='ncaam'?`The scouting read is written from these numbers. Matchday has no play-type data, so it describes how the team wins and loses possessions, not its schemes.`
+      :teamsProfile(name)?.style?`Play style counts the model's own play-by-play, leaving out garbage time (a lead of 28 or more in the 1st quarter, 24 in the 2nd, 21 in the 3rd, 16 in the 4th). Early downs are 1st and 2nd. Short yardage is 3rd or 4th and 2 or less. Going for it on 4th is a run or pass, against a punt or field-goal try. An explosive play is a run of 10 or more yards or a pass of 20 or more. The feed files quarterback scrambles as runs. EPA per run and per pass are adjusted for the opponents faced, like the efficiency numbers. Ranks are among FBS teams with at least four games.`:'',
   ].filter(Boolean);
   return `<details class="scMethod teamExplain"><summary>What these numbers mean <span aria-hidden="true">ⓘ</span></summary><div class="teamExplainBody">${paras.map(p=>`<p>${p}</p>`).join('')}</div></details>`;
 }
