@@ -44,6 +44,7 @@ from post_layout import BASE_URL, SOCIAL_IMAGE_URL, _esc
 
 SNAPSHOT = pathlib.Path("matchday-cfb-snapshot.js")
 LEARN_SOURCE = pathlib.Path("app-learn.js")
+FINDINGS_SOURCE = pathlib.Path("learn-findings.json")
 STYLESHEET = pathlib.Path("pages.css")
 HISTORY = pathlib.Path("rating_history.json")
 BRACKETOLOGY = pathlib.Path("bracketology_ncaam.json")
@@ -121,6 +122,83 @@ def load_learn(path: pathlib.Path = LEARN_SOURCE) -> tuple[list[dict], list[tupl
     glossary = [(_js_string(t), _js_string(d))
                 for t, d in re.findall(r"\[" + _QUOTED + r"," + _QUOTED + r"\]", glossary_body)]
     return lessons, glossary
+
+
+def load_findings(path: pathlib.Path = FINDINGS_SOURCE) -> list[dict]:
+    """The Findings articles the Learn tab reads; none if the file is missing."""
+    try:
+        articles = json.loads(path.read_text(encoding="utf-8")).get("articles") or []
+    except (OSError, ValueError):
+        return []
+    return [a for a in articles if a.get("id") and a.get("title") and a.get("sections")]
+
+
+def _finding_block(block: dict) -> str:
+    """One block of a Findings article; every string is escaped."""
+    if block.get("code") is not None:
+        return f'<pre class="pgCode"><code>{_esc(block["code"])}</code></pre>'
+    if block.get("table"):
+        head = "".join(f'<th scope="col">{_esc(h)}</th>' for h in block["table"]["head"])
+        rows = "".join("<tr>" + "".join(
+            f'<td class="n">{_esc(c)}</td>' if i else f'<th scope="row">{_esc(c)}</th>' for i, c in enumerate(row)) + "</tr>"
+            for row in block["table"]["rows"])
+        return f'<div class="pgScroll"><table class="pgTable pgFindTable"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+    if block.get("list"):
+        return '<ul class="pgList">' + "".join(f"<li>{_esc(x)}</li>" for x in block["list"]) + "</ul>"
+    cls = ' class="pgNote"' if block.get("note") else ""
+    return f'<p{cls}>{_esc(block.get("p", ""))}</p>'
+
+
+def _finding_cards(findings: list[dict]) -> str:
+    return '  <div class="pgCards pgCards3">' + "".join(
+        f'<a class="pgCard" href="/learn/findings/{_esc(f["id"])}/"><strong>{_esc(f["title"])}</strong><span>{_esc(f["hook"])}</span></a>'
+        for f in findings) + "</div>\n"
+
+
+def _findings_pages(site: "Site", findings: list[dict], generated: str) -> None:
+    """/learn/findings/ and one shareable page per article, laid out like a lesson."""
+    if not findings:
+        return
+    today = generated[:10]
+    site.write(
+        "learn/findings/",
+        title="Matchday findings: what we tested in college sports analytics, and what held up",
+        description=("Short public research notes from Matchday: build your own power rating, turn it into win "
+                     "probabilities, test it honestly, and which college football and basketball statistics matter."),
+        crumbs=[("Learn", "learn/"), ("Findings", "learn/findings/")],
+        heading="Matchday findings", tag=f"{len(findings)} articles",
+        body=_finding_cards(findings), lastmod=today, changefreq="weekly", priority="0.7", app="/?view=learn",
+    )
+    for i, f in enumerate(findings):
+        body = '  <div class="pgLessonWrap">\n  <div class="pgLesson pgFinding">\n'
+        body += "".join(
+            f'  <section class="pgSection"><h2 class="seclbl">{_esc(t)}</h2>{"".join(_finding_block(b) for b in blocks)}</section>\n'
+            for t, blocks in f["sections"])
+        prev, nxt = (findings[i - 1] if i else None), (findings[i + 1] if i + 1 < len(findings) else None)
+        body += '  <nav class="pgPager" aria-label="Previous and next finding">' + (
+            f'<a href="/learn/findings/{prev["id"]}/">← {_esc(prev["title"])}</a>' if prev else "<span></span>") + (
+            f'<a href="/learn/findings/{nxt["id"]}/">{_esc(nxt["title"])} →</a>' if nxt else "") + "</nav>\n  </div>\n"
+        rail = "".join(
+            f'<li><a href="/learn/findings/{g["id"]}/"{CURRENT if j == i else ""}>'
+            f'<span>{j + 1}</span><strong>{_esc(g["title"])}</strong></a></li>'
+            for j, g in enumerate(findings))
+        body += (f'  <aside class="pgRail" aria-label="All findings"><h2 class="seclbl">All findings</h2><ol>{rail}</ol>'
+                 f'<p class="pgMore"><a href="/learn/">The Learn lessons</a></p></aside>\n  </div>\n')
+        url = f"learn/findings/{f['id']}/"
+        site.write(
+            url,
+            title=f"{f['title']}: {f['hook']}",
+            description=(f.get("summary") or f["hook"])[:300],
+            crumbs=[("Learn", "learn/"), ("Findings", "learn/findings/"), (f["title"], url)],
+            heading=f["title"], tag=f"{f.get('sport', '')} · finding {i + 1} of {len(findings)}",
+            body=body,
+            schema=[{"@type": "Article", "headline": f["title"], "description": f.get("summary") or f["hook"],
+                     "datePublished": f.get("date") or today, "url": BASE_URL + url,
+                     "author": {"@type": "Organization", "name": "Matchday Terminal", "url": BASE_URL},
+                     "publisher": {"@type": "Organization", "name": "Matchday Terminal", "url": BASE_URL}}],
+            lastmod=f.get("date") or today, changefreq="monthly", priority="0.7",
+            app=f"/?view=learn&finding={f['id']}",
+        )
 
 
 # --------------------------------------------------------------------------
@@ -1129,6 +1207,10 @@ def _learn_pages(site: Site, sports: dict[str, Sport], generated: str) -> None:
         f'<a class="pgCard" href="/learn/{l["slug"]}/"><strong>{_esc(l["title"])}</strong><span>{_esc(l["hook"])}</span></a>'
         for l in lessons)
     body = f'  <div class="pgCards">{cards}</div>\n'
+    findings = load_findings()
+    if findings:
+        body += ('  <section class="pgSection"><h2 class="seclbl">Matchday findings</h2>\n' + _finding_cards(findings)
+                 + '  <p class="pgMore"><a href="/learn/findings/">All findings</a></p></section>\n')
     body += _section("Glossary", f'<p class="pgMore"><a href="/learn/glossary/">All {len(glossary)} terms, defined in a sentence each</a></p>')
     site.write(
         "learn/",
@@ -1281,6 +1363,7 @@ def render(out: str | pathlib.Path, build_id: str | None = None, keep: bool = Fa
     history, bracketology = _load_json(HISTORY), _load_json(BRACKETOLOGY)
     sports = {key: Sport(key, snap, history=history, bracketology=bracketology) for key in SPORTS}
     _learn_pages(site, sports, generated)
+    _findings_pages(site, load_findings(), generated)
     for sport in sports.values():
         if not sport.teams:
             continue
