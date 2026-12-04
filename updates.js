@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1204F",
+  "tag": "Feature",
+  "title": "Scouting read on basketball team pages; bigger, fuller share cards",
+  "items": [
+   "Team pages (basketball): a Scouting read under the four factors, in words: how the team plays and defends, and where it can be hurt with the opponents' best route. It is written from Matchday's own numbers and says it has no play-type data.",
+   "Share cards: the site logo in the header, larger type throughout, and the game forecast card redrawn as a scoreboard whose logos, score and win chances grow to fill Portrait and Story.",
+   "On tall cards the legend gets its own line instead of being cut short."
+  ]
+ },
+ {
   "date": "Build 1204E",
   "tag": "Feature",
   "title": "Share a game forecast or the projected playoff field",
