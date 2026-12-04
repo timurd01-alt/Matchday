@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1204D",
+  "tag": "Fix",
+  "title": "Share window shows each card in its own shape",
+  "items": [
+   "The share preview now takes the card's real shape (X 16:9, Portrait 4:5 or TikTok / Story 9:16) instead of letterboxing it in a wide box that read as a square.",
+   "For Portrait and Story cards the share window narrows to fit the card, so it no longer sits between empty sides."
+  ]
+ },
+ {
   "date": "Build 1204C",
   "tag": "Fix",
   "title": "Layout fixes: bracket fits the screen, full team names, Learn fills its space",
