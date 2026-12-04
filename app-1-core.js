@@ -144,14 +144,14 @@ const NAV_DEF={
   // Matchday covers college football and men's college basketball only. Every
   // profile exposes the same destinations. The established route keys remain
   // in place so saved preferences and bookmarks continue to work.
-  college:           ['home','reactions','matches','groups','standings','results','news','learn','score','bracket','community'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED),
-  college_basketball:['home','reactions','matches','groups','standings','results','news','learn','score','bracket','community'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)
+  college:           ['home','reactions','matches','groups','teams','standings','results','news','learn','score','bracket','community'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED),
+  college_basketball:['home','reactions','matches','groups','teams','standings','results','news','learn','score','bracket','community'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)
 };
 // The only views that exist after the college pivot. A stored defaultView or a
 // bookmarked hash can still name a removed one (Customize let people save
 // 'news' or 'updates' for years), so every entry point clamps through this
 // rather than trusting what it was handed and rendering into a null host.
-const VIEWS=new Set(['home','reactions','matches','results','groups','standings','bracket','score','news','learn','community'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED));
+const VIEWS=new Set(['home','reactions','matches','results','groups','teams','standings','bracket','score','news','learn','community'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED));
 const VIEW_ALIASES={games:'matches',rankings:'groups',research:'news'};
 function safeView(v){v=VIEW_ALIASES[v]||v;return VIEWS.has(v)?v:'home';}
 const SPORT_KIND={ncaaf:'college',ncaam:'college_basketball'};

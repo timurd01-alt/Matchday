@@ -971,9 +971,15 @@ const VIEW_PUBLIC_NAMES={home:'home',matches:'games',groups:'rankings',news:'res
 function syncViewLocation(v,mode='push'){
   if(!window.history?.pushState)return;
   const url=new URL(window.location.href),publicName=VIEW_PUBLIC_NAMES[safeView(v)]||safeView(v),sport=currentSportKey();
-  if(url.searchParams.get('view')===publicName&&url.searchParams.get('sport')===sport)return;
+  // One team in the Teams view has an address of its own (app-teams.js).
+  const team=safeView(v)==='teams'?(window.TEAM_SLUG||''):'';
+  if(url.searchParams.get('view')===publicName&&url.searchParams.get('sport')===sport&&(url.searchParams.get('team')||'')===team)return;
   url.searchParams.set('view',publicName);if(sport)url.searchParams.set('sport',sport);url.searchParams.delete('match');
-  window.history[mode==='replace'?'replaceState':'pushState']({view:publicName,sport},'',url);
+  if(team)url.searchParams.set('team',team);else url.searchParams.delete('team');
+  // i counts the entries this visit has pushed, so the team view's Back
+  // button knows whether there is an in-app page to go back to.
+  const i=(window.history.state?.i||0)+(mode==='replace'?0:1);
+  window.history[mode==='replace'?'replaceState':'pushState']({view:publicName,sport,team,i},'',url);
 }
 // The address bar follows the view once the view is on screen. Any history
 // entry -- even one for the URL already shown -- makes Chromium restyle the
@@ -988,6 +994,7 @@ function queueViewLocation(v,mode){
 // Pick 'Em gets its own tab title so shared links and bookmarks say what it is.
 const BASE_DOC_TITLE=document.title;
 function viewDocTitle(v){
+  if(v==='teams'&&typeof teamDocTitle==='function')return teamDocTitle();
   if(v!=='community')return BASE_DOC_TITLE;
   const sport={ncaaf:'College Football',ncaam:'College Basketball'}[currentSportKey()]||'College';
   return `${sport} Pick 'Em · Matchday Terminal`;
@@ -1303,6 +1310,9 @@ function teamProfileHTML(p){
     </div>`;
 }
 function openTeamModal(name){
+  // A rated team opens its full view in the Teams tab; only a team with no
+  // rating (an FCS opponent in a conference table) still gets the pop-up.
+  if(typeof openTeamPage==='function'&&openTeamPage(name))return;
   const p=computeTeamProfile(name);
   const modal=ensureTeamModal();
   modal.innerHTML=`<section class="matchSheet teamSheet" role="dialog" aria-modal="true">${teamProfileHTML(p)}</section>`;

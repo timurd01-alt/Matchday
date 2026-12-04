@@ -1,0 +1,309 @@
+/* ===== Teams: every rated team, and one full view per team =================
+   One team view, inside the app. It replaced the small team pop-up and holds
+   what the pop-up and the static team page (build_static_pages.py) each had
+   on their own: the rating, its line through the season, this week's move,
+   form, every game with the model's locked chance, efficiency, tournament
+   odds and last season.
+
+   Almost everything is data the app already loads (rankings, profiles,
+   picks, results, scorecard). What it does not load -- the weekly rating
+   line, last season, tournament odds and the stat ranks -- comes from
+   team_extras_<sport>.json, which build_static_pages.py writes at deploy with
+   the same code as the static pages, so the two can never disagree.
+
+   ?view=teams lists every team; ?view=teams&team=<slug> opens one. The slug
+   is the static page's, so a team's app address and page address match. */
+var TEAM_SLUG='';
+const TEAM_EXTRAS={};
+const TEAM_SCROLL={};
+const TEAM_LIST={q:'',conf:'',sort:'az'};
+let TEAM_FROM_APP=false;
+
+function teamsTable(){
+  return currentSportKey()==='ncaam'
+    ?(typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'?MATCHDAY_NCAAM_RANKINGS:null)
+    :(typeof MATCHDAY_CFB_RANKINGS!=='undefined'?MATCHDAY_CFB_RANKINGS:null);
+}
+function teamsRated(name){
+  const rows=teamsTable()?.rankings||[],key=teamKey(name);
+  return rows.find(r=>r.name===name)||rows.find(r=>teamKey(r.name)===key)||rows.find(r=>bbNameMatches(r.name,name))||null;
+}
+function teamsProfile(name){
+  const src=currentSportKey()==='ncaam'
+    ?(typeof MATCHDAY_TRDLAB_NCAAM_PROFILES!=='undefined'?MATCHDAY_TRDLAB_NCAAM_PROFILES:null)
+    :(typeof MATCHDAY_TRDLAB_TEAM_PROFILES!=='undefined'?MATCHDAY_TRDLAB_TEAM_PROFILES:null);
+  return src?.teams?.[name]||null;
+}
+function teamsExtras(){
+  const key=currentSportKey(),have=TEAM_EXTRAS[key];
+  if(have&&have!=='loading')return have;
+  if(!have&&key){
+    TEAM_EXTRAS[key]='loading';
+    fetch(`team_extras_${key}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+      TEAM_EXTRAS[key]=j&&j.teams?j:{teams:{}};
+      if(VIEW==='teams'&&currentSportKey()===key){renderTeams();stampView('teams')}
+    });
+  }
+  return null;
+}
+function setTeamSlug(slug){slug=String(slug||'');if(slug!==TEAM_SLUG){TEAM_SLUG=slug;delete VIEW_STAMPS.teams}}
+
+// Every way into a team now lands here. Returns false for a team with no
+// rating (an FCS opponent in a conference table), which keeps the pop-up.
+function openTeamPage(name){
+  const row=teamsRated(name);if(!row)return false;
+  const scroller=document.querySelector('.content');
+  TEAM_SCROLL[location.href]={el:scroller?scroller.scrollTop:0,win:window.scrollY||0};
+  setTeamSlug(teamPageSlug(row.name));
+  TEAM_FROM_APP=true;
+  setView('teams');
+  return true;
+}
+// After a back/forward switch, put the view where the visitor left it.
+function restoreViewScroll(){
+  const s=TEAM_SCROLL[location.href];if(!s)return;
+  const scroller=document.querySelector('.content');
+  if(scroller)scroller.scrollTop=s.el;try{window.scrollTo(0,s.win)}catch(e){}
+}
+function teamBack(){
+  if((history.state?.i||0)>0){history.back();return}
+  setTeamSlug('');setView('teams');
+}
+// The Teams button always opens the list, even from inside a team.
+document.addEventListener('click',e=>{if(e.target.closest?.('.navbtn[data-v="teams"]'))setTeamSlug('')},true);
+
+/* ---- formatting ---------------------------------------------------------- */
+const tmNum=(v,d=1,sign=false)=>{const n=Number(v);if(v==null||!Number.isFinite(n))return '—';const s=n.toFixed(d);return sign&&n>0?'+'+s:s.replace('-','−')};
+const tmPct=v=>{const n=Number(v);return v==null||!Number.isFinite(n)?'—':n>99.9&&n<100?'>99.9%':n>0&&n<0.1?'<0.1%':n.toFixed(1)+'%'};
+const tmOrd=n=>{n=Number(n);const t=n%100;return n+((t>=11&&t<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'))};
+const tmChance=p=>{if(p==null)return '—';const v=Number(p)*100;return v>0&&v<0.1?'<0.1%':v>99.9&&v<100?'>99.9%':v.toFixed(1)+'%'};
+const tmDay=iso=>{const d=new Date(iso.length<=10?iso+'T12:00:00Z':iso);return d.toLocaleDateString(uiLocale(),{month:'short',day:'numeric'})};
+const tmTile=(label,value,sub='')=>`<div class="tpStat"><span class="tpStatLbl">${esc(label)}</span><b>${value}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+const tmTeamBtn=name=>teamsRated(name)?`<button type="button" class="teamLink" onclick="openTeamPage(this.dataset.team)" data-team="${esc(name)}">${esc(name)}</button>`:esc(name);
+const tmLesson=(id,text)=>`<button type="button" class="teamLink teamLesson" onclick="openLesson('${id}')">${esc(text)}</button>`;
+
+// Basketball seasons are named for the year they end: 2027 is 2026-27.
+function teamSeasonLabel(season){const s=Number(season);return currentSportKey()==='ncaam'&&s?`${s-1}-${String(s).slice(2)}`:String(season||'')}
+
+/* ---- the list ------------------------------------------------------------- */
+function teamsListHTML(table){
+  const rows=(table?.rankings||[]).filter(r=>r.name);
+  const sport=currentSportKey()==='ncaam'?'Basketball':'Football';
+  if(!rows.length)return `<div class="vhead pageHead">Teams<small class="pageTag">${sport}</small></div><div class="empty">The ratings have not been published yet.</div>`;
+  const confs=[...new Set(rows.map(r=>r.conference).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const sorted=rows.slice().sort(TEAM_LIST.sort==='rank'?(a,b)=>a.rank-b.rank:(a,b)=>a.name.localeCompare(b.name));
+  const chips=sorted.map(r=>`<li data-name="${esc(r.name.toLowerCase())}" data-conf="${esc(r.conference||'')}"><button type="button" class="teamChip" title="${esc(r.name)} · ${esc(r.conference||'')}" data-team="${esc(r.name)}" onclick="openTeamPage(this.dataset.team)">${teamMark(r.name)}<span class="teamChipText"><span class="teamChipName">${esc(r.name)}</span><span class="teamChipMeta">#${r.rank} · ${esc(r.conference||'')}${r.record?` · ${esc(r.record)}`:''}</span></span></button></li>`).join('');
+  const sortBtn=(v,label)=>`<button type="button" class="rsFilterChip" aria-pressed="${TEAM_LIST.sort===v}" onclick="teamsSort('${v}')">${label}</button>`;
+  return `<div class="vhead pageHead">Teams<small class="pageTag">${rows.length} rated ${sport.toLowerCase()} teams${table.published_on?` · edition ${esc(table.published_on)}`:''}</small></div>
+    <div class="teamsTools">
+      <label class="teamsSearch"><span class="srOnly">Find a team</span><input type="search" placeholder="Find a team" value="${esc(TEAM_LIST.q)}" oninput="teamsFilter('q',this.value)" autocomplete="off"></label>
+      <label><span class="srOnly">Conference</span><select onchange="teamsFilter('conf',this.value)"><option value="">All conferences</option>${confs.map(c=>`<option value="${esc(c)}"${c===TEAM_LIST.conf?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
+      <div class="teamsSort" role="group" aria-label="Order">${sortBtn('az','A–Z')}${sortBtn('rank','By rank')}</div>
+    </div>
+    <ul class="teamsGrid">${chips}</ul><p class="empty teamsNone" hidden>No team matches.</p>`;
+}
+// Filtering only hides chips: rebuilding a 364-team grid on every keystroke
+// would lag behind the typing.
+function teamsApplyFilter(){
+  const host=document.getElementById('view-teams');if(!host)return;
+  const q=TEAM_LIST.q.trim().toLowerCase();let shown=0;
+  host.querySelectorAll('.teamsGrid li').forEach(li=>{const on=(!q||li.dataset.name.includes(q))&&(!TEAM_LIST.conf||li.dataset.conf===TEAM_LIST.conf);li.hidden=!on;if(on)shown++});
+  const none=host.querySelector('.teamsNone');if(none)none.hidden=shown>0;
+}
+function teamsFilter(k,v){TEAM_LIST[k]=String(v||'');teamsApplyFilter()}
+function teamsSort(v){TEAM_LIST.sort=v;renderTeams();stampView('teams')}
+
+/* ---- one team --------------------------------------------------------------- */
+function teamHistoryHTML(name,h){
+  const pts=h?.points||[];if(pts.length<2)return '';
+  const label=i=>i===0&&h.preseason?'Preseason':tmDay(pts[i][0]);
+  const ratings=pts.map(p=>p[1]);let lo=Math.min(...ratings),hi=Math.max(...ratings);
+  if(hi-lo<4){const pad=(4-(hi-lo))/2;lo-=pad;hi+=pad}
+  // A full-width block on a desktop is two to three times a phone's width, so
+  // the chart's shape follows the room it has rather than stretching tall.
+  const room=document.getElementById('view-teams')?.clientWidth||0;
+  const [W,H]=room>760?[1000,230]:room>480?[640,180]:[380,220],L=44,R=74,T=16,B=28;
+  const x=i=>L+(W-L-R)*i/(pts.length-1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const grid=[hi,(hi+lo)/2,lo].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${L-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end">${v.toFixed(1)}</text>`).join('');
+  const line=pts.map((p,i)=>`${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ');
+  const dots=pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="${i===pts.length-1?4.5:2.5}"><title>${esc(label(i))}: rating ${p[1].toFixed(2)}, #${p[2]}</title></circle>`).join('');
+  const first=pts[0],end=pts[pts.length-1];
+  const best=pts.reduce((b,p,i)=>p[2]<pts[b][2]?i:b,0),worst=pts.reduce((b,p,i)=>p[2]>pts[b][2]?i:b,0);
+  const change=end[1]-first[1],tone=change>0?'up':change<0?'down':'';
+  const summary=`${name} power rating by week, from ${first[1].toFixed(1)} (#${first[2]}) ${h.preseason?'in the preseason':'on '+label(0)} to ${end[1].toFixed(1)} (#${end[2]}) on ${label(pts.length-1)}.`;
+  return `<figure class="teamChart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(summary)}"><g class="teamChartGrid">${grid}</g><polyline class="teamChartLine" points="${line}"/><g class="teamChartDots">${dots}</g><text class="teamChartEnd" x="${(x(pts.length-1)+10).toFixed(1)}" y="${(y(end[1])+4).toFixed(1)}">${end[1].toFixed(1)}</text><text class="teamChartAxis" x="${L}" y="${H-6}">${esc(label(0))}</text><text class="teamChartAxis" x="${W-R}" y="${H-6}" text-anchor="end">${esc(label(pts.length-1))}</text></svg></figure>
+    <div class="tpStatGrid teamHistoryTiles">${tmTile('Start',`#${first[2]}`,`${esc(label(0))} · rating ${first[1].toFixed(1)}`)}${tmTile('Best rank',`#${pts[best][2]}`,best===pts.length-1&&pts[best][2]===end[2]?'now':`first on ${esc(label(best))}`)}${tmTile('Lowest rank',`#${pts[worst][2]}`,`first on ${esc(label(worst))}`)}${tmTile('Change',`<span class="${tone==='up'?'tpUp':tone==='down'?'tpDown':''}">${tmNum(change,1,true)}</span>`,h.preseason?'since the preseason':`since ${esc(label(0))}`)}</div>`;
+}
+// Upcoming games first (soonest first), then every result this season
+// (newest first). A locked card outranks the live read for the same game.
+function teamGamesRows(name){
+  const key=currentSportKey(),now=Date.now(),near=(a,b)=>Math.abs(a-b)<36*3600e3;
+  const card=(typeof MATCHDAY_TRDLAB_SCORECARD!=='undefined'?MATCHDAY_TRDLAB_SCORECARD?.sports?.[key]?.recent:null)||[];
+  const locks=card.map(r=>{const s=String(r.event_name||''),at=s.indexOf(' at ');return at<0?null:{away:s.slice(0,at),home:s.slice(at+4),ms:Date.parse(r.starts_at),r}})
+    .filter(x=>x&&(x.home===name||x.away===name));
+  const lockFor=(home,away,ms)=>locks.find(x=>near(x.ms,ms)&&((x.home===home&&x.away===away)||(x.home===away&&x.away===home)));
+  const lockedPct=(l,field)=>{const p=l?.r?.[field];return p==null?null:(l.r.selection===name?Number(p):100-Number(p))};
+  const ahead=new Map();
+  for(const l of locks)if(l.ms>now)ahead.set(`${l.home}|${l.away}|${l.ms}`,{home:l.home,away:l.away,ms:l.ms,model:lockedPct(l,'probability_pct'),market:lockedPct(l,'market_probability_pct'),locked:true});
+  for(const p of (typeof MATCHDAY_TRDLAB_PICKS!=='undefined'?MATCHDAY_TRDLAB_PICKS:[])||[]){
+    const ms=Date.parse(p.kickoff);
+    if(p.sport!==key||!(ms>now)||(p.home!==name&&p.away!==name)||p.model_pct==null)continue;
+    if([...ahead.values()].some(g=>near(g.ms,ms)&&(g.home===p.home||g.home===p.away)))continue;
+    const side=(p.sides||[]).find(s=>s.selection===name);
+    ahead.set(`${p.home}|${p.away}|${ms}`,{home:p.home,away:p.away,ms,model:side?side.model_pct:null,market:p.market_pct==null?null:(p.pick_name===name?p.market_pct:100-p.market_pct),locked:false});
+  }
+  const upcoming=[...ahead.values()].sort((a,b)=>a.ms-b.ms);
+  const results=((typeof MATCHDAY_TRDLAB_RESULTS!=='undefined'?MATCHDAY_TRDLAB_RESULTS:[])||[])
+    .filter(r=>r.sport===key&&(r.home===name||r.away===name)).slice()
+    .sort((a,b)=>String(b.kickoff||b.played_on).localeCompare(String(a.kickoff||a.played_on)))
+    .map(r=>({...r,ms:Date.parse(r.kickoff||r.played_on)}));
+  // The engine's results list keeps only the latest 1,200 games across both
+  // sports, so the rest of the season comes from Matchday's game archive:
+  // every final, already in rated names, from team_extras (written at
+  // deploy), then the app's own form archive for anything newer than that.
+  const same=(r,home,away,ms)=>near(r.ms,ms)&&((r.home===home&&r.away===away)||(r.home===away&&r.away===home));
+  for(const [when,home,away,hs,as] of (TEAM_EXTRAS[key]?.season_games||[])){
+    if(home!==name&&away!==name)continue;
+    const ms=Date.parse(when.length<=10?when+'T12:00:00Z':when);
+    if(!results.some(r=>same(r,home,away,ms)))results.push({home,away,ms,home_score:hs,away_score:as,winner:hs>as?home:as>hs?away:'',neutral:false});
+  }
+  const cutoff=competitionSeasonCutoff(DATA.comp_key).getTime();
+  for(const m of (window.MATCHDAY_TEAM_FORM?.[key]||[])){
+    const ms=Date.parse(m.kickoff),hs=m.score?.home,as=m.score?.away;
+    if(m.status!=='FINISHED'||!(ms>=cutoff)||!Number.isFinite(hs)||!Number.isFinite(as))continue;
+    if(!bbNameMatches(m.home?.name,name)&&!bbNameMatches(m.away?.name,name))continue;
+    const home=bbNameMatches(m.home?.name,name)?name:(teamsRated(m.home?.name)?.name||m.home?.name);
+    const away=bbNameMatches(m.away?.name,name)&&home!==name?name:(teamsRated(m.away?.name)?.name||m.away?.name);
+    if(results.some(r=>same(r,home,away,ms)))continue;
+    results.push({home,away,ms,home_score:hs,away_score:as,winner:hs>as?home:as>hs?away:'',neutral:false});
+  }
+  results.sort((a,b)=>b.ms-a.ms);
+  for(const r of results){const l=lockFor(r.home,r.away,r.ms);r.model=lockedPct(l,'probability_pct');r.market=lockedPct(l,'market_probability_pct')}
+  return {upcoming,results};
+}
+function teamGameCell(home,away,ms){
+  const m=(DATA.matches||[]).find(x=>bbNameMatches(x.home?.name,home)&&bbNameMatches(x.away?.name,away)&&Math.abs(Date.parse(x.kickoff)-ms)<36*3600e3);
+  const day=tmDay(new Date(ms).toISOString());
+  return m?`<button type="button" class="teamLink" data-mid="${esc(m.id)}" onclick="openMatchModal(this.dataset.mid)" title="Open the game">${esc(day)}</button>`:esc(day);
+}
+function teamGamesHTML(name,games){
+  const {upcoming,results}=games||teamGamesRows(name);
+  if(!upcoming.length&&!results.length)return '';
+  const pct=v=>v==null?'<span class="tpFaint">—</span>':`<span class="tmPct">${tmPct(v)}</span>`;
+  const up=upcoming.map(g=>{const home=g.home===name;return `<tr class="teamUpcoming"><td>${teamGameCell(g.home,g.away,g.ms)}</td><td>${home?'vs':'at'} ${tmTeamBtn(home?g.away:g.home)}</td><td><span class="teamWhen">${kickIn(new Date(g.ms).toISOString())}</span></td><td>${pct(g.model)}${g.locked?' <span class="tpFaint">locked</span>':''}</td><td>${pct(g.market)}</td></tr>`}).join('');
+  const done=results.map(r=>{const home=r.home===name,mine=home?r.home_score:r.away_score,theirs=home?r.away_score:r.home_score,won=r.winner===name;
+    return `<tr><td>${teamGameCell(r.home,r.away,r.ms)}</td><td>${home||r.neutral?'vs':'at'} ${tmTeamBtn(home?r.away:r.home)}</td><td><span class="${won?'tmWin':'tmLoss'}">${won?'W':'L'}</span> ${Math.round(mine)}–${Math.round(theirs)}</td><td>${pct(r.model)}</td><td>${pct(r.market)}</td></tr>`}).join('');
+  return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Schedule and results</h3><span class="rsAside">${upcoming.length?`${upcoming.length} ahead · `:''}${results.length} played</span></div>
+    <div class="teamTableWrap"><table class="pollTable teamGames"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>Matchday</th><th>Market</th></tr></thead><tbody>${up}${done}</tbody></table></div>
+    <p class="tpWhyNote">Matchday is the model's chance for this team: for a played game, the pick locked before kickoff; for one ahead, the current read until it locks. Market is the sportsbook price as a chance. A dash means no pick or no price.</p></section>`;
+}
+// Form comes from the same season list as the schedule table, so the strips
+// and the table can never disagree; neutral-site games count in Overall only.
+function teamFormHTML(name,results){
+  const seq=list=>list.slice().reverse().map(r=>r.winner===name?'W':r.winner?'L':'D').join('');
+  const p={form:seq(results),formHome:seq(results.filter(r=>r.home===name&&!r.neutral)),formAway:seq(results.filter(r=>r.away===name&&!r.neutral))};
+  const row=(label,str)=>str?`<div class="tpFormRow"><span class="tpFormLbl">${esc(label)}</span><span class="tpFormDots">${String(str).replace(/[^WLD]/gi,'').toUpperCase().split('').map(r=>`<i class="tpDot ${r}">${esc(r)}</i>`).join('')}</span></div>`:'';
+  const rows=row('Overall',p.form)+row('Home',p.formHome)+row('Away',p.formAway);
+  return rows?`<div class="tpSeclbl">Form <span class="tpFaint">· oldest to newest</span></div>${rows}`:'';
+}
+function teamStyleHTML(name,ranks,factorsRanked){
+  const prof=teamsProfile(name)||{};const rk=k=>ranks?.[k]?` <small class="tmRank">${tmOrd(ranks[k])}</small>`:'';
+  if(currentSportKey()==='ncaaf'&&prof.ppa_adj!=null){
+    return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Efficiency, opponent-adjusted</h3><span class="rsAside">per play</span></div><div class="tpStatGrid">${
+      tmTile('EPA per play',tmNum(prof.ppa_adj,3,true),'offense')+tmTile('EPA allowed per play',tmNum(prof.def_ppa_allowed_adj,3,true),'defense')
+      +tmTile('Success rate',`<span class="tmPct">${tmPct((prof.success_rate_adj||0)*100)}</span>`,'offense')+tmTile('Success rate allowed',`<span class="tmPct">${tmPct((prof.def_success_rate_allowed_adj||0)*100)}</span>`,'defense')}</div>
+      <p class="tpWhyNote">Expected points added per play and the share of plays that succeed, adjusted for the defenses and offenses faced. ${tmLesson('efficiency','Efficiency explained')}</p></section>`;
+  }
+  if(currentSportKey()==='ncaam'&&prof.efg!=null){
+    const cell=k=>`<span class="tmPct">${tmPct((prof[k]||0)*100)}</span>${rk(k)}`;
+    return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Four factors</h3><span class="rsAside">${prof.games?`${Number(prof.games)} games`:''}</span></div>
+      <div class="teamTableWrap"><table class="pollTable teamFactors"><thead><tr><th></th><th>Shooting (eFG%)</th><th>Turnover rate</th><th>Off. rebound rate</th><th>Free-throw rate</th></tr></thead><tbody>
+      <tr><td>Offense</td><td>${cell('efg')}</td><td>${cell('tov_rate')}</td><td>${cell('orb_rate')}</td><td>${cell('ft_rate')}</td></tr>
+      <tr><td>Defense</td><td>${cell('def_efg')}</td><td>${cell('def_tov_rate')}</td><td>${cell('def_orb_rate')}</td><td>${cell('def_ft_rate')}</td></tr></tbody></table></div>
+      <p class="tpWhyNote">${factorsRanked?`Each rank is out of ${factorsRanked} Division I teams, 1st being best: the lowest turnover rate on offense, the most turnovers forced on defense. `:''}${prof.tempo?`Tempo ${tmNum(prof.tempo)} possessions per game. `:''}${tmLesson('basketball','The four factors explained')}</p></section>`;
+  }
+  return '';
+}
+function teamTourneyHTML(t,asOf){
+  if(!t||t.make_field==null)return '';
+  const g=v=>v==null?'—':`<span class="tmPct">${tmChance(v)}</span>`;
+  return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Tournament odds</h3><span class="rsAside">${asOf?`bracketology as of ${esc(asOf)}`:'bracketology'}</span></div><div class="tpStatGrid">${
+    tmTile('Make the field',g(t.make_field),'at-large or automatic bid')+tmTile('Likeliest seed',t.seed?String(t.seed[0]):'—',t.seed?`${tmChance(t.seed[1])} chance`:'')
+    +tmTile('Sweet 16',g(t.S16))+tmTile('Final Four',g(t.F4))+tmTile('Title',g(t.champion))}</div>
+    <p class="tpWhyNote">${t.S16!=null?'Round odds are for the bracket as it is drawn today. ':''}<button type="button" class="teamLink" onclick="setView('bracket')">See the projected bracket</button></p></section>`;
+}
+function teamPastHTML(p,label){
+  if(!p)return '';
+  // Each game is [date, home, opponent, for, against, postseason].
+  const rows=(p.last||[]).map(([date,home,opp,f,a,post])=>{const won=f>a;return `<div class="tpRecentRow"><i class="tpDot ${won?'W':'L'}">${won?'W':'L'}</i><span>${home||post?'vs':'at'} ${tmTeamBtn(opp)}</span><b>${f}–${a}</b><span class="tpFaint">${esc(date?tmDay(date):'')}</span></div>`}).join('');
+  return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">${p.post?'Postseason':'How it ended'}</h3><span class="rsAside">every final from Matchday’s game archive</span></div>
+    <div class="teamPast"><div class="tpStatGrid">${tmTile('Record',`${p.wins}–${p.n-p.wins}`,`${p.n} games`)+tmTile('Points per game',tmNum(p.scored),`allowed ${tmNum(p.allowed)}`)
+      +tmTile('Average margin',tmNum(p.scored-p.allowed,1,true),'per game')+tmTile('Longest win streak',String(p.streak),'games')}</div><div class="teamPastGames">${rows}</div></div></section>`;
+}
+function teamExplainHTML(name,row,total){
+  const rating=Number(row.rating)||0,average=currentSportKey()==='ncaam'?'an average Division I team':'an average FBS team';
+  const paras=[
+    `A rating of ${tmNum(row.rating,2)} means ${esc(name)} would be expected to ${rating>=0?'beat':'lose to'} ${average} by about ${Math.abs(rating).toFixed(0)} points on a neutral field. ${tmLesson('rating','What a rating is')}`,
+    row.sos!=null?`Its opponents so far average a rating of ${tmNum(row.sos,2)}. ${tmLesson('sos','Why schedule matters')}`:'',
+    row.adj_o!=null?`Against an average opponent it would be expected to score about ${tmNum(row.adj_o)} points and allow about ${tmNum(row.adj_d)}.`:'',
+    Number(row.preseason_rank)>0?`It started the season ranked ${tmOrd(row.preseason_rank)} of ${total}. ${tmLesson('preseason','How preseason ratings are built')}`:'',
+    `A win chance is how often a team would win the same game played many times. ${tmLesson('probability','Reading a win probability')}`,
+  ].filter(Boolean);
+  return `<details class="scMethod teamExplain"><summary>What these numbers mean <span aria-hidden="true">ⓘ</span></summary><div class="teamExplainBody">${paras.map(p=>`<p>${p}</p>`).join('')}</div></details>`;
+}
+function teamPageHTML(row,table){
+  const name=row.name,total=(table.rankings||[]).length,ex=teamsExtras(),data=ex?.teams?.[name]||{},ranks=data.ranks||{};
+  const p=computeTeamProfile(name);
+  const m=Number(row.movement),moved=Number.isFinite(m)&&m?`${m>0?'up':'down'} ${Math.abs(m)} this week`:'';
+  const pld=(Number(p.w)||0)+(Number(p.l)||0),winRate=pld?`${((Number(p.w)||0)/pld*100).toFixed(1)}% won`:'';
+  const tiles=tmTile('Power rating',tmNum(row.rating,2),row.published_on||table.published_on?`edition ${esc(table.published_on||'')}`:'')
+    +tmTile('Rank',`#${row.rank}`,`of ${total}${moved?` · ${moved}`:''}`)
+    +tmTile('Record',esc(row.record||'—'),winRate)
+    +tmTile('Schedule',tmNum(row.sos,2),ranks.sos?`${tmOrd(ranks.sos)} toughest`:'strength of schedule')
+    +tmTile('Adj. offense',tmNum(row.adj_o),ranks.adj_o?tmOrd(ranks.adj_o):'points scored vs average')
+    +tmTile('Adj. defense',tmNum(row.adj_d),ranks.adj_d?tmOrd(ranks.adj_d):'points allowed vs average');
+  const chart=ex?teamHistoryHTML(name,data.history):'<div class="teamLoading">Loading the rating line…</div>';
+  // This week and form sit side by side in one block, and the chart gets a
+  // full-width block of its own: beside the chart, the week's few lines left
+  // a column 40% empty.
+  const why=typeof ratingWhyHTML==='function'?ratingWhyHTML(row,table):'',games=teamGamesRows(name),form=teamFormHTML(name,games.results);
+  const nowRow=(why||form?`<section class="rsBlock rsSpan12 teamWeek"><div class="teamWeekGrid${why&&form?'':' teamWeekOne'}">${why?`<div>${why}</div>`:''}${form?`<div>${form}</div>`:''}</div></section>`:'')
+    +(chart?`<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Rating this season</h3><span class="rsAside">one point per weekly edition</span></div>${chart}</section>`:'');
+  const part=(num,label,body)=>body?`<div class="rsPart"><h2 class="rsPartHead"><span>${num}</span>${label}</h2>${body}</div>`:'';
+  const parts=[
+    ['Rating',`<div class="tpStatGrid teamStats">${tiles}</div>${nowRow}${currentSportKey()==='ncaam'?teamTourneyHTML(data.tourney,ex?.tourney_as_of):''}`],
+    ['Games',teamGamesHTML(name,games)],
+    ['Style of play',teamStyleHTML(name,ranks,ex?.factors_ranked)],
+    [`Last season${ex?.past_label?`, ${esc(ex.past_label)}`:''}`,teamPastHTML(data.past,ex?.past_label)],
+  ].filter(x=>x[1]);
+  // The address is pushed after this paints, so an in-app arrival is known by
+  // the flag openTeamPage sets, a back/forward one by the entry's own count.
+  const back=TEAM_FROM_APP||(history.state?.i||0)>0?'Back':'All teams';
+  const conf=row.conference?`${esc(row.conference)} · `:'';
+  const page=TEAM_PAGE_PATHS[currentSportKey()]?`/${TEAM_PAGE_PATHS[currentSportKey()]}/teams/${teamPageSlug(name)}/`:'';
+  return `<div class="teamNav"><button type="button" class="rsFilterChip teamBack" onclick="teamBack()"><span aria-hidden="true">←</span> ${back}</button></div>
+    <div class="vhead pageHead teamHead"><span class="teamHeadName">${teamMark(name)}${esc(name)}</span><small class="pageTag">${conf}${esc(teamSeasonLabel(table.season))} team rating</small></div>
+    <section class="collegeResearch teamPage">${parts.map((x,i)=>part(String(i+1).padStart(2,'0'),x[0],x[1])).join('')}
+    ${teamExplainHTML(name,row,total)}
+    ${page?`<p class="teamFoot">This team also has a page of its own for sharing: <a class="tpPageLink" href="${page}">${esc(name)} <span aria-hidden="true">→</span></a></p>`:''}</section>`;
+}
+function renderTeams(){
+  const host=document.getElementById('view-teams');if(!host)return;
+  const table=teamsTable();
+  let row=null;
+  if(TEAM_SLUG){
+    row=(table?.rankings||[]).find(r=>teamPageSlug(r.name)===TEAM_SLUG)||null;
+    // A team of the other sport (the sport was switched) falls back to the list.
+    if(!row){TEAM_SLUG='';queueViewLocation('teams','replace')}
+  }
+  host.innerHTML=row?teamPageHTML(row,table):teamsListHTML(table);
+  if(!row)teamsApplyFilter();
+  try{document.title=teamDocTitle()}catch(e){}
+}
+// Shared links and bookmarks name the team (or say Teams), not the home page.
+function teamDocTitle(){
+  const row=TEAM_SLUG&&(teamsTable()?.rankings||[]).find(r=>teamPageSlug(r.name)===TEAM_SLUG);
+  const sport={ncaaf:'College Football',ncaam:'College Basketball'}[currentSportKey()]||'College';
+  return row?`${row.name} · Matchday Terminal`:`${sport} Teams · Matchday Terminal`;
+}
+VIEW_RENDERERS.teams=()=>renderTeams();

@@ -107,6 +107,33 @@ class BuiltSite(unittest.TestCase):
         self.assertEqual({k: c["path"] for k, c in bsp.SPORTS.items()},
                          {"ncaaf": "college-football", "ncaam": "college-basketball"})
 
+    def test_the_app_team_view_gets_its_extras_from_this_build(self):
+        # app-teams.js reads team_extras_<sport>.json; the numbers in it come
+        # from the same functions as the static team pages.
+        import json
+        self.assertEqual(bsp._current_label("ncaam", 2027), "2026-27")
+        self.assertEqual(bsp._current_label("ncaaf", 2026), "2026-27")
+        for key, cfg in bsp.SPORTS.items():
+            extras = json.loads((self.tmp / f"team_extras_{key}.json").read_text(encoding="utf-8"))
+            self.assertEqual(extras["sport"], key)
+            rated = {t["name"] for t in (self.snap.get(cfg["rankings"]) or {}).get("rankings") or []}
+            self.assertTrue(set(extras["teams"]) <= rated, key)
+            # The Odds API allows a derived price on a page, not in a data file.
+            self.assertNotIn("market", json.dumps(extras).lower(), key)
+            sport = bsp.Sport(key, self.snap, history=bsp._load_json(bsp.HISTORY))
+            for name, row in list(extras["teams"].items())[:20]:
+                points, preseason = bsp._history_points(name, sport)
+                if points:
+                    self.assertEqual([p[2] for p in row["history"]["points"]], [p[2] for p in points])
+                    self.assertEqual(row["history"]["preseason"], preseason)
+            # Each final once, whichever side's archive row it came from.
+            keys = [(g[0][:10], frozenset(g[1:3])) for g in extras["season_games"]]
+            self.assertEqual(len(keys), len(set(keys)), key)
+        source = (ROOT / "app-teams.js").read_text(encoding="utf-8")
+        self.assertIn("fetch(`team_extras_${key}.json`", source)
+        workflow = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+        self.assertIn("app-teams.js", workflow)
+
     def test_last_season_comes_from_the_archive_and_never_double_files_a_game(self):
         self.assertEqual(bsp._previous_label("ncaam", 2027), "2025-26")
         self.assertEqual(bsp._previous_label("ncaaf", 2026), "2025-26")

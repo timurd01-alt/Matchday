@@ -784,6 +784,7 @@ const startupParams=new URLSearchParams(window.location.search);
 const requestedView=startupParams.get('view');
 const requestedSport=String(startupParams.get('sport')||'').toLowerCase();
 const requestedMatch=startupParams.get('match');
+if(startupParams.get('team')&&typeof setTeamSlug==='function')setTeamSlug(startupParams.get('team'));
 if(Object.prototype.hasOwnProperty.call(SPORT_LABELS,requestedSport)){
   DATA_FILE=`data_${requestedSport}.json`;
   try{localStorage.setItem('matchday.sport',DATA_FILE)}catch(e){}
@@ -806,8 +807,12 @@ window.addEventListener('popstate',()=>{
     DATA_FILE=`data_${sport}.json`;MATCH_VISIBLE=FIXTURE_PAGE_SIZE;RESULT_VISIBLE=FIXTURE_PAGE_SIZE;
     try{localStorage.setItem('matchday.sport',DATA_FILE)}catch(e){}
     applySportNav();showMatchLoading();clearCompetitionViewsForLoad();
-    load(true).then(()=>setView(target,{history:false}));
-  }else setView(target,{history:false});
+    if(target==='teams'&&typeof setTeamSlug==='function')setTeamSlug(params.get('team')||'');
+    load(true).then(()=>{setView(target,{history:false});window.restoreViewScroll?.()});
+  }else{
+    if(target==='teams'&&typeof setTeamSlug==='function')setTeamSlug(params.get('team')||'');
+    setView(target,{history:false});window.restoreViewScroll?.();
+  }
 });
 
 // Previous / next game in the expanded view. Steps through the same games in

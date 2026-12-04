@@ -3913,37 +3913,37 @@ body{font-variant-numeric:tabular-nums}
 
 /* ---- Research + Scorecard (shared rs* components) -------------------------- */
 /* Titles. */
-:is(#view-score,#view-news) :is(.rsTitle,.rsDeskTitle){font-family:var(--display);font-weight:var(--fw-bold);text-transform:none;letter-spacing:.02em}
-:is(#view-score,#view-news) .scVsHead b{font-family:var(--sans);font-weight:var(--fw-semibold);text-transform:none}
-:is(#view-score,#view-news) :is(.rsTitle,.rsDeskTitle){font-size:var(--fs-2xl)}
-:is(#view-score,#view-news) .scVsHead b{font-size:var(--fs-lg)}
+:is(#view-score,#view-news,#view-teams) :is(.rsTitle,.rsDeskTitle){font-family:var(--display);font-weight:var(--fw-bold);text-transform:none;letter-spacing:.02em}
+:is(#view-score,#view-news,#view-teams) .scVsHead b{font-family:var(--sans);font-weight:var(--fw-semibold);text-transform:none}
+:is(#view-score,#view-news,#view-teams) :is(.rsTitle,.rsDeskTitle){font-size:var(--fs-2xl)}
+:is(#view-score,#view-news,#view-teams) .scVsHead b{font-size:var(--fs-lg)}
 /* Headline numbers. */
-:is(#view-score,#view-news) :is(.scBig,.rsSignal,.rsMoveBig,.rsShotPct,.rsBigStat b){font-family:var(--display);font-weight:var(--fw-bold);letter-spacing:.02em}
-:is(#view-score,#view-news) .rsFeatSide div>b{font-family:var(--display);font-weight:var(--fw-bold);font-size:var(--fs-4xl);letter-spacing:.02em}
-:is(#view-score,#view-news) .rsCompare div>b{font-family:var(--display);font-weight:var(--fw-bold);font-size:var(--fs-4xl);letter-spacing:.02em}
-:is(#view-score,#view-news) .scBig{font-size:calc(var(--fs-6xl) * 1.25)}
-:is(#view-score,#view-news) b.rsSignal{font-size:var(--fs-4xl)}
-:is(#view-score,#view-news) :is(.rsMoveBig,.rsBigStat b){font-size:var(--fs-5xl)}
-:is(#view-score,#view-news) .rsShotPct{font-size:var(--fs-3xl)}
+:is(#view-score,#view-news,#view-teams) :is(.scBig,.rsSignal,.rsMoveBig,.rsShotPct,.rsBigStat b){font-family:var(--display);font-weight:var(--fw-bold);letter-spacing:.02em}
+:is(#view-score,#view-news,#view-teams) .rsFeatSide div>b{font-family:var(--display);font-weight:var(--fw-bold);font-size:var(--fs-4xl);letter-spacing:.02em}
+:is(#view-score,#view-news,#view-teams) .rsCompare div>b{font-family:var(--display);font-weight:var(--fw-bold);font-size:var(--fs-4xl);letter-spacing:.02em}
+:is(#view-score,#view-news,#view-teams) .scBig{font-size:calc(var(--fs-6xl) * 1.25)}
+:is(#view-score,#view-news,#view-teams) b.rsSignal{font-size:var(--fs-4xl)}
+:is(#view-score,#view-news,#view-teams) :is(.rsMoveBig,.rsBigStat b){font-size:var(--fs-5xl)}
+:is(#view-score,#view-news,#view-teams) .rsShotPct{font-size:var(--fs-3xl)}
 /* Team names. */
-:is(#view-score,#view-news) :is(.rsLogoName,.rsMoveTeam,.rsShotTeam,.rsSchedTeam b,.rsMvName,.scTeam>span:not(.teamMonogram)){font-family:var(--sans);font-weight:var(--fw-semibold)}
-:is(#view-score,#view-news) :is(.rsLogoName,.rsShotTeam,.rsSchedTeam b,.rsMvName,.scTeam>span:not(.teamMonogram)){font-size:var(--fs-lg)}
-:is(#view-score,#view-news) .rsMoveTeam{font-size:var(--fs-3xl)}
+:is(#view-score,#view-news,#view-teams) :is(.rsLogoName,.rsMoveTeam,.rsShotTeam,.rsSchedTeam b,.rsMvName,.scTeam>span:not(.teamMonogram)){font-family:var(--sans);font-weight:var(--fw-semibold)}
+:is(#view-score,#view-news,#view-teams) :is(.rsLogoName,.rsShotTeam,.rsSchedTeam b,.rsMvName,.scTeam>span:not(.teamMonogram)){font-size:var(--fs-lg)}
+:is(#view-score,#view-news,#view-teams) .rsMoveTeam{font-size:var(--fs-3xl)}
 /* Labels, chips, kickers, table heads and text actions. */
-:is(#view-score,#view-news) :is(.rsPartHead,.rsChip,.rsKicker,.rsAside,dt,.scRangeRef,.scRangeAxis,.scRangeKey,.scCalKey,.rsLegend,.rsLegend2,.rsFilterChip,.rsQuadTab,.rsQuadHead,.rsSchedHead,.rsConfHead,.rsDivHead,.rsMoreBtn,.rsQuadMore,.scMethod>summary,.rsPath em,.rsNum small){font-family:var(--mono);letter-spacing:.08em}
-:is(#view-score,#view-news) :is(.rsMoreBtn,.rsQuadMore,.scMethod>summary){font-weight:var(--fw-bold);text-transform:uppercase}
-:is(#view-score,#view-news) .rsPartHead{font-size:var(--fs-xs);color:var(--signal)}
+:is(#view-score,#view-news,#view-teams) :is(.rsPartHead,.rsChip,.rsKicker,.rsAside,dt,.scRangeRef,.scRangeAxis,.scRangeKey,.scCalKey,.rsLegend,.rsLegend2,.rsFilterChip,.rsQuadTab,.rsQuadHead,.rsSchedHead,.rsConfHead,.rsDivHead,.rsMoreBtn,.rsQuadMore,.scMethod>summary,.rsPath em,.rsNum small){font-family:var(--mono);letter-spacing:.08em}
+:is(#view-score,#view-news,#view-teams) :is(.rsMoreBtn,.rsQuadMore,.scMethod>summary){font-weight:var(--fw-bold);text-transform:uppercase}
+:is(#view-score,#view-news,#view-teams) .rsPartHead{font-size:var(--fs-xs);color:var(--signal)}
 /* Inline numbers and data meta lines. */
-:is(#view-score,#view-news) :is(dd,.scGap,.rsNum,.rsNum b,.scVsNum b,.scCalBand,.scCalNums,.scCalNums b,.scTeam b,.rsMvChg,.rsMvRank,.rsQuadRank,.rsRank,.rsQuadN,b.rsWin,b.rsLoss,.rsShotDate,.rsPath,.rsHandle,.rsSplitBar em,.rsQuadTab b,.scGamePick b){font-family:var(--mono);letter-spacing:0}
+:is(#view-score,#view-news,#view-teams) :is(dd,.scGap,.rsNum,.rsNum b,.scVsNum b,.scCalBand,.scCalNums,.scCalNums b,.scTeam b,.rsMvChg,.rsMvRank,.rsQuadRank,.rsRank,.rsQuadN,b.rsWin,b.rsLoss,.rsShotDate,.rsPath,.rsHandle,.rsSplitBar em,.rsQuadTab b,.scGamePick b){font-family:var(--mono);letter-spacing:0}
 /* Detail phrases read as sentences, so they stay in the body face. */
-:is(#view-score,#view-news) :is(.scVsHead span,.scVsNum small,.scGamePick span,.rsGapGame,.rsShotSub,.rsPickMeta,.rsDivStop,.rsBigStat span,.rsCompare span){font-family:var(--sans);letter-spacing:0}
-:is(#view-score,#view-news) :is(.rsFeatSide span,.rsConfRow span){font-family:var(--mono)}
-:is(#view-score,#view-news) :is(dd,.rsNum b,.scVsNum b){font-size:var(--fs-xl)}
+:is(#view-score,#view-news,#view-teams) :is(.scVsHead span,.scVsNum small,.scGamePick span,.rsGapGame,.rsShotSub,.rsPickMeta,.rsDivStop,.rsBigStat span,.rsCompare span){font-family:var(--sans);letter-spacing:0}
+:is(#view-score,#view-news,#view-teams) :is(.rsFeatSide span,.rsConfRow span){font-family:var(--mono)}
+:is(#view-score,#view-news,#view-teams) :is(dd,.rsNum b,.scVsNum b){font-size:var(--fs-xl)}
 /* dd picks up only the weight here; its family and size come from the number rules above. */
-:is(#view-score,#view-news) dd{font-weight:var(--fw-bold)}
+:is(#view-score,#view-news,#view-teams) dd{font-weight:var(--fw-bold)}
 /* Shape. */
-:is(#view-score,#view-news) :is(.rsChip,.rsFilterChip){border-radius:2px}
-:is(#view-score,#view-news) :is(.card,[class*=rsCard],[class*=scCard],.rsPanel){border-radius:var(--r)}
+:is(#view-score,#view-news,#view-teams) :is(.rsChip,.rsFilterChip){border-radius:2px}
+:is(#view-score,#view-news,#view-teams) :is(.card,[class*=rsCard],[class*=scCard],.rsPanel){border-radius:var(--r)}
 /* Research results and percentages are green; links and LIVE stay lime. */
 #view-news :is(.rsSignal,.rsSignal b,.rsMoveBig,.rsPath .rsSignal,.rsShotPct){color:var(--win)}
 
@@ -4016,7 +4016,7 @@ body{font-variant-numeric:tabular-nums}
 .projectedScore i{font-style:normal;color:var(--faint)}
 /* Signed gaps in the compare row share the headline face with Actual and
    Expected, stay on one line, and carry their unit small beside the figure. */
-:is(#view-score,#view-news) .rsCompare div>b .scGap{font-family:inherit;white-space:nowrap}
+:is(#view-score,#view-news,#view-teams) .rsCompare div>b .scGap{font-family:inherit;white-space:nowrap}
 .scGap .scUnit{margin-left:.2em;font-size:.45em;font-weight:var(--fw-medium);color:var(--muted);letter-spacing:0}
 /* Welcome lead: two even lines instead of a full line and one orphaned word
    ("game."). The width keeps it to two lines on desktop; balance evens them. */
@@ -4062,7 +4062,7 @@ body{font-variant-numeric:tabular-nums}
    Team names, row titles, sentences: --sans.  Labels, units, tags: --mono.
    These close the last exceptions; new UI should follow the same mapping. */
 .viewIntro .vhead,.vhead{font-family:var(--display);font-size:var(--fs-4xl);font-weight:var(--fw-bold);letter-spacing:.02em}
-span.rsSignal,:is(#view-score,#view-news) span.rsSignal,.scGap .scUnit{font-family:var(--mono)}
+span.rsSignal,:is(#view-score,#view-news,#view-teams) span.rsSignal,.scGap .scUnit{font-family:var(--mono)}
 #view-groups .pollTable td.pollTeam,.pollTable td.pollTeam{font-family:var(--sans)}
 
 .pick .pmargin{font-family:var(--mono);font-size:var(--fs-sm);color:var(--muted);font-weight:var(--fw-semibold)}
@@ -4775,3 +4775,62 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .bowlMethod{margin-top:12px}
 @media(max-width:1100px){.bowlGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bowlGrid>.bowlCard:last-child:nth-child(4n+1),.bowlGrid>.bowlCard:last-child:nth-child(4n+2),.bowlGrid>.bowlCard:last-child:nth-child(4n+3){grid-column:auto}.bowlGrid>.bowlCard:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:520px){.bowlGrid{grid-template-columns:minmax(0,1fr)}.bowlGrid>.bowlCard:last-child:nth-child(odd){grid-column:auto}}
+
+/* ===== Teams view (app-teams.js): the list and one full view per team ===== */
+.teamsTools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 16px}
+.teamsTools input,.teamsTools select{min-height:38px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);border-radius:8px;padding:4px 10px;font-family:var(--sans);font-size:var(--fs-md)}
+.teamsTools input{width:min(320px,100%)}
+.teamsTools input:focus-visible,.teamsTools select:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.teamsSort{display:flex;gap:6px}
+.teamsGrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.teamChip{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px 12px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.teamChip:hover{border-color:var(--signal)}
+.teamChip:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.teamChipText{display:flex;flex-direction:column;gap:2px;min-width:0}
+.teamChipName{font-weight:var(--fw-semibold);font-size:var(--fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teamChipMeta{font-family:var(--mono);font-size:var(--fs-xs);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.teamNav{margin:0 0 10px}
+.teamBack{min-height:34px}
+.teamHeadName{display:inline-flex;align-items:center;gap:12px;min-width:0}
+.teamPage .tpStatGrid{margin-bottom:0}
+.teamPage .tpStat small{display:block;margin-top:4px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--faint)}
+.teamPage .rsBlock>.tpWhyNote:last-child{margin:auto 0 0;padding-top:12px}
+.teamStats{grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 16px!important}
+.teamPage .rsRow+.rsBlock,.teamPage .tpStatGrid+.rsBlock{margin-top:16px}
+.teamChart{margin:4px 0 14px}
+.teamChart svg{display:block;width:100%;height:auto}
+.teamChartGrid line{stroke:var(--line2)}
+.teamChartGrid text,.teamChartAxis{fill:var(--faint);font-family:var(--mono);font-size:var(--fs-2xs)}
+.teamChartLine{fill:none;stroke:var(--signal);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.teamChartDots circle{fill:var(--signal)}
+.teamChartEnd{fill:var(--text);font-family:var(--display);font-size:var(--fs-md);font-weight:var(--fw-bold)}
+.teamHistoryTiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.teamWeekGrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:8px 40px}
+.teamWeekGrid.teamWeekOne{grid-template-columns:minmax(0,1fr)}
+.teamWeekGrid>div>.tpSeclbl:first-child{margin-top:0}
+.teamWeekGrid .tpWhyNote:last-child{margin-bottom:0}
+.teamLoading{padding:24px 0;color:var(--faint);font-family:var(--mono);font-size:var(--fs-xs)}
+.teamTableWrap{overflow-x:auto}
+.teamGames th,.teamFactors th{position:static}
+.teamGames :is(th,td){text-align:left}
+.teamGames :is(th,td):nth-child(n+4){text-align:right}
+.teamGames tr.teamUpcoming td:first-child{box-shadow:inset 3px 0 0 var(--signal)}
+.teamFactors :is(th,td){text-align:right}
+.teamFactors :is(th,td):first-child{text-align:left;font-family:var(--mono);color:var(--muted)}
+.teamWhen{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
+.tmPct,.tmWin{color:var(--win);font-weight:var(--fw-bold)}
+.tmLoss{color:var(--loss);font-weight:var(--fw-bold)}
+.tmRank{margin-left:4px;font-family:var(--mono);font-size:var(--fs-2xs);color:var(--faint)}
+.teamLink{display:inline-flex;align-items:center;min-height:24px;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.teamLink:hover{color:var(--signal)}
+.teamLink:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.teamLesson{color:var(--signal);font-weight:var(--fw-semibold)}
+.teamPast{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+.teamPast .tpStatGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.teamExplain{margin:24px 0 0}
+.teamExplainBody{max-width:none}
+.teamFoot{margin:14px 0 0;color:var(--muted);font-size:var(--fs-sm)}
+@media(max-width:1100px){.teamStats{grid-template-columns:repeat(3,minmax(0,1fr))}.teamPast,.teamWeekGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.pollTable.teamGames :is(th,td),.pollTable.teamFactors :is(th,td){display:table-cell;padding:7px 6px}}
+.teamGames td:first-child,.teamGames td:nth-child(3){white-space:nowrap}
+@media(max-width:520px){.teamStats,.teamHistoryTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.teamsTools input{width:100%}}

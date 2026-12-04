@@ -446,14 +446,21 @@ def _md(day: dt.date) -> str:
     return f"{day:%b} {day.day}"
 
 
-def _history_section(name: str, sport: "Sport") -> str:
+def _history_points(name: str, sport: "Sport") -> tuple[list[tuple], bool]:
+    """(date, rating, rank) per weekly edition, and whether the first is the preseason one."""
     points = [(day, *teams[name]) for day, teams in sport.weeks if name in teams]
     if len(points) < 2:
-        return ""
+        return [], False
     opens = dt.date(points[-1][0].year, *sport.cfg["opens"])
     if opens > points[-1][0]:
         opens = dt.date(opens.year - 1, *sport.cfg["opens"])
-    preseason = points[0][0] < opens
+    return points, points[0][0] < opens
+
+
+def _history_section(name: str, sport: "Sport") -> str:
+    points, preseason = _history_points(name, sport)
+    if not points:
+        return ""
     label = lambda i: "Preseason" if i == 0 and preseason else _md(points[i][0])
     ratings = [p[1] for p in points]
     lo, hi = min(ratings), max(ratings)
@@ -545,8 +552,23 @@ def _previous_label(key: str, season) -> str:
     return f"{start}-{str(start + 1)[2:]}"
 
 
+def _current_label(key: str, season) -> str:
+    """The archive's label for this season: "2026-27" for football 2026 and basketball 2027."""
+    try:
+        year = int(season)
+    except (TypeError, ValueError):
+        return ""
+    start = year - 1 if key == "ncaam" else year
+    return f"{start}-{str(start + 1)[2:]}"
+
+
 def load_past_season(key: str, season, teams: list[dict], archive: pathlib.Path = ARCHIVE) -> dict:
-    """Every rated team's finished games last season, keyed by its rated name.
+    """Every rated team's finished games last season, keyed by its rated name."""
+    return load_archive_season(key, _previous_label(key, season), teams, archive)
+
+
+def load_archive_season(key: str, label: str, teams: list[dict], archive: pathlib.Path = ARCHIVE) -> dict:
+    """Every rated team's finished games in one archived season, keyed by its rated name.
 
     The archive names schools the way its source did ("Duke"); the ratings use
     full names ("Duke Blue Devils"). archive_backfill's matcher joins them and
@@ -554,7 +576,6 @@ def load_past_season(key: str, season, teams: list[dict], archive: pathlib.Path 
     filed under the wrong school. Teams it cannot place simply get no section.
     """
     import csv as _csv
-    label = _previous_label(key, season)
     path = archive / key / f"{label}.csv"
     if not label or not path.is_file():
         return {}
@@ -580,7 +601,7 @@ def load_past_season(key: str, season, teams: list[dict], archive: pathlib.Path 
             if not name:
                 continue
             games.setdefault(name, []).append({
-                "date": (r.get("date_utc") or "")[:10], "home": side == "home",
+                "date": (r.get("date_utc") or "")[:10], "kickoff": r.get("date_utc") or "", "home": side == "home",
                 "opponent": full_for.get(r[f"{other}_name"]) or r[f"{other}_name"],
                 "for": int(float(r[f"{side}_score"])), "against": int(float(r[f"{other}_score"])),
                 "post": (r.get("stage") or "").lower() == "postseason",
@@ -588,28 +609,36 @@ def load_past_season(key: str, season, teams: list[dict], archive: pathlib.Path 
     return {"label": label, "games": games}
 
 
-def _past_section(name: str, sport: "Sport") -> str:
+def _past_summary(name: str, sport: "Sport") -> dict | None:
+    """Last season in a few numbers, plus its postseason (or its last six games)."""
     past = sport.past or {}
     games = (past.get("games") or {}).get(name) or []
     if len(games) < 5:
-        return ""
-    wins = sum(g["for"] > g["against"] for g in games)
+        return None
     n = len(games)
-    scored, allowed = sum(g["for"] for g in games) / n, sum(g["against"] for g in games) / n
     streak = best = 0
     for g in games:
         streak = streak + 1 if g["for"] > g["against"] else 0
         best = max(best, streak)
     post = [g for g in games if g["post"]]
+    return {"label": past["label"], "n": n, "wins": sum(g["for"] > g["against"] for g in games),
+            "scored": sum(g["for"] for g in games) / n, "allowed": sum(g["against"] for g in games) / n,
+            "streak": best, "post": bool(post), "last": (post or games)[-6:]}
+
+
+def _past_section(name: str, sport: "Sport") -> str:
+    s = _past_summary(name, sport)
+    if not s:
+        return ""
+    wins, n, scored, allowed, post, past = s["wins"], s["n"], s["scored"], s["allowed"], s["post"], s
     tiles = _tiles([
         ("Record", f"{wins}–{n - wins}", f"{n} games"),
         ("Points per game", _esc(_num(scored)), f"allowed {_num(allowed)}"),
         ("Average margin", _esc(_num(scored - allowed, sign=True)), "per game"),
-        ("Longest win streak", str(best), "games"),
+        ("Longest win streak", str(s["streak"]), "games"),
     ])
-    last = (post or games)[-6:]
     rows = []
-    for g in last:
+    for g in s["last"]:
         when = dt.date.fromisoformat(g["date"]) if g["date"] else None
         won = g["for"] > g["against"]
         rows.append([
@@ -1178,6 +1207,67 @@ def _write_sitemap(site: Site) -> int:
     return len(site.urls)
 
 
+# --------------------------------------------------------------------------
+# The app's team view
+# --------------------------------------------------------------------------
+
+def team_extras(sport: "Sport") -> dict:
+    """What the app's team view needs that the app does not already load.
+
+    The app carries the ratings, profiles, picks, results and scorecard. The
+    weekly rating line (rating_history.json), last season (the game archive),
+    tournament odds and the ranks below are computed here, once, by the same
+    code as the static team pages, so the two views cannot disagree.
+    Written to `<out>/team_extras_<sport>.json`.
+    """
+    teams: dict[str, dict] = {}
+    for team in sport.teams:
+        name, row = team["name"], {}
+        points, preseason = _history_points(name, sport)
+        if points:
+            row["history"] = {"preseason": preseason,
+                              "points": [[d.isoformat(), round(float(r), 2), int(k)] for d, r, k in points]}
+        ranks = {k: sport.rank[k][name] for k in ("sos", "adj_o", "adj_d") if name in sport.rank[k]}
+        ranks.update({k: v[name] for k, v in sport.factor_rank.items() if name in v})
+        if ranks:
+            row["ranks"] = ranks
+        past = _past_summary(name, sport)
+        if past:
+            row["past"] = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in past.items()
+                           if k not in ("label", "last")}
+            # [date, home, opponent, for, against, postseason], oldest first
+            row["past"]["last"] = [[g["date"], int(g["home"]), g["opponent"], g["for"], g["against"], int(g["post"])]
+                                   for g in past["last"]]
+        odds = ((sport.tourney.get(name) or {}).get("odds") or {})
+        if odds.get("make_field") is not None:
+            seeds = {k: v for k, v in (odds.get("seed") or {}).items() if k != "out" and v}
+            likely = (max(seeds.items(), key=lambda kv: (kv[1], -int(kv[0])))
+                      if seeds and odds["make_field"] >= 0.05 else None)
+            rounds = odds.get("rounds") or {}
+            row["tourney"] = {"make_field": odds["make_field"], "seed": [int(likely[0]), likely[1]] if likely else None,
+                              "S16": rounds.get("S16"), "F4": rounds.get("F4"), "champion": rounds.get("champion")}
+        if row:
+            teams[name] = row
+    # This season's finals, once per game. The app's own results list is the
+    # engine's latest 1,200 games across both sports, which in basketball
+    # reaches back only a couple of weeks; the archive keeps every final.
+    season = load_archive_season(sport.key, _current_label(sport.key, sport.table.get("season")), sport.teams)
+    seen, games = set(), []
+    for name, rows in (season.get("games") or {}).items():
+        for g in rows:
+            home, away = (name, g["opponent"]) if g["home"] else (g["opponent"], name)
+            score = [g["for"], g["against"]] if g["home"] else [g["against"], g["for"]]
+            # The archive holds a few games twice, home and away reversed by two
+            # sources; one pairing on one day is one game.
+            if (g["date"], frozenset((home, away))) not in seen:
+                seen.add((g["date"], frozenset((home, away))))
+                games.append([g["kickoff"] or g["date"], home, away, *score])
+    games.sort()
+    return {"sport": sport.key, "edition": sport.table.get("published_on") or "", "season_games": games,
+            "past_label": (sport.past or {}).get("label") or "", "tourney_as_of": sport.tourney_as_of,
+            "factors_ranked": len(sport.factor_rank.get("efg") or {}), "teams": teams}
+
+
 def build(out: str | pathlib.Path, build_id: str | None = None) -> int:
     return len(render(out, build_id).urls)
 
@@ -1197,6 +1287,8 @@ def render(out: str | pathlib.Path, build_id: str | None = None, keep: bool = Fa
         _sport_pages(site, sport, generated)
         _team_page(site, sport)
         _data_page(site, sport, generated)
+        (out / f"team_extras_{sport.key}.json").write_text(
+            json.dumps(team_extras(sport), ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
         for game in sport.games.values():
             _game_page(site, sport, game, generated)
     if STYLESHEET.is_file():
