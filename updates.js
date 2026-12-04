@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1204H",
+  "tag": "Fix",
+  "title": "Bigger headers on tall share cards; last-season tiles fill their column",
+  "items": [
+   "Portrait and Story share cards: larger header, title and footer type; spare height now sits between the scoreboard's parts instead of collecting at the bottom.",
+   "Team pages, How it ended: the four season tiles stretch to the height of the game list beside them, so no empty band is left under them."
+  ]
+ },
+ {
   "date": "Build 1204G",
   "tag": "Fix",
   "title": "Game share card: size ceilings and no overlapping text",
