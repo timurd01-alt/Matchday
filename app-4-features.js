@@ -448,7 +448,6 @@ function matchupWinProb(sport,ra,rb,site){return _cfpNormCdf(matchupMargin(sport
 // worked out exactly over every path (not sampled) from the Matchday power
 // rating, one game at a time by MATCHUP_RULES.ncaaf. The higher seed hosts
 // the first round; quarterfinals onward are neutral. A finished game is settled.
-let _cfpWhatIf=null;
 function _cfpNormCdf(z){
   // erf by Abramowitz & Stegun 7.1.26 (error under 2e-7).
   const x=Math.abs(z)/Math.SQRT2,t=1/(1+0.3275911*x);
@@ -464,13 +463,11 @@ function _cfpRatingOf(name){
   return row&&row.rating!=null&&Number.isFinite(v)?v:null;
 }
 // Returns {teams:[{name,seed,rating,qf,sf,final,title}]} or null when the
-// field is incomplete or any team lacks a rating. `swap` = {in,out} puts
-// `in` into `out`'s slot and seed; it never touches the bracket drawing.
-function _cfpOdds(nodes,swap){
+// field is incomplete or any team lacks a rating.
+function _cfpOdds(nodes){
   if(!Array.isArray(nodes)||nodes.length!==11)return null;
-  const rename=name=>swap&&name===swap.out?swap.in:name;
   const seedOf=new Map();
-  nodes.forEach(n=>n.teams.forEach(t=>{if(!_cfpPlaceholder(t)&&t.seed>=1&&t.seed<=12)seedOf.set(rename(t.name),t.seed)}));
+  nodes.forEach(n=>n.teams.forEach(t=>{if(!_cfpPlaceholder(t)&&t.seed>=1&&t.seed<=12)seedOf.set(t.name,t.seed)}));
   if(seedOf.size!==12||new Set(seedOf.values()).size!==12)return null;
   const rating=new Map();
   for(const name of seedOf.keys()){const r=_cfpRatingOf(name);if(r==null)return null;rating.set(name,r)}
@@ -480,12 +477,12 @@ function _cfpOdds(nodes,swap){
     const kids=nodes.filter(k=>k.next===n.id).map(solve);
     if(kids.some(k=>!k))return null;
     const fed=new Set(kids.flatMap(k=>[...k.win.keys()]));
-    const fixed=n.teams.filter(t=>!_cfpPlaceholder(t)).map(t=>rename(t.name)).filter(name=>!fed.has(name)&&rating.has(name));
+    const fixed=n.teams.filter(t=>!_cfpPlaceholder(t)).map(t=>t.name).filter(name=>!fed.has(name)&&rating.has(name));
     const slots=[...kids.map(k=>k.win),...fixed.map(name=>new Map([[name,1]]))];
     if(slots.length!==2)return null;
     const win=new Map();
-    const done=_cfpWinner(n.m,n.label),settled=!_cfpPlaceholder(done)&&slots.some(s=>s.has(rename(done.name)));
-    if(settled)win.set(rename(done.name),1);
+    const done=_cfpWinner(n.m,n.label),settled=!_cfpPlaceholder(done)&&slots.some(s=>s.has(done.name));
+    if(settled)win.set(done.name,1);
     else for(const [a,pa] of slots[0])for(const [b,pb] of slots[1]){
       const site=n.id.startsWith('fr')?(seedOf.get(a)<seedOf.get(b)?1:-1):0;
       const p=matchupWinProb('ncaaf',rating.get(a),rating.get(b),site);
@@ -506,41 +503,14 @@ function _cfpPct(p){
   if(p>=.995)return '>99';if(p<.005)return '<1';
   return String(Math.round(p*100));
 }
-function _cfpWhatIfChange(){
-  const box=document.querySelector('.cfpWhatIf');if(!box)return;
-  const add=box.querySelector('[data-cfp-in]')?.value||'',out=box.querySelector('[data-cfp-out]')?.value||'';
-  const focus=document.activeElement?.getAttribute?.('data-cfp-in')!=null?'[data-cfp-in]':document.activeElement?.getAttribute?.('data-cfp-out')!=null?'[data-cfp-out]':null;
-  _cfpWhatIf={in:add,out};
-  _cfpRefreshOdds(focus);
-}
-function _cfpWhatIfReset(){_cfpWhatIf=null;_cfpRefreshOdds('[data-cfp-in]')}
-function _cfpRefreshOdds(focus){
-  const old=document.querySelector('.cfpOdds');if(!old)return;
-  const official=old.getAttribute('data-official')==='1';
-  const open=old.querySelector('details')?.open;
-  old.outerHTML=_cfpOddsBlock(_cfpBracketTree(),official);
-  const now=document.querySelector('.cfpOdds');
-  if(now&&open)now.querySelector('details').open=true;
-  if(now&&focus)now.querySelector(focus)?.focus();
-}
 function _cfpOddsBlock(nodes,official){
-  const outTeams=official?[]:_cfpFirstFourOut(nodes).filter(t=>_cfpRatingOf(t.name)!=null);
-  const base=_cfpOdds(nodes,null);if(!base)return '';
-  const field=base.teams.slice().sort((a,b)=>b.seed-a.seed);
-  const want=_cfpWhatIf||{in:'',out:''};
-  const valid=want.in&&want.out&&outTeams.some(t=>t.name===want.in)&&field.some(t=>t.name===want.out);
-  const odds=valid?_cfpOdds(nodes,{in:want.in,out:want.out}):base;
-  if(!odds)return '';
-  const opt=(v,label,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(label)}</option>`;
-  const short=n=>typeof homeShort==='function'?homeShort(n):n;
-  const whatIf=outTeams.length?`<div class="cfpWhatIf"><span>What if</span><select data-cfp-in aria-label="Team to put in the field" onchange="_cfpWhatIfChange()">${opt('','First four out',!want.in)}${outTeams.map(t=>opt(t.name,short(t.name),t.name===want.in)).join('')}</select><span>replaces</span><select data-cfp-out aria-label="Team it replaces" onchange="_cfpWhatIfChange()">${opt('','A team in the field',!want.out)}${field.map(t=>opt(t.name,t.seed+' · '+short(t.name),t.name===want.out)).join('')}</select>${valid?'<button type="button" onclick="_cfpWhatIfReset()">Reset</button>':''}</div>`:'';
+  const odds=_cfpOdds(nodes);if(!odds)return '';
   const asOf=typeof MATCHDAY_CFB_RANKINGS!=='undefined'&&MATCHDAY_CFB_RANKINGS?.published_on?MATCHDAY_CFB_RANKINGS.published_on:'';
   const rounds=t=>[['QF',t.qf],['Semi',t.sf],['Final',t.final]].map(([k,p])=>`<div><dt>${k}</dt><dd>${_cfpPct(p)}</dd></div>`).join('');
   const cards=odds.teams.map(t=>{
-    const swapped=valid&&t.name===want.in;
-    return `<article class="cfpOddsTeam${swapped?' isSwapped':''}">${teamMark(t.name)}<div class="cfpOddsName"><b>${esc(t.name)}</b><span>${swapped?'In for '+esc(short(want.out))+' · ':''}Seed ${t.seed} · Rating ${t.rating.toFixed(1)}</span></div><strong class="cfpOddsTitle" aria-label="${esc(_cfpPct(t.title))} percent to win the title">${esc(_cfpPct(t.title))}<small>%</small></strong><dl class="cfpOddsRounds" aria-label="Chance to reach each round, percent">${rounds(t)}</dl></article>`;
+    return `<article class="cfpOddsTeam">${teamMark(t.name)}<div class="cfpOddsName"><b>${esc(t.name)}</b><span>Seed ${t.seed} · Rating ${t.rating.toFixed(1)}</span></div><strong class="cfpOddsTitle" aria-label="${esc(_cfpPct(t.title))} percent to win the title">${esc(_cfpPct(t.title))}<small>%</small></strong><dl class="cfpOddsRounds" aria-label="Chance to reach each round, percent">${rounds(t)}</dl></article>`;
   }).join('');
-  return `<section class="cfpOdds" data-official="${official?1:0}" aria-labelledby="cfp-odds-title"><div class="cfpOddsHead"><h3 id="cfp-odds-title">Title odds${valid?' · what if':''}</h3>${whatIf}</div><div class="cfpOddsGrid">${cards}</div><details class="scMethod cfpOddsMethod"><summary>How these odds work <span aria-hidden="true">ⓘ</span></summary><div><p>Each game is decided by the gap between the two teams' Matchday power ratings${asOf?' (as of '+esc(asOf)+')':''}. It is the same rule as the model's game forecasts: a rating gap becomes a projected margin, and real margins land about 17 points either side of it, so a team rated 7 points better wins about 64% of the time on a neutral field.</p><p>First-round games are on the higher seed's campus, worth about 3 points to the host. Quarterfinals, semifinals and the title game are at neutral sites.</p><p>The odds are worked out exactly over every path through the bracket above, not sampled, so they only move when the ratings or the field do. A finished game counts as settled. Big percentage is the title; QF, Semi and Final are the chance to reach that round.</p>${official?'':'<p>Until the committee announces the field, it is a projection, and conference championship games can still change it.</p>'}</div></details></section>`;
+  return `<section class="cfpOdds" data-official="${official?1:0}" aria-labelledby="cfp-odds-title"><div class="cfpOddsHead"><h3 id="cfp-odds-title">Title odds</h3></div><div class="cfpOddsGrid">${cards}</div><details class="scMethod cfpOddsMethod"><summary>How these odds work <span aria-hidden="true">ⓘ</span></summary><div><p>Each game is decided by the gap between the two teams' Matchday power ratings${asOf?' (as of '+esc(asOf)+')':''}. It is the same rule as the model's game forecasts: a rating gap becomes a projected margin, and real margins land about 17 points either side of it, so a team rated 7 points better wins about 64% of the time on a neutral field.</p><p>First-round games are on the higher seed's campus, worth about 3 points to the host. Quarterfinals, semifinals and the title game are at neutral sites.</p><p>The odds are worked out exactly over every path through the bracket above, not sampled, so they only move when the ratings or the field do. A finished game counts as settled. Big percentage is the title; QF, Semi and Final are the chance to reach that round.</p>${official?'':'<p>Until the committee announces the field, it is a projection, and conference championship games can still change it.</p>'}</div></details></section>`;
 }
 // Matchup: any two rated teams, at either's home or on a neutral field, by
 // MATCHUP_RULES. Sits at the top of the Rankings tab. Reads only the
@@ -614,7 +584,7 @@ function _cfpOfficial(){
    chance to win the title from Matchday's power rating, as on this tab. Seeds
    are public (the poll the projection follows); the chances are Matchday's own. */
 function cfpShareSpec(){
-  const base=_cfpOdds(_cfpBracketTree(),null);if(!base)return null;
+  const base=_cfpOdds(_cfpBracketTree());if(!base)return null;
   const official=_cfpOfficial();
   const field=base.teams.slice().sort((a,b)=>a.seed-b.seed),top=Math.max(...field.map(t=>t.title))||1;
   const row=t=>({name:t.name,rank:t.seed,frac:t.title/top,good:true,value:_cfpPct(t.title)+'%',meta:t.seed<=4?'Bye':`Rating ${t.rating.toFixed(1)}`});
