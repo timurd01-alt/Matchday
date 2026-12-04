@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1204M",
+  "tag": "Design",
+  "title": "CFP title odds without the What-if picker",
+  "items": [
+   "Removed the What-if picker from the CFP tab's Title odds: swapping a First four out team into the field added little. The title odds for the projected field are unchanged."
+  ]
+ },
+ {
   "date": "Build 1204L",
   "tag": "Feature",
   "title": "Program history on every team page",

@@ -86,7 +86,7 @@ const quarter=[1,2,3,4].map(n=>({home:'School '+n,away:'Winner',home_slot:String
 context.DATA.bracket=[{round:'CFP First Round (model projection)',matches:first},{round:'CFP Quarter-finals (model projection)',matches:quarter}];
 const rate=r=>({rankings:Array.from({length:16},(_,i)=>({name:'School '+(i+1),rating:r(i+1)}))});
 context.MATCHDAY_CFB_RANKINGS=rate(()=>20);
-let odds=context._cfpOdds(context._cfpBracketTree(),null);
+let odds=context._cfpOdds(context._cfpBracketTree());
 for(const [k,total] of [['qf',8],['sf',4],['final',2],['title',1]])near(odds.teams.reduce((s,t)=>s+t[k],0),total,k+' sums to the slots in that round');
 const by=n=>odds.teams.find(t=>t.name==='School '+n);
 // Equal ratings: only the first-round host edge separates teams.
@@ -94,23 +94,18 @@ near(by(1).qf,1,'bye');near(by(8).qf,context._cfpNormCdf(2.97/17),'host edge');n
 near(by(1).sf,0.5,'quarterfinal is neutral');near(by(1).title,0.125,'byes split the title evenly');
 // A better rating wins more; order follows title odds.
 context.MATCHDAY_CFB_RANKINGS=rate(n=>40-n);
-odds=context._cfpOdds(context._cfpBracketTree(),null);
+odds=context._cfpOdds(context._cfpBracketTree());
 assert.equal(odds.teams[0].name,'School 1');assert.ok(by(1).title<odds.teams[0].title+1e-12);
 // A settled game is certain.
 first[3].status='FINISHED';first[3].score={home:3,away:30};
-odds=context._cfpOdds(context._cfpBracketTree(),null);
+odds=context._cfpOdds(context._cfpBracketTree());
 assert.equal(odds.teams.find(t=>t.name==='School 9').qf,1);assert.equal(odds.teams.find(t=>t.name==='School 8').qf,0);
 first[3].status='PROJECTED';first[3].score={};
-// What if: the swapped team takes the slot and seed; the bracket record is untouched.
-const before=JSON.stringify(context.DATA.bracket);
-odds=context._cfpOdds(context._cfpBracketTree(),{in:'School 14',out:'School 9'});
-assert.equal(odds.teams.some(t=>t.name==='School 9'),false);assert.equal(odds.teams.find(t=>t.name==='School 14').seed,9);
-assert.equal(JSON.stringify(context.DATA.bracket),before);
 // A team without a rating means no odds at all, never a guessed number.
 context.MATCHDAY_CFB_RANKINGS={rankings:context.MATCHDAY_CFB_RANKINGS.rankings.filter(r=>r.name!=='School 12')};
-assert.equal(context._cfpOdds(context._cfpBracketTree(),null),null);
+assert.equal(context._cfpOdds(context._cfpBracketTree()),null);
 assert.equal(context._cfpOddsBlock(context._cfpBracketTree(),false),'');
-assert.equal(context._cfpOdds(context._cfpBracketTree().filter(n=>n.id!=='qf1'),null),null);
+assert.equal(context._cfpOdds(context._cfpBracketTree().filter(n=>n.id!=='qf1')),null);
 assert.deepEqual([1,0,0.996,0.004,0.5].map(context._cfpPct),['100','0','>99','<1','50']);
 // The shared game rule: symmetric, home field moves it, a neutral tie is a coin flip.
 near(context.matchupWinProb('ncaaf',7,0,0),context._cfpNormCdf(0.85*7/17),'football rule');
@@ -130,3 +125,12 @@ console.log('CFP title odds checks passed');
 """
         result = subprocess.run(['node', '-e', script], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+
+class NoWhatIfTests(unittest.TestCase):
+    """The What-if picker was removed in 1204M: it added little to the odds."""
+    def test_title_odds_have_no_what_if_picker(self):
+        js = (ROOT / "app-4-features.js").read_text(encoding="utf-8")
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        for gone in ("_cfpWhatIf", "cfpWhatIf", "data-cfp-in", "data-cfp-out", "isSwapped"):
+            self.assertNotIn(gone, js + css)

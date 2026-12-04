@@ -3628,13 +3628,8 @@ body{font-variant-numeric:tabular-nums}
 .cfpOdds{margin-top:20px}
 .cfpOddsHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
 .cfpOdds h3{margin:0;color:var(--signal);font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.08em;text-transform:uppercase}
-.cfpWhatIf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;color:var(--faint);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);text-transform:uppercase;letter-spacing:.04em}
-.cfpWhatIf select{min-height:32px;max-width:220px;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:8px;padding:4px 8px;font-size:var(--fs-xs);font-family:var(--mono);text-transform:none}
-.cfpWhatIf button{min-height:32px;border:1px solid var(--line2);background:transparent;color:var(--signal);border-radius:8px;padding:4px 10px;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
-.cfpWhatIf button:hover{border-color:var(--signal)}
 .cfpOddsGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .cfpOddsTeam{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:12px 14px;min-width:0;background:var(--bg2);border:1px solid var(--line2);border-radius:8px}
-.cfpOddsTeam.isSwapped{border-color:var(--signal)}
 .cfpOddsTeam .teamMark{flex:0 0 32px;width:32px;height:32px;overflow:hidden;display:grid;place-items:center;background:#e4eae5;border:0;border-radius:5px}
 .cfpOddsTeam .teamMark .teamMonogramText{color:#101820}
 .cfpOddsTeam .teamMark img{width:28px;height:28px;object-fit:contain}
@@ -3648,7 +3643,7 @@ body{font-variant-numeric:tabular-nums}
 .cfpOddsRounds dd{margin:0;font-family:var(--mono);font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--win)}
 .cfpOddsMethod{margin:12px 0 0}
 @media(max-width:1350px){.cfpOddsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:699px){.cfpOddsGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cfpOddsTeam{padding:10px;gap:8px}.cfpOdds{margin-top:16px}.cfpOddsTitle{font-size:var(--fs-2xl)}.cfpOddsRounds div{flex-direction:column;align-items:flex-start;gap:2px}.cfpWhatIf select{max-width:100%;flex:1 1 140px}}
+@media(max-width:699px){.cfpOddsGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cfpOddsTeam{padding:10px;gap:8px}.cfpOdds{margin-top:16px}.cfpOddsTitle{font-size:var(--fs-2xl)}.cfpOddsRounds div{flex-direction:column;align-items:flex-start;gap:2px}}
 /* Home: record and playoff picture stacked in the side column. */
 .gamesSideCol{display:grid;align-content:start;gap:0}
 .gamesSideCol>.gamesBracket{border-top:0;margin-top:0}
