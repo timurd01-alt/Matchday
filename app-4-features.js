@@ -613,9 +613,75 @@ function _renderCFPBracket(host){
   if(!nodes.length){host.innerHTML='<div class="vhead">CFP Playoff</div><div class="empty">The playoff bracket is waiting for complete seed information.</div>';return}
   const trophy=`<g class="cfpTrophy" transform="translate(720 151)" aria-hidden="true"><path d="M 0 -39 C -34 -13 -26 12 0 28 C 26 12 34 -13 0 -39 Z M 0 -29 V 17 M -8 -12 H 8 M -8 -3 H 8 M -8 6 H 8 M -13 23 L -9 47 H 9 L 13 23 M -20 49 H 20"/><path d="M -26 56 H 26"/></g>`;
   host.innerHTML=`<section class="cfpShell"><header class="cfpHero"><div><span class="cfpEyebrow">College Football Playoff</span><h2>The Road to a Champion</h2></div><span class="cfpBadge">${official?'Playoff bracket':'Projected field'}</span></header>${official?'':`<p class="hint">Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the AP Poll'}. Conference champions remain projected; this is not the official CFP bracket.</p>`}${_cfpResponsiveBracket(nodes,trophy)}<div class="cfpCanvas"><svg class="cfpDiagram" viewBox="17 96 1406 432" role="img" aria-labelledby="cfp-title cfp-description"><title id="cfp-title">Connected College Football Playoff bracket</title><desc id="cfp-description">${official?'Official matchups and unresolved paths.':`Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the current AP Poll'}. Not the official CFP bracket.`} Seeds 1–4 enter in the quarterfinals. First-round games on the outside feed quarterfinals, then semifinals, and the championship in the center. ${esc(nodes.map(n=>n.label+': '+n.teams.map(t=>(t.seed?'seed '+t.seed+' ':'')+t.name).join(' versus ')).join('. '))}</desc>${trophy}<text x="720" y="238" text-anchor="middle" class="cfpChampLabel">NATIONAL CHAMPIONSHIP</text>${nodes.map(n=>_cfpSvgConnector(n,nodes)).join('')}${nodes.map(_cfpSvgCard).join('')}<text x="720" y="418" text-anchor="middle" class="cfpCenterNote">TWO SIDES. ONE CHAMPION.</text><text x="720" y="440" text-anchor="middle" class="cfpCenterSub">Follow the lines to the title.</text></svg></div><footer class="cfpFoot"><span><i aria-hidden="true"></i> Winner advances along the connected path</span><span>12 teams · 4 rounds · No reseeding</span></footer>${_cfpOddsBlock(nodes,official)}${_cfpOutRow(nodes,official)}</section>`;
+  _bowlSlateMount(host);
 
 }
 
+/* Bowl season. Every FBS bowl from NCAA.com's postseason board
+   (bowl_slate.py writes /bowls_ncaaf.json at deploy, no provider quota).
+   Playoff games are left to the bracket above. Each game shows the model's
+   own forecast when the engine has published one, otherwise the rating rule
+   the Matchup tool uses on a neutral field, labelled as such. Before the
+   pairings exist the file is empty and nothing is drawn. */
+let BOWL_SLATE=null,BOWL_SLATE_ALL=false;
+function _bowlSlateMount(host){
+  if(BOWL_SLATE){_bowlSlateRender(host);return}
+  if(BOWL_SLATE===false)return;
+  fetch('/bowls_ncaaf.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
+    BOWL_SLATE=d&&Array.isArray(d.games)?d:false;
+    if(BOWL_SLATE&&DATA.comp_key==='NCAAF')_bowlSlateRender(document.getElementById('view-bracket'));
+  });
+}
+function _bowlForecast(g){
+  const picks=typeof MATCHDAY_TRDLAB_PICKS!=='undefined'&&Array.isArray(MATCHDAY_TRDLAB_PICKS)?MATCHDAY_TRDLAB_PICKS:[];
+  const at=Date.parse(g.kickoff||'');
+  const pick=picks.find(p=>p.sport==='ncaaf'&&new Set([p.home,p.away]).has(g.home)&&new Set([p.home,p.away]).has(g.away)
+    &&(!Number.isFinite(at)||Math.abs(Date.parse(p.kickoff||'')-at)<36*3600000));
+  if(pick){const side=n=>(pick.sides||[]).find(x=>x.selection===n)?.model_pct;const h=side(g.home),a=side(g.away);
+    if(h!=null&&a!=null)return {home:h/100,away:a/100,kind:'model'}}
+  const rows=typeof _matchupTable==='function'?(_matchupTable()?.rows||[]):[];
+  const ra=rows.find(r=>r.name===g.home),rb=rows.find(r=>r.name===g.away);
+  if(!ra||!rb||typeof matchupWinProb!=='function')return null;
+  const p=matchupWinProb('ncaaf',Number(ra.rating),Number(rb.rating),0);
+  return {home:p,away:1-p,kind:'rating',margin:matchupMargin('ncaaf',Number(ra.rating),Number(rb.rating),0)};
+}
+function _bowlLocked(g){
+  const card=typeof MATCHDAY_TRDLAB_SCORECARD!=='undefined'?MATCHDAY_TRDLAB_SCORECARD?.sports?.ncaaf?.recent||[]:[];
+  const at=Date.parse(g.kickoff||'');
+  return card.find(r=>(r.event_name===`${g.away} at ${g.home}`||r.event_name===`${g.home} at ${g.away}`)
+    &&r.probability_pct!=null&&(!Number.isFinite(at)||Math.abs(Date.parse(r.starts_at||'')-at)<36*3600000))||null;
+}
+function _bowlCard(g){
+  const f=_bowlForecast(g),scored=g.state!=='pre'&&g.home_score!=null&&g.away_score!=null,done=scored&&g.state==='final';
+  const hs=Number(g.home_score),as=Number(g.away_score);
+  const when=Date.parse(g.kickoff||'');
+  const day=Number.isFinite(when)?new Date(when).toLocaleDateString(uiLocale(),{weekday:'short',month:'short',day:'numeric',timeZone:'America/New_York'}):'Date to be set';
+  const pct=p=>p>=.995?'>99':p<.005?'<1':String(Math.round(p*100));
+  const row=(name,p,score,won)=>`<div class="bowlTeam${won?' isWin':''}">${teamMark(name)}<span class="bowlName">${esc(homeShort(name))}</span>`
+    +(scored?`<b class="bowlScore">${esc(score)}</b>`:p!=null?`<b class="bowlPct">${pct(p)}<small>%</small></b>`:'<b class="bowlPct isNone">—</b>')+`</div>`;
+  // A finished game shows only the pick locked before kickoff. Today's ratings
+  // already contain the result, so a rating estimate after the fact is hindsight.
+  const locked=done?_bowlLocked(g):null;
+  const tag=done?(locked?`Locked ${esc(homeShort(locked.selection))} ${pct(Number(locked.probability_pct)/100)}%`:'Final')
+    :g.state==='live'?'In progress':f?(f.kind==='model'?'Model forecast':'Rating estimate'):'Not rated';
+  return `<article class="bowlCard${done?' isDone':''}"><div class="bowlTop"><span>${esc(day)}</span><span class="bowlTag${f?.kind==='model'&&!done?' isModel':''}">${tag}</span></div>`
+    +row(g.away,f?.away,g.away_score,done&&as>hs)+row(g.home,f?.home,g.home_score,done&&hs>as)+`</article>`;
+}
+function _bowlSlateRender(host){
+  if(!host||!BOWL_SLATE)return;
+  const games=BOWL_SLATE.games.filter(g=>!g.playoff_round);
+  host.querySelector('.bowlSlate')?.remove();
+  if(!games.length)return;
+  // Unplayed games first, soonest first; finals after, latest first.
+  const open=games.filter(g=>g.state!=='final'),done=games.filter(g=>g.state==='final').reverse();
+  const ordered=[...open,...done],shown=BOWL_SLATE_ALL?ordered:ordered.slice(0,12);
+  const rated=games.filter(g=>_bowlForecast(g)).length;
+  const html=`<section class="bowlSlate" aria-labelledby="bowl-title"><div class="bowlHead"><h3 id="bowl-title">Bowl season</h3><span>${games.length} bowls${done.length?` · ${done.length} played`:''}</span></div>`
+    +`<div class="bowlGrid">${shown.map(_bowlCard).join('')}</div>`
+    +(ordered.length>shown.length||BOWL_SLATE_ALL&&ordered.length>12?`<button type="button" class="bowlMore" onclick="BOWL_SLATE_ALL=!BOWL_SLATE_ALL;_bowlSlateRender(document.getElementById('view-bracket'))">${BOWL_SLATE_ALL?'Show fewer':`View all ${ordered.length} bowls`}</button>`:'')
+    +`<details class="scMethod bowlMethod"><summary>How these work <span aria-hidden="true">ⓘ</span></summary><div><p><b>Model forecast</b> is the model's own read of the game, the same number as on the Games tab. Bowls further out show a <b>Rating estimate</b> until the model publishes one: the gap between the two Matchday power ratings on a neutral field, the rule the Matchup tool and the playoff odds use.</p><p>Neither knows which players sit out a bowl for the draft or the transfer portal, so bowl games are harder to call than the regular season. The playoff games are in the bracket above.</p><p>Once a bowl is played, its card shows the pick that was locked an hour before kickoff, never a number worked out after the result.</p><p>Matchups and scores come from NCAA.com's public scoreboard.${rated<games.length?` ${games.length-rated} game${games.length-rated===1?' has':'s have'} a team without a Matchday rating, so no chance is shown.`:''}</p></div></details></section>`;
+  (host.querySelector('.cfpShell')||host).insertAdjacentHTML('beforeend',html);
+}
 function renderBracket(){
   const host=$('#view-bracket');
   if(!host)return;

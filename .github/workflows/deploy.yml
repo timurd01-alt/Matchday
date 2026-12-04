@@ -415,6 +415,11 @@ jobs:
           # sitemap is copied because it appends to it. A failure here must
           # not take the app down with it, so it warns instead of failing.
           python build_static_pages.py _site || echo "::warning::static pages were not built; the app itself is unaffected"
+          # Bowl season for the CFP Playoff tab: every FBS bowl from NCAA.com's
+          # free postseason board (no provider quota). Empty until the
+          # pairings are announced; the tab draws nothing for an empty file.
+          # Writes _site/bowls_ncaaf.json.
+          python bowl_slate.py _site || echo "::warning::bowl slate was not built; the CFP tab simply omits it"
 
       - name: Stamp asset URLs with this commit's SHA (cache-busting)
         run: |

@@ -107,6 +107,39 @@ class BuiltSite(unittest.TestCase):
         self.assertEqual({k: c["path"] for k, c in bsp.SPORTS.items()},
                          {"ncaaf": "college-football", "ncaam": "college-basketball"})
 
+    def test_last_season_comes_from_the_archive_and_never_double_files_a_game(self):
+        self.assertEqual(bsp._previous_label("ncaam", 2027), "2025-26")
+        self.assertEqual(bsp._previous_label("ncaaf", 2026), "2025-26")
+        teams = (self.snap.get("MATCHDAY_NCAAM_RANKINGS") or {}).get("rankings") or []
+        past = bsp.load_past_season("ncaam", 2027, teams, ROOT / "archive" / "games")
+        if not past:
+            self.skipTest("no 2025-26 basketball archive in this checkout")
+        # Nearly every rated team is placed; a name the matcher cannot place is
+        # left out rather than guessed.
+        self.assertGreaterEqual(len(past["games"]), len(teams) - 5)
+        # A game lands on at most two teams' pages, one per side, with the
+        # score mirrored.
+        seen = {}
+        for name, games in past["games"].items():
+            for g in games:
+                key = (g["date"], frozenset((name, g["opponent"])), frozenset((g["for"], g["against"])))
+                seen[key] = seen.get(key, 0) + 1
+        self.assertLessEqual(max(seen.values()), 2)
+        page = next(html for path, html in self.pages.items() if path.startswith("/college-basketball/teams/")
+                    and "Last season, 2025-26" in html)
+        self.assertIn("Longest win streak", page)
+
+    def test_four_factor_ranks_run_in_the_helpful_direction(self):
+        sport = bsp.Sport("ncaam", self.snap)
+        if not sport.factor_rank.get("efg"):
+            self.skipTest("no basketball profiles in this snapshot")
+        best = lambda k: min(sport.factor_rank[k], key=sport.factor_rank[k].get)
+        prof = sport.profiles
+        values = [p["tov_rate"] for n, p in prof.items() if n in sport.factor_rank["tov_rate"]]
+        self.assertEqual(prof[best("tov_rate")]["tov_rate"], min(values))
+        values = [p["def_tov_rate"] for n, p in prof.items() if n in sport.factor_rank["def_tov_rate"]]
+        self.assertEqual(prof[best("def_tov_rate")]["def_tov_rate"], max(values))
+
     def test_no_internal_link_is_broken(self):
         broken = set()
         for html in self.pages.values():

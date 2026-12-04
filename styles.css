@@ -4749,3 +4749,29 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .rsShareAct.rsSharePrimary{background:var(--signal);border-color:var(--signal);color:var(--bg)}
 .rsShareAct:disabled{opacity:.45;cursor:default}
 .rsShareStatus{margin:0;min-height:1.2em;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
+
+/* Bowl season (CFP Playoff tab). Same tile surface as First four out. */
+.bowlSlate{margin-top:24px}
+.bowlHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
+.bowlHead h3{margin:0;color:var(--signal);font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.08em;text-transform:uppercase}
+.bowlHead span{color:var(--muted);font-family:var(--mono);font-size:var(--fs-xs)}
+.bowlGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.bowlGrid>.bowlCard:last-child:nth-child(4n+1){grid-column:span 4}
+.bowlGrid>.bowlCard:last-child:nth-child(4n+2){grid-column:span 3}
+.bowlGrid>.bowlCard:last-child:nth-child(4n+3){grid-column:span 2}
+.bowlCard{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px 14px;background:var(--bg2);border:1px solid var(--line2);border-radius:8px}
+.bowlTop{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-family:var(--mono);font-size:var(--fs-2xs);letter-spacing:.04em;text-transform:uppercase}
+.bowlTag{color:var(--muted);text-align:right}
+.bowlTag.isModel{color:var(--signal)}
+.bowlTeam{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0}
+.bowlTeam .teamMark{width:28px;height:28px;overflow:hidden;display:grid;place-items:center;background:#e4eae5;border-radius:5px}
+.bowlName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-md);font-weight:var(--fw-semibold)}
+.bowlPct,.bowlScore{font-family:var(--mono);font-size:var(--fs-lg);font-weight:var(--fw-bold);color:var(--win)}
+.bowlPct small{font-size:var(--fs-2xs);margin-left:1px}
+.bowlPct.isNone{color:var(--muted)}
+.bowlScore{color:var(--muted)}
+.bowlTeam.isWin .bowlName,.bowlTeam.isWin .bowlScore{color:var(--text)}
+.bowlMore{display:block;min-height:44px;margin:12px auto 0;padding:0 18px;background:transparent;border:1px solid var(--line2);border-radius:6px;color:var(--signal);font-family:var(--mono);font-size:var(--fs-sm);font-weight:var(--fw-semibold);cursor:pointer}
+.bowlMethod{margin-top:12px}
+@media(max-width:1100px){.bowlGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bowlGrid>.bowlCard:last-child:nth-child(4n+1),.bowlGrid>.bowlCard:last-child:nth-child(4n+2),.bowlGrid>.bowlCard:last-child:nth-child(4n+3){grid-column:auto}.bowlGrid>.bowlCard:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:520px){.bowlGrid{grid-template-columns:minmax(0,1fr)}.bowlGrid>.bowlCard:last-child:nth-child(odd){grid-column:auto}}

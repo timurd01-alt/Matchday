@@ -1,5 +1,7 @@
 # Matchday provider compliance notes
 
+Reviewed: 2026-12-03 (Build 1203J: the CFP Playoff tab lists every FBS bowl from NCAA.com's public postseason scoreboard through the same free ncaa-api relay already used for scores -- two teams, kickoff, status and score only, no names of bowls, logos, statistics or raw payload republished beyond the derived `bowls_ncaaf.json` the tab reads. No CFBD call is added: CFBD carries bowl names but every call is from the shared monthly allowance. Each game shows Matchday's own forecast or its own rating rule; no market price. Basketball team pages add last season's record and postseason finals from Matchday's own game archive (public final scores) and Division I ranks for the four factors, which are Matchday's own derived values.)
+
 Reviewed: 2026-12-03 (Build 1203H: each sport publishes two CSV downloads, `/<sport>/data/ratings.csv` and `/<sport>/data/record.csv`. They hold Matchday's own ratings, the locked picks with the model's own probability, the graded result and the final score (public facts). The market probability is deliberately left out: The Odds API terms bar raw or derived data as downloadable data files, and CBBD/CFBD DraftKings lines are never shown at all. No new provider calls, logos or payloads.)
 
 Reviewed: 2026-12-03 (Build 1203G, owner decision 2026-12-02: everything from

@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1203J",
+  "tag": "Feature",
+  "title": "Bowl season on the CFP Playoff tab; last season and four-factor ranks on basketball team pages",
+  "items": [
+   "CFP Playoff now lists every bowl game below the bracket once the pairings are announced, each with both teams' chances. Games the model has forecast show its forecast; bowls further out show a rating estimate from the two power ratings on a neutral field, labelled as such, until the model publishes one.",
+   "After a bowl is played, its card shows the final score and the pick that was locked before kickoff, never a number worked out afterwards.",
+   "Basketball team pages add Last season, 2025-26: the record, points scored and allowed, the longest win streak, and how the season ended, game by game through the postseason.",
+   "Each of the four factors on a basketball team page now shows where the team ranks among all 364 Division I teams, so 52% shooting reads as good or bad at a glance."
+  ]
+ },
+ {
   "date": "Build 1203I",
   "tag": "Feature",
   "title": "Learn: NET and quadrants, and filling out a bracket",
