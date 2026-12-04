@@ -4847,8 +4847,11 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .teamLink:hover{color:var(--signal)}
 .teamLink:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .teamLesson{color:var(--signal);font-weight:var(--fw-semibold)}
-.teamPast{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
-.teamPast .tpStatGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* The four tiles stretch to the height of the game list beside them, so the
+   left column never ends with an empty band under it. */
+.teamPast{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:stretch}
+.teamPast .tpStatGrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;align-content:stretch}
+.teamPast .tpStat{display:flex;flex-direction:column;justify-content:center}
 .teamExplain{margin:24px 0 0}
 .teamExplainBody{max-width:none}
 .teamFoot{margin:14px 0 0;color:var(--muted);font-size:var(--fs-sm)}
