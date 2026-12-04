@@ -4913,3 +4913,21 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .fixture .tname .teamNameText,.bkTeam b,.commTeam b,.pollTeamInner>span,.gamesSeeds b,li.hit>b,li>span>b.teamNameText,
 .rsDefenseBars .rsLogoName>span,.tmOpp .teamLink,.tmOpp>span,.homeStakesGame li>span>b{font-family:var(--sans);font-weight:var(--fw-semibold)}
 .tmOpp .teamLink,.tmOpp>span{font-size:var(--fs-base);color:var(--text)}
+/* Team page, Program history: count tiles, then milestones in two columns. */
+.tpHistory .tpHistTiles{margin-bottom:0}
+.tpHistory .tpMilesTop{margin-top:18px}
+.tpMiles{columns:2;column-gap:28px}
+.tpMiles.tpMilesOne{columns:1}
+.tpMile{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);break-inside:avoid;min-height:41px;font-size:var(--fs-md)}
+.tpMileYr{font-family:var(--mono);font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--muted)}
+.tpMileWhat{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;color:var(--text)}
+.tpMileWhat .tmOpp{gap:8px}
+.tpMileWin{font-style:normal;font-weight:var(--fw-semibold);color:var(--win)}
+.tpMileName{font-family:var(--sans);font-weight:var(--fw-semibold)}
+.tpMileScore{font-family:var(--mono);font-size:var(--fs-sm);color:var(--text)}
+.tpMilesMore{margin-top:6px}
+.tpMilesMore summary{cursor:pointer;padding:8px 0;font-family:var(--mono);font-size:var(--fs-xs);color:var(--signal)}
+@media(max-width:900px){.tpMiles{columns:1}}
+@media(max-width:600px){.tpHistory .tpHistTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tpHistory .tpHistTiles>.tpStat:first-child:nth-last-child(odd){grid-column:1/-1}}
+/* Team page: the column never grows past the screen; wide tables scroll in their own wrap. */
+.collegeResearch.teamPage{grid-template-columns:minmax(0,1fr)}
