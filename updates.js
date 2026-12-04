@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1204P",
+  "tag": "Feature",
+  "title": "Program history in words on every team page",
+  "items": [
+   "Every college football and men's basketball team page now opens its Program history with a short written history: what the program has won, why it matters, and the culture and people that define it.",
+   "Written by Matchday for all 134 football and 364 basketball teams, using each program's public history; the tiles and milestones below it are unchanged.",
+   "Basketball tournament records now also count Southern, California Baptist and IU Indianapolis correctly."
+  ]
+ },
+ {
   "date": "Build 1204O",
   "tag": "Feature",
   "title": "Bowl season: bowl names and the model's bowl record",
