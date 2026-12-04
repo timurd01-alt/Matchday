@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1204I",
+  "tag": "Design",
+  "title": "Team pages: opponent logos, fewer notes, even scouting cards",
+  "items": [
+   "Schedule, This week and How it ended now show each opponent's logo.",
+   "The explanatory notes under each block are gone; what still needs explaining sits in What these numbers mean at the bottom of the page.",
+   "Scouting read: three lines in every card (overall efficiency, the strongest factors, pace or the next weakest spot), so no card is left half empty."
+  ]
+ },
+ {
   "date": "Build 1204H",
   "tag": "Fix",
   "title": "Bigger headers on tall share cards; last-season tiles fill their column",
