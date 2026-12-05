@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205E",
+  "tag": "Model",
+  "title": "Basketball scores against non-Division I schools",
+  "items": [
+   "When a Division I team plays a Division II, NAIA or other non-Division I school, the projected margin now adds how far those games have beaten the projection so far this season, about 13 points. Those projections had the Division I team winning by 30 on average when it won by 43.",
+   "Games between two Division I teams are unchanged. The change was tested only on games played after the ones it learned from, and it cut the average miss on these games from about 20 points to 16."
+  ]
+ },
+ {
   "date": "Build 1205D",
   "tag": "Design",
   "title": "Scorecard in plain words",
