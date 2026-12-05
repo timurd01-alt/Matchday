@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205L",
+  "tag": "Design",
+  "title": "Roomier team pages, sharper matchup tags",
+  "items": [
+   "Team page blocks now sit apart with the same spacing as Research instead of touching.",
+   "Numbers, labels and notes in team page tiles are larger.",
+   "Home's matchup tag names the tightest tier both teams sit in: Top 5, Top 10 or Top 15 clash, and Top 25 clash otherwise."
+  ]
+ },
+ {
   "date": "Build 1205K",
   "tag": "Design",
   "title": "This week and Form end on the same line",
