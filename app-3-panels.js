@@ -681,30 +681,9 @@ function trdlabScorecard(){
   // object so the renderer reads one shape.
   return sport?{...sport,caveat:all.caveat,scope:all.scope}:null;
 }
-// The engine's caveat is addressed partly to whoever renders it -- it names its
-// own JSON fields. The warning is printed as written except for those
-// identifiers, which are swapped for the words the page uses for the same
-// numbers. Nothing is softened, dropped or reordered: a reader gets the same
-// sentence, and the structural half of the instruction ("never render the hit
-// rate on its own") is obeyed by the layout above rather than by editing it out.
-const SCORECARD_FIELD_WORDS={
-  hit_rate_pct:'the hit rate',
-  expected_hit_rate_pct:'what it expected to hit',
-  beat_market_pct:'how often it beat the price',
-  calibration_gap_points:'the calibration gap',
-};
-function scorecardCaveat(text){
-  let out=String(text||'');
-  // Longest field name first: hit_rate_pct is a substring of
-  // expected_hit_rate_pct, and replacing the short one first turns the long one
-  // into "expected_the hit rate".
-  Object.keys(SCORECARD_FIELD_WORDS).sort((a,b)=>b.length-a.length)
-    .forEach(k=>{out=out.split(k).join(SCORECARD_FIELD_WORDS[k])});
-  // The closing sentence is an instruction to whoever builds this page, not a
-  // fact about the record, and the layout above already obeys it. It is dropped
-  // from the reader's copy; nothing that describes the numbers is.
-  return out.replace(/\s*Never render[^.]*\.\s*$/,'').trim();
-}
+// The scorecard explains itself in Matchday's own plain words. The engine's
+// caveat and scope notes speak in betting terms (price, spread, break-even), so
+// the page states the same limits itself instead of printing them.
 // Scorecard. One anchor (the record), then three short sections. Explanation
 // lives behind "Methodology" rather than as prose between the numbers.
 function _scNum(v,d=1){const n=v==null?NaN:Number(v);return Number.isFinite(n)?n.toFixed(d):null;}
@@ -756,7 +735,7 @@ function _scBands(bands){
       +`<span class="scCalNums"><b>${ok?Math.round(hit)+'%':'—'}</b> / ${ok?Math.round(exp)+'%':'—'}</span>`
       +`<span class="scCalGap">${_scGap(b.calibration_gap_points,'')}</span></div>`;
   }).join('');
-  return `<section class="rsBlock rsSpan5">${rsTop('Calibration','graded',`${n} picks`)}`
+  return `<section class="rsBlock rsSpan5">${rsTop('Does 70% mean 70%?','graded',`${n} picks`)}`
     +`<div class="scCalKey"><span><i class="scCalFill"></i>Hit rate</span><span><i class="scCalExp"></i>Expected</span></div>`
     +`<div class="scCal">${rows}</div>`
     +`</section>`;
@@ -780,12 +759,12 @@ function _scMarket(vm,c,rec){
   const d=c&&c.available!==false?c.outright_disagreements:null;
   const lift=c?.underdog_lift_points;
   const stats=(d&&d.picks&&lift!=null)
-    ? _scCompare([['Underdog lean',`${lift>0?'+':''}${esc(lift)} pts`,`${esc(c.contested_underdogs??'—')} selections`],
-        ['Avg. price gap',`${esc(c.mean_divergence_points??'—')} pts`,'priced selections only'],
-        ['Model underdogs',`${esc(d.wins)}–${esc(d.losses)}`,'record vs market'],
-        ...(Number.isFinite(Number(vm?.disagreement_share_pct))?[['Different side',`${Number(vm.disagreement_share_pct).toFixed(1)}%`,'of priced picks']]:[])])
+    ? _scCompare([['Underdog lean',`${lift>0?'+':''}${esc(lift)} pts`,`vs the market, ${esc(c.contested_underdogs??'—')} close games`],
+        ['Average gap',`${esc(c.mean_divergence_points??'—')} pts`,"from the market's chance"],
+        ["Picked the market's underdog",`${esc(d.wins)}–${esc(d.losses)}`,'won–lost'],
+        ...(Number.isFinite(Number(vm?.disagreement_share_pct))?[['Picked the other team',`${Number(vm.disagreement_share_pct).toFixed(1)}%`,'of games the market rated']]:[])])
     : '';
-  const pairs=[['Agreed',vm?.agreed_with_market],['Disagreed',vm?.disagreed_with_market]]
+  const pairs=[['Same pick as',vm?.agreed_with_market],['Different pick from',vm?.disagreed_with_market]]
     .filter(([,b])=>b&&b.picks>0&&b.hit_rate_pct!=null&&Number.isFinite(Number(b.hit_rate_pct)));
   if(!stats&&!pairs.length)return '';
   // Agreed vs disagreed as bars: hit rate filled, expected as a tick. The
@@ -793,14 +772,14 @@ function _scMarket(vm,c,rec){
   const rows=pairs.map(([label,b])=>{
     const ci=Array.isArray(b.confidence_interval_pct)?b.confidence_interval_pct:null;
     const hit=Number(b.hit_rate_pct),exp=Number(b.expected_hit_rate_pct);
-    return `<div class="scVs"><div class="scVsHead"><b>${label} with the market</b><span>${esc(b.wins??'—')}–${esc(b.losses??'—')} · ${esc(b.picks??'—')} picks</span></div>`
+    return `<div class="scVs"><div class="scVsHead"><b>${label} the market</b><span>${esc(b.wins??'—')}–${esc(b.losses??'—')} · ${esc(b.picks??'—')} picks</span></div>`
       +`<div class="scVsBar"><i class="scVsTrack"><b style="width:${Math.max(0,Math.min(100,hit))}%"></b>${Number.isFinite(exp)?`<em style="left:${Math.max(0,Math.min(100,exp))}%"></em>`:''}</i>`
-      +`<span class="scVsNum"${ci?` title="95% CI ${_scNum(ci[0])}–${_scNum(ci[1])}%"`:''}><b>${_scPct(hit)}</b><small>hit · ${_scPct(exp)} expected</small></span>`
+      +`<span class="scVsNum"${ci?` title="95% CI ${_scNum(ci[0])}–${_scNum(ci[1])}%"`:''}><b>${_scPct(hit)}</b><small>right · ${_scPct(exp)} expected</small></span>`
       +`<span class="scVsGap">${_scGap(b.calibration_gap_points,'')}</span></div></div>`;
   }).join('');
   const share=Number(vm?.disagreement_share_pct);
-  const aside=unpriced?`<span title="${unpriced.missing} graded picks had no market price when the card locked. They count in the model record, not in these rows.">Priced at lock · ${unpriced.priced} of ${unpriced.total} picks</span>`:'';
-  return `<section class="rsBlock rsSpan12 scMarketBlock">${rsTop('Against the market','graded',aside)}`
+  const aside=unpriced?`<span title="${unpriced.missing} graded picks had no market chance when the pick froze. They count in the model record, not in these rows.">Market chance at lock · ${unpriced.priced} of ${unpriced.total} picks</span>`:'';
+  return `<section class="rsBlock rsSpan12 scMarketBlock">${rsTop('Same pick or different','graded',aside)}`
     +`<div class="rsSplit"><div class="rsSplitMain">${stats}`
     +`</div>`
     +(rows?`<div class="rsSplitSide">${rows}<div class="scRangeKey"><span><i class="scKeyFill"></i>Hit rate</span><span><i class="scKeyRef"></i>Expected</span></div></div>`:'')
@@ -892,18 +871,18 @@ function renderScore(){
   // Two fixed columns, not CSS columns: flowed text split wherever it
   // balanced, so a column could open on an unlabelled paragraph.
   const method=`<details class="scMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div class="scMethodGrid"><div class="scMethodCol">`
-    +`<p><b>Locking.</b> The latest forecast at or before 60 minutes to kickoff, and the market price then, are recorded and never changed. Only verified final results are graded.</p>`
-    +(unpriced?`<p><b>Missing prices.</b> A basketball card sometimes locks without a market price: the odds feed did not list the game, or had no price for it an hour before tip-off. ${unpriced.missing} of ${unpriced.total} graded picks have none. They count in the model record but not in Against the price or Against the market.</p>`:'')
-    +`<p><b>Model record</b> is wins over graded picks. <b>Expected</b> is the average probability the model gave its picks; the gap between the two is calibration.</p>`
-    +`<p><b>Against the price</b> is how often the model's probability beat the locked market price${Number.isFinite(priced)?` across ${priced} priced selections`:''}${bm&&bm.wins!=null?` <span class="nowrap">(${bm.wins}–${bm.losses}${bm.ties?`, ${bm.ties} tied`:''})</span>`:''}. Two forecasters on the same games are a coin flip at 50%.${vm.basis?` Price: ${esc(vm.basis)}.`:''}</p>`
-    +(lineMovement()?`<p><b>Did the market come around</b> looks back at graded games only. For the side the model picked, it compares the market's win chance at the first price recorded after the forecast was made with the last price before kickoff, from one source per game. A move toward the model's number means the market later agreed more with it. Moves before the forecast existed are not counted. It grades the model; it is not a betting record or advice (<a href="legal.html#not-gambling-advice">Legal</a>). Median time between the two prices: ${esc(lineMovement().median_hours_tracked??'—')} hours.</p>`:'')
-    +`<p><b>Intervals</b> are 95% confidence intervals; small samples move the point estimate a long way.</p>`
-    +`<p><b>Sample.</b> ${esc(totals.graded_selections??'—')} graded selections across ${esc(totals.locked_events??'—')} locked cards; a card can carry more than one selection.${pending?` ${pending} await a final score.`:''}</p>`
+    +`<p><b>Freezing.</b> Each pick freezes an hour before kickoff: the model's latest forecast, and the market's chance for the same team at that moment. Neither changes afterwards. Only confirmed final scores are graded.</p>`
+    +(unpriced?`<p><b>Missing market chance.</b> Some basketball picks freeze without one: the odds feed did not list the game, or had no number for it an hour before tip-off. ${unpriced.missing} of ${unpriced.total} graded picks have none. They count in the model record but not in Model vs. market or Same pick or different.</p>`:'')
+    +`<p><b>Model record</b> counts the picks that won. <b>Expected</b> is the average chance the model gave its own picks. When the model is honest about its confidence, the two land close together.</p>`
+    +`<p><b>Model vs. market</b> asks, game by game, whose chance was closer to what happened: the model's or the market's (scored by Brier score). Two equally good forecasters would each be closer half the time, so 50% is even${Number.isFinite(priced)?`. It covers ${priced} team forecasts`:''}${bm&&bm.wins!=null?` <span class="nowrap">(${bm.wins} closer, ${bm.losses} not${bm.ties?`, ${bm.ties} level`:''})</span>`:''}. The market's chance comes from the odds an hour before kickoff, adjusted so both teams add up to 100%. A tie goes to the market.</p>`
+    +(lineMovement()?`<p><b>Did the market come around</b> looks back at graded games only. For the team the model picked, it compares the market's chance just after the forecast was made with its chance just before kickoff, from one source per game. A move toward the model's number means the market came to agree with it more. Moves before the forecast existed are not counted. It grades the model and is not betting advice (<a href="legal.html#not-gambling-advice">Legal</a>). Typical time between the two: ${esc(lineMovement().median_hours_tracked??'—')} hours.</p>`:'')
+    +`<p><b>95% range.</b> Where the true number most likely sits. Small samples make it wide.</p>`
+    +`<p><b>Sample.</b> ${esc(totals.graded_selections??'—')} graded team forecasts across ${esc(totals.locked_events??'—')} frozen games; a game can count once for each team.${pending?` ${pending} await a final score.`:''}</p>`
     +`</div><div class="scMethodCol">`
-    +(sc.caveat?`<p><b>Hit rate.</b> ${esc(scorecardCaveat(sc.caveat))}</p>`:'')
-    +(scope.winner_note?`<p><b>It predicts ${esc(scope.predicts||'who wins')}.</b> ${esc(scope.winner_note)}</p>`:'')
-    +(scope.spread_note?`<p><b>It does not predict ${esc(scope.does_not_predict||'the spread')}.</b> ${esc(scope.spread_note)}</p>`:'')
-    +(scope.conviction_note?`<p><b>Edge.</b> ${esc(scope.conviction_note)}</p>`:'')
+    +`<p><b>Read the hit rate with care.</b> Most picks are clear favorites, so the model expects to win most of them. Read the hit rate next to Expected, and next to Model vs. market${Number(vm.beat_market_pct)<50?', which is below 50% so far':''}.</p>`
+    +`<p><b>It predicts who wins.</b> Every record on this page is straight-up: did the team the model favored win the game.</p>`
+    +`<p><b>The margin is not graded here.</b> How much a team wins by is a different question from who wins, and a forecast cannot see a coach empty the bench at 42–0.</p>`
+    +(Number(sc.conviction?.underdog_lift_points)>=1?`<p><b>Where it differs.</b> In close games the model rates the underdog about ${esc(Math.round(Number(sc.conviction.underdog_lift_points)))} points higher than the market does. That is a view on who is underrated, not proof that it is right more often.</p>`:'')
     +(TEAM_PAGE_PATHS[String(DATA.comp_key||'').toLowerCase()]?`<p><b>Download.</b> <a class="tpPageLink" href="/${TEAM_PAGE_PATHS[String(DATA.comp_key||'').toLowerCase()]}/data/">Every graded pick and the ratings as CSV <span aria-hidden="true">→</span></a></p>`:'')
     +`</div></div></details>`;
   const reportable=sc.reportable===false
@@ -918,10 +897,10 @@ function renderScore(){
     +(ci?`<div><dt>95% CI</dt><dd>${_scNum(ci[0])}–${_scNum(ci[1])}%</dd></div>`:'')+`</dl>`
     +_scRange({value:rec.hit_rate_pct,ref:rec.expected_hit_rate_pct,lo:ci?.[0],hi:ci?.[1],min:50,max:100,refLabel:'Expected'})
     +`<div class="scRangeKey"><span><i class="scKeyDot"></i>Hit rate</span><span><i class="scKeyRef"></i>Expected</span>${ci?'<span><i class="scKeyBand"></i>95% range</span>':''}</div></section>`;
-  const price=`<section class="rsBlock rsSpan5">${rsTop('Against the price','graded',Number.isFinite(priced)?`${priced} priced selections`:'')}`
-    +_scCompare([['Actual',_scPct(vm.beat_market_pct)],['Expected',bm?_scPct(bm.expected_hit_rate_pct):'50.0%'],['Difference',bm?_scGap(bm.calibration_gap_points):'—']])
-    +_scRange({value:vm.beat_market_pct,ref:50,lo:bmCi?.[0],hi:bmCi?.[1],min:0,max:100,refLabel:'Coin flip',leftLabel:'← Market better',rightLabel:'Matchday better →'})
-    +`<div class="scRangeKey"><span><i class="scKeyDot"></i>Beat the price</span><span><i class="scKeyRef"></i>Coin flip</span>${bmCi?'<span><i class="scKeyBand"></i>95% range</span>':''}</div>`
+  const price=`<section class="rsBlock rsSpan5">${rsTop('Model vs. market','graded',Number.isFinite(priced)?`${priced} team forecasts`:'')}`
+    +_scCompare([['Model closer',_scPct(vm.beat_market_pct)],['Even',bm?_scPct(bm.expected_hit_rate_pct):'50.0%'],['Difference',bm?_scGap(bm.calibration_gap_points):'—']])
+    +_scRange({value:vm.beat_market_pct,ref:50,lo:bmCi?.[0],hi:bmCi?.[1],min:0,max:100,refLabel:'Even',leftLabel:'← Market closer',rightLabel:'Model closer →'})
+    +`<div class="scRangeKey"><span><i class="scKeyDot"></i>Model closer</span><span><i class="scKeyRef"></i>Even</span>${bmCi?'<span><i class="scKeyBand"></i>95% range</span>':''}</div>`
     +`</section>`;
   const grid=(...cells)=>{const c=cells.filter(Boolean);return c.length?`<div class="rsRow">${c.join('')}</div>`:''};
   const part=typeof rsPart==='function'?rsPart:(n,l,b)=>b;
@@ -929,8 +908,8 @@ function renderScore(){
     +`<div class="scIntro">${method}</div>`+reportable
     +`<section class="collegeResearch scorecardPage">`
     +part('01','The record',grid(record,price))
-    +part('02','Against the market',grid(_scMarket(vm,sc.conviction,rec))+grid(_scMovement(lineMovement())))
-    +part('03','Calibration and results',grid(_scBands(sc.by_confidence),_scRecent(sc.recent||[])))
+    +part('02','Model and market',grid(_scMarket(vm,sc.conviction,rec))+grid(_scMovement(lineMovement())))
+    +part('03','Confidence and results',grid(_scBands(sc.by_confidence),_scRecent(sc.recent||[])))
     +`</section>`;
 }
 function highlightFavoriteRows(){if(!favoriteTeam())return;document.querySelectorAll('.gtable .gteam').forEach(cell=>{if(teamKey(cell.dataset.team||cell.textContent).includes(teamKey(favoriteTeam())))cell.closest('tr')?.classList.add('favoriteTeamRow')})}

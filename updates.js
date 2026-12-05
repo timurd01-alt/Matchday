@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205D",
+  "tag": "Design",
+  "title": "Scorecard in plain words",
+  "items": [
+   "Against the price is now Model vs. market: game by game, whose chance was closer to what happened, with 50% as even.",
+   "The market section reads Same pick or different, with plainer labels: underdog lean, average gap from the market's chance, picks of the market's underdog and picks of the other team.",
+   "Calibration is now Does 70% mean 70%?, under Confidence and results.",
+   "Methodology is rewritten in everyday language, with no betting terms."
+  ]
+ },
+ {
   "date": "Build 1205C",
   "tag": "Fix",
   "title": "Phone bars, View all games, fuller football week",
