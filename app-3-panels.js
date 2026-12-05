@@ -735,7 +735,7 @@ function _scBands(bands){
       +`<span class="scCalNums"><b>${ok?Math.round(hit)+'%':'—'}</b> / ${ok?Math.round(exp)+'%':'—'}</span>`
       +`<span class="scCalGap">${_scGap(b.calibration_gap_points,'')}</span></div>`;
   }).join('');
-  return `<section class="rsBlock rsSpan5">${rsTop('Does 70% mean 70%?','graded',`${n} picks`)}`
+  return `<section class="rsBlock rsSpan5">${rsTop('Calibration','graded',`${n} picks`)}`
     +`<div class="scCalKey"><span><i class="scCalFill"></i>Hit rate</span><span><i class="scCalExp"></i>Expected</span></div>`
     +`<div class="scCal">${rows}</div>`
     +`</section>`;
@@ -874,6 +874,7 @@ function renderScore(){
     +`<p><b>Expected.</b> The model's average confidence in its picks. Near the hit rate means honest confidence.</p>`
     +`<p><b>Model vs. market.</b> Whose chance was closer to the result, game by game (Brier score). 50% is even; ties go to the market.</p>`
     +(lineMovement()?`<p><b>Did the market follow Matchday.</b> After a pick was published, whether the market's chance for that team rose toward Matchday's before kickoff. Graded games only; not betting advice (<a href="legal.html#not-gambling-advice">Legal</a>).</p>`:'')
+    +`<p><b>Calibration.</b> Whether picks given 70% won about 70% of the time.</p>`
     +`<p><b>95% range.</b> Where the true number likely sits.</p>`
     +`</div><div class="scMethodCol">`
     +`<p><b>Sample.</b> ${esc(totals.graded_selections??'—')} team forecasts across ${esc(totals.locked_events??'—')} games.${pending?` ${pending} await a final.`:''}</p>`
@@ -906,7 +907,7 @@ function renderScore(){
     +`<section class="collegeResearch scorecardPage">`
     +part('01','The record',grid(record,price))
     +part('02','The market',grid(_scMarket(vm,sc.conviction,rec))+grid(_scMovement(lineMovement())))
-    +part('03','Results',grid(_scBands(sc.by_confidence),_scRecent(sc.recent||[])))
+    +part('03','Calibration and results',grid(_scBands(sc.by_confidence),_scRecent(sc.recent||[])))
     +`</section>`;
 }
 function highlightFavoriteRows(){if(!favoriteTeam())return;document.querySelectorAll('.gtable .gteam').forEach(cell=>{if(teamKey(cell.dataset.team||cell.textContent).includes(teamKey(favoriteTeam())))cell.closest('tr')?.classList.add('favoriteTeamRow')})}
