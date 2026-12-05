@@ -497,7 +497,9 @@ feeds; no new provider, endpoint family, raw-feed display, or redistribution beh
   the top-3-per-category leaderboard is written to the public JSON payload;
   full per-player stat objects stay in-process, consistent with the
   no-bulk-download rule above.
-- **Highlightly (reviewed 2026-12-05, not yet integrated):** free Basic plan,
+- **Highlightly (reviewed 2026-12-05; not used -- owner decision 2026-12-05,
+  key deleted, because its box rows cannot go into the public game archive).
+  The rules below apply if it is ever reconsidered:** free Basic plan,
   100 requests per UTC day on **each** sport host (`basketball.highlightly.net`,
   `american-football.highlightly.net`), key sent as `x-rapidapi-key`. One
   account and one key only: a second free account to multiply the quota would
