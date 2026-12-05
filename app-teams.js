@@ -481,7 +481,17 @@ function teamPageHTML(row,table){
   // full-width block of its own: beside the chart, the week's few lines left
   // a column 40% empty.
   const why=typeof ratingWhyHTML==='function'?ratingWhyHTML(row,table):'',games=teamGamesRows(name),form=teamFormHTML(name,games.results);
-  const nowRow=(why||form?`<section class="rsBlock rsSpan12 teamWeek"><div class="teamWeekGrid${why&&form?'':' teamWeekOne'}">${why?`<div>${why}</div>`:''}${form?`<div>${form}</div>`:''}</div></section>`:'')
+  // Football plays once a week, so "This week" was one line beside three form
+  // strips and left the column half empty. The most recent earlier finals fill
+  // it to three lines, the same depth a basketball week usually has.
+  const weekMs=(typeof ratingWeekGames==='function'?ratingWeekGames(name,table):[]).map(g=>Date.parse(g.played_on)).filter(Number.isFinite);
+  const earlierNeed=why?Math.max(0,3-(why.match(/tpRecentRow/g)||[]).length):0;
+  const earlier=games.results.filter(r=>Number.isFinite(r.ms)&&!weekMs.some(ms=>Math.abs(ms-r.ms)<3*86400e3)).slice(0,earlierNeed).map(r=>{
+    const home=r.home===name,mine=home?r.home_score:r.away_score,theirs=home?r.away_score:r.home_score,won=r.winner===name,opp=home?r.away:r.home;
+    return `<div class="tpRecentRow"><i class="tpDot ${won?'W':'L'}">${won?'W':'L'}</i><span class="tmOpp">${teamMark(opp,'tmOppMark')}<span>${home||r.neutral?'vs':'@'} ${esc(opp)}</span></span><b>${Math.round(mine)}-${Math.round(theirs)}</b><span class="tpFaint">${r.model!=null?`model ${ratingChancePct(r.model)}`:'no locked pick'}</span></div>`;
+  }).join('');
+  const whyAll=why+(earlier?`<div class="tpSeclbl">Earlier</div>${earlier}`:'');
+  const nowRow=(why||form?`<section class="rsBlock rsSpan12 teamWeek"><div class="teamWeekGrid${why&&form?'':' teamWeekOne'}">${why?`<div>${whyAll}</div>`:''}${form?`<div>${form}</div>`:''}</div></section>`:'')
     +(chart?`<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Rating this season</h3></div>${chart}</section>`:'');
   const part=(num,label,body)=>body?`<div class="rsPart"><h2 class="rsPartHead"><span>${num}</span>${label}</h2>${body}</div>`:'';
   const parts=[
