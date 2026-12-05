@@ -1036,7 +1036,7 @@ function homeLatestReactionHTML(){
   // The builder orders published entries newest first; drafts never enter this feed.
   const post=(window.MATCHDAY_REACTIONS||[])[0];
   if(!post)return '';
-  const date=new Date(post.date+'T12:00:00').toLocaleDateString(uiLocale(),{month:'long',day:'numeric',year:'numeric'});
+  const date=new Date(post.date+'T12:00:00').toLocaleDateString(typeof uiLocale==='function'?uiLocale():'en-US',{month:'long',day:'numeric',year:'numeric'});
   const href='reactions/'+encodeURIComponent(post.slug)+'.html';
   return `<section class="homeLatestReaction reactionCard" aria-labelledby="homeReactionTitle"><div class="reactionKicker">LATEST REACTION · <time datetime="${esc(post.date)}">${esc(date)}</time></div><h2 id="homeReactionTitle"><a href="${esc(href)}">${esc(post.title)}</a></h2><p>${esc(post.summary)}</p><div class="homeReactionLinks"><a class="reactionRead" href="${esc(href)}" aria-label="Read reaction: ${esc(post.title)}">Read reaction <span aria-hidden="true">↗</span></a><a class="reactionRead" href="?view=reactions">All reactions <span aria-hidden="true">→</span></a></div></section>`;
 }
