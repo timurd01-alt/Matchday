@@ -1595,6 +1595,22 @@ function teamSnap(team,side,comp){return `<div class="teamSnap ${side==='away'?'
 /* dedup */
 function _v15RenderLeagueTable(st,host){const seen=new Set(),teams=[];(st||[]).forEach(g=>(g.teams||[]).forEach(t=>{const key=String(t.name||t.code||'').toLowerCase();if(key&&!seen.has(key)){seen.add(key);teams.push(t)}}));teams.sort((a,b)=>(Number(a.pos)||999)-(Number(b.pos)||999)||(Number(b.pts)||0)-(Number(a.pts)||0)||(Number(b.gd)||0)-(Number(a.gd)||0));host.innerHTML=`<div class="vhead">Table</div><div class="tablewrap leagueTableWrap"><div class="groupHead">${esc(DATA.competition||'League table')}<span>${teams.length} clubs · full table</span></div><table class="gtable"><thead><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th><th>Form</th></tr></thead><tbody>${teams.map((t,i)=>{const q=t.qual?`<span class="qbadge ${esc(t.qual.status||'')}" title="${esc(t.qual.note||'')}">${esc(t.qual.status||t.qual.note||'')}</span>`:'';return `<tr><td><div class="gteam teamClickable" data-team="${esc(t.name||'')}" onclick="openTeamModal(this.dataset.team)"><span class="pos">${t.pos||i+1}</span><span class="code">${esc(t.code||'')}</span>${esc(t.name||'')} ${q}</div></td><td>${t.pld??'—'}</td><td>${t.w??'—'}</td><td>${t.d??'—'}</td><td>${t.l??'—'}</td><td>${t.gf??'—'}</td><td>${t.ga??'—'}</td><td>${t.gd??'—'}</td><td><b>${t.pts??'—'}</b></td><td class="form">${esc(String(t.form||'').slice(-5))}</td></tr>`}).join('')}</tbody></table></div>`}
 function renderStandings(){renderGroups()}
+// Standings search: a team name keeps its row (and its conference table); the
+// conference picker shows one table. Rows are hidden, never re-rendered, so
+// typing keeps focus.
+let STANDINGS_FILTER={q:'',conf:''};
+function standingsFilter(k,v){STANDINGS_FILTER[k]=String(v||'');standingsApplyFilter()}
+function standingsApplyFilter(){
+  const host=$('#view-standings');if(!host)return;
+  const q=STANDINGS_FILTER.q.trim().toLowerCase();let shown=0;
+  host.querySelectorAll('.tablewrap').forEach(w=>{
+    const conf=w.querySelector('.groupHead')?.textContent.trim()||'';
+    let rows=0;
+    w.querySelectorAll('tbody tr').forEach(tr=>{const name=(tr.querySelector('.gteam')?.dataset.team||tr.textContent).toLowerCase(),on=!q||name.includes(q);tr.hidden=!on;if(on)rows++});
+    const on=(!STANDINGS_FILTER.conf||conf===STANDINGS_FILTER.conf)&&rows>0;w.hidden=!on;if(on)shown++;
+  });
+  const none=host.querySelector('.standingsNone');if(none)none.hidden=shown>0;
+}
 function basketballAverageCells(){
   const teams=new Map(),aliases=new Map();
   const games=typeof MATCHDAY_BASKETBALL_BOX_TOTALS==='undefined'?{}:MATCHDAY_BASKETBALL_BOX_TOTALS.box_averages||{};
@@ -1863,7 +1879,10 @@ renderGroups=function(){
   document.querySelectorAll('#view-groups .gtable:not(.officialPollTable) tbody tr').forEach(tr=>{
     const name=tr.querySelector('.gteam')?.dataset.team||'';
     const cell=tr.children[1];
-    const sos=bySos[teamKey(name)];
+    // Standings rows carry the short school name ("Wake Forest"), the ratings
+    // the full one, so an exact key alone left every SoS tag off.
+    let sos=bySos[teamKey(name)];
+    if(!Number.isFinite(sos)&&name&&typeof bbNameMatches==='function'){const row=(table?.rankings||[]).find(r=>bbNameMatches(r.name,name));if(row&&Number.isFinite(Number(row.sos)))sos=Number(row.sos)}
     if(cell&&Number.isFinite(sos)&&!cell.querySelector('.sosTag')){
       const tag=document.createElement('i');
       tag.className='sosTag';tag.textContent='SoS '+sos.toFixed(2);
@@ -1902,6 +1921,13 @@ renderGroups=function(){
   // and 'auto' keeps the measured height once a table has been drawn.
   conferenceTables.forEach(table=>{table.style.containIntrinsicSize=`auto ${75+45*table.querySelectorAll('tbody tr').length}px`;standingsHost.appendChild(table)});
   if(!conferenceTables.length)standingsHost.insertAdjacentHTML('beforeend','<div class="empty">No conference standings available yet.</div>');
+  else{
+    const confs=conferenceTables.map(t=>t.querySelector('.groupHead')?.textContent.trim()).filter(Boolean);
+    if(STANDINGS_FILTER.conf&&!confs.includes(STANDINGS_FILTER.conf))STANDINGS_FILTER.conf='';
+    standingsHost.querySelector('.hint')?.insertAdjacentHTML('afterend',`<div class="teamsTools standingsTools"><label class="teamsSearch"><span class="srOnly">Find a team</span><input type="search" placeholder="Find a team" value="${esc(STANDINGS_FILTER.q)}" oninput="standingsFilter('q',this.value)" autocomplete="off"></label><label><span class="srOnly">Conference</span><select onchange="standingsFilter('conf',this.value)"><option value="">All conferences</option>${confs.map(c=>`<option value="${esc(c)}"${c===STANDINGS_FILTER.conf?' selected':''}>${esc(c)}</option>`).join('')}</select></label></div>`);
+    standingsHost.insertAdjacentHTML('beforeend','<p class="empty standingsNone" hidden>No team matches.</p>');
+    standingsApplyFilter();
+  }
   const conferenceLabel=host.querySelector('[data-ranking-section="conferences"]');
   if(conferenceLabel?.nextElementSibling?.classList.contains('hint'))conferenceLabel.nextElementSibling.remove();
   conferenceLabel?.remove();
@@ -2195,7 +2221,7 @@ function trdlabNoReadPanel(){
 }
 function _bbNum(v){const n=Number(v);return Number.isFinite(n)?n:null;}
 function _bbPct(v,d=1){const n=_bbNum(v);return n==null?'\u2014':Math.min(99.9,n).toFixed(d)+'%';}
-function _bbStamp(v){const t=Date.parse(v||'');return Number.isFinite(t)?new Date(t).toLocaleString():'';}
+function _bbStamp(v){const t=Date.parse(v||'');return Number.isFinite(t)?new Date(t).toLocaleString(uiLocale()):'';}
 /* TRDLab's projected final, oriented to this fixture by team name (the
    handoff's home/away can be the reverse of the board's). */
 function projectedPoints(m,p){

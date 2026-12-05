@@ -39,7 +39,7 @@ class ResearchShareTests(unittest.TestCase):
 
     def test_every_card_kind_has_a_button_on_the_page(self):
         kinds = re.findall(r"^\s{2}(\w+):\{title:", self.src, re.M)
-        self.assertEqual(sorted(kinds), ["cfp", "contender", "defence", "efficiency", "game", "heat", "rating"])
+        self.assertEqual(sorted(kinds), ["bracketology", "cfp", "contender", "defence", "efficiency", "game", "heat", "matchup", "rating"])
         for kind in ("'contender'", "'heat'", "'defence'"):
             self.assertIn(f"'',{kind})", self.views)
         # rating and efficiency come through rsZoomBlock's chart kind.
@@ -52,6 +52,12 @@ class ResearchShareTests(unittest.TestCase):
         self.assertIn("function gameShareSpec(id)", panels)
         self.assertIn("rsShareBtn('cfp')", features)
         self.assertIn("function cfpShareSpec()", features)
+        # Build 1205M: the Rankings matchup tool and basketball Bracketology.
+        bracketology = (root / "app-bracketology.js").read_bytes().decode("utf-8")
+        self.assertIn("rsShareBtn('matchup')", features)
+        self.assertIn("function matchupShareSpec()", features)
+        self.assertIn("rsShareBtn('bracketology')", bracketology)
+        self.assertIn("function shareSpec()", bracketology)
 
     def test_zoomed_images_show_logos_only(self):
         # Build 1201G: gray dots for teams past the logo cut read as stray

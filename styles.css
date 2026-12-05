@@ -1464,7 +1464,12 @@ body.modalOpen{overflow:hidden}.matchModal{position:fixed;inset:0;z-index:99;dis
 @media(max-width:520px){.fixturePager{align-items:stretch;flex-direction:column;text-align:center}.fixturePager .actionbtn{min-height:44px}}
 
 /* Release polish: clearer interaction, stronger metadata, calmer small screens. */
-.card{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}.card:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.card{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+/* Game-card star: follows a team (Home's Your team list); a followed team's cards carry the lime edge. */
+.wstar{appearance:none;background:none;border:0;padding:2px 4px;margin:-2px 0;cursor:pointer;color:var(--muted);font-size:var(--fs-md);line-height:1}.wstar:hover,.wstar:focus-visible{color:var(--text)}.wstar.on{color:var(--signal)}
+.card.favCard{border-color:color-mix(in srgb,var(--signal) 45%,var(--line));box-shadow:inset 3px 0 0 var(--signal)}
+.starMenu{position:absolute;z-index:60;display:grid;min-width:220px;padding:6px;background:var(--panel2);border:1px solid var(--line2);border-radius:var(--r);box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.starMenu button{display:flex;gap:8px;align-items:center;padding:9px 10px;min-height:40px;background:none;border:0;border-radius:4px;color:var(--text);font:var(--fs-sm) var(--sans);text-align:left;cursor:pointer}.starMenu button:hover,.starMenu button:focus-visible{background:var(--bg2)}.starMenu button i{color:var(--signal);font-style:normal}.card:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 10px 24px rgba(0,0,0,.18)}
 #view-matches .metarow,#view-results .metarow{color:var(--muted)}#view-matches .tsub,#view-results .tsub,#view-matches .kick,#view-results .kick{color:color-mix(in srgb,var(--muted) 88%,var(--text))}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 
@@ -4946,3 +4951,5 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .tpStory{margin-bottom:16px}
 .tpStory p{margin:0 0 10px;font-size:var(--fs-md);line-height:1.6;color:var(--text)}
 .tpStory p:last-child{margin-bottom:0}
+.matchupHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.matchupHead .seclbl{flex:1;min-width:0}.matchupHead .rsShareBtn{margin:0 0 8px}
+#view-standings .tablewrap[hidden],#view-standings tbody tr[hidden]{display:none}.standingsTools{margin-top:4px}
