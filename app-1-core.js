@@ -1746,8 +1746,10 @@ function gamesFeaturedHTML(read){
 }
 // Home has no fixture board of its own, so "View all games" opens the Games
 // view; where the board is on the same page, it scrolls to it instead.
+// Only the open view counts: every view keeps a layout box, so offsetParent
+// once found the hidden Games board from Home and the click did nothing.
 function openAllGames(){
-  const board=[...document.querySelectorAll('.gamesFixtureBoard')].find(b=>b.offsetParent);
+  const board=VIEW==='matches'&&document.querySelector('#view-matches .gamesFixtureBoard');
   if(board){board.scrollIntoView({behavior:prefersReducedMotion()?'auto':'smooth'});return}
   setView('matches');
 }
