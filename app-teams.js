@@ -237,12 +237,12 @@ function teamFormHTML(name,results){
   const seq=list=>list.slice().reverse().map(r=>r.winner===name?'W':r.winner?'L':'D').join('');
   // Conference games: the opponent is rated in the same conference. Independents have none.
   const conf=teamsRated(name)?.conference,inConf=r=>{const opp=r.home===name?r.away:r.home;return teamsRated(opp)?.conference===conf};
-  const p={form:seq(results),formHome:seq(results.filter(r=>r.home===name&&!r.neutral)),formAway:seq(results.filter(r=>r.away===name&&!r.neutral)),
+  const p={form:seq(results),formHome:seq(results.filter(r=>r.home===name&&!r.neutral)),formAway:seq(results.filter(r=>r.away===name&&!r.neutral)),formNeutral:seq(results.filter(r=>r.neutral)),
     formConf:conf&&!/independent/i.test(conf)?seq(results.filter(inConf)):''};
   // Each strip ends with its record, so the row reads without counting dots.
   const row=(label,str)=>{const d=String(str||'').replace(/[^WLD]/gi,'').toUpperCase();if(!d)return '';const w=(d.match(/W/g)||[]).length,l=(d.match(/L/g)||[]).length;
     return `<div class="tpFormRow"><span class="tpFormLbl">${esc(label)}</span><span class="tpFormDots">${d.split('').map(r=>`<i class="tpDot ${r}">${esc(r)}</i>`).join('')}</span><b class="tpFormRec">${w}–${l}</b></div>`};
-  const rows=row('Overall',p.form)+row('Home',p.formHome)+row('Away',p.formAway)+row('Conference',p.formConf);
+  const rows=row('Overall',p.form)+row('Home',p.formHome)+row('Away',p.formAway)+row('Neutral',p.formNeutral)+row('Conference',p.formConf);
   return rows?`<div class="tpSeclbl">Form <span class="tpFaint">· oldest to newest</span></div>${rows}`:'';
 }
 /* Scouting read: a written take on how the team wins, from the same numbers
@@ -530,16 +530,16 @@ function teamPageHTML(row,table){
   // full-width block of its own: beside the chart, the week's few lines left
   // a column 40% empty.
   const why=typeof ratingWhyHTML==='function'?ratingWhyHTML(row,table):'',games=teamGamesRows(name),form=teamFormHTML(name,games.results);
-  // Football plays once a week, so "This week" was one line beside three form
-  // strips and left the column half empty. The most recent earlier finals fill
-  // it to three lines, the same depth a basketball week usually has.
+  // The two columns are one table: every week line and every form strip is the
+  // same row height, so the week list takes exactly as many earlier finals as
+  // it needs to match the form strips and both columns end on the same line.
   const weekMs=(typeof ratingWeekGames==='function'?ratingWeekGames(name,table):[]).map(g=>Date.parse(g.played_on)).filter(Number.isFinite);
-  const earlierNeed=why?Math.max(0,3-(why.match(/tpRecentRow/g)||[]).length):0;
+  const earlierNeed=why&&form?Math.max(0,(form.match(/tpFormRow/g)||[]).length-(why.match(/tpRecentRow/g)||[]).length):0;
   const earlier=games.results.filter(r=>Number.isFinite(r.ms)&&!weekMs.some(ms=>Math.abs(ms-r.ms)<3*86400e3)).slice(0,earlierNeed).map(r=>{
     const home=r.home===name,mine=home?r.home_score:r.away_score,theirs=home?r.away_score:r.home_score,won=r.winner===name,opp=home?r.away:r.home;
-    return `<div class="tpRecentRow"><i class="tpDot ${won?'W':'L'}">${won?'W':'L'}</i><span class="tmOpp">${teamMark(opp,'tmOppMark')}<span>${home||r.neutral?'vs':'@'} ${esc(opp)}</span></span><b>${Math.round(mine)}-${Math.round(theirs)}</b><span class="tpFaint">${r.model!=null?`model ${ratingChancePct(r.model)}`:'no locked pick'}</span></div>`;
+    return `<div class="tpRecentRow"><i class="tpDot ${won?'W':'L'}">${won?'W':'L'}</i><span class="tmOpp">${teamMark(opp,'tmOppMark')}<span>${home||r.neutral?'vs':'@'} ${esc(opp)}</span></span><b>${Math.round(mine)}-${Math.round(theirs)}</b><span class="tpFaint">${esc(tmDay(new Date(r.ms).toISOString()))} · ${r.model!=null?`model ${ratingChancePct(r.model)}`:'no pick'}</span></div>`;
   }).join('');
-  const whyAll=why+(earlier?`<div class="tpSeclbl">Earlier</div>${earlier}`:'');
+  const whyAll=why+earlier;
   const nowRow=(why||form?`<section class="rsBlock rsSpan12 teamWeek"><div class="teamWeekGrid${why&&form?'':' teamWeekOne'}">${why?`<div>${whyAll}</div>`:''}${form?`<div class="teamWeekForm">${form}</div>`:''}</div></section>`:'')
     +(chart?`<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Rating this season</h3></div>${chart}</section>`:'');
   const part=(num,label,body)=>body?`<div class="rsPart"><h2 class="rsPartHead"><span>${num}</span>${label}</h2>${body}</div>`:'';
