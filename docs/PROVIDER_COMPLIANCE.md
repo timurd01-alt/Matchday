@@ -1,5 +1,7 @@
 # Matchday provider compliance notes
 
+Reviewed: 2026-12-05 (terms check before integration, no sourcing change yet. Question: may Matchday use Highlightly (highlightly.net, free Basic plan, key `HIGHLIGHTLY_KEY`) for live scores and NCAAM/NCAAF box scores, and may those box scores go into the git-tracked `archive/box/`? Terms read live: `highlightly.net/terms/` (last updated 2026-11-03) and `highlightly.net/privacy/` (2026-08-08). §6.1 allows storing the data and displaying it to the end users of Matchday's own products, and bars supplying it to third parties "raw or transformed", including through Matchday's own API, feed, webhook, file export, download or dataset, or as a proxy or mirror. §6.2 bars systematically extracting or re-using a substantial part of the database (EU database right). §7 bars using the data to "operate, facilitate, or support" gambling or betting, circumventing usage limits, and building a competing database. §4.1: the free plan "is not subject to the same terms as paid plans"; §12: access may be ended without notice. No attribution, cache-duration or non-commercial clause was found; governing law is Slovenia and the EU. Findings: (1) **this repository is public**, so committing Highlightly rows to `archive/box/` or any other tracked file -- raw, or transformed per game such as possessions or per-game efficiency -- would publish them as a downloadable dataset. They stay in private storage (TRDLab's local database or a gitignored path); a mistaken commit stays in git history permanently. (2) Live scores, a game's box lines and Matchday's own ratings computed from them may be shown on Matchday's pages, in payloads sized to what a page shows, never a season-wide file. (3) The Build 1203H CSV downloads and any other download carry no Highlightly-derived per-game field. (4) Matchday's market comparison is a forecasting benchmark, not a betting service; with no sportsbook links, stakes, returns or betting wording (already the site rule) §7's gambling bar is not engaged. Odds are not on the free plan and are not used. (5) Highlightly's own `predictions` / live win probabilities are never used or shown (own-ratings rule). (6) Highlightly does not own the logos it serves (§6.3); its image URLs are not used. This is an engineering checklist, not legal advice; the §6.1/§6.2 reading would need a lawyer to be certain. Standing rules are under Provider-specific checks.)
+
 Reviewed: 2026-12-04 (Build 1204Q: disclosure-only review of legal.html, roadmap.html and qa.html against the live sourcing. The Legal sources table now lists what the deploy reads since the 2026-12-03 switch -- CollegeFootballData (incl. AP/CFP rankings, the 247Sports talent composite and the DraftKings line used only when The Odds API has no price, shown only as a win chance), CollegeBasketballData, NCAA.com's scoreboard via ncaa-api, The Odds API, SportsGameOdds, NCAA.com/CBS Sports/Yahoo Sports headlines, Wikipedia (CC BY-SA, linked) and Open-Meteo -- and records that ESPN was read for public facts until 2026-12-03 and is not read now. Privacy names GitHub Pages, Vercel and Google Fonts. No provider call, field or redistribution change.)
 
 Reviewed: 2026-12-05 (Build 1205A: every team page's written program history in `team_stories_ncaaf.json` / `team_stories_ncaam.json` is rewritten to describe each program's identity and culture -- how it plays, its campus, town and region, its traditions, its self-image and what its rivalries mean -- instead of listing titles and awards, which stay in the tiles and milestones. The text is still Matchday's own, newly written from each program's Wikipedia article (CC BY-SA) and public school history, facts only, with no copied or sentence-by-sentence paraphrased prose; no current coaches, rosters or running totals. The collapsed "What these numbers mean" still names the sources. No provider, quota, data display or redistribution change.)
@@ -495,6 +497,22 @@ feeds; no new provider, endpoint family, raw-feed display, or redistribution beh
   the top-3-per-category leaderboard is written to the public JSON payload;
   full per-player stat objects stay in-process, consistent with the
   no-bulk-download rule above.
+- **Highlightly (reviewed 2026-12-05, not yet integrated):** free Basic plan,
+  100 requests per UTC day on **each** sport host (`basketball.highlightly.net`,
+  `american-football.highlightly.net`), key sent as `x-rapidapi-key`. One
+  account and one key only: a second free account to multiply the quota would
+  be circumventing usage limits (Terms §7). Allowed: server-side calls, private
+  storage, display on Matchday's own pages, and use as an input to Matchday's
+  own ratings. Not allowed (§6.1, §6.2): committing Highlightly rows, raw or
+  transformed per game, to this public repository (including `archive/box/`),
+  or serving them as a download, CSV column, season-wide JSON, feed or proxy;
+  using its `predictions` or win probabilities; using its image URLs; showing
+  its odds. Keep raw payloads out of GitHub Actions logs, which are public on
+  this repository. The free plan can be withdrawn without notice (§4.1, §12),
+  so it is never the only source a pick is graded from: final scores keep their
+  NCAA.com / CBBD / CFBD path and the archive's settled-score rule. When it is
+  integrated, add it to the Legal sources table (its terms ask for no
+  attribution, but Matchday lists what the deploy reads).
 - **Open-Meteo:** the free API is non-commercial, rate-limited, and CC BY 4.0.
   Keep the visible Open-Meteo link next to weather. Upgrade or disable weather
   before adding ads, subscriptions, or another commercial use.
