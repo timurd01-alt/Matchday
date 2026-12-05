@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205G",
+  "tag": "Model",
+  "title": "Football projected scores show more range",
+  "items": [
+   "Projected football totals were being pulled toward the season average twice, so nearly every projected score added up to about 52 points. They are now adjusted once, and a likely shootout reads differently from a likely low-scoring game.",
+   "This changes only the projected scores. Picks, win chances and the Scorecard are unchanged, and the average miss on the total is the same."
+  ]
+ },
+ {
   "date": "Build 1205F",
   "tag": "Feature",
   "title": "Basketball play style, shorter scorecard",
