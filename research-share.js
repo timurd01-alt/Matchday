@@ -32,6 +32,8 @@ const RS_SHARE_KINDS={
   // functions live beside the views they belong to (app-3-panels.js, app-4-features.js).
   game:{title:'Game forecast',chip:'forecast',card:src=>typeof gameShareSpec==='function'?gameShareSpec(src.match):null},
   cfp:{title:'Projected playoff field',chip:'forecast',bars:()=>typeof cfpShareSpec==='function'?cfpShareSpec():null},
+  bracketology:{title:'Bracketology',chip:'forecast',bars:()=>window.MatchdayBracketology?.shareSpec?.()||null},
+  matchup:{title:'Matchup',chip:'forecast',card:()=>typeof matchupShareSpec==='function'?matchupShareSpec():null},
 };
 let RS_SHARE_STATE=null;
 

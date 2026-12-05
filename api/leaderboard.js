@@ -166,7 +166,7 @@ async function syncOwner(db, body) {
       ok: true,
       handle: owner.handle,
       signedIn: !!owner.account,
-      canReshuffle: owner.account ? !owner.account.reshuffled : false,
+      canReshuffle: !!owner.account,
       ...stats,
     },
   };
@@ -190,7 +190,7 @@ async function exchangeSignin(db, body) {
     status: 200,
     payload: {
       ok: true, token, handle: collegeHandle(row.handle), signedIn: true,
-      canReshuffle: !row.reshuffled, claimed,
+      canReshuffle: true, claimed,
       expiresAt: Date.now() + SESSION_TTL_MS, ...stats,
     },
   };
@@ -204,7 +204,7 @@ async function sessionState(db, body) {
     status: 200,
     payload: {
       ok: true, signedIn: true, handle: collegeHandle(account.handle),
-      canReshuffle: !account.reshuffled, ...stats,
+      canReshuffle: true, ...stats,
     },
   };
 }
@@ -213,8 +213,8 @@ async function reshuffle(db, body) {
   const account = await accountForToken(db, body?.token);
   if (!account) return { status: 401, payload: { ok: false, error: "sign in first" } };
   const handle = await reshuffleAccountHandle(db, account.owner_key);
-  if (!handle) return { status: 409, payload: { ok: false, error: "reshuffle already used" } };
-  return { status: 200, payload: { ok: true, handle, canReshuffle: false } };
+  if (!handle) return { status: 409, payload: { ok: false, error: "no new name available, try again" } };
+  return { status: 200, payload: { ok: true, handle, canReshuffle: true } };
 }
 
 // Deleting requires the session, not just the account id: the person doing it

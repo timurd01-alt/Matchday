@@ -346,9 +346,22 @@ function teamPlayStyleHoopsHTML(name,prof){
    against every FBS team that has them. Descriptive only: nothing here feeds
    a rating or a pick. The scouting read under it is written from the same
    numbers. */
+// Ranked among the teams in the power ratings (FBS), so "50th of N" uses the
+// same field as the Rank tile: the profiles also carry a few FCS opponents,
+// which read as "of 138" beside "#42 of 134". The team itself always stays in.
+let _TM_FBS_STYLE=null;
+function tmFbsStyleSource(name){
+  const all=MATCHDAY_TRDLAB_TEAM_PROFILES?.teams||{},rows=(typeof collegeRankingTable==='function'?collegeRankingTable()?.rankings:null)||[];
+  if(!rows.length)return all;
+  if(!_TM_FBS_STYLE||_TM_FBS_STYLE.all!==all||_TM_FBS_STYLE.rows!==rows){
+    const names=new Set(rows.map(r=>r.name)),same=(a,b)=>typeof bbNameMatches==='function'&&bbNameMatches(a,b);
+    _TM_FBS_STYLE={all,rows,src:Object.fromEntries(Object.entries(all).filter(([n])=>names.has(n)||rows.some(r=>same(r.name,n))))};
+  }
+  return name in _TM_FBS_STYLE.src||!(name in all)?_TM_FBS_STYLE.src:{..._TM_FBS_STYLE.src,[name]:all[name]};
+}
 function teamPlayStyleHTML(name,prof){
   const st=prof?.style;if(!st||st.early_down_pass_rate==null||st.rush_epa_adj==null||st.pass_epa_adj==null)return '';
-  const src=MATCHDAY_TRDLAB_TEAM_PROFILES?.teams||{};
+  const src=tmFbsStyleSource(name);
   const rk=(k,high)=>tmScoutRank(src,name,p=>p?.style?.[k],high);
   const pc=v=>tmPct(Number(v)*100),ep=v=>tmNum(v,3,true);
   const most=r=>r?`${tmOrd(r.rank)} most of ${r.of}`:'',fewest=r=>r?`${tmOrd(r.rank)} fewest of ${r.of}`:'',of=r=>r?`${tmOrd(r.rank)} of ${r.of}`:'';

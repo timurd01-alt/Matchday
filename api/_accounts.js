@@ -396,7 +396,9 @@ export async function claimDevicePicks(db, ownerKey, deviceId, handle) {
 
 export async function reshuffleAccountHandle(db, ownerKey) {
   const current = await db.query("SELECT handle,reshuffled FROM accounts WHERE owner_key=$1", [ownerKey]);
-  if (!current.rows[0] || current.rows[0].reshuffled) return null;
+  // Re-rolls are unlimited (Build 1205M): every name comes from the curated
+  // pool, so another draw carries no moderation risk.
+  if (!current.rows[0]) return null;
   const base = String(current.rows[0].handle).replace(/\s#\d+$/, "");
   for (let attempt = 0; attempt < 12; attempt += 1) {
     const candidate = drawHandle();
