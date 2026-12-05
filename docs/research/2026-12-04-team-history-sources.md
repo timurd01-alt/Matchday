@@ -52,3 +52,13 @@ Corrections found while writing:
 - Butler's Final Four years stay corrected to 2010 and 2011 (the list gives 2009, 2010).
 
 To add a team: write its entry in `team_stories_<sport>.json` using the ratings-table name, then run `python build_team_history.py`. `test_every_rated_team_has_a_story` fails until every rated team has one.
+
+## Identity rewrite (Build 1205A)
+
+Owner feedback on the 1204P text (Georgia): it "just states the facts we already know"; they wanted identity and culture, not "oh they won heisman and natty". Four samples (Georgia and Air Force football, Kansas and Bucknell basketball) were approved, then all 498 were rewritten.
+
+- What the text covers now: how the team plays and why, campus/town/region, traditions and what they mean, self-image (blue blood, underdog, academic school, basketball school in a football conference, HBCU, service academy), and what a rivalry means rather than just its name.
+- What it leaves out: title, Heisman, Final Four and bowl counts (the tiles show them). A famous name appears only where it explains the identity (Naismith at Kansas, Pete Newell at Cal, the 1966 Texas Western starters at UTEP).
+- Same limits as before: 15-130 words, no current coaches or running totals, facts only.
+- Drafting lesson: written in bulk, the text drifts into filler ("sees itself as", "fans are loyal", "close-knit community"). A phrase count over every story before shipping caught 100+ repeats; each was rewritten with a concrete detail instead.
+
