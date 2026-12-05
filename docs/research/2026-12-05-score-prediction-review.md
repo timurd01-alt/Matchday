@@ -114,8 +114,16 @@ when the model knows least about a team.
   after both passes, against 4.2 after one and 17.3 in real games, so nearly
   every football score shown on the site adds up to about 52.
 - The shown score is then blended 60/40 with the market total.
-- Nothing was changed: the difference is inside the noise. Removing the second
-  pass is a cosmetic choice for the owner, not a model fix.
+- The difference is inside the noise, so this was the owner's call rather than
+  a model fix. The owner chose to remove the second pass the same day (engine
+  ce18ce9, Build 1205G).
+  - It now runs only on a total the engine left uncorrected, which happens early
+    in the season before 60 graded games exist.
+  - Picks, win probabilities and the Scorecard are unaffected.
+  - On the 11 pending football games of 2026-12-05, the shown totals now range
+    45–61 instead of 45–58, and their spread goes from 3.5 to 4.7 points. The
+    gain is modest because the shown score still takes 40% from the market and
+    simulated scores snap to typical football finals.
 
 ## Applied: the non-Division I correction (basketball)
 
