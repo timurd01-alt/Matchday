@@ -292,6 +292,50 @@ function teamScoutHoopsHTML(name,prof,ranks,factorsRanked){
     +tmScoutCard('How it defends',[defLine,line(d1),line(d2)])
     +tmScoutCard('Where it can be hurt',hurt),of);
 }
+/* Play style (basketball): how each team scores and what it allows, from this
+   season's box scores (threes made, field goals made, points). Free-throw
+   points are what is left: points minus two per field goal minus one more per
+   three. Ranked among Division I teams with at least four games. Descriptive
+   only: nothing here feeds a rating or a pick. */
+let TM_HOOPS_STYLE=null;
+function tmHoopsStyle(){
+  if(TM_HOOPS_STYLE)return TM_HOOPS_STYLE;
+  const games=typeof MATCHDAY_BASKETBALL_BOX_TOTALS==='undefined'?{}:MATCHDAY_BASKETBALL_BOX_TOTALS.games||{};
+  const d1=(typeof MATCHDAY_TRDLAB_NCAAM_PROFILES!=='undefined'?MATCHDAY_TRDLAB_NCAAM_PROFILES?.teams:null)||{};
+  const acc={};
+  for(const [,sides] of Object.values(games)){
+    if(!Array.isArray(sides)||sides.length!==2||sides.some(x=>!x?.[3]))continue;
+    sides.forEach(([name,pts,,f],i)=>{
+      const o=sides[1-i],of=o[3];
+      const t=acc[name]||(acc[name]={games:0,pts:0,fgm:0,threes:0,opts:0,ofgm:0,othrees:0});
+      t.games++;t.pts+=Number(pts)||0;t.fgm+=Number(f.fgm)||0;t.threes+=Number(f.threes)||0;
+      t.opts+=Number(o[1])||0;t.ofgm+=Number(of.fgm)||0;t.othrees+=Number(of.threes)||0;
+    });
+  }
+  const out={};
+  for(const [name,t] of Object.entries(acc)){
+    const ft=t.pts-2*t.fgm-t.threes,oft=t.opts-2*t.ofgm-t.othrees;
+    if(!d1[name]||t.games<4||t.pts<=0||t.opts<=0||ft<0||oft<0)continue;
+    out[name]={games:t.games,threes_pg:t.threes/t.games,three_share:3*t.threes/t.pts,two_share:2*(t.fgm-t.threes)/t.pts,ft_share:ft/t.pts,
+      opp_threes_pg:t.othrees/t.games,opp_three_share:3*t.othrees/t.opts,opp_two_share:2*(t.ofgm-t.othrees)/t.opts,opp_ft_share:oft/t.opts};
+  }
+  return TM_HOOPS_STYLE=out;
+}
+function teamPlayStyleHoopsHTML(name,prof){
+  const all=tmHoopsStyle(),st=all[name];if(!st)return '';
+  // A tendency is ranked from whichever end is nearer: "3rd fewest", not "360th most".
+  const near=k=>{const m=tmScoutRank(all,name,p=>p[k],true),f=tmScoutRank(all,name,p=>p[k],false);
+    return !m?'':f&&f.rank<m.rank?`${tmOrd(f.rank)} fewest of ${f.of}`:`${tmOrd(m.rank)} most of ${m.of}`};
+  const pc=k=>`<span class="tmPct">${tmPct(st[k]*100)}</span>`;
+  const tiles=tmTile('Threes per game',tmNum(st.threes_pg),near('threes_pg'))+tmTile('Points from threes',pc('three_share'),near('three_share'))
+    +tmTile('Points from twos',pc('two_share'),near('two_share'))+tmTile('Points from the line',pc('ft_share'),near('ft_share'))
+    +tmTile('Threes allowed per game',tmNum(st.opp_threes_pg),near('opp_threes_pg'))+tmTile('Opp. points from threes',pc('opp_three_share'),near('opp_three_share'))
+    +tmTile('Opp. points from twos',pc('opp_two_share'),near('opp_two_share'))+tmTile('Opp. points from the line',pc('opp_ft_share'),near('opp_ft_share'));
+  const pace=prof?.tempo!=null?tmScoutRank(MATCHDAY_TRDLAB_NCAAM_PROFILES?.teams||{},name,p=>p.tempo,true):null;
+  const paceTxt=pace?` (${pace.q<=.5?`${tmOrd(pace.rank)} fastest`:`${tmOrd(pace.of-pace.rank+1)} slowest`})`:'';
+  const aside=`${prof?.tempo!=null?`${tmNum(prof.tempo)} possessions a game${paceTxt} · `:''}${st.games} games`;
+  return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Play style</h3><span class="rsAside">${aside}</span></div><div class="tpStatGrid tpStyleGrid">${tiles}</div></section>`;
+}
 /* How it plays (football): tendencies and run/pass efficiency from the
    model's own play-by-play (profile.style, garbage time left out), ranked
    against every FBS team that has them. Descriptive only: nothing here feeds
@@ -358,7 +402,7 @@ function teamStyleHTML(name,ranks,factorsRanked){
     return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Four factors</h3><span class="rsAside">${prof.games?`${Number(prof.games)} games`:''}</span></div>
       <div class="teamTableWrap"><table class="pollTable teamFactors"><thead><tr><th></th><th>Shooting (eFG%)</th><th>Turnover rate</th><th>Off. rebound rate</th><th>Free-throw rate</th></tr></thead><tbody>
       <tr><td>Offense</td><td>${cell('efg')}</td><td>${cell('tov_rate')}</td><td>${cell('orb_rate')}</td><td>${cell('ft_rate')}</td></tr>
-      <tr><td>Defense</td><td>${cell('def_efg')}</td><td>${cell('def_tov_rate')}</td><td>${cell('def_orb_rate')}</td><td>${cell('def_ft_rate')}</td></tr></tbody></table></div></section>`+teamScoutHoopsHTML(name,prof,ranks,factorsRanked);
+      <tr><td>Defense</td><td>${cell('def_efg')}</td><td>${cell('def_tov_rate')}</td><td>${cell('def_orb_rate')}</td><td>${cell('def_ft_rate')}</td></tr></tbody></table></div></section>`+teamPlayStyleHoopsHTML(name,prof)+teamScoutHoopsHTML(name,prof,ranks,factorsRanked);
   }
   return '';
 }

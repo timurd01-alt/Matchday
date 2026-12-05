@@ -1352,9 +1352,11 @@ function rsModelMarketWatch(){
   // How disagreement has actually graded, so the live list is read against
   // the record rather than as a tip sheet.
   const sc=typeof trdlabScorecard==='function'?trdlabScorecard():null;
-  const vm=sc?.versus_market||{},od=sc?.conviction?.outright_disagreements;
+  // Disagreeing with the market's pick is the same as backing its underdog in a
+  // two-team game, so one row covers both; the whole record closes the list.
+  const vm=sc?.versus_market||{};
   const bar=(l,b)=>`<div class="rsSplitBar"><div><span class="rsKicker">${l}</span><b>${esc(b.wins)}–${esc(b.losses)}</b></div><i><b style="width:${Math.max(0,Math.min(100,Number(b.hit_rate_pct)))}%"></b></i><em>${Math.round(Number(b.hit_rate_pct))}%</em></div>`;
-  const hist=[['Agreed with market',vm.agreed_with_market],['Disagreed with market',vm.disagreed_with_market],['Backed market underdog',od]]
+  const hist=[['Agreed with market',vm.agreed_with_market],['Disagreed with market',vm.disagreed_with_market],['All picks',sc?.record]]
     .filter(([,b])=>b&&b.picks).map(([l,b])=>bar(l,b)).join('');
   return `<section class="rsBlock rsSpan12">${rsTop('<span title="To watch and grade, not recommended bets.">Model–market watch</span>','live',esc(rsSeasonWeek()))}`
     +`<div class="rsSplit"${hist?'':' style="grid-template-columns:1fr"'}><div class="rsSplitMain">`

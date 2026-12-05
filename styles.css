@@ -4863,6 +4863,8 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 @media(max-width:520px){.teamStats,.teamHistoryTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.teamsTools input{width:100%}}
 /* Did the market come around: the Legal link sits at the end of the key row. */
 .scMoveBar{display:flex;height:10px;margin-top:8px;border-radius:999px;overflow:hidden;background:var(--bg2);border:1px solid var(--line)}.scMoveBar i{display:block;height:100%}.scMoveToward{background:var(--win)}.scMoveFlat{background:var(--bg2)}.scMoveAway{background:var(--muted)}.scMoveBlock .scVs+.scRange{margin-top:14px}
+.scMoveBlock .rsSplitSide{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:12px}.scMoveBlock .scMoveBar{height:14px}
+.scKeySw{display:block;width:14px;height:8px;border-radius:999px;border:1px solid var(--line)}
 .scMoveLegal{margin-left:auto;color:var(--muted);font-size:var(--fs-xs)}.scMoveLegal:hover{color:var(--signal)}
 /* Rooting guide (basketball, Your team): one boxed row of compact tiles under
    the team's board, one per game, each with the field odds if the game goes

@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205F",
+  "tag": "Feature",
+  "title": "Basketball play style, shorter scorecard",
+  "items": [
+   "Basketball team pages get a Play style block: threes per game and how points split between threes, twos and free throws, on offense and allowed on defense, each ranked among Division I teams, with tempo alongside.",
+   "Scorecard labels and methodology are shorter. Did the market come around is now Did the market follow Matchday?, with a key for the bar colors.",
+   "The Agree or differ block shows the biggest gap between the model and the market instead of repeating the different-pick record. Research's How disagreement has graded ends with all picks instead of repeating that record."
+  ]
+ },
+ {
   "date": "Build 1205E",
   "tag": "Model",
   "title": "Basketball scores against non-Division I schools",

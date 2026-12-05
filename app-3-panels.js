@@ -759,12 +759,12 @@ function _scMarket(vm,c,rec){
   const d=c&&c.available!==false?c.outright_disagreements:null;
   const lift=c?.underdog_lift_points;
   const stats=(d&&d.picks&&lift!=null)
-    ? _scCompare([['Underdog lean',`${lift>0?'+':''}${esc(lift)} pts`,`vs the market, ${esc(c.contested_underdogs??'—')} close games`],
-        ['Average gap',`${esc(c.mean_divergence_points??'—')} pts`,"from the market's chance"],
-        ["Picked the market's underdog",`${esc(d.wins)}–${esc(d.losses)}`,'won–lost'],
-        ...(Number.isFinite(Number(vm?.disagreement_share_pct))?[['Picked the other team',`${Number(vm.disagreement_share_pct).toFixed(1)}%`,'of games the market rated']]:[])])
+    ? _scCompare([['Underdog lean',`${lift>0?'+':''}${esc(lift)} pts`,`${esc(c.contested_underdogs??'—')} close games`],
+        ['Average gap',`${esc(c.mean_divergence_points??'—')} pts`,'vs market'],
+        ...(c.boldest_calls?.[0]?[['Biggest gap',`${esc(Math.round(Number(c.boldest_calls[0].divergence_points)))} pts`,`${esc(typeof rsShortName==='function'?rsShortName(c.boldest_calls[0].selection):c.boldest_calls[0].selection)} · ${c.boldest_calls[0].result==='win'?'won':c.boldest_calls[0].result==='loss'?'lost':'pending'}`]]:[]),
+        ...(Number.isFinite(Number(vm?.disagreement_share_pct))?[['Different pick',`${Number(vm.disagreement_share_pct).toFixed(1)}%`,'of games']]:[])])
     : '';
-  const pairs=[['Same pick as',vm?.agreed_with_market],['Different pick from',vm?.disagreed_with_market]]
+  const pairs=[['Same pick',vm?.agreed_with_market],['Different pick',vm?.disagreed_with_market]]
     .filter(([,b])=>b&&b.picks>0&&b.hit_rate_pct!=null&&Number.isFinite(Number(b.hit_rate_pct)));
   if(!stats&&!pairs.length)return '';
   // Agreed vs disagreed as bars: hit rate filled, expected as a tick. The
@@ -772,14 +772,14 @@ function _scMarket(vm,c,rec){
   const rows=pairs.map(([label,b])=>{
     const ci=Array.isArray(b.confidence_interval_pct)?b.confidence_interval_pct:null;
     const hit=Number(b.hit_rate_pct),exp=Number(b.expected_hit_rate_pct);
-    return `<div class="scVs"><div class="scVsHead"><b>${label} the market</b><span>${esc(b.wins??'—')}–${esc(b.losses??'—')} · ${esc(b.picks??'—')} picks</span></div>`
+    return `<div class="scVs"><div class="scVsHead"><b>${label}</b><span>${esc(b.wins??'—')}–${esc(b.losses??'—')} · ${esc(b.picks??'—')} picks</span></div>`
       +`<div class="scVsBar"><i class="scVsTrack"><b style="width:${Math.max(0,Math.min(100,hit))}%"></b>${Number.isFinite(exp)?`<em style="left:${Math.max(0,Math.min(100,exp))}%"></em>`:''}</i>`
       +`<span class="scVsNum"${ci?` title="95% CI ${_scNum(ci[0])}–${_scNum(ci[1])}%"`:''}><b>${_scPct(hit)}</b><small>right · ${_scPct(exp)} expected</small></span>`
       +`<span class="scVsGap">${_scGap(b.calibration_gap_points,'')}</span></div></div>`;
   }).join('');
   const share=Number(vm?.disagreement_share_pct);
-  const aside=unpriced?`<span title="${unpriced.missing} graded picks had no market chance when the pick froze. They count in the model record, not in these rows.">Market chance at lock · ${unpriced.priced} of ${unpriced.total} picks</span>`:'';
-  return `<section class="rsBlock rsSpan12 scMarketBlock">${rsTop('Same pick or different','graded',aside)}`
+  const aside=unpriced?`<span title="${unpriced.missing} graded picks had no market chance when the pick froze. They count in the model record, not in these rows.">Market: ${unpriced.priced} of ${unpriced.total} picks</span>`:'';
+  return `<section class="rsBlock rsSpan12 scMarketBlock">${rsTop('Agree or differ','graded',aside)}`
     +`<div class="rsSplit"><div class="rsSplitMain">${stats}`
     +`</div>`
     +(rows?`<div class="rsSplitSide">${rows}<div class="scRangeKey"><span><i class="scKeyFill"></i>Hit rate</span><span><i class="scKeyRef"></i>Expected</span></div></div>`:'')
@@ -797,28 +797,26 @@ function lineMovement(){
 }
 function _scMovement(m){
   if(!m)return '';
-  const a=m.all,far=m.far_apart,ci=Array.isArray(a.confidence_interval_points)?a.confidence_interval_points:null;
-  const pts=v=>{const n=Number(v);return Number.isFinite(n)?n.toFixed(1):null};
-  const reach=Math.max(2,...[a.mean_points,ci?.[0],ci?.[1]].map(v=>Math.ceil(Math.abs(Number(v)||0)+.5)));
+  // Plain reading: after Matchday published its pick, did the market's chance
+  // for that team rise (toward Matchday), fall, or stay put before kickoff.
+  const a=m.all,far=m.far_apart;
+  const share=k=>{const n=Number(a.games)||0;return n?_scPct((Number(a[k])||0)/n*100):'—'};
   const stats=_scCompare([
-    ['Toward Matchday',_scPct(a.toward_pct),`${esc(a.toward)} of ${esc(a.games)} games`],
-    ['Away from it',_scPct(a.away_pct),`${esc(a.away)} games · ${esc(a.unchanged)} unchanged`],
-    ['Average move',_scGap(a.mean_points),'toward Matchday'],
-    ...(far&&Number(far.games)>0?[[`${esc(m.far_apart_points)}+ pts apart`,_scGap(far.mean_points),`${esc(far.games)} games`]]:[])]);
-  const range=_scRange({value:a.mean_points,ref:0,lo:ci?.[0],hi:ci?.[1],min:-reach,max:reach,refLabel:'No movement',
-    leftLabel:`← Moved away ${reach} pts`,rightLabel:`Moved toward ${reach} pts →`});
-  // Each group as one bar: toward Matchday, no move, away from it.
+    ['Moved toward Matchday',share('toward'),`${esc(a.toward)} of ${esc(a.games)} games`],
+    ['Moved away',share('away'),`${esc(a.away)} games`],
+    ['Did not move',share('unchanged'),`${esc(a.unchanged)} games`],
+    ['Average move',_scGap(a.mean_points),'of win chance, toward Matchday']]);
   const split=(label,g)=>{
     const n=Number(g?.games)||0;if(!n)return '';
     const w=k=>(Number(g[k])||0)/n*100;
-    return `<div class="scVs"><div class="scVsHead"><b>${label}</b><span>${esc(g.toward)} toward · ${esc(g.unchanged)} no move · ${esc(g.away)} away</span></div>`
-      +`<div class="scMoveBar" role="img" aria-label="${esc(g.toward)} toward Matchday, ${esc(g.unchanged)} no move, ${esc(g.away)} away, of ${n} games">`
+    return `<div class="scVs"><div class="scVsHead"><b>${label}</b><span>${esc(n)} games</span></div>`
+      +`<div class="scMoveBar" role="img" aria-label="${esc(g.toward)} toward Matchday, ${esc(g.unchanged)} did not move, ${esc(g.away)} away, of ${n} games">`
       +`<i class="scMoveToward" style="width:${w('toward')}%"></i><i class="scMoveFlat" style="width:${w('unchanged')}%"></i><i class="scMoveAway" style="width:${w('away')}%"></i></div></div>`;
   };
-  const bars=split('All graded games',a)+(far&&Number(far.games)>0?split(`${esc(m.far_apart_points)}+ pts apart at the start`,far):'');
-  return `<section class="rsBlock rsSpan12 scMarketBlock scMoveBlock">${rsTop('Did the market come around?','graded',`${esc(a.games)} graded games`)}`
+  const bars=split('All graded games',a)+(far&&Number(far.games)>0?split(`Where they differed by ${esc(m.far_apart_points)}+ pts`,far):'');
+  return `<section class="rsBlock rsSpan12 scMarketBlock scMoveBlock">${rsTop('Did the market follow Matchday?','graded',`${esc(a.games)} graded games`)}`
     +`<div class="rsSplit"><div class="rsSplitMain">${stats}</div>`
-    +`<div class="rsSplitSide">${bars}${range}<div class="scRangeKey"><span><i class="scKeyDot"></i>Average move</span><span><i class="scKeyRef"></i>No movement</span>${ci?'<span><i class="scKeyBand"></i>95% range</span>':''}`
+    +`<div class="rsSplitSide">${bars}<div class="scRangeKey"><span><i class="scKeySw scMoveToward"></i>Toward Matchday</span><span><i class="scKeySw scMoveFlat"></i>Did not move</span><span><i class="scKeySw scMoveAway"></i>Away</span>`
     +`<a class="scMoveLegal" href="legal.html#not-gambling-advice">Not betting advice</a></div></div></div></section>`;
 }
 function _scTeamLine(name,score,won,prefix){
@@ -871,18 +869,17 @@ function renderScore(){
   // Two fixed columns, not CSS columns: flowed text split wherever it
   // balanced, so a column could open on an unlabelled paragraph.
   const method=`<details class="scMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div class="scMethodGrid"><div class="scMethodCol">`
-    +`<p><b>Freezing.</b> Each pick freezes an hour before kickoff: the model's latest forecast, and the market's chance for the same team at that moment. Neither changes afterwards. Only confirmed final scores are graded.</p>`
-    +(unpriced?`<p><b>Missing market chance.</b> Some basketball picks freeze without one: the odds feed did not list the game, or had no number for it an hour before tip-off. ${unpriced.missing} of ${unpriced.total} graded picks have none. They count in the model record but not in Model vs. market or Same pick or different.</p>`:'')
-    +`<p><b>Model record</b> counts the picks that won. <b>Expected</b> is the average chance the model gave its own picks. When the model is honest about its confidence, the two land close together.</p>`
-    +`<p><b>Model vs. market</b> asks, game by game, whose chance was closer to what happened: the model's or the market's (scored by Brier score). Two equally good forecasters would each be closer half the time, so 50% is even${Number.isFinite(priced)?`. It covers ${priced} team forecasts`:''}${bm&&bm.wins!=null?` <span class="nowrap">(${bm.wins} closer, ${bm.losses} not${bm.ties?`, ${bm.ties} level`:''})</span>`:''}. The market's chance comes from the odds an hour before kickoff, adjusted so both teams add up to 100%. A tie goes to the market.</p>`
-    +(lineMovement()?`<p><b>Did the market come around</b> looks back at graded games only. For the team the model picked, it compares the market's chance just after the forecast was made with its chance just before kickoff, from one source per game. A move toward the model's number means the market came to agree with it more. Moves before the forecast existed are not counted. It grades the model and is not betting advice (<a href="legal.html#not-gambling-advice">Legal</a>). Typical time between the two: ${esc(lineMovement().median_hours_tracked??'—')} hours.</p>`:'')
-    +`<p><b>95% range.</b> Where the true number most likely sits. Small samples make it wide.</p>`
-    +`<p><b>Sample.</b> ${esc(totals.graded_selections??'—')} graded team forecasts across ${esc(totals.locked_events??'—')} frozen games; a game can count once for each team.${pending?` ${pending} await a final score.`:''}</p>`
+    +`<p><b>Freezing.</b> Picks freeze an hour before kickoff, with the market's chance then. Nothing changes after.</p>`
+    +(unpriced?`<p><b>No market chance.</b> ${unpriced.missing} of ${unpriced.total} basketball picks had none. They count in the record only.</p>`:'')
+    +`<p><b>Expected.</b> The model's average confidence in its picks. Near the hit rate means honest confidence.</p>`
+    +`<p><b>Model vs. market.</b> Whose chance was closer to the result, game by game (Brier score). 50% is even; ties go to the market.</p>`
+    +(lineMovement()?`<p><b>Did the market follow Matchday.</b> After a pick was published, whether the market's chance for that team rose toward Matchday's before kickoff. Graded games only; not betting advice (<a href="legal.html#not-gambling-advice">Legal</a>).</p>`:'')
+    +`<p><b>95% range.</b> Where the true number likely sits.</p>`
     +`</div><div class="scMethodCol">`
-    +`<p><b>Read the hit rate with care.</b> Most picks are clear favorites, so the model expects to win most of them. Read the hit rate next to Expected, and next to Model vs. market${Number(vm.beat_market_pct)<50?', which is below 50% so far':''}.</p>`
-    +`<p><b>It predicts who wins.</b> Every record on this page is straight-up: did the team the model favored win the game.</p>`
-    +`<p><b>The margin is not graded here.</b> How much a team wins by is a different question from who wins, and a forecast cannot see a coach empty the bench at 42–0.</p>`
-    +(Number(sc.conviction?.underdog_lift_points)>=1?`<p><b>Where it differs.</b> In close games the model rates the underdog about ${esc(Math.round(Number(sc.conviction.underdog_lift_points)))} points higher than the market does. That is a view on who is underrated, not proof that it is right more often.</p>`:'')
+    +`<p><b>Sample.</b> ${esc(totals.graded_selections??'—')} team forecasts across ${esc(totals.locked_events??'—')} games.${pending?` ${pending} await a final.`:''}</p>`
+    +`<p><b>Hit rate.</b> Most picks are favorites, so read it next to Expected and Model vs. market.</p>`
+    +`<p><b>Who wins only.</b> Margins are not graded.</p>`
+    +(Number(sc.conviction?.underdog_lift_points)>=1?`<p><b>Underdogs.</b> In close games it rates them about ${esc(Math.round(Number(sc.conviction.underdog_lift_points)))} points higher than the market.</p>`:'')
     +(TEAM_PAGE_PATHS[String(DATA.comp_key||'').toLowerCase()]?`<p><b>Download.</b> <a class="tpPageLink" href="/${TEAM_PAGE_PATHS[String(DATA.comp_key||'').toLowerCase()]}/data/">Every graded pick and the ratings as CSV <span aria-hidden="true">→</span></a></p>`:'')
     +`</div></div></details>`;
   const reportable=sc.reportable===false
@@ -897,7 +894,7 @@ function renderScore(){
     +(ci?`<div><dt>95% CI</dt><dd>${_scNum(ci[0])}–${_scNum(ci[1])}%</dd></div>`:'')+`</dl>`
     +_scRange({value:rec.hit_rate_pct,ref:rec.expected_hit_rate_pct,lo:ci?.[0],hi:ci?.[1],min:50,max:100,refLabel:'Expected'})
     +`<div class="scRangeKey"><span><i class="scKeyDot"></i>Hit rate</span><span><i class="scKeyRef"></i>Expected</span>${ci?'<span><i class="scKeyBand"></i>95% range</span>':''}</div></section>`;
-  const price=`<section class="rsBlock rsSpan5">${rsTop('Model vs. market','graded',Number.isFinite(priced)?`${priced} team forecasts`:'')}`
+  const price=`<section class="rsBlock rsSpan5">${rsTop('Model vs. market','graded',Number.isFinite(priced)?`${priced} forecasts`:'')}`
     +_scCompare([['Model closer',_scPct(vm.beat_market_pct)],['Even',bm?_scPct(bm.expected_hit_rate_pct):'50.0%'],['Difference',bm?_scGap(bm.calibration_gap_points):'—']])
     +_scRange({value:vm.beat_market_pct,ref:50,lo:bmCi?.[0],hi:bmCi?.[1],min:0,max:100,refLabel:'Even',leftLabel:'← Market closer',rightLabel:'Model closer →'})
     +`<div class="scRangeKey"><span><i class="scKeyDot"></i>Model closer</span><span><i class="scKeyRef"></i>Even</span>${bmCi?'<span><i class="scKeyBand"></i>95% range</span>':''}</div>`
@@ -908,8 +905,8 @@ function renderScore(){
     +`<div class="scIntro">${method}</div>`+reportable
     +`<section class="collegeResearch scorecardPage">`
     +part('01','The record',grid(record,price))
-    +part('02','Model and market',grid(_scMarket(vm,sc.conviction,rec))+grid(_scMovement(lineMovement())))
-    +part('03','Confidence and results',grid(_scBands(sc.by_confidence),_scRecent(sc.recent||[])))
+    +part('02','The market',grid(_scMarket(vm,sc.conviction,rec))+grid(_scMovement(lineMovement())))
+    +part('03','Results',grid(_scBands(sc.by_confidence),_scRecent(sc.recent||[])))
     +`</section>`;
 }
 function highlightFavoriteRows(){if(!favoriteTeam())return;document.querySelectorAll('.gtable .gteam').forEach(cell=>{if(teamKey(cell.dataset.team||cell.textContent).includes(teamKey(favoriteTeam())))cell.closest('tr')?.classList.add('favoriteTeamRow')})}
