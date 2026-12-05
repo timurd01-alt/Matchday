@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205C",
+  "tag": "Fix",
+  "title": "Phone bars, View all games, fuller football week",
+  "items": [
+   "On phones, the bars in Research's Defense Against A Real Zero block now run the full width under each team's name and value instead of a thin sliver.",
+   "The View all games button on Home opens the Games board again.",
+   "A football team page's This week column now adds that team's most recent earlier results under the current game, so the column fills to the same depth as basketball."
+  ]
+ },
+ {
   "date": "Build 1205B",
   "tag": "Design",
   "title": "Team histories read as one paragraph",

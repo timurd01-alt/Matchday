@@ -4231,6 +4231,9 @@ a.lnGo{text-decoration:none}
 #view-news .rsDivRow .rsNum b{font-size:var(--fs-lg)}
 #view-news .rsDivHead,#view-news .rsDivRow{grid-template-columns:150px minmax(0,1fr) 72px 92px}
 #view-news .rsDivRow{padding:5px 0}
+/* Phone: the desktop columns above left the bar a sliver. Name and value share
+   the first line and the bar takes the full width beneath them. */
+@media(max-width:699px){#view-news .rsDivHead,#view-news .rsDivRow{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}#view-news .rsDivRow{padding:8px 0}#view-news .rsDivRow .rsDivTrack{grid-column:1/-1;grid-row:2;height:12px}#view-news .rsDivHead span:not(:first-child),#view-news .rsDivStop{display:none}}
 /* Research charts: legend and filters share one row; the chart grows to fill the block. */
 #view-news .rsBlock:has(.rsPlot){display:flex;flex-direction:column}
 #view-news .rsBlock:has(.rsPlot) .rsPlot{flex:1;display:flex;align-items:center}
