@@ -437,13 +437,10 @@ function teamProgramHistoryHTML(name){
   if(!h)return '';
   const {tiles,miles}=currentSportKey()==='ncaam'?teamHistoryHoops(h):teamHistoryFootball(h);
   const have=tiles.filter(Boolean);
-  // The written history: Matchday's own words on what the program has done,
-  // why it matters and what it is like. Long stories set in two columns.
+  // The written history: Matchday's own words on who the program is. It
+  // always runs as one full-width paragraph, never in columns.
   const paras=String(h.story||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
-  const words=paras.join(' ').split(/\s+/).length;
-  // A long story reads in two columns; a short one runs as one paragraph so
-  // two brief lines never leave a half-empty block.
-  const story=!paras.length?'':words>=70?`<div class="tpStory tpStoryCols">${paras.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:`<div class="tpStory"><p>${esc(paras.join(' '))}</p></div>`;
+  const story=paras.length?`<div class="tpStory"><p>${esc(paras.join(' '))}</p></div>`:'';
   if(!have.length&&!miles.length&&!story)return '';
   miles.sort((a,b)=>b.year-a.year);
   const SHOW=12,head=miles.slice(0,SHOW),rest=miles.slice(SHOW);
