@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205K",
+  "tag": "Design",
+  "title": "This week and Form end on the same line",
+  "items": [
+   "On team pages, each form strip is now the same height as a game line, and This week adds just enough recent results, each with its date, to match the number of strips. Both columns end together with no empty space.",
+   "Form adds a Neutral strip for neutral-site games."
+  ]
+ },
+ {
   "date": "Build 1205J",
   "tag": "Design",
   "title": "Team form fills its column",
