@@ -4937,5 +4937,3 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .tpStory{margin-bottom:16px}
 .tpStory p{margin:0 0 10px;font-size:var(--fs-md);line-height:1.6;color:var(--text)}
 .tpStory p:last-child{margin-bottom:0}
-.tpStoryCols{columns:2;column-gap:32px}
-@media(max-width:900px){.tpStoryCols{columns:1}}
