@@ -4818,6 +4818,10 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .teamHeadName{display:inline-flex;align-items:center;gap:12px;min-width:0}
 .teamPage .tpStatGrid{margin-bottom:0}
 .teamPage .tpStat small{display:block;margin-top:4px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--faint)}
+/* Team pages: blocks sit apart like Research's (16px), and tile text is sized
+   for the tile, not the compact default. Scoped here; the type tokens are unchanged. */
+.teamPage .rsPart>.rsBlock+.rsBlock{margin-top:16px}
+.teamPage .tpStat{padding:14px 16px}.teamPage .tpStat .tpStatLbl{font-size:var(--fs-xs);margin-bottom:6px}.teamPage .tpStat b{font-size:var(--fs-4xl);line-height:1.1}.teamPage .tpStat small{font-size:var(--fs-sm);margin-top:6px}
 .teamPage .rsBlock>.tpWhyNote:last-child{margin:auto 0 0;padding-top:12px}
 .teamStats{grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 16px!important}
 .teamPage .rsRow+.rsBlock,.teamPage .tpStatGrid+.rsBlock{margin-top:16px}

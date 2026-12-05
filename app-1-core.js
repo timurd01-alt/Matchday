@@ -1333,7 +1333,8 @@ function homeGameStories(sport,extra){
     const rival=homeRivalry(sport,p.home,p.away);
     if(rival)stories.push({kind:'rivalry',label:rival,score:96+(teams.some(t=>t.rank!=null)?3:0),why:`Rivalry game: ${rival}.`});
     const ranked=teams.filter(t=>t.rank!=null);
-    if(ranked.length===2)stories.push({kind:'top25',label:'Top 25 clash',score:80+(50-ranked[0].rank-ranked[1].rank)/5,why:`${poll.tag} #${ranked[0].rank} meets ${poll.tag} #${ranked[1].rank}.`});
+    // The tag names the tightest tier both teams sit in: #6 against #15 is a Top 15 clash.
+    if(ranked.length===2)stories.push({kind:'top25',label:`Top ${[5,10,15].find(t=>Math.max(ranked[0].rank,ranked[1].rank)<=t)||25} clash`,score:80+(50-ranked[0].rank-ranked[1].rank)/5,why:`${poll.tag} #${ranked[0].rank} meets ${poll.tag} #${ranked[1].rank}.`});
     if(ranked.length===1&&ranked[0].pct!=null&&ranked[0].pct<60)stories.push({kind:'upset',label:'Upset alert',score:72+(60-ranked[0].pct)/2,why:`The model gives ${poll.tag} #${ranked[0].rank} ${nm(ranked[0].name)} only ${modelPctLabel(ranked[0].pct)}.`});
     if(sport==='ncaaf'){
       const bowl=teams.filter(t=>t.wins===5&&t.losses!=null&&t.losses<=6);
