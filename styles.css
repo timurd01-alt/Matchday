@@ -4831,8 +4831,8 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .teamHistoryTiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 .teamWeekGrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:8px 40px}
 .teamWeekGrid.teamWeekOne{grid-template-columns:minmax(0,1fr)}
-/* The form strips spread over the column's height so it never ends half empty beside a longer week list. */
-.teamWeekForm{display:flex;flex-direction:column;justify-content:space-between}.teamWeekForm .tpFormRow{margin-bottom:0}.tpFormRec{margin-left:auto;padding-left:12px;font-family:var(--mono);font-size:var(--fs-xs);font-weight:var(--fw-bold);white-space:nowrap}
+/* Form strips share the week list's row height and lines, so the two columns read as one table and end together. */
+.teamWeekForm{display:flex;flex-direction:column}.teamWeekForm .tpFormRow{margin-bottom:0;min-height:39px;padding:7px 0;border-top:1px solid var(--line);box-sizing:border-box}.teamWeekForm .tpSeclbl+.tpFormRow{border-top:none}.tpFormRec{margin-left:auto;padding-left:12px;font-family:var(--mono);font-size:var(--fs-xs);font-weight:var(--fw-bold);white-space:nowrap}
 .teamWeekGrid>div>.tpSeclbl:first-child{margin-top:0}
 .teamWeekGrid .tpWhyNote:last-child{margin-bottom:0}
 .teamLoading{padding:24px 0;color:var(--faint);font-family:var(--mono);font-size:var(--fs-xs)}
