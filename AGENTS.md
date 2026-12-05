@@ -118,6 +118,10 @@ source provides it — possessions (`FGA - ORB + TO + 0.475*FTA`) are what tempo
 and efficiency need. **`archive/box/` is currently empty**: no free source on
 hand carries basketball box detail, and CBBD's box endpoint is quota-limited
 with `MAPPING_VERIFIED = False`. Finding a free one is the open task.
+Highlightly's free plan carries the full team box (checked 2026-12-05), but its
+terms bar publishing its rows as a dataset and this repository is public, so
+Highlightly box rows go to private storage, never `archive/box/` -- see
+`docs/PROVIDER_COMPLIANCE.md`.
 
 Two writers, deliberately separate:
 
