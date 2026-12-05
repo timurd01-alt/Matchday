@@ -123,7 +123,7 @@ class AnalysisModeTests(unittest.TestCase):
         cards = (ROOT / "app-4-features.js").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertIn("if(m.status==='LIVE')return'<span class=\"pendingScore\"", core)
-        self.assertIn("pending?'AWAITING FINAL'", cards)
+        self.assertIn("pending||tipPassed?'IN PLAY'", cards)
         self.assertIn("pending?'score after final'", cards)
         self.assertIn("grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)", css)
         self.assertIn("-webkit-line-clamp:2", css)

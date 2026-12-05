@@ -102,7 +102,7 @@ const FIXTURE_PAGE_SIZE=40;
 // The model board used to render every pick in one scroll (1,300+ rows on a
 // full slate). Same pager the fixture list already uses, smaller page: a pick
 // row is denser reading than a match card.
-let MATCH_VISIBLE=FIXTURE_PAGE_SIZE,RESULT_VISIBLE=FIXTURE_PAGE_SIZE;
+let MATCH_VISIBLE=FIXTURE_PAGE_SIZE,RESULT_VISIBLE=FIXTURE_PAGE_SIZE,RESULT_QUERY='';
 // Providers can keep the season that just ended until the next schedule
 // opens. Keep its games in Results, but never label its table or bracket as
 // the new season's live competition state.
@@ -201,7 +201,9 @@ const _NAMED_ENTITIES={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',rsquo:'\
 function decodeEntities(s){let out=String(s??'');for(let i=0;i<3;i++){const next=out.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi,(whole,body)=>{if(body[0]==='#'){const code=body[1]==='x'||body[1]==='X'?parseInt(body.slice(2),16):parseInt(body.slice(1),10);return Number.isFinite(code)&&code>0&&code<=0x10ffff?String.fromCodePoint(code):whole}const named=_NAMED_ENTITIES[body.toLowerCase()];return named===undefined?whole:named});if(next===out)break;out=next}return out}
 function decodeNewsEntities(payload){(payload?.news||[]).forEach(a=>{for(const k of ['headline','title','desc','source','feed'])if(typeof a[k]==='string')a[k]=decodeEntities(a[k])});return payload}
 function esc(s){return String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
-function uiLocale(){return({es:'es',fr:'fr',de:'de',pt:'pt-BR',ru:'ru'})[LANG]||undefined}
+// English unless a reader picked a language in Customize: dates and "3 hours
+// ago" used to follow the browser's locale and mixed languages on one page.
+function uiLocale(){return({es:'es',fr:'fr',de:'de',pt:'pt-BR',ru:'ru'})[LANG]||'en-US'}
 // Building an Intl formatter costs far more than using one, and the board
 // formats hundreds of times per render, so each is built once (per locale).
 const INTL_FORMATS=new Map();
@@ -209,7 +211,9 @@ function intlFormat(Kind,locale,options){const key=Kind.name+'|'+locale+'|'+JSON
 function relativeTime(value,unit){return intlFormat(Intl.RelativeTimeFormat,uiLocale(),{numeric:'auto'}).format(value,unit)}
 function dt(iso){try{return new Date(iso).toLocaleString(uiLocale(),{weekday:'short',hour:'numeric',minute:'2-digit',month:'short',day:'numeric'})}catch(e){return''}}
 function ago(iso){try{const s=(Date.now()-new Date(iso).getTime())/1000;if(!isFinite(s))return'';if(s<70)return relativeTime(0,'second');if(s<3600)return relativeTime(-Math.round(s/60),'minute');if(s<86400)return relativeTime(-Math.round(s/3600),'hour');return relativeTime(-Math.round(s/86400),'day')}catch(e){return''}}
-function kickIn(iso){try{const m=Math.round((new Date(iso)-Date.now())/60000);if(m<=0)return relativeTime(0,'minute');if(m<60)return relativeTime(m,'minute');if(m<1440)return relativeTime(Math.round(m/60),'hour');return relativeTime(Math.round(m/1440),'day')}catch(e){return''}}
+// Past kickoffs read "in play" (a game an hour old said "this minute"), and
+// anything older than a game lasts reads as time ago.
+function kickIn(iso){try{const m=Math.round((new Date(iso)-Date.now())/60000);if(m<-300)return relativeTime(Math.round(m/60),'hour');if(m<-1)return 'in play';if(m<=0)return relativeTime(0,'minute');if(m<60)return relativeTime(m,'minute');if(m<1440)return relativeTime(Math.round(m/60),'hour');return relativeTime(Math.round(m/1440),'day')}catch(e){return''}}
 const ODDS_WINDOW_HOURS=24; // mirrors fetch_data.py's PREGAME_ODDS_WINDOW_HOURS quota gate
 function oddsEtaLabel(m){try{const mins=(new Date(m.kickoff)-Date.now())/60000;if(mins>ODDS_WINDOW_HOURS*60)return `Market odds checked from ${ODDS_WINDOW_HOURS}h before kickoff`}catch(e){}return null}
 const STALE_MATCH_MINUTES=150;
@@ -228,8 +232,14 @@ function kickMs(m){const t=Date.parse(m?.kickoff||'');return Number.isFinite(t)?
 // A game with no announced time is stamped midnight Eastern, so it runs any
 // time that day: it goes stale from the end of its date, not 2.5h after
 // midnight, which had filed six of one Saturday's games under Results at dawn.
-function isStaleUpcoming(m){const t=kickMs(m);if(m?.status!=='UPCOMING'||t<=0)return false;const past=Date.now()-t;return past>STALE_MATCH_MINUTES*60000&&(past>(24*60+STALE_MATCH_MINUTES)*60000||!kickoffTimeTbd(m))}
-function isCompleteOrPast(m){return m?.status==='FINISHED'||isStaleUpcoming(m)}
+// The hourly feed never marks a game live: it stays UPCOMING until a run sees
+// the final. A football game runs about 3.5 hours, so it keeps its place for 4
+// (150 minutes dropped games mid-third quarter); basketball keeps 150.
+function staleMatchMinutes(m){return String(m?._comp||DATA?.comp_key||'').toLowerCase()==='ncaaf'?240:STALE_MATCH_MINUTES}
+function isStaleUpcoming(m){const t=kickMs(m);if(m?.status!=='UPCOMING'||t<=0)return false;const past=Date.now()-t,lim=staleMatchMinutes(m);return past>lim*60000&&(past>(24*60+lim)*60000||!kickoffTimeTbd(m))}
+// A LIVE game whose final never arrives must not sit on the board for good.
+function isStuckLive(m){const t=kickMs(m);return m?.status==='LIVE'&&t>0&&Date.now()-t>12*3600e3}
+function isCompleteOrPast(m){return m?.status==='FINISHED'||isStaleUpcoming(m)||isStuckLive(m)}
 function isVisibleUpcoming(m){return m?.status==='UPCOMING'&&!isStaleUpcoming(m)}
 function fixtureSort(a,b){const o={LIVE:0,UPCOMING:1,FINISHED:2};return (o[a.status]??9)-(o[b.status]??9)||(a.kickoff||'').localeCompare(b.kickoff||'')}
 // Pure function of the name, and the fixture merge calls it millions of times
@@ -478,7 +488,7 @@ function marketPanel(m){
     const price=read?.market_pct==null?NaN:Number(read.market_pct);
     if(Number.isFinite(price)&&price>=0&&price<=100){
       const stamp=Date.parse(read.generated_at||read.handoff_generated_at||'');
-      const when=Number.isFinite(stamp)?` · ${esc(new Date(stamp).toLocaleString())}`:'';
+      const when=Number.isFinite(stamp)?` · ${esc(new Date(stamp).toLocaleString(uiLocale()))}`:'';
       h+=`<div class="readSide"><span>${esc(read.pick_name||'Model pick')}</span><strong>${Math.min(99.9,price).toFixed(1)}%</strong></div><div class="faintline">Market probability recorded with the published forecast${when}. Snapshot, not a live quote.</div>`;
     }else{
       h+=`<div class="nomk">${esc(oddsEtaLabel(m)||'No market price available yet.')}</div>`;
@@ -852,8 +862,8 @@ function boardDayLabel(key,now){
   const [y,mo,d]=key.split('-').map(Number),day=new Date(y,mo-1,d);
   const today=new Date(now);today.setHours(0,0,0,0);
   const diff=Math.round((day-today)/86400000);
-  const date=day.toLocaleDateString(undefined,{month:'short',day:'numeric'});
-  const weekday=day.toLocaleDateString(undefined,{weekday:'long'});
+  const date=day.toLocaleDateString(uiLocale(),{month:'short',day:'numeric'});
+  const weekday=day.toLocaleDateString(uiLocale(),{weekday:'long'});
   if(diff===0)return `Today · ${weekday}, ${date}`;
   if(diff===1)return `Tomorrow · ${weekday}, ${date}`;
   return `${weekday} · ${date}`;
@@ -893,6 +903,13 @@ function gamesBoardRead(m){
   return {match:m,pick:read.pick_name,model,market,
     difference:market==null?null:(supplied==null?model-market:supplied)};
 }
+// The game Research features (featuredPick), so Home and Research never name
+// different games when the engine's game of the week is not on the board.
+function sitewideFeaturedRead(reads){
+  const fp=typeof featuredPick==='function'?featuredPick(currentSportKey()==='ncaam'):null;if(!fp)return null;
+  const h=fp.m.home?.name||fp.m.home||fp.p.home,a=fp.m.away?.name||fp.m.away||fp.p.away;
+  return reads.find(r=>(bbNameMatches(r.match.home?.name,h)&&bbNameMatches(r.match.away?.name,a))||(bbNameMatches(r.match.home?.name,a)&&bbNameMatches(r.match.away?.name,h)))||null;
+}
 function featuredMatchupRead(reads){
   // TRDLab's game of the week is selected for two strong, closely rated
   // teams, not for the largest edge or simply the earliest kickoff.
@@ -927,6 +944,11 @@ Object.assign(TEAM_LOGO_FILES,{
   TCU:'TCU.png',"Hawai'i":'hawaii.png','Oklahoma State':'OklahomaState.png',
   Pennsylvania:'penn.png',Grambling:'gramblingState.png',Presbyterian:'presbyterianCollege.png','William & Mary':'williamMary.png'
 });
+// Every logo the site actually serves (deploy copies social/logos-web/ to
+// team-logos/). Candidates are filtered to this list, so a page never asks for
+// a guessed file such as wakeForestDemonDeacons.png and shows a broken image
+// while the 404 fallback chain runs. tests/test_cfb_snapshot.py keeps it in sync.
+const TEAM_LOGO_AVAILABLE=new Set(["LouisianaTech.png","OklahomaState.png","TCU.png","abileneChristian.png","airForce.png","akron.png","alabama.png","alabamaAAndM.png","alabamaAM.png","alabamaState.png","albany.png","alcornState.png","americanUniversity.png","appalachianState.png","arizona.png","arizonaState.png","arkansas.png","arkansasPineBluff.png","arkansasState.png","army.png","auburn.png","austinPeay.png","ballState.png","baylor.png","bellarmine.png","belmont.png","bethuneCookman.png","binghamton.png","boiseState.png","boston.png","bostonUniversity.png","bowlingGreen.png","bradley.png","brown.png","bryant.png","bucknell.png","buffalo.png","butler.png","byu.png","calPoly.png","calStateBakersfield.png","calStateFullerton.png","calStateNorthridge.png","california.png","californiaBaptist.png","campbell.png","canisius.png","centralArkansas.png","centralConnecticut.png","centralMichigan.png","charleston.png","charlestonSouthern.png","charlotte.png","chattanooga.png","chicagoState.png","cincinnati.png","citadel.png","clemson.png","clevelandState.png","coastalCarolina.png","colgate.png","colorado.png","coloradoState.png","columbia.png","connecticut.png","coppinState.png","cornell.png","creighton.png","dartmouth.png","davidson.png","dayton.png","delaware.png","delawareState.png","denver.png","depaul.png","detroitMercy.png","drake.png","drexel.png","duke.png","duquesne.png","eastCarolina.png","eastTennessee.png","eastTexasAAndM.png","easternIllinois.png","easternKentucky.png","easternMichigan.png","easternWashington.png","elon.png","evansville.png","fairfield.png","fairleighDickinson.png","florida.png","floridaAM.png","floridaAtlantic.png","floridaGulfCoast.png","floridaIntl.png","floridaState.png","fordham.png","fresnoState.png","furman.png","gardnerWebb.png","georgeMason.png","georgeWashington.png","georgetown.png","georgia.png","georgiaSouthern.png","georgiaState.png","georgiaTech.png","gonzaga.png","gramblingState.png","grandCanyon.png","greenBay.png","hampton.png","harvard.png","hawaii.png","highPoint.png","hofstra.png","holyCross.png","houston.png","houstonBaptist.png","howard.png","idaho.png","idahoState.png","illinois.png","illinoisState.png","incarnateWord.png","indiana.png","indianaState.png","iona.png","iowa.png","iowaState.png","iuIndianapolis.png","jacksonState.png","jacksonville.png","jacksonvilleState.png","jamesMadison.png","kansas.png","kansasCity.png","kansasState.png","kennesawState.png","kentState.png","kentucky.png","laSalle.png","lafayette.png","lamar.png","leMoyne.png","lehigh.png","liberty.png","lipscomb.png","littleRock.png","longBeachState.png","longIslandUniversity.png","longwood.png","louisianaLafayette.png","louisianaMonroe.png","louisville.png","loyolaChicago.png","loyolaMaryland.png","loyolaMarymount.png","lsu.png","lsuNewOrleans.png","maine.png","manhattan.png","marist.png","marquette.png","marshall.png","maryland.png","marylandEasternShore.png","massachusetts.png","mcNeeseState.png","memphis.png","mercer.png","mercyhurst.png","merrimack.png","miami.png","miamiOH.png","michigan.png","michiganState.png","middleTennessee.png","milwaukee.png","minnesota.png","mississippiState.png","mississippiValleyState.png","missouri.png","missouriState.png","monmouth.png","montana.png","montanaState.png","moreheadState.png","morganState.png","mountStMaryS.png","murrayState.png","navy.png","ncState.png","nebraska.png","nevada.png","newHampshire.png","newHaven.png","newMexico.png","newMexicoState.png","niagara.png","nichollsState.png","njit.png","norfolkState.png","northAlabama.png","northCarolina.png","northCarolinaAT.png","northCarolinaCentral.png","northDakota.png","northDakotaState.png","northFlorida.png","northTexas.png","northeastern.png","northernArizona.png","northernColorado.png","northernIllinois.png","northernIowa.png","northernKentucky.png","northwestern.png","northwesternState.png","notreDame.png","oakland.png","ohio.png","ohioState.png","oklahoma.png","oldDominion.png","oleMiss.png","omaha.png","oralRoberts.png","oregon.png","oregonState.png","pacific.png","penn.png","pennState.png","pepperdine.png","pittsburgh.png","portland.png","portlandState.png","prairieView.png","prairieViewAAndM.png","presbyterianCollege.png","princeton.png","providence.png","purdue.png","purdueFortWayne.png","quinnipiac.png","radford.png","rhodeIsland.png","rice.png","richmond.png","rider.png","robertMorris.png","rutgers.png","sacramentoState.png","sacredHeart.png","saintJosephS.png","saintLouis.png","saintMaryS.png","saintPeterS.png","samHoustonState.png","samford.png","sanDiego.png","sanDiegoState.png","sanFrancisco.png","sanJoseState.png","santaClara.png","savannahState.png","seattleU.png","setonHall.png","siena.png","siuEdwardsville.png","smu.png","southAlabama.png","southCarolina.png","southCarolinaState.png","southCarolinaUpstate.png","southDakota.png","southDakotaState.png","southFlorida.png","southeastMissouriState.png","southeasternLouisiana.png","southern.png","southernIllinois.png","southernMississippi.png","southernUtah.png","stBonaventure.png","stFrancisPA.png","stJohnS.png","stThomas.png","stThomasMinnesota.png","stanford.png","stephenFAustin.png","stetson.png","stonehill.png","stonyBrook.png","syracuse.png","tarletonState.png","temple.png","tennessee.png","tennesseeMartin.png","tennesseeState.png","tennesseeTech.png","texas.png","texasAAndMCorpusChristi.png","texasAM.png","texasSanAntonio.png","texasSouthern.png","texasState.png","texasTech.png","toledo.png","towson.png","troy.png","tulane.png","tulsa.png","uab.png","ucDavis.png","ucIrvine.png","ucRiverside.png","ucSanDiego.png","ucSantaBarbara.png","ucf.png","ucla.png","uic.png","umassLowell.png","umbc.png","uncAsheville.png","uncGreensboro.png","uncWilmington.png","unlv.png","usc.png","utArlington.png","utRioGrandeValley.png","utah.png","utahState.png","utahTech.png","utahValley.png","utep.png","valparaiso.png","vanderbilt.png","vcu.png","vermont.png","villanova.png","virginia.png","virginiaTech.png","vmi.png","wagner.png","wakeForest.png","washington.png","washingtonState.png","weberState.png","westGeorgia.png","westVirginia.png","westernCarolina.png","westernIllinois.png","westernKentucky.png","westernMichigan.png","wichitaState.png","williamMary.png","winthrop.png","wisconsin.png","wofford.png","wrightState.png","wyoming.png","xavier.png","yale.png","youngstownState.png"]);
 const _INFERRED_LOGO_CACHE=new Map();
 function inferredTeamLogoFile(name){
   const label=String(name||'');
@@ -968,7 +990,9 @@ function teamLogoCandidates(name){
     candidates=[...new Set([exact,...ranked.map(r=>r[2])].filter(Boolean))];
     _LOGO_CANDIDATE_CACHE.set(label,candidates);
   }
-  return candidates.slice();
+  // Display only: files the site serves. primaryTeamLogo() below stays on the
+  // unfiltered list, because it doubles as a school identity key.
+  return candidates.filter(f=>TEAM_LOGO_AVAILABLE.has(f));
 }
 // The fixture merge only ever wants the first candidate, and copying the array
 // for each of a few million comparisons is itself most of the cost.
@@ -986,6 +1010,7 @@ function teamLogoFallback(img){
 function teamMark(name,extra=''){
   const candidates=teamLogoCandidates(name),file=candidates.shift()||'';
   const letters=String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+  if(!file)return `<span class="teamMark ${esc(extra)}"><span class="teamMonogramText" aria-hidden="true">${esc(letters)}</span></span>`;
   return `<span class="teamMark ${esc(extra)}"><img src="team-logos/${esc(file)}" data-logo-fallback="${esc(candidates.join('|'))}" alt="" width="32" height="32" loading="lazy" onerror="teamLogoFallback(this)"><span class="teamMonogramText" hidden aria-hidden="true">${esc(letters)}</span></span>`;
 }
 function gamesSummaryHTML(active,options={}){
@@ -995,6 +1020,7 @@ function gamesSummaryHTML(active,options={}){
   const reads=week.map(gamesBoardRead).filter(Boolean);
   const comparable=reads.filter(r=>r.market!=null&&r.difference!=null);
   const featured=featuredMatchupRead(reads)
+    ||sitewideFeaturedRead(reads)
     ||[...comparable].sort((a,b)=>fixtureSort(a.match,b.match))[0]
     ||[...reads].sort((a,b)=>fixtureSort(a.match,b.match))[0]
     ||(week[0]&&{match:week[0],pick:'',model:null,market:null,difference:null});
@@ -1010,7 +1036,7 @@ function homeLatestReactionHTML(){
   // The builder orders published entries newest first; drafts never enter this feed.
   const post=(window.MATCHDAY_REACTIONS||[])[0];
   if(!post)return '';
-  const date=new Date(post.date+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+  const date=new Date(post.date+'T12:00:00').toLocaleDateString(uiLocale(),{month:'long',day:'numeric',year:'numeric'});
   const href='reactions/'+encodeURIComponent(post.slug)+'.html';
   return `<section class="homeLatestReaction reactionCard" aria-labelledby="homeReactionTitle"><div class="reactionKicker">LATEST REACTION · <time datetime="${esc(post.date)}">${esc(date)}</time></div><h2 id="homeReactionTitle"><a href="${esc(href)}">${esc(post.title)}</a></h2><p>${esc(post.summary)}</p><div class="homeReactionLinks"><a class="reactionRead" href="${esc(href)}" aria-label="Read reaction: ${esc(post.title)}">Read reaction <span aria-hidden="true">↗</span></a><a class="reactionRead" href="?view=reactions">All reactions <span aria-hidden="true">→</span></a></div></section>`;
 }
@@ -1450,6 +1476,16 @@ function homeStakesCardHTML(r){
      play has begun (directly behind if it leads). Never invented odds. */
 function homeOrdinal(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
 function homeUpcomingFor(name,now=Date.now()){
+  // A game already under way is still the team's next game until it is final:
+  // Buffalo's live game read "No game on the schedule" while Games listed it in play.
+  const mine=m=>homeSame(m.home?.name,name)||homeSame(m.away?.name,name);
+  const live=(DATA.matches||[]).filter(m=>m.status!=='FINISHED'&&mine(m)&&(m.status==='LIVE'||(kickMs(m)<=now&&kickMs(m)>now-8*3600e3)))
+    .sort((a,b)=>kickMs(b)-kickMs(a))[0];
+  if(live){
+    const all=typeof MATCHDAY_TRDLAB_PICKS!=='undefined'&&Array.isArray(MATCHDAY_TRDLAB_PICKS)?MATCHDAY_TRDLAB_PICKS:[];
+    const pick=all.find(p=>p.sport===currentSportKey()&&(homeSame(p.home,name)||homeSame(p.away,name))&&Math.abs(Date.parse(p.kickoff)-kickMs(live))<36*3600e3);
+    return [pick||{event_id:live.id,home:live.home?.name,away:live.away?.name,kickoff:live.kickoff,sides:[]}];
+  }
   const picks=homeStakesGames(now).filter(p=>homeSame(p.home,name)||homeSame(p.away,name));
   if(picks.length)return picks.sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff));
   // No published read yet: the fixture still counts as the next game.
@@ -1492,7 +1528,7 @@ function homeYourTeamData(){
     const cards=next.map(p=>{
       const opp=homeSame(p.home,name)?p.away:p.home,mkt=homeNum(p.market_pct);
       const ours=mkt==null||!p.pick_name?null:homeSame(p.pick_name,name)?mkt:100-mkt;
-      return {p,label:'Next game',why:ours!=null&&ours>0&&ours<100?`Market gives ${esc(short)} ${modelPctLabel(ours)}.`:(p.sides?.length||p.model_pct!=null?'No market price yet.':'No model read yet.'),
+      return {p,label:Date.parse(p.kickoff)<=Date.now()?'In play':'Next game',why:ours!=null&&ours>0&&ours<100?`Market gives ${esc(short)} ${modelPctLabel(ours)}.`:(p.sides?.length||p.model_pct!=null?'No market price yet.':'No model read yet.'),
         teams:[name,opp].map(n=>({name:n,pct:p.sides?.length||p.model_pct!=null?side(p,n):null,meta:meta(n)}))};
     });
     // Games to watch: one game of each kind that applies, so the board never
@@ -1862,8 +1898,11 @@ function gameMatchesFilter(m,f){
   const hr=gamePollRank(m.home?.name),ar=gamePollRank(m.away?.name);
   if(f.kind==='top25')return hr!=null||ar!=null;
   if(f.kind==='ranked')return hr!=null&&ar!=null;
-  if(f.kind==='conf')return !!hc&&hc===ac;
-  if(f.kind==='nonconf')return !!hc&&!!ac&&hc!==ac;
+  // Every game is one or the other, so the two chips add up to All games: a
+  // non-D1 opponent has no conference here and used to fall in neither.
+  const confGame=!!hc&&hc===ac&&!/independent/i.test(hc);
+  if(f.kind==='conf')return confGame;
+  if(f.kind==='nonconf')return !confGame;
   return true;
 }
 function setGameFilter(patch){GAME_FILTER={...GAME_FILTER,...patch};MATCH_VISIBLE=FIXTURE_PAGE_SIZE;renderMatches()}
@@ -1908,7 +1947,7 @@ function renderMatches(){const M=DATA.matches||[];
   const dueToday=m=>{const ms=kickMs(m);return m.status==='LIVE'||(ms>0&&(ms<=now||(kickoffTimeTbd(m)?easternDayKey(ms):boardDayKey(ms))<=todayKey))};
   const shown=active.filter((m,i)=>i<MATCH_VISIBLE||dueToday(m)),remaining=Math.max(0,active.length-shown.length);
   const missing=DATA._missing?`<div class="banner" style="grid-column:1/-1"><b>No ${esc(DATA.competition||'this sport')} data yet.</b> Fetch it once its season is available — run the matching start file (e.g. start_ucl.bat) or keep an eye out when the season begins.</div>`:'';
-  const intro=`<div class="viewIntro gamesFixtureBoard"><div><div class="vhead">Games</div></div><span>${filtered?`${active.length} of ${all.length}`:active.length} games</span></div>`;
+  const intro=`<div class="viewIntro gamesFixtureBoard"><div><div class="vhead">Games</div></div><span>${filtered?`${active.length} of ${all.length}`:active.length} to play</span></div>`;
   const empty=filtered&&all.length
     ?`<div class="empty" style="grid-column:1/-1">No upcoming games match these filters. <button type="button" class="actionbtn" onclick="setGameFilter({kind:'all',conf:''})">Clear filters</button></div>`
     :`<div class="empty" style="grid-column:1/-1">No upcoming matches to analyze.</div>`;
@@ -1977,12 +2016,17 @@ function renderResults(){const M=DATA.matches||[];
   // Finished games lead. A game past its kickoff with no final yet is not a
   // result: sorted by date alone, the newest of those sat above every score on
   // the page (Build 1111D), so they follow in their own short group.
-  const done=past.filter(m=>m.status==='FINISHED'),waiting=past.filter(m=>m.status!=='FINISHED');
+  // Team search: a school's name, short or full, filters both groups.
+  const q=RESULT_QUERY.trim().toLowerCase(),hit=m=>!q||[m.home?.name,m.away?.name].some(n=>String(n||'').toLowerCase().includes(q));
+  const done=past.filter(m=>m.status==='FINISHED'&&hit(m)),waiting=past.filter(m=>m.status!=='FINISHED'&&hit(m));
   const shown=done.slice(0,RESULT_VISIBLE),remaining=Math.max(0,done.length-shown.length);
+  const typing=document.activeElement?.id==='resultsSearch',caret=typing?document.activeElement.selectionStart:null;
   $('#view-results').innerHTML=`<div class="vhead">${t('Results')}</div>`+
-    (shown.length?shown.map(m=>cardHTML(m,{hidePick:true})).join(''):`<div class="empty" style="grid-column:1/-1">No completed matches yet.</div>`)+
+    `<div class="teamsTools resultsTools" style="grid-column:1/-1"><label class="teamsSearch"><span class="srOnly">Find a team's results</span><input type="search" id="resultsSearch" placeholder="Find a team" value="${esc(RESULT_QUERY)}" oninput="RESULT_QUERY=this.value;RESULT_VISIBLE=FIXTURE_PAGE_SIZE;renderResults()" autocomplete="off"></label></div>`+
+    (shown.length?shown.map(m=>cardHTML(m,{hidePick:true})).join(''):`<div class="empty" style="grid-column:1/-1">${q?'No results for that team.':'No completed matches yet.'}</div>`)+
     (remaining?`<div class="fixturePager"><span>Showing ${shown.length} of ${done.length} results</span><button class="actionbtn" onclick="RESULT_VISIBLE+=FIXTURE_PAGE_SIZE;renderResults()">Load ${Math.min(FIXTURE_PAGE_SIZE,remaining)} more</button></div>`:'')+
-    (waiting.length?`<div class="seclbl" style="grid-column:1/-1">Awaiting final score · ${waiting.length}</div>`+waiting.map(m=>cardHTML(m,{hidePick:true})).join(''):'');enhanceMatchCards($('#view-results'));}
+    (waiting.length?`<div class="seclbl" style="grid-column:1/-1">Awaiting final score · ${waiting.length}</div>`+waiting.map(m=>cardHTML(m,{hidePick:true})).join(''):'');enhanceMatchCards($('#view-results'));
+  if(typing){const box=$('#resultsSearch');box?.focus();if(box&&caret!=null)box.setSelectionRange(caret,caret)}}
 function groupLetter(g){return String(g||'').replace(/^Group\s*/i,'').replace(/^GROUP_/i,'').trim()}
 function cleanGroup(g){g=String(g||'').trim();if(!g)return'';if(/^GROUP_/i.test(g))return g.replace('GROUP_','Group ').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());if(/^Group\s+/i.test(g))return 'Group '+groupLetter(g).toUpperCase();return g}
 function rowKey(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
@@ -2053,9 +2097,25 @@ function opt(v,label,cur){return `<option value="${v}" ${String(cur)===String(v)
 function wlLoad(){try{return JSON.parse(localStorage.getItem('matchday.watch')||'[]')}catch(e){return []}}
 function wlSave(a){try{localStorage.setItem('matchday.watch',JSON.stringify(a))}catch(e){}}
 function wlHas(team){return wlLoad().includes(team)}
+/* The star on a game card follows either team, the same list Home's Your team
+   tab pins, so a followed team's games are starred and highlighted on Games. */
+function gameStarMenu(el,id){
+  document.querySelector('.starMenu')?.remove();
+  const m=(DATA.matches||[]).find(x=>String(x.id)===String(id));if(!m||!el)return;
+  const menu=document.createElement('div');menu.className='starMenu';menu.setAttribute('role','menu');
+  menu.innerHTML=[m.away?.name,m.home?.name].filter(Boolean).map(n=>`<button type="button" role="menuitemcheckbox" aria-checked="${isFollowingTeam(n)}" data-team="${esc(n)}"><i aria-hidden="true">${isFollowingTeam(n)?'&#9733;':'&#9734;'}</i>${isFollowingTeam(n)?'Following':'Follow'} ${esc(n)}</button>`).join('');
+  const r=el.getBoundingClientRect();menu.style.top=`${Math.round(r.bottom+window.scrollY+6)}px`;menu.style.left=`${Math.round(Math.max(8,Math.min(r.left+window.scrollX,window.scrollX+document.documentElement.clientWidth-260)))}px`;
+  document.body.appendChild(menu);
+  const close=()=>{menu.remove();document.removeEventListener('click',outside,true);document.removeEventListener('keydown',esc_)};
+  const outside=e=>{if(!menu.contains(e.target)&&e.target!==el)close()};
+  const esc_=e=>{if(e.key==='Escape'){close();el.focus()}};
+  menu.addEventListener('click',e=>{const b=e.target.closest('button[data-team]');if(!b)return;e.stopPropagation();close();toggleFavoriteTeam(b.dataset.team);renderAlerts()});
+  setTimeout(()=>{document.addEventListener('click',outside,true);document.addEventListener('keydown',esc_)},0);
+  menu.querySelector('button')?.focus();
+}
 function wlToggle(team){let a=wlLoad();if(a.includes(team))a=a.filter(t=>t!==team);else a.push(team);wlSave(a);renderCurrent();renderAlerts();}
 function computeAlerts(){const out=[];const now=Date.now();
-  (DATA.matches||[]).forEach(m=>{const watched=wlHas(m.home.name)||wlHas(m.away.name);
+  (DATA.matches||[]).forEach(m=>{const watched=wlHas(m.home.name)||wlHas(m.away.name)||isFavoriteMatch(m);
     if(!watched)return;
     if(m.status==='UPCOMING'&&m.kickoff){const mins=Math.round((new Date(m.kickoff)-now)/60000);
       if(mins>0&&mins<=90)out.push({t:'soon',txt:`${esc(m.home.name)} v ${esc(m.away.name)} — kickoff in ${mins}m`,id:m.id});}
@@ -2115,21 +2175,23 @@ function _alertKey(a){return a.key||`${a.t}:${a.id||'app'}`}
 function _alertSeen(){return new Set(_alertReadJSON('matchday.alertsSeen',[]))}
 function _alertGlobal(name){try{return Function('return typeof '+name+'!=="undefined"?'+name+':null')()}catch(e){return null}}
 function _alertMatchId(home,away){const m=(DATA.matches||[]).find(x=>x.home?.name===home&&x.away?.name===away);return m?m.id:''}
-function _alertDay(iso){const v=String(iso||''),d=new Date(v.length===10?v+'T12:00:00':v);return Number.isFinite(d.getTime())?d.toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}
+function _alertDay(iso){const v=String(iso||''),d=new Date(v.length===10?v+'T12:00:00':v);return Number.isFinite(d.getTime())?d.toLocaleDateString(uiLocale(),{month:'short',day:'numeric'}):''}
 function _alertPct(v){const n=Number(v);return Number.isFinite(n)?n.toFixed(1)+'%':'—'}
-// The weekly college content lives in the football snapshot, so it is shown
-// only while the football board is open.
+// The weekly college content lives in the football snapshot, so apart from
+// each sport's own upset picks it is shown only while the football board is open.
 function _collegeAlerts(){
-  const out=[];
-  if(/ncaam/.test(String(typeof DATA_FILE!=='undefined'?DATA_FILE:'')))return out;
+  const out=[],sport=currentSportKey();
+  // The upset list carries both sports; each board shows only its own picks
+  // (basketball upsets used to sit in the football bell).
   const upset=_alertGlobal('MATCHDAY_TRDLAB_UPSET');
   if(upset?.available&&upset.recorded){
-    (upset.picks&&upset.picks.length?upset.picks:[upset.pick]).filter(Boolean).forEach(p=>{
+    (upset.picks&&upset.picks.length?upset.picks:[upset.pick]).filter(p=>p&&(p.sport||'ncaaf')===sport).forEach(p=>{
       const id=_alertMatchId(p.home,p.away),slot=p.slot||1,other=p.selection===p.home?p.away:p.home;
-      if(p.result)out.push({t:'result',key:`result:${upset.week}:${slot}`,id,view:'home',txt:`${p.selection} ${/win|hit|won/i.test(p.result)?'won':'lost'} against ${other}, ${p.away_score??''}–${p.home_score??''}. The model had ${_alertPct(p.model_pct)}, the market ${_alertPct(p.market_pct)}.`});
-      else out.push({t:'pick',key:`pick:${upset.week}:${slot}`,id,view:'home',txt:`${p.selection} over ${other} (${_alertDay(p.kickoff)}). Model ${_alertPct(p.model_pct)} vs market ${_alertPct(p.market_pct)}.`});
+      if(p.result)out.push({t:'result',key:`result:${upset.week}:${sport==="ncaam"?"ncaam:":""}${slot}`,id,view:'home',txt:`${p.selection} ${/win|hit|won/i.test(p.result)?'won':'lost'} against ${other}, ${p.away_score??''}–${p.home_score??''}. The model had ${_alertPct(p.model_pct)}, the market ${_alertPct(p.market_pct)}.`});
+      else out.push({t:'pick',key:`pick:${upset.week}:${sport==="ncaam"?"ncaam:":""}${slot}`,id,view:'home',txt:`${p.selection} over ${other} (${_alertDay(p.kickoff)}). Model ${_alertPct(p.model_pct)} vs market ${_alertPct(p.market_pct)}.`});
     });
   }
+  if(sport==='ncaam')return out;
   const gotw=_alertGlobal('MATCHDAY_TRDLAB_GAME_OF_THE_WEEK');
   if(gotw?.available&&gotw.game&&Date.parse(gotw.game.kickoff)>Date.now()){const g=gotw.game,rk=t=>t?.rank?` (#${t.rank})`:'';out.push({t:'gotw',key:`gotw:${g.event_id}`,id:_alertMatchId(g.home?.team,g.away?.team),view:'home',txt:`${g.away?.team}${rk(g.away)} at ${g.home?.team}${rk(g.home)}, ${_alertDay(g.kickoff)}.`})}
   const ratings=_alertGlobal('MATCHDAY_CFB_RANKINGS');
@@ -2318,8 +2380,8 @@ async function bootAccount(){
 // A free-text handle on a shared public board is an open door for offensive
 // or trolling names. Rather than moderate input, there's no input at all --
 // everyone is assigned a real player's name (their favorite team's, when we
-// have live data for it; a curated pool otherwise), with exactly one
-// reshuffle allowed if they don't like the draw.
+// have live data for it; a curated pool otherwise), redrawn from the same pool
+// as often as they like ("new name").
 const US_SPORT_NAME_POOL={
   ncaaf:['Herschel Walker','Doug Flutie','Charlie Ward','Vince Young','Bo Jackson','Tim Tebow'],
   ncaam:['Pete Maravich','Christian Laettner','Danny Manning','Grant Hill','Tyler Hansbrough','Bill Bradley'],
@@ -2342,14 +2404,14 @@ function assignHandle(){
   return h;
 }
 function canReshuffleHandle(){
-  if(ACCOUNT.signedIn)return ACCOUNT.canReshuffle; // the account, not the browser, owns the one reshuffle
-  try{return localStorage.getItem('matchday.handleReshuffled')!=='1'}catch(e){return false}
+  if(ACCOUNT.signedIn)return ACCOUNT.canReshuffle; // the account, not the browser, owns the name
+  return true;
 }
 async function reshuffleHandle(){
   if(!canReshuffleHandle())return;
   if(ACCOUNT.signedIn){
     const d=await lbPost('reshuffle',{});
-    if(d&&d.ok)applyAccount({signedIn:true,handle:d.handle,canReshuffle:false});
+    if(d&&d.ok)applyAccount({signedIn:true,handle:d.handle,canReshuffle:d.canReshuffle!==false});
     renderCommunity();return;
   }
   const base=myHandle().replace(/\s#\d+$/,'');

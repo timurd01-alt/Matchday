@@ -262,6 +262,16 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
                      "vanderbilt.png", "boiseState.png", "northwestern.png"):
             self.assertTrue((ROOT / "social" / "logos" / logo).is_file(), logo)
 
+    def test_logo_list_matches_the_served_logo_folder(self):
+        # Candidates are filtered to TEAM_LOGO_AVAILABLE so no page requests a
+        # guessed file (wakeForestDemonDeacons.png) and shows a broken image.
+        import json, re
+        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
+        listed = json.loads(re.search(r"const TEAM_LOGO_AVAILABLE=new Set\((\[.*?\])\);", core).group(1))
+        served = sorted(p.name for p in (ROOT / "social" / "logos-web").glob("*.png"))
+        self.assertEqual(sorted(listed), served, "regenerate TEAM_LOGO_AVAILABLE from social/logos-web")
+        self.assertIn("return candidates.filter(f=>TEAM_LOGO_AVAILABLE.has(f));", core)
+
     def test_home_populates_market_gaps_without_a_separate_upset_card(self):
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         home = core[core.index("function renderHome(){"):core.index("function gamesFeaturedHTML(")]

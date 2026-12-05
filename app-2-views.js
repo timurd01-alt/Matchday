@@ -633,8 +633,10 @@ function featuredPick(preferPriced=false){
   // depending on which kind of deploy shipped last.
   const now=new Date(),weekStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7));
   const weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+7);
-  const thisWeek=kickoff=>{const date=new Date(kickoff);return date>now&&date<weekEnd};
-  const attached=(DATA.matches||[]).filter(m=>m.status==='UPCOMING'&&m.trdlab_pick&&thisWeek(m.kickoff))
+  // A game stays featured until it is final: Research dropped the game of the
+  // week at kickoff and featured another while Home still showed it in play.
+  const thisWeek=kickoff=>{const date=new Date(kickoff);return date>now-4*3600e3&&date<weekEnd};
+  const attached=(DATA.matches||[]).filter(m=>m.status!=='FINISHED'&&!isCompleteOrPast(m)&&m.trdlab_pick&&thisWeek(m.kickoff))
     .map(m=>({m,p:basketballMarketPick(m.trdlab_pick,m)}));
   const baked=attached.length&&!preferPriced?[]:bbSportRows(typeof MATCHDAY_TRDLAB_PICKS!=='undefined'?MATCHDAY_TRDLAB_PICKS:[])
     .filter(p=>thisWeek(p.kickoff))
@@ -1232,7 +1234,7 @@ function rsFeatured(){
   const team=rsShortName(p.pick_name);
   const read=Number.isFinite(gap)&&Math.abs(gap)>=0.5
     ?`Matchday is ${Math.abs(gap).toFixed(1)} points ${gap<0?'lower':'higher'} on ${esc(team)} than the market.`
-    :`Matchday and the market price ${esc(team)} almost identically.`;
+    :`Matchday and the market give ${esc(team)} almost the same chance.`;
   const kick=p.kickoff||m.kickoff;
   const hoops=currentSportKey()==='ncaam';
   const when=kick?kickIn(kick):'';
@@ -1356,7 +1358,12 @@ function rsModelMarketWatch(){
   // two-team game, so one row covers both; the whole record closes the list.
   const vm=sc?.versus_market||{};
   const bar=(l,b)=>`<div class="rsSplitBar"><div><span class="rsKicker">${l}</span><b>${esc(b.wins)}–${esc(b.losses)}</b></div><i><b style="width:${Math.max(0,Math.min(100,Number(b.hit_rate_pct)))}%"></b></i><em>${Math.round(Number(b.hit_rate_pct))}%</em></div>`;
-  const hist=[['Agreed with market',vm.agreed_with_market],['Disagreed with market',vm.disagreed_with_market],['All picks',sc?.record]]
+  // Picks the market never had a number for sit in neither split; their own
+  // row closes the gap so the three rows above add up to All picks.
+  const rest=(()=>{const all=sc?.record,a=vm.agreed_with_market,d=vm.disagreed_with_market;if(!all||!a||!d)return null;
+    const w=Number(all.wins)-Number(a.wins||0)-Number(d.wins||0),l=Number(all.losses)-Number(a.losses||0)-Number(d.losses||0);
+    return w>=0&&l>=0&&w+l>0?{wins:w,losses:l,picks:w+l,hit_rate_pct:100*w/(w+l)}:null})();
+  const hist=[['Agreed with market',vm.agreed_with_market],['Disagreed with market',vm.disagreed_with_market],['No market to compare',rest],['All picks',sc?.record]]
     .filter(([,b])=>b&&b.picks).map(([l,b])=>bar(l,b)).join('');
   return `<section class="rsBlock rsSpan12">${rsTop('<span title="To watch and grade, not recommended bets.">Model–market watch</span>','live',esc(rsSeasonWeek()))}`
     +`<div class="rsSplit"${hist?'':' style="grid-template-columns:1fr"'}><div class="rsSplitMain">`
