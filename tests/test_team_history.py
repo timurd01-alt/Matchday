@@ -115,7 +115,10 @@ class TeamHistoryPageTests(unittest.TestCase):
         body = self.src[self.src.index("function teamProgramHistoryHTML("):]
         body = body[:body.index("\n}\n")]
         self.assertIn("tpStory", body)
-        self.assertIn("<p>${esc(x)}</p>", body)
+        # One full-width paragraph: the owner does not want the story in columns.
+        self.assertIn("<p>${esc(paras.join(' '))}</p>", body)
+        self.assertNotIn("tpStoryCols", body)
+        self.assertNotIn("tpStoryCols", (ROOT / "styles.css").read_text(encoding="utf-8"))
 
     def test_deploy_publishes_the_files(self):
         deploy = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")

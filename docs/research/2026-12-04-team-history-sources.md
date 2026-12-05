@@ -40,7 +40,7 @@ Check the printed unmatched list, then spot-check a few title teams before commi
 
 The owner asked for words as well as trophies: a short written history per program (achievements, why it matters, its culture and identity), written by Matchday from credible public sources.
 
-- Every rated team has one: 364 basketball and 134 football, in `team_stories_<sport>.json`, merged into `story` by the builder. The page shows it above the tiles, in two columns when it runs 70 words or more.
+- Every rated team has one: 364 basketball and 134 football, in `team_stories_<sport>.json`, merged into `story` by the builder. The page shows it above the tiles as one full-width paragraph (two columns from 70 words until Build 1205B, which the owner turned down).
 - Source: the lead section of each program's Wikipedia article (fetched once into `.history_src/leads_<sport>.json`, gitignored), checked against the history file's own counts and, for 2025-26 games, `archive/games/ncaam/2025-26.csv`. Text is newly written; facts only.
 - Style rules: 2-4 sentences, about 50-90 words; nothing that goes stale (current coaches, rosters, running win totals); every title, Final Four and appearance count agrees with the tiles.
 - A cross-check over every basketball story compared stated appearance counts, "latest in" years, Final Four counts and title years with the data. The only differences were context-correct ("eight Final Fours under Izzo").

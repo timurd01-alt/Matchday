@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205B",
+  "tag": "Design",
+  "title": "Team histories read as one paragraph",
+  "items": [
+   "The written history at the top of every team page's Program history now runs as a single full-width paragraph instead of two columns."
+  ]
+ },
+ {
   "date": "Build 1205A",
   "tag": "Feature",
   "title": "Team histories now describe who each program is",
