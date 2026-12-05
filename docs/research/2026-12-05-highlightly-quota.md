@@ -1,7 +1,9 @@
 # Highlightly: what it provides and the daily quota budget (2026-12-05)
 
-Key: `HIGHLIGHTLY_KEY` in `config_keys.py` (Highlightly-direct account, Basic/free tier).
-Not yet wired into code, `deploy.yml` or `provider_quota.PROVIDER_SPECS`.
+**Outcome (2026-12-05): not used.** The owner wanted Highlightly box scores in the public game archive.
+Its terms bar that (see the compliance section below), so the owner dropped it and the `HIGHLIGHTLY_KEY` was
+deleted from `config_keys.py`. It was never wired into code, `deploy.yml` or `PROVIDER_SPECS`.
+The findings below are kept as the record.
 
 ## Sources
 
