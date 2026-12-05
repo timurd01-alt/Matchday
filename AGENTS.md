@@ -120,7 +120,8 @@ hand carries basketball box detail, and CBBD's box endpoint is quota-limited
 with `MAPPING_VERIFIED = False`. Finding a free one is the open task.
 Highlightly's free plan carries the full team box (checked 2026-12-05), but its
 terms bar publishing its rows as a dataset and this repository is public, so
-Highlightly box rows go to private storage, never `archive/box/` -- see
+it cannot fill `archive/box/`. The owner dropped it on 2026-12-05 for that
+reason and removed the key; do not re-propose it for the archive -- see
 `docs/PROVIDER_COMPLIANCE.md`.
 
 Two writers, deliberately separate:
