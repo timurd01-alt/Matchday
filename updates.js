@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205H",
+  "tag": "Design",
+  "title": "Scorecard: Calibration title restored",
+  "items": [
+   "The scorecard's confidence chart is titled Calibration again, under Calibration and results, with a one-line meaning in Methodology."
+  ]
+ },
+ {
   "date": "Build 1205G",
   "tag": "Model",
   "title": "Football projected scores show more range",
