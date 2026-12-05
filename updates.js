@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205I",
+  "tag": "Design",
+  "title": "Scorecard wording restored",
+  "items": [
+   "The Scorecard is back to its earlier wording and layout: Against the price, Against the market, Did the market come around? and Calibration and results, with the original methodology."
+  ]
+ },
+ {
   "date": "Build 1205H",
   "tag": "Design",
   "title": "Scorecard: Calibration title restored",
