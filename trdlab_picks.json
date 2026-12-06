@@ -1,7 +1,7 @@
 {
   "handoff_version": 11,
   "source": "trdlab",
-  "generated_at": "2026-12-06T23:47:02.397140+00:00",
+  "generated_at": "2026-12-06T23:51:18.064821+00:00",
   "sports": [
     "ncaaf",
     "ncaam"
@@ -59587,6 +59587,96 @@
       "status": "pre"
     },
     {
+      "event_id": "401874426",
+      "sport": "ncaaf",
+      "competition": "NCAAF",
+      "kickoff": "2026-12-30T02:00Z",
+      "home": "Oregon Ducks",
+      "away": "Houston Cougars",
+      "status": "pre"
+    },
+    {
+      "event_id": "401874427",
+      "sport": "ncaaf",
+      "competition": "NCAAF",
+      "kickoff": "2026-12-30T16:30Z",
+      "home": "Auburn Tigers",
+      "away": "Louisville Cardinals",
+      "status": "pre"
+    },
+    {
+      "event_id": "401874428",
+      "sport": "ncaaf",
+      "competition": "NCAAF",
+      "kickoff": "2026-12-30T20:00Z",
+      "home": "Kentucky Wildcats",
+      "away": "Penn State Nittany Lions",
+      "status": "pre"
+    },
+    {
+      "event_id": "401874429",
+      "sport": "ncaaf",
+      "competition": "NCAAF",
+      "kickoff": "2026-12-31T17:00Z",
+      "home": "Nebraska Cornhuskers",
+      "away": "Florida Gators",
+      "status": "pre"
+    },
+    {
+      "event_id": "401874430",
+      "sport": "ncaaf",
+      "competition": "NCAAF",
+      "kickoff": "2026-12-31T20:45Z",
+      "home": "Ole Miss Rebels",
+      "away": "USC Trojans",
+      "status": "pre"
+    },
+    {
+      "event_id": "401874431",
+      "sport": "ncaaf",
+      "competition": "NCAAF",
+      "kickoff": "2027-01-01T00:30Z",
+      "home": "Missouri Tigers",
+      "away": "Baylor Bears",
+      "status": "pre"
+    },
+    {
+      "event_id": "401874432",
+      "sport": "ncaaf",
+      "competition": "NCAAF",
+      "kickoff": "2027-01-02T17:00Z",
+      "home": "Wisconsin Badgers",
+      "away": "Oklahoma Sooners",
+      "status": "pre"
+    },
+    {
+      "event_id": "401874433",
+      "sport": "ncaaf",
+      "competition": "NCAAF",
+      "kickoff": "2027-01-02T20:30Z",
+      "home": "Louisiana Tech Bulldogs",
+      "away": "Memphis Tigers",
+      "status": "pre"
+    },
+    {
+      "event_id": "401923399",
+      "sport": "ncaaf",
+      "competition": "NCAAF",
+      "kickoff": "2027-01-02T21:30Z",
+      "home": "North Dakota State Bison",
+      "away": "Ohio Bobcats",
+      "status": "pre"
+    },
+    {
+      "event_id": "401874395",
+      "sport": "ncaaf",
+      "competition": "NCAAF",
+      "kickoff": "2027-01-03T00:30Z",
+      "home": "LSU Tigers",
+      "away": "Iowa State Cyclones",
+      "status": "pre"
+    },
+    {
       "event_id": "401909765",
       "sport": "ncaam",
       "competition": "NCAAM",
@@ -81465,7 +81555,7 @@
       "ncaam"
     ],
     "results": 1200,
-    "fixtures": 926
+    "fixtures": 936
   },
   "publication": {
     "official_publication_eligible": false,
