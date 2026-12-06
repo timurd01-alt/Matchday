@@ -4,20 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Roadmap &amp; Limits · Matchday Terminal</title>
-<meta name="description" content="What Matchday Terminal can't do yet, why, and what is being worked on: live scores, box scores and play-by-play.">
+<meta name="description" content="What Matchday Terminal does and doesn't do yet: live scores and box scores, what's still missing, and what is being worked on.">
 <link rel="canonical" href="https://matchdayterminal.com/roadmap.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Matchday Terminal">
 <meta property="og:url" content="https://matchdayterminal.com/roadmap.html">
 <meta property="og:title" content="Roadmap &amp; Limits · Matchday Terminal">
-<meta property="og:description" content="What Matchday Terminal can't do yet, why, and what is being worked on: live scores, box scores and play-by-play.">
+<meta property="og:description" content="What Matchday Terminal does and doesn't do yet: live scores and box scores, what's still missing, and what is being worked on.">
 <meta property="og:image" content="https://matchdayterminal.com/icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="Matchday Terminal logo">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Roadmap &amp; Limits · Matchday Terminal">
-<meta name="twitter:description" content="What Matchday Terminal can't do yet, why, and what is being worked on: live scores, box scores and play-by-play.">
+<meta name="twitter:description" content="What Matchday Terminal does and doesn't do yet: live scores and box scores, what's still missing, and what is being worked on.">
 <meta name="twitter:image" content="https://matchdayterminal.com/icon-512.png">
 <meta name="twitter:image:alt" content="Matchday Terminal logo">
 <meta name="theme-color" content="#070a0f">
@@ -86,8 +86,8 @@ strong{color:var(--text);font-weight:var(--fw-semibold)}
   </header>
 
   <div class="facts" aria-label="At a glance">
-    <div><b>Hourly scores</b><span>Not live; ratings and picks weekly</span></div>
-    <div><b>No box scores</b><span>Used by the model, not shown</span></div>
+    <div><b>Live scores</b><span>Every 30 seconds during a game</span></div>
+    <div><b>Box scores</b><span>Team and player totals, live and final</span></div>
     <div><b>Two sports</b><span>College football and men's hoops</span></div>
     <div><b>Free data</b><span>Built on free-tier sources</span></div>
   </div>
@@ -98,7 +98,7 @@ strong{color:var(--text);font-weight:var(--fw-semibold)}
       <a href="#limits">Current limits</a>
       <a href="#next">What's next</a>
       <a href="#ideas">Suggest something</a>
-      <div class="updated">Updated December 4, 2026</div>
+      <div class="updated">Updated December 5, 2026</div>
     </nav>
 
     <div>
@@ -107,20 +107,20 @@ strong{color:var(--text);font-weight:var(--fw-semibold)}
         <h2>What the site doesn't do yet</h2>
         <p>Matchday Terminal is one person's project, built on free data sources. That keeps it independent, but some things you'd expect from a scores site aren't here yet. Here's why.</p>
 
-        <h3>Updated hourly, not live</h3>
-        <p>Scores refresh about once an hour, so a game in progress won't update in real time and a final score can take up to an hour to appear. Market prices refresh about every three hours in the day before a game. Ratings, the Top 25s and the coming week's picks are rebuilt once a week, on Sunday after the weekend's games; graded basketball picks are added to the Scorecard daily.</p>
+        <h3>Live scores, but grading is hourly</h3>
+        <p>While a game is on, its score and clock come from NCAA.com and update about every 30 seconds while the page is open. Everything built on the final score is slower: a pick is graded, and the game joins Results and the Scorecard, within about an hour of the final. The market's chances refresh about every three hours in the day before a game. Ratings, the Top 25s and the coming week's picks are rebuilt once a week, on Sunday after the weekend's games; graded basketball picks are added to the Scorecard daily.</p>
 
-        <h3>No box scores or play-by-play on the page</h3>
-        <p>The model reads game detail to measure teams: play-by-play efficiency in football, pace and points per possession in basketball. The site shows the ratings and charts built from that detail, not the box scores or plays themselves.</p>
+        <h3>Box scores, but no play-by-play</h3>
+        <p>A game's match window shows team totals and each player's line, during the game and after it, including this season's earlier results. A game the site can't match to NCAA.com, a handful each season, opens without one. Plays themselves and season-long player stats aren't shown.</p>
 
         <h3>Data budgets can run out</h3>
         <p>Free data sources limit how many requests the site can make each month. The site rations that budget, but if one runs out, that sport holds at its last published numbers until the budget resets rather than guessing.</p>
 
         <h3>No in-game predictions</h3>
-        <p>Picks lock an hour before kickoff and are graded once the game is final. Win chances don't update during a game.</p>
+        <p>Picks lock an hour before kickoff and are graded once the game is final. The score updates during a game; the win chances don't.</p>
 
         <h3>No injury reports in the model yet</h3>
-        <p>The model doesn't know before kickoff that a player, even a starting quarterback, is out. That costs it the most in the first game a starter misses, which is exactly where the betting market has the edge. Conferences now publish availability reports, but there is no source for them the site can use yet.</p>
+        <p>The model doesn't know before kickoff that a player, even a starting quarterback, is out. That costs it the most in the first game a starter misses, which is exactly where the market has the edge. Conferences now publish availability reports, but there is no source for them the site can use yet.</p>
 
         <h3>Two sports</h3>
         <p>The site covers college football and men's college basketball only, so it can do those two properly.</p>
@@ -130,11 +130,9 @@ strong{color:var(--text);font-weight:var(--fw-semibold)}
         <p class="label">What's next</p>
         <h2>Planned, and what's in the way</h2>
         <p>These are goals, not promises, so there are no dates. Each one says what it's waiting on.</p>
-        <div class="plan"><b>Box scores</b><span>The detail is already collected for the model; showing it on game pages waits on a check of the source's display terms.</span></div>
         <div class="plan"><b>Injury and availability reports</b><span>Waiting on a usable source for the conferences' pregame availability reports.</span></div>
-        <div class="plan"><b>Live scores</b><span>Needs the site to update during games; it currently refreshes about once an hour.</span></div>
-        <div class="plan"><b>Play-by-play</b><span>Needs live updates, and the same check of the source's display terms as box scores.</span></div>
-        <div class="plan"><b>In-game win probability</b><span>Needs live scores first, then an in-game model tested before it's published.</span></div>
+        <div class="plan"><b>Play-by-play</b><span>The live feed already carries it; it isn't built into the match window yet.</span></div>
+        <div class="plan"><b>In-game win probability</b><span>Live scores are in; it still needs an in-game model, tested before it's published.</span></div>
         <p>Shipped changes are listed in the release notes on the site's Updates page.</p>
       </section>
 

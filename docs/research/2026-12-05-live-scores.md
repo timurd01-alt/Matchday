@@ -3,7 +3,12 @@
 **Built the same night as Build 1205N** (live score, period and clock on Games cards and the match
 window): `live_ids.py` (build-time id linking, hooked into `fetch_data.build`), `api/live.js` (the cached
 relay), and the poller in `app-1-core.js`. Live team box scores (phase 2 below) followed as Build 1205P: the match window leads with a box-score line
-(one row per team) on wide screens and the head-to-head tape on phones. Player lines are not shown.
+(one row per team) on wide screens and the head-to-head tape on phones. Build 1205Q added player lines
+(a team switch; basketball starters first, football passing/rushing/receiving by yards) and box scores for finished
+games: `live_ids.py season` reads each past scoreboard once and caches only NCAA.com ids in the gitignored
+`ncaa_ids_cache.json`. First run: basketball 1,900 of 1,918 finals linked from 35 boards, football 895 of 898 from
+17 weekly boards, about 39 s. Checked by score: all 895 football links agree; 1,892 basketball links agree and 8
+differ by 1-2 points (NCAA.com's later stat corrections on the right games). Unlinked finals open without a box.
 Linking tested on the real 2026-12-05 slate: 114/114 basketball and 4/4 football fixtures near kickoff linked,
 21 of them through the one-certain-side rule (acronyms like UMES, FIU, UTRGV), each checked by hand.
 

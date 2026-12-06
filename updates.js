@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205Q",
+  "tag": "Feature",
+  "title": "Player lines, and box scores for every result",
+  "items": [
+   "A game's match window now shows each player's line under the team totals, with a switch between the two teams.",
+   "Basketball: minutes, points, rebounds, assists, shooting, steals, blocks, turnovers and fouls, starters first.",
+   "Football: passing, rushing and receiving, each sorted by yards.",
+   "Box scores now stay after the final whistle, and this season's earlier results open with theirs too.",
+   "Roadmap & limits and the Legal page now describe live scores and box scores."
+  ]
+ },
+ {
   "date": "Build 1205P",
   "tag": "Feature",
   "title": "Live box scores in the match window",

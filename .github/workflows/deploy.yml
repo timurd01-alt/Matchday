@@ -341,6 +341,18 @@ jobs:
             echo "no ratings or picks files changed, nothing to commit"
           fi
 
+      # NCAA.com game ids for this season's finals, so an old result opens with
+      # its box score. Reads each past scoreboard once through the public
+      # ncaa-api relay (no key, no quota) and marks it done; after the first
+      # run it is a board or two a day. The ids land in ncaa_ids_cache.json,
+      # which the *_cache.json restore above keeps between runs and which
+      # build_team_form.py stamps onto team-form-history.js. Never blocks.
+      - name: Link this season's finals to NCAA.com box scores
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python live_ids.py season
+
       - name: Assemble public site (curated allowlist only)
         run: |
           rm -f config_keys.py

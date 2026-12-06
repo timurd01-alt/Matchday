@@ -2329,7 +2329,8 @@ function paintLiveScores(){
 // Hidden until the first read arrives, so a slow or missing feed leaves no
 // empty block behind.
 var LIVE_BOX={};
-function liveBoxWanted(m){return !!(m&&m.live_id&&m.status!=='FINISHED'&&liveScore(m))}
+// A game in progress, or any final the build linked to NCAA.com (live_ids.py).
+function liveBoxWanted(m){return !!(m&&m.live_id&&(m.status==='FINISHED'||liveScore(m)))}
 function liveBoxStats(m,b){
   const f=!!m.live_flip,h=f?b.away:b.home,a=f?b.home:b.away;
   const v=x=>x==null?'—':String(x),ma=(x,y)=>x==null||y==null?'—':`${x}-${y}`,pc=(x,y)=>x==null||!y?null:x/y;
@@ -2371,7 +2372,38 @@ function liveBoxRows(m,b){
     +`<tr><th scope="row">${esc(home)}</th>${stats.map(s=>cell(s,'l')).join('')}</tr><tr><th scope="row">${esc(away)}</th>${stats.map(s=>cell(s,'r')).join('')}</tr></tbody></table>`;
   const groups=[...new Set(stats.map(s=>s.g))].map(g=>tapeGroup(g,stats.filter(s=>s.g===g).map(s=>tapeRow(s.label,s.l,s.r,s.lv,s.rv,s.higher)).join(''))).join('');
   const tape=`<div class="boxTape"><div class="mTapeHead"><b>${esc(home)}</b><span>Box score</span><b>${esc(away)}</b></div><div role="table" aria-label="Box score: team totals">${groups}</div></div>`;
-  return line+tape;
+  return line+tape+liveBoxPlayers(m,b);
+}
+// Player lines, one team at a time (the switch keeps the window short).
+var LIVE_BOX_SIDE={};
+function liveBoxSide(id,side){LIVE_BOX_SIDE[id]=side;const m=BYID[id]||(DATA.matches||[]).find(x=>String(x.id)===String(id));if(m)paintLiveBox(m)}
+function liveBoxPlayers(m,b){
+  const P=b.players;if(!P)return '';
+  const id=String(m.id),side=LIVE_BOX_SIDE[id]==='a'?'a':'h',f=!!m.live_flip;
+  const list=side==='h'?(f?P.away:P.home):(f?P.home:P.away);
+  const v=x=>x==null?'—':String(x),ma=(x,y)=>x==null||y==null?'—':`${x}-${y}`;
+  const chip=(k,name)=>`<button type="button" class="chip${side===k?' on':''}" aria-pressed="${side===k}" onclick="liveBoxSide('${esc(id).replace(/'/g,'&#39;')}','${k}')">${esc(name)}</button>`;
+  const head=`<div class="boxPlayersHead"><span>Players</span><div class="boxTeams" role="group" aria-label="Team">${chip('h',m.home?.name||'Home')}${chip('a',m.away?.name||'Away')}</div></div>`;
+  const table=(label,cols,rows)=>rows.length?`<div class="boxPlayersScroll"><table class="boxPlayers" aria-label="${esc(label)}"><thead><tr><th scope="col">${esc(label)}</th>${cols.map(c=>`<th scope="col"><abbr title="${esc(c[1])}">${esc(c[0])}</abbr></th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'';
+  const row=(name,cells,cls='')=>`<tr${cls?` class="${cls}"`:''}><th scope="row">${esc(name)}</th>${cells.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`;
+  let body='';
+  if(Array.isArray(list)){
+    const played=list.filter(p=>p.st||(p.min||0)>0).sort((x,y)=>(y.st-x.st)||((y.min||0)-(x.min||0)));
+    if(!played.length)return '';
+    const firstBench=played.findIndex(p=>!p.st);
+    body=table('Player',[['Min','Minutes'],['Pts','Points'],['Reb','Rebounds'],['Ast','Assists'],['FG','Field goals'],['3PT','Three pointers'],['FT','Free throws'],['Stl','Steals'],['Blk','Blocks'],['TO','Turnovers'],['PF','Fouls']],
+      played.map((p,i)=>row(p.n,[p.min==null?'—':String(Math.round(p.min)),v(p.pts),v(p.reb),v(p.ast),ma(p.fgm,p.fga),ma(p.tpm,p.tpa),ma(p.ftm,p.fta),v(p.stl),v(p.blk),v(p.to),v(p.pf)],i===firstBench&&i>0?'bench':'')));
+  }else if(list){
+    const by=(a)=>[...(a||[])].sort((x,y)=>(y.yds||0)-(x.yds||0));
+    const pass=table('Passing',[['C/Att','Completions / attempts'],['Yds','Yards'],['TD','Touchdowns'],['Int','Interceptions']],by(list.pass).map(p=>row(p.n,[ma(p.cmp,p.att),v(p.yds),v(p.td),v(p.int)])));
+    const rush=table('Rushing',[['Car','Carries'],['Yds','Yards'],['TD','Touchdowns'],['Long','Longest']],by(list.rush).map(p=>row(p.n,[v(p.car),v(p.yds),v(p.td),v(p.lng)])));
+    const rec=table('Receiving',[['Rec','Receptions'],['Yds','Yards'],['TD','Touchdowns'],['Long','Longest']],by(list.rec).map(p=>row(p.n,[v(p.rec),v(p.yds),v(p.td),v(p.lng)])));
+    if(!pass&&!rush&&!rec)return '';
+    // Passing and rushing share a column with receiving beside them: their
+    // combined length is about receiving's, so neither column runs short.
+    body=`<div class="boxFootball"><div>${pass}${rush}</div><div>${rec}</div></div>`;
+  }
+  return body?`<div class="boxPlayersWrap">${head}${body}</div>`:'';
 }
 function liveBoxHTML(m){
   if(!liveBoxWanted(m))return '';
@@ -2385,7 +2417,7 @@ function paintLiveBox(m){
 }
 const LIVE_BOX_BUSY={};
 async function fetchLiveBox(m){
-  if(!LIVE_URL||!liveBoxWanted(m)||LIVE_BOX_BUSY[m.live_id])return;
+  if(!LIVE_URL||!liveBoxWanted(m)||LIVE_BOX_BUSY[m.live_id]||LIVE_BOX[m.live_id]?.s==='final')return;
   const comp=String(m._comp||DATA?.comp_key||'').toLowerCase();if(comp!=='ncaam'&&comp!=='ncaaf')return;
   LIVE_BOX_BUSY[m.live_id]=true;
   try{

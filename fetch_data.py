@@ -1611,7 +1611,9 @@ def fetch_college_bundle():
         # show its live score (live_ids.py; api/live.js). No quota.
         try:
             import live_ids
-            linked = live_ids.stamp(all_matches, COMP_KEY)
+            id_cache = live_ids.load_cache()
+            linked = live_ids.stamp(all_matches, COMP_KEY, cache=id_cache)
+            live_ids.save_cache(id_cache)
             DIAG.append(f"live-score ids: linked {linked['linked']} of {linked['candidates']} "
                         f"near-kickoff fixture(s)"
                         + (f"; {len(linked['errors'])} board(s) failed" if linked["errors"] else ""))

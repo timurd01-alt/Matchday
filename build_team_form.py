@@ -26,6 +26,15 @@ def build(output=ROOT, root=ROOT, today=None):
                     except (ValueError, TypeError):
                         continue
                     games.append(dict(id=row['game_id'], kickoff=row['date_utc'], status='FINISHED', home={'name':row['home_name']}, away={'name':row['away_name']}, score={'home':home,'away':away}))
+        # NCAA.com game ids (ids only) so a final's match window can show its
+        # box score; see live_ids.py. Absent cache, the rows go out as before.
+        try:
+            import live_ids
+            cache_file = root / 'ncaa_ids_cache.json'
+            if cache_file.exists():
+                live_ids.apply_cached(games, comp, live_ids.load_cache(cache_file))
+        except Exception:
+            pass
         result[comp] = games
     Path(output).mkdir(parents=True, exist_ok=True)
     # The same finals as plain JSON for the Pick 'Em server, which cannot read

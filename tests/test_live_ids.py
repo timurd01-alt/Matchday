@@ -112,6 +112,104 @@ class StampTests(unittest.TestCase):
 
 
 
+def final_game(gid, home, away, kickoff):
+    item = board_game(gid, home, away, kickoff)
+    item["game"]["gameState"] = "final"
+    return item
+
+
+def archived(num, home, away, kickoff):
+    return {"id": f"ncaam-{num}", "kickoff": kickoff.strftime("%Y-%m-%dT%H:%M:%SZ"), "status": "FINISHED",
+            "home": {"name": home}, "away": {"name": away}}
+
+
+class SeasonTests(unittest.TestCase):
+    """Finished games keep their NCAA.com id so an old result opens with its box score."""
+
+    def test_one_game_under_every_id_scheme_is_one_cache_key(self):
+        self.assertEqual({live_ids._num(x) for x in ("cbbd-373057", "ncaam-373057", 373057)}, {"373057"})
+        self.assertIsNone(live_ids._num("tbd"))
+
+    def test_cache_round_trips_and_a_missing_file_is_empty(self):
+        import tempfile, pathlib
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "ids.json"
+            cache = live_ids.load_cache(path)
+            self.assertEqual(cache["ncaam"], {"ids": {}, "boards": {}})
+            live_ids.remember(cache, "NCAAM", {"id": "cbbd-5", "live_id": "6651023", "live_flip": True})
+            live_ids.save_cache(cache, path)
+            self.assertEqual(live_ids.load_cache(path)["ncaam"]["ids"], {"5": ["6651023", True]})
+
+    def test_cached_ids_fill_only_fixtures_without_one(self):
+        cache = live_ids.load_cache("does-not-exist.json")
+        cache["ncaam"]["ids"] = {"5": ["111", True], "6": ["222", False]}
+        fresh = {"id": "cbbd-6", "live_id": "999"}
+        old, unknown = {"id": "ncaam-5"}, {"id": "cbbd-7"}
+        self.assertEqual(live_ids.apply_cached([fresh, old, unknown], "NCAAM", cache), 1)
+        self.assertEqual((old["live_id"], old["live_flip"]), ("111", True))
+        self.assertEqual(fresh["live_id"], "999")
+        self.assertNotIn("live_id", unknown)
+
+    def test_a_finished_board_is_read_once(self):
+        k = NOW - dt.timedelta(days=3)
+        rows = [archived(1, "Villanova", "Notre Dame", k)]
+        cache = live_ids.load_cache("does-not-exist.json")
+        paths = []
+        def fetch(path):
+            paths.append(path)
+            return {"games": [final_game("6651023", "Notre Dame", "Villanova", k)]}
+        report = live_ids.link_season("NCAAM", rows, cache, fetch=fetch, now=NOW, pause=0)
+        self.assertEqual(report["linked"], 1)
+        self.assertEqual(cache["ncaam"]["ids"]["1"], ["6651023", True])
+        self.assertEqual(list(cache["ncaam"]["boards"].values()), ["done"])
+        rows.append(archived(2, "Duke", "Army", k))
+        live_ids.link_season("NCAAM", rows, cache, fetch=fetch, now=NOW, pause=0)
+        self.assertEqual(len(paths), 1, "a done board is never fetched again")
+
+    def test_a_board_still_in_play_is_read_again(self):
+        k = NOW - dt.timedelta(days=1)
+        cache = live_ids.load_cache("does-not-exist.json")
+        live_ids.link_season("NCAAM", [archived(1, "Duke", "Army", k)], cache,
+                             fetch=lambda p: {"games": [board_game("3", "Kansas", "Navy", k)]}, now=NOW, pause=0)
+        self.assertEqual(cache["ncaam"]["boards"], {})
+
+    def test_recent_and_unreadable_finals_stay_unlinked(self):
+        cache = live_ids.load_cache("does-not-exist.json")
+        def broken(path):
+            raise OSError("relay down")
+        report = live_ids.link_season("NCAAM", [archived(1, "Duke", "Army", NOW - dt.timedelta(days=2)),
+                                               archived(2, "Kansas", "Navy", NOW - dt.timedelta(hours=1))],
+                                      cache, fetch=broken, now=NOW, pause=0)
+        self.assertEqual((report["unlinked"], report["linked"], len(report["errors"])), (1, 0, 1))
+        self.assertEqual(cache["ncaam"], {"ids": {}, "boards": {}})
+
+    def test_board_reads_are_capped_per_run(self):
+        cache = live_ids.load_cache("does-not-exist.json")
+        rows = [archived(i, "Duke", "Army", NOW - dt.timedelta(days=i)) for i in range(1, 9)]
+        paths = []
+        live_ids.link_season("NCAAM", rows, cache, fetch=lambda p: paths.append(p) or {"games": []},
+                             now=NOW, max_boards=3, pause=0)
+        self.assertEqual(len(paths), 3)
+
+    def test_football_reads_the_seasons_weekly_boards(self):
+        cache = live_ids.load_cache("does-not-exist.json")
+        row = dict(archived(401856766, "TCU", "North Carolina", dt.datetime(2026, 8, 29, 23, 0, tzinfo=dt.timezone.utc)),
+                   id="ncaaf-401856766")
+        paths = []
+        live_ids.link_season("NCAAF", [row], cache, fetch=lambda p: paths.append(p) or {"games": []}, now=NOW, pause=0)
+        self.assertEqual(paths[0], "/scoreboard/football/fbs/2026/01/all-conf")
+        self.assertEqual(paths[-1], "/scoreboard/football/fbs/2026/P/all-conf")
+        self.assertEqual(len(paths), 17)
+
+    def test_the_deploy_links_finals_and_the_site_build_stamps_them(self):
+        import pathlib
+        root = pathlib.Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
+        self.assertIn("run: python live_ids.py season", workflow)
+        self.assertLess(workflow.index("python live_ids.py season"), workflow.index("python build_team_form.py _site"))
+        self.assertIn("ncaa_ids_cache.json", (root / "build_team_form.py").read_text(encoding="utf-8"))
+
+
 class RelayTests(unittest.TestCase):
     """api/live.js is a public endpoint: keep it a narrow relay, not a proxy."""
 
@@ -120,12 +218,13 @@ class RelayTests(unittest.TestCase):
         self.src = (pathlib.Path(__file__).resolve().parents[1] / "api" / "live.js").read_text(encoding="utf-8")
 
     def test_game_ids_are_digits_only_before_they_reach_a_url(self):
-        self.assertIn('if (!/^\d{4,12}$/.test(game))', self.src)
+        self.assertIn(r'if (!/^\d{4,12}$/.test(game))', self.src)
         self.assertIn("readBoard(`/game/${game}/boxscore`)", self.src)
 
-    def test_team_totals_only_never_player_lines(self):
-        self.assertNotIn("playerStats", self.src)
-        self.assertIn("teamStats", self.src)
+    def test_players_are_trimmed_to_named_columns_never_passed_through(self):
+        self.assertIn("players: trimPlayers(sport, box.playerStats)", self.src)
+        self.assertNotIn("...box.playerStats", self.src)
+        self.assertNotIn("json(payload", self.src)
 
     def test_responses_are_edge_cached(self):
         self.assertIn("s-maxage=30", self.src)

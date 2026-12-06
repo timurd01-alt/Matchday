@@ -7,8 +7,9 @@
 // period, clock and the two scores, keyed by NCAA.com's game id. The hourly
 // build stamps that id on each fixture (live_ids.py).
 //
-// `?sport=&game=<NCAA.com id>` returns one game's team box totals (no player
-// lines) for the match window, the same way: trimmed and edge-cached
+// `?sport=&game=<NCAA.com id>` returns one game's box score -- team totals and
+// each player's line, trimmed to the columns the page shows -- for the match
+// window, the same way: trimmed and edge-cached
 // (an hour once the game is final, since a final box no longer changes).
 //
 // Every response is edge-cached for 30 seconds, so the upstream sees about two
@@ -105,17 +106,52 @@ export function trimTeamStats(sport, t) {
   };
 }
 
+// NCAA.com sends football names in capitals ("JADEN CRAIG"); show them in
+// normal case, keeping the capital after Mc, O', hyphens and apostrophes.
+export function nameCase(name) {
+  if (!name || name !== name.toUpperCase()) return name;
+  return name.toLowerCase()
+    .replace(/(^|[\s\-'.])([a-z])/g, (m, sep, ch) => sep + ch.toUpperCase())
+    .replace(/\bMc([a-z])/g, (m, ch) => "Mc" + ch.toUpperCase())
+    .replace(/\b(Ii|Iii|Iv)\b/g, w => w.toUpperCase());
+}
+const fullName = p => nameCase(`${p?.firstName || ""} ${p?.lastName || ""}`.trim().slice(0, 60));
+
+// Each player's line, only the columns the match window shows.
+export function trimPlayers(sport, list) {
+  list = Array.isArray(list) ? list : [];
+  if (sport === "ncaam") {
+    return list.map(p => ({
+      n: fullName(p), no: n(p.number), pos: String(p.position || "").slice(0, 4), st: !!p.starter,
+      min: n(p.minutesPlayed), pts: n(p.points), reb: n(p.totalRebounds), orb: n(p.offensiveRebounds),
+      ast: n(p.assists), stl: n(p.steals), blk: n(p.blockedShots), to: n(p.turnovers), pf: n(p.personalFouls),
+      fgm: n(p.fieldGoalsMade), fga: n(p.fieldGoalsAttempted), tpm: n(p.threePointsMade), tpa: n(p.threePointsAttempted),
+      ftm: n(p.freeThrowsMade), fta: n(p.freeThrowsAttempted),
+    })).filter(p => p.n);
+  }
+  const of = cat => list.filter(p => p?.category === cat && fullName(p));
+  return {
+    pass: of("passing").map(p => ({ n: fullName(p), cmp: n(p.passingCompletions), att: n(p.passingAttempts),
+      yds: n(p.passingYards), td: n(p.passingTDs), int: n(p.passingInterceptions) })),
+    rush: of("rushing").map(p => ({ n: fullName(p), car: n(p.rushingAttempts), yds: n(p.rushingYards),
+      td: n(p.rushingTDs), lng: n(p.rushingLong) })),
+    rec: of("receiving").map(p => ({ n: fullName(p), rec: n(p.receivingReceptions), yds: n(p.receivingYards),
+      td: n(p.receivingTDs), lng: n(p.receivingLong) })),
+  };
+}
+
 export function trimBox(sport, payload) {
   const teams = payload?.teams || [];
   const side = home => {
     const team = teams.find(t => !!t.isHome === home);
     const box = (payload?.teamBoxscore || []).find(b => String(b.teamId) === String(team?.teamId));
-    return box ? trimTeamStats(sport, box.teamStats) : null;
+    return box ? { team: trimTeamStats(sport, box.teamStats), players: trimPlayers(sport, box.playerStats) } : null;
   };
-  const home = side(true), away = side(false);
-  if (!home || !away) return null;
+  const h = side(true), a = side(false);
+  if (!h || !a) return null;
   const status = String(payload?.status || "").toUpperCase();
-  return { s: status === "F" ? "final" : status === "I" ? "live" : "pre", home, away };
+  return { s: status === "F" ? "final" : status === "I" ? "live" : "pre", home: h.team, away: a.team,
+           players: { home: h.players, away: a.players } };
 }
 
 async function gameBox(res, sport, game) {
