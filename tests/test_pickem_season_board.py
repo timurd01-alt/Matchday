@@ -48,7 +48,8 @@ class ServerGradingTests(unittest.TestCase):
         self.source = (ROOT / "api" / "leaderboard.js").read_text(encoding="utf-8")
 
     def test_pick_off_the_slate_grades_from_season_finals(self):
-        grade = self.source[self.source.index("async function gradeAndCount("):self.source.index("async function syncOwner(")]
+        # Shared by a player's own sync and the everyone sweep (2026-12-05).
+        grade = self.source[self.source.index("async function gradeRows("):self.source.index("async function syncOwner(")]
         self.assertIn("if (!match) {", grade)
         self.assertIn("await loadSeasonFinals()", grade)
         self.assertIn("numericId(row.match_id)", grade)

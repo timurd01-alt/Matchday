@@ -4,6 +4,19 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205T",
+  "tag": "Fix",
+  "title": "Pick 'Em repairs and a full basketball week",
+  "items": [
+   "Pick 'Em names now come from 32 college legends per sport instead of 6, and the name you see is the name on the leaderboard. A new name reaches the board right away.",
+   "Everyone's finished picks are graded for the leaderboard, not only the picks of players who come back to the site.",
+   "Recent activity keeps picks on games that have finished instead of dropping them.",
+   "Pick 'Em shows team names instead of initials, so Colorado and Clemson no longer both read \"C\".",
+   "Basketball forecasts now cover the full Monday-to-Sunday week ahead.",
+   "West Florida, new to Division I, has a team story."
+  ]
+ },
+ {
   "date": "Build 1205S",
   "tag": "Fix",
   "title": "Finals move right away, steadier box scores",
