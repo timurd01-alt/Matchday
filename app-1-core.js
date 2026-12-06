@@ -2575,9 +2575,22 @@ async function bootAccount(){
 // everyone is assigned a real player's name (their favorite team's, when we
 // have live data for it; a curated pool otherwise), redrawn from the same pool
 // as often as they like ("new name").
+// Six names a sport meant "new name" kept landing on the same few
+// (2026-12-05). Keep in step with FOOTBALL_HANDLES / BASKETBALL_HANDLES in
+// api/_accounts.js: the server takes only names from its own list.
 const US_SPORT_NAME_POOL={
-  ncaaf:['Herschel Walker','Doug Flutie','Charlie Ward','Vince Young','Bo Jackson','Tim Tebow'],
-  ncaam:['Pete Maravich','Christian Laettner','Danny Manning','Grant Hill','Tyler Hansbrough','Bill Bradley'],
+  ncaaf:['Herschel Walker','Doug Flutie','Charlie Ward','Vince Young','Bo Jackson','Tim Tebow',
+    'Red Grange','Doak Walker','Archie Griffin','Roger Staubach','Tony Dorsett','Earl Campbell',
+    'Marcus Allen','Barry Sanders','Desmond Howard','Charles Woodson','Danny Wuerffel','Eddie George',
+    'Ron Dayne','Tommie Frazier','Dick Butkus','Gale Sayers','Joe Namath','Archie Manning',
+    'Peyton Manning','Jim Brown','Billy Sims','Mike Rozier','Andre Ware','Ty Detmer',
+    'Lee Roy Selmon','Bronko Nagurski'],
+  ncaam:['Pete Maravich','Christian Laettner','Danny Manning','Grant Hill','Tyler Hansbrough','Bill Bradley',
+    'Bill Walton','Oscar Robertson','Jerry West','Elgin Baylor','Jerry Lucas','Elvin Hayes',
+    'Larry Bird','Magic Johnson','Patrick Ewing','Ralph Sampson','David Robinson','Tim Duncan',
+    'Bill Russell','Wilt Chamberlain','George Mikan','Austin Carr','Calvin Murphy','Larry Johnson',
+    'Bobby Hurley','Shane Battier','Sean Elliott','Steve Alford','David Thompson','James Worthy',
+    'Glen Rice','Chris Mullin'],
 };
 const GENERAL_NAME_POOL=[].concat(...Object.values(US_SPORT_NAME_POOL));
 function _handlePool(){
@@ -2611,6 +2624,8 @@ async function reshuffleHandle(){
   const h=_drawHandle(base);
   try{localStorage.setItem('matchday.handle',h);localStorage.setItem('matchday.handleReshuffled','1')}catch(e){}
   renderCommunity();
+  // The board renames the guest right away, not only at their next pick.
+  COMM_SYNCED=Date.now();pushScore().then(()=>{COMM_FETCHED='';COMM_FRESH=true;renderCommunity()}).catch(()=>{});
 }
 function ensureHandle(){
   if(ACCOUNT.signedIn)return; // server-assigned, and it outranks anything local
@@ -2624,8 +2639,10 @@ function ensureHandle(){
     }
   }catch(e){}
 }
+// A guest sends the name the page shows, so the board shows the same one.
+function guestHandle(){if(ACCOUNT.signedIn)return undefined;ensureHandle();return myHandle()||undefined}
 async function pushScore(){ // server grades only picks it locked before kickoff
-  const d=await lbPost('sync',{deviceId:deviceId()});
+  const d=await lbPost('sync',{deviceId:deviceId(),handle:guestHandle()});
   if(d&&d.ok)applyAccount(d);
 }
 async function fetchLeaderboard(period){
@@ -2646,7 +2663,7 @@ function isCommunityPickOpen(m){const kickoff=kickMs(m),now=Date.now();return m?
    and only the one the server happened to accept ever reached Recent activity
    or the leaderboard. One retry covers a cold start or a momentary 429/500. */
 async function lockGlobalPick(matchId,pick,comp){
-  const body={deviceId:deviceId(),matchId:String(matchId),pick,comp:String(comp||'').toLowerCase()};
+  const body={deviceId:deviceId(),handle:guestHandle(),matchId:String(matchId),pick,comp:String(comp||'').toLowerCase()};
   for(let attempt=0;attempt<2;attempt++){
     if(attempt)await new Promise(r=>setTimeout(r,1500));
     const d=await lbPost('pick',body);

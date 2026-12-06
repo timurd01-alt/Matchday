@@ -233,7 +233,9 @@ function commSplit(m,picks){
 }
 // Never 100%: a pick is a forecast, and a unanimous split is still not certain.
 function commPct(v){const n=Number(v)||0;return (n>=99.95?99.9:n<=0.05&&n>0?0.1:n).toFixed(1).replace(/\.0$/,'')+'%'}
-function commShort(m,side){return side==='h'?(m.home.code||m.home.name):side==='a'?(m.away.code||m.away.name):t('Draw')}
+// Team names, not codes: the feed's codes are bare initials, so Colorado,
+// Clemson and Canisius all read "C" (2026-12-05).
+function commShort(m,side){return side==='h'?m.home.name:side==='a'?m.away.name:t('Draw')}
 function commAgo(ms){const s=Math.max(0,(Date.now()-ms)/1000);return s<3600?`${Math.max(1,Math.round(s/60))}m ago`:s<86400?`${Math.round(s/3600)}h ago`:`${Math.round(s/86400)}d ago`}
 let COMM_FLASH_SHOWN=false;
 function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH='';COMM_FLASH_SHOWN=false}ensureHandle();const host=$('#view-community');const db=btmScoped(btmGrade());const s=btmStats(db);
@@ -303,8 +305,9 @@ function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH=
   const byId=new Map((DATA.matches||[]).map(m=>[String(m.id),m]));
   const items=(COMM_ACTIVITY||[]).map(it=>{
     if(it.kind==='day')return `<li><b>${esc(it.handle)}</b> went ${it.wins}–${it.losses} yesterday<small>${commAgo(it.at)}</small></li>`;
-    const m=byId.get(String(it.matchId));if(!m)return '';
-    const team=it.pick==='h'?m.home.name:it.pick==='a'?m.away.name:'a draw',other=it.pick==='h'?m.away.name:m.home.name;
+    // A finished game has left the slate; the server sends its teams.
+    const m=byId.get(String(it.matchId)),home=m?.home?.name||it.home,away=m?.away?.name||it.away;if(!home||!away)return '';
+    const team=it.pick==='h'?home:it.pick==='a'?away:'a draw',other=it.pick==='h'?away:home;
     return `<li><b>${esc(it.handle)}</b> picked ${esc(team)} over ${esc(other)}<small>${commAgo(it.at)}</small></li>`;
   }).filter(Boolean);
   h+=`<section class="commBox" aria-labelledby="commActTitle"><div class="commHead"><h2 id="commActTitle">Recent activity</h2></div>${COMM_ACTIVITY===null?'<div class="empty">Loading…</div>':items.length?`<ul class="commFeed">${items.slice(0,12).join('')}</ul>`:'<div class="empty">No picks yet this week. Be the first.</div>'}</section>`;
