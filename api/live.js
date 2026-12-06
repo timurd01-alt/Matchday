@@ -8,7 +8,8 @@
 // build stamps that id on each fixture (live_ids.py).
 //
 // `?sport=&game=<NCAA.com id>` returns one game's team box totals (no player
-// lines) for the match window, the same way: trimmed and edge-cached.
+// lines) for the match window, the same way: trimmed and edge-cached
+// (an hour once the game is final, since a final box no longer changes).
 //
 // Every response is edge-cached for 30 seconds, so the upstream sees about two
 // reads a minute per sport however many people are watching (its public limit
