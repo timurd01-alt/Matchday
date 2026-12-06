@@ -36,6 +36,7 @@
 
 # Declares the `pg` dependency the functions import. Vercel installs from this.
 !/package.json
+!/package-lock.json
 
 # Response headers (CSP, X-Frame-Options, cache-control) applied to /api/*.
 !/vercel.json
