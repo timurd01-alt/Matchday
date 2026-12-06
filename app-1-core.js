@@ -2324,6 +2324,76 @@ function paintLiveScores(){
     if(L){const b=modal.querySelector('.bigScore');if(b)b.textContent=scorePlainText(m);const st=modal.querySelector('.modalStatus');if(st)st.textContent=L.label}
   }
 }
+// Team box totals for a game in play, shown first in the match window and
+// refreshed with the scores while it is open (api/live.js `game=` route).
+// Hidden until the first read arrives, so a slow or missing feed leaves no
+// empty block behind.
+var LIVE_BOX={};
+function liveBoxWanted(m){return !!(m&&m.live_id&&m.status!=='FINISHED'&&liveScore(m))}
+function liveBoxStats(m,b){
+  const f=!!m.live_flip,h=f?b.away:b.home,a=f?b.home:b.away;
+  const v=x=>x==null?'—':String(x),ma=(x,y)=>x==null||y==null?'—':`${x}-${y}`,pc=(x,y)=>x==null||!y?null:x/y;
+  // [group, short, label, home text, away text, home value, away value, higher is better]
+  const S=(g,k,label,l,r,lv,rv,higher)=>({g,k,label,l,r,lv,rv,higher});
+  if(String(m._comp||DATA?.comp_key||'').toUpperCase()==='NCAAF')return [
+    S('Offense','Yds','Total yards',v(h.yds),v(a.yds),h.yds,a.yds,true),
+    S('Offense','Pass','Passing yards',v(h.py),v(a.py),h.py,a.py,true),
+    S('Offense','Rush','Rushing yards',v(h.ry),v(a.ry),h.ry,a.ry,true),
+    S('Offense','1st','First downs',v(h.fd),v(a.fd),h.fd,a.fd,true),
+    S('Offense','3rd','Third down',ma(h.tdc,h.tda),ma(a.tdc,a.tda),pc(h.tdc,h.tda),pc(a.tdc,a.tda),true),
+    S('Offense','4th','Fourth down',ma(h.fdc,h.fda),ma(a.fdc,a.fda),null,null,null),
+    S('Ball control','TO','Turnovers',v(h.to),v(a.to),h.to,a.to,false),
+    S('Ball control','Pen','Penalties',ma(h.pen,h.peny),ma(a.pen,a.peny),h.peny,a.peny,false),
+    S('Ball control','Sck','Sacks',v(h.sacks),v(a.sacks),h.sacks,a.sacks,true),
+  ];
+  return [
+    S('Shooting','FG','Field goals',ma(h.fgm,h.fga),ma(a.fgm,a.fga),pc(h.fgm,h.fga),pc(a.fgm,a.fga),true),
+    S('Shooting','3PT','Three pointers',ma(h.tpm,h.tpa),ma(a.tpm,a.tpa),pc(h.tpm,h.tpa),pc(a.tpm,a.tpa),true),
+    S('Shooting','FT','Free throws',ma(h.ftm,h.fta),ma(a.ftm,a.fta),pc(h.ftm,h.fta),pc(a.ftm,a.fta),true),
+    S('Possession','Reb','Rebounds',v(h.reb),v(a.reb),h.reb,a.reb,true),
+    S('Possession','Oreb','Offensive rebounds',v(h.orb),v(a.orb),h.orb,a.orb,true),
+    S('Possession','Ast','Assists',v(h.ast),v(a.ast),h.ast,a.ast,true),
+    S('Possession','TO','Turnovers',v(h.to),v(a.to),h.to,a.to,false),
+    S('Possession','Stl','Steals',v(h.stl),v(a.stl),h.stl,a.stl,true),
+    S('Possession','Blk','Blocks',v(h.blk),v(a.blk),h.blk,a.blk,true),
+    S('Possession','PF','Fouls',v(h.pf),v(a.pf),h.pf,a.pf,false),
+  ];
+}
+// Wide screens: one line per team, a column per stat (a three-column tape
+// would leave its values hundreds of pixels from their labels). Narrow
+// screens: the match window's head-to-head tape. CSS shows one of the two.
+function liveBoxRows(m,b){
+  if(!b||!b.home||!b.away)return '';
+  const stats=liveBoxStats(m,b),home=m.home?.name||'Home',away=m.away?.name||'Away';
+  const lead=s=>s.higher==null||s.lv==null||s.rv==null||s.lv===s.rv?'':((s.higher?s.lv>s.rv:s.lv<s.rv)?'l':'r');
+  const cell=(s,side)=>`<td${lead(s)===side?' class="lead"':''}>${esc(side==='l'?s.l:s.r)}</td>`;
+  const line=`<table class="boxLine" aria-label="Box score: team totals"><thead><tr><th scope="col">Box score</th>${stats.map(s=>`<th scope="col" title="${esc(s.label)}"><abbr title="${esc(s.label)}">${esc(s.k)}</abbr></th>`).join('')}</tr></thead><tbody>`
+    +`<tr><th scope="row">${esc(home)}</th>${stats.map(s=>cell(s,'l')).join('')}</tr><tr><th scope="row">${esc(away)}</th>${stats.map(s=>cell(s,'r')).join('')}</tr></tbody></table>`;
+  const groups=[...new Set(stats.map(s=>s.g))].map(g=>tapeGroup(g,stats.filter(s=>s.g===g).map(s=>tapeRow(s.label,s.l,s.r,s.lv,s.rv,s.higher)).join(''))).join('');
+  const tape=`<div class="boxTape"><div class="mTapeHead"><b>${esc(home)}</b><span>Box score</span><b>${esc(away)}</b></div><div role="table" aria-label="Box score: team totals">${groups}</div></div>`;
+  return line+tape;
+}
+function liveBoxHTML(m){
+  if(!liveBoxWanted(m))return '';
+  const inner=liveBoxRows(m,LIVE_BOX[m.live_id]);
+  setTimeout(()=>{try{fetchLiveBox(m)}catch(e){}},0);
+  return `<section class="mTape liveBox" data-live-box="${esc(String(m.id))}" aria-label="Box score"${inner?'':' hidden'}>${inner}</section>`;
+}
+function paintLiveBox(m){
+  const html=liveBoxRows(m,LIVE_BOX[m.live_id]);if(!html)return;
+  document.querySelectorAll(`[data-live-box="${CSS.escape(String(m.id))}"]`).forEach(el=>{el.innerHTML=html;el.hidden=false});
+}
+const LIVE_BOX_BUSY={};
+async function fetchLiveBox(m){
+  if(!LIVE_URL||!liveBoxWanted(m)||LIVE_BOX_BUSY[m.live_id])return;
+  const comp=String(m._comp||DATA?.comp_key||'').toLowerCase();if(comp!=='ncaam'&&comp!=='ncaaf')return;
+  LIVE_BOX_BUSY[m.live_id]=true;
+  try{
+    const r=await fetch(`${LIVE_URL}?sport=${comp}&game=${encodeURIComponent(m.live_id)}`);if(!r.ok)return;
+    const d=await r.json();if(!d||!d.ok)return;
+    LIVE_BOX[m.live_id]=d;paintLiveBox(m);
+  }catch(e){}finally{LIVE_BOX_BUSY[m.live_id]=false}
+}
 let LIVE_BUSY=false;
 async function pollLiveScores(){
   if(!LIVE_URL||LIVE_BUSY||document.visibilityState==='hidden')return;
@@ -2342,6 +2412,9 @@ async function pollLiveScores(){
     }
   }finally{LIVE_BUSY=false}
   if(changed){try{paintLiveScores()}catch(e){}}
+  // The open match window's box score refreshes on the same clock.
+  const modal=document.getElementById('matchModal'),key=modal?.dataset.matchId;
+  if(modal&&key&&modal.classList.contains('show')){const m=BYID[key]||(DATA.matches||[]).find(x=>String(x.id)===String(key));if(m)fetchLiveBox(m)}
 }
 if(LIVE_URL&&typeof window!=='undefined'){
   setInterval(pollLiveScores,LIVE_POLL_MS);
