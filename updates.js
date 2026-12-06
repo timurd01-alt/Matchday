@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205U",
+  "tag": "Fix",
+  "title": "Missing basketball forecasts restored",
+  "items": [
+   "Games involving schools the data sources name differently, such as St. Thomas and New Orleans, now show their forecasts as soon as they are published instead of waiting for the next data refresh."
+  ]
+ },
+ {
   "date": "Build 1206S712",
   "tag": "Data",
   "title": "Engine publication refreshed",
