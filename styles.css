@@ -3621,6 +3621,9 @@ body{font-variant-numeric:tabular-nums}
 .matchupBar{height:6px;border-radius:999px;background:var(--line2);overflow:hidden}
 .matchupBar i{display:block;height:100%;background:var(--win)}
 .matchupMethod{margin:10px 0 0}
+/* Sized to its text, link on the last line: no empty right half or spare row. */
+.matchupMethod>div{width:fit-content;max-width:100%}
+.matchupMethod .tpPageLink{min-height:32px;margin:0 0 0 10px;vertical-align:middle}
 @media(max-width:760px){
   .matchupCard{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"a b" "mid mid";padding:14px;gap:12px 14px}
   .matchupPct{font-size:var(--fs-4xl)}
@@ -4485,6 +4488,16 @@ a.lnGo{text-decoration:none}
 .boxPlayers td{color:var(--muted);font-family:var(--mono);font-size:var(--fs-sm)}
 .boxPlayers tr.bench>*{border-top-color:var(--line2)}
 .boxFootball{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;align-items:start}
+/* Both teams share one cell; the switch only changes which is visible. */
+.boxPlayersStack{display:grid}
+.boxSide{grid-area:1/1;min-width:0}
+.boxSide.off{visibility:hidden}
+.boxNone{margin:0;color:var(--muted);font-size:var(--fs-sm)}
+/* Fixed columns so both teams line up the same way. */
+.boxPlayers.boxHoops{table-layout:fixed;min-width:560px}
+.boxPlayers.boxHoops th:first-child{width:24%}
+.boxPlayers.boxGrid{table-layout:fixed}
+.boxPlayers.boxGrid th:first-child{width:44%}
 @media (max-width:760px){.boxFootball{grid-template-columns:1fr}}
 @media (max-width:760px){.liveBox .boxLine{display:none}.liveBox .boxTape{display:block}}
 .mTapeHead,.tapeRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);align-items:baseline;gap:12px}

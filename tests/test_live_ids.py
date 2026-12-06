@@ -229,5 +229,34 @@ class RelayTests(unittest.TestCase):
     def test_responses_are_edge_cached(self):
         self.assertIn("s-maxage=30", self.src)
 
+class PageTests(unittest.TestCase):
+    """What the page does with the live feed and the box score."""
+
+    def setUp(self):
+        import pathlib
+        root = pathlib.Path(__file__).resolve().parents[1]
+        self.core = (root / "app-1-core.js").read_text(encoding="utf-8", errors="replace")
+        self.root = root
+
+    def test_a_live_final_leaves_games_for_results(self):
+        # The hourly build can run hours late (GitHub delays its schedule), so
+        # NCAA.com's final moves the game without waiting for it.
+        self.assertIn("||isLiveFinal(m)}", self.core)
+        self.assertIn("const settled=m=>m.status==='FINISHED'||isLiveFinal(m);", self.core)
+
+    def test_switching_team_flips_visibility_and_redraws_nothing(self):
+        start = self.core.index("function liveBoxSide(")
+        body = self.core[start:self.core.index(chr(10) + "}" + chr(10), start)]
+        self.assertNotIn("paintLiveBox", body)
+        self.assertNotIn("innerHTML", body)
+        self.assertIn('class="boxPlayersStack"', self.core)
+
+    def test_contact_is_linkedin_not_an_email_address(self):
+        for page in ("index.html", "legal.html", "roadmap.html"):
+            html = (self.root / page).read_text(encoding="utf-8")
+            self.assertNotIn("mailto:", html, page)
+            self.assertIn("https://www.linkedin.com/in/timur-dunaev/", html, page)
+
+
 if __name__ == "__main__":
     unittest.main()

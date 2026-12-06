@@ -241,7 +241,10 @@ function staleMatchMinutes(m){return String(m?._comp||DATA?.comp_key||'').toLowe
 function isStaleUpcoming(m){const t=kickMs(m);if(m?.status!=='UPCOMING'||t<=0)return false;const L=liveScore(m);if(L&&!L.final)return false;const past=Date.now()-t,lim=staleMatchMinutes(m);return past>lim*60000&&(past>(24*60+lim)*60000||!kickoffTimeTbd(m))}
 // A LIVE game whose final never arrives must not sit on the board for good.
 function isStuckLive(m){const t=kickMs(m);return m?.status==='LIVE'&&t>0&&Date.now()-t>12*3600e3}
-function isCompleteOrPast(m){return m?.status==='FINISHED'||isStaleUpcoming(m)||isStuckLive(m)}
+// NCAA.com's live feed saying final moves a game to Results at once; the
+// hourly build (which GitHub often runs hours late) then grades it.
+function isLiveFinal(m){return !!liveScore(m)?.final}
+function isCompleteOrPast(m){return m?.status==='FINISHED'||isStaleUpcoming(m)||isStuckLive(m)||isLiveFinal(m)}
 function isVisibleUpcoming(m){return m?.status==='UPCOMING'&&!isStaleUpcoming(m)}
 function fixtureSort(a,b){const o={LIVE:0,UPCOMING:1,FINISHED:2};return (o[a.status]??9)-(o[b.status]??9)||(a.kickoff||'').localeCompare(b.kickoff||'')}
 // Pure function of the name, and the fixture merge calls it millions of times
@@ -2026,7 +2029,8 @@ function renderResults(){const M=DATA.matches||[];
   // the page (Build 1111D), so they follow in their own short group.
   // Team search: a school's name, short or full, filters both groups.
   const q=RESULT_QUERY.trim().toLowerCase(),hit=m=>!q||[m.home?.name,m.away?.name].some(n=>String(n||'').toLowerCase().includes(q));
-  const done=past.filter(m=>m.status==='FINISHED'&&hit(m)),waiting=past.filter(m=>m.status!=='FINISHED'&&hit(m));
+  const settled=m=>m.status==='FINISHED'||isLiveFinal(m);
+  const done=past.filter(m=>settled(m)&&hit(m)),waiting=past.filter(m=>!settled(m)&&hit(m));
   const shown=done.slice(0,RESULT_VISIBLE),remaining=Math.max(0,done.length-shown.length);
   const typing=document.activeElement?.id==='resultsSearch',caret=typing?document.activeElement.selectionStart:null;
   $('#view-results').innerHTML=`<div class="vhead">${t('Results')}</div>`+
@@ -2303,14 +2307,19 @@ function liveSportsNeeded(now=Date.now()){
   const need=new Set();
   for(const m of (DATA&&DATA.matches)||[]){
     if(!m||!m.live_id||m.status==='FINISHED')continue;
-    const t=kickMs(m);if(!t||t>now+2*60e3||now-t>8*3600e3)continue;
+    const t=kickMs(m);if(!t||t>now+2*60e3||now-t>12*3600e3)continue;
     if(LIVE_SCORES[m.live_id]?.s==='final')continue;
     const comp=String(m._comp||DATA.comp_key||'').toLowerCase();
     if(comp==='ncaam'||comp==='ncaaf')need.add(comp);
   }
   return need;
 }
+var LIVE_FINALS_SEEN=new Set();
 function paintLiveScores(){
+  // A game that just went final leaves Games for Results: redraw the view once.
+  let newFinal=false;
+  for(const m of (DATA&&DATA.matches)||[]){if(isLiveFinal(m)&&!LIVE_FINALS_SEEN.has(m.live_id)){LIVE_FINALS_SEEN.add(m.live_id);newFinal=true}}
+  if(newFinal&&typeof renderCurrent==='function'){try{renderCurrent()}catch(e){}}
   for(const m of (DATA&&DATA.matches)||[]){
     const L=liveScore(m);if(!L)continue;
     const sel=`article.card[data-id="${CSS.escape(String(m.id))}"]`;
@@ -2377,35 +2386,47 @@ function liveBoxRows(m,b){
   return line+tape+liveBoxPlayers(m,b);
 }
 // Player lines, one team at a time (the switch keeps the window short).
+// Both teams are drawn into the same grid cell and the switch only flips
+// which one is visible, so the window keeps the taller team's height and
+// the columns stay put: nothing moves when you change team.
 var LIVE_BOX_SIDE={};
-function liveBoxSide(id,side){LIVE_BOX_SIDE[id]=side;const m=BYID[id]||(DATA.matches||[]).find(x=>String(x.id)===String(id));if(m)paintLiveBox(m)}
-function liveBoxPlayers(m,b){
-  const P=b.players;if(!P)return '';
-  const id=String(m.id),side=LIVE_BOX_SIDE[id]==='a'?'a':'h',f=!!m.live_flip;
-  const list=side==='h'?(f?P.away:P.home):(f?P.home:P.away);
+function liveBoxSide(id,side){
+  LIVE_BOX_SIDE[id]=side;
+  document.querySelectorAll(`[data-live-box="${CSS.escape(String(id))}"]`).forEach(box=>{
+    box.querySelectorAll('.boxTeams .chip').forEach(c=>{const on=c.dataset.side===side;c.classList.toggle('on',on);c.setAttribute('aria-pressed',String(on))});
+    box.querySelectorAll('.boxSide').forEach(el=>el.classList.toggle('off',el.dataset.side!==side));
+  });
+}
+function liveBoxTeamLines(list){
   const v=x=>x==null?'—':String(x),ma=(x,y)=>x==null||y==null?'—':`${x}-${y}`;
-  const chip=(k,name)=>`<button type="button" class="chip${side===k?' on':''}" aria-pressed="${side===k}" onclick="liveBoxSide('${esc(id).replace(/'/g,'&#39;')}','${k}')">${esc(name)}</button>`;
-  const head=`<div class="boxPlayersHead"><span>Players</span><div class="boxTeams" role="group" aria-label="Team">${chip('h',m.home?.name||'Home')}${chip('a',m.away?.name||'Away')}</div></div>`;
-  const table=(label,cols,rows)=>rows.length?`<div class="boxPlayersScroll"><table class="boxPlayers" aria-label="${esc(label)}"><thead><tr><th scope="col">${esc(label)}</th>${cols.map(c=>`<th scope="col"><abbr title="${esc(c[1])}">${esc(c[0])}</abbr></th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'';
+  const table=(label,cols,rows,cls='')=>rows.length?`<div class="boxPlayersScroll"><table class="boxPlayers${cls}" aria-label="${esc(label)}"><thead><tr><th scope="col">${esc(label)}</th>${cols.map(c=>`<th scope="col"><abbr title="${esc(c[1])}">${esc(c[0])}</abbr></th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'';
   const row=(name,cells,cls='')=>`<tr${cls?` class="${cls}"`:''}><th scope="row">${esc(name)}</th>${cells.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`;
-  let body='';
   if(Array.isArray(list)){
     const played=list.filter(p=>p.st||(p.min||0)>0).sort((x,y)=>(y.st-x.st)||((y.min||0)-(x.min||0)));
     if(!played.length)return '';
     const firstBench=played.findIndex(p=>!p.st);
-    body=table('Player',[['Min','Minutes'],['Pts','Points'],['Reb','Rebounds'],['Ast','Assists'],['FG','Field goals'],['3PT','Three pointers'],['FT','Free throws'],['Stl','Steals'],['Blk','Blocks'],['TO','Turnovers'],['PF','Fouls']],
-      played.map((p,i)=>row(p.n,[p.min==null?'—':String(Math.round(p.min)),v(p.pts),v(p.reb),v(p.ast),ma(p.fgm,p.fga),ma(p.tpm,p.tpa),ma(p.ftm,p.fta),v(p.stl),v(p.blk),v(p.to),v(p.pf)],i===firstBench&&i>0?'bench':'')));
-  }else if(list){
-    const by=(a)=>[...(a||[])].sort((x,y)=>(y.yds||0)-(x.yds||0));
-    const pass=table('Passing',[['C/Att','Completions / attempts'],['Yds','Yards'],['TD','Touchdowns'],['Int','Interceptions']],by(list.pass).map(p=>row(p.n,[ma(p.cmp,p.att),v(p.yds),v(p.td),v(p.int)])));
-    const rush=table('Rushing',[['Car','Carries'],['Yds','Yards'],['TD','Touchdowns'],['Long','Longest']],by(list.rush).map(p=>row(p.n,[v(p.car),v(p.yds),v(p.td),v(p.lng)])));
-    const rec=table('Receiving',[['Rec','Receptions'],['Yds','Yards'],['TD','Touchdowns'],['Long','Longest']],by(list.rec).map(p=>row(p.n,[v(p.rec),v(p.yds),v(p.td),v(p.lng)])));
-    if(!pass&&!rush&&!rec)return '';
-    // Passing and rushing share a column with receiving beside them: their
-    // combined length is about receiving's, so neither column runs short.
-    body=`<div class="boxFootball"><div>${pass}${rush}</div><div>${rec}</div></div>`;
+    return table('Player',[['Min','Minutes'],['Pts','Points'],['Reb','Rebounds'],['Ast','Assists'],['FG','Field goals'],['3PT','Three pointers'],['FT','Free throws'],['Stl','Steals'],['Blk','Blocks'],['TO','Turnovers'],['PF','Fouls']],
+      played.map((p,i)=>row(p.n,[p.min==null?'—':String(Math.round(p.min)),v(p.pts),v(p.reb),v(p.ast),ma(p.fgm,p.fga),ma(p.tpm,p.tpa),ma(p.ftm,p.fta),v(p.stl),v(p.blk),v(p.to),v(p.pf)],i===firstBench&&i>0?'bench':'')),' boxHoops');
   }
-  return body?`<div class="boxPlayersWrap">${head}${body}</div>`:'';
+  if(!list)return '';
+  const by=a=>[...(a||[])].sort((x,y)=>(y.yds||0)-(x.yds||0));
+  const pass=table('Passing',[['C/Att','Completions / attempts'],['Yds','Yards'],['TD','Touchdowns'],['Int','Interceptions']],by(list.pass).map(p=>row(p.n,[ma(p.cmp,p.att),v(p.yds),v(p.td),v(p.int)])),' boxGrid');
+  const rush=table('Rushing',[['Car','Carries'],['Yds','Yards'],['TD','Touchdowns'],['Long','Longest']],by(list.rush).map(p=>row(p.n,[v(p.car),v(p.yds),v(p.td),v(p.lng)])),' boxGrid');
+  const rec=table('Receiving',[['Rec','Receptions'],['Yds','Yards'],['TD','Touchdowns'],['Long','Longest']],by(list.rec).map(p=>row(p.n,[v(p.rec),v(p.yds),v(p.td),v(p.lng)])),' boxGrid');
+  if(!pass&&!rush&&!rec)return '';
+  // Passing and rushing share a column with receiving beside them: their
+  // combined length is about receiving's, so neither column runs short.
+  return `<div class="boxFootball"><div>${pass}${rush}</div><div>${rec}</div></div>`;
+}
+function liveBoxPlayers(m,b){
+  const P=b.players;if(!P)return '';
+  const id=String(m.id),side=LIVE_BOX_SIDE[id]==='a'?'a':'h',f=!!m.live_flip;
+  const lines={h:liveBoxTeamLines(f?P.away:P.home),a:liveBoxTeamLines(f?P.home:P.away)};
+  if(!lines.h&&!lines.a)return '';
+  const chip=(k,name)=>`<button type="button" class="chip${side===k?' on':''}" data-side="${k}" aria-pressed="${side===k}" onclick="liveBoxSide('${esc(id).replace(/'/g,'&#39;')}','${k}')">${esc(name)}</button>`;
+  const head=`<div class="boxPlayersHead"><span>Players</span><div class="boxTeams" role="group" aria-label="Team">${chip('h',m.home?.name||'Home')}${chip('a',m.away?.name||'Away')}</div></div>`;
+  const pane=k=>`<div class="boxSide${side===k?'':' off'}" data-side="${k}">${lines[k]||'<p class="boxNone">No player lines yet.</p>'}</div>`;
+  return `<div class="boxPlayersWrap">${head}<div class="boxPlayersStack">${pane('h')}${pane('a')}</div></div>`;
 }
 function liveBoxHTML(m){
   if(!liveBoxWanted(m))return '';
