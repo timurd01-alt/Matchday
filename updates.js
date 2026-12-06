@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205V",
+  "tag": "Fix",
+  "title": "Balanced football player tables",
+  "items": [
+   "Football box scores split passing, rushing and receiving into two even columns, so one side no longer runs long while the other sits empty. A team with only one table shows it across the full width."
+  ]
+ },
+ {
   "date": "Build 1205U",
   "tag": "Fix",
   "title": "Missing basketball forecasts restored",
