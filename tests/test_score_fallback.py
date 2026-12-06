@@ -222,5 +222,27 @@ class ScoreFallbackTests(unittest.TestCase):
         self.assertEqual(report["settled"], 0)
 
 
+    def test_ncaa_relay_parenthetical_name_settles_through_the_name_table(self):
+        """NCAA.com's "Miami (FL)" is our "Miami" (Miami v Wake Forest, 2026-12-05)."""
+        import next_sources
+        game = {"gameID": "6679555", "gameState": "final", "startTimeEpoch": str(int(dt.datetime(
+                    2026, 9, 11, 23, 30, tzinfo=dt.timezone.utc).timestamp())), "startTime": "7:30 PM ET",
+                "home": {"score": "31", "names": {"short": "Miami (FL)"}},
+                "away": {"score": "34", "names": {"short": "Wake Forest"}}}
+        match = fixture("Miami", "Wake Forest")
+        report, _ = self.run_with([match], [next_sources._espn_event(game)])
+        self.assertEqual(report["settled"], 1)
+        self.assertEqual((match["score"]["home"], match["score"]["away"]), (31, 34))
+
+    def test_ncaa_relay_miami_ohio_is_still_not_miami(self):
+        import next_sources
+        game = {"gameID": "1", "gameState": "final", "startTimeEpoch": str(int(dt.datetime(
+                    2026, 9, 11, 23, 30, tzinfo=dt.timezone.utc).timestamp())), "startTime": "7:30 PM ET",
+                "home": {"score": "20", "names": {"short": "Miami (OH)"}},
+                "away": {"score": "17", "names": {"short": "Wake Forest"}}}
+        match = fixture("Miami", "Wake Forest")
+        report, _ = self.run_with([match], [next_sources._espn_event(game)])
+        self.assertEqual(report["settled"], 0)
+
 if __name__ == "__main__":
     unittest.main()

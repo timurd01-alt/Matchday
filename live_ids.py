@@ -64,20 +64,17 @@ def key(name) -> str:
     return " ".join(out).strip()
 
 
-def _plain(name) -> str:
-    """The key without a parenthetical: 'Miami (FL)' -> 'miami'."""
-    return key(re.sub(r"\([^)]*\)", " ", str(name or "")))
-
-
 def _board_names(side: dict) -> set[str]:
     names = side.get("names") or {}
-    found = {key(names.get("short")), key(names.get("full")), _plain(names.get("short")),
+    import next_sources
+    found = {key(names.get("short")), key(names.get("full")),
+             key(next_sources.OUR_NAMES.get(names.get("short"))),
              key(str(names.get("seo") or "").replace("-", " "))}
     return found - {""}
 
 
 def _our_names(team: dict) -> set[str]:
-    return {key((team or {}).get("name")), _plain((team or {}).get("name"))} - {""}
+    return {key((team or {}).get("name"))} - {""}
 
 
 def _parse(value):

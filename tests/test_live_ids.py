@@ -58,11 +58,21 @@ class StampTests(unittest.TestCase):
         self.run_stamp([duke, other], [board_game("9", "Duke", "Navy", k)])
         self.assertNotIn("live_id", duke)
 
-    def test_two_board_games_for_one_name_are_ambiguous(self):
+    def test_miami_is_miami_florida_never_miami_ohio(self):
         k = NOW - dt.timedelta(hours=1)
         m = fixture("Miami", "Unknown School", k)
-        self.run_stamp([m], [board_game("1", "Miami (FL)", "Stetson", k),
-                             board_game("2", "Buffalo", "Miami (OH)", k)])
+        self.run_stamp([m], [board_game("1", "Buffalo", "Miami (OH)", k),
+                             board_game("2", "Miami (FL)", "Stetson", k)])
+        self.assertEqual(m["live_id"], "2")
+        ohio = fixture("Miami", "Unknown School", k)
+        self.run_stamp([ohio], [board_game("1", "Buffalo", "Miami (OH)", k)])
+        self.assertNotIn("live_id", ohio)
+
+    def test_two_board_games_for_one_name_are_ambiguous(self):
+        k = NOW - dt.timedelta(hours=1)
+        m = fixture("Duke", "Unknown School", k)
+        self.run_stamp([m], [board_game("1", "Duke", "Stetson", k),
+                             board_game("2", "Buffalo", "Duke", k)])
         self.assertNotIn("live_id", m)
 
     def test_kickoff_must_agree(self):

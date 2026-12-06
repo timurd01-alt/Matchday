@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205O",
+  "tag": "Fix",
+  "title": "Football final that NCAA.com names differently",
+  "items": [
+   "Miami v Wake Forest showed no result hours after it ended, because NCAA.com calls the school Miami (FL). It now settles, and Miami (OH) is still never mistaken for Miami.",
+   "Live scores use the same name table, so games at schools NCAA.com abbreviates (USC, FIU, Penn, UMES and others) link more reliably."
+  ]
+ },
+ {
   "date": "Build 1205N",
   "tag": "Feature",
   "title": "Live scores while games are in play",

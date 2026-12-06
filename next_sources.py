@@ -48,6 +48,18 @@ ABBREVIATIONS = {"St.": "State", "Ill.": "Illinois", "Ky.": "Kentucky", "Mich.":
                  "Wash.": "Washington", "Ind.": "Indiana", "Conn.": "Connecticut", "Va.": "Virginia",
                  "N.C.": "North Carolina"}
 
+# NCAA.com short names that are not Matchday's name for the school and that the
+# abbreviation table cannot reach (a parenthetical, an acronym). Exact names
+# only, each read off the 2026-12-05 boards: "Miami (FL)" left the Miami v Wake
+# Forest final unsettled and failed the freshness alarm. "Miami (OH)" is
+# deliberately absent -- it is Matchday's name too.
+OUR_NAMES = {"Miami (FL)": "Miami", "St. John's (NY)": "St. John's", "Saint Mary's (CA)": "Saint Mary's",
+             "St. Thomas (MN)": "St. Thomas-Minnesota", "Queens (NC)": "Queens University",
+             "Southern California": "USC", "FIU": "Florida International", "UTRGV": "UT Rio Grande Valley",
+             "UIW": "Incarnate Word", "Penn": "Pennsylvania", "UMES": "Maryland Eastern Shore",
+             "ETSU": "East Tennessee State", "NIU": "Northern Illinois", "FGCU": "Florida Gulf Coast",
+             "IU Indy": "IU Indianapolis"}
+
 
 def enabled() -> bool:
     return os.environ.get("MATCHDAY_SOURCES", "").strip().lower() == "next"
@@ -77,8 +89,9 @@ def _espn_event(game: dict) -> dict:
         team = game.get(key) or {}
         names = team.get("names") or {}
         full = expand(names.get("full") or names.get("short"))
+        short = names.get("short")
         return {"homeAway": home_away, "score": str(team.get("score") or "") or None,
-                "team": {"location": expand(names.get("short")), "displayName": full,
+                "team": {"location": OUR_NAMES.get(short) or expand(short), "displayName": full,
                          "shortDisplayName": expand(names.get("short"))}}
 
     return {"id": f"ncaa-{game.get('gameID')}", "date": when,
