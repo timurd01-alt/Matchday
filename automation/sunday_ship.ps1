@@ -58,6 +58,7 @@ function Run([string]$what, [string]$dir, [string]$exe, [string[]]$argv, [switch
 # Both desktop buttons pass -Force. Capture the current Central week once,
 # so a run that crosses midnight does not start forecasting the next week.
 $forecastCutoffUtc = $null
+$hoopsCutoffUtc = $null
 if ($Force -and -not $SkipRefresh) {
     $central = [TimeZoneInfo]::FindSystemTimeZoneById('Central Standard Time')
     $today = [TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $central).Date
@@ -68,11 +69,21 @@ if ($Force -and -not $SkipRefresh) {
     if ($today.DayOfWeek -eq [DayOfWeek]::Sunday) { $nextMonday = $nextMonday.AddDays(7) }
     $forecastCutoffUtc = [TimeZoneInfo]::ConvertTimeToUtc($nextMonday, $central)
     Say "manual forecast cutoff: $($nextMonday.ToString('yyyy-MM-dd HH:mm')) Central"
+    # Basketball plays every day, so its week is Monday through Sunday: the
+    # button always forecasts through the end of the coming Monday-to-Sunday
+    # week (today's Monday counts as the coming one), plus whatever is left of
+    # the current week. A Saturday run otherwise published only the weekend
+    # (2026-12-05).
+    $hoopsWeekStart = if ($daysSinceMonday -eq 0) { $today } else { $today.AddDays(7 - $daysSinceMonday) }
+    $hoopsCutoff = $hoopsWeekStart.AddDays(7)
+    $hoopsCutoffUtc = [TimeZoneInfo]::ConvertTimeToUtc($hoopsCutoff, $central)
+    Say "basketball forecast cutoff: $($hoopsCutoff.ToString('yyyy-MM-dd HH:mm')) Central"
 }
 function RunForecastSlate([string]$sportKey) {
     $days = 8
-    if ($null -ne $forecastCutoffUtc) {
-        $days = ($forecastCutoffUtc - [DateTime]::UtcNow).TotalDays
+    $cutoff = if ($sportKey -eq 'ncaam' -and $null -ne $hoopsCutoffUtc) { $hoopsCutoffUtc } else { $forecastCutoffUtc }
+    if ($null -ne $cutoff) {
+        $days = ($cutoff - [DateTime]::UtcNow).TotalDays
         if ($days -le 0) { Say "current week ended; skipping $sportKey forecast slate"; return }
     }
     $horizon = $days.ToString([Globalization.CultureInfo]::InvariantCulture)
