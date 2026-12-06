@@ -7,6 +7,9 @@
 // period, clock and the two scores, keyed by NCAA.com's game id. The hourly
 // build stamps that id on each fixture (live_ids.py).
 //
+// `?sport=&game=<NCAA.com id>` returns one game's team box totals (no player
+// lines) for the match window, the same way: trimmed and edge-cached.
+//
 // Every response is edge-cached for 30 seconds, so the upstream sees about two
 // reads a minute per sport however many people are watching (its public limit
 // is 3 requests a second per IP). The two upstream paths are fixed: nothing a
@@ -73,12 +76,73 @@ export function trimBoard(payload) {
   return games;
 }
 
+const n = v => (v === "" || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
+
+// Team totals only, as numbers, under short stable keys the page reads.
+export function trimTeamStats(sport, t) {
+  t = t || {};
+  if (sport === "ncaam") {
+    return {
+      pts: n(t.points), fgm: n(t.fieldGoalsMade), fga: n(t.fieldGoalsAttempted),
+      tpm: n(t.threePointsMade), tpa: n(t.threePointsAttempted),
+      ftm: n(t.freeThrowsMade), fta: n(t.freeThrowsAttempted),
+      orb: n(t.offensiveRebounds), reb: n(t.totalRebounds), ast: n(t.assists),
+      to: n(t.turnovers), stl: n(t.steals), blk: n(t.blockedShots), pf: n(t.personalFouls),
+    };
+  }
+  const pass = t.TeamPassingStats || {}, rush = t.TeamRushingStats || {}, def = t.TeamDefenseStats || {};
+  const py = n(pass.passingYards), ry = n(rush.rushingYards);
+  const ints = n(pass.passingInterceptions), fum = n(t.fumblesLost);
+  return {
+    fd: n(t.firstDowns), plays: n(t.teamPlays),
+    yds: py == null && ry == null ? null : (py || 0) + (ry || 0),
+    py, cmp: n(pass.passingCompletions), att: n(pass.passingAttempts),
+    ry, rush: n(rush.rushingAttempts),
+    tdc: n(t.thirdDowns), tda: n(t.thirdDownAttempts), fdc: n(t.fourthDowns), fda: n(t.fourthDownAttempts),
+    to: ints == null && fum == null ? null : (ints || 0) + (fum || 0),
+    pen: n(t.penalty), peny: n(t.penaltyYards), sacks: n(def.sacks),
+  };
+}
+
+export function trimBox(sport, payload) {
+  const teams = payload?.teams || [];
+  const side = home => {
+    const team = teams.find(t => !!t.isHome === home);
+    const box = (payload?.teamBoxscore || []).find(b => String(b.teamId) === String(team?.teamId));
+    return box ? trimTeamStats(sport, box.teamStats) : null;
+  };
+  const home = side(true), away = side(false);
+  if (!home || !away) return null;
+  const status = String(payload?.status || "").toUpperCase();
+  return { s: status === "F" ? "final" : status === "I" ? "live" : "pre", home, away };
+}
+
+async function gameBox(res, sport, game) {
+  if (!/^\d{4,12}$/.test(game)) return res.status(400).json({ ok: false, error: "bad game id" });
+  let box = null;
+  try {
+    box = trimBox(sport, await readBoard(`/game/${game}/boxscore`));
+  } catch (e) {
+    box = null;
+  }
+  if (!box) {
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=15");
+    return res.status(502).json({ ok: false, error: "box score unavailable" });
+  }
+  // A final box no longer changes; a live one is refreshed every 30 s.
+  res.setHeader("Cache-Control", box.s === "final"
+    ? "public, max-age=300, s-maxage=3600"
+    : "public, max-age=10, s-maxage=30, stale-while-revalidate=30");
+  return res.status(200).json({ ok: true, ...box });
+}
+
 export default async function handler(req, res) {
   setHeaders(req, res);
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "GET") return res.status(405).json({ ok: false, error: "GET only" });
   const sport = String(req.query?.sport || "").toLowerCase();
   if (!SPORTS.has(sport)) return res.status(400).json({ ok: false, error: "sport must be ncaam or ncaaf" });
+  if (req.query?.game != null) return gameBox(res, sport, String(req.query.game));
 
   const games = {};
   let failed = 0;

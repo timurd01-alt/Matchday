@@ -2,7 +2,8 @@
 
 **Built the same night as Build 1205N** (live score, period and clock on Games cards and the match
 window): `live_ids.py` (build-time id linking, hooked into `fetch_data.build`), `api/live.js` (the cached
-relay), and the poller in `app-1-core.js`. Live box scores (phase 2 below) are not built.
+relay), and the poller in `app-1-core.js`. Live team box scores (phase 2 below) followed as Build 1205P: the match window leads with a box-score line
+(one row per team) on wide screens and the head-to-head tape on phones. Player lines are not shown.
 Linking tested on the real 2026-12-05 slate: 114/114 basketball and 4/4 football fixtures near kickoff linked,
 21 of them through the one-certain-side rule (acronyms like UMES, FIU, UTRGV), each checked by hand.
 

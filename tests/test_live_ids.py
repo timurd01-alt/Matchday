@@ -111,5 +111,24 @@ class StampTests(unittest.TestCase):
         self.assertEqual(paths, ["/scoreboard/football/fbs"])
 
 
+
+class RelayTests(unittest.TestCase):
+    """api/live.js is a public endpoint: keep it a narrow relay, not a proxy."""
+
+    def setUp(self):
+        import pathlib
+        self.src = (pathlib.Path(__file__).resolve().parents[1] / "api" / "live.js").read_text(encoding="utf-8")
+
+    def test_game_ids_are_digits_only_before_they_reach_a_url(self):
+        self.assertIn('if (!/^\d{4,12}$/.test(game))', self.src)
+        self.assertIn("readBoard(`/game/${game}/boxscore`)", self.src)
+
+    def test_team_totals_only_never_player_lines(self):
+        self.assertNotIn("playerStats", self.src)
+        self.assertIn("teamStats", self.src)
+
+    def test_responses_are_edge_cached(self):
+        self.assertIn("s-maxage=30", self.src)
+
 if __name__ == "__main__":
     unittest.main()

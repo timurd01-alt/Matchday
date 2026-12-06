@@ -2309,7 +2309,7 @@ function gameShareSpec(id){
 function details(m){
   const bb=trdlabReadFor(m);
   const read=bb?trdlabModelRead(m,bb):(finishedPanel(m)||trdlabNoReadPanel());
-  return `<div class="detailGrid v4Detail modernExpandedView"><div class="expandedDecision"><div class="readCard modelReadCard">${read}</div></div>${matchupTape(m)||matchProfilePanel(m)}</div>`;
+  return `<div class="detailGrid v4Detail modernExpandedView">${typeof liveBoxHTML==='function'?liveBoxHTML(m):''}<div class="expandedDecision"><div class="readCard modelReadCard">${read}</div></div>${matchupTape(m)||matchProfilePanel(m)}</div>`;
 }
 /* dedup */
 

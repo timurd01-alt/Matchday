@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205P",
+  "tag": "Feature",
+  "title": "Live box scores in the match window",
+  "items": [
+   "Open a game in progress and the match window now leads with both teams' box score totals, updated about every 30 seconds while it is open.",
+   "Basketball: field goals, three pointers, free throws, rebounds, offensive rebounds, assists, turnovers, steals, blocks and fouls.",
+   "Football: total, passing and rushing yards, first downs, third and fourth downs, turnovers, penalties and sacks.",
+   "The better number in each stat is bold. On phones the totals stack under the two team names."
+  ]
+ },
+ {
   "date": "Build 1205O",
   "tag": "Fix",
   "title": "Football final that NCAA.com names differently",
