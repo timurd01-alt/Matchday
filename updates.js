@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205S",
+  "tag": "Fix",
+  "title": "Finals move right away, steadier box scores",
+  "items": [
+   "A game moves from Games to Results as soon as it ends, with its final score, instead of waiting for the next data refresh.",
+   "Switching teams in a box score no longer moves the page: both teams keep the same columns and height.",
+   "The Matchup tool's How this works panel is now sized to its text.",
+   "Contact is now through LinkedIn instead of email."
+  ]
+ },
+ {
   "date": "Build 1205R",
   "tag": "Fix",
   "title": "Safety check of every data source",
