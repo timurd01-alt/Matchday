@@ -1606,6 +1606,17 @@ def fetch_college_bundle():
                             + (f"; {len(added['errors'])} day(s) failed" if added["errors"] else ""))
             except Exception as exc:
                 DIAG.append(f"missing-fixture fallback: skipped ({exc})")
+    if COMP_KEY in ("NCAAF", "NCAAM"):
+        # Which NCAA.com game each near-kickoff fixture is, so the browser can
+        # show its live score (live_ids.py; api/live.js). No quota.
+        try:
+            import live_ids
+            linked = live_ids.stamp(all_matches, COMP_KEY)
+            DIAG.append(f"live-score ids: linked {linked['linked']} of {linked['candidates']} "
+                        f"near-kickoff fixture(s)"
+                        + (f"; {len(linked['errors'])} board(s) failed" if linked["errors"] else ""))
+        except Exception as exc:
+            DIAG.append(f"live-score ids: skipped ({exc})")
     # Retain the complete licensed season only in memory for local aggregate
     # model training; the public dashboard still receives the bounded window.
     adapter._model_history = all_matches + list(bundle.get("history") or [])

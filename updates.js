@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205N",
+  "tag": "Feature",
+  "title": "Live scores while games are in play",
+  "items": [
+   "Games in progress now show the current score with the period and clock, for example 2nd · 1:29 or Halftime, on the Games cards and in the match window.",
+   "Scores update about every 30 seconds while a game you can see is in play, and stop once it is final or the tab is in the background.",
+   "Scores come from NCAA.com's public scoreboard. If it cannot be reached, games read In play until the final arrives, as before.",
+   "Picks, grading and the Scorecard are unchanged: the graded final still comes from the hourly update."
+  ]
+ },
+ {
   "date": "Build 1205M",
   "tag": "Fix",
   "title": "Bug sweep: follow stars, logos, counts and search",

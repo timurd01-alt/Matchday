@@ -8,7 +8,8 @@
 #     index.html's <link rel="canonical"> points there.
 #
 #   * Vercel serves ONLY the serverless API under api/ -- /api/leaderboard,
-#     /api/auth and /api/auth-callback, backed by Postgres through `pg`.
+#     /api/auth and /api/auth-callback, backed by Postgres through `pg`, and
+#     /api/live, an edge-cached relay of NCAA.com's live scoreboard.
 #     app-1-core.js reaches it at matchday-lake-omega.vercel.app and nowhere
 #     else. package.json is even named "matchday-leaderboard".
 #

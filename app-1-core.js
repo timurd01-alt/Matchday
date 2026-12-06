@@ -236,7 +236,7 @@ function kickMs(m){const t=Date.parse(m?.kickoff||'');return Number.isFinite(t)?
 // the final. A football game runs about 3.5 hours, so it keeps its place for 4
 // (150 minutes dropped games mid-third quarter); basketball keeps 150.
 function staleMatchMinutes(m){return String(m?._comp||DATA?.comp_key||'').toLowerCase()==='ncaaf'?240:STALE_MATCH_MINUTES}
-function isStaleUpcoming(m){const t=kickMs(m);if(m?.status!=='UPCOMING'||t<=0)return false;const past=Date.now()-t,lim=staleMatchMinutes(m);return past>lim*60000&&(past>(24*60+lim)*60000||!kickoffTimeTbd(m))}
+function isStaleUpcoming(m){const t=kickMs(m);if(m?.status!=='UPCOMING'||t<=0)return false;const L=liveScore(m);if(L&&!L.final)return false;const past=Date.now()-t,lim=staleMatchMinutes(m);return past>lim*60000&&(past>(24*60+lim)*60000||!kickoffTimeTbd(m))}
 // A LIVE game whose final never arrives must not sit on the board for good.
 function isStuckLive(m){const t=kickMs(m);return m?.status==='LIVE'&&t>0&&Date.now()-t>12*3600e3}
 function isCompleteOrPast(m){return m?.status==='FINISHED'||isStaleUpcoming(m)||isStuckLive(m)}
@@ -448,8 +448,14 @@ function teamStandingsMeta(team,comp,opts){
   if(opts.form&&form)parts.push(form);
   return parts;
 }
-function scoreText(m){if(m.status==='LIVE')return'<span class="pendingScore" aria-label="Score shown after final">—</span>';const done=m.status==='FINISHED';if(isStaleUpcoming(m))return'<span class="kick">Past kickoff</span>';return done?`${m.score?.home??'-'}<span class="sep">–</span>${m.score?.away??'-'}${m.score?.pens?`<span class="pensTag">(${m.score.pens.home}-${m.score.pens.away} pens)</span>`:''}`:`<span class="kick">${kickoffTimeTbd(m)?'Time TBA':(dt(m.kickoff).split(', ').pop()||'TBD')}</span>`}
-function scorePlainText(m){if(m?.status==='LIVE')return '—';if(isStaleUpcoming(m))return 'Past kickoff';if(m?.status==='FINISHED'){const pens=m.score?.pens?` (${m.score.pens.home}-${m.score.pens.away} pens)`:'';return `${m.score?.home??'-'}–${m.score?.away??'-'}${pens}`;}return dt(m?.kickoff).split(', ').pop()||'TBD';}
+// Live scores: api/live.js relays NCAA.com's board; the build stamps each
+// fixture's NCAA.com id as live_id (live_ids.py). `var` so the helpers below
+// are safe to call before the poller further down has run.
+var LIVE_SCORES={};
+function liveLabel(x){if(x.s==='final')return 'Final';const p=String(x.p||'').trim().toUpperCase(),c=String(x.c||'').trim().replace(/^0(\d:)/,'$1');if(!p)return 'Live';if(/^HALF/.test(p))return 'Halftime';if(/^(END|FINAL)/.test(p))return p.charAt(0)+p.slice(1).toLowerCase();if(!c||/^0?0:00$/.test(c))return 'End '+p.toLowerCase();return p+' · '+c}
+function liveScore(m){if(!m||!m.live_id||m.status==='FINISHED'||!LIVE_SCORES)return null;const x=LIVE_SCORES[m.live_id];if(!x||x.h==null||x.a==null)return null;const f=!!m.live_flip;return {home:f?x.a:x.h,away:f?x.h:x.a,final:x.s==='final',label:liveLabel(x)}}
+function scoreText(m){const L=liveScore(m);if(L)return `<span class="liveScore${L.final?' liveFinal':''}">${L.home}<span class="sep">–</span>${L.away}</span>`;if(m.status==='LIVE')return'<span class="pendingScore" aria-label="Score shown after final">—</span>';const done=m.status==='FINISHED';if(isStaleUpcoming(m))return'<span class="kick">Past kickoff</span>';return done?`${m.score?.home??'-'}<span class="sep">–</span>${m.score?.away??'-'}${m.score?.pens?`<span class="pensTag">(${m.score.pens.home}-${m.score.pens.away} pens)</span>`:''}`:`<span class="kick">${kickoffTimeTbd(m)?'Time TBA':(dt(m.kickoff).split(', ').pop()||'TBD')}</span>`}
+function scorePlainText(m){const L=liveScore(m);if(L)return `${L.home}–${L.away}`;if(m?.status==='LIVE')return '—';if(isStaleUpcoming(m))return 'Past kickoff';if(m?.status==='FINISHED'){const pens=m.score?.pens?` (${m.score.pens.home}-${m.score.pens.away} pens)`:'';return `${m.score?.home??'-'}–${m.score?.away??'-'}${pens}`;}return dt(m?.kickoff).split(', ').pop()||'TBD';}
 function statNum(v){const m=String(v??'').match(/-?\d+(\.\d+)?/);return m?Number(m[0]):0}
 function pressure(stats,side){if(!stats)return 0;const s=stats[side]||{};return statNum(s.shots_on_target)*4+statNum(s.shots)*1.2+statNum(s.corners)*1.4+statNum(String(s.possession).replace('%',''))*.08-statNum(s.red_cards)*4}
 function pct(v){v=Number(v);return Number.isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):0}
@@ -2283,6 +2289,65 @@ document.addEventListener('click',e=>{const panel=$('#alertCenter');if(panel&&!p
 // also hit a server; nothing else in the feature changes.
 // ---- Tier 2 leaderboard (dormant until LEADERBOARD_URL is set) -----------
 const LEADERBOARD_URL = "https://matchday-lake-omega.vercel.app/api/leaderboard";
+// ---- Live scores ----------------------------------------------------------
+// While a game on the loaded board is past kickoff and not final, ask the
+// relay every 30 s for NCAA.com's live board (edge-cached, so every visitor
+// shares one upstream read) and repaint just the score lines that changed.
+// Nothing polls when no game is in play or the tab is hidden; if the relay is
+// down the cards stay exactly as they were ("score after final").
+const LIVE_URL=LEADERBOARD_URL?LEADERBOARD_URL.replace(/\/api\/leaderboard\/?$/,'/api/live'):'';
+const LIVE_POLL_MS=30000;
+function liveSportsNeeded(now=Date.now()){
+  const need=new Set();
+  for(const m of (DATA&&DATA.matches)||[]){
+    if(!m||!m.live_id||m.status==='FINISHED')continue;
+    const t=kickMs(m);if(!t||t>now+2*60e3||now-t>8*3600e3)continue;
+    if(LIVE_SCORES[m.live_id]?.s==='final')continue;
+    const comp=String(m._comp||DATA.comp_key||'').toLowerCase();
+    if(comp==='ncaam'||comp==='ncaaf')need.add(comp);
+  }
+  return need;
+}
+function paintLiveScores(){
+  for(const m of (DATA&&DATA.matches)||[]){
+    const L=liveScore(m);if(!L)continue;
+    const sel=`article.card[data-id="${CSS.escape(String(m.id))}"]`;
+    document.querySelectorAll(sel).forEach(card=>{
+      const sc=card.querySelector('.center .score');if(sc)sc.innerHTML=scoreText(m);
+      const k=card.querySelector('.center .kick');if(k)k.textContent=L.label;
+      const pill=card.querySelector('.pill');if(pill){pill.className='pill '+(L.final?'FINISHED':'LIVE');pill.textContent=L.final?'FINAL':'IN PLAY'}
+    });
+  }
+  const modal=document.getElementById('matchModal'),key=modal?.dataset.matchId;
+  if(modal&&key&&modal.classList.contains('show')){
+    const m=BYID[key]||(DATA.matches||[]).find(x=>String(x.id)===String(key)),L=liveScore(m);
+    if(L){const b=modal.querySelector('.bigScore');if(b)b.textContent=scorePlainText(m);const st=modal.querySelector('.modalStatus');if(st)st.textContent=L.label}
+  }
+}
+let LIVE_BUSY=false;
+async function pollLiveScores(){
+  if(!LIVE_URL||LIVE_BUSY||document.visibilityState==='hidden')return;
+  const need=liveSportsNeeded();if(!need.size)return;
+  LIVE_BUSY=true;let changed=false;
+  try{
+    for(const sport of need){
+      try{
+        const r=await fetch(`${LIVE_URL}?sport=${sport}`);if(!r.ok)continue;
+        const d=await r.json();if(!d||!d.ok)continue;
+        for(const [id,x] of Object.entries(d.games||{})){
+          const old=LIVE_SCORES[id];
+          if(!old||old.s!==x.s||old.p!==x.p||old.c!==x.c||old.h!==x.h||old.a!==x.a){LIVE_SCORES[id]=x;changed=true}
+        }
+      }catch(e){}
+    }
+  }finally{LIVE_BUSY=false}
+  if(changed){try{paintLiveScores()}catch(e){}}
+}
+if(LIVE_URL&&typeof window!=='undefined'){
+  setInterval(pollLiveScores,LIVE_POLL_MS);
+  setTimeout(pollLiveScores,1500);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollLiveScores()});
+}
 function deviceId(){let id;try{id=localStorage.getItem('matchday.device')}catch(e){}
   if(!id){id='mdx-'+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('matchday.device',id)}catch(e){}}return id;}
 function myHandle(){try{return localStorage.getItem('matchday.handle')||''}catch(e){return ''}}
