@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205W",
+  "tag": "Fix",
+  "title": "Scrolling works from anywhere",
+  "items": [
+   "The mouse wheel scrolls the page even when the pointer is over the sidebar or the top bar.",
+   "After clicking a sidebar item, Page Down, Page Up, the arrow keys, Home and End scroll the page instead of doing nothing."
+  ]
+ },
+ {
   "date": "Build 1205V",
   "tag": "Fix",
   "title": "Balanced football player tables",
