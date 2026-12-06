@@ -10,7 +10,7 @@
 // a column and how anonymous history gets claimed.
 
 import {
-  PUBLIC_DATA_ORIGIN, HANDLE_POOL, collegeHandle, DEVICE_RE, SESSION_TTL_MS,
+  PUBLIC_DATA_ORIGIN, LEGACY_HANDLE_POOL, collegeHandle, poolHandle, DEVICE_RE, SESSION_TTL_MS,
   PROVIDERS, providerConfigured, newClient, ensureSchema, setHeaders, requestIp,
   opaqueKey, consumeLimit, accountForToken, createSession, destroySession,
   redeemSigninCode, claimDevicePicks, reshuffleAccountHandle,
@@ -21,12 +21,12 @@ import crypto from "node:crypto";
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
 const MATCH_RE = /^[A-Za-z0-9:_-]{1,100}$/;
 
-// Anonymous visitors still get a stable name derived from their device id.
-// Signed-in accounts carry a real handle row instead, so this is only the
-// pre-account fallback.
+// A guest with no name of their own gets a stable one derived from the device
+// id. Signed-in accounts carry a real handle row instead. The legacy pool, so
+// growing the name list renames nobody.
 function serverHandle(deviceId) {
   const digest = crypto.createHash("sha256").update(`handle:${deviceId}`).digest();
-  const name = HANDLE_POOL[digest[0] % HANDLE_POOL.length];
+  const name = LEGACY_HANDLE_POOL[digest[0] % LEGACY_HANDLE_POOL.length];
   const tag = 1 + (digest.readUInt16BE(1) % 99);
   return `${name} #${tag}`;
 }
@@ -40,7 +40,24 @@ async function resolveOwner(db, body) {
   }
   const deviceId = String(body?.deviceId || "");
   if (!DEVICE_RE.test(deviceId)) return null;
-  return { ownerId: deviceId, handle: serverHandle(deviceId), account: null };
+  // The name the page shows is the name on the board. The server used to
+  // derive its own from the device id, so a guest saw one name, the board
+  // showed another, and "new name" never reached the board at all
+  // (2026-12-05). Only an assigned pool name is taken, never one an account
+  // holds.
+  let handle = poolHandle(body?.handle);
+  if (handle && (await db.query("SELECT 1 FROM accounts WHERE handle=$1", [handle])).rows[0]) handle = "";
+  return { ownerId: deviceId, handle: handle || serverHandle(deviceId), account: null };
+}
+
+// A guest's earlier picks follow the name they play under now, so the board
+// never splits one player across two names.
+async function renameGuestRows(db, owner) {
+  if (owner.account) return;
+  await db.query(
+    "UPDATE verified_picks SET handle=$1 WHERE device_id=$2 AND handle IS DISTINCT FROM $1",
+    [owner.handle, owner.ownerId]
+  );
 }
 
 async function loadCompetition(comp) {
@@ -122,18 +139,16 @@ async function lockPick(db, body) {
        WHERE verified_picks.result IS NULL AND verified_picks.kickoff > EXCLUDED.created_at + 30000`,
     [owner.ownerId, comp, matchId, owner.handle, pick, kickoff, Date.now()]
   );
+  await renameGuestRows(db, owner);
   return { status: 200, payload: { ok: true, handle: owner.handle, signedIn: !!owner.account } };
 }
 
-async function gradeAndCount(db, owner) {
-  const pending = await db.query(
-    "SELECT comp,match_id FROM verified_picks WHERE device_id=$1 AND result IS NULL LIMIT 500",
-    [owner.ownerId]
-  );
+// Grades pending rows (device_id, comp, match_id) from the published results.
+async function gradeRows(db, rows) {
   const datasets = new Map();
-  for (const comp of new Set(pending.rows.map(row => row.comp))) datasets.set(comp, await loadCompetition(comp));
+  for (const comp of new Set(rows.map(row => row.comp))) datasets.set(comp, await loadCompetition(comp));
   let finals = null;
-  for (const row of pending.rows) {
+  for (const row of rows) {
     const match = findMatch(datasets.get(row.comp), row.match_id);
     let result = match?.status === "FINISHED" ? String(match.score?.winner || "") : "";
     if (!match) {
@@ -143,10 +158,32 @@ async function gradeAndCount(db, owner) {
     if (["h", "d", "a"].includes(result)) {
       await db.query(
         "UPDATE verified_picks SET result=$1,graded_at=$2 WHERE device_id=$3 AND comp=$4 AND match_id=$5 AND result IS NULL",
-        [result, Date.now(), owner.ownerId, row.comp, row.match_id]
+        [result, Date.now(), row.device_id, row.comp, row.match_id]
       );
     }
   }
+}
+
+// Everyone's finished picks, not only the visitor's. A pick used to be graded
+// only when its own player came back, so the board stood still for anyone who
+// did not (2026-12-05). At most once every five minutes, newest games first,
+// so a postponed game that never goes final cannot crowd out the rest.
+async function gradeEveryone(db) {
+  if (!await consumeLimit(db, "grade:everyone", 300000, 1)) return;
+  const pending = await db.query(
+    `SELECT device_id,comp,match_id FROM verified_picks
+     WHERE result IS NULL AND kickoff < $1 ORDER BY kickoff DESC LIMIT 500`,
+    [Date.now()]
+  );
+  if (pending.rows.length) await gradeRows(db, pending.rows);
+}
+
+async function gradeAndCount(db, owner) {
+  const pending = await db.query(
+    "SELECT device_id,comp,match_id FROM verified_picks WHERE device_id=$1 AND result IS NULL LIMIT 500",
+    [owner.ownerId]
+  );
+  await gradeRows(db, pending.rows);
   const stats = await db.query(
     `SELECT COUNT(*) FILTER (WHERE result IS NOT NULL)::int AS graded,
             COUNT(*) FILTER (WHERE result=pick)::int AS hits
@@ -159,6 +196,7 @@ async function gradeAndCount(db, owner) {
 async function syncOwner(db, body) {
   const owner = await resolveOwner(db, body);
   if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  await renameGuestRows(db, owner);
   const stats = await gradeAndCount(db, owner);
   return {
     status: 200,
@@ -233,6 +271,8 @@ async function leaderboard(db, period) {
   const since = allowedPeriod === "week" ? Date.now() - 7 * 86400000
     : allowedPeriod === "month" ? Date.now() - 30 * 86400000 : 0;
   const minimum = allowedPeriod === "all" ? 10 : 3;
+  try { await gradeEveryone(db); }
+  catch (error) { console.error("grading sweep failed", error); }
   // Everyone with a graded pick is listed; only those past the minimum are
   // ranked. A Season board that hid everyone under ten graded picks showed
   // "No one has 10 graded picks yet" to a player with ten picks in, five of
@@ -283,6 +323,28 @@ async function consensus(db, comp) {
 // A light feed of what people did: recent locked picks, and yesterday's
 // records for anyone who had at least three picks graded that day. Handles are
 // the assigned, pseudonymous ones already shown on the leaderboard.
+async function gameNames(comp, matchIds) {
+  const names = new Map();
+  try {
+    const data = await loadCompetition(comp);
+    for (const match of data?.matches || []) {
+      if (match?.home?.name && match?.away?.name) names.set(String(match.id), { home: match.home.name, away: match.away.name });
+    }
+    if (matchIds.every(id => names.has(id))) return names;
+    const response = await fetch(`${PUBLIC_DATA_ORIGIN}/team-form-history.json`, {
+      headers: { Accept: "application/json" }, redirect: "error",
+    });
+    if (!response.ok) return names;
+    const byNumber = new Map();
+    for (const game of (await response.json())?.[comp] || []) {
+      const number = numericId(game?.id);
+      if (number && game?.home?.name && game?.away?.name) byNumber.set(number, { home: game.home.name, away: game.away.name });
+    }
+    for (const id of matchIds) if (!names.has(id) && byNumber.has(numericId(id))) names.set(id, byNumber.get(numericId(id)));
+  } catch (_) {}
+  return names;
+}
+
 async function activity(db, comp) {
   if (!ALLOWED_COMPS.has(comp)) return { ok: false, error: "invalid competition" };
   const picks = await db.query(
@@ -305,8 +367,12 @@ async function activity(db, comp) {
      ORDER BY COUNT(*) FILTER (WHERE v.result=v.pick) DESC LIMIT 5`,
     [comp, since, dayStart.getTime()]
   );
+  // The page can only name a game still on its slate, so Recent activity
+  // showed 1 of 23 picks once the rest had finished (2026-12-05). Each pick
+  // carries its teams: from the slate, else from the season's results.
+  const names = await gameNames(comp, picks.rows.map(row => row.match_id));
   const items = [
-    ...picks.rows.map(row => ({ kind: "pick", handle: collegeHandle(row.handle), matchId: row.match_id, pick: row.pick, at: Number(row.created_at) })),
+    ...picks.rows.map(row => ({ kind: "pick", handle: collegeHandle(row.handle), matchId: row.match_id, pick: row.pick, at: Number(row.created_at), ...(names.get(row.match_id) || {}) })),
     ...days.rows.map(row => ({ kind: "day", handle: collegeHandle(row.handle), wins: row.wins, losses: row.losses, at: Number(row.at) })),
   ].sort((x, y) => y.at - x.at).slice(0, 25);
   return { ok: true, comp, items };

@@ -29,11 +29,33 @@ export const SAFE_ORIGINS = new Set([
 // greats rather than current players: a handle assigned at random to a stranger
 // should not read as a living student athlete's account, and a list of current
 // names would need rewriting every year as rosters turn over.
-export const HANDLE_POOL = [
+// The original twelve, in this order. The digest fallbacks (a legacy alias, a
+// guest with no name of their own) index into this list, so it never changes:
+// growing it would rename everyone already on the board.
+export const LEGACY_HANDLE_POOL = [
   "Herschel Walker", "Doug Flutie", "Charlie Ward", "Vince Young",
   "Bo Jackson", "Tim Tebow", "Pete Maravich", "Christian Laettner",
   "Danny Manning", "Grant Hill", "Tyler Hansbrough", "Bill Bradley",
 ];
+// Twelve names meant "new name" kept landing on the same few (2026-12-05).
+// Keep in step with the browser's pool in app-1-core.js.
+export const FOOTBALL_HANDLES = [
+  "Herschel Walker", "Doug Flutie", "Charlie Ward", "Vince Young", "Bo Jackson", "Tim Tebow",
+  "Red Grange", "Doak Walker", "Archie Griffin", "Roger Staubach", "Tony Dorsett", "Earl Campbell",
+  "Marcus Allen", "Barry Sanders", "Desmond Howard", "Charles Woodson", "Danny Wuerffel", "Eddie George",
+  "Ron Dayne", "Tommie Frazier", "Dick Butkus", "Gale Sayers", "Joe Namath", "Archie Manning",
+  "Peyton Manning", "Jim Brown", "Billy Sims", "Mike Rozier", "Andre Ware", "Ty Detmer",
+  "Lee Roy Selmon", "Bronko Nagurski",
+];
+export const BASKETBALL_HANDLES = [
+  "Pete Maravich", "Christian Laettner", "Danny Manning", "Grant Hill", "Tyler Hansbrough", "Bill Bradley",
+  "Bill Walton", "Oscar Robertson", "Jerry West", "Elgin Baylor", "Jerry Lucas", "Elvin Hayes",
+  "Larry Bird", "Magic Johnson", "Patrick Ewing", "Ralph Sampson", "David Robinson", "Tim Duncan",
+  "Bill Russell", "Wilt Chamberlain", "George Mikan", "Austin Carr", "Calvin Murphy", "Larry Johnson",
+  "Bobby Hurley", "Shane Battier", "Sean Elliott", "Steve Alford", "David Thompson", "James Worthy",
+  "Glen Rice", "Chris Mullin",
+];
+export const HANDLE_POOL = [...new Set([...LEGACY_HANDLE_POOL, ...FOOTBALL_HANDLES, ...BASKETBALL_HANDLES])];
 // Legacy accounts can retain an old pro-sport handle. Keep their owner key and
 // pick history untouched; only the public alias changes to a college name.
 // Names carry a jersey-style number, 1-99. Older four-digit tags (#6669) map
@@ -48,7 +70,15 @@ export function collegeHandle(handle) {
   const own = HANDLE_POOL.find(name => value.startsWith(name + " #"));
   if (own) return `${own} #${jerseyNumber(value.slice(own.length + 2))}`;
   const digest = crypto.createHash("sha256").update("college-handle:" + value).digest();
-  return `${HANDLE_POOL[digest[0] % HANDLE_POOL.length]} #${1 + digest.readUInt16BE(1) % 99}`;
+  return `${LEGACY_HANDLE_POOL[digest[0] % LEGACY_HANDLE_POOL.length]} #${1 + digest.readUInt16BE(1) % 99}`;
+}
+// A name the browser asks for: accepted only when it is exactly one of the
+// assigned names with a 1-99 number, so a guest still cannot type a handle.
+export function poolHandle(value) {
+  const match = /^(.+) #(\d{1,2})$/.exec(String(value || ""));
+  if (!match || !HANDLE_POOL.includes(match[1])) return "";
+  const number = Number(match[2]);
+  return number >= 1 && number <= 99 ? `${match[1]} #${number}` : "";
 }
 
 export const DEVICE_RE = /^mdx-[a-z0-9]{12,60}$/;
