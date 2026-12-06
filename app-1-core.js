@@ -2413,10 +2413,18 @@ function liveBoxTeamLines(list){
   const pass=table('Passing',[['C/Att','Completions / attempts'],['Yds','Yards'],['TD','Touchdowns'],['Int','Interceptions']],by(list.pass).map(p=>row(p.n,[ma(p.cmp,p.att),v(p.yds),v(p.td),v(p.int)])),' boxGrid');
   const rush=table('Rushing',[['Car','Carries'],['Yds','Yards'],['TD','Touchdowns'],['Long','Longest']],by(list.rush).map(p=>row(p.n,[v(p.car),v(p.yds),v(p.td),v(p.lng)])),' boxGrid');
   const rec=table('Receiving',[['Rec','Receptions'],['Yds','Yards'],['TD','Touchdowns'],['Long','Longest']],by(list.rec).map(p=>row(p.n,[v(p.rec),v(p.yds),v(p.td),v(p.lng)])),' boxGrid');
-  if(!pass&&!rush&&!rec)return '';
-  // Passing and rushing share a column with receiving beside them: their
-  // combined length is about receiving's, so neither column runs short.
-  return `<div class="boxFootball"><div>${pass}${rush}</div><div>${rec}</div></div>`;
+  const parts=[[pass,list.pass],[rush,list.rush],[rec,list.rec]].filter(([h])=>h).map(([h,a])=>({h,n:(a||[]).length+1}));
+  if(!parts.length)return '';
+  // One table spans the width; two or more split into two columns balanced by
+  // row count. A fixed split (passing and rushing left, receiving right) left
+  // a tall empty gap under receiving whenever a team ran more than it threw
+  // (2026-12-05). Passing leads the left column; ties keep the usual order.
+  if(parts.length===1)return `<div class="boxFootball one">${parts[0].h}</div>`;
+  const splits=parts.length===2?[[[0],[1]]]:[[[0,1],[2]],[[0,2],[1]],[[0],[1,2]]];
+  const rows=ix=>ix.reduce((s,i)=>s+parts[i].n,0);
+  const [left,right]=splits.reduce((best,s)=>Math.abs(rows(s[0])-rows(s[1]))<Math.abs(rows(best[0])-rows(best[1]))?s:best);
+  const col=ix=>`<div>${ix.map(i=>parts[i].h).join('')}</div>`;
+  return `<div class="boxFootball">${col(left)}${col(right)}</div>`;
 }
 function liveBoxPlayers(m,b){
   const P=b.players;if(!P)return '';

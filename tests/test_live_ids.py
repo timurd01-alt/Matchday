@@ -229,6 +229,27 @@ class RelayTests(unittest.TestCase):
     def test_responses_are_edge_cached(self):
         self.assertIn("s-maxage=30", self.src)
 
+class FootballPlayersLayoutTests(unittest.TestCase):
+    """2026-12-05: the owner disliked passing and rushing stacked left with
+    receiving alone on the right -- a tall empty gap whenever a team ran more
+    than it threw. The columns are now balanced by row count."""
+
+    def setUp(self):
+        import pathlib
+        root = pathlib.Path(__file__).resolve().parents[1]
+        self.core = (root / "app-1-core.js").read_text(encoding="utf-8", errors="replace")
+        self.css = (root / "styles.css").read_text(encoding="utf-8", errors="replace")
+
+    def test_columns_are_balanced_not_fixed(self):
+        self.assertNotIn("<div>${pass}${rush}</div><div>${rec}</div>", self.core)
+        self.assertIn("[[[0,1],[2]],[[0,2],[1]],[[0],[1,2]]]", self.core)
+        self.assertIn("Math.abs(rows(s[0])-rows(s[1]))<Math.abs(rows(best[0])-rows(best[1]))", self.core)
+
+    def test_a_lone_table_spans_the_width(self):
+        self.assertIn('<div class="boxFootball one">', self.core)
+        self.assertIn(".boxFootball.one{grid-template-columns:minmax(0,1fr)}", self.css)
+
+
 class PageTests(unittest.TestCase):
     """What the page does with the live feed and the box score."""
 
