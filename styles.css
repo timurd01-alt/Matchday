@@ -4488,6 +4488,9 @@ a.lnGo{text-decoration:none}
 .boxPlayers td{color:var(--muted);font-family:var(--mono);font-size:var(--fs-sm)}
 .boxPlayers tr.bench>*{border-top-color:var(--line2)}
 .boxFootball{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;align-items:start}
+.boxFootball.one{grid-template-columns:minmax(0,1fr)}
+/* The category names the table; the stat abbreviations stay quiet beside it. */
+.boxPlayers.boxGrid thead th:first-child{color:var(--text)}
 /* Both teams share one cell; the switch only changes which is visible. */
 .boxPlayersStack{display:grid}
 .boxSide{grid-area:1/1;min-width:0}
