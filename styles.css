@@ -4460,6 +4460,17 @@ a.lnGo{text-decoration:none}
    row is drawn in full text, the other muted; no colour of its own, so lime
    stays the model's and green the results'. */
 .mTape{margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.mTape.liveBox{margin:0 0 16px}
+.boxLine{width:100%;border-collapse:collapse;table-layout:fixed}
+.boxLine th,.boxLine td{padding:8px 4px;border-top:1px solid var(--line);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.boxLine thead th{padding-top:0;border-top:0;color:var(--faint);font-family:var(--mono);font-size:var(--fs-2xs);font-weight:var(--fw-bold);letter-spacing:.1em;text-transform:uppercase}
+.boxLine thead th:first-child{color:var(--signal);text-align:left;width:24%}
+.boxLine abbr{text-decoration:none;cursor:help}
+.boxLine tbody th{text-align:left;color:var(--muted);font-family:var(--display);font-size:var(--fs-lg);font-weight:var(--fw-bold);letter-spacing:.02em;text-transform:uppercase}
+.boxLine td{color:var(--muted);font-family:var(--mono);font-size:var(--fs-md);font-weight:var(--fw-medium)}
+.boxLine td.lead{color:var(--text);font-weight:var(--fw-bold)}
+.liveBox .boxTape{display:none}
+@media (max-width:760px){.liveBox .boxLine{display:none}.liveBox .boxTape{display:block}}
 .mTapeHead,.tapeRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);align-items:baseline;gap:12px}
 .mTapeHead{padding-bottom:10px}
 .mTapeHead>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-family:var(--display);font-size:var(--fs-lg);font-weight:var(--fw-bold);letter-spacing:.02em;text-transform:uppercase}
