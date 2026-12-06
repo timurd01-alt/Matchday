@@ -250,6 +250,32 @@ class FootballPlayersLayoutTests(unittest.TestCase):
         self.assertIn(".boxFootball.one{grid-template-columns:minmax(0,1fr)}", self.css)
 
 
+class PageScrollTests(unittest.TestCase):
+    """2026-12-05: "sometimes the up and down scroll doesn't work". The page
+    scrolls inside <main>, so the wheel over the sidebar or top bar, and the
+    keyboard after a sidebar click, went nowhere."""
+
+    def setUp(self):
+        import pathlib
+        root = pathlib.Path(__file__).resolve().parents[1]
+        self.core = (root / "app-1-core.js").read_text(encoding="utf-8", errors="replace")
+        self.block = self.core[self.core.index("/* The page scrolls inside <main>"):]
+
+    def test_wheel_outside_the_page_scrolls_the_page(self):
+        self.assertIn("document.addEventListener('wheel'", self.block)
+        self.assertIn("{passive:true}", self.block)
+        self.assertIn("if(!dy||scrollsItself(t,dy))return;", self.block)
+
+    def test_keyboard_after_a_sidebar_click_scrolls_the_page(self):
+        self.assertIn("a.closest('.sidebar,.livestrip')", self.block)
+        self.assertIn("PageDown:screen,PageUp:-screen,ArrowDown:48,ArrowUp:-48", self.block)
+        # Space presses a focused button, so it only scrolls from the body.
+        self.assertIn("e.key===' '&&onBody", self.block)
+
+    def test_overlays_keep_their_own_scrolling(self):
+        self.assertIn("['modalOpen','tourOpen','welcomeOpen','navSheetOpen']", self.block)
+
+
 class PageTests(unittest.TestCase):
     """What the page does with the live feed and the box score."""
 

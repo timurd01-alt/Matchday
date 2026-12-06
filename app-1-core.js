@@ -2731,3 +2731,44 @@ function submitPick(matchId,pick,render=true,lock=true){
   if(document.readyState==='complete')setTimeout(checkBuild,1500);
   else window.addEventListener('load',()=>setTimeout(checkBuild,1500),{once:true});
 })();
+/* The page scrolls inside <main>, not the window, so a scroll aimed anywhere
+   else went nowhere: the wheel over the sidebar or the top bar did nothing,
+   and after a sidebar click Page Down, the arrows and space did nothing
+   either, because focus stayed on the sidebar button (2026-12-05: "sometimes
+   the up and down scroll doesn't work"). Both are passed on to the page here,
+   unless an overlay is open or something under the pointer scrolls itself. */
+(function(){
+  if(typeof document==='undefined')return;
+  const page=()=>document.querySelector('main.content');
+  const covered=()=>['modalOpen','tourOpen','welcomeOpen','navSheetOpen'].some(c=>document.body.classList.contains(c));
+  function scrollsItself(el,dy){
+    for(let n=el;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){
+      const s=getComputedStyle(n);
+      if(/(auto|scroll)/.test(s.overflowY)&&n.scrollHeight>n.clientHeight+1&&(dy>0?n.scrollTop+n.clientHeight<n.scrollHeight-1:n.scrollTop>0))return true;
+    }
+    return false;
+  }
+  document.addEventListener('wheel',e=>{
+    const m=page();if(!m||e.defaultPrevented||e.ctrlKey||covered())return;
+    const t=e.target instanceof Element?e.target:null;
+    if(!t||m.contains(t)||t.closest('.matchModal,dialog,[role="dialog"]'))return;
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+    const dy=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*m.clientHeight:e.deltaY;
+    if(!dy||scrollsItself(t,dy))return;
+    m.scrollBy({top:dy,left:0});
+  },{passive:true});
+  document.addEventListener('keydown',e=>{
+    const m=page();if(!m||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||covered())return;
+    const a=document.activeElement,onBody=!a||a===document.body;
+    // Only when focus sits outside the page: on the body, or on a sidebar or
+    // top-bar control. Inside the page the browser already does this.
+    if(!onBody&&!a.closest('.sidebar,.livestrip'))return;
+    if(!onBody&&a.matches('input,textarea,select,[contenteditable],[role="tab"],[role="slider"],[role="listbox"],[role="menu"],[role="menuitem"]'))return;
+    const screen=m.clientHeight*0.9;
+    const keys={PageDown:screen,PageUp:-screen,ArrowDown:48,ArrowUp:-48,Home:-m.scrollHeight,End:m.scrollHeight};
+    // Space presses a focused button, so it scrolls only from the body.
+    const step=e.key in keys?keys[e.key]:(e.key===' '&&onBody?(e.shiftKey?-screen:screen):null);
+    if(step==null)return;
+    e.preventDefault();m.scrollBy({top:step,left:0});
+  });
+})();
