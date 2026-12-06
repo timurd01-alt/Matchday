@@ -307,6 +307,46 @@ class RenderBudgetTests(unittest.TestCase):
                    '<script defer src="app.js"></script>')
         self.assertEqual(ui_audit.audit_render_budget(self.dir), [])
 
+    def test_print_media_stylesheet_with_onload_swap_is_not_counted(self):
+        """media="print" + onload is fetched after first paint; its
+        <noscript> fallback only loads when the deferred copy cannot."""
+        (self.dir / "late.css").write_text(
+            "a{}" * ui_audit.RENDER_BLOCKING_BUDGET_BYTES, encoding="utf-8")
+        self._page('<link rel="stylesheet" href="late.css?v=1" media="print" '
+                   'onload="this.media=\'all\'">'
+                   '<noscript><link rel="stylesheet" href="late.css"></noscript>')
+        self.assertEqual(ui_audit.audit_render_budget(self.dir), [])
+
+    def test_screen_media_stylesheet_still_counts(self):
+        (self.dir / "big.css").write_text(
+            "a{}" * ui_audit.RENDER_BLOCKING_BUDGET_BYTES, encoding="utf-8")
+        self._page('<link rel="stylesheet" href="big.css" media="screen,print">')
+        self.assertEqual([item["rule"] for item in ui_audit.audit_render_budget(self.dir)],
+                         ["render-blocking-over-budget"])
+
+    def test_stylesheet_comments_are_not_counted_because_deploy_strips_them(self):
+        comment = "/*" + "x" * ui_audit.RENDER_BLOCKING_BUDGET_BYTES + "*/\n"
+        (self.dir / "doc.css").write_text(comment + "a{color:red}", encoding="utf-8")
+        self._page('<link rel="stylesheet" href="doc.css">')
+        self.assertEqual(ui_audit.audit_render_budget(self.dir), [])
+
+
+class CssMinifyTests(unittest.TestCase):
+    def test_comments_and_indentation_go_strings_stay(self):
+        from css_minify import minify
+        css = ('/* note */\n.a{content:"/* kept */"}\n  /* gone */\n'
+               "  .b .c{background:url('x/*y*/.png')}\n")
+        self.assertEqual(minify(css),
+                         '.a{content:"/* kept */"}\n'
+                         ".b .c{background:url('x/*y*/.png')}\n")
+
+    def test_deploy_strips_the_shipped_stylesheets(self):
+        workflow = (Path(__file__).resolve().parent.parent
+                    / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+        self.assertIn("python css_minify.py _site/*.css", workflow)
+        self.assertLess(workflow.index("python css_minify.py _site/*.css"),
+                        workflow.index("upload-pages-artifact"))
+
 
 class ReportTests(unittest.TestCase):
     def test_report_on_the_real_repository_is_serializable_and_sorted(self):

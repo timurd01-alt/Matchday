@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205X",
+  "tag": "Fix",
+  "title": "Faster first load",
+  "items": [
+   "The site's main style file is about 30% smaller: 944 leftover rules for screens that no longer exist are gone, and the copy your browser downloads leaves out the developer notes.",
+   "Two small style files used only inside game windows and the reactions page now load after the page appears instead of holding it up.",
+   "Twelve text styles that used one-off sizes or weights now use the site's standard set, so they match the rest of the page."
+  ]
+ },
+ {
   "date": "Build 1205W",
   "tag": "Fix",
   "title": "Scrolling works from anywhere",

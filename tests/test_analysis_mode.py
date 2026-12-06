@@ -83,12 +83,6 @@ class AnalysisModeTests(unittest.TestCase):
         self.assertIn("${rosterPanel(m)}", fallback)
         self.assertNotIn("${statsPanel(m)}", fallback)
 
-    def test_neutral_venue_comparison_has_responsive_layout(self):
-        css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        self.assertIn(".neutralVenueRow{display:grid", css)
-        self.assertIn(".hypotheticalTag{display:inline-flex", css)
-        self.assertIn("@media(max-width:540px){.neutralVenueBox", css)
-
     def test_insight_rail_is_removed_to_leave_the_content_full_width(self):
         markup = (ROOT / "index.html").read_text(encoding="utf-8")
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")

@@ -440,6 +440,12 @@ jobs:
         run: |
           sed -i "s/__BUILD__/${GITHUB_SHA::8}/g" _site/index.html
 
+      # The source stylesheets keep their comments; visitors' browsers get the
+      # copy without them (css_minify.py says what is removed and why that is
+      # safe). ui_audit's render budget measures this same output.
+      - name: Strip comments from the shipped stylesheets
+        run: python css_minify.py _site/*.css
+
       # v3's action.yml internally calls actions/upload-artifact@v4 (an
       # unpinned tag) to build the artifact -- fine on its own, but the repo's
       # policy now requires every action pinned to a full SHA and validates

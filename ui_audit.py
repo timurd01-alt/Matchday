@@ -31,6 +31,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from css_minify import shipped_size
 from js_toplevel import top_level_declarations
 
 SCHEMA_VERSION = 1
@@ -517,6 +518,19 @@ def audit_html_typography(path: Path) -> list[dict[str, Any]]:
     return findings
 
 
+def _blocks_paint(link_tag: str) -> bool:
+    """A stylesheet blocks first paint only if its media can match a screen.
+
+    ``media="print"`` with an ``onload`` that switches it to ``all`` is the
+    standard deferred-stylesheet pattern: the browser fetches it at low
+    priority and paints without waiting for it."""
+    media = re.search(r"\bmedia=[\"']([^\"']*)[\"']", link_tag, re.I)
+    if not media:
+        return True
+    queries = [q.strip().lower() for q in media.group(1).split(",")]
+    return any(not q.startswith("print") for q in queries)
+
+
 def audit_render_budget(root: Path, page: str = "index.html") -> list[dict[str, Any]]:
     """Render-blocking bytes referenced from <head>, against a stated budget."""
     path = root / page
@@ -525,6 +539,9 @@ def audit_render_budget(root: Path, page: str = "index.html") -> list[dict[str, 
     except OSError:
         return []
     head = html.split("</head>", 1)[0]
+    # A <noscript> fallback is only parsed when scripts are off, and then the
+    # deferred copies it stands in for never load, so it is not extra bytes.
+    head = re.sub(r"<noscript\b.*?</noscript>", "", head, flags=re.I | re.S)
     total, counted = 0, []
     for match in re.finditer(
             r"<link[^>]+rel=[\"']stylesheet[\"'][^>]*href=[\"']([^\"']+)[\"']"
@@ -533,9 +550,13 @@ def audit_render_budget(root: Path, page: str = "index.html") -> list[dict[str, 
         href = match.group(1) or match.group(2) or ""
         if href.startswith(("http://", "https://", "//")):
             continue  # third-party bytes this repo cannot change
+        tag = head[match.start():head.find(">", match.end()) + 1]
+        if match.group(1) and not _blocks_paint(tag):
+            continue  # media="print" + onload swap: fetched after first paint
         asset = root / href.split("?", 1)[0].lstrip("./")
         if asset.is_file():
-            total += asset.stat().st_size
+            # Shipped bytes: the deploy job strips stylesheet comments.
+            total += shipped_size(asset)
             counted.append(asset.name)
     if total > RENDER_BLOCKING_BUDGET_BYTES:
         return [_finding(
