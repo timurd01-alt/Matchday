@@ -80221,32 +80221,32 @@
           "rule": "The scorecard freezes 60 minutes before kickoff. It stores the newest forecast generated at or before that moment, alongside the market price as it stood then, and is never rewritten afterwards."
         },
         "totals": {
-          "locked_events": 1767,
+          "locked_events": 1778,
           "duplicate_cards_not_counted": 64,
           "fbs_versus_fcs_not_counted": 0,
-          "locked_selections": 3534,
-          "graded_selections": 3506,
-          "awaiting_result": 28
+          "locked_selections": 3556,
+          "graded_selections": 3524,
+          "awaiting_result": 32
         },
         "record": {
-          "picks": 1754,
-          "wins": 1361,
-          "losses": 393,
+          "picks": 1763,
+          "wins": 1368,
+          "losses": 395,
           "hit_rate_pct": 77.6,
-          "expected_hit_rate_pct": 79.1,
-          "calibration_gap_points": -1.5,
+          "expected_hit_rate_pct": 79.0,
+          "calibration_gap_points": -1.4,
           "confidence_interval_pct": [
             75.6,
             79.5
           ]
         },
         "versus_market": {
-          "graded_priced_selections": 1210,
+          "graded_priced_selections": 1224,
           "beat_market_pct": 44.3,
           "beat_market": {
-            "picks": 1210,
-            "wins": 536,
-            "losses": 674,
+            "picks": 1224,
+            "wins": 542,
+            "losses": 682,
             "ties": 0,
             "hit_rate_pct": 44.3,
             "expected_hit_rate_pct": 50.0,
@@ -80258,27 +80258,27 @@
             "basis": "Brier score on the same selection, model versus the no-vig price at the lock deadline. A tie counts as not beating it."
           },
           "agreed_with_market": {
-            "picks": 594,
-            "wins": 454,
+            "picks": 600,
+            "wins": 460,
             "losses": 140,
-            "hit_rate_pct": 76.4,
+            "hit_rate_pct": 76.7,
             "expected_hit_rate_pct": 77.6,
-            "calibration_gap_points": -1.2,
+            "calibration_gap_points": -0.9,
             "confidence_interval_pct": [
-              72.9,
-              79.7
+              73.1,
+              79.9
             ]
           },
           "disagreed_with_market": {
-            "picks": 62,
+            "picks": 63,
             "wins": 30,
-            "losses": 32,
-            "hit_rate_pct": 48.4,
-            "expected_hit_rate_pct": 58.0,
-            "calibration_gap_points": -9.6,
+            "losses": 33,
+            "hit_rate_pct": 47.6,
+            "expected_hit_rate_pct": 57.9,
+            "calibration_gap_points": -10.3,
             "confidence_interval_pct": [
-              36.4,
-              60.6
+              35.8,
+              59.7
             ]
           },
           "disagreement_share_pct": 9.5,
@@ -80287,17 +80287,17 @@
         "conviction": {
           "available": true,
           "underdog_lift_points": -0.1,
-          "contested_underdogs": 268,
+          "contested_underdogs": 271,
           "contested_band_pct": [
             30.0,
             50.0
           ],
           "mean_divergence_points": 6.2,
           "outright_disagreements": {
-            "picks": 62,
+            "picks": 63,
             "wins": 30,
-            "losses": 32,
-            "hit_rate_pct": 48.4
+            "losses": 33,
+            "hit_rate_pct": 47.6
           },
           "boldest_calls": [
             {
@@ -80396,10 +80396,10 @@
         "by_confidence": [
           {
             "band": "50–60%",
-            "picks": 302,
-            "hit_rate_pct": 49.3,
+            "picks": 306,
+            "hit_rate_pct": 49.7,
             "expected_hit_rate_pct": 54.7,
-            "calibration_gap_points": -5.3
+            "calibration_gap_points": -5.0
           },
           {
             "band": "60–70%",
@@ -80410,10 +80410,10 @@
           },
           {
             "band": "70–80%",
-            "picks": 235,
-            "hit_rate_pct": 69.4,
+            "picks": 238,
+            "hit_rate_pct": 69.3,
             "expected_hit_rate_pct": 75.3,
-            "calibration_gap_points": -5.9
+            "calibration_gap_points": -6.0
           },
           {
             "band": "80–90%",
@@ -80424,13 +80424,134 @@
           },
           {
             "band": "90–100%",
-            "picks": 613,
+            "picks": 615,
             "hit_rate_pct": 98.4,
             "expected_hit_rate_pct": 97.1,
             "calibration_gap_points": 1.3
           }
         ],
         "recent": [
+          {
+            "event_name": "American University Eagles at UCF Knights",
+            "sport": "ncaam",
+            "starts_at": "2026-12-06T18:00Z",
+            "selection": "UCF Knights",
+            "probability_pct": 77.5,
+            "market_probability_pct": null,
+            "forecast_generated_at": "2026-12-01T02:10:35.626520+00:00",
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Mount St. Mary's Mountaineers at Canisius Golden Griffins",
+            "sport": "ncaam",
+            "starts_at": "2026-12-06T18:00Z",
+            "selection": "Mount St. Mary's Mountaineers",
+            "probability_pct": 56.5,
+            "market_probability_pct": null,
+            "forecast_generated_at": "2026-12-01T02:10:35.485308+00:00",
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Fairfield Stags at Merrimack Warriors",
+            "sport": "ncaam",
+            "starts_at": "2026-12-06T18:00:00Z",
+            "selection": "Merrimack Warriors",
+            "probability_pct": 57.5,
+            "market_probability_pct": 71.5,
+            "forecast_generated_at": "2026-12-06T02:30:09.517963+00:00",
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Marist Red Foxes at Iona Gaels",
+            "sport": "ncaam",
+            "starts_at": "2026-12-06T18:00:00Z",
+            "selection": "Iona Gaels",
+            "probability_pct": 60.4,
+            "market_probability_pct": 65.1,
+            "forecast_generated_at": "2026-12-06T02:30:09.602216+00:00",
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Le Moyne Dolphins at Clemson Tigers",
+            "sport": "ncaam",
+            "starts_at": "2026-12-06T18:00:00Z",
+            "selection": "Clemson Tigers",
+            "probability_pct": 94.5,
+            "market_probability_pct": 97.2,
+            "forecast_generated_at": "2026-12-06T02:30:09.781738+00:00",
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Southern Indiana Screaming Eagles at Indiana St Sycamores",
+            "sport": "ncaam",
+            "starts_at": "2026-12-06T18:00:00Z",
+            "selection": "Indiana State Sycamores",
+            "probability_pct": 77.5,
+            "market_probability_pct": 82.1,
+            "forecast_generated_at": "2026-12-06T02:30:09.874092+00:00",
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Wake Forest Demon Deacons at Massachusetts Minutemen",
+            "sport": "ncaam",
+            "starts_at": "2026-12-06T18:00:00Z",
+            "selection": "Wake Forest Demon Deacons",
+            "probability_pct": 77.4,
+            "market_probability_pct": 83.3,
+            "forecast_generated_at": "2026-12-06T02:30:09.955640+00:00",
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Princeton Tigers at Northeastern Huskies",
+            "sport": "ncaam",
+            "starts_at": "2026-12-06T18:00:00Z",
+            "selection": "Princeton Tigers",
+            "probability_pct": 64.0,
+            "market_probability_pct": 51.0,
+            "forecast_generated_at": "2026-12-06T02:30:10.032993+00:00",
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "UT Martin Skyhawks at South Carolina Gamecocks",
+            "sport": "ncaam",
+            "starts_at": "2026-12-06T17:00Z",
+            "selection": "South Carolina Gamecocks",
+            "probability_pct": 81.9,
+            "market_probability_pct": null,
+            "forecast_generated_at": "2026-12-01T02:10:35.126919+00:00",
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Maryland Terrapins at Ohio State Buckeyes",
+            "sport": "ncaam",
+            "starts_at": "2026-12-06T17:00:00Z",
+            "selection": "Ohio State Buckeyes",
+            "probability_pct": 68.4,
+            "market_probability_pct": 73.9,
+            "forecast_generated_at": "2026-12-06T02:30:09.441634+00:00",
+            "result": "pending",
+            "score": null
+          },
+          {
+            "event_name": "Vermont Catamounts at Florida Gators",
+            "sport": "ncaam",
+            "starts_at": "2026-12-06T17:00:00Z",
+            "selection": "Florida Gators",
+            "probability_pct": 98.6,
+            "market_probability_pct": null,
+            "forecast_generated_at": "2026-12-06T02:30:09.149800+00:00",
+            "result": "pending",
+            "score": null
+          },
           {
             "event_name": "Gonzaga Bulldogs at UCLA Bruins",
             "sport": "ncaam",
@@ -80439,8 +80560,8 @@
             "probability_pct": 53.8,
             "market_probability_pct": 46.1,
             "forecast_generated_at": "2026-12-06T03:01:34.786667+00:00",
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "89–81"
           },
           {
             "event_name": "UC San Diego Tritons at UC Irvine Anteaters",
@@ -80450,8 +80571,8 @@
             "probability_pct": 71.8,
             "market_probability_pct": 72.6,
             "forecast_generated_at": "2026-12-06T01:51:49.641438+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "77–57"
           },
           {
             "event_name": "Colorado St Rams at Colorado Buffaloes",
@@ -80461,8 +80582,8 @@
             "probability_pct": 53.5,
             "market_probability_pct": 60.5,
             "forecast_generated_at": "2026-12-06T01:51:49.561393+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "75–60"
           },
           {
             "event_name": "California Baptist Lancers at UC Riverside Highlanders",
@@ -80472,8 +80593,8 @@
             "probability_pct": 78.5,
             "market_probability_pct": null,
             "forecast_generated_at": "2026-12-06T00:46:51.165038+00:00",
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "62–73"
           },
           {
             "event_name": "Seattle U Redhawks at San José State Spartans",
@@ -80483,8 +80604,8 @@
             "probability_pct": 55.3,
             "market_probability_pct": null,
             "forecast_generated_at": "2026-12-06T00:46:50.910091+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "62–73"
           },
           {
             "event_name": "Idaho State Bengals at Utah Tech Trailblazers",
@@ -80494,8 +80615,8 @@
             "probability_pct": 57.3,
             "market_probability_pct": 59.0,
             "forecast_generated_at": "2026-12-06T00:46:50.129462+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "84–74"
           },
           {
             "event_name": "Cal Poly Mustangs at UC Santa Barbara Gauchos",
@@ -80505,8 +80626,8 @@
             "probability_pct": 93.5,
             "market_probability_pct": 83.9,
             "forecast_generated_at": "2026-12-06T00:46:50.020133+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "72–56"
           },
           {
             "event_name": "Weber State Wildcats at Southern Utah Thunderbirds",
@@ -80527,8 +80648,8 @@
             "probability_pct": 77.0,
             "market_probability_pct": 73.7,
             "forecast_generated_at": "2026-12-06T00:11:35.255763+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "64–60"
           },
           {
             "event_name": "Southern Miss Golden Eagles at Oregon St Beavers",
@@ -80538,8 +80659,8 @@
             "probability_pct": 93.5,
             "market_probability_pct": 92.1,
             "forecast_generated_at": "2026-12-06T00:11:35.161668+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "99–85"
           },
           {
             "event_name": "Santa Clara Broncos at Grand Canyon Lopes",
@@ -100173,7 +100294,7 @@
         ],
         "reportable": true,
         "minimum_picks_to_read": 50,
-        "refreshed_at": "2026-12-06T03:50:48.543329+00:00"
+        "refreshed_at": "2026-12-06T17:12:04.509362+00:00"
       },
       "ncaaf": {
         "available": true,
