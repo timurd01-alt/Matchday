@@ -5,11 +5,48 @@
 // the records map and the results settling keyed on an exact match and so
 // silently matched nothing -- ratings appeared while every record stayed 0-0
 // and no played game ever settled.
+// Engine names for schools the fixture feed calls something else entirely,
+// mapped to the feed's name. A copy of trdlab_handoff._BASKETBALL_SCHOOLS
+// (a test keeps them identical): the server attaches picks with that table,
+// but only on a scheduled fetch, and the page matched without it -- so St.
+// Thomas Tommies never met St. Thomas-Minnesota and the game showed no pick
+// (2026-12-05).
+const _BB_SCHOOL_ALIASES={
+  "Allen Yellow Jackets":"Allen University",
+  "Northwestern (OK) Rangers":"Northwestern Oklahoma State",
+  "St. Thomas Tommies":"St. Thomas-Minnesota",
+  "Bryant & Stratton (OH) Bobcats":"Bryant & Stratton (Ohio)",
+  "Midway Eagles":"Midway University",
+  "Bridgewater Eagles":"Bridgewater College (VA)",
+  "Lawrence Vikings":"Lawrence University",
+  "IU Kokomo Cougars":"Indiana-Kokomo",
+  "Crookston (MN) Golden Eagles":"Minnesota Crookston",
+  "Maryville (MO) Saints":"Maryville University (MO)",
+  "Jessup Warriors":"Jessup University",
+  "Cal State San Marcos Cougars":"CSU San Marcos",
+  "Cornell (IA) Rams":"Cornell College (IA)",
+  "LSU New Orleans Privateers":"New Orleans",
+  "Regis University REGIS UNIVERSITY":"Regis (CO)",
+  "Bethesda Flames":"Bethesda University",
+  "Randolph Wildcats":"Randolph College",
+  "Saint Mary of the Woods Pomeroys":"Saint Mary of the Woods College",
+  "King's Monarchs":"Kings (PA)",
+  "Mount St Mary Knights":"Mount Saint Mary (NY)",
+  "SUNY Old Westbury Panthers":"Old Westbury",
+  "Centre Colonels":"Centre College",
+  "East West Phantoms":"East-West University",
+  "Central State Marauders":"Central State (OH)",
+  "Calumet St. Joseph Crimson Wave":"Calumet College",
+  "New College Mighty Banyans":"New College (FL)",
+  "Mississippi U for Women Owls":"Mississippi University For Women",
+  "Lincoln (CA) Oaklanders":"Lincoln University (CA)",
+};
+function bbCanonName(name){const label=String(name||'');return Object.prototype.hasOwnProperty.call(_BB_SCHOOL_ALIASES,label)?_BB_SCHOOL_ALIASES[label]:label}
 const _BB_NAME_KEY_CACHE=new Map();
 function bbNameKey(name){
   // CFBD calls the school Massachusetts; TRDLab and its poll use UMass.
   // Normalize that one established school alias before matching fixtures.
-  const label=String(name||'');
+  const label=bbCanonName(name);
   const hit=_BB_NAME_KEY_CACHE.get(label);
   if(hit!==undefined)return hit;
   const key=teamKey(label).replace(/^umass(?= |$)/,'massachusetts');
@@ -32,7 +69,7 @@ function bbNameWords(name){
 // wrong game.
 const _BB_QUALIFIER_CACHE=new Map();
 function bbNameQualifier(name){
-  const label=String(name||'');
+  const label=bbCanonName(name);
   const hit=_BB_QUALIFIER_CACHE.get(label);
   if(hit!==undefined)return hit;
   const m=/\(([^)]*)\)/.exec(label);
