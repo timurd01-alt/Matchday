@@ -1414,7 +1414,7 @@ let NEWS_MODE='sources',NEWS_KIND_FILTER='all';
 function newsCard(a,k,lead){
   const feed=feedName(a),when=a.published?ago(a.published):'';
   const foot=[when,feed?`via ${esc(feed)}`:''].filter(Boolean).join(' · ');
-  return `<a class="ncard nk-${k.key}${lead?' ncardLead':''}" href="${esc(a.link||a.url||'#')}" target="_blank" rel="noopener">`
+  return `<a class="ncard nk-${k.key}${lead?' ncardLead':''}" href="${safeHref(a.link||a.url)}" target="_blank" rel="noopener">`
     +`<div class="srcTop"><span class="newsKind">${esc(k.label)}</span><span class="srcName">${esc(sourceName(a))}</span></div>`
     +`<div class="nhead">${esc(a.headline||a.title||'Untitled')}</div>`
     +(a.desc||a.description?`<div class="ndesc">${esc(a.desc||a.description)}</div>`:'')

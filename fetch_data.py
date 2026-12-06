@@ -1228,15 +1228,21 @@ def _child_text(el, *names):
     return ""
 
 
+def _web_link(value):
+    """A feed's link, kept only if it is a plain web address (never javascript: or data:)."""
+    value = (value or "").strip()
+    return value if re.match(r"^https?://[^\s<>\"']+$", value, re.I) else ""
+
+
 def _entry_link(el):
     # RSS item link text
     link = _child_text(el, "link")
     if link:
-        return link.strip()
+        return _web_link(link)
     # Atom link href
     for ch in list(el):
         if _tag(ch) == "link" and ch.attrib.get("href"):
-            return ch.attrib.get("href", "").strip()
+            return _web_link(ch.attrib.get("href", ""))
     return ""
 
 

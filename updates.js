@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1205R",
+  "tag": "Fix",
+  "title": "Safety check of every data source",
+  "items": [
+   "The site now loads code only from itself and talks only to its own servers, so even a compromised data source could not run anything in your browser.",
+   "News links open only if they are ordinary web addresses.",
+   "Live scores are shown only when they are plain numbers.",
+   "The leaderboard's server code now installs exact, checksum-verified package versions."
+  ]
+ },
+ {
   "date": "Build 1205Q",
   "tag": "Feature",
   "title": "Player lines, and box scores for every result",

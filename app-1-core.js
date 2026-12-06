@@ -201,6 +201,8 @@ const _NAMED_ENTITIES={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',rsquo:'\
 function decodeEntities(s){let out=String(s??'');for(let i=0;i<3;i++){const next=out.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi,(whole,body)=>{if(body[0]==='#'){const code=body[1]==='x'||body[1]==='X'?parseInt(body.slice(2),16):parseInt(body.slice(1),10);return Number.isFinite(code)&&code>0&&code<=0x10ffff?String.fromCodePoint(code):whole}const named=_NAMED_ENTITIES[body.toLowerCase()];return named===undefined?whole:named});if(next===out)break;out=next}return out}
 function decodeNewsEntities(payload){(payload?.news||[]).forEach(a=>{for(const k of ['headline','title','desc','source','feed'])if(typeof a[k]==='string')a[k]=decodeEntities(a[k])});return payload}
 function esc(s){return String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+// A link that came from a feed: only a web address, never javascript: or data:.
+function safeHref(u,fallback='#'){const s=String(u??'').trim();return /^https?:\/\/[^\s]+$/i.test(s)?esc(s):fallback}
 // English unless a reader picked a language in Customize: dates and "3 hours
 // ago" used to follow the browser's locale and mixed languages on one page.
 function uiLocale(){return({es:'es',fr:'fr',de:'de',pt:'pt-BR',ru:'ru'})[LANG]||'en-US'}
@@ -453,7 +455,7 @@ function teamStandingsMeta(team,comp,opts){
 // are safe to call before the poller further down has run.
 var LIVE_SCORES={};
 function liveLabel(x){if(x.s==='final')return 'Final';const p=String(x.p||'').trim().toUpperCase(),c=String(x.c||'').trim().replace(/^0(\d:)/,'$1');if(!p)return 'Live';if(/^HALF/.test(p))return 'Halftime';if(/^(END|FINAL)/.test(p))return p.charAt(0)+p.slice(1).toLowerCase();if(!c||/^0?0:00$/.test(c))return 'End '+p.toLowerCase();return p+' · '+c}
-function liveScore(m){if(!m||!m.live_id||m.status==='FINISHED'||!LIVE_SCORES)return null;const x=LIVE_SCORES[m.live_id];if(!x||x.h==null||x.a==null)return null;const f=!!m.live_flip;return {home:f?x.a:x.h,away:f?x.h:x.a,final:x.s==='final',label:liveLabel(x)}}
+function liveScore(m){if(!m||!m.live_id||m.status==='FINISHED'||!LIVE_SCORES)return null;const x=LIVE_SCORES[m.live_id];if(!x||!Number.isFinite(x.h)||!Number.isFinite(x.a))return null;const f=!!m.live_flip;return {home:f?x.a:x.h,away:f?x.h:x.a,final:x.s==='final',label:liveLabel(x)}}
 function scoreText(m){const L=liveScore(m);if(L)return `<span class="liveScore${L.final?' liveFinal':''}">${L.home}<span class="sep">–</span>${L.away}</span>`;if(m.status==='LIVE')return'<span class="pendingScore" aria-label="Score shown after final">—</span>';const done=m.status==='FINISHED';if(isStaleUpcoming(m))return'<span class="kick">Past kickoff</span>';return done?`${m.score?.home??'-'}<span class="sep">–</span>${m.score?.away??'-'}${m.score?.pens?`<span class="pensTag">(${m.score.pens.home}-${m.score.pens.away} pens)</span>`:''}`:`<span class="kick">${kickoffTimeTbd(m)?'Time TBA':(dt(m.kickoff).split(', ').pop()||'TBD')}</span>`}
 function scorePlainText(m){const L=liveScore(m);if(L)return `${L.home}–${L.away}`;if(m?.status==='LIVE')return '—';if(isStaleUpcoming(m))return 'Past kickoff';if(m?.status==='FINISHED'){const pens=m.score?.pens?` (${m.score.pens.home}-${m.score.pens.away} pens)`:'';return `${m.score?.home??'-'}–${m.score?.away??'-'}${pens}`;}return dt(m?.kickoff).split(', ').pop()||'TBD';}
 function statNum(v){const m=String(v??'').match(/-?\d+(\.\d+)?/);return m?Number(m[0]):0}

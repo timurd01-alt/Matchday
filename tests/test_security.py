@@ -150,10 +150,12 @@ class DeploymentSecurityTests(unittest.TestCase):
             self.assertIn(header, config)
 
     def test_workflow_actions_are_immutable(self):
-        workflow = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
-        refs = re.findall(r"uses:\s*[^@\s]+@([^\s#]+)", workflow)
-        self.assertTrue(refs)
-        self.assertTrue(all(re.fullmatch(r"[0-9a-f]{40}", ref) for ref in refs))
+        # Every workflow, not only the deploy: a tag can be moved to new code.
+        for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+            workflow = path.read_text(encoding="utf-8")
+            refs = re.findall(r"^\s*-?\s*uses:\s*[^@\s]+@([^\s#]+)", workflow, re.M)
+            for ref in refs:
+                self.assertRegex(ref, r"^[0-9a-f]{40}$", f"{path.name}: action pinned to a tag, not a commit")
 
     def test_rate_limit_key_has_no_guessable_fallback(self):
         """Rate-limit buckets are keyed by an HMAC so the table never stores a
@@ -214,6 +216,57 @@ class PrivacyPromiseTests(unittest.TestCase):
             self.assertIn(f"FROM {table}", body, f"{table} survives deletion")
         self.assertIn("BEGIN", body)
         self.assertIn("ROLLBACK", body)
+
+
+
+class SourceSafetyTests(unittest.TestCase):
+    """Nothing a data source sends can run code on the site (2026-12-06 audit)."""
+
+    def test_the_app_refuses_outside_scripts_and_unknown_hosts(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        found = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', html)
+        self.assertIsNotNone(found, "index.html must carry its own policy: GitHub Pages sends no headers")
+        policy = dict((part.split()[0], part.split()[1:]) for part in found.group(1).split(";") if part.strip())
+        self.assertEqual(policy["script-src"], ["'self'", "'unsafe-inline'"])
+        self.assertNotIn("'unsafe-eval'", found.group(1))
+        self.assertEqual(policy["connect-src"], ["'self'", "https://matchday-lake-omega.vercel.app"])
+        self.assertEqual(policy["object-src"], ["'none'"])
+        self.assertEqual(policy["frame-src"], ["'none'"])
+        self.assertNotIn("https:", policy["img-src"], "images come from the site itself")
+        self.assertFalse(re.search(r'<script[^>]+src="https?://', html), "no third-party script tags")
+
+    def test_feed_links_must_be_web_addresses(self):
+        import xml.etree.ElementTree as ET
+        import fetch_data
+        link = lambda xml: fetch_data._entry_link(ET.fromstring(xml))
+        self.assertEqual(link("<item><link>https://www.cbssports.com/a?b=1</link></item>"), "https://www.cbssports.com/a?b=1")
+        for bad in ("javascript:alert(1)", " JavaScript:alert(1)", "data:text/html,x", "vbscript:x", "//evil.example"):
+            self.assertEqual(link(f"<item><link>{bad}</link></item>"), "", bad)
+        app = "".join((ROOT / f).read_text(encoding="utf-8", errors="replace")
+                      for f in ("app-1-core.js", "app-2-views.js", "app-3-panels.js", "app-4-features.js"))
+        self.assertIn("function safeHref(", app)
+        self.assertNotIn("href=\"${esc(a.link", app)
+        self.assertNotIn("href=\"${esc(m.weather.source_url", app)
+
+    def test_live_scores_render_only_numbers(self):
+        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8", errors="replace")
+        self.assertIn("!Number.isFinite(x.h)||!Number.isFinite(x.a)", core)
+        relay = (ROOT / "api" / "live.js").read_text(encoding="utf-8")
+        self.assertIn("h: score(g.home?.score)", relay)
+
+    def test_api_dependencies_are_locked_with_hashes(self):
+        import json
+        package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+        lock = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))
+        self.assertEqual(lock["lockfileVersion"], 3)
+        self.assertEqual(lock["packages"][""]["dependencies"], package["dependencies"])
+        for name, version in package["dependencies"].items():
+            self.assertEqual(lock["packages"][f"node_modules/{name}"]["version"], version)
+        for path, entry in lock["packages"].items():
+            if not path:
+                continue
+            self.assertTrue(entry["resolved"].startswith("https://registry.npmjs.org/"), path)
+            self.assertTrue(entry["integrity"].startswith("sha512-"), path)
 
 
 if __name__ == "__main__":
