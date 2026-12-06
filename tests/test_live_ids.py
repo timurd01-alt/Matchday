@@ -298,11 +298,12 @@ class PageTests(unittest.TestCase):
         self.assertNotIn("innerHTML", body)
         self.assertIn('class="boxPlayersStack"', self.core)
 
-    def test_contact_is_linkedin_not_an_email_address(self):
+    def test_contact_is_tiktok_not_an_email_address(self):
         for page in ("index.html", "legal.html", "roadmap.html"):
             html = (self.root / page).read_text(encoding="utf-8")
             self.assertNotIn("mailto:", html, page)
-            self.assertIn("https://www.linkedin.com/in/timur-dunaev/", html, page)
+            self.assertIn("https://www.tiktok.com/@matchdayterminal", html, page)
+            self.assertNotIn("linkedin.com", html, page)
 
 
 if __name__ == "__main__":

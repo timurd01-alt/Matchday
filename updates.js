@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1206A",
+  "tag": "Change",
+  "title": "Contact is now on TikTok",
+  "items": [
+   "The Contact link on the welcome page, the Legal page and the Roadmap now goes to TikTok, @matchdayterminal, in place of LinkedIn."
+  ]
+ },
+ {
   "date": "Build 1206S719",
   "tag": "Data",
   "title": "Engine publication refreshed",
