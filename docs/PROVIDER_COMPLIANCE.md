@@ -1,5 +1,7 @@
 # Matchday provider compliance notes
 
+Reviewed: 2026-12-06 (documentation only, no sourcing change. The Launch rules' ESPN section still read as if ESPN were a live source. It now records the 2026-12-03 switch: TRDLab runs with `FROM_ESPN = False` and the deploy with `MATCHDAY_SOURCES: next`, so neither makes an ESPN request; the 2026-09-23 rule is kept, marked historical. It also lists the ESPN-sourced data still stored and in use -- TRDLab's past seasons and pre-switch football play-by-play, from which EPA figures are still computed, and this season's NCAAM preseason rosters -- and states that the "no paid tier or ESPN-derived data product" condition still binds that data, so any commercial use needs a review of this section first.)
+
 Reviewed: 2026-12-06 (terms check of Builds 1205N-1205Q, no sourcing change. NCAA.com's Terms of Service (ncaa.com/tos, last updated 2023-02-21; operated by Turner Sports Interactive for the NCAA) read live. Section 4 (Intellectual Property) lists "statistics, updated scores" among NCAA Content, owned or licensed by the operator, and bars reproducing, publishing or commercially exploiting it except as the terms allow; it also asks that infringing material be removed within 24 hours of a request. No clause on automated access, scraping or robots was found, and no dataset clause like Disney's. Linking: a non-commercial fan site may use a plain word link, never the NCAA logo. Findings: (1) scores and per-game statistics are facts, not copyrightable in the US (Feist, 1991), and real-time game scores and statistics specifically were held to be facts free to transmit in NBA v. Motorola (2d Cir. 1997). Section 4 therefore binds as a contract only on whoever accepts the terms by using NCAA.com. Matchday never requests NCAA.com: the ncaa-api relay (henrygd/ncaa-api, MIT, public instance limited to 3 requests a second per IP, which Matchday's 30 s edge cache stays well inside) does, under the owner's 2026-12-02 rule that the liability of a third-party scraper is the scraper's. (2) Matchday shows its own selection and layout of the facts (named fields only, `trimTeamStats` / `trimPlayers`), never NCAA.com's text, photos, video, logos or page arrangement, and stores no box or player row. (3) The site is free, carries no ads or betting links, and credits NCAA.com in legal.html. (4) Takedown: setting `LIVE_UPSTREAM` in the Vercel project to an unreachable URL makes every live and box request fail closed (live scores and the box section simply stop showing) once the Vercel project is redeployed, which meets the 24-hour removal clause without a site release. Residual risk: the operator could still object by letter; the response is that switch, then a written reply. This is an engineering checklist, not legal advice.)
 
 Reviewed: 2026-12-05 (Build 1205Q: player lines and finished games' box scores, through the same ncaa-api relay and `api/live.js` `game=` route. The relay now also returns trimmed player lines: basketball name, number, position, starter flag, minutes, points, rebounds, assists, steals, blocks, turnovers, fouls and shooting; football passing, rushing and receiving lines (name plus attempts, yards, touchdowns, interceptions, longest). Every field is named in `trimPlayers`; NCAA.com's player object is never passed through. Box scores are now shown for finished games as well as live ones, including this season's earlier results: `live_ids.py season` reads each past NCAA.com scoreboard once per deploy (marked done once every game on it is final; about 52 boards the first time, a board or two a day after), and stores only NCAA.com game ids, keyed by Matchday's game number, in `ncaa_ids_cache.json` (gitignored, CI-cached, never published). `build_team_form.py` stamps those ids onto the season finals the Results tab already shows. Box and player data are fetched on demand when a match window is opened, edge-cached an hour once final, and never stored in a tracked file, archived, offered as a download or fed to a forecast or a grade -- the repository is public, so no box or player row may be committed. Same public game facts as Build 1205P, now with player names and their game lines. legal.html's NCAA.com row and roadmap.html are updated to say so.)
@@ -378,9 +380,50 @@ feeds; no new provider, endpoint family, raw-feed display, or redistribution beh
 
 - Keep every API key in `config_keys.py` or server environment variables. Never
   expose a key in browser JavaScript, generated JSON, screenshots, or Git.
-- **ESPN sourcing rule (rewritten 2026-09-23 by the owner; replaces the
-  2026-08-31 and 2026-09-12 amendments).** Matchday takes only **public facts**
-  from ESPN, never ESPN's statistics or content:
+- **ESPN is no longer read (since 2026-12-03).** Neither TRDLab nor the site
+  makes any ESPN request. TRDLab runs with `engine.FROM_ESPN = False` (Build
+  1203G). The site's deploy runs with `MATCHDAY_SOURCES: next` in
+  `deploy.yml`, which routes the score and schedule fallbacks (`score_fallback.py`,
+  `schedule_fallback.py`) to NCAA.com's scoreboard through the ncaa-api relay,
+  the AP and CFP polls (`ap_poll.py`, `cfp_poll.py`) to CFBD/CBBD `/rankings`,
+  and the college news feeds in `fetch_data.py` to NCAA.com's RSS
+  (`next_sources.py`). The ESPN code paths are still in the repository but run
+  only if that line is removed (the test step sets it to `""` so the existing
+  default-path tests keep passing); removing the line, or setting
+  `FROM_ESPN = True` in TRDLab, needs a new review here first.
+
+  **What ESPN-sourced data remains, and where.** Data read from ESPN before
+  the switch was kept, not deleted, and some of it still feeds what Matchday
+  publishes:
+  - TRDLab's private database: past seasons' games and box stats (basketball
+    up to 2025-26), and football play-by-play for every game ESPN had before
+    the switch -- football plays moved forward-only, so those games' EPA and
+    success-rate figures are still computed from ESPN's plays. This season's
+    NCAAM preseason rosters and coaches also stay as read from ESPN until the
+    2027-28 preseason. The replaced rows are archived in `<table>_espn` tables.
+    None of it leaves the owner's machine; Matchday shows only figures the
+    engine computes.
+  - The game archive holds final scores only (public facts). Checked
+    2026-12-06: no partition has an `espn` source row left (the provisional
+    2026-27 NCAAM rows were retired once CBBD's copies landed); football game
+    ids are shared by ESPN and CFBD.
+
+  The conditions of the 2026-09-23 decision below still bind this stored
+  data: no raw or bulk ESPN data is published, and **Matchday adds no paid
+  tier or ESPN-derived data product.** ESPN's terms (Disney Terms of Use,
+  §2.A personal non-commercial use and no ML training, §2.B.x no data sets)
+  governed the reads when they happened. Before any commercial use -- ads,
+  subscriptions, donations, paid analysis, licensing ratings or widgets --
+  re-check this section: the play-derived football figures and the ratings
+  that carry prior-season ESPN inputs are the parts in question, not the final
+  scores.
+
+  The rule below is kept as the record of what was allowed while ESPN was read.
+
+- **ESPN sourcing rule, historical (rewritten 2026-09-23 by the owner; replaces
+  the 2026-08-31 and 2026-09-12 amendments; in force until 2026-12-03).**
+  Matchday took only **public facts** from ESPN, never ESPN's statistics or
+  content:
 
   | Allowed from ESPN (public facts) | Fields kept |
   |---|---|

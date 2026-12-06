@@ -363,7 +363,7 @@ The suites most worth knowing by name when something fails:
 ## Compliance
 
 `docs/PROVIDER_COMPLIANCE.md` is the live checklist of provider terms, licensing, and attribution
-requirements (ESPN may supply any common-knowledge public fact — scores, schedules, kickoff times, AP Top 25, rosters, transfers, draft picks, coaching hires, news headlines — but never its statistics, odds, analysis, written content, logos, images or raw payloads). Re-check it, and update its
+requirements. ESPN has not been read since 2026-12-03 (TRDLab `FROM_ESPN = False`, deploy `MATCHDAY_SOURCES: next`); while it was, it could supply common-knowledge public facts only, never its statistics, odds, analysis, written content, logos, images or raw payloads, and the ESPN-sourced data still stored keeps the "no paid tier or ESPN-derived data product" condition. Re-check it, and update its
 review date, before any change to provider sourcing, data display, or redistribution. See also
 `docs/SECURITY.md` and `docs/ROTATE_KEYS.md`.
 
