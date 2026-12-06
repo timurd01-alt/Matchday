@@ -40,8 +40,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="styles.css?v=__BUILD__">
-<link rel="stylesheet" href="reactions.css?v=__BUILD__">
-<link rel="stylesheet" href="research-signals.css?v=__BUILD__">
+<link rel="stylesheet" href="reactions.css?v=__BUILD__" id="reactionsCss" media="print" onload="this.media='all'">
+<script>if(new URLSearchParams(location.search).get('view')==='reactions')document.getElementById('reactionsCss').media='all'</script>
+<link rel="stylesheet" href="research-signals.css?v=__BUILD__" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="reactions.css?v=__BUILD__"><link rel="stylesheet" href="research-signals.css?v=__BUILD__"></noscript>
 <link rel="stylesheet" href="bracketology.css?v=__BUILD__" media="print" onload="this.media='all'">
 <script type="application/ld+json">
 {
