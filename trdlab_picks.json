@@ -80221,52 +80221,52 @@
           "rule": "The scorecard freezes 60 minutes before kickoff. It stores the newest forecast generated at or before that moment, alongside the market price as it stood then, and is never rewritten afterwards."
         },
         "totals": {
-          "locked_events": 1766,
+          "locked_events": 1767,
           "duplicate_cards_not_counted": 64,
           "fbs_versus_fcs_not_counted": 0,
-          "locked_selections": 3532,
-          "graded_selections": 3480,
-          "awaiting_result": 52
+          "locked_selections": 3534,
+          "graded_selections": 3506,
+          "awaiting_result": 28
         },
         "record": {
-          "picks": 1741,
-          "wins": 1352,
-          "losses": 389,
-          "hit_rate_pct": 77.7,
+          "picks": 1754,
+          "wins": 1361,
+          "losses": 393,
+          "hit_rate_pct": 77.6,
           "expected_hit_rate_pct": 79.1,
           "calibration_gap_points": -1.5,
           "confidence_interval_pct": [
             75.6,
-            79.6
+            79.5
           ]
         },
         "versus_market": {
-          "graded_priced_selections": 1188,
-          "beat_market_pct": 44.8,
+          "graded_priced_selections": 1210,
+          "beat_market_pct": 44.3,
           "beat_market": {
-            "picks": 1188,
-            "wins": 532,
-            "losses": 656,
+            "picks": 1210,
+            "wins": 536,
+            "losses": 674,
             "ties": 0,
-            "hit_rate_pct": 44.8,
+            "hit_rate_pct": 44.3,
             "expected_hit_rate_pct": 50.0,
-            "calibration_gap_points": -5.2,
+            "calibration_gap_points": -5.7,
             "confidence_interval_pct": [
-              42.0,
-              47.6
+              41.5,
+              47.1
             ],
             "basis": "Brier score on the same selection, model versus the no-vig price at the lock deadline. A tie counts as not beating it."
           },
           "agreed_with_market": {
-            "picks": 583,
-            "wins": 446,
-            "losses": 137,
-            "hit_rate_pct": 76.5,
-            "expected_hit_rate_pct": 77.7,
+            "picks": 594,
+            "wins": 454,
+            "losses": 140,
+            "hit_rate_pct": 76.4,
+            "expected_hit_rate_pct": 77.6,
             "calibration_gap_points": -1.2,
             "confidence_interval_pct": [
               72.9,
-              79.8
+              79.7
             ]
           },
           "disagreed_with_market": {
@@ -80281,13 +80281,13 @@
               60.6
             ]
           },
-          "disagreement_share_pct": 9.6,
+          "disagreement_share_pct": 9.5,
           "basis": "no-vig consensus as it stood at the lock deadline, not the closing price"
         },
         "conviction": {
           "available": true,
           "underdog_lift_points": -0.1,
-          "contested_underdogs": 264,
+          "contested_underdogs": 268,
           "contested_band_pct": [
             30.0,
             50.0
@@ -80396,31 +80396,31 @@
         "by_confidence": [
           {
             "band": "50–60%",
-            "picks": 301,
-            "hit_rate_pct": 49.5,
+            "picks": 302,
+            "hit_rate_pct": 49.3,
             "expected_hit_rate_pct": 54.7,
-            "calibration_gap_points": -5.2
+            "calibration_gap_points": -5.3
           },
           {
             "band": "60–70%",
-            "picks": 317,
-            "hit_rate_pct": 62.8,
-            "expected_hit_rate_pct": 64.9,
-            "calibration_gap_points": -2.2
+            "picks": 324,
+            "hit_rate_pct": 63.3,
+            "expected_hit_rate_pct": 65.0,
+            "calibration_gap_points": -1.7
           },
           {
             "band": "70–80%",
-            "picks": 232,
+            "picks": 235,
             "hit_rate_pct": 69.4,
             "expected_hit_rate_pct": 75.3,
             "calibration_gap_points": -5.9
           },
           {
             "band": "80–90%",
-            "picks": 278,
-            "hit_rate_pct": 86.3,
-            "expected_hit_rate_pct": 85.4,
-            "calibration_gap_points": 1.0
+            "picks": 280,
+            "hit_rate_pct": 86.1,
+            "expected_hit_rate_pct": 85.3,
+            "calibration_gap_points": 0.7
           },
           {
             "band": "90–100%",
@@ -80431,6 +80431,17 @@
           }
         ],
         "recent": [
+          {
+            "event_name": "Gonzaga Bulldogs at UCLA Bruins",
+            "sport": "ncaam",
+            "starts_at": "2026-12-06T04:30:00Z",
+            "selection": "Gonzaga Bulldogs",
+            "probability_pct": 53.8,
+            "market_probability_pct": 46.1,
+            "forecast_generated_at": "2026-12-06T03:01:34.786667+00:00",
+            "result": "pending",
+            "score": null
+          },
           {
             "event_name": "UC San Diego Tritons at UC Irvine Anteaters",
             "sport": "ncaam",
@@ -80505,8 +80516,8 @@
             "probability_pct": 63.9,
             "market_probability_pct": 60.3,
             "forecast_generated_at": "2026-12-06T00:11:35.348025+00:00",
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "77–78"
           },
           {
             "event_name": "Hampton Pirates at Howard Bison",
@@ -80538,8 +80549,8 @@
             "probability_pct": 67.0,
             "market_probability_pct": null,
             "forecast_generated_at": "2026-12-05T23:31:56.555935+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "83–78"
           },
           {
             "event_name": "Montana St Bobcats at Northern Arizona Lumberjacks",
@@ -80549,8 +80560,8 @@
             "probability_pct": 74.6,
             "market_probability_pct": 71.6,
             "forecast_generated_at": "2026-12-05T23:31:55.302407+00:00",
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "80–61"
           },
           {
             "event_name": "Florida Gulf Coast Eagles at Pepperdine Waves",
@@ -80560,8 +80571,8 @@
             "probability_pct": 66.1,
             "market_probability_pct": 78.7,
             "forecast_generated_at": "2026-12-05T23:31:55.136615+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "75–67"
           },
           {
             "event_name": "Middle Tennessee Blue Raiders at Belmont Bruins",
@@ -80571,8 +80582,8 @@
             "probability_pct": 63.5,
             "market_probability_pct": 68.7,
             "forecast_generated_at": "2026-12-05T23:31:55.065186+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "71–65"
           },
           {
             "event_name": "Purdue Boilermakers at Iowa State Cyclones",
@@ -80582,8 +80593,8 @@
             "probability_pct": 69.0,
             "market_probability_pct": 78.3,
             "forecast_generated_at": "2026-12-05T23:31:54.991207+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "69–43"
           },
           {
             "event_name": "Xavier Musketeers at Cincinnati Bearcats",
@@ -80593,8 +80604,8 @@
             "probability_pct": 69.8,
             "market_probability_pct": 60.8,
             "forecast_generated_at": "2026-12-05T23:31:54.924225+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "95–81"
           },
           {
             "event_name": "East Texas A&M Lions at Stephen F. Austin Lumberjacks",
@@ -80604,8 +80615,8 @@
             "probability_pct": 83.2,
             "market_probability_pct": 85.1,
             "forecast_generated_at": "2026-12-05T23:31:54.842906+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "73–66"
           },
           {
             "event_name": "Villanova Wildcats at Saint Joseph's Hawks",
@@ -80615,8 +80626,8 @@
             "probability_pct": 75.4,
             "market_probability_pct": 80.5,
             "forecast_generated_at": "2026-12-05T22:51:51.016257+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "68–74"
           },
           {
             "event_name": "Long Beach State Beach at Cal State Fullerton Titans",
@@ -80637,8 +80648,8 @@
             "probability_pct": 54.8,
             "market_probability_pct": null,
             "forecast_generated_at": "2026-12-05T22:51:51.747636+00:00",
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "86–93"
           },
           {
             "event_name": "Boise State Broncos at Wichita St Shockers",
@@ -80659,8 +80670,8 @@
             "probability_pct": 72.8,
             "market_probability_pct": 76.7,
             "forecast_generated_at": "2026-12-05T22:51:50.872905+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "79–58"
           },
           {
             "event_name": "Charleston Southern Buccaneers at South Carolina St Bulldogs",
@@ -80703,8 +80714,8 @@
             "probability_pct": 86.4,
             "market_probability_pct": 87.7,
             "forecast_generated_at": "2026-12-05T22:51:50.310815+00:00",
-            "result": "pending",
-            "score": null
+            "result": "loss",
+            "score": "69–70"
           },
           {
             "event_name": "Valparaiso Beacons at UNC Wilmington Seahawks",
@@ -80714,8 +80725,8 @@
             "probability_pct": 64.5,
             "market_probability_pct": 68.3,
             "forecast_generated_at": "2026-12-05T22:51:50.160593+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "87–77"
           },
           {
             "event_name": "South Dakota St Jackrabbits at Abilene Christian Wildcats",
@@ -100161,7 +100172,8 @@
           }
         ],
         "reportable": true,
-        "minimum_picks_to_read": 50
+        "minimum_picks_to_read": 50,
+        "refreshed_at": "2026-12-06T03:50:48.543329+00:00"
       },
       "ncaaf": {
         "available": true,
