@@ -1831,11 +1831,15 @@ ncaam-378185,NCAAM,2026-27,2026-12-05T01:00:00Z,Regular,McLeod Center,Northern I
 ncaam-375578,NCAAM,2026-27,2026-12-05T01:30:00Z,Regular,Entertainment & Sports Arena,Florida A&M,FA,Norfolk State,NS,59,70,FINISHED,cbbd,2026-12-05T07:42:11+00:00
 ncaam-375590,NCAAM,2026-27,2026-12-05T03:00:00Z,Regular,Gersten Pavilion,Loyola Marymount,LM,Hawai'i,H,56,61,FINISHED,cbbd,2026-12-05T07:42:11+00:00
 ncaam-373056,NCAAM,2026-27,2026-12-05T17:00:00Z,Regular,Foster Pavilion,Baylor,B,Memphis,M,90,76,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-373057,NCAAM,2026-27,2026-12-05T17:00:00Z,Regular,Madison Square Garden,St. John's,SJ,Arizona,A,64,62,FINISHED,cbbd,2026-12-06T01:03:09+00:00
 ncaam-373059,NCAAM,2026-27,2026-12-05T17:00:00Z,Regular,Tucker Center,Florida State,FSU,Dayton,D,95,81,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-373062,NCAAM,2026-27,2026-12-05T17:00:00Z,Regular,Thomas M. Ryan Center,Rhode Island,RI,Providence,P,75,71,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-373066,NCAAM,2026-27,2026-12-05T17:00:00Z,Regular,BOK Center,Oklahoma,O,Arizona State,ASU,54,59,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375629,NCAAM,2026-27,2026-12-05T17:00:00Z,Regular,Little Caesars Arena,Louisville,L,Michigan,M,74,91,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-373048,NCAAM,2026-27,2026-12-05T17:30:00Z,Regular,Reilly Center,St. Bonaventure,SB,Florida Atlantic,FA,77,72,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-373042,NCAAM,2026-27,2026-12-05T18:00:00Z,Regular,Cameron Hall,VMI,V,East Tennessee State,ETS,68,70,FINISHED,cbbd,2026-12-06T01:03:09+00:00
 ncaam-373043,NCAAM,2026-27,2026-12-05T18:00:00Z,Regular,Ramsey Center,Western Carolina,WC,The Citadel,TC,69,48,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-373046,NCAAM,2026-27,2026-12-05T18:00:00Z,Regular,Paul Porter Arena,Gardner-Webb,GW,Queens University,QU,75,86,FINISHED,cbbd,2026-12-06T01:03:09+00:00
 ncaam-373052,NCAAM,2026-27,2026-12-05T18:00:00Z,Regular,Worthen Arena,Ball State,BALL,Eastern Michigan,EM,87,83,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-373065,NCAAM,2026-27,2026-12-05T18:00:00Z,Regular,CHI Health Center Omaha,Creighton,C,Nebraska,N,73,78,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375605,NCAAM,2026-27,2026-12-05T18:00:00Z,Regular,Rupp Arena,Kentucky,K,App State,APP,76,65,FINISHED,cbbd,2026-12-05T23:15:14+00:00
@@ -1845,24 +1849,31 @@ ncaam-375625,NCAAM,2026-27,2026-12-05T18:00:00Z,Regular,Calihan Hall,Detroit Mer
 ncaam-375637,NCAAM,2026-27,2026-12-05T18:00:00Z,Regular,The Pit in Memorial Gymnasium,Maine,M,Stony Brook,SB,50,65,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375638,NCAAM,2026-27,2026-12-05T18:00:00Z,Regular,Merkert Gymnasium,Stonehill,S,Holy Cross,HC,70,68,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-378190,NCAAM,2026-27,2026-12-05T18:00:00Z,Regular,Liberty Arena,Liberty,L,Christendom,C,91,49,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-373038,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Fant-Ewing Coliseum,UL Monroe,UM,Georgia State,GAST,75,80,FINISHED,cbbd,2026-12-06T01:03:09+00:00
 ncaam-373041,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,First Horizon Coliseum,UNC Greensboro,UG,Furman,F,73,78,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-373049,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Chartway Arena,Old Dominion,OD,Richmond,R,66,59,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-373053,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Stroh Center,Bowling Green,BG,Western Michigan,WM,84,64,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-373063,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Fiserv Forum,Marquette,M,Wisconsin,W,85,52,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-375599,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,McDougald-McLendon Arena,North Carolina Central,NCC,South Carolina Upstate,SCU,53,56,FINISHED,cbbd,2026-12-06T01:03:09+00:00
 ncaam-375600,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,UWF Field House,West Florida,WF,Pensacola Christian College,PCC,109,33,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375601,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,UNF Arena,North Florida,NF,Florida Polytechnic,FP,85,75,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375604,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Pete Maravich Assembly Center,LSU,L,Hofstra,H,86,63,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375607,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Knights Hall,Bellarmine,B,Eastern Illinois,EI,79,71,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375608,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Memorial Hall (DE),Delaware State,DS,UMBC,U,60,64,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375613,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Ellis T. Johnson Arena,Morehead State,MS,Presbyterian,P,69,60,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-375616,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Sojka Pavilion,Bucknell,B,St. Thomas-Minnesota,STM,79,69,FINISHED,cbbd,2026-12-06T01:03:09+00:00
 ncaam-375617,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Cotterell Court,Colgate,C,Cornell,C,82,74,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375618,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,John W. Pope Jr. Convocation Center,Campbell,C,Norfolk State,NS,84,72,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375621,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Hill Field House,Morgan State,MS,Mercyhurst,M,69,71,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-375622,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Charles E. Smith Center,George Washington,GW,Long Island University,LIU,88,57,FINISHED,cbbd,2026-12-06T01:03:09+00:00
 ncaam-375623,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Jones Convocation Center,Chicago State,CS,Illinois State,IS,63,54,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375627,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Purcell Pavilion,Notre Dame,ND,TCU,T,73,76,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-375639,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Hytche Center,Maryland Eastern Shore,MES,North Carolina A&T,NCA,41,72,FINISHED,cbbd,2026-12-06T01:03:09+00:00
 ncaam-375640,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,McKenzie Arena,Chattanooga,C,Brescia,B,98,39,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375641,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Bob Carpenter Center,Delaware,D,Yale,Y,76,58,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-375642,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Pride Roofing University Center,SE Louisiana,SL,Incarnate Word,IW,68,63,FINISHED,cbbd,2026-12-06T01:03:09+00:00
 ncaam-375643,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Memorial Coliseum (IN),Purdue Fort Wayne,PFW,Cleveland State,CS,67,68,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-375644,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,James T. Morris Arena,IU Indianapolis,II,Oakland,O,104,101,FINISHED,cbbd,2026-12-06T01:03:09+00:00
 ncaam-375645,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Resch Center,Green Bay,GB,Wright State,WS,83,75,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375646,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Farris Center,Central Arkansas,CA,Kansas Christian,KC,117,52,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375651,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Minges Coliseum,East Carolina,EC,Radford,R,85,79,FINISHED,cbbd,2026-12-05T23:15:14+00:00
@@ -1872,9 +1883,39 @@ ncaam-378193,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Stabler Arena,Lehigh,L,M
 ncaam-378738,NCAAM,2026-27,2026-12-05T19:00:00Z,Regular,Wells Fargo Center,Drexel,D,La Salle,LS,64,74,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375597,NCAAM,2026-27,2026-12-05T19:15:00Z,Regular,The Pit,New Mexico,NM,New Mexico State,NMSU,72,64,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-375592,NCAAM,2026-27,2026-12-05T19:30:00Z,Regular,Breslin Center,Michigan State,MSU,Drake,D,77,67,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-378189,NCAAM,2026-27,2026-12-05T19:35:00Z,Regular,Save Mart Center,Fresno State,FRES,Southern,S,87,69,FINISHED,cbbd,2026-12-06T01:03:09+00:00
 ncaam-373050,NCAAM,2026-27,2026-12-05T20:00:00Z,Regular,McGuirk Arena,Central Michigan,CM,Ohio,O,77,91,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-373058,NCAAM,2026-27,2026-12-05T20:00:00Z,Regular,Petersen Events Center,Pittsburgh,P,Tarleton State,TS,70,50,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-374967,NCAAM,2026-27,2026-12-05T20:00:00Z,Regular,Jon M. Huntsman Center,Utah,U,Washington,W,76,67,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-375614,NCAAM,2026-27,2026-12-05T20:00:00Z,Regular,Swisher Gymnasium,Jacksonville,J,Florida International,FI,77,79,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375626,NCAAM,2026-27,2026-12-05T20:00:00Z,Regular,NIU Convocation Center,Northern Illinois,NI,Milwaukee,M,84,66,FINISHED,cbbd,2026-12-06T01:03:09+00:00
 ncaam-375649,NCAAM,2026-27,2026-12-05T20:00:00Z,Regular,The HTC Center,Coastal Carolina,CC,Winthrop,W,88,80,FINISHED,cbbd,2026-12-05T23:15:14+00:00
 ncaam-378194,NCAAM,2026-27,2026-12-05T20:00:00Z,Regular,Mitchell Center,South Alabama,SA,UTSA,U,75,65,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-375634,NCAAM,2026-27,2026-12-05T20:15:00Z,Regular,Gallagher-Iba Arena,Oklahoma State,OKST,Saint Mary's,SM,87,65,FINISHED,cbbd,2026-12-06T01:03:09+00:00
 ncaam-373067,NCAAM,2026-27,2026-12-05T20:30:00Z,Regular,Events Center (Binghamton),Binghamton,B,Alfred State,AS,81,76,FINISHED,cbbd,2026-12-05T23:15:14+00:00
+ncaam-373036,NCAAM,2026-27,2026-12-05T21:00:00Z,Regular,Bank of Colorado Arena,Northern Colorado,NC,Eastern Washington,EW,82,73,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-373040,NCAAM,2026-27,2026-12-05T21:00:00Z,Regular,Hawkins Arena,Mercer,M,Wofford,W,74,70,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-373044,NCAAM,2026-27,2026-12-05T21:00:00Z,Regular,Don Haskins Center,UTEP,U,North Dakota,ND,75,79,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375594,NCAAM,2026-27,2026-12-05T21:00:00Z,Regular,David R. Stopher Gymnasium,Nicholls,N,Texas A&M-Corpus Christi,TACC,66,86,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375603,NCAAM,2026-27,2026-12-05T21:00:00Z,Regular,Matthew Knight Arena,Oregon,O,USC,U,75,81,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375619,NCAAM,2026-27,2026-12-05T21:00:00Z,Regular,Delta Center,BYU,B,Northwestern,N,91,57,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375632,NCAAM,2026-27,2026-12-05T21:00:00Z,Regular,Arena-Auditorium,Wyoming,W,San Diego,SD,65,62,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375650,NCAAM,2026-27,2026-12-05T21:00:00Z,Regular,First Community Arena,SIU Edwardsville,SE,Denver,D,58,56,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375652,NCAAM,2026-27,2026-12-05T21:00:00Z,Regular,UCCU Center,Utah Valley,UV,Sacramento State,SS,86,59,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-378186,NCAAM,2026-27,2026-12-05T21:00:00Z,Regular,Simmons Bank Arena,Arkansas,A,Oral Roberts,OR,80,69,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375596,NCAAM,2026-27,2026-12-05T21:30:00Z,Regular,Viejas Arena,San Diego State,SDSU,UNLV,U,87,62,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375598,NCAAM,2026-27,2026-12-05T21:30:00Z,Regular,Case Gym,Boston University,BU,New Hampshire,NH,80,77,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375620,NCAAM,2026-27,2026-12-05T21:30:00Z,Regular,WVU Coliseum,West Virginia,WV,Virginia Tech,VT,64,59,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-378739,NCAAM,2026-27,2026-12-05T21:45:00Z,Regular,Wells Fargo Center,Pennsylvania,P,Temple,T,94,88,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-373035,NCAAM,2026-27,2026-12-05T22:00:00Z,Regular,Viking Pavilion,Portland State,PS,Idaho,I,78,71,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-373039,NCAAM,2026-27,2026-12-05T22:00:00Z,Regular,Hooper Eblen Center,Tennessee Tech,TT,Samford,S,108,101,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-373051,NCAAM,2026-27,2026-12-05T22:00:00Z,Regular,Alumni Arena,Buffalo,B,Miami (OH),M(,75,72,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375606,NCAAM,2026-27,2026-12-05T22:00:00Z,Regular,Watsco Center,Miami,M,Stetson,S,102,61,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375653,NCAAM,2026-27,2026-12-05T22:00:00Z,Regular,Legacy Center,McNeese,M,Houston Christian,HC,92,72,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375654,NCAAM,2026-27,2026-12-05T22:00:00Z,Regular,Allen Arena,Lipscomb,L,Rhodes,R,85,63,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375656,NCAAM,2026-27,2026-12-05T22:00:00Z,Regular,Icardo Center,Cal State Bakersfield,CSB,Cal State Northridge,CSN,84,90,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-373064,NCAAM,2026-27,2026-12-05T22:30:00Z,Regular,Wintrust Arena,DePaul,D,SMU,S,57,61,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375593,NCAAM,2026-27,2026-12-05T22:30:00Z,Regular,Fertitta Center,Houston,H,Texas State,TXST,73,51,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375631,NCAAM,2026-27,2026-12-05T22:30:00Z,Regular,F&M Bank Arena,Austin Peay,AP,Kennesaw State,KS,66,84,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-375655,NCAAM,2026-27,2026-12-05T22:47:00Z,Regular,Trojan Arena,Troy,T,UAB,U,75,84,FINISHED,cbbd,2026-12-06T01:03:09+00:00
+ncaam-373068,NCAAM,2026-27,2026-12-05T23:00:00Z,Regular,Entertainment & Sports Arena,Tennessee State,TS,Florida A&M,FA,93,56,FINISHED,cbbd,2026-12-06T01:03:09+00:00
