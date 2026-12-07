@@ -164,7 +164,7 @@ function rsShareFrame(ctx,W,H,{title,chip,sub,legend}){
       lx+=16;
     }
     if(item.zone){ctx.fillStyle='rgba(180,214,44,.18)';ctx.fillRect(lx,ly-11,14,12);ctx.strokeStyle=C.signal;ctx.setLineDash([3,2]);ctx.strokeRect(lx+.5,ly-10.5,13,11);ctx.setLineDash([]);lx+=20}
-    const font=`500 ${zf(13)}px ${M}`;
+    const font=`500 ${zf(H>W*1.5?16:13)}px ${M}`;
     const t=rsShareFit(ctx,item.text,font,Math.max(40,(own?W-pad:W-pad-rw-40)-lx));
     lx+=rsShareText(ctx,t,lx,ly,{font,color:C.faint})+22;
   });
@@ -183,7 +183,8 @@ function rsShareScatterSpec(kind,block){
 }
 async function rsSharePaintScatter(ctx,box,spec,block){
   // Drawn smaller and scaled up, so ticks and logos read on a phone-sized post.
-  const {c,key}=spec,k=box.w>1000?1.5:1.35;
+  // Story (9:16) scales 2.3x: at 1.35 its ticks were ~13px on a 1080px image.
+  const {c,key}=spec,k=box.h>box.w*1.3?2.3:box.w>1000?1.5:1.35;
   const W=Math.round(box.w/k),H=Math.round(box.h/k);
   const shown=key==='all'?null:rsShareZoomTeams(c,key).shown;
   const chart=shown?{...c,zoomSet:()=>shown,allLogos:true}:c;
@@ -310,32 +311,90 @@ function rsShareSchedulesBars(){
   const top=D.top.slice(0,10);if(top.length<4)return null;
   const all=D.rows.map(r=>Number(r.sos)),lo=Math.min(...all),hi=Math.max(...all);
   const rows=top.map((r,i)=>({name:r.name,rank:i+1,frac:(Number(r.sos)-lo)/((hi-lo)||1),good:true,
-    value:Number(r.sos).toFixed(2),meta:D.hoops?`${r.games} games`:`PR #${r.rank}`}));
+    value:Number(r.sos).toFixed(2),meta:D.hoops?`${r.games} game${r.games===1?'':'s'}`:`PR #${r.rank}`}));
   return {chip:D.hoops?'current':'blend',
     sub:D.hoops?'Average opponent rating · top 40 teams':'Strength of schedule · power rating top 40',
     lists:rsShareHalves(rows,'Toughest'),legend:[{text:'Higher = tougher opponents'}]};
 }
 function rsShareConferenceBars(){
   const D=typeof rsConferencesData==='function'?rsConferencesData():null;if(!D)return null;
-  const {confs,parity}=D,top=confs.slice(0,10);
+  const {confs,parity}=D,top=confs.slice(0,10),conf=n=>n.replace(/ Conference$/,'');
   const all=confs.map(c=>c.mean),lo=Math.min(...all),hi=Math.max(...all);
-  const rows=top.map((c,i)=>({name:c.name,label:c.name.replace(/ Conference$/,''),rank:i+1,frac:(c.mean-lo)/((hi-lo)||1),good:c.mean>=0,
+  const rows=top.map((c,i)=>({name:c.name,label:conf(c.name),rank:i+1,frac:(c.mean-lo)/((hi-lo)||1),good:c.mean>=0,
     value:rsSigned(c.mean,1),meta:`${c.n} teams`}));
   return {plain:true,sub:`Average team power rating · ${confs.length} conferences`,
     lists:rsShareHalves(rows,'Strongest'),
-    legend:parity.length?[{text:`Most balanced: ${parity[0].name} · widest spread: ${parity[parity.length-1].name}`}]:[]};
+    legend:parity.length?[{text:`Most balanced: ${conf(parity[0].name)} · widest spread: ${conf(parity[parity.length-1].name)}`}]:[]};
 }
 function rsShareNetEffBars(){
   const teams=typeof rsBasketballTeams==='function'?rsBasketballTeams():[];if(teams.length<10)return null;
   const net=t=>100*(t.points-t.allowed)/t.poss;
   const sorted=teams.slice().sort((a,b)=>net(b)-net(a)),best=sorted.slice(0,5),worst=sorted.slice(-5).reverse();
   const max=Math.max(...best.concat(worst).map(t=>Math.abs(net(t))))||1;
-  const row=t=>({name:t.name,frac:Math.abs(net(t))/max,good:net(t)>0,value:rsSigned(net(t),1),meta:`${t.games} games`});
+  const row=t=>({name:t.name,frac:Math.abs(net(t))/max,good:net(t)>0,value:rsSigned(net(t),1),meta:`${t.games} game${t.games===1?'':'s'}`});
   return {sub:`Net points per 100 possessions · ${teams.length} teams`,
     lists:[{label:'Best 5',rows:best.map(row)},{label:'Worst 5',rows:worst.map(row)}],
     legend:[{text:'Division I teams, games this season'}]};
 }
+/* TikTok / Story (9:16) list cards, 1206G. The owner found the Story cards
+   too small to read and gappy: they used the Portrait sizes (13-22px type on
+   a 1080px image, ~5pt on a phone) and stopped ~130px above the footer.
+   Here rows always fill the height. With room (10-12 rows) each row is two
+   lines: a big name and value, then the bar with its detail; longer lists
+   (Heat index, Defense) keep one line at larger sizes. */
+async function rsSharePaintStoryBars(ctx,box,spec){
+  const {C}=box,M=rsShareCss('--mono'),Sx=rsShareCss('--display');
+  const win=rsShareCss('--win'),loss=rsShareCss('--loss'),track=rsShareCss('--bg2');
+  const lists=spec.lists.filter(l=>l.rows.length),plain=!!spec.plain;
+  const total=lists.reduce((a,l)=>a+l.rows.length,0),headH=56,gapH=18;
+  const rowH=Math.min(190,(box.h-lists.length*headH-(lists.length-1)*gapH)/total);
+  const two=rowH>=104,colW=box.w;
+  const logos=plain?[]:await Promise.all(lists.flatMap(l=>l.rows).map(r=>rsShareTeamLogo(r.name)));
+  const rankF=`600 ${two?28:22}px ${M}`,rankW=two?52:42;
+  const valF=`700 ${Math.round(two?Math.min(52,rowH*.33):Math.min(32,rowH*.42))}px ${M}`;
+  const metaF=`500 ${two?28:25}px ${M}`;
+  const width=(t,f)=>{ctx.font=f;if('letterSpacing' in ctx)ctx.letterSpacing='0px';return ctx.measureText(t).width};
+  const all=lists.flatMap(l=>l.rows);
+  const valueW=Math.max(...all.map(r=>width(r.value,valF)))+(two?28:22);
+  const metaW=Math.max(...all.map(r=>width(r.meta||'',metaF)))+(two?24:20);
+  let li=0,y=box.y;
+  lists.forEach((list,i)=>{
+    const x=box.x;
+    if(i)y+=gapH;
+    rsShareText(ctx,list.label.toUpperCase(),x,y+32,{font:`700 26px ${M}`,color:C.signal,spacing:1.6});
+    y+=headH;
+    const logoS=plain?0:Math.round(two?Math.min(88,rowH*.58):Math.min(58,rowH-12));
+    const nameX=x+rankW+(plain?0:logoS+18);
+    list.rows.forEach((r,j)=>{
+      const top=y+j*rowH,cy=top+rowH/2,logo=logos[li++],col=r.good?win:loss;
+      rsShareText(ctx,String(r.rank??j+1),x,cy+9,{font:rankF,color:C.faint});
+      if(!plain){if(logo)ctx.drawImage(logo,x+rankW,cy-logoS/2,logoS,logoS);else rsShareMonogram(ctx,r.name,x+rankW,cy-logoS/2,logoS)}
+      const name=r.label??rsShortName(r.name);
+      if(two){
+        // Line 1: name and value. Line 2: the bar, then the detail.
+        const nf=`700 ${Math.round(Math.min(60,rowH*.37))}px ${Sx}`,base=cy-rowH*.05;
+        rsShareText(ctx,rsShareFit(ctx,name,nf,colW-(nameX-x)-valueW),nameX,base,{font:nf,color:C.text});
+        rsShareText(ctx,r.value,x+colW,base,{font:valF,color:col,align:'right'});
+        const by=cy+rowH*.2,bw=colW-(nameX-x)-metaW;
+        ctx.fillStyle=track;ctx.beginPath();ctx.roundRect(nameX,by-8,bw,16,8);ctx.fill();
+        ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(nameX,by-8,Math.max(10,bw*r.frac),16,8);ctx.fill();
+        if(r.meta)rsShareText(ctx,r.meta,x+colW,by+10,{font:metaF,color:C.muted,align:'right'});
+      }else{
+        const nf=`700 ${Math.round(Math.min(42,rowH*.56))}px ${Sx}`,nameW=colW*.36;
+        const barX=nameX+nameW,barW=colW-(barX-x)-valueW-metaW;
+        rsShareText(ctx,rsShareFit(ctx,name,nf,nameW-12),nameX,cy+13,{font:nf,color:C.text});
+        ctx.fillStyle=track;ctx.beginPath();ctx.roundRect(barX,cy-7,barW,14,7);ctx.fill();
+        ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(barX,cy-7,Math.max(8,barW*r.frac),14,7);ctx.fill();
+        rsShareText(ctx,r.value,barX+barW+valueW-12,cy+11,{font:valF,color:col,align:'right'});
+        if(r.meta)rsShareText(ctx,r.meta,x+colW,cy+9,{font:metaF,color:C.muted,align:'right'});
+      }
+      if(j<list.rows.length-1){ctx.fillStyle=C.line;ctx.fillRect(x,top+rowH,colW,1)}
+    });
+    y+=list.rows.length*rowH;
+  });
+}
 async function rsSharePaintBars(ctx,box,spec){
+  if(box.h>box.w*1.3)return rsSharePaintStoryBars(ctx,box,spec);
   const {C}=box,M=rsShareCss('--mono'),Sx=rsShareCss('--display');
   const win=rsShareCss('--win'),loss=rsShareCss('--loss'),track=rsShareCss('--bg2');
   const side=box.w>1000&&box.h<box.w*.6&&spec.lists.length>1;
