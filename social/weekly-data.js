@@ -2,10 +2,10 @@
 // Every number here comes from trdlab_picks.json, filtered to the
 // current playing week. Regenerate with: python social_export.py --js
 window.MATCHDAY_SOCIAL = {
-  "week": "WEEK OF DEC 02",
+  "week": "WEEK OF DEC 07",
   "season": "2026 SEASON",
-  "published": "2026-11-30",
-  "generated_at": "2026-12-02T11:31:40Z",
+  "published": "2026-12-06",
+  "generated_at": "2026-12-07T03:52:47Z",
   "logos": {
     "Georgia Bulldogs": "logos/georgia.png",
     "GEORGIA": "logos/georgia.png",
@@ -40,12 +40,12 @@ window.MATCHDAY_SOCIAL = {
     "Tennessee Volunteers": "logos/tennessee.png",
     "TENNESSEE": "logos/tennessee.png",
     "Tennessee": "logos/tennessee.png",
-    "Iowa Hawkeyes": "logos/iowa.png",
-    "IOWA": "logos/iowa.png",
-    "Iowa": "logos/iowa.png",
     "Texas Tech Red Raiders": "logos/texas.png",
     "TEXAS TECH": "logos/texasTech.png",
     "Texas Tech": "logos/texasTech.png",
+    "Iowa Hawkeyes": "logos/iowa.png",
+    "IOWA": "logos/iowa.png",
+    "Iowa": "logos/iowa.png",
     "LSU Tigers": "logos/lsu.png",
     "LSU": "logos/lsu.png",
     "Ole Miss Rebels": "logos/oleMiss.png",
@@ -66,118 +66,128 @@ window.MATCHDAY_SOCIAL = {
     "Oklahoma": "logos/oklahoma.png",
     "Nebraska Cornhuskers": "logos/nebraska.png",
     "NEBRASKA CORNHUSKERS": "logos/nebraska.png",
-    "Florida Gators": "logos/florida.png",
-    "FLORIDA GATORS": "logos/florida.png",
     "Missouri Tigers": "logos/missouri.png",
     "MISSOURI": "logos/missouri.png",
     "Missouri": "logos/missouri.png",
     "Auburn Tigers": "logos/auburn.png",
     "AUBURN": "logos/auburn.png",
     "Auburn": "logos/auburn.png",
+    "Florida Gators": "logos/florida.png",
+    "FLORIDA GATORS": "logos/florida.png",
     "Northwestern Wildcats": "logos/northwestern.png",
     "NORTHWESTERN": "logos/northwestern.png",
-    "Northwestern": "logos/northwestern.png"
+    "Northwestern": "logos/northwestern.png",
+    "Army Black Knights": "logos/army.png",
+    "ARMY BLACK": "logos/army.png",
+    "Army Black": "logos/army.png",
+    "Western Carolina Catamounts": "logos/westernCarolina.png",
+    "WESTERN CAROLINA CATAMOUNTS": "logos/westernCarolina.png",
+    "Southern Virginia Knights": "logos/southern.png",
+    "SOUTHERN VIRGINIA": "logos/southern.png",
+    "Southern Virginia": "logos/southern.png",
+    "VMI Keydets": "logos/vmi.png",
+    "VMI KEYDETS": "logos/vmi.png"
   },
   "top25": [
     [
       "Georgia Bulldogs",
-      45.03
+      45.43
     ],
     [
       "Notre Dame Fighting Irish",
-      41.67
+      41.49
     ],
     [
       "Ohio State Buckeyes",
-      38.67
+      38.45
     ],
     [
       "Wake Forest Demon Deacons",
-      38.18
+      38.13
     ],
     [
       "Miami Hurricanes",
-      37.88
+      37.34
     ],
     [
       "Texas Longhorns",
-      36.97
+      36.25
     ],
     [
       "Indiana Hoosiers",
-      36.63
+      36.22
     ],
     [
       "Utah Utes",
-      35.82
+      35.8
     ],
     [
       "Alabama Crimson Tide",
-      35.69
+      35.72
     ],
     [
       "Oregon Ducks",
-      35.0
+      34.86
     ],
     [
       "Tennessee Volunteers",
-      34.52
-    ],
-    [
-      "Iowa Hawkeyes",
-      33.45
+      34.42
     ],
     [
       "Texas Tech Red Raiders",
-      32.9
+      33.24
+    ],
+    [
+      "Iowa Hawkeyes",
+      33.1
     ],
     [
       "LSU Tigers",
-      32.75
+      32.52
     ],
     [
       "Ole Miss Rebels",
-      32.63
+      32.43
     ],
     [
       "USC Trojans",
-      31.43
+      31.31
     ],
     [
       "BYU Cougars",
-      30.24
+      30.47
     ],
     [
       "Louisville Cardinals",
-      29.66
+      29.71
     ],
     [
       "Arizona Wildcats",
-      29.41
+      29.53
     ],
     [
       "Oklahoma Sooners",
-      28.74
+      28.61
     ],
     [
       "Nebraska Cornhuskers",
-      27.67
-    ],
-    [
-      "Florida Gators",
-      27.17
+      27.41
     ],
     [
       "Missouri Tigers",
-      27.14
+      27.3
     ],
     [
       "Auburn Tigers",
-      27.02
+      27.22
+    ],
+    [
+      "Florida Gators",
+      27.13
     ],
     [
       "Northwestern Wildcats",
-      26.83
+      26.99
     ]
   ],
   "upset": {
@@ -192,38 +202,24 @@ window.MATCHDAY_SOCIAL = {
   "slate": [
     {
       "rank": 1,
-      "away": "TEXAS",
-      "home": "GEORGIA",
-      "time": "SAT · 4:00 PM ET",
-      "hook": "#6 vs #1"
+      "away": "YORK (NY)",
+      "home": "ARMY BLACK",
+      "time": "MON · 6:00 PM ET",
+      "hook": "MON KICKOFF"
     },
     {
       "rank": 2,
-      "away": "WAKE FOREST",
-      "home": "MIAMI",
-      "time": "SAT · 12:00 PM ET",
-      "hook": "#4 vs #5"
+      "away": "SOUTHERN VIRGINIA",
+      "home": "WESTERN CAROLINA CATAMOUNTS",
+      "time": "MON · 11:00 AM ET",
+      "hook": "MON KICKOFF"
     },
     {
       "rank": 3,
-      "away": "ALABAMA",
-      "home": "MIAMI",
-      "time": "WED · 9:15 PM ET",
-      "hook": "#9 vs #5"
-    },
-    {
-      "rank": 4,
-      "away": "TEXAS TECH",
-      "home": "UTAH",
-      "time": "FRI · 8:00 PM ET",
-      "hook": "#13 vs #8"
-    },
-    {
-      "rank": 5,
-      "away": "USC",
-      "home": "OREGON",
-      "time": "SAT · 4:00 PM ET",
-      "hook": "#16 vs #10"
+      "away": "CHRISTENDOM CRUSADERS",
+      "home": "VMI KEYDETS",
+      "time": "MON · 6:00 PM ET",
+      "hook": "MON KICKOFF"
     }
   ]
 };
