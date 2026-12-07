@@ -57,7 +57,8 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
     def test_home_skips_empty_market_comparison_section(self):
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         self.assertIn("${top.length?`<div class=\"gamesMainCol\">${gamesDifferencesHTML(top)}", core)
-        self.assertIn("onclick=\"setView('community')\"><b>Pick 'Em</b>", core)
+        # The Explore card row was removed in 1206C; the sidebar links to each view.
+        self.assertNotIn("gamesExplore", core)
 
     def test_fallback_header_uses_the_fresh_prediction_sync(self):
         builder = (ROOT / "build_cfb_snapshot.py").read_text(encoding="utf-8")
@@ -184,9 +185,10 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         summary = core[core.index("function gamesSummaryHTML("):
                        core.index("function renderMatches(){")]
         for destination in ("featured game", "Largest model / market differences",
-                            "Public record", "Explore"):
+                            "Public record"):
             self.assertIn(destination, summary)
         self.assertNotIn("+weeklyUpset", summary)
+        self.assertNotIn("Explore", summary)
         self.assertNotIn("publishedMarketGapReads", core)
         self.assertIn("const top=[...comparable]", summary)
 
