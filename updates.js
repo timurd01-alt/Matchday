@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1206F",
+  "tag": "Fix",
+  "title": "Research: Risers & fallers fits its column",
+  "items": [
+   "On narrower desktop screens and on phones, Risers & fallers now lists the risers above the fallers instead of side by side. Team names show in full, and the block no longer leaves empty space beside Longshots that won.",
+   "The Defense and Projected playoff field share cards have shorter subtitles, so they are no longer cut off on the Portrait and TikTok / Story shapes."
+  ]
+ },
+ {
   "date": "Build 1206E",
   "tag": "Feature",
   "title": "More Research share cards, and iPhone game cards fixed",
