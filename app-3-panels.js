@@ -1503,6 +1503,8 @@ renderNews=function(){
   if(collegeAnalysis||currentSportKey()==='ncaam')host.replaceChildren();
   host.insertAdjacentHTML('afterbegin',`<div class="vhead">Research</div>
     ${collegeAnalysis}`);
+  // Longshots that won fills its row once the page has laid out (1207A).
+  if(collegeAnalysis&&typeof rsFitLongshots==='function'){requestAnimationFrame(rsFitLongshots);document.fonts?.ready?.then(rsFitLongshots)}
 }
 
 

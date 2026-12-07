@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1207A",
+  "tag": "Design",
+  "title": "Research: more Longshots that won",
+  "items": [
+   "Longshots that won now shows as many upsets as fit beside Risers & fallers, instead of always eight. On screens where Risers & fallers is tall, that is sixteen, and the cards no longer stretch with empty space inside them. Phones still show eight, with the rest under View all."
+  ]
+ },
+ {
   "date": "Build 1207S729",
   "tag": "Data",
   "title": "Engine publication refreshed",
