@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1206C",
+  "tag": "Design",
+  "title": "Home: Explore cards removed",
+  "items": [
+   "The four Explore cards at the bottom of Home and Games (Rankings, Research, Results, Pick 'Em) are gone. The sidebar already links to each of them."
+  ]
+ },
+ {
   "date": "Build 1206B",
   "tag": "Fix",
   "title": "Pick 'Em opens every bowl and playoff game",

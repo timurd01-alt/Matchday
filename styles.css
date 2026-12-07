@@ -1059,9 +1059,8 @@ body.modalOpen{overflow:hidden}.matchModal{position:fixed;inset:0;z-index:99;dis
 #view-matches>.gamesFeatured,
 #view-matches>.gamesDifferences,
 #view-matches>.gamesRecord,
-#view-matches>.gamesExplore{grid-column:1/-1}
 .gamesLandingHead{padding:8px 2px 3px}
-.gamesLandingHead>span,.gamesSectionHead>span,.gamesRecord span,.gamesExplore>span{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--signal)}
+.gamesLandingHead>span,.gamesSectionHead>span,.gamesRecord span{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--signal)}
 .gamesLandingHead h1{margin:7px 0 5px;font:var(--fw-heavy) var(--fs-hero)/.98 var(--display);letter-spacing:.02em}
 .gamesLandingHead p{max-width:680px;color:var(--muted);font-size:var(--fs-md);line-height:1.5}
 .gamesFeatured,.gamesDifferences{overflow:hidden;border-top:1px solid var(--line);background:transparent}
@@ -1069,7 +1068,7 @@ body.modalOpen{overflow:hidden}.matchModal{position:fixed;inset:0;z-index:99;dis
 .gamesSectionHead small{color:var(--faint);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .gamesFeaturedButton{display:grid;width:100%;grid-template-columns:minmax(240px,1fr) minmax(420px,1.2fr);grid-template-areas:"when metrics" "teams metrics" "action metrics";gap:7px 24px;align-items:center;padding:18px;border:1px solid var(--line2);border-radius:16px;background:var(--panel);color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
 .gamesFeaturedButton:hover{border-color:rgba(180,214,44,.55);transform:translateY(-1px)}
-.gamesFeaturedButton:focus-visible,.gamesDifferenceRows button:focus-visible,.gamesRecord button:focus-visible,.gamesExplore button:focus-visible,.gamesTextLink:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+.gamesFeaturedButton:focus-visible,.gamesDifferenceRows button:focus-visible,.gamesRecord button:focus-visible,.gamesTextLink:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
 .gamesFeaturedWhen{grid-area:when;color:var(--faint);font:var(--fw-bold) var(--fs-xs)/1.3 var(--mono);text-transform:uppercase;letter-spacing:.04em}
 .gamesFeaturedButton>strong{grid-area:teams;font:var(--fw-heavy) var(--fs-2xl)/1.1 var(--display);letter-spacing:.02em;overflow-wrap:normal}
 .gamesFeaturedButton>strong i{padding:0 4px;color:var(--faint);font-family:var(--mono);font-size:var(--fs-md);font-style:normal;font-weight:var(--fw-regular);line-height:1}
@@ -1095,14 +1094,9 @@ body.modalOpen{overflow:hidden}.matchModal{position:fixed;inset:0;z-index:99;dis
 .gamesRecord>div{display:grid;gap:5px}
 .gamesRecord strong{font:var(--fw-heavy) var(--fs-title)/1 var(--display);letter-spacing:.02em}
 .gamesRecord p{color:var(--muted);font-size:var(--fs-sm);line-height:1.45}
-.gamesRecord button,.gamesExplore button{min-height:44px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);color:var(--text);cursor:pointer}
+.gamesRecord button{min-height:44px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);color:var(--text);cursor:pointer}
 .gamesRecord button{flex:0 0 auto;padding:0 13px;font:var(--fw-bold) var(--fs-sm)/1 var(--mono)}
-.gamesExplore{padding:14px 0 4px}
-.gamesExplore>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}
-.gamesExplore button{display:grid;gap:4px;padding:12px 13px;text-align:left}
-.gamesExplore button:hover,.gamesRecord button:hover{border-color:var(--signal)}
-.gamesExplore b{font-family:var(--sans);font-size:var(--fs-base)}
-.gamesExplore small{color:var(--muted);font-size:var(--fs-xs);line-height:1.3}
+.gamesRecord button:hover{border-color:var(--signal)}
 .gamesFixtureBoard{margin-top:10px}
 @media(max-width:1180px){
   .gamesFeaturedButton{grid-template-columns:1fr;grid-template-areas:"when" "teams" "metrics" "action";padding:14px;gap:10px}
@@ -1111,7 +1105,6 @@ body.modalOpen{overflow:hidden}.matchModal{position:fixed;inset:0;z-index:99;dis
 @media(max-width:760px){
   .gamesFeaturedCompare>div{padding:10px 8px}
   .gamesRecord{align-items:flex-start;flex-direction:column}
-  .gamesExplore>div{grid-template-columns:1fr}
 }
 @media(max-width:390px){
   .gamesFeaturedCompare{grid-template-columns:1fr}
@@ -2072,13 +2065,11 @@ html{color-scheme:dark}
 .gamesSupportGrid .gamesSectionHead{padding-top:0}
 .gamesSupportGrid.noComparisons{grid-template-columns:minmax(0,1fr);margin-top:20px}
 .gamesSupportGrid.noComparisons .gamesRecord{min-height:0;padding:12px 0;gap:14px}
-#view-home .gamesExplore>div{grid-template-columns:repeat(4,minmax(0,1fr))}
 .personalBallot .pollTeam{display:table-cell}
 .collegeResearch{display:flow-root;margin-bottom:34px}
 @media(max-width:760px){
   .gamesSupportGrid{grid-template-columns:1fr;gap:20px}
   .gamesSupportGrid.noComparisons{grid-template-columns:1fr;gap:14px}
-  #view-home .gamesExplore>div{grid-template-columns:1fr}
   .gamesFeaturedButton>strong{align-items:flex-start;flex-direction:column}
   .gamesFeaturedButton>strong i{display:none}
   .gamesFeaturedTeam.away{flex-direction:row;text-align:left}
@@ -3014,7 +3005,6 @@ body{font-variant-numeric:tabular-nums}
 .gamesDifferences.gamesDifferencesCompact>.gamesDifferenceRows{flex:0 0 auto}
 .gamesDifferences.gamesDifferencesCompact>.gamesDifferenceRows>button{flex:0 0 auto}
 .gamesDifferences>.gamesTextLink{margin-top:16px!important}
-.gamesSupportGrid+.gamesExplore{margin-top:9px}
 .gamesSupportGrid .gamesDifferences>button.gamesTextLink{margin-top:16px!important}
 .gamesSupportGrid .gamesDifferences>button.gamesTextLink{align-self:stretch!important;width:100%}
 
@@ -3200,7 +3190,7 @@ body{font-variant-numeric:tabular-nums}
 #view-home .homeKpis{border-radius:var(--r)}
 #view-home .homeKpis strong{font-family:var(--display);font-size:var(--fs-5xl);font-weight:var(--fw-bold);line-height:1;letter-spacing:.02em}
 #view-home .homeKpis span{font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase}
-#view-home .homeIntro>span,#view-home :is(.gamesSectionHead>span,.gamesSectionHead small,.gamesRecord span,.gamesExplore>span,.gamesFeaturedWhen,.homeKpis span,.gamesFeaturedCompare span){font-size:var(--fs-xs);font-weight:var(--fw-bold)}
+#view-home .homeIntro>span,#view-home :is(.gamesSectionHead>span,.gamesSectionHead small,.gamesRecord span,.gamesFeaturedWhen,.homeKpis span,.gamesFeaturedCompare span){font-size:var(--fs-xs);font-weight:var(--fw-bold)}
 #view-home :is(.gamesFeaturedButton>strong,.gamesFeaturedTeam){font-size:var(--fs-4xl);font-weight:var(--fw-bold)}
 #view-home .gamesFeaturedCompare b{font-size:var(--fs-3xl);font-weight:var(--fw-bold)}
 #view-home .gamesDifferenceRows b{font-size:var(--fs-xl);font-weight:var(--fw-bold)}
@@ -3208,9 +3198,8 @@ body{font-variant-numeric:tabular-nums}
 #view-home .gamesRecord strong{font-size:var(--fs-6xl);font-weight:var(--fw-bold)}
 #view-home .gamesSeeds em{font-family:var(--mono);font-style:normal}
 #view-home .gamesSeeds b{font-family:var(--sans);font-size:var(--fs-xl);font-weight:var(--fw-semibold)}
-#view-home .gamesExplore b{font-size:var(--fs-xl);font-weight:var(--fw-bold);letter-spacing:.01em}
 #view-home :is(.gamesTextLink,.gamesRecord button,.gamesFeaturedButton>em){font-family:var(--mono);font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.08em;text-transform:uppercase}
-#view-home :is(.gamesFeaturedButton,.gamesRecord button,.gamesExplore button){border-radius:var(--r)}
+#view-home :is(.gamesFeaturedButton,.gamesRecord button){border-radius:var(--r)}
 
 /* Latest calls: best call and toughest miss from the graded record. */
 .gamesNotable{border-top:0}
