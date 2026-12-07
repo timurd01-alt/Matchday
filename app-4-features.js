@@ -605,7 +605,7 @@ function cfpShareSpec(){
   const row=t=>({name:t.name,rank:t.seed,frac:t.title/top,good:true,value:_cfpPct(t.title)+'%',meta:t.seed<=4?'Bye':`Rating ${t.rating.toFixed(1)}`});
   const source=typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'&&MATCHDAY_CFB_BRACKET_SOURCE?MATCHDAY_CFB_BRACKET_SOURCE:'the AP Poll';
   return {title:official?'Playoff field':'Projected playoff field',
-    sub:official?`Chance to win the title, from Matchday's power rating`:`Seeded from ${source} · chance to win the title, from Matchday's power rating`,
+    sub:official?`Title chance from Matchday's power rating`:`Seeded from ${source} · title chance`,
     lists:[{label:'Seeds 1–6',rows:field.slice(0,6).map(row)},{label:'Seeds 7–12',rows:field.slice(6).map(row)}],
     legend:[{text:official?'Title chance by seed':'Projection · not the official bracket'}]};
 }

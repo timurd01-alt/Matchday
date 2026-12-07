@@ -275,7 +275,7 @@ function rsShareDefenceBars(){
   const D=typeof rsDefenceData==='function'?rsDefenceData():null;if(!D)return null;
   const max=Math.max(...[...D.best,...D.worst].map(r=>Math.abs(r.v)))||1;
   const row=r=>({name:r.name,frac:Math.abs(r.v)/max,good:r.v<0,value:rsSigned(r.v,3),meta:`${Math.round(r.stop*100)}% stopped`});
-  return {sub:`EPA allowed per play · opponent-adjusted · ${D.rows.length} defenses`,
+  return {sub:`Opponent-adjusted EPA allowed per play · ${D.rows.length} teams`,
     lists:[{label:'Best 8',rows:D.best.map(row)},{label:'Worst 8',rows:D.worst.map(row)}],
     legend:[{text:'Below zero: the defense wins the average snap'}]};
 }
