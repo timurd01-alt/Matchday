@@ -1400,14 +1400,17 @@ function rsLongshots(){
     +`<div class="rsFoot">`
     +((shots.length>8||currentSportKey()==='ncaam')?rsMoreBtn(shots.length,'View all','Longshots that won'):'')+`</div></section>`;
 }
-function rsStat(){
+/* Risers & fallers data, shared by the block and its share card. up/down are
+   the full sorted lists; the block shows three of each, the card five, and
+   rsMixP4 keeps the first three of five the same three. */
+function rsMoversData(){
   const table=collegeRankingTable();
   const all=table?.rankings||[];
   const p4=r=>String(r.tier||'')==='power'||RS_P4_CONFERENCE.test(String(r.conference||'').trim());
   const rows=all.filter(r=>Number.isFinite(Number(r.movement_since_preseason)));
   const byMove=rows.slice().sort((a,b)=>Number(b.movement_since_preseason)-Number(a.movement_since_preseason));
   const riser=byMove[0];
-  if(!riser||Number(riser.movement_since_preseason)<=0)return '';
+  if(!riser||Number(riser.movement_since_preseason)<=0)return null;
   const path=[riser.preseason_rank!=null?`<span><em>Preseason</em>#${riser.preseason_rank}</span>`:'',
     riser.previous_rank!=null?`<span><em>Last week</em>#${riser.previous_rank}</span>`:'',
     `<span class="rsSignal"><em>Now</em>#${riser.rank}</span>`].filter(Boolean).join('<i aria-hidden="true">→</i>');
@@ -1420,15 +1423,22 @@ function rsStat(){
   const field=usePreseason?'movement_since_preseason':'movement';
   const moves=usePreseason?rows:weekly;
   const period=usePreseason?'Since preseason':'This week';
-  const up=rsMixP4(moves.filter(r=>Number(r[field])>0).sort((a,b)=>Number(b[field])-Number(a[field])),p4,3);
-  const down=rsMixP4(moves.filter(r=>Number(r[field])<0).sort((a,b)=>Number(a[field])-Number(b[field])),p4,3);
+  const upAll=moves.filter(r=>Number(r[field])>0).sort((a,b)=>Number(b[field])-Number(a[field]));
+  const downAll=moves.filter(r=>Number(r[field])<0).sort((a,b)=>Number(a[field])-Number(b[field]));
+  const hasPrevious=all.some(r=>r.previous_rank!=null&&Number.isFinite(Number(r.previous_rank)));
+  return {riser,path,played,field,period,hasPrevious,
+    up:n=>rsMixP4(upAll,p4,n),down:n=>rsMixP4(downAll,p4,n)};
+}
+function rsStat(){
+  const M=rsMoversData();if(!M)return '';
+  const {riser,path,played,field,period,hasPrevious}=M;
+  const up=M.up(3),down=M.down(3);
   const li=(r,cls,sign)=>`<li>${(typeof teamMark==='function'?teamMark(r.name):'')}<span class="rsMvName">${esc(rsShortName(r.name))}</span><small class="rsMvRank">PR #${r.rank}</small><b class="rsMvChg ${cls}">${sign}${Math.abs(Number(r[field]))}</b></li>`;
   const lists=(up.length||down.length)
     ?`<div class="rsMovers"><div><span class="rsKicker">${period} · up</span><ul>${up.map(r=>li(r,'rsWin','↑')).join('')}</ul></div>`
       +`<div><span class="rsKicker">${period} · down</span><ul>${down.map(r=>li(r,'rsLoss','↓')).join('')}</ul></div></div>`:'';
-  const hasPrevious=all.some(r=>r.previous_rank!=null&&Number.isFinite(Number(r.previous_rank)));
   const note=lists?'':`<p class="rsMovementNote">${!played?'Weekly movement appears after games are played.':!hasPrevious?'Weekly movement appears after a previous edition is recorded.':'No weekly rank changes recorded in this edition.'}</p>`;
-  return `<section class="rsBlock rsMove rsSpan4${lists?'':' rsMoveCompact'}">${rsTop('Risers &amp; fallers','blend')}`
+  return `<section class="rsBlock rsMove rsSpan4${lists?'':' rsMoveCompact'}">${rsTop('Risers &amp; fallers','blend','','',lists?'movers':'')}`
     +`<span class="rsKicker rsMoveLabel">Biggest move since the preseason</span>`
     +`<div class="rsMoveHead"><b class="rsMoveTeam rsLogoName">${(typeof teamMark==='function'?teamMark(riser.name):'')}${esc(rsShortName(riser.name))}</b><span class="rsMoveBig rsSignal">↑${Number(riser.movement_since_preseason)}</span></div>`
     +`<div class="rsPath">${path}</div>${lists}${note}</section>`;
@@ -1897,27 +1907,32 @@ function rsScatterPoint(e){
 document.addEventListener('pointermove',rsScatterPoint);
 // Touch has no hover: a tap reads out the nearest team instead.
 document.addEventListener('pointerdown',rsScatterPoint);
-function rsConferences(){
+function rsConferencesData(){
   const table=collegeRankingTable();
   const rows=(table?.rankings||[]).filter(r=>r.conference&&Number.isFinite(Number(r.rating)));
-  if(rows.length<20)return '';
+  if(rows.length<20)return null;
   const by={};rows.forEach(r=>{(by[r.conference]||=[]).push(r)});
   const confs=Object.entries(by).filter(([,v])=>v.length>=4).map(([name,v])=>{
     const mean=v.reduce((a,r)=>a+Number(r.rating),0)/v.length;
     const sd=Math.sqrt(v.reduce((a,r)=>a+(Number(r.rating)-mean)**2,0)/v.length);
     return {name,n:v.length,mean,sd};
   }).sort((a,b)=>b.mean-a.mean);
-  if(confs.length<3)return '';
+  if(confs.length<3)return null;
   // Spread is the standard deviation of a conference's own ratings: how far
   // apart its teams are, not how good it is. Six-team minimum so a tiny
   // league cannot win "most balanced" by having no one in it.
   const parity=confs.filter(c=>c.n>=6).slice().sort((a,b)=>a.sd-b.sd);
+  return {confs,parity};
+}
+function rsConferences(){
+  const D=rsConferencesData();if(!D)return '';
+  const {confs,parity}=D;
   const hi=Math.max(...confs.map(c=>c.mean)),lo=Math.min(...confs.map(c=>c.mean));
   // Basketball has ~30 conferences; listing them all made this block 1,700px
   // tall and stretched Toughest schedules beside it. Ten shown (all of
   // football's), the rest behind View all.
   const row=(c,i)=>`<li class="rsConfRow${i>=10?' rsExtra':''}"><span>${esc(c.name)}</span><i class="rsBar"><b style="width:${Math.max(3,Math.round((c.mean-lo)/((hi-lo)||1)*100))}%"></b></i><span class="rsNum"><b>${c.mean.toFixed(1)}</b></span><span class="rsNum rsMuted"><b>${c.n}</b></span></li>`;
-  return `<section class="rsBlock rsExpandable rsSpan7">${rsTop('Conference landscape','blend','Mean power rating')}`
+  return `<section class="rsBlock rsExpandable rsSpan7">${rsTop('Conference landscape','blend','Mean power rating','','conferences')}`
     +`<dl class="rsSummary"><div><dt>Strongest</dt><dd>${esc(confs[0].name)}</dd></div>`
     +(parity.length?`<div title="Smallest spread of team ratings"><dt>Most balanced</dt><dd>${esc(parity[0].name)}</dd></div><div title="Largest spread of team ratings"><dt>Widest spread</dt><dd>${esc(parity[parity.length-1].name)}</dd></div>`:'')+`</dl>`
     +`<div class="rsScrollX"><div class="rsConfHead"><span>Conference</span><span></span><span>Avg. rating</span><span>Teams</span></div>`
@@ -1943,23 +1958,28 @@ function basketballSeasonSchedules(){
   return [...teams.values()].map(t=>({name:t.name,games:t.opponents.length,
     sos:t.opponents.reduce((sum,name)=>sum+ratings.get(name),0)/t.opponents.length}));
 }
-function rsSchedules(){
+function rsSchedulesData(){
   const hoops=currentSportKey()==='ncaam';
   const table=collegeRankingTable();
   const rows=(hoops?basketballSeasonSchedules():table?.rankings||[]).filter(r=>Number.isFinite(Number(r.sos)));
-  if(rows.length<10)return '';
+  if(rows.length<10)return null;
   // Every schedule row against every top-40 team was ~15,000 name comparisons
   // per Research render; the finder asks only the plausible ones.
   const top40=hoops?bbNameFinder((table?.rankings||[]).filter(team=>Number(team.rank)<=40),team=>team.name||team.team_name):null;
   const pool=hoops?rows.filter(r=>top40(r.name)!==undefined):rows.filter(r=>(r.rank||999)<=40);
   const d1=hoops?rsBasketballD1():null;
   const top=(pool.length>=10?pool:hoops?rows.filter(r=>d1(r.name)):rows).slice().sort((a,b)=>Number(b.sos)-Number(a.sos));
-  const shown=currentSportKey()==='ncaam'?8:6;
+  return {hoops,top,rows};
+}
+function rsSchedules(){
+  const D=rsSchedulesData();if(!D)return '';
+  const {hoops,top}=D;
+  const shown=hoops?8:6;
   const row=(r,i)=>`<li class="rsSchedRow${i>=shown?' rsExtra':''}"><span class="rsRank">${i+1}</span>`
     +`<span class="rsSchedTeam">${typeof teamMark==='function'?teamMark(r.name):''}<b>${esc(rsShortName(r.name))}</b></span>`
     +`<span class="rsNum rsMuted" title="${hoops?'Completed games':'Power rating rank'}"><b>${hoops?r.games:'#'+r.rank}</b></span>`
     +`<span class="rsNum"><b>${Number(r.sos).toFixed(2)}</b></span></li>`;
-  return `<section class="rsBlock rsExpandable rsSpan5 rsSchedulesPanel${shown===8?' rsSchedulesBasketball':''}">${rsTop('Toughest schedules',hoops?'current':'blend',hoops?'Top 40 · games since Nov 1':'Power top 40 only')}`
+  return `<section class="rsBlock rsExpandable rsSpan5 rsSchedulesPanel${shown===8?' rsSchedulesBasketball':''}">${rsTop('Toughest schedules',hoops?'current':'blend',hoops?'Top 40 · games since Nov 1':'Power top 40 only','','schedules')}`
     +`<div class="rsSchedHead"><span></span><span>Team</span><span>${hoops?'Games':'Power rk'}</span><span title="${hoops?'Average opponent rating fitted from current-season scoring margins, shrunk toward zero for small samples':'Strength of schedule'}">SoS</span></div>`
     +`<ol class="rsSched">${top.map(row).join('')}</ol>`
     +(top.length>shown?rsMoreBtn(top.length,'View all',hoops?'Toughest schedules · current season':'Toughest schedules · power rating top 40'):'')+`</section>`;
@@ -2100,9 +2120,9 @@ function rsBasketballTeams(){
 function rsBasketballTempo(){
   const teams=rsBasketballTeams().sort((a,b)=>b.poss/b.minutes-a.poss/a.minutes);
   if(!teams.length)return '';
-  const list=(title,items,cols,values,span)=>`<section class="rsBlock rsExpandable rsSpan${span}">${rsTop(title,'current',teams.length+' teams')}<div class="rsScrollX"><div class="rsSchedHead${cols.length===4?' rsEfficiencyColumns':''}"><span></span><span>Team</span>${cols.map(col=>`<span>${col}</span>`).join('')}</div>${(l=>`<ol class="rsSched"${l.attr}>${l.html}</ol>`)(rsDeferredList(items.map((t,i)=>`<li class="rsSchedRow${cols.length===4?' rsEfficiencyColumns':''}${i>=6?' rsExtra':''}"><span class="rsRank">${i+1}</span><span class="rsSchedTeam">${teamMark(t.name)}<b>${esc(rsShortName(t.name))}</b></span>${values(t).map(v=>`<span class="rsNum">${v}</span>`).join('')}</li>`),6))}</div>${items.length>6?rsMoreBtn(items.length,'View all',title):''}</section>`;
+  const list=(title,items,cols,values,span,share)=>`<section class="rsBlock rsExpandable rsSpan${span}">${rsTop(title,'current',teams.length+' teams','',share)}<div class="rsScrollX"><div class="rsSchedHead${cols.length===4?' rsEfficiencyColumns':''}"><span></span><span>Team</span>${cols.map(col=>`<span>${col}</span>`).join('')}</div>${(l=>`<ol class="rsSched"${l.attr}>${l.html}</ol>`)(rsDeferredList(items.map((t,i)=>`<li class="rsSchedRow${cols.length===4?' rsEfficiencyColumns':''}${i>=6?' rsExtra':''}"><span class="rsRank">${i+1}</span><span class="rsSchedTeam">${teamMark(t.name)}<b>${esc(rsShortName(t.name))}</b></span>${values(t).map(v=>`<span class="rsNum">${v}</span>`).join('')}</li>`),6))}</div>${items.length>6?rsMoreBtn(items.length,'View all',title):''}</section>`;
   return list('Pace',teams,['Games','Poss / 40'],t=>[t.games,(40*t.poss/t.minutes).toFixed(1)],5)
-    +list('Efficiency per 100 possessions',teams.slice().sort((a,b)=>(b.points-b.allowed)/b.poss-(a.points-a.allowed)/a.poss),['Games','Offense','Defense','Net'],t=>[t.games,(100*t.points/t.poss).toFixed(1),(100*t.allowed/t.poss).toFixed(1),((t.points>=t.allowed?'+':'')+(100*(t.points-t.allowed)/t.poss).toFixed(1))],7);
+    +list('Efficiency per 100 possessions',teams.slice().sort((a,b)=>(b.points-b.allowed)/b.poss-(a.points-a.allowed)/a.poss),['Games','Offense','Defense','Net'],t=>[t.games,(100*t.points/t.poss).toFixed(1),(100*t.allowed/t.poss).toFixed(1),((t.points>=t.allowed?'+':'')+(100*(t.points-t.allowed)/t.poss).toFixed(1))],7,'netEff');
 }
 function rsBasketballDefense(){
   const c=RS_ZOOM_CHARTS.hoopsDefense();

@@ -28,6 +28,11 @@ const RS_SHARE_KINDS={
   contender:{title:'Contender zone',chip:'blend',scatter:true},
   defence:{title:'Defense against a real zero',chip:'current',bars:()=>rsShareDefenceBars()},
   heat:{title:'Heat index',chip:'current',bars:()=>rsShareHeatBars()},
+  // Ranked lists from the rest of Research (1206E).
+  movers:{title:'Risers & fallers',chip:'blend',bars:()=>rsShareMoversBars()},
+  schedules:{title:'Toughest schedules',chip:'blend',bars:()=>rsShareSchedulesBars()},
+  conferences:{title:'Conference landscape',chip:'blend',bars:()=>rsShareConferenceBars()},
+  netEff:{title:'Efficiency per 100 possessions',chip:'current',bars:()=>rsShareNetEffBars()},
   // Beyond Research: the game window and the football playoff tab. Their data
   // functions live beside the views they belong to (app-3-panels.js, app-4-features.js).
   game:{title:'Game forecast',chip:'forecast',card:src=>typeof gameShareSpec==='function'?gameShareSpec(src.match):null},
@@ -283,34 +288,86 @@ function rsShareHeatBars(){
     lists:[{label:'Running hot',rows:hot.map(row)},{label:'Running cold',rows:cold.map(row)}],
     legend:[{text:'Points per 100 possessions above or below rating, opponent-adjusted'}]};
 }
+/* Two halves of one ranked list, 1-5 and 6-10, so a wide card fills both
+   columns instead of leaving one empty. */
+function rsShareHalves(rows,label){
+  const half=Math.ceil(rows.length/2);
+  return [{label:`${label} 1–${half}`,rows:rows.slice(0,half)},{label:`${half+1}–${rows.length}`,rows:rows.slice(half)}];
+}
+function rsShareMoversBars(){
+  const M=typeof rsMoversData==='function'?rsMoversData():null;if(!M)return null;
+  const up=M.up(5),down=M.down(5),f=M.field;
+  if(!up.length&&!down.length)return null;
+  const max=Math.max(...up.concat(down).map(r=>Math.abs(Number(r[f]))))||1;
+  const row=(r,good)=>({name:r.name,frac:Math.abs(Number(r[f]))/max,good,value:`${good?'↑':'↓'}${Math.abs(Number(r[f]))}`,meta:`PR #${r.rank}`});
+  const R=M.riser,from=R.preseason_rank!=null?` #${R.preseason_rank} → #${R.rank}`:` up ${Number(R.movement_since_preseason)}`;
+  return {sub:`Power rating places gained and lost · ${M.period.toLowerCase()}`,
+    lists:[{label:`${M.period} · up`,rows:up.map(r=>row(r,true))},{label:`${M.period} · down`,rows:down.map(r=>row(r,false))}].filter(l=>l.rows.length),
+    legend:[{text:`Biggest since the preseason: ${rsShortName(R.name)}${from}`}]};
+}
+function rsShareSchedulesBars(){
+  const D=typeof rsSchedulesData==='function'?rsSchedulesData():null;if(!D)return null;
+  const top=D.top.slice(0,10);if(top.length<4)return null;
+  const all=D.rows.map(r=>Number(r.sos)),lo=Math.min(...all),hi=Math.max(...all);
+  const rows=top.map((r,i)=>({name:r.name,rank:i+1,frac:(Number(r.sos)-lo)/((hi-lo)||1),good:true,
+    value:Number(r.sos).toFixed(2),meta:D.hoops?`${r.games} games`:`PR #${r.rank}`}));
+  return {chip:D.hoops?'current':'blend',
+    sub:D.hoops?'Average opponent rating · top 40 teams':'Strength of schedule · power rating top 40',
+    lists:rsShareHalves(rows,'Toughest'),legend:[{text:'Higher = tougher opponents'}]};
+}
+function rsShareConferenceBars(){
+  const D=typeof rsConferencesData==='function'?rsConferencesData():null;if(!D)return null;
+  const {confs,parity}=D,top=confs.slice(0,10);
+  const all=confs.map(c=>c.mean),lo=Math.min(...all),hi=Math.max(...all);
+  const rows=top.map((c,i)=>({name:c.name,label:c.name.replace(/ Conference$/,''),rank:i+1,frac:(c.mean-lo)/((hi-lo)||1),good:c.mean>=0,
+    value:rsSigned(c.mean,1),meta:`${c.n} teams`}));
+  return {plain:true,sub:`Average team power rating · ${confs.length} conferences`,
+    lists:rsShareHalves(rows,'Strongest'),
+    legend:parity.length?[{text:`Most balanced: ${parity[0].name} · widest spread: ${parity[parity.length-1].name}`}]:[]};
+}
+function rsShareNetEffBars(){
+  const teams=typeof rsBasketballTeams==='function'?rsBasketballTeams():[];if(teams.length<10)return null;
+  const net=t=>100*(t.points-t.allowed)/t.poss;
+  const sorted=teams.slice().sort((a,b)=>net(b)-net(a)),best=sorted.slice(0,5),worst=sorted.slice(-5).reverse();
+  const max=Math.max(...best.concat(worst).map(t=>Math.abs(net(t))))||1;
+  const row=t=>({name:t.name,frac:Math.abs(net(t))/max,good:net(t)>0,value:rsSigned(net(t),1),meta:`${t.games} games`});
+  return {sub:`Net points per 100 possessions · ${teams.length} teams`,
+    lists:[{label:'Best 5',rows:best.map(row)},{label:'Worst 5',rows:worst.map(row)}],
+    legend:[{text:'Division I teams, games this season'}]};
+}
 async function rsSharePaintBars(ctx,box,spec){
   const {C}=box,M=rsShareCss('--mono'),Sx=rsShareCss('--display');
   const win=rsShareCss('--win'),loss=rsShareCss('--loss'),track=rsShareCss('--bg2');
-  const side=box.w>1000&&box.h<box.w*.6,cols=side?2:1;
+  const side=box.w>1000&&box.h<box.w*.6&&spec.lists.length>1;
   const colW=side?(box.w-48)/2:box.w;
   const rowsPer=Math.max(...spec.lists.map(l=>l.rows.length));
   const headH=30,blocks=side?1:spec.lists.length;
   // A tall card (portrait, story) lets rows grow to fill it instead of
   // leaving the lower half empty; the type and logos scale with the row.
-  const tall=box.h>box.w*1.05;
+  // A portrait card with ten rows or fewer (five-a-side lists) sizes like a
+  // tall one too; capped at 64px its rows stopped halfway down the card.
+  // Longer lists (Heat index, Defense, the playoff field) are unchanged.
+  const tall=box.h>box.w*1.05||(box.h>box.w*.9&&spec.lists.reduce((a,l)=>a+l.rows.length,0)<=10);
   // A short list (the six-a-side playoff field) grows its rows on a wide card
   // too, rather than stopping at 46px and leaving a band under the last row.
   const rowH=Math.min(tall?132:64,(box.h-blocks*headH-(blocks-1)*14)/(side?rowsPer:spec.lists.reduce((a,l)=>a+l.rows.length,0)));
-  const logos=await Promise.all(spec.lists.flatMap(l=>l.rows).map(r=>rsShareTeamLogo(r.name)));
+  // plain: rows that are not teams (conferences) get no logo column.
+  const plain=!!spec.plain;
+  const logos=plain?[]:await Promise.all(spec.lists.flatMap(l=>l.rows).map(r=>rsShareTeamLogo(r.name)));
   let li=0;
   spec.lists.forEach((list,i)=>{
     const x=box.x+(side?i*(colW+48):0);
     let y=box.y+(side?0:spec.lists.slice(0,i).reduce((a,l)=>a+headH+14+l.rows.length*rowH,0));
     rsShareText(ctx,list.label.toUpperCase(),x,y+16,{font:`700 13px ${M}`,color:C.signal,spacing:1.3});
     y+=headH;
-    const logoS=Math.min(tall?48:rowH>50?36:28,rowH-8),nameW=colW*.34,valueW=tall?110:86,metaW=side?110:tall?190:150;
-    const barX=x+36+logoS+10+nameW,barW=colW-(barX-x)-valueW-metaW-12;
+    const logoS=plain?0:Math.min(tall?48:rowH>50?36:28,rowH-8),nameX=x+30+(plain?0:logoS+10),nameW=colW*(plain||side?.38:.34),valueW=tall?110:side?72:86,metaW=side?92:tall?190:150;
+    const barX=nameX+6+nameW,barW=colW-(barX-x)-valueW-metaW-12;
     list.rows.forEach((r,j)=>{
       const cy=y+j*rowH+rowH/2,logo=logos[li++];
       rsShareText(ctx,String(r.rank??j+1),x,cy+5,{font:`600 14px ${M}`,color:C.faint});
-      if(logo)ctx.drawImage(logo,x+30,cy-logoS/2,logoS,logoS);else rsShareMonogram(ctx,r.name,x+30,cy-logoS/2,logoS);
+      if(!plain){if(logo)ctx.drawImage(logo,x+30,cy-logoS/2,logoS,logoS);else rsShareMonogram(ctx,r.name,x+30,cy-logoS/2,logoS)}
       const nf=`700 ${Math.round(Math.min(tall?36:rowH>50?28:24,rowH*.55))}px ${Sx}`;
-      rsShareText(ctx,rsShareFit(ctx,rsShortName(r.name),nf,nameW-8),x+30+logoS+10,cy+7,{font:nf,color:C.text});
+      rsShareText(ctx,rsShareFit(ctx,r.label??rsShortName(r.name),nf,nameW-8),nameX,cy+7,{font:nf,color:C.text});
       ctx.fillStyle=track;ctx.beginPath();ctx.roundRect(barX,cy-5,barW,10,5);ctx.fill();
       ctx.fillStyle=r.good?win:loss;ctx.beginPath();ctx.roundRect(barX,cy-5,Math.max(6,barW*r.frac),10,5);ctx.fill();
       rsShareText(ctx,r.value,barX+barW+12+valueW-8,cy+6,{font:`700 ${tall?22:16}px ${M}`,color:r.good?win:loss,align:'right'});
@@ -427,7 +484,7 @@ async function rsShareRender(kind,block,shape,src){
     await rsSharePaintGame(ctx,box,spec);
   }else{
     const spec=K.bars();if(!spec)return null;
-    const box=rsShareFrame(ctx,W,H,{title:spec.title||K.title,chip:K.chip,sub:spec.sub,legend:spec.legend});
+    const box=rsShareFrame(ctx,W,H,{title:spec.title||K.title,chip:spec.chip||K.chip,sub:spec.sub,legend:spec.legend});
     await rsSharePaintBars(ctx,box,spec);
   }
   return canvas;
