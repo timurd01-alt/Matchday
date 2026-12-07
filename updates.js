@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1206D",
+  "tag": "Content",
+  "title": "Roadmap: more for the sports community",
+  "items": [
+   "The Roadmap's What's next list now includes new services alongside the site that give back to college sports fans. They're still taking shape, so there are no details yet."
+  ]
+ },
+ {
   "date": "Build 1206C",
   "tag": "Design",
   "title": "Home: Explore cards removed",
