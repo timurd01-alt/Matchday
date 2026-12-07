@@ -39,9 +39,16 @@ class ResearchShareTests(unittest.TestCase):
 
     def test_every_card_kind_has_a_button_on_the_page(self):
         kinds = re.findall(r"^\s{2}(\w+):\{title:", self.src, re.M)
-        self.assertEqual(sorted(kinds), ["bracketology", "cfp", "contender", "defence", "efficiency", "game", "heat", "matchup", "rating"])
-        for kind in ("'contender'", "'heat'", "'defence'"):
+        self.assertEqual(sorted(kinds), ["bracketology", "cfp", "conferences", "contender", "defence", "efficiency", "game", "heat", "matchup", "movers", "netEff", "rating", "schedules"])
+        for kind in ("'contender'", "'heat'", "'defence'", "'schedules'", "'conferences'"):
             self.assertIn(f"'',{kind})", self.views)
+        # Build 1206E: Risers & fallers (only when it has lists) and basketball
+        # net efficiency, which comes through the tempo list helper.
+        self.assertIn("rsTop('Risers &amp; fallers','blend','','',lists?'movers':'')", self.views)
+        self.assertIn("rsTop(title,'current',teams.length+' teams','',share)", self.views)
+        self.assertIn(",7,'netEff')", self.views)
+        for fn in ("rsMoversData", "rsSchedulesData", "rsConferencesData"):
+            self.assertIn(f"function {fn}()", self.views)
         # rating and efficiency come through rsZoomBlock's chart kind.
         self.assertIn("rsTop(title,chip,aside,'',kind)", self.views)
         # Build 1204E: the game window and the CFP tab carry their own cards.

@@ -54,6 +54,13 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertIn("${ratings}<!-- matchday-advanced-profile -->${roster}", panels)
         self.assertIn("html.includes(slot)?html.replace(slot,advancedTape(m)):html", signals)
 
+    def test_card_time_does_not_depend_on_a_comma(self):
+        # 1206E: Safari writes "Tue, Dec 15 at 8:00 PM", so taking the text after
+        # the last comma put the whole date across both team names on iPhones.
+        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
+        self.assertIn("function kickClock(iso)", core)
+        self.assertNotIn("split(', ').pop()", core)
+
     def test_home_skips_empty_market_comparison_section(self):
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         self.assertIn("${top.length?`<div class=\"gamesMainCol\">${gamesDifferencesHTML(top)}", core)

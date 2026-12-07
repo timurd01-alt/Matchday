@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1206E",
+  "tag": "Feature",
+  "title": "More Research share cards, and iPhone game cards fixed",
+  "items": [
+   "Risers & fallers, Toughest schedules and Conference landscape now have a Share button, in both sports. Basketball's Efficiency per 100 possessions has one too. Each makes an image in the X, Portrait and TikTok / Story shapes.",
+   "Game cards on iPhone showed the whole date in the middle of the card, running over both team names. They now show just the time, as on other phones."
+  ]
+ },
+ {
   "date": "Build 1206D",
   "tag": "Content",
   "title": "Roadmap: more for the sports community",
