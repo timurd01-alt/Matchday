@@ -2665,7 +2665,11 @@ function communityScope(){return String(DATA?.comp_key||'').toUpperCase();}
 function btmScoped(db){const scope=communityScope();if(!scope)return db;
   const picks={};Object.entries(db.picks||{}).forEach(([id,p])=>{if(String(p.comp||'NCAAF').toUpperCase()===scope)picks[id]=p;});
   return {...db,picks};}
-function isCommunityPickOpen(m){const kickoff=kickMs(m),now=Date.now();return m?.status==='UPCOMING'&&kickoff>now&&kickoff-now<=7*864e5&&!isStaleUpcoming(m)}
+// Football's bowls and playoff open as soon as they are scheduled: the
+// postseason is one slate spread over a month, and a 7-day window left only
+// Army-Navy open while 37 bowl and CFP games sat on the Games page (2026-12-06).
+function isFootballPostseason(m,kickoff){const sport=String(m?._comp||DATA?.comp_key||currentSportKey()).toLowerCase();const month=new Date(kickoff).getUTCMonth();return sport==='ncaaf'&&(month===11||month===0)}
+function isCommunityPickOpen(m){const kickoff=kickMs(m),now=Date.now();return m?.status==='UPCOMING'&&kickoff>now&&(kickoff-now<=7*864e5||isFootballPostseason(m,kickoff))&&!isStaleUpcoming(m)}
 /* Resolves true only once the server has stored the pick. A failed lock used
    to be dropped silently: submitting five picks fired five requests at once,
    and only the one the server happened to accept ever reached Recent activity
