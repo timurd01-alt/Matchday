@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1206B",
+  "tag": "Fix",
+  "title": "Pick 'Em opens every bowl and playoff game",
+  "items": [
+   "Football Pick 'Em now lists every scheduled bowl and College Football Playoff game, not only games in the next seven days, so the whole postseason can be picked now. The list is headed Bowls & playoff while those games are open.",
+   "Basketball Pick 'Em still opens games seven days before tip-off."
+  ]
+ },
+ {
   "date": "Build 1206S722",
   "tag": "Data",
   "title": "Engine publication refreshed",

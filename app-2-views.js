@@ -243,9 +243,10 @@ function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH=
   if(!fromFetch)commLoad(comp);
   const eligible=(DATA.matches||[]).filter(m=>isCommunityPickOpen(m)).sort((a,b)=>(a.kickoff||'').localeCompare(b.kickoff||''));
   // The whole week is open: isCommunityPickOpen already limits picks to games
-  // kicking off in the next seven days, so a full basketball week (~300 games)
-  // is listed rather than cut at 40 or at a shorter slate window.
+  // kicking off in the next seven days (football's postseason excepted), so a
+  // full basketball week (~300 games) is listed rather than cut at 40.
   const open=eligible;
+  const postseason=open.some(m=>kickMs(m)-Date.now()>7*864e5);
   const picks=db.picks||{};
   const draft=btmDraft();Object.keys(draft).forEach(id=>{if(picks[id]?.pick===draft[id]||!open.some(m=>String(m.id)===String(id)))delete draft[id]});
   const nDraft=Object.keys(draft).length;
@@ -253,7 +254,7 @@ function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH=
   // A background refresh re-renders right after a submit; it must not wipe the
   // message that says which picks went through.
   if(COMM_FLASH){h+=`<div class="commFlash" role="status">${esc(COMM_FLASH)}</div>`;if(!fromFetch&&!COMM_SUBMITTING)COMM_FLASH_SHOWN=true;}
-  h+=`<div class="commLayout"><section class="commMain" aria-labelledby="commPicksTitle"><div class="commHead"><h2 id="commPicksTitle">Everyone's picks</h2><span>This week</span></div>`;
+  h+=`<div class="commLayout"><section class="commMain" aria-labelledby="commPicksTitle"><div class="commHead"><h2 id="commPicksTitle">Everyone's picks</h2><span>${postseason?'Bowls & playoff':'This week'}</span></div>`;
   if(!open.length)h+=`<div class="empty">No games are open for picks yet.<br><span class="faintline">Games open seven days before kickoff.</span></div>`;
   else{
     h+=`<div class="commTable" role="table"><div class="commRow commCols" role="row"><span role="columnheader">Game</span><span role="columnheader">Players</span><span role="columnheader" title="Live model: can change before kickoff">Live model</span><span role="columnheader">Your pick</span></div>`;
