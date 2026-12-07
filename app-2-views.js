@@ -1429,6 +1429,40 @@ function rsMoversData(){
   return {riser,path,played,field,period,hasPrevious,
     up:n=>rsMixP4(upAll,p4,n),down:n=>rsMixP4(downAll,p4,n)};
 }
+/* Longshots that won fills the height of the block beside it (1207A).
+   It showed a fixed eight cards; when Risers & fallers beside it grew taller,
+   the eight stretched with empty space inside each one. After Research
+   renders and on resize, whole rows of the remaining longshots are shown
+   while the block still fits that neighbour's natural height. Never fewer
+   than eight; a block alone in its row (phones) keeps eight. */
+function rsFitLongshots(){
+  const list=document.querySelector('#view-news .rsShots');if(!list)return;
+  const block=list.closest('.rsBlock'),cards=[...list.children],grid=block.parentElement;
+  // Re-fit whenever the grid's width changes: window resize, the sidebar,
+  // or the view becoming visible. Height changes are ours, so ignored.
+  if(typeof ResizeObserver==='function'&&grid&&!grid._rsFitObs){
+    let w=-1;grid._rsFitObs=new ResizeObserver(e=>{const nw=Math.round(e[0].contentRect.width);if(nw!==w){w=nw;clearTimeout(RS_LONGSHOT_TIMER);RS_LONGSHOT_TIMER=setTimeout(rsFitLongshots,100)}});
+    grid._rsFitObs.observe(grid);
+  }
+  cards.forEach((c,i)=>c.classList.toggle('rsExtra',i>=8));
+  if(!block?.offsetParent||cards.length<=8)return;
+  const top=block.getBoundingClientRect().top;
+  const peers=[...grid.children].filter(b=>b!==block&&b.offsetParent&&Math.abs(b.getBoundingClientRect().top-top)<2);
+  if(!peers.length)return;
+  const cols=getComputedStyle(list).gridTemplateColumns.split(' ').length;
+  const all=[block,...peers],saved=all.map(b=>b.style.alignSelf),ls=[list.style.flex,list.style.gridAutoRows];
+  all.forEach(b=>b.style.alignSelf='start');list.style.flex='none';list.style.gridAutoRows='auto';
+  try{
+    const target=Math.max(...peers.map(b=>b.getBoundingClientRect().height));
+    for(let shown=8;shown<cards.length;){
+      const next=cards.slice(shown,shown+cols);
+      next.forEach(c=>c.classList.remove('rsExtra'));
+      if(block.getBoundingClientRect().height>target+2){next.forEach(c=>c.classList.add('rsExtra'));break}
+      shown+=next.length;
+    }
+  }finally{all.forEach((b,i)=>b.style.alignSelf=saved[i]);[list.style.flex,list.style.gridAutoRows]=ls}
+}
+let RS_LONGSHOT_TIMER=0;
 function rsStat(){
   const M=rsMoversData();if(!M)return '';
   const {riser,path,played,field,period,hasPrevious}=M;

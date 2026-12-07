@@ -54,6 +54,16 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertIn("${ratings}<!-- matchday-advanced-profile -->${roster}", panels)
         self.assertIn("html.includes(slot)?html.replace(slot,advancedTape(m)):html", signals)
 
+    def test_longshots_fill_the_row_beside_them(self):
+        # 1207A: a fixed eight cards stretched when Risers & fallers grew; the
+        # block now adds whole rows up to its neighbour's height, never < 8.
+        views = (ROOT / "app-2-views.js").read_text(encoding="utf-8")
+        panels = (ROOT / "app-3-panels.js").read_bytes().decode("utf-8")
+        self.assertIn("function rsFitLongshots()", views)
+        self.assertIn("cards.forEach((c,i)=>c.classList.toggle('rsExtra',i>=8));", views)
+        self.assertIn("new ResizeObserver(", views)
+        self.assertIn("requestAnimationFrame(rsFitLongshots)", panels)
+
     def test_card_time_does_not_depend_on_a_comma(self):
         # 1206E: Safari writes "Tue, Dec 15 at 8:00 PM", so taking the text after
         # the last comma put the whole date across both team names on iPhones.
