@@ -435,14 +435,6 @@ jobs:
           # pairings are announced; the tab draws nothing for an empty file.
           # Writes _site/bowls_ncaaf.json.
           python bowl_slate.py _site || echo "::warning::bowl slate was not built; the CFP tab simply omits it"
-          # Embeddable widgets (/embed/): the ratings table and game card other
-          # sites put in an iframe, plus the page that builds their code. Their
-          # data is a small file per sport from the same TRDLab handoff, with no
-          # market figures. A failure leaves the widgets showing "unavailable",
-          # never the app.
-          mkdir -p _site/embed/data
-          cp embed/*.html embed/*.css embed/*.js embed/*.csv embed/*.png _site/embed/
-          python build_embed_data.py _site/embed/data || echo "::warning::embed widget data was not built; the widgets show an unavailable state"
 
       - name: Stamp asset URLs with this commit's SHA (cache-busting)
         run: |
