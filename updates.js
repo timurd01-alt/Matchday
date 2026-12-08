@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1207B",
+  "tag": "Fix",
+  "title": "Home: short model / market list no longer leaves an empty column",
+  "items": [
+   "When only one to three games this week have a market chance (football's Army–Navy week), the list now runs full width with Public record, Latest calls and the playoff block in a row underneath, instead of one row with a tall empty area beside the side column.",
+   "Fresh data pulled for both sports; basketball had been showing a single, already-started game from a stale update."
+  ]
+ },
+ {
   "date": "Build 1207A",
   "tag": "Design",
   "title": "Research: more Longshots that won",
