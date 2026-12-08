@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://matchday-lake-omega.vercel.app; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Stream overlays · Matchday Terminal</title>
+<link rel="icon" href="mark-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="sTop">
+  <span class="sBrand"><img src="mark-64.png" alt="" width="26" height="26">Matchday Terminal</span>
+  <span class="sStatus" id="status" role="status">Connecting…</span>
+</header>
+<main class="sMain">
+  <div class="sHead"><h1>Stream overlays</h1><span class="sTag">OBS browser sources · live scores</span></div>
+  <div class="sGrid">
+    <section class="sPanel sControls" aria-label="On air">
+      <fieldset><legend class="lbl">Sport</legend>
+        <div class="seg" data-key="sport"><button type="button" data-v="ncaam">Men's basketball</button><button type="button" data-v="ncaaf">College football</button></div>
+      </fieldset>
+      <fieldset><legend class="lbl"><label for="game">Game</label></legend>
+        <select id="game"><option value="auto">Auto: the biggest game on now</option></select>
+      </fieldset>
+      <fieldset><legend class="lbl">On air</legend>
+        <div class="air" id="air">
+          <button type="button" data-layer="bug"><b>Score bug</b><span>Top left</span></button>
+          <button type="button" data-layer="ticker"><b>Ticker</b><span>Bottom</span></button>
+          <button type="button" data-layer="matchup"><b>Matchup</b><span>Lower third</span></button>
+          <button type="button" data-layer="final"><b>Final card</b><span>Centre</span></button>
+        </div>
+      </fieldset>
+      <fieldset><legend class="lbl">Look <span class="faint">changes the links below</span></legend>
+        <div class="opts">
+          <label><input type="checkbox" id="chance" checked> Matchday's read</label>
+          <label><input type="checkbox" id="rankedOnly" checked> Ticker: ranked games first</label>
+          <label>Ticker page <select id="sec"><option value="8">8 s</option><option value="10" selected>10 s</option><option value="15">15 s</option></select></label>
+        </div>
+      </fieldset>
+    </section>
+    <section class="sPanel sPreview" aria-label="Preview">
+      <div class="lbl">Preview <span class="faint">what OBS shows now</span></div>
+      <div class="stage" id="stage">
+        <iframe data-layer="ticker" title="Ticker preview" tabindex="-1"></iframe>
+        <iframe data-layer="matchup" title="Matchup preview" tabindex="-1"></iframe>
+        <iframe data-layer="final" title="Final card preview" tabindex="-1"></iframe>
+        <iframe data-layer="bug" title="Score bug preview" tabindex="-1"></iframe>
+      </div>
+    </section>
+  </div>
+  <section class="sPanel sSources" aria-label="OBS sources">
+    <div class="sSourcesHead">
+      <div class="lbl">Add to OBS</div>
+      <p>Sources → + → Browser. Paste a link, set 1920 × 1080. Add the ones you want; the buttons above put them on and off air.</p>
+    </div>
+    <div class="links" id="links"></div>
+  </section>
+</main>
+<script src="studio.js"></script>
+</body>
+</html>

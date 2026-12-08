@@ -1,0 +1,58 @@
+/* The overlay studio: the site's page shell, tokens and font roles (styles.css). */
+:root{--bg:#070a0f;--bg2:#0c1118;--panel:#121821;--line:#2c381c;--text:#e7edf4;--muted:#7e8a9a;--faint:#8a96a7;
+  --signal:#b4d62c;--win:#2bb366;--loss:#ff5d6c;--r:6px;
+  --sans:"Inter",system-ui,sans-serif;--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --fs-s-xs:12px;--fs-s-sm:13px;--fs-s-md:14px;--fs-s-lg:20px;--fs-s-page:clamp(1.9rem,3vw,2.4rem);
+  --fw-medium:500;--fw-semibold:600;--fw-bold:700}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+img{display:block}
+.lbl{font:var(--fw-bold) var(--fs-s-xs) var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--signal)}
+.faint{color:var(--faint);margin-left:8px}
+.sTop{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);background:var(--bg2)}
+.sBrand{display:inline-flex;align-items:center;gap:10px;min-height:36px;font:var(--fw-bold) var(--fs-s-xs) var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.sBrand img{border-radius:6px}
+.sStatus{font:var(--fw-bold) var(--fs-s-xs) var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.sStatus.ok{color:var(--win)}.sStatus.bad{color:var(--loss)}
+.sMain{max-width:1400px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 48px;display:flex;flex-direction:column;gap:20px}
+.sHead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sHead h1{font:var(--fw-bold) var(--fs-s-page)/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.sTag{font:var(--fw-bold) var(--fs-s-xs) var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.sGrid{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:20px;align-items:stretch}
+.sPanel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.sControls{display:flex;flex-direction:column;gap:18px}
+fieldset{border:0;display:flex;flex-direction:column;gap:8px}
+legend{margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:0 12px;border:1px solid var(--line);background:var(--bg2);color:var(--faint);cursor:pointer;
+  font:var(--fw-bold) var(--fs-s-xs) var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--bg)}
+select{min-height:40px;width:100%;padding:0 10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:var(--fw-medium) var(--fs-s-md) var(--sans)}
+.opts select{width:auto;min-height:32px}
+.air{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.air button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-height:84px;padding:10px 12px;border:1px solid var(--line);background:var(--bg2);color:var(--faint);cursor:pointer;text-align:left}
+.air button b{font:var(--fw-bold) var(--fs-s-lg)/1 var(--display);color:var(--text)}
+.air button span{font:var(--fw-bold) var(--fs-s-xs) var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.air button[aria-pressed="true"]{border-color:var(--signal);box-shadow:inset 4px 0 0 var(--signal)}
+.air button[aria-pressed="true"] span::after{content:" · On air";color:var(--signal)}
+.air button[aria-pressed="false"] b{color:var(--muted)}
+.sPreview{display:flex;flex-direction:column;gap:12px;min-width:0}
+/* A stand-in for stream video in Matchday's colours, behind the transparent overlays. */
+.stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:var(--r);border:1px solid var(--line);
+  background:radial-gradient(ellipse 55% 45% at 50% -8%,rgba(180,214,44,.22),transparent 70%),linear-gradient(180deg,#070a0f 0%,#0c1118 30%,#121821 46%,#0f1a14 56%,#132016 76%,#16261a 100%)}
+.stage iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;background:transparent;pointer-events:none}
+.sSources{display:flex;flex-direction:column;gap:14px}
+.sSourcesHead{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.sSourcesHead p{font:var(--fw-medium) var(--fs-s-md)/1.45 var(--sans);color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:32px;font:var(--fw-medium) var(--fs-s-md) var(--sans);cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--signal)}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+.link{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:10px}
+.link b{font:var(--fw-bold) var(--fs-s-lg)/1 var(--display)}
+.link input{min-height:38px;width:100%;padding:0 10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:var(--fw-medium) var(--fs-s-sm) var(--mono)}
+.link button{min-height:38px;padding:0 14px;border:0;background:var(--signal);color:var(--bg);cursor:pointer;font:var(--fw-bold) var(--fs-s-xs) var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.seg button:focus-visible,.air button:focus-visible,select:focus-visible,.link input:focus-visible,.link button:focus-visible,.opts input:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+@media (max-width:900px){.sGrid{grid-template-columns:1fr}.links{grid-template-columns:1fr}}
+@media (max-width:520px){.link{grid-template-columns:1fr auto}.link b{grid-column:1/-1}}
