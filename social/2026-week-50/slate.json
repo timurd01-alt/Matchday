@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-07T03:52:47Z",
-  "handoff_generated_at": "2026-12-06T23:51:18.064821+00:00",
+  "generated_at": "2026-12-08T23:53:13Z",
+  "handoff_generated_at": "2026-12-07T18:05:10.643975+00:00",
   "week": {
-    "from": "2026-12-07T03:52Z",
-    "to": "2026-12-07T23:59Z",
-    "games_in_window": 3,
-    "picks_in_handoff": 373
+    "from": "2026-12-08T23:53Z",
+    "to": "2026-12-14T23:59Z",
+    "games_in_window": 269,
+    "picks_in_handoff": 330
   },
   "basis": "Opponent-adjusted scoring margin",
   "ranking_published_on": "2026-12-06",
@@ -214,82 +214,264 @@
   ],
   "slate": [
     {
-      "kickoff": "2026-12-07T23:00:00Z",
-      "day": "Mon",
-      "home": "Army Black Knights",
-      "away": "York (NY) Cardinals",
-      "home_rank": null,
-      "away_rank": null,
-      "pick": "Army Black Knights",
-      "model_pct": 98.6,
+      "kickoff": "2026-12-12T19:30:00Z",
+      "day": "Sat",
+      "home": "Notre Dame Fighting Irish",
+      "away": "Ohio State Buckeyes",
+      "home_rank": 2,
+      "away_rank": 3,
+      "pick": "Ohio State Buckeyes",
+      "model_pct": 55.2,
       "market_pct": null,
       "edge_points": null,
       "best_price": null,
       "sides": [
         {
-          "selection": "Army Black Knights",
+          "selection": "Notre Dame Fighting Irish",
           "is_home": true,
-          "model_pct": 98.6
+          "model_pct": 44.8
         },
         {
-          "selection": "York (NY) Cardinals",
+          "selection": "Ohio State Buckeyes",
           "is_home": false,
-          "model_pct": 1.4
+          "model_pct": 55.2
         }
       ],
-      "fan_score": 2
+      "fan_score": 158
     },
     {
-      "kickoff": "2026-12-07T16:00:00Z",
-      "day": "Mon",
-      "home": "Western Carolina Catamounts",
-      "away": "Southern Virginia Knights",
-      "home_rank": null,
-      "away_rank": null,
-      "pick": "Western Carolina Catamounts",
-      "model_pct": 100.0,
+      "kickoff": "2026-12-12T22:30:00Z",
+      "day": "Sat",
+      "home": "Texas Longhorns",
+      "away": "Miami Hurricanes",
+      "home_rank": 6,
+      "away_rank": 5,
+      "pick": "Miami Hurricanes",
+      "model_pct": 52.7,
       "market_pct": null,
       "edge_points": null,
       "best_price": null,
       "sides": [
         {
-          "selection": "Western Carolina Catamounts",
+          "selection": "Texas Longhorns",
           "is_home": true,
-          "model_pct": 100.0
+          "model_pct": 47.3
         },
         {
-          "selection": "Southern Virginia Knights",
+          "selection": "Miami Hurricanes",
+          "is_home": false,
+          "model_pct": 52.7
+        }
+      ],
+      "fan_score": 140
+    },
+    {
+      "kickoff": "2026-12-13T19:00:00Z",
+      "day": "Sun",
+      "home": "Texas Tech Red Raiders",
+      "away": "USC Trojans",
+      "home_rank": 12,
+      "away_rank": 16,
+      "pick": "Texas Tech Red Raiders",
+      "model_pct": 58.2,
+      "market_pct": null,
+      "edge_points": null,
+      "best_price": null,
+      "sides": [
+        {
+          "selection": "Texas Tech Red Raiders",
+          "is_home": true,
+          "model_pct": 58.2
+        },
+        {
+          "selection": "USC Trojans",
+          "is_home": false,
+          "model_pct": 41.8
+        }
+      ],
+      "fan_score": 86
+    },
+    {
+      "kickoff": "2026-12-09T02:00:00Z",
+      "day": "Wed",
+      "home": "Duke Blue Devils",
+      "away": "Georgia Bulldogs",
+      "home_rank": null,
+      "away_rank": 1,
+      "pick": "Duke Blue Devils",
+      "model_pct": 88.8,
+      "market_pct": null,
+      "edge_points": null,
+      "best_price": null,
+      "sides": [
+        {
+          "selection": "Duke Blue Devils",
+          "is_home": true,
+          "model_pct": 88.8
+        },
+        {
+          "selection": "Georgia Bulldogs",
+          "is_home": false,
+          "model_pct": 11.2
+        }
+      ],
+      "fan_score": 68
+    },
+    {
+      "kickoff": "2026-12-12T17:00:00Z",
+      "day": "Sat",
+      "home": "Indiana Hoosiers",
+      "away": "UCF Knights",
+      "home_rank": 7,
+      "away_rank": null,
+      "pick": "Indiana Hoosiers",
+      "model_pct": 80.3,
+      "market_pct": null,
+      "edge_points": null,
+      "best_price": null,
+      "sides": [
+        {
+          "selection": "Indiana Hoosiers",
+          "is_home": true,
+          "model_pct": 80.3
+        },
+        {
+          "selection": "UCF Knights",
+          "is_home": false,
+          "model_pct": 19.7
+        }
+      ],
+      "fan_score": 56
+    },
+    {
+      "kickoff": "2026-12-13T19:00:00Z",
+      "day": "Sun",
+      "home": "Georgia Bulldogs",
+      "away": "Alabama A&M Bulldogs",
+      "home_rank": 1,
+      "away_rank": null,
+      "pick": "Georgia Bulldogs",
+      "model_pct": 95.6,
+      "market_pct": null,
+      "edge_points": null,
+      "best_price": null,
+      "sides": [
+        {
+          "selection": "Georgia Bulldogs",
+          "is_home": true,
+          "model_pct": 95.6
+        },
+        {
+          "selection": "Alabama A&M Bulldogs",
+          "is_home": false,
+          "model_pct": 4.4
+        }
+      ],
+      "fan_score": 56
+    },
+    {
+      "kickoff": "2026-12-09T00:00:00Z",
+      "day": "Wed",
+      "home": "Notre Dame Fighting Irish",
+      "away": "Long Island University Sharks",
+      "home_rank": 2,
+      "away_rank": null,
+      "pick": "Notre Dame Fighting Irish",
+      "model_pct": 97.4,
+      "market_pct": null,
+      "edge_points": null,
+      "best_price": null,
+      "sides": [
+        {
+          "selection": "Notre Dame Fighting Irish",
+          "is_home": true,
+          "model_pct": 97.4
+        },
+        {
+          "selection": "Long Island University Sharks",
+          "is_home": false,
+          "model_pct": 2.6
+        }
+      ],
+      "fan_score": 54
+    },
+    {
+      "kickoff": "2026-12-09T00:00:00Z",
+      "day": "Wed",
+      "home": "Wake Forest Demon Deacons",
+      "away": "Hampton Pirates",
+      "home_rank": 4,
+      "away_rank": null,
+      "pick": "Wake Forest Demon Deacons",
+      "model_pct": 96.5,
+      "market_pct": null,
+      "edge_points": null,
+      "best_price": null,
+      "sides": [
+        {
+          "selection": "Wake Forest Demon Deacons",
+          "is_home": true,
+          "model_pct": 96.5
+        },
+        {
+          "selection": "Hampton Pirates",
+          "is_home": false,
+          "model_pct": 3.5
+        }
+      ],
+      "fan_score": 50
+    },
+    {
+      "kickoff": "2026-12-12T01:00:00Z",
+      "day": "Sat",
+      "home": "Purdue Boilermakers",
+      "away": "Tennessee Volunteers",
+      "home_rank": null,
+      "away_rank": 11,
+      "pick": "Tennessee Volunteers",
+      "model_pct": 64.7,
+      "market_pct": null,
+      "edge_points": null,
+      "best_price": null,
+      "sides": [
+        {
+          "selection": "Purdue Boilermakers",
+          "is_home": true,
+          "model_pct": 35.3
+        },
+        {
+          "selection": "Tennessee Volunteers",
+          "is_home": false,
+          "model_pct": 64.7
+        }
+      ],
+      "fan_score": 48
+    },
+    {
+      "kickoff": "2026-12-09T01:00:00Z",
+      "day": "Wed",
+      "home": "Texas Longhorns",
+      "away": "Jackson State Tigers",
+      "home_rank": 6,
+      "away_rank": null,
+      "pick": "Texas Longhorns",
+      "model_pct": 99.9,
+      "market_pct": null,
+      "edge_points": null,
+      "best_price": null,
+      "sides": [
+        {
+          "selection": "Texas Longhorns",
+          "is_home": true,
+          "model_pct": 99.9
+        },
+        {
+          "selection": "Jackson State Tigers",
           "is_home": false,
           "model_pct": 0.1
         }
       ],
-      "fan_score": 0
-    },
-    {
-      "kickoff": "2026-12-07T23:00:00Z",
-      "day": "Mon",
-      "home": "VMI Keydets",
-      "away": "Christendom Crusaders",
-      "home_rank": null,
-      "away_rank": null,
-      "pick": "VMI Keydets",
-      "model_pct": 99.7,
-      "market_pct": null,
-      "edge_points": null,
-      "best_price": null,
-      "sides": [
-        {
-          "selection": "VMI Keydets",
-          "is_home": true,
-          "model_pct": 99.7
-        },
-        {
-          "selection": "Christendom Crusaders",
-          "is_home": false,
-          "model_pct": 0.3
-        }
-      ],
-      "fan_score": 0
+      "fan_score": 46
     }
   ],
   "upsets": []
