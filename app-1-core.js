@@ -1040,11 +1040,15 @@ function gamesSummaryHTML(active,options={}){
     ||[...comparable].sort((a,b)=>fixtureSort(a.match,b.match))[0]
     ||[...reads].sort((a,b)=>fixtureSort(a.match,b.match))[0]
     ||(week[0]&&{match:week[0],pick:'',model:null,market:null,difference:null});
-  const top=[...comparable].sort((a,b)=>Math.abs(b.difference)-Math.abs(a.difference)||fixtureSort(a.match,b.match)).slice(0,6);
+  let top=[...comparable].sort((a,b)=>Math.abs(b.difference)-Math.abs(a.difference)||fixtureSort(a.match,b.match)).slice(0,6);
+  // A list whose only game is the featured game repeats the numbers right
+  // above it (football's Army-Navy week, Build 1207C): leave it out.
+  const onlyFeatured=top.length===1&&!!featured&&top[0].match===featured.match;
+  if(onlyFeatured)top=[];
   const feature=featured?gamesFeaturedHTML(featured):`<div class="gamesEmpty">No games in the next seven days. The full schedule remains below.</div>`;
   return `<section class="gamesLandingHead"><span>GAMES</span><h1>${esc(sport)}</h1></section>`
-    +`<section class="gamesFeatured"><div class="gamesSectionHead"><span>This week's featured game</span><small>${featured?.model!=null?'Live model':'Next 7 days'}</small></div>${feature}</section>`
-    +`<div class="gamesSupportGrid${top.length?top.length<4?' fewComparisons':'':' noComparisons'}">${top.length?`<div class="gamesMainCol">${gamesDifferencesHTML(top)}<div class="gamesSideCol gamesSideSpill"></div></div>`:''}<div class="gamesSideCol">${gamesRecordHTML()}${gamesNotableHTML()}${gamesBracketHTML()}</div></div>`;
+    +`<section class="gamesFeatured"><div class="gamesSectionHead"><span>This week's featured game</span><small>${featured?.model!=null?'Live model':'Next 7 days'}</small></div>${feature}${onlyFeatured?`<button type="button" class="gamesTextLink gamesFeaturedAll" onclick="openAllGames()">View all games <span aria-hidden="true">→</span></button>`:''}</section>`
+    +`<div class="gamesSupportGrid${onlyFeatured?' fewComparisons':top.length?top.length<4?' fewComparisons':'':' noComparisons'}">${top.length?`<div class="gamesMainCol">${gamesDifferencesHTML(top)}<div class="gamesSideCol gamesSideSpill"></div></div>`:''}<div class="gamesSideCol">${gamesRecordHTML()}${gamesNotableHTML()}${gamesBracketHTML()}</div></div>`;
 }
 function homeLatestReactionHTML(){
   if(!window.MATCHDAY_REACTIONS_ENABLED)return "";

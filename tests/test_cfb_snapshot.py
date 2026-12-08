@@ -207,7 +207,7 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertNotIn("+weeklyUpset", summary)
         self.assertNotIn("Explore", summary)
         self.assertNotIn("publishedMarketGapReads", core)
-        self.assertIn("const top=[...comparable]", summary)
+        self.assertIn("let top=[...comparable]", summary)
 
     def test_games_home_uses_one_model_and_null_safe_comparisons(self):
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
@@ -298,9 +298,16 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertNotIn("publishedMarketGapReads", home)
         self.assertIn("priced.length?edges:'—'", home)
         self.assertIn("Edges awaiting market", home)
-        self.assertIn("top.length<4?' fewComparisons':'':' noComparisons'", core)
+        self.assertIn("onlyFeatured?' fewComparisons':top.length?top.length<4?' fewComparisons':'':' noComparisons'", core)
         styles = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertIn(".gamesSupportGrid.noComparisons", styles)
+
+    def test_market_list_never_only_repeats_the_featured_game(self):
+        # Army-Navy as both the featured game and a "Top 1" list (Build 1207C).
+        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
+        self.assertIn("const onlyFeatured=top.length===1&&!!featured&&top[0].match===featured.match;", core)
+        self.assertIn("if(onlyFeatured)top=[];", core)
+        self.assertIn('class="gamesTextLink gamesFeaturedAll" onclick="openAllGames()"', core)
 
     def test_short_market_list_does_not_leave_an_empty_column(self):
         # One to three priced games (football's one game in the week) used to

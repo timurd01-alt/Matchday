@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1207C",
+  "tag": "Fix",
+  "title": "Home: featured game no longer repeated in the differences list",
+  "items": [
+   "When the featured game is the only game with a market chance (football's Army–Navy week), the Largest model / market differences list is left out instead of showing that same game again as Top 1. A View all games link sits under the featured game, and the list returns once more games have a market chance."
+  ]
+ },
+ {
   "date": "Build 1207B",
   "tag": "Fix",
   "title": "Home: short model / market list no longer leaves an empty column",
