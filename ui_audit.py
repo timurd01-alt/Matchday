@@ -37,8 +37,10 @@ from js_toplevel import top_level_declarations
 SCHEMA_VERSION = 1
 
 # The pages a visitor actually loads.
-AUDITED_HTML = ("index.html", "legal.html", "qa.html", "roadmap.html")
-AUDITED_CSS = ("styles.css", "content.css", "research-signals.css", "pages.css")
+AUDITED_HTML = ("index.html", "legal.html", "qa.html", "roadmap.html",
+                "embed/index.html", "embed/ratings.html", "embed/game.html")
+AUDITED_CSS = ("styles.css", "content.css", "research-signals.css", "pages.css",
+               "embed/embed.css")
 
 # Most of this interface is rendered from template literals in these files, not
 # from the .html shells, so an audit that reads only HTML sees a fraction of
