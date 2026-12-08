@@ -1,0 +1,95 @@
+/* Matchday stream overlays: 1920x1080 OBS browser sources with a transparent page.
+   Same tokens and font roles as the site (styles.css): --display (Barlow Condensed)
+   for team names and headline numbers, --mono (JetBrains Mono) for labels and data,
+   --sans (Inter) for text. Lime --signal = labels and the LIVE chip; green --win =
+   percentages. Sizes are pixels: an overlay is a fixed 1920x1080 canvas. */
+:root{--bg:#070a0f;--bg2:#0c1118;--panel:#121821;--line:#2c381c;--text:#e7edf4;--muted:#7e8a9a;--faint:#8a96a7;
+  --signal:#b4d62c;--win:#2bb366;--loss:#ff5d6c;--track:#232c38;--r:6px;
+  --sans:"Inter",system-ui,sans-serif;--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --fs-o-xs:15px;--fs-o-sm:17px;--fs-o-md:18px;--fs-o-lg:20px;--fs-o-xl:22px;--fs-o-2xl:24px;
+  --fs-o-t1:30px;--fs-o-t2:34px;--fs-o-t3:40px;--fs-o-t4:48px;--fs-o-t5:58px;--fs-o-t6:64px;--fs-o-t7:72px;--fs-o-t8:78px;--fs-o-t9:120px;
+  --fw-semibold:600;--fw-bold:700}
+*{box-sizing:border-box;margin:0;padding:0}
+i{font-style:normal}
+img{display:block}
+html,body{background:transparent}
+body{width:1920px;height:1080px;position:relative;overflow:hidden;font-family:var(--sans);color:var(--text);-webkit-font-smoothing:antialiased}
+/* frame=1: a stand-in for stream video, drawn in Matchday's colours (studio preview only). */
+body.frame{background:radial-gradient(ellipse 55% 45% at 50% -8%,rgba(180,214,44,.22),transparent 70%),linear-gradient(180deg,#070a0f 0%,#0c1118 30%,#121821 46%,#0f1a14 56%,#132016 76%,#16261a 100%)}
+body.frame::after{content:"";position:absolute;z-index:0;left:8%;right:8%;top:58%;height:70%;border:5px solid rgba(180,214,44,.55);border-bottom:0;transform:perspective(900px) rotateX(58deg);transform-origin:50% 0;border-radius:4px}
+.P{position:absolute;z-index:2;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 14px 48px rgba(0,0,0,.5)}
+.P[hidden]{display:none}
+.strip{background:var(--bg2);display:flex;align-items:center;gap:14px}
+.lbl{font-family:var(--mono);font-weight:var(--fw-bold);letter-spacing:.1em;text-transform:uppercase;color:var(--signal)}
+.meta{font-family:var(--mono);font-weight:var(--fw-bold);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.dsp{font-family:var(--display);font-weight:var(--fw-bold);line-height:1;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-weight:var(--fw-bold);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.brand img{border-radius:7px}
+.win{color:var(--win)}.mut{color:var(--muted)}.ok{color:var(--win)}.no{color:var(--loss)}
+.live{display:inline-block;background:var(--signal);color:var(--bg);font-family:var(--mono);font-weight:var(--fw-bold);letter-spacing:.1em;padding:3px 9px}
+.lg{object-fit:contain;flex:none}
+.mark{display:grid;place-items:center;flex:none;border-radius:50%;background:var(--bg2);border:2px solid var(--line);font-family:var(--mono);font-weight:var(--fw-bold);color:var(--muted)}
+.bar{display:flex;gap:4px;border-radius:2px;overflow:hidden}
+.bar b{background:var(--track)}.bar b.fav{background:var(--win)}
+.fit{overflow:hidden;text-overflow:ellipsis}
+
+/* 1 · Score bug: top left */
+#bug{left:64px;top:56px;width:900px}
+#bug .g{display:grid;grid-template-columns:1fr 1fr 150px}
+#bug .t{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px 18px;border-right:2px solid var(--line)}
+#bug .t b{display:block;font-size:var(--fs-o-t3)}
+#bug .t small{display:block;font:var(--fw-bold) var(--fs-o-sm) var(--mono);color:var(--muted);margin-top:5px;letter-spacing:.04em;white-space:nowrap}
+#bug .t .sc{font-size:var(--fs-o-t6);min-width:40px;text-align:right}
+#bug .t .sc.pre{font-size:var(--fs-o-t3);color:var(--muted)}
+#bug .clk{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:0 8px;text-align:center}
+#bug .clk .live{font-size:var(--fs-o-xs)}#bug .clk .meta{font-size:var(--fs-o-sm)}#bug .clk .dsp{font-size:var(--fs-o-t3)}
+#bug .strip{padding:10px 18px;border-top:2px solid var(--line)}
+#bug .strip .lbl{font-size:var(--fs-o-xs)}#bug .strip .dsp{font-size:var(--fs-o-t1)}
+#bug .strip .ok,#bug .strip .no{font-size:var(--fs-o-t1)}
+
+/* 2 · Ticker: full width, bottom. Pages through games instead of a constant scroll. */
+#tk{left:-2px;right:-2px;bottom:40px;height:88px;display:flex;border-radius:0;border-left:0;border-right:0;background:var(--bg2)}
+#tk .bc{display:flex;align-items:center;padding:0 26px;background:var(--bg);border-right:3px solid var(--signal);flex:none}
+#tk .bc .brand{font-size:var(--fs-o-2xl)}
+#tk .bc .lbl{font-size:var(--fs-o-xs);margin-left:16px}
+#tk .items{display:flex;flex:1;overflow:hidden;white-space:nowrap}
+#tk .it{display:flex;align-items:center;justify-content:center;gap:14px;padding:0 26px;border-right:2px solid var(--line);flex:none}
+#tk .items.paged .it{flex:1 0 auto}
+#tk .st{display:flex;flex-direction:column;align-items:center;gap:5px;font:var(--fw-bold) var(--fs-o-sm) var(--mono);letter-spacing:.08em;color:var(--faint);text-transform:uppercase;min-width:84px}
+#tk .st .live{font-size:var(--fs-o-xs)}
+#tk .tn{font-size:var(--fs-o-t2)}#tk .sc{font-size:var(--fs-o-t2);min-width:40px;text-align:right}
+#tk .rk{font:var(--fw-bold) var(--fs-o-xs) var(--mono);color:var(--muted);margin-right:-6px}
+#tk .md{font:var(--fw-bold) var(--fs-o-xs)/1.3 var(--mono);letter-spacing:.08em;color:var(--faint);text-transform:uppercase;margin-left:6px}
+#tk .md b{color:var(--text)}
+#tk .pg{display:flex;align-items:center;padding:0 22px;flex:none;font:var(--fw-bold) var(--fs-o-xs) var(--mono);color:var(--faint);letter-spacing:.08em}
+
+/* 3 · Matchup lower third: bottom left */
+#mu{left:64px;bottom:72px;width:1240px}
+#mu .strip{padding:14px 24px;border-bottom:2px solid var(--line)}
+#mu .strip .brand{font-size:var(--fs-o-lg)}#mu .strip .lbl{font-size:var(--fs-o-md);margin-left:18px}#mu .strip .meta{font-size:var(--fs-o-md);margin-left:auto}
+#mu .vs{display:grid;grid-template-columns:minmax(0,1fr) 220px minmax(0,1fr);align-items:center;padding:20px 28px 8px}
+#mu .tm{display:flex;align-items:center;gap:20px;min-width:0}#mu .tm.h{flex-direction:row-reverse;text-align:right}
+#mu .tm>div{min-width:0}
+#mu .tm b{display:block;font-size:var(--fs-o-t6)}
+#mu .tm small{display:block;font:var(--fw-bold) var(--fs-o-xl) var(--mono);color:var(--muted);margin-top:8px;letter-spacing:.04em;white-space:nowrap}
+#mu .mid{text-align:center}#mu .mid .meta{font-size:var(--fs-o-md)}#mu .mid b{display:block;font-size:var(--fs-o-t5);margin-top:8px}
+#mu .ch{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;padding:6px 28px 22px}
+#mu .ch .dsp{font-size:var(--fs-o-t7)}#mu .ch .mid2{text-align:center}#mu .ch .meta{font-size:var(--fs-o-xs);margin-bottom:10px}
+#mu .bar{height:14px}
+
+/* 4 · Final card: centre, for postgame segments */
+#fin{left:50%;top:50%;width:1000px;transform:translate(-50%,-50%)}
+#fin .hd{padding:18px 30px;border-bottom:2px solid var(--line)}
+#fin .hd .dsp{font-size:var(--fs-o-t4)}#fin .hd .meta{font-size:var(--fs-o-md);margin-left:auto}
+#fin .row{display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:center;gap:22px;padding:16px 30px;border-bottom:2px solid var(--line)}
+#fin .row b{display:block;font-size:var(--fs-o-t8)}
+#fin .row small{display:block;font:var(--fw-bold) var(--fs-o-lg) var(--mono);color:var(--muted);margin-top:6px;letter-spacing:.06em;text-transform:uppercase}
+#fin .row .sc{font-size:var(--fs-o-t9)}
+#fin .row.lo b,#fin .row.lo .sc{color:var(--muted)}
+#fin .ft{display:grid;grid-template-columns:1.5fr 1fr}
+#fin .ft>div{padding:18px 30px;display:flex;flex-direction:column;gap:10px;min-width:0}
+#fin .ft>div+div{border-left:2px solid var(--line)}
+#fin .ft .lbl{font-size:var(--fs-o-md)}
+#fin .ft .v{display:flex;align-items:baseline;gap:14px}#fin .ft .v .dsp{font-size:var(--fs-o-t4)}#fin .ft .v i{font-size:var(--fs-o-t3)}
+#fin .brandrow{padding:12px 30px;border-top:2px solid var(--line)}
+#fin .brandrow .brand{font-size:var(--fs-o-lg)}#fin .brandrow .meta{font-size:var(--fs-o-md);margin-left:auto;text-transform:none;letter-spacing:.02em}
