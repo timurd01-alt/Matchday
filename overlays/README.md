@@ -11,7 +11,20 @@ not published on matchdayterminal.com. Research behind it:
 
 Open <http://127.0.0.1:8797/overlays/studio.html>. In OBS add a Browser source
 for each overlay you want (Sources → + → Browser), paste its link from the
-studio, and set 1920 × 1080. TikTok LIVE Studio takes the same links.
+studio, and set 1920 × 1080.
+
+**TikTok LIVE (portrait).** Pick *Portrait · TikTok* under Screen in the studio:
+the links gain `canvas=portrait`, and each overlay is drawn for a 1080 × 1920
+canvas inside the area TikTok leaves clear (TikTok's header covers the top
+240 px, its comments and buttons the bottom 660 px, its side buttons 120 px at
+each edge). Set OBS's base and output to 1080 × 1920 and add the links at that
+size. Stream from OBS with a TikTok stream key, or in LIVE Studio add
+Sources → + → Link; if a Link source shows blank, run the overlays in OBS and
+add OBS's Virtual Camera to LIVE Studio instead.
+
+**Stream name.** The studio's *Stream name* (the `name=` option, up to 32
+characters) leads the ticker and the final card; Matchday stays credited
+beside it.
 
 ## What is on screen
 

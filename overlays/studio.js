@@ -10,6 +10,10 @@
   var gameSel = document.getElementById('game');
   var status = document.getElementById('status');
   var stage = document.getElementById('stage');
+  var preview = stage.closest('.sPreview');
+  var controls = document.querySelector('.sControls');
+  var canvas = 'landscape';
+  function portrait() { return canvas === 'portrait'; }
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function base() { return location.origin + '/overlays/'; }
@@ -19,6 +23,9 @@
     if (!document.getElementById('rankedOnly').checked) p.set('filter', 'all');
     var sec = document.getElementById('sec').value;
     if (sec !== '10') p.set('sec', sec);
+    if (portrait()) p.set('canvas', 'portrait');
+    var name = document.getElementById('name').value.replace(/\s+/g, ' ').trim().slice(0, 32);
+    if (name) p.set('name', name);
     var s = p.toString();
     return s ? '?' + s : '';
   }
@@ -33,10 +40,42 @@
       var src = f.getAttribute('data-layer') + '.html' + q;
       if (f.getAttribute('src') !== src) f.setAttribute('src', src);
     });
+    document.getElementById('dims').textContent = portrait() ? '1080 × 1920' : '1920 × 1080';
+    document.querySelectorAll('#canvas button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === canvas));
+    });
+    preview.classList.toggle('portrait', portrait());
+    scale();
+  }
+  // Portrait on a wide screen: the links sit beside the phone-shaped preview, under the
+  // TikTok steps. Anywhere narrower they keep their own panel below.
+  function place() {
+    var list = document.getElementById('links'), sources = document.querySelector('.sSources');
+    var group = document.getElementById('ttLinksGroup');
+    var beside = portrait() && window.innerWidth > 900 && document.querySelector('.tiktok').getBoundingClientRect().width >= 440;
+    if (beside) group.appendChild(list); else sources.appendChild(list);
+    group.hidden = !beside;
+    sources.hidden = beside;
   }
   function scale() {
-    var s = stage.clientWidth / 1920;
-    [].forEach.call(stage.querySelectorAll('iframe'), function (f) { f.style.transform = 'scale(' + s + ')'; });
+    var w = portrait() ? 1080 : 1920, h = portrait() ? 1920 : 1080;
+    stage.style.height = stage.style.width = '';
+    if (portrait() && window.innerWidth > 900) {
+      // A phone-shaped stage as tall as the controls beside it, so neither column ends early.
+      // Measured from the controls' own content: the panel itself stretches to match this one.
+      var label = preview.querySelector('.lbl');
+      var content = controls.lastElementChild.getBoundingClientRect().bottom - controls.getBoundingClientRect().top + 19;
+      var room = content - 38 - label.getBoundingClientRect().height - 12;
+      if (window.innerWidth < 1400) room = 640; // stacked: the controls are above, not beside
+      stage.style.height = Math.max(420, Math.round(room)) + 'px';
+      stage.style.width = Math.round(Math.max(420, room) * 9 / 16) + 'px';
+    }
+    var s = stage.clientWidth / w;
+    [].forEach.call(stage.querySelectorAll('iframe'), function (f) {
+      f.style.width = w + 'px'; f.style.height = h + 'px';
+      f.style.transform = 'scale(' + s + ')';
+    });
+    place();
   }
 
   function paint() {
@@ -112,7 +151,14 @@
     show[layer] = state.show[layer] === false;
     send({ show: show });
   });
-  ['chance', 'rankedOnly', 'sec'].forEach(function (id) { document.getElementById(id).addEventListener('change', links); });
+  ['chance', 'rankedOnly', 'sec', 'name'].forEach(function (id) { document.getElementById(id).addEventListener('change', links); });
+  // Typing a name updates the links once the typing stops, not on every key (each reloads the preview).
+  var typing = 0;
+  document.getElementById('name').addEventListener('input', function () { clearTimeout(typing); typing = setTimeout(links, 700); });
+  document.getElementById('canvas').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b) { canvas = b.getAttribute('data-v'); links(); }
+  });
   document.getElementById('links').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-copy]');
     if (!b) return;

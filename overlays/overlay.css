@@ -59,6 +59,7 @@ body.frame::after{content:"";position:absolute;z-index:0;left:8%;right:8%;top:58
 #tk .st .live{font-size:var(--fs-o-xs)}
 #tk .tn{font-size:var(--fs-o-t2)}#tk .sc{font-size:var(--fs-o-t2);min-width:40px;text-align:right}
 #tk .rk{font:var(--fw-bold) var(--fs-o-xs) var(--mono);color:var(--muted);margin-right:-6px}
+#tk .rk:empty{display:none}
 #tk .md{font:var(--fw-bold) var(--fs-o-xs)/1.3 var(--mono);letter-spacing:.08em;color:var(--faint);text-transform:uppercase;margin-left:6px}
 #tk .md b{color:var(--text)}
 #tk .pg{display:flex;align-items:center;padding:0 22px;flex:none;font:var(--fw-bold) var(--fs-o-xs) var(--mono);color:var(--faint);letter-spacing:.08em}
@@ -93,3 +94,43 @@ body.frame::after{content:"";position:absolute;z-index:0;left:8%;right:8%;top:58
 #fin .ft .v{display:flex;align-items:baseline;gap:14px}#fin .ft .v .dsp{font-size:var(--fs-o-t4)}#fin .ft .v i{font-size:var(--fs-o-t3)}
 #fin .brandrow{padding:12px 30px;border-top:2px solid var(--line)}
 #fin .brandrow .brand{font-size:var(--fs-o-lg)}#fin .brandrow .meta{font-size:var(--fs-o-md);margin-left:auto;text-transform:none;letter-spacing:.02em}
+
+/* Stream name (name=): leads the ticker and the final card; Matchday stays credited. */
+#tk .sd{display:contents}
+#tk .nm{display:flex;flex-direction:column;gap:5px;min-width:0;max-width:320px}
+#tk .nm b{font-size:var(--fs-o-t1);letter-spacing:.01em;text-transform:none;color:var(--text)}
+#tk .nm small{font:var(--fw-bold) var(--fs-o-xs) var(--mono);letter-spacing:.1em;color:var(--signal)}
+#fin .brandrow .nm{font-size:var(--fs-o-t1);min-width:0;max-width:380px}
+
+/* Portrait (canvas=portrait): a 1080x1920 canvas for TikTok LIVE. TikTok draws its
+   header over the top 240px, its comments and buttons over the bottom 660px, and
+   its side buttons over 120px at each edge, so every overlay stays inside the clear
+   840x1020 area between them (x 120-960, y 240-1260). */
+body.portrait{width:1080px;height:1920px}
+body.portrait #bug{left:120px;top:240px;width:840px}
+body.portrait #bug .g{grid-template-columns:minmax(0,1fr) 170px}
+body.portrait #bug .t{grid-column:1}
+body.portrait #bug .t:first-child{border-bottom:2px solid var(--line)}
+body.portrait #bug .clk{grid-column:2;grid-row:1/3}
+body.portrait #tk{left:120px;right:auto;top:538px;bottom:auto;width:840px;height:auto;border:2px solid var(--line);border-radius:var(--r)}
+body.portrait #tk .bc{padding:0 18px}
+body.portrait #tk .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:20px;row-gap:8px;padding:14px 22px;justify-content:stretch}
+body.portrait #tk .st{grid-row:1/3}
+body.portrait #tk .sd{display:grid;grid-template-columns:24px 38px minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0}
+body.portrait #tk .rk,body.portrait #tk .rk:empty{display:block;margin:0;text-align:right}
+body.portrait #tk .sd .tn{overflow:hidden;text-overflow:ellipsis}
+body.portrait #tk .sd .sc{margin-left:auto}
+body.portrait #tk .md{grid-column:3;grid-row:1/3;margin-left:0}
+body.portrait #mu{left:120px;bottom:660px;width:840px}
+body.portrait #mu .strip .lbl{display:none}
+body.portrait #mu .vs{grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);padding:22px 24px 8px}
+body.portrait #mu .tm,body.portrait #mu .tm.h{flex-direction:column;text-align:center;gap:12px}
+body.portrait #mu .tm>div{width:100%}
+body.portrait #mu .tm b{font-size:var(--fs-o-t4)}
+body.portrait #mu .tm small{font-size:var(--fs-o-md)}
+body.portrait #mu .ch{gap:18px;padding:8px 24px 22px}
+body.portrait #mu .ch .dsp{font-size:var(--fs-o-t5)}
+body.portrait #fin{top:750px;width:840px}
+body.portrait #fin .row b{font-size:var(--fs-o-t6)}
+body.portrait #fin .hd .sp{display:none}
+body.portrait #fin .brandrow .nm~.meta{display:none}

@@ -15,9 +15,9 @@ img{display:block}
 .sStatus{font:var(--fw-bold) var(--fs-s-xs) var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
 .sStatus.ok{color:var(--win)}.sStatus.bad{color:var(--loss)}
 .sMain{max-width:1400px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 48px;display:flex;flex-direction:column;gap:20px}
-.sHead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sHead{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
 .sHead h1{font:var(--fw-bold) var(--fs-s-page)/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
-.sTag{font:var(--fw-bold) var(--fs-s-xs) var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.sScreen{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .sGrid{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:20px;align-items:stretch}
 .sPanel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
 .sControls{display:flex;flex-direction:column;gap:18px}
@@ -54,5 +54,34 @@ select{min-height:40px;width:100%;padding:0 10px;border:1px solid var(--line);ba
 .link input{min-height:38px;width:100%;padding:0 10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:var(--fw-medium) var(--fs-s-sm) var(--mono)}
 .link button{min-height:38px;padding:0 14px;border:0;background:var(--signal);color:var(--bg);cursor:pointer;font:var(--fw-bold) var(--fs-s-xs) var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .seg button:focus-visible,.air button:focus-visible,select:focus-visible,.link input:focus-visible,.link button:focus-visible,.opts input:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
-@media (max-width:900px){.sGrid{grid-template-columns:1fr}.links{grid-template-columns:1fr}}
+/* Stream name */
+.opts label.name{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.opts label.name input{width:100%;height:36px;padding:0 10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:var(--fw-medium) var(--fs-s-md) var(--sans);accent-color:auto}
+.opts label.name input:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+/* Portrait: a phone-shaped stage, TikTok's covered areas shaded, setup steps beside it. */
+.pvBody{display:flex;flex-direction:column;flex:1;min-height:0}
+.zone,.tiktok{display:none}
+.sPreview.portrait .pvBody{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:stretch}
+.sPreview.portrait .stage{aspect-ratio:9/16}
+.sPreview.portrait .zone{display:flex;position:absolute;z-index:3;align-items:center;justify-content:center;padding:4px;background:rgba(7,10,15,.66);
+  font:var(--fw-bold) var(--fs-s-xs) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:center}
+.zTop{left:0;right:0;top:0;height:12.5%}
+.zBottom{left:0;right:0;bottom:0;height:34.375%}
+.zLeft{left:0;top:12.5%;bottom:34.375%;width:11.111%}
+.zRight{right:0;top:12.5%;bottom:34.375%;width:11.111%}
+.sPreview.portrait .tiktok{display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-width:0}
+.ttGroup{display:flex;flex-direction:column;gap:12px}
+.ttGroup[hidden]{display:none}
+.tiktok ol{display:flex;flex-direction:column;gap:12px;padding-left:22px;font:var(--fw-medium) var(--fs-s-md)/1.5 var(--sans);color:var(--muted)}
+.tiktok ol b{display:block;font:var(--fw-bold) var(--fs-s-lg)/1.1 var(--display);color:var(--text);margin-bottom:2px}
+.tiktok ol li::marker{font:var(--fw-bold) var(--fs-s-sm) var(--mono);color:var(--signal)}
+.tiktok .links{grid-template-columns:1fr;gap:10px}
+.sSources[hidden]{display:none}
+.tiktok .key{display:flex;gap:10px;align-items:flex-start;font:var(--fw-medium) var(--fs-s-sm)/1.5 var(--sans);color:var(--muted)}
+.tiktok .sw{flex:none;width:18px;height:18px;margin-top:2px;border:1px solid var(--line);background:rgba(7,10,15,.66)}
+/* Below 1400px a 16:9 preview beside the controls would end far above them: stack instead,
+   with the controls in two columns. */
+@media (max-width:1399px){.sGrid{grid-template-columns:1fr}}
+@media (min-width:901px) and (max-width:1399px){.sControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;align-items:start}}
+@media (max-width:900px){.sGrid{grid-template-columns:1fr}.links{grid-template-columns:1fr}.sPreview.portrait .pvBody{grid-template-columns:1fr}.sPreview.portrait .stage{width:min(100%,360px);justify-self:center}}
 @media (max-width:520px){.link{grid-template-columns:1fr auto}.link b{grid-column:1/-1}}

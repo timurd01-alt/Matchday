@@ -10,6 +10,7 @@ takes orders only from its own studio page.
 import http.client
 import json
 import pathlib
+import re
 import threading
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -198,6 +199,49 @@ class PageTests(unittest.TestCase):
     def test_a_test_feed_may_only_be_local(self):
         script = self._read("overlay.js")
         self.assertIn(r"/^http:\/\/(127\.0\.0\.1|localhost):\d+\//", script)
+
+    def test_portrait_keeps_every_overlay_in_tiktoks_clear_area(self):
+        # TikTok LIVE covers the top 240px, the bottom 660px and 120px at each side of
+        # a 1080x1920 canvas; every portrait panel must sit in the 840x1020 between.
+        css = self._read("overlay.css")
+        self.assertIn("body.portrait{width:1080px;height:1920px}", css)
+
+        def rule(panel):
+            found = re.search(r"body\.portrait #" + panel + r"\{([^}]*)\}", css)
+            self.assertIsNotNone(found, panel)
+            return dict(re.findall(r"(left|top|bottom|width):(\d+)px", found.group(1)))
+
+        for panel in ("bug", "tk", "mu", "fin"):
+            box = rule(panel)
+            with self.subTest(panel=panel):
+                self.assertLessEqual(int(box["width"]), 840)
+                if panel == "fin":  # centred on the clear area: 240 + 1020 / 2
+                    self.assertEqual(int(box["top"]), 750)
+                    continue
+                self.assertGreaterEqual(int(box["left"]), 120)
+                self.assertLessEqual(int(box["left"]) + int(box["width"]), 960)
+                if "top" in box:
+                    self.assertGreaterEqual(int(box["top"]), 240)
+                if "bottom" in box:
+                    self.assertGreaterEqual(int(box["bottom"]), 660)
+
+    def test_stream_name_is_capped_and_always_escaped(self):
+        script = self._read("overlay.js")
+        self.assertRegex(script, r"name: String\(q\.get\('name'\) \|\| ''\).*\.slice\(0, 32\)")
+        drawn = [m.start() for m in re.finditer(r"opt\.name", script)]
+        self.assertTrue(drawn)
+        for at in drawn:
+            before = script[max(0, at - 4):at]
+            # Either a condition (opt.name ? ...) or wrapped in esc(); never raw markup.
+            with self.subTest(at=at):
+                self.assertTrue(before.endswith("esc(") or script[at:at + 12].startswith("opt.name ?"), script[at - 40:at + 20])
+
+    def test_studio_offers_the_portrait_canvas_and_a_stream_name(self):
+        markup, script = self._read("studio.html"), self._read("studio.js")
+        self.assertIn('data-v="portrait"', markup)
+        self.assertIn('id="name" type="text" maxlength="32"', markup)
+        self.assertIn("p.set('canvas', 'portrait')", script)
+        self.assertIn("p.set('name', name)", script)
 
     def test_copy_avoids_betting_words(self):
         for name in ("overlay.js", "studio.js", "studio.html"):
