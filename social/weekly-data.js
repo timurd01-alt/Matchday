@@ -2,10 +2,10 @@
 // Every number here comes from trdlab_picks.json, filtered to the
 // current playing week. Regenerate with: python social_export.py --js
 window.MATCHDAY_SOCIAL = {
-  "week": "WEEK OF DEC 07",
+  "week": "WEEK OF DEC 08",
   "season": "2026 SEASON",
   "published": "2026-12-06",
-  "generated_at": "2026-12-07T03:52:47Z",
+  "generated_at": "2026-12-08T23:53:13Z",
   "logos": {
     "Georgia Bulldogs": "logos/georgia.png",
     "GEORGIA": "logos/georgia.png",
@@ -40,7 +40,7 @@ window.MATCHDAY_SOCIAL = {
     "Tennessee Volunteers": "logos/tennessee.png",
     "TENNESSEE": "logos/tennessee.png",
     "Tennessee": "logos/tennessee.png",
-    "Texas Tech Red Raiders": "logos/texas.png",
+    "Texas Tech Red Raiders": "logos/texasTech.png",
     "TEXAS TECH": "logos/texasTech.png",
     "Texas Tech": "logos/texasTech.png",
     "Iowa Hawkeyes": "logos/iowa.png",
@@ -77,16 +77,11 @@ window.MATCHDAY_SOCIAL = {
     "Northwestern Wildcats": "logos/northwestern.png",
     "NORTHWESTERN": "logos/northwestern.png",
     "Northwestern": "logos/northwestern.png",
-    "Army Black Knights": "logos/army.png",
-    "ARMY BLACK": "logos/army.png",
-    "Army Black": "logos/army.png",
-    "Western Carolina Catamounts": "logos/westernCarolina.png",
-    "WESTERN CAROLINA CATAMOUNTS": "logos/westernCarolina.png",
-    "Southern Virginia Knights": "logos/southern.png",
-    "SOUTHERN VIRGINIA": "logos/southern.png",
-    "Southern Virginia": "logos/southern.png",
-    "VMI Keydets": "logos/vmi.png",
-    "VMI KEYDETS": "logos/vmi.png"
+    "Duke Blue Devils": "logos/duke.png",
+    "DUKE": "logos/duke.png",
+    "Duke": "logos/duke.png",
+    "UCF Knights": "logos/ucf.png",
+    "UCF": "logos/ucf.png"
   },
   "top25": [
     [
@@ -202,24 +197,38 @@ window.MATCHDAY_SOCIAL = {
   "slate": [
     {
       "rank": 1,
-      "away": "YORK (NY)",
-      "home": "ARMY BLACK",
-      "time": "MON · 6:00 PM ET",
-      "hook": "MON KICKOFF"
+      "away": "OHIO STATE",
+      "home": "NOTRE DAME",
+      "time": "SAT · 2:30 PM ET",
+      "hook": "#3 vs #2"
     },
     {
       "rank": 2,
-      "away": "SOUTHERN VIRGINIA",
-      "home": "WESTERN CAROLINA CATAMOUNTS",
-      "time": "MON · 11:00 AM ET",
-      "hook": "MON KICKOFF"
+      "away": "MIAMI",
+      "home": "TEXAS",
+      "time": "SAT · 5:30 PM ET",
+      "hook": "#5 vs #6"
     },
     {
       "rank": 3,
-      "away": "CHRISTENDOM CRUSADERS",
-      "home": "VMI KEYDETS",
-      "time": "MON · 6:00 PM ET",
-      "hook": "MON KICKOFF"
+      "away": "USC",
+      "home": "TEXAS TECH",
+      "time": "SUN · 2:00 PM ET",
+      "hook": "#16 vs #12"
+    },
+    {
+      "rank": 4,
+      "away": "GEORGIA",
+      "home": "DUKE",
+      "time": "TUE · 9:00 PM ET",
+      "hook": "RANKED #1 ON THE ROAD"
+    },
+    {
+      "rank": 5,
+      "away": "UCF",
+      "home": "INDIANA",
+      "time": "SAT · 12:00 PM ET",
+      "hook": "RANKED #7 AT HOME"
     }
   ]
 };

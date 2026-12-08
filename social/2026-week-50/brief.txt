@@ -1,6 +1,6 @@
-COLLEGE MATCHDAY -- WEEK OF 2026-12-07
-Games from 2026-12-07T03:52Z to 2026-12-07T23:59Z (UTC).
-3 of 373 picks in the handoff fall in this window; the rest are later dates and are excluded.
+COLLEGE MATCHDAY -- WEEK OF 2026-12-08
+Games from 2026-12-08T23:53Z to 2026-12-14T23:59Z (UTC).
+269 of 330 picks in the handoff fall in this window; the rest are later dates and are excluded.
 Ratings published 2026-12-06 -- Opponent-adjusted scoring margin.
 
 == TOP 25 ==
@@ -33,9 +33,16 @@ Ratings published 2026-12-06 -- Opponent-adjusted scoring margin.
 
 == THIS WEEK'S GAMES ==
 DAY   HOME                             AWAY                             MODEL    MARKET   PICK
-Mon   Army Black Knights               York (NY) Cardinals              98.6%    --       Army Black Knights
-Mon   Western Carolina Catamounts      Southern Virginia Knights        100.0%   --       Western Carolina Catamounts
-Mon   VMI Keydets                      Christendom Crusaders            99.7%    --       VMI Keydets
+Sat   #2 Notre Dame Fighting Irish     #3 Ohio State Buckeyes           55.2%    --       Ohio State Buckeyes
+Sat   #6 Texas Longhorns               #5 Miami Hurricanes              52.7%    --       Miami Hurricanes
+Sun   #12 Texas Tech Red Raiders       #16 USC Trojans                  58.2%    --       Texas Tech Red Raiders
+Wed   Duke Blue Devils                 #1 Georgia Bulldogs              88.8%    --       Duke Blue Devils
+Sat   #7 Indiana Hoosiers              UCF Knights                      80.3%    --       Indiana Hoosiers
+Sun   #1 Georgia Bulldogs              Alabama A&M Bulldogs             95.6%    --       Georgia Bulldogs
+Wed   #2 Notre Dame Fighting Irish     Long Island University Sharks    97.4%    --       Notre Dame Fighting Irish
+Wed   #4 Wake Forest Demon Deacons     Hampton Pirates                  96.5%    --       Wake Forest Demon Deacons
+Sat   Purdue Boilermakers              #11 Tennessee Volunteers         64.7%    --       Tennessee Volunteers
+Wed   #6 Texas Longhorns               Jackson State Tigers             99.9%    --       Texas Longhorns
 
 == UPSET WATCH ==
 No game this week has the model backing a side the market has as an underdog.
