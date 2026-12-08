@@ -4299,3 +4299,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .gamesSupportGrid.fewComparisons>.gamesSideCol>.gamesRecord{padding:0 2px!important;border:0!important;margin:0}
 #view-home .gamesSupportGrid.fewComparisons>.gamesSideCol>.gamesBracket{flex:none}
 @media(max-width:899px){#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol{row-gap:22px}#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol>.gamesRecord+.gamesRecord{border-top:1px solid var(--line)!important;padding-top:18px!important}}
+/* Build 1207C: when the only priced game is the featured game, the list is
+   left out; a plain link to every game sits under the featured card. */
+#view-home .gamesFeaturedAll{display:inline-flex;align-items:center;gap:8px;margin-top:10px}
