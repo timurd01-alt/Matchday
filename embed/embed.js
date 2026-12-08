@@ -59,9 +59,33 @@
     return '<div class="ft"><img src="mark-64.png" alt="" width="22" height="22"><b>Matchday</b>' +
       '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + ' →</a></div>';
   }
+  function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); }); }
+  function lum(c) {
+    var v = c.map(function (x) { x /= 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
+  function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  // An embedder's accent colours labels and links, which are small text: it is
+  // moved toward black (light theme) or white (dark) until it reads at 4.5:1.
+  function readable(hex) {
+    var bg = theme === 'light' ? [255, 255, 255] : [18, 24, 33], to = theme === 'light' ? [0, 0, 0] : [255, 255, 255];
+    var c = rgb(hex);
+    for (var t = 0; t <= 1.0001; t += 0.05) {
+      var m = c.map(function (x, i) { return Math.round(x + (to[i] - x) * t); });
+      if (contrast(m, bg) >= 4.5) return '#' + m.map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    }
+    return theme === 'light' ? '#000000' : '#ffffff';
+  }
   function shell(inner) {
     root.innerHTML = '<div class="W' + (theme === 'light' ? ' light' : '') + '">' + inner + '</div>';
-    if (accent) root.firstChild.style.setProperty('--signal', accent);
+    if (accent) root.firstChild.style.setProperty('--signal', readable(accent));
+  }
+  // The game card's header stacks, with the title on one line: the featured
+  // game changes every day, and an embed's iframe height is fixed when the code
+  // is copied, so the card must be the same height for every matchup.
+  function stackHead(label, ttl, meta) {
+    return '<div class="hd stack"><div class="lbl">' + esc(label) + '</div><div class="ttl" title="' + esc(ttl) + '">' + esc(ttl) + '</div>' +
+      '<div class="meta">' + (meta ? esc(meta) : '&nbsp;') + '</div></div>';
   }
   function head(label, ttl, meta) {
     return '<div class="hd"><div><div class="lbl">' + esc(label) + '</div><div class="ttl">' + esc(ttl) + '</div></div>' +
@@ -69,9 +93,13 @@
   }
   function empty(text) {
     shell('<div class="hd"><div><div class="lbl">' + esc(title || LABELS[sport]) + '</div></div></div>' +
-      '<p class="empty">' + esc(text) + '</p>' + footer('Matchday', SITE));
+      '<p class="empty">' + esc(text) + '</p>' +
+      (rawSrc ? '<div class="ft own"><a href="' + SITE + 'embed/" target="_blank" rel="noopener">Matchday widget →</a></div>' : footer('Matchday', SITE)));
   }
-  function done() { document.body.setAttribute('data-ready', '1'); }
+  function done() {
+    var mark = function () { document.body.setAttribute('data-ready', '1'); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(mark, mark); else mark();
+  }
 
   /* ---------------------------------------------------------------- ratings */
   function ratingsView(data) {
@@ -107,11 +135,11 @@
     var favAway = g.pct_away >= g.pct_home;
     function side(t, cls) {
       var sub = (t.rank ? '#' + esc(t.rank) + (t.record && !hide.record ? ' · ' : '') : '') + (hide.record ? '' : esc(t.record));
-      return '<div class="tm ' + cls + '">' + logo(t) + '<b title="' + esc(t.name) + '">' + esc(t.short) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+      return '<div class="tm ' + cls + '">' + logo(t) + '<b title="' + esc(t.name) + '">' + esc(t.short) + '</b><small>' + (sub || '&nbsp;') + '</small></div>';
     }
     var proj = (!hide.proj && g.proj_away != null && g.proj_home != null) ? '<div class="meta">Projected</div><b>' + esc(g.proj_away) + '–' + esc(g.proj_home) + '</b>' : '';
     var a = g.pct_away.toFixed(1), h = g.pct_home.toFixed(1);
-    shell(head(data.label, title || (g.away.short + ' at ' + g.home.short), g.kickoff ? day(g.kickoff, true) : '') +
+    shell(stackHead(data.label, title || (g.away.short + ' at ' + g.home.short), g.kickoff ? day(g.kickoff, true) : '') +
       '<div class="vs">' + side(g.away, 'a') + '<div class="mid">' + proj + '</div>' + side(g.home, 'h') + '</div>' +
       '<div class="chance"><div class="pcts"><b class="' + (favAway ? 'fav' : 'oth') + '">' + a + '%</b>' +
       '<span class="meta">Win chance</span><b class="' + (favAway ? 'oth' : 'fav') + '">' + h + '%</b></div>' +
@@ -228,12 +256,19 @@
     var cD = pickCol(h, ['date', 'kickoff', 'tipoff', 'time', 'start']);
     var cRa = pickCol(h, ['awayrank']), cRh = pickCol(h, ['homerank']);
     var cWa = pickCol(h, ['awayrecord']), cWh = pickCol(h, ['homerecord']);
-    var pa = cPa ? num(r[cPa]) : null, ph = cPh ? num(r[cPh]) : null;
-    if (pa != null && pa <= 1 && (ph == null || ph <= 1)) { pa *= 100; if (ph != null) ph *= 100; }
-    else if (ph != null && ph <= 1 && pa == null) ph *= 100;
-    if (pa == null && ph != null) pa = 100 - ph;
-    if (ph == null && pa != null) ph = 100 - pa;
-    if (!cA || !cH || !r[cA] || !r[cH] || pa == null || pa < 0 || pa > 100) return { label: LABELS[sport], games: [] };
+    // "62%" and "62" are percent; 0.62 is a share. Both chances must be 0-100
+    // and, when both are given, add up to 100.
+    function chance(v) {
+      var x = num(v);
+      if (x == null) return null;
+      return /%/.test(String(v)) || x > 1 ? x : x * 100;
+    }
+    var pa = cPa ? chance(r[cPa]) : null, ph = cPh ? chance(r[cPh]) : null;
+    if (!cA || !cH || !r[cA] || !r[cH] || (pa == null && ph == null)) return { label: LABELS[sport], games: [] };
+    if (pa == null) pa = 100 - ph;
+    if (ph == null) ph = 100 - pa;
+    if (pa < 0 || pa > 100 || ph < 0 || ph > 100 || Math.abs(pa + ph - 100) > 1)
+      throw new Error('The two win chances must each be between 0 and 100% and add up to 100%.');
     function team(name, rank, rec) {
       name = clean(name);
       var rk = rank ? parseInt(rank, 10) : NaN;

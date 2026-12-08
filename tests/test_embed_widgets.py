@@ -180,6 +180,32 @@ class PageTests(unittest.TestCase):
         self.assertIn("var load = rawSrc ? loadOwn()", script)
         self.assertIn("if (!src) return Promise.reject", script)
 
+    def test_the_game_card_is_the_same_height_for_every_matchup(self):
+        # The featured game changes daily but the embed code fixes the iframe's
+        # height when it is copied: a long matchup that wrapped to a second line
+        # was cut off on the embedder's page (measured 2026-12-07: 335-473px at
+        # 320 wide; one height, 332px, after this change).
+        script, css = self._read("embed.js"), self._read("embed.css")
+        self.assertIn("shell(stackHead(", script)
+        self.assertIn(".hd.stack .lbl,.hd.stack .ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}", css)
+        self.assertIn("<small>' + (sub || '&nbsp;') + '</small></div>'", script)
+        # The builder measures once data-ready is set, so it waits for the fonts.
+        self.assertIn("document.fonts.ready.then(mark, mark)", script)
+
+    def test_an_embedders_accent_stays_readable(self):
+        script = self._read("embed.js")
+        self.assertIn("contrast(m, bg) >= 4.5", script)
+        self.assertIn("style.setProperty('--signal', readable(accent))", script)
+
+    def test_own_win_chances_must_be_percentages_that_add_up(self):
+        script = self._read("embed.js")
+        self.assertIn("/%/.test(String(v)) || x > 1 ? x : x * 100", script)  # "1%" is 1, not 100
+        self.assertIn("Math.abs(pa + ph - 100) > 1", script)
+
+    def test_an_error_never_credits_the_named_source(self):
+        script = self._read("embed.js")
+        self.assertIn("(rawSrc ? '<div class=\"ft own\"><a href=\"' + SITE + 'embed/\"", script)
+
     def test_widget_copy_avoids_betting_words(self):
         script = self._read("embed.js").lower()
         for word in ("odds", "spread", "moneyline", "bet ", "price"):
