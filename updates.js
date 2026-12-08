@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1208A",
+  "tag": "Maintenance",
+  "title": "Tidier code repository",
+  "items": [
+   "Removed old work branches and unused, unpublished files from the public code repository. Nothing on the site changes."
+  ]
+ },
+ {
   "date": "Build 1207C",
   "tag": "Fix",
   "title": "Home: featured game no longer repeated in the differences list",
