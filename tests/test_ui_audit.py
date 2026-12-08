@@ -343,8 +343,8 @@ class CssMinifyTests(unittest.TestCase):
     def test_deploy_strips_the_shipped_stylesheets(self):
         workflow = (Path(__file__).resolve().parent.parent
                     / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
-        self.assertIn("python css_minify.py _site/*.css", workflow)
-        self.assertLess(workflow.index("python css_minify.py _site/*.css"),
+        self.assertIn("python pipeline/css_minify.py _site/*.css", workflow)
+        self.assertLess(workflow.index("python pipeline/css_minify.py _site/*.css"),
                         workflow.index("upload-pages-artifact"))
 
 

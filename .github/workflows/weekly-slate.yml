@@ -56,12 +56,12 @@ jobs:
       # --js also regenerates social/weekly-data.js, the canvas graphics'
       # input, so the rendered cards cannot drift from the week's numbers.
       - name: Export the week's numbers
-        run: python social_export.py --games "${{ inputs.games || '10' }}" --upsets "${{ inputs.upsets || '3' }}" --js
+        run: python pipeline/social_export.py --games "${{ inputs.games || '10' }}" --upsets "${{ inputs.upsets || '3' }}" --js
 
       # Printed into the run log as well as committed, so the numbers can be
       # read straight off the Actions page without cloning anything.
       - name: Show the brief in the run log
-        run: python social_export.py --print
+        run: python pipeline/social_export.py --print
 
       - name: Commit the week's numbers
         run: |

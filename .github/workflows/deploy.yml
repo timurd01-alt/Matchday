@@ -115,7 +115,7 @@ jobs:
         run: python -m unittest discover -p "test_*.py"
 
       - name: Recover published last-good fixtures after a cold cache miss
-        run: python recover_published_data.py
+        run: python pipeline/recover_published_data.py
 
       - name: Write private keys from secrets (never committed)
         run: |
@@ -129,13 +129,13 @@ jobs:
 
       # updates.js is generated from updates/*.json and committed only so a
       # plain static file server works locally. Regenerating here means a
-      # forgotten `python build_updates.py` can never ship a stale release-note
+      # forgotten `python pipeline/build_updates.py` can never ship a stale release-note
       # list or a stale build label (both are now derived from the newest
       # entry), and --check fails loudly if the committed copy had drifted.
       - name: Verify and rebuild release notes
         run: |
-          python build_updates.py --check || echo "::warning::updates.js was out of sync with updates/; rebuilding"
-          python build_updates.py
+          python pipeline/build_updates.py --check || echo "::warning::updates.js was out of sync with updates/; rebuilding"
+          python pipeline/build_updates.py
 
       # Stadium coordinates for the weather lookup. One licensed CFBD call the
       # first time, then skipped forever -- stadiums do not move. Without it
@@ -144,7 +144,7 @@ jobs:
       # is an absent enrichment, not a reason to stop deploying picks.
       - name: Recover durable NCAAF venue coordinates
         continue-on-error: true
-        run: python refresh_ncaaf_venues.py
+        run: python pipeline/refresh_ncaaf_venues.py
 
       - name: Fetch one adaptive round for all sports
         if: github.event_name != 'push'
@@ -154,9 +154,9 @@ jobs:
           FORCE_REBUILD: ${{ github.event_name == 'workflow_dispatch' && inputs.force_rebuild && 'true' || 'false' }}
         run: |
           if [ "$FORCE_REBUILD" = "true" ]; then
-            python multi_fetch.py --once --force
+            python pipeline/multi_fetch.py --once --force
           else
-            python multi_fetch.py --once
+            python pipeline/multi_fetch.py --once
           fi
 
       - name: Report degraded provider refresh without blocking site deployment
@@ -175,17 +175,17 @@ jobs:
       - name: Refresh basketball box scores
         if: github.event_name != 'push'
         continue-on-error: true
-        run: python basketball_research.py
+        run: python pipeline/basketball_research.py
 
       - name: Rebuild the TRDLab repair layer from the committed handoff
-        run: python build_cfb_snapshot.py
+        run: python pipeline/build_cfb_snapshot.py
 
       # The snapshot holds only the current ratings edition, so each one is
       # recorded here before the next replaces it. Team pages draw the rating
       # line from this file; it never fails the deploy.
       - name: Record the ratings edition in the rating history
         continue-on-error: true
-        run: python rating_history.py
+        run: python pipeline/rating_history.py
 
       # Both product loops run before next_task.py so their reports are on
       # disk when it ranks. Neither can fail the build: an undersized tap
@@ -196,7 +196,7 @@ jobs:
       - name: Audit the shipped interface against accessibility rules
         if: github.event_name != 'push'
         continue-on-error: true
-        run: python ui_audit.py --output ui_audit_report.json
+        run: python pipeline/ui_audit.py --output ui_audit_report.json
 
       # Runs after every report step above so it ranks this run's evidence.
       # Never blocks the build.
@@ -206,12 +206,12 @@ jobs:
       - name: Report provider spend this period
         if: github.event_name != 'push'
         continue-on-error: true
-        run: python provider_quota.py --usage
+        run: python pipeline/provider_quota.py --usage
 
       - name: Rank the next task from accumulated evidence
         if: github.event_name != 'push'
         continue-on-error: true
-        run: python next_task.py --output next_task.json
+        run: python pipeline/next_task.py --output next_task.json
 
       # The one step that answers "did this run actually publish current data?"
       #
@@ -232,10 +232,10 @@ jobs:
         if: github.event_name != 'push'
         id: freshness
         continue-on-error: true
-        run: python data_freshness.py --output data_freshness_report.json --github
+        run: python pipeline/data_freshness.py --output data_freshness_report.json --github
 
       - name: Populate authorized research reasoning into cached fixtures
-        run: python populate_research_signals.py
+        run: python pipeline/populate_research_signals.py
 
       # Zero provider calls: re-reads the committed handoff's football results,
       # so any game the hourly hook missed (a skipped fetch, a quota hold)
@@ -244,7 +244,7 @@ jobs:
       - name: Fill archive gaps from the engine handoff
         if: github.event_name != 'push'
         continue-on-error: true
-        run: python archive_backfill.py --source handoff
+        run: python pipeline/archive_backfill.py --source handoff
 
       - name: Commit durable generated files back to the repo
         if: github.event_name != 'push'
@@ -351,14 +351,14 @@ jobs:
         if: github.event_name != 'push'
         continue-on-error: true
         timeout-minutes: 5
-        run: python live_ids.py season
+        run: python pipeline/live_ids.py season
 
       - name: Assemble public site (curated allowlist only)
         run: |
           rm -f config_keys.py
           mkdir -p _site
           # team-form-history.js supplies all archived current-season finals.
-          python build_team_form.py _site
+          python pipeline/build_team_form.py _site
           cp index.html styles.css bracketology.css research-signals.css article-links.js translations.js updates.js legal.html qa.html roadmap.html manifest.json _site/
           cp robots.txt sitemap.xml _site/
           # TRDLab owns this handoff. Missing data stays visibly unavailable.
@@ -382,13 +382,13 @@ jobs:
           for data_file in data_ncaaf.json data_ncaam.json; do
             comp="${data_file#data_}"
             comp="${comp%.json}"
-            [ ! -f "$data_file" ] || python build_public_payload.py "$data_file" "_site/$data_file" "$comp"
+            [ ! -f "$data_file" ] || python pipeline/build_public_payload.py "$data_file" "_site/$data_file" "$comp"
           done
           # Failure tracebacks stay in the private Actions cache/log. Publishing
           # internal paths and provider error bodies to the public site creates
           # avoidable information disclosure even after credential scrubbing.
           # Builds reactions-data.js and only explicitly published article HTML.
-          python build_reactions.py --output _site
+          python pipeline/build_reactions.py --output _site
           cp reactions.css app-reactions.js _site/
           mkdir -p _site/posts
           python - <<'EOF'
@@ -429,12 +429,12 @@ jobs:
           # sitemap is copied because it appends to it. A failure here must
           # not take the app down with it, so it warns instead of failing.
           # Also writes _site/team_extras_ncaaf.json and team_extras_ncaam.json for the app's Teams view.
-          python build_static_pages.py _site || echo "::warning::static pages were not built; the app itself is unaffected"
+          python pipeline/build_static_pages.py _site || echo "::warning::static pages were not built; the app itself is unaffected"
           # Bowl season for the CFP Playoff tab: every FBS bowl from NCAA.com's
           # free postseason board (no provider quota). Empty until the
           # pairings are announced; the tab draws nothing for an empty file.
           # Writes _site/bowls_ncaaf.json.
-          python bowl_slate.py _site || echo "::warning::bowl slate was not built; the CFP tab simply omits it"
+          python pipeline/bowl_slate.py _site || echo "::warning::bowl slate was not built; the CFP tab simply omits it"
 
       - name: Stamp asset URLs with this commit's SHA (cache-busting)
         run: |
@@ -444,7 +444,7 @@ jobs:
       # copy without them (css_minify.py says what is removed and why that is
       # safe). ui_audit's render budget measures this same output.
       - name: Strip comments from the shipped stylesheets
-        run: python css_minify.py _site/*.css
+        run: python pipeline/css_minify.py _site/*.css
 
       # v3's action.yml internally calls actions/upload-artifact@v4 (an
       # unpinned tag) to build the artifact -- fine on its own, but the repo's

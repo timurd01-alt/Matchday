@@ -38,7 +38,7 @@ import os
 import pathlib
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 UNSCORED_GRACE_HOURS = 6       # a game this long past kickoff should be final
 MAX_UNSCORED = 2               # one postponement is not a missing week
 MAX_RECORD_MISMATCHES = 2

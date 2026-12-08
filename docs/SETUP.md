@@ -39,20 +39,20 @@ These are the only sports. Coverage within a sport still varies by provider, sea
 Run one competition directly:
 
 ```powershell
-python fetch_data.py --ncaaf
-python fetch_data.py --ncaam
+python pipeline/fetch_data.py --ncaaf
+python pipeline/fetch_data.py --ncaam
 ```
 
 Run one adaptive round for every public competition:
 
 ```powershell
-python multi_fetch.py --once
+python pipeline/multi_fetch.py --once
 ```
 
 Run the local adaptive scheduler:
 
 ```powershell
-python multi_fetch.py
+python pipeline/multi_fetch.py
 ```
 
 The production workflow runs hourly. The scheduler may use longer caches for distant fixtures or dormant seasons, but checks result-pending and near-kickoff competitions hourly. Browser reloads cannot make an upstream provider publish a result sooner.

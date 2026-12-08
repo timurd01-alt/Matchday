@@ -54,7 +54,7 @@ tick *ignore schedule* to post outside the slots; the caps still apply.
    `TIKTOK_CLIENT_SECRET` as secrets, then on your own machine:
 
    ```bash
-   python social_publish.py tiktok-auth --redirect-uri https://YOUR-REDIRECT
+   python pipeline/social_publish.py tiktok-auth --redirect-uri https://YOUR-REDIRECT
    ```
 
    Open the printed URL signed in as the Matchday TikTok account, approve,
@@ -75,8 +75,8 @@ A request that times out may still have posted. The ledger marks it
 account and records what happened:
 
 ```bash
-python social_publish.py x --resolve KEY --resolution success --post-id 1234567890
-python social_publish.py x --resolve KEY --resolution failed
+python pipeline/social_publish.py x --resolve KEY --resolution success --post-id 1234567890
+python pipeline/social_publish.py x --resolve KEY --resolution failed
 ```
 
 Commit the updated ledger to `main`.
@@ -84,10 +84,10 @@ Commit the updated ledger to `main`.
 ## Running locally
 
 ```bash
-python render_social.py --out out/graphics
-python render_reels.py --out out/videos
-python social_publish.py x --graphics out/graphics
-python social_publish.py tiktok --videos out/videos
+python pipeline/render_social.py --out out/graphics
+python pipeline/render_reels.py --out out/videos
+python pipeline/social_publish.py x --graphics out/graphics
+python pipeline/social_publish.py tiktok --videos out/videos
 ```
 
 Add `--publish` to send. Locally the TikTok token lives in

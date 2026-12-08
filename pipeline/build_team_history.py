@@ -34,7 +34,7 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 # Downloaded pages stay local (gitignored): the site keeps the facts, not
 # copies of the pages.
 SRC = ROOT / ".history_src"

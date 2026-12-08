@@ -9,6 +9,20 @@ entirely on 2026-09-13; do not reintroduce them. Static JS/HTML/CSS
 frontend on GitHub Pages, a small Vercel API (`api/`) for community picks, and
 provider data cached to JSON by the hourly workflow.
 
+## Repository layout
+
+- `pipeline/` — every Python module (fetching, building, checks). Run them
+  from the repository root, e.g. `python pipeline/build_updates.py`: they read
+  and write data files relative to the root, and `config_keys.py` (local,
+  gitignored) stays at the root. A module name in prose below means
+  `pipeline/<name>.py`.
+- `tests/` — the suite; `tests/__init__.py` puts `pipeline/` on the import path.
+- `automation/` — the local Windows ship and refresh scripts.
+- `scripts/` — one-off maintenance helpers. `docs/` — setup, compliance,
+  security, recovery notes and `docs/research/`.
+- The site's HTML, CSS and JS stay at the root; `deploy.yml`'s "Assemble
+  public site" step copies an allowlist of them into the published site.
+
 ## Production delivery
 
 Every requested repository change is a production-delivery request unless the
@@ -79,7 +93,7 @@ Every pushed site change needs a release-note entry. Add a **new file**
 `updates/<build>.json` — never edit an existing one — then regenerate:
 
 ```bash
-python build_updates.py
+python pipeline/build_updates.py
 ```
 
 ```json
@@ -146,7 +160,7 @@ Two writers, deliberately separate:
 `record_build()` archives the whole fetched season, not the display window:
 the window holds only the 40 newest finals, and on a busy basketball night
 that left most of the slate unrecorded under the pipeline's ids.
-`python game_archive.py validate` also reports any game stored twice under
+`python pipeline/game_archive.py validate` also reports any game stored twice under
 two ids (same final, kickoffs within 36h, one side's name matching), which
 labels alone cannot see. A row from a provider that does not own its season
 is kept while it is the only record of its game (a provisional placeholder,
@@ -175,7 +189,7 @@ Two rules the archive enforces, both learned the hard way:
   would make the hourly hook re-add every game under a second id forever.
 
 These partitions are append-mostly and sorted by date, so a feature branch
-touching them does not conflict the way a regenerated blob does. Validate with `python game_archive.py validate` before committing.
+touching them does not conflict the way a regenerated blob does. Validate with `python pipeline/game_archive.py validate` before committing.
 
 ## Line endings are pinned
 
@@ -334,7 +348,7 @@ the app down.
 To look at the pages locally, build them and serve the folder:
 
 ```bash
-python build_static_pages.py _site
+python pipeline/build_static_pages.py _site
 python -m http.server 8746 --directory _site
 ```
 

@@ -56,7 +56,7 @@ class BowlSlate(unittest.TestCase):
     def test_the_deploy_builds_it(self):
         import pathlib
         workflow = (pathlib.Path(__file__).resolve().parent.parent / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
-        self.assertIn("python bowl_slate.py _site ||", workflow)
+        self.assertIn("python pipeline/bowl_slate.py _site ||", workflow)
 
 
 WIKI_HTML = """<table class="wikitable"><caption>Non-College Football Playoff games</caption>

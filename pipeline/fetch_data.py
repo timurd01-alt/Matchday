@@ -17,6 +17,12 @@ Run:  python fetch_data.py          (once)
       python fetch_data.py --loop   (hourly result checks)
 """
 
+import os as _rootos, sys as _rootsys
+# config_keys.py (local, never committed) sits at the repository root, one
+# level above pipeline/.
+_REPO_ROOT = _rootos.path.dirname(_rootos.path.dirname(_rootos.path.abspath(__file__)))
+if _REPO_ROOT not in _rootsys.path:
+    _rootsys.path.append(_REPO_ROOT)
 import json, os, sys, time, datetime, re, unicodedata, urllib.request, urllib.error, urllib.parse, traceback, contextlib
 import html
 import xml.etree.ElementTree as ET
@@ -50,14 +56,14 @@ try:
     from config_keys import ODDS_API_KEY
 except Exception as _cfg_err:
     import os as _os
-    if _os.path.exists("config_keys.py"):
+    if _os.path.exists(_os.path.join(_REPO_ROOT, "config_keys.py")):
         print(f"\n!! config_keys.py exists but could not be loaded: {_cfg_err}")
         print("!! Open it and check: straight double-quotes, one key per line, valid Python.\n")
     else:
-        print("\n!! config_keys.py not found in this folder.")
+        print("\n!! config_keys.py not found at the repository root.")
         print("!! Check the exact filename (View > File name extensions in Explorer —")
         print("!! watch for config_keys.py.txt or config_keys(3).py) and that it sits")
-        print("!! next to fetch_data.py.\n")
+        print("!! in the repository root, not in pipeline/.\n")
     ODDS_API_KEY = "PASTE_ODDS_API_KEY_IN_config_keys.py"
 try:
     from config_keys import SPORTSDATAIO_KEY

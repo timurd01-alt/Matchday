@@ -43,7 +43,7 @@ import sys
 import time
 import unicodedata
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / "ncaa_ids_cache.json"
 
 KICKOFF_TOLERANCE_HOURS = 6.0

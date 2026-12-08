@@ -20,6 +20,12 @@ this the only path and the ESPN code is deleted.
 """
 from __future__ import annotations
 
+import os as _rootos, sys as _rootsys
+# config_keys.py (local, never committed) sits at the repository root, one
+# level above pipeline/.
+_REPO_ROOT = _rootos.path.dirname(_rootos.path.dirname(_rootos.path.abspath(__file__)))
+if _REPO_ROOT not in _rootsys.path:
+    _rootsys.path.append(_REPO_ROOT)
 import csv
 import datetime as dt
 import functools
@@ -32,7 +38,7 @@ import unicodedata
 import urllib.parse
 import urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 NCAA_API = "https://ncaa-api.henrygd.me"
 USER_AGENT = "MatchdayTerminalBot/1.0 (https://matchdayterminal.com) python-urllib"
 NEWS = {

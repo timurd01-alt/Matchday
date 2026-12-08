@@ -205,9 +205,9 @@ class SeasonTests(unittest.TestCase):
         import pathlib
         root = pathlib.Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
-        self.assertIn("run: python live_ids.py season", workflow)
-        self.assertLess(workflow.index("python live_ids.py season"), workflow.index("python build_team_form.py _site"))
-        self.assertIn("ncaa_ids_cache.json", (root / "build_team_form.py").read_text(encoding="utf-8"))
+        self.assertIn("run: python pipeline/live_ids.py season", workflow)
+        self.assertLess(workflow.index("python pipeline/live_ids.py season"), workflow.index("python pipeline/build_team_form.py _site"))
+        self.assertIn("ncaa_ids_cache.json", (root / "pipeline" / "build_team_form.py").read_text(encoding="utf-8"))
 
 
 class RelayTests(unittest.TestCase):
