@@ -49,7 +49,7 @@ its own pregame read for every game.
   from scoreboard hardware, which a fan stream does not have).
 - **TikTok LIVE works through TikTok LIVE Studio** with an OBS-style browser
   source; TikTok is investing in sports (GamePlan, Dec 2025; Footy Corner,
-  Jan 2026). Vertical layouts are a later step.
+  Jan 2026). Portrait layouts: see the second pass below.
 
 ## The gap
 
@@ -72,10 +72,10 @@ was right. That gives a talk stream a talking point no scoreboard has.
 | Talking point | Score bug, ticker and final card carry Matchday's pregame read, and the final card says whether it was right. |
 | Pick the game for me | `game=auto` follows the biggest live game (the featured game, else the best-ranked game in progress) and moves to the next featured game when none is live. |
 
-Not built yet: vertical 1080x1920 layouts for TikTok/phone streams, an
-in-game win chance (needs a tested live model), team colours, and sponsor or
-custom branding. Per the owner, products are not for sale yet, so pricing
-and watermarks are out of scope.
+Not built yet: an in-game win chance (needs a tested live model), team
+colours (the overlays follow the site's look), and sponsor branding. Per the
+owner, products are not for sale yet, so pricing and watermarks are out of
+scope.
 
 ## Built (2026-12-08)
 
@@ -86,6 +86,33 @@ final), mid-stream switching from the studio (game change and show/hide reach
 OBS in about 3 s), and the server's refusals (other sites, other host names,
 `.py` and repo files, oversized or non-JSON requests). Studio columns end level
 at 1700 and 1150 px; no sideways scroll on a phone. Not published.
+
+## Portrait for TikTok LIVE (2026-12-08, second pass)
+
+**Where TikTok's own interface sits.** TikTok publishes no overlay safe zone for
+LIVE. Third-party templates disagree: Socialync and Merginit keep clear of
+240px top, 660px bottom and 120px each side of 1080x1920 (an 840x1020 clear
+area); Adaptlypost reports smaller margins (108 top, 320 bottom); Stage Ten
+only says to keep graphics clear of the scrolling comments. We took the
+largest margins, because LIVE adds the comment feed and pinned items over the
+lower part of the screen, which ordinary-video templates do not show.
+
+**How overlays reach LIVE Studio.** Vendor guides (TikFinity, Sonoran) describe
+Sources → + → Link with a pasted URL at 1080x1920. Others report a bug where a
+Link source loads at 0x0 (TIKTORY) or say Browser sources are unsupported
+(BetterTok); tik.tools notes TikTok drops a browser-source overlay during
+battles. The workaround all of them give is to draw the overlays in OBS and
+bring OBS into LIVE Studio as a virtual camera, or to stream from OBS with a
+TikTok stream key.
+
+**Built.** `canvas=portrait` redraws all four overlays for 1080x1920 inside the
+840x1020 clear area: the bug stacks the two teams with the clock beside them,
+the ticker shows one game a page with the teams stacked, the matchup and final
+card narrow to 840px. The studio has a Screen choice (Landscape · OBS /
+Portrait · TikTok); in portrait its preview is phone-shaped, shades the areas
+TikTok covers, and lists the three ways to go live above. A **stream name**
+(`name=`, up to 32 characters) leads the ticker and the final card, with
+Matchday still credited beside it. Not tested inside TikTok LIVE Studio itself.
 
 ## Sources
 
@@ -102,3 +129,8 @@ at 1700 and 1150 px; no sideways scroll on a phone. Not published.
 - SI: ESPN's new college football scorebug (2025)
 - TikTok newsroom: GamePlan (2025-12-29), Footy Corner (2026-01-13)
 - Apple App Store: Live Score Overlay, Swish Live
+- Safe zones: socialync.io/tools/safe-zones/tiktok, merginit.com/tools/safe-zone-checker/tiktok,
+  adaptlypost.com (social media safe zones 2026), help.stageten.tv (graphics for TikTok)
+- LIVE Studio sources: blog.tikfinity.com (stream to TikTok from desktop),
+  docs.sonoransoftware.com (add Studio to your streaming app), help.tiktory.com
+  (Link source not visible), bettertok.app (OBS TikTok overlays), tik.tools (OBS TikTok LIVE captions)

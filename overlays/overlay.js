@@ -4,6 +4,8 @@
    URL options (the studio writes them):
      sport=ncaam|ncaaf   game=auto|featured|<id>   filter=ranked|all (ticker)
      sec=6..30 (ticker page time)   chance=0 (hide Matchday's read)
+     canvas=portrait (1080x1920 for TikTok LIVE; default 1920x1080)
+     name=<stream name> (up to 32 characters, on the ticker and the final card)
      frame=1 (stand-in video, previews only)   control=0 (ignore the studio)
    With control on (the default), the overlay follows the studio through
    serve.py's /overlays/state: sport, game, and whether this layer is on air.
@@ -22,11 +24,15 @@
     filter: q.get('filter') === 'all' ? 'all' : 'ranked',
     sec: Math.max(6, Math.min(30, parseInt(q.get('sec'), 10) || 10)),
     chance: q.get('chance') !== '0',
-    control: q.get('control') !== '0'
+    control: q.get('control') !== '0',
+    portrait: q.get('canvas') === 'portrait',
+    name: String(q.get('name') || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 32)
   };
   // A local test feed may stand in for the relay; never another site.
   var liveOverride = /^http:\/\/(127\.0\.0\.1|localhost):\d+\//.test(q.get('live') || '') ? q.get('live') : '';
   if (q.get('frame') === '1') document.body.classList.add('frame');
+  // Portrait keeps every overlay inside the area TikTok leaves clear (overlay.css).
+  if (opt.portrait) document.body.classList.add('portrait');
 
   var DATA = {}, LIVE = {}, onAir = true, rev = -1, page = 0, pageTimer = 0;
   var root = document.getElementById('o');
@@ -92,8 +98,10 @@
     if (/^HALF/.test(p)) return { top: 'Halftime', clock: '' };
     if (/^(END|FINAL)/.test(p)) return { top: p.charAt(0) + p.slice(1).toLowerCase(), clock: '' };
     var unit = /^\d(ST|ND|RD|TH)$/.test(p) ? (opt.sport === 'ncaam' ? ' half' : ' qtr') : '';
-    if (!v.c || /^0?0:00$/.test(v.c)) return { top: 'End ' + p.toLowerCase() + unit, clock: '' };
-    return { top: p + unit, clock: v.c };
+    // "2nd half", not "2ND half": the bug and ticker set it in capitals themselves.
+    var name = unit ? p.toLowerCase() : p;
+    if (!v.c || /^0?0:00$/.test(v.c)) return { top: 'End ' + name + unit, clock: '' };
+    return { top: name + unit, clock: v.c };
   }
   function ot(v) { var m = /(\d?OT)/i.exec(v.p); return m ? m[1].toUpperCase() : ''; }
   function best(g) { return Math.min(g.away.rank || 999, g.home.rank || 999); }
@@ -166,8 +174,8 @@
       if (opt.chance) { sa = Math.round(g.pct_away) + '%'; sh = Math.round(g.pct_home) + '%'; ca = v.favA ? 'win' : ''; ch = v.favA ? '' : 'win'; }
     }
     function side(t, s, c) {
-      return (t.rank && t.rank <= 25 ? '<span class="rk">' + t.rank + '</span>' : '') + logo(t, 38) +
-        '<span class="dsp tn ' + c + '">' + esc(t.short) + '</span><span class="dsp sc ' + c + '">' + esc(s) + '</span>';
+      return '<span class="sd"><span class="rk">' + (t.rank && t.rank <= 25 ? t.rank : '') + '</span>' + logo(t, 38) +
+        '<span class="dsp tn fit ' + c + '">' + esc(t.short) + '</span><span class="dsp sc ' + c + '">' + esc(s) + '</span></span>';
     }
     return '<div class="it"><div class="st">' + st + '</div>' + side(g.away, sa, ca) + side(g.home, sh, ch) + md + '</div>';
   }
@@ -191,12 +199,19 @@
         (best(x.g) - best(y.g));
     }).slice(0, 40);
   }
+  function tickerBrand() {
+    // A stream name leads; Matchday stays credited under it. Portrait has room for the mark only.
+    var mark = '<img src="mark-64.png" width="44" height="44" alt="">';
+    if (opt.portrait) return '<div class="bc"><div class="brand">' + mark + '</div></div>';
+    var text = opt.name ? '<span class="nm"><b class="dsp fit">' + esc(opt.name) + '</b><small>Scores · Matchday</small></span>' : 'Matchday';
+    return '<div class="bc"><div class="brand">' + mark + text + '</div></div>';
+  }
   function ticker() {
     var items = tickerList();
     if (!items.length) return '';
     // Lay every item out once, then split into pages that fit the bar.
     var html = items.map(tickerItem);
-    root.innerHTML = '<div id="tk" class="P" style="visibility:hidden"><div class="bc"><div class="brand"><img src="mark-64.png" width="44" height="44" alt="">Matchday</div></div>' +
+    root.innerHTML = '<div id="tk" class="P" style="visibility:hidden">' + tickerBrand() +
       '<div class="items">' + html.join('') + '</div><div class="pg">0/0</div></div>';
     var box = root.querySelector('.items'), room = box.clientWidth, pages = [[]], used = 0;
     [].forEach.call(box.children, function (el, i) {
@@ -205,7 +220,7 @@
       pages[pages.length - 1].push(html[i]); used += w;
     });
     page = page % pages.length;
-    return '<div id="tk" class="P"><div class="bc"><div class="brand"><img src="mark-64.png" width="44" height="44" alt="">Matchday</div></div>' +
+    return '<div id="tk" class="P">' + tickerBrand() +
       '<div class="items paged">' + pages[page].join('') + '</div>' + (pages.length > 1 ? '<div class="pg">' + (page + 1) + '/' + pages.length + '</div>' : '') + '</div>';
   }
 
@@ -247,16 +262,30 @@
         '<span class="dsp win">' + v.favPct.toFixed(1) + '%</span>' + (done && v.a !== v.h ? '<i class="' + (v.hit ? 'ok' : 'no') + '">' + (v.hit ? '✓' : '✗') + '</i>' : '') + '</div></div>' +
         '<div><span class="lbl">Projected</span><div class="v"><span class="dsp">' + (g.proj_away != null ? esc(g.proj_away) + '–' + esc(g.proj_home) : '—') + '</span></div></div></div>';
     }
-    return '<div id="fin" class="P"><div class="strip hd"><span class="dsp">' + esc(head) + '</span><span class="meta">' + esc(when(g.kickoff, true)) + ' · ' + esc(label) + '</span></div>' +
+    return '<div id="fin" class="P"><div class="strip hd"><span class="dsp">' + esc(head) + '</span><span class="meta">' + esc(when(g.kickoff, true)) + '<span class="sp"> · ' + esc(label) + '</span></span></div>' +
       row(g.away, v.a, done && !v.winA) + row(g.home, v.h, done && v.winA) + foot +
-      '<div class="strip brandrow"><div class="brand"><img src="mark-64.png" width="34" height="34" alt="">Matchday Terminal</div><span class="meta">matchdayterminal.com</span></div></div>';
+      '<div class="strip brandrow">' + (opt.name ? '<b class="dsp fit nm">' + esc(opt.name) + '</b>' : '') +
+      '<div class="brand"><img src="mark-64.png" width="34" height="34" alt="">Matchday Terminal</div><span class="meta">matchdayterminal.com</span></div></div>';
   }
 
   var LAYOUTS = { bug: bug, ticker: ticker, matchup: matchup, final: final };
   function draw() {
     var html = onAir && DATA[opt.sport] ? LAYOUTS[LAYER]() : '';
-    if (root.innerHTML !== html) root.innerHTML = html;
+    // The ticker lays itself out to measure, so it is always redrawn; the rest only on change.
+    if (LAYER === 'ticker' || html !== last) { root.innerHTML = html; last = html; fitText(); }
     document.body.setAttribute('data-ready', '1');
+  }
+  var last = null;
+  // A long name ("Bethune-Cookman") steps down in size until it fits, to 60% at most,
+  // and only then is cut with an ellipsis.
+  function fitText() {
+    [].forEach.call(root.querySelectorAll('.fit'), function (el) {
+      var base = parseFloat(getComputedStyle(el).fontSize), size = base;
+      while (el.scrollWidth > el.clientWidth + 1 && size > base * 0.6) {
+        size -= 2;
+        el.style.fontSize = size + 'px';
+      }
+    });
   }
 
   /* ---------------------------------------------------------------- feeds */
@@ -283,6 +312,8 @@
   }
 
   Promise.all([loadState()]).then(function () { return Promise.all([loadData(opt.sport), loadLive()]); }).then(draw);
+  // Sizes and ticker pages are measured, so measure again once the fonts have arrived.
+  if (document.fonts) document.fonts.ready.then(function () { last = null; draw(); });
   setInterval(function () { loadState().then(draw); }, 2000);
   setInterval(function () { loadLive().then(draw); }, 30000);
   setInterval(function () { loadData(opt.sport).then(draw); }, 5 * 60000);
