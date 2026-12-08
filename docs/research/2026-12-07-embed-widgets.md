@@ -63,3 +63,25 @@ published to the web as CSV works.
   widgets use a 6 KB `mark-64.png` instead.
 - Layout measured at 1700, 1150 and 375 px: builder columns end level, no
   sideways scroll on phone.
+
+## Review, 2026-12-07 (later)
+
+Five faults found by rendering every option in Edge, all fixed:
+
+- **Game card height moved with the matchup.** The embed code fixes the
+  iframe height when it is copied, but "Featured game" changes daily. A long
+  matchup wrapped onto more lines and was cut off: 335-473 px at 320 wide
+  across 274 real games. The header now stacks with the title on one line
+  (ellipsis, full title on hover) and the team sub-line always keeps its
+  height: one height, 332 px, for all 274 games at 320, 360 and 420 wide.
+- **The builder measured before the fonts loaded**, so it was about 3 px off.
+  `data-ready` now waits for `document.fonts.ready`; the copied height equals
+  the rendered height at 1700, 1150 and 375.
+- **Embedder accents could be unreadable** (e.g. orange on the white light
+  theme). The accent is now moved toward black or white until it reaches
+  4.5:1 on the panel. Measured: 4.5-16.6 for six test colours in both themes.
+- **Own-data chances were misread.** "1%" was shown as 100%, "0.6" with "70"
+  showed 0.6% / 70%, and 140 was accepted. A % sign now means percent, both
+  chances must be 0-100 and add up to 100 (±1), otherwise the widget says so.
+- **An error credited the named source** ("Data: Matchday data" under the
+  refusal). Errors now show only the "Matchday widget" link.
