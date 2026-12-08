@@ -37,7 +37,7 @@ from typing import Any, Iterable
 
 import trdlab_handoff
 
-LEDGER = pathlib.Path(__file__).with_name("market_snapshot_ledger.jsonl")
+LEDGER = pathlib.Path(__file__).resolve().parent.parent / "market_snapshot_ledger.jsonl"
 COMPETITIONS = {"ncaaf": "NCAAF", "ncaam": "NCAAM"}
 # A game is read only if both prices fall inside one window around kickoff;
 # ledger kickoffs differ from the engine's by minutes to hours (date-only

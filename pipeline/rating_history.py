@@ -28,7 +28,7 @@ import subprocess
 
 from build_static_pages import load_snapshot
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 SNAPSHOT = ROOT / "matchday-cfb-snapshot.js"
 HISTORY = ROOT / "rating_history.json"
 SOURCES = {"ncaaf": "MATCHDAY_CFB_RANKINGS", "ncaam": "MATCHDAY_NCAAM_RANKINGS"}

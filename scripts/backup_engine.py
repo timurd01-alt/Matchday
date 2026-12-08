@@ -134,7 +134,7 @@ def create(destination, desktop, main_db):
             shutil.copy2(path, learned/path.name)
         shutil.copy2(Path(__file__), root/'backup_engine.py')
         for name in ('BACKUP-PLAN-NOTES.md',):
-            guide = Path(__file__).parent/name
+            guide = Path(__file__).resolve().parent.parent/'docs'/name
             if not guide.exists():
                 guide = desktop/'TRDLab'/name
             if guide.exists():

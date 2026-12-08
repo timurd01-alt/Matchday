@@ -13,6 +13,12 @@ locations do not move, so once the file exists every later run skips the
 call entirely -- the same quota-light pattern as refresh_college_talent.py.
 """
 
+import os as _rootos, sys as _rootsys
+# config_keys.py (local, never committed) sits at the repository root, one
+# level above pipeline/.
+_REPO_ROOT = _rootos.path.dirname(_rootos.path.dirname(_rootos.path.abspath(__file__)))
+if _REPO_ROOT not in _rootsys.path:
+    _rootsys.path.append(_REPO_ROOT)
 import json
 import math
 import os

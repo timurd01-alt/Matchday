@@ -315,9 +315,9 @@ class EmptySnapshot(unittest.TestCase):
 class Wiring(unittest.TestCase):
     def test_the_deploy_builds_the_pages_after_the_sitemap_is_copied(self):
         workflow = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
-        self.assertIn("python build_static_pages.py _site", workflow)
+        self.assertIn("python pipeline/build_static_pages.py _site", workflow)
         self.assertLess(workflow.index("cp robots.txt sitemap.xml _site/"),
-                        workflow.index("python build_static_pages.py _site"))
+                        workflow.index("python pipeline/build_static_pages.py _site"))
 
     def test_the_welcome_page_links_to_the_hubs(self):
         # The sitemap lists the pages; a link from the front page is what

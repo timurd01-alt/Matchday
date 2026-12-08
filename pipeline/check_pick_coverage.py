@@ -14,7 +14,7 @@ import pathlib
 import subprocess
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAX_DROP = 0.30          # lose more than 30% of this week's picks -> refuse
 MIN_BASELINE = 20        # too few live picks to judge a drop (off-season)
 

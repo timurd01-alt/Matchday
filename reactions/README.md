@@ -11,12 +11,12 @@ Include a title and the publication date. Codex can import and deploy it for you
 To import a file yourself, save the reaction as UTF-8 plain text (.txt), with a
 blank line between paragraphs, then run from the repository:
 
-    python build_reactions.py --import-text "C:/path/to/reaction.txt" --title "Your title" --date 2026-11-02
+    python pipeline/build_reactions.py --import-text "C:/path/to/reaction.txt" --title "Your title" --date 2026-11-02
 
 This saves a draft in reactions/source. Review that JSON file, then change its
 status from "draft" to "published" when ready and run:
 
-    python build_reactions.py
+    python pipeline/build_reactions.py
 
 Alternatively add --publish to the import command when the writing is final.
 Optional --author and --summary set the byline and card excerpt. Dates are labels,

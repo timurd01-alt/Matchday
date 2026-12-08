@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def server_table():
-    src = (ROOT / "trdlab_handoff.py").read_text(encoding="utf-8")
+    src = (ROOT / "pipeline" / "trdlab_handoff.py").read_text(encoding="utf-8")
     block = src[src.index("_BASKETBALL_SCHOOLS = {"):]
     return ast.literal_eval(block[block.index("{"):block.index("}\n") + 1])
 

@@ -31,7 +31,7 @@ its published output and renders it; it never recalculates a number.
 After new engine output lands, rebuild the site's snapshot:
 
 ```bash
-python build_cfb_snapshot.py
+python pipeline/build_cfb_snapshot.py
 ```
 
 ## Rules this project holds itself to
@@ -59,7 +59,7 @@ not on that page because a reader asking "is it any good" wants a record.
 ## Running it
 
 ```bash
-python fetch_data.py      # refresh provider data
+python pipeline/fetch_data.py      # refresh provider data
 python -m http.server 8743   # serve locally
 python -m unittest discover -p "test_*.py"
 ```
@@ -75,4 +75,4 @@ credits.
 
 ## Backup plan notes
 
-Preserve the engine, fitted weights, calibration and manual ballots; recollect public fixtures and history after a damaged or deleted database. See [BACKUP-PLAN-NOTES.md](BACKUP-PLAN-NOTES.md) for the recovery checklist and the engine-only backup command. Provider credentials are restored separately.
+Preserve the engine, fitted weights, calibration and manual ballots; recollect public fixtures and history after a damaged or deleted database. See [docs/BACKUP-PLAN-NOTES.md](docs/BACKUP-PLAN-NOTES.md) for the recovery checklist and the engine-only backup command. Provider credentials are restored separately.

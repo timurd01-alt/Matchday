@@ -78,7 +78,7 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertNotIn("gamesExplore", core)
 
     def test_fallback_header_uses_the_fresh_prediction_sync(self):
-        builder = (ROOT / "build_cfb_snapshot.py").read_text(encoding="utf-8")
+        builder = (ROOT / "pipeline" / "build_cfb_snapshot.py").read_text(encoding="utf-8")
         panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
         self.assertIn("MATCHDAY_TRDLAB_GENERATED_AT", builder)
         self.assertIn("Predictions synced ${ago(syncedAt)}", panels)
@@ -91,7 +91,7 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertIn("graded.slice(0,10)", recent)
 
     def test_ap_poll_is_separate_and_drives_the_cfp_projection(self):
-        builder = (ROOT / "build_cfb_snapshot.py").read_text(encoding="utf-8")
+        builder = (ROOT / "pipeline" / "build_cfb_snapshot.py").read_text(encoding="utf-8")
         panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
         features = (ROOT / "app-4-features.js").read_text(encoding="utf-8")
         self.assertIn("MATCHDAY_CFB_AP_POLL", builder)
@@ -104,7 +104,7 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertIn("!['PROJECTED','TBD'].includes", features)
 
     def test_ap_poll_table_shows_the_poll_only(self):
-        builder = (ROOT / "build_cfb_snapshot.py").read_text(encoding="utf-8")
+        builder = (ROOT / "pipeline" / "build_cfb_snapshot.py").read_text(encoding="utf-8")
         panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
         # The AP's own record wins, the model ranking's frozen copy is the
         # fallback. Reversing these silently reintroduces the stale records.
@@ -130,7 +130,7 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
 
     def test_the_owners_ballot_ships_apart_from_the_power_rating(self):
         """My Top 25 is a person's call and must never borrow the model table's name."""
-        builder = (ROOT / "build_cfb_snapshot.py").read_text(encoding="utf-8")
+        builder = (ROOT / "pipeline" / "build_cfb_snapshot.py").read_text(encoding="utf-8")
         views = (ROOT / "app-2-views.js").read_text(encoding="utf-8")
         panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
         self.assertIn('const MATCHDAY_TRDLAB_BALLOT="', builder)

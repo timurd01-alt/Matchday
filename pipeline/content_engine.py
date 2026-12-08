@@ -113,10 +113,10 @@ STUDIO_EDITION_MAX = 38
 STUDIO_FOOTER_MAX = 44
 STUDIO_NAME_MAX = 30
 STUDIO_DETAIL_MAX = 36
-LOGO_DIR = Path(__file__).resolve().parent / "social" / "logos"
+LOGO_DIR = Path(__file__).resolve().parent.parent / "social" / "logos"
 # Studio-corrected artwork that wins over social/logos for the graphics only
 # (Iowa's committed mark is black, invisible on the studio's dark background).
-LOGO_OVERRIDE_DIR = Path(__file__).resolve().parent / "social" / "studio" / "logo-overrides"
+LOGO_OVERRIDE_DIR = Path(__file__).resolve().parent.parent / "social" / "studio" / "logo-overrides"
 
 # Feeds name a school by its brand ("UConn", "App State", "UTSA"); the logo
 # files are named by the full school ("connecticut", "appalachianState"). Keys

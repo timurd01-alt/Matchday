@@ -249,9 +249,10 @@ def _run_one(key, flag):
     # that distinguishable and loud instead of invisible.
     mtime_before = os.path.getmtime(data_path) if os.path.exists(data_path) else None
     try:
-        r = subprocess.run([sys.executable, "fetch_data.py", flag],
+        here = os.path.dirname(os.path.abspath(__file__))
+        r = subprocess.run([sys.executable, os.path.join(here, "fetch_data.py"), flag],
                            capture_output=True, text=True, timeout=600,
-                           cwd=os.path.dirname(os.path.abspath(__file__)) or ".")
+                           cwd=os.path.dirname(here) or ".")
         out = (r.stdout or "") + "\n" + (r.stderr or "")
         mtime_after = os.path.getmtime(data_path) if os.path.exists(data_path) else None
         wrote_fresh = mtime_after is not None and mtime_after != mtime_before

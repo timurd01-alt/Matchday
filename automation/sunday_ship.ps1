@@ -198,7 +198,7 @@ try {
     git clean -q -f -- updates
     if ($LASTEXITCODE -ne 0) { throw 'Could not clear leftover release notes' }
     if ($ScorecardOnly) {
-        Run 'refresh engine scorecard' $tree $PythonPath @('refresh_engine_scorecard.py','--engine',$TRDLab,'--sport',$Sport)
+        Run 'refresh engine scorecard' $tree $PythonPath @('pipeline/refresh_engine_scorecard.py','--engine',$TRDLab,'--sport',$Sport)
     } elseif ($Sport -eq 'both') {
         Copy-Item -Force (Join-Path $TRDLab 'trdlab_picks.json') (Join-Path $tree 'trdlab_picks.json')
     } else {
@@ -210,20 +210,20 @@ try {
     Run 'validate handoff' $tree $PythonPath @('-c', "import trdlab_handoff as h, json, sys; d=json.load(open('trdlab_picks.json',encoding='utf-8')); v=d.get('handoff_version'); sys.exit(0 if v in h.SUPPORTED_VERSIONS else 'unsupported handoff_version %r' % v)")
     # Stop before publishing if this week's picks fell sharply against what is live.
     if (-not $ScorecardOnly) {
-    Run 'check pick coverage' $tree $PythonPath @('check_pick_coverage.py')
+    Run 'check pick coverage' $tree $PythonPath @('pipeline/check_pick_coverage.py')
     # Stop before publishing on missing results, wrong records, or projected
     # scores drifting from the model line (2026-10-18).
-    Run 'check handoff integrity' $tree $PythonPath @('check_handoff_integrity.py')
+    Run 'check handoff integrity' $tree $PythonPath @('pipeline/check_handoff_integrity.py')
     }
     if ($ScorecardOnly) {
-        Run 'rebuild scorecard snapshot' $tree $PythonPath @('build_cfb_snapshot.py','--scorecard-only')
+        Run 'rebuild scorecard snapshot' $tree $PythonPath @('pipeline/build_cfb_snapshot.py','--scorecard-only')
     } else {
-        Run 'rebuild snapshot + AP poll' $tree $PythonPath @('build_cfb_snapshot.py')
+        Run 'rebuild snapshot + AP poll' $tree $PythonPath @('pipeline/build_cfb_snapshot.py')
     }
     git diff --quiet -- trdlab_picks.json matchday-cfb-snapshot.js ap_poll_snapshot.json bracketology_ncaam.json
     if ($LASTEXITCODE -eq 1) {
-        Run 'shipment release note' $tree $PythonPath @('write_ship_release.py')
-        Run 'rebuild release notes' $tree $PythonPath @('build_updates.py')
+        Run 'shipment release note' $tree $PythonPath @('pipeline/write_ship_release.py')
+        Run 'rebuild release notes' $tree $PythonPath @('pipeline/build_updates.py')
     } elseif ($LASTEXITCODE -ne 0) { throw 'Could not inspect shipment changes' }
     Run 'test suite' $tree $PythonPath @('-m','unittest','discover','-p','test_*.py')
 

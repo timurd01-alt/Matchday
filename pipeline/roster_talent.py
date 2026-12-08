@@ -26,7 +26,7 @@ import json
 import pathlib
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "roster_talent.json"
 SOURCE = "247Sports Team Talent Composite via CollegeFootballData"
 TIERS = ((0.10, "Elite"), (0.30, "Strong"), (0.70, "Average"), (0.90, "Below average"), (1.01, "Weak"))
