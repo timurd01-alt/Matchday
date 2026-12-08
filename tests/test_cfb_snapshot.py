@@ -298,9 +298,16 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertNotIn("publishedMarketGapReads", home)
         self.assertIn("priced.length?edges:'—'", home)
         self.assertIn("Edges awaiting market", home)
-        self.assertIn("top.length?'':' noComparisons'", core)
+        self.assertIn("top.length<4?' fewComparisons':'':' noComparisons'", core)
         styles = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertIn(".gamesSupportGrid.noComparisons", styles)
+
+    def test_short_market_list_does_not_leave_an_empty_column(self):
+        # One to three priced games (football's one game in the week) used to
+        # stretch beside the side column with a tall empty area (Build 1207B).
+        styles = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("#view-home .gamesSupportGrid.fewComparisons{grid-template-columns:minmax(0,1fr)", styles)
+        self.assertIn("#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))", styles)
 
     def test_matchday_terminal_brand_is_consistent_on_the_entry_screen(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")

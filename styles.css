@@ -4290,3 +4290,12 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .tpStory p:last-child{margin-bottom:0}
 .matchupHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.matchupHead .seclbl{flex:1;min-width:0}.matchupHead .rsShareBtn{margin:0 0 8px}
 #view-standings .tablewrap[hidden],#view-standings tbody tr[hidden]{display:none}.standingsTools{margin-top:4px}
+/* Build 1207B: a short model/market list (1-3 games, e.g. football's one game
+   this week) no longer stretches beside the side column with a tall empty
+   area. The list runs full width and the side blocks sit in a row under it. */
+#view-home .gamesSupportGrid.fewComparisons{grid-template-columns:minmax(0,1fr);row-gap:18px}
+#view-home .gamesSupportGrid.fewComparisons .gamesSideSpill{display:none}
+#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:clamp(24px,4vw,56px);align-items:stretch;padding-top:4px}
+#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol>.gamesRecord{padding:0 2px!important;border:0!important;margin:0}
+#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol>.gamesBracket{flex:none}
+@media(max-width:899px){#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol{row-gap:22px}#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol>.gamesRecord+.gamesRecord{border-top:1px solid var(--line)!important;padding-top:18px!important}}
