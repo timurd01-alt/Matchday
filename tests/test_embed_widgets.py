@@ -1,10 +1,11 @@
 """The embeddable widgets (/embed/) and the data file they read.
 
 The widgets are pages other sites put in an iframe, so what they publish leaves
-Matchday's control the moment it is embedded. These tests pin the three things
-that must hold for that to be safe: the data carries only what the site already
-publishes (no market figures), team names resolve to the same logos the site
-shows, and the deploy actually ships every file the pages load.
+Matchday's control the moment it is embedded. These tests pin what must hold
+for that to be safe: the data carries only what the site already publishes (no
+market figures), team names resolve to the same logos the site shows, and own
+data is never credited to Matchday. The widgets are not on the live site yet
+(a future product); a test keeps them out of the deploy until that changes.
 """
 import json
 import pathlib
@@ -138,12 +139,18 @@ class PageTests(unittest.TestCase):
     def _read(self, name):
         return (ROOT / "embed" / name).read_text(encoding="utf-8")
 
-    def test_deploy_ships_the_pages_and_builds_their_data(self):
+    def test_the_widgets_are_not_published_yet(self):
+        # The owner's call, 2026-12-07: the widgets are a future product, built
+        # and kept here but not on the live site. Launching them is adding the
+        # copy step and `python build_embed_data.py _site/embed/data` to
+        # deploy.yml -- and changing this test -- on purpose, never by accident.
         workflow = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
-        self.assertIn("cp embed/*.html embed/*.css embed/*.js embed/*.csv embed/*.png _site/embed/", workflow)
-        self.assertIn("python build_embed_data.py _site/embed/data", workflow)
+        self.assertNotIn("_site/embed", workflow)
+        self.assertNotIn("build_embed_data.py", workflow)
+
+    def test_the_pages_have_every_file_a_launch_would_copy(self):
         for pattern in ("*.html", "*.css", "*.js", "*.csv", "*.png"):
-            self.assertTrue(list((ROOT / "embed").glob(pattern)), f"no embed/{pattern} for the copy step")
+            self.assertTrue(list((ROOT / "embed").glob(pattern)), f"no embed/{pattern}")
 
     def test_every_local_file_a_page_loads_exists(self):
         for page in ("index.html", "ratings.html", "game.html"):
