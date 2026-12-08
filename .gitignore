@@ -64,5 +64,15 @@ next_sources_cache.json
 # build_team_history.py page cache (facts are kept, pages are not)
 .history_src/
 
-# Stream overlay data, rebuilt locally by overlays/serve.py.
-overlays/data/
+
+# Future products, kept out of this public repository. Their code lives in the
+# private TRDLab repo (branch matchday-products); local copies stay ignored here.
+/embed/
+/overlays/
+/products/
+/build_embed_data.py
+/build_overlay_data.py
+/tests/test_embed_widgets.py
+/tests/test_stream_overlays.py
+/tests/test_data_pack.py
+/tests/test_data_studio.py
