@@ -72,7 +72,7 @@ from typing import Any, Callable
 import content_engine
 import social_schedule
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 LEDGER_DIR = ROOT / "social"
 PLATFORMS = ("x", "tiktok")
 DAILY_CAP = {"x": 3, "tiktok": 3}        # TikTok allows at most 5 pending drafts per 24h

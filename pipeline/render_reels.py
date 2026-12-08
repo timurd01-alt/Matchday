@@ -45,7 +45,7 @@ from typing import Any, Callable
 import content_engine
 import render_social
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 STUDIO = render_social.STUDIO_DIR
 REEL_FILES = ("reel.html", "reel.js", "team-colors.json", "brand.png", "matchday.ttf")
 FPS = 30

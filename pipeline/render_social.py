@@ -45,7 +45,7 @@ from typing import Any, Iterator
 
 import content_engine
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 STUDIO_DIR = ROOT / "social" / "studio"
 STUDIO_FILES = ("index.html", "collections.js", "brand.png", "matchday.ttf")
 READY = "Ready to save."

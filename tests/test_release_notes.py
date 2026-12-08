@@ -19,7 +19,7 @@ class ReleaseNotesTests(unittest.TestCase):
     def test_committed_updates_js_is_in_sync(self):
         """Guards the one hazard of committing a generated file."""
         self.assertEqual(build_updates.main(["--check"]), 0,
-                         "updates.js is stale -- run: python build_updates.py")
+                         "updates.js is stale -- run: python pipeline/build_updates.py")
 
     def test_entries_are_ordered_newest_first(self):
         entries = build_updates.load_entries(str(ROOT / "updates"))

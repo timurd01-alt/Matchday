@@ -53,7 +53,7 @@ jobs:
         run: python -m unittest discover -p "test_*.py"
 
       - name: Render the graphics
-        run: python render_social.py --out out/graphics
+        run: python pipeline/render_social.py --out out/graphics
 
       - name: Attach the graphics to this run
         if: ${{ hashFiles('out/graphics/manifest.json') != '' }}
@@ -64,7 +64,7 @@ jobs:
           retention-days: 21
 
       - name: Render the videos
-        run: python render_reels.py --out out/videos
+        run: python pipeline/render_reels.py --out out/videos
 
       - name: Attach the videos to this run
         if: ${{ hashFiles('out/videos/manifest.json') != '' }}

@@ -61,16 +61,16 @@ jobs:
         id: plan
         run: |
           set -euo pipefail
-          kind=$(python social_publish.py tiktok --plan $SCHEDULE_FLAG)
+          kind=$(python pipeline/social_publish.py tiktok --plan $SCHEDULE_FLAG)
           echo "TikTok next: ${kind:-nothing}"
           echo "tiktok_kind=$kind" >> "$GITHUB_OUTPUT"
 
       - name: Render the graphics
-        run: python render_social.py --out out/graphics
+        run: python pipeline/render_social.py --out out/graphics
 
       - name: Render the planned video
         if: ${{ steps.plan.outputs.tiktok_kind != '' }}
-        run: python render_reels.py --out out/videos --only "${{ steps.plan.outputs.tiktok_kind }}"
+        run: python pipeline/render_reels.py --out out/videos --only "${{ steps.plan.outputs.tiktok_kind }}"
 
       - name: Post to X
         if: ${{ !cancelled() }}
@@ -88,7 +88,7 @@ jobs:
           else
             echo "X: dry run (SOCIAL_PUBLISHING is not on, or X secrets are missing)"
           fi
-          python social_publish.py x --graphics out/graphics $SCHEDULE_FLAG $flag
+          python pipeline/social_publish.py x --graphics out/graphics $SCHEDULE_FLAG $flag
 
       # TikTok rotates its refresh token on every use, so the replacement is
       # written back to the TIKTOK_REFRESH_TOKEN secret with SOCIAL_SECRETS_PAT.
@@ -115,7 +115,7 @@ jobs:
           else
             echo "TikTok: dry run (SOCIAL_PUBLISHING is not on, or TikTok secrets / SOCIAL_SECRETS_PAT are missing)"
           fi
-          python social_publish.py tiktok --videos out/videos $SCHEDULE_FLAG $flag
+          python pipeline/social_publish.py tiktok --videos out/videos $SCHEDULE_FLAG $flag
 
       - name: Commit the publish ledgers
         if: ${{ !cancelled() }}

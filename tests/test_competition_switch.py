@@ -169,7 +169,7 @@ class CallerDisciplineTests(unittest.TestCase):
 
     def test_no_production_module_assigns_comp_key_directly(self):
         offenders = []
-        for path in sorted(Path(".").glob("*.py")):
+        for path in sorted((Path(__file__).resolve().parent.parent / "pipeline").glob("*.py")):
             if path.name.startswith("test_"):
                 continue
             for number, line in enumerate(
