@@ -16,7 +16,22 @@ OBS/streams come later.
   CSV or JSON. It is always credited "Data: <source>" and never reads as
   Matchday's rating.
 
-## What shipped
+## Status
+
+Not on the live site. They went live for a few minutes on 2026-12-07 and the
+owner took them off the same day: the widgets are a product for the future, not
+for launch yet. The code stays here; the deploy does not copy `embed/` or run
+`build_embed_data.py`, and a test keeps it that way. To launch, add to
+`deploy.yml`'s assemble step:
+
+    mkdir -p _site/embed/data
+    cp embed/*.html embed/*.css embed/*.js embed/*.csv embed/*.png _site/embed/
+    python build_embed_data.py _site/embed/data || echo "::warning::embed widget data was not built"
+
+then change `test_the_widgets_are_not_published_yet`, re-run the compliance
+review, and add a release note.
+
+## What was built
 
 - `embed/ratings.html`, `embed/game.html`: the widgets. Options come from the
   URL (`sport`, `theme`, `n`, `game`, `title`, `accent`, `hide`, `src`,
