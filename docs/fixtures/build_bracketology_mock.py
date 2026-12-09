@@ -8,7 +8,7 @@ REGIONS = {
     "South": ["Auburn", "Michigan State", "Iowa State", "Texas A&M", "Michigan", "Ole Miss", "Marquette", "Louisville", "Creighton", "New Mexico", "North Carolina", "UC San Diego", "Yale", "Lipscomb", "Bryant", "Alabama State"],
     "Midwest": ["Houston", "Tennessee", "Kentucky", "Purdue", "Clemson", "Illinois", "UCLA", "Gonzaga", "Georgia", "Utah State", "Texas", "McNeese", "High Point", "Troy", "Wofford", "SIU Edwardsville"],
 }
-ROUNDS = [("FF", "First Four"), ("R64", "Round of 64"), ("R32", "Round of 32"), ("S16", "Sweet 16"), ("E8", "Elite Eight"), ("F4", "Final Four"), ("F", "Championship")]
+ROUNDS = [("FF", "Opening Round"), ("R64", "Round of 64"), ("R32", "Round of 32"), ("S16", "Sweet 16"), ("E8", "Elite Eight"), ("F4", "Final Four"), ("F", "Championship")]
 teams, field, games = {}, [], []
 
 def key(name):
@@ -45,18 +45,24 @@ for region_index, (region, names) in enumerate(REGIONS.items()):
                       "bid": "auto_clinched" if seed == 16 else "auto" if seed >= 12 else "at_large",
                       "first_four": False, "odds": teams[k]["odds"], "movement": teams[k]["movement"]})
 
-playins = [("East", 16, "Mount St. Mary's"), ("South", 16, "Saint Francis"), ("South", 11, "San Diego State"), ("Midwest", 11, "Xavier")]
+# The 76-team field (2027 on): twelve Opening Round games, six between
+# automatic qualifiers (the 16 line and half the 15 line) and six between the
+# last at-large teams (here the 11 line and half the 10 line).
+playins = [("East", 16, "Mount St. Mary's"), ("West", 16, "Merrimack"), ("South", 16, "Saint Francis"),
+           ("Midwest", 16, "Southern"), ("South", 15, "Stetson"), ("Midwest", 15, "Little Rock"),
+           ("East", 11, "Notre Dame"), ("West", 11, "Butler"), ("South", 11, "San Diego State"),
+           ("Midwest", 11, "Xavier"), ("East", 10, "Florida State"), ("West", 10, "Minnesota")]
 first_four = []
 playin_ids = {}
 for index, (region, seed, name) in enumerate(playins, 1):
     existing = next(t for t in field if t["region"] == region and t["seed"] == seed)
     existing["first_four"] = True
-    k = team(name, seed, "bubble" if seed == 11 else "in")
+    k = team(name, seed, "bubble" if seed <= 11 else "in")
     field.append({**existing, "team_key": k, "team_name": name, "odds": teams[k]["odds"], "movement": teams[k]["movement"]})
     gid = f"ff-{index}"
     playin_ids[(region, seed)] = gid
-    first_four.append({"game_id": gid, "region": region, "seed": seed, "kind": "at_large" if seed == 11 else "auto", "teams": [existing["team_key"], k], "win_prob": [0.54, 0.46]})
-    games.append({"id": gid, "round": "FF", "region": "First Four", "slots": [{"team_key": existing["team_key"]}, {"team_key": k}], "next_game": None, "next_slot": None, "status": "projected", "winner_key": None, "score": None})
+    first_four.append({"game_id": gid, "region": region, "seed": seed, "kind": "at_large" if seed <= 11 else "auto", "teams": [existing["team_key"], k], "win_prob": [0.54, 0.46]})
+    games.append({"id": gid, "round": "FF", "region": "Opening Round", "slots": [{"team_key": existing["team_key"]}, {"team_key": k}], "next_game": None, "next_slot": None, "status": "projected", "winner_key": None, "score": None})
 
 pairings = [(1, 16), (8, 9), (5, 12), (4, 13), (6, 11), (3, 14), (7, 10), (2, 15)]
 for region, names in REGIONS.items():
@@ -66,7 +72,7 @@ for region, names in REGIONS.items():
         slots = []
         for slot_index, seed in enumerate(pairing):
             feeder = playin_ids.get((region, seed))
-            slots.append({"source_game": feeder, "label": "First Four winner"} if feeder else {"team_key": key(names[seed - 1])})
+            slots.append({"source_game": feeder, "label": "Opening Round winner"} if feeder else {"team_key": key(names[seed - 1])})
             if feeder:
                 g = next(g for g in games if g["id"] == feeder)
                 g.update(next_game=gid, next_slot=slot_index)
@@ -127,8 +133,8 @@ for game in games:
 document = {"version": "0.1", "display_contract": "matchday-1", "mock": True,
             "notice": "UI DEMO ONLY. All statistics, dates, seeds, odds and statuses are invented examples, not forecasts or real results.",
             "competition": "NCAAM", "season": "2026-27", "build_id": "mock-layout-001", "as_of": "2026-09-25T12:00:00Z", "valid_until": "2099-01-01T00:00:00Z",
-            "phase": "early", "calibrated": False, "simulations": 10000, "field_size": 68, "max_seed": 16,
-            "regions": list(REGIONS) + ["First Four", "National"], "rounds": [{"key": k, "label": v} for k, v in ROUNDS],
+            "phase": "early", "calibrated": False, "simulations": 10000, "field_size": len(field), "max_seed": 16,
+            "regions": list(REGIONS) + ["Opening Round", "National"], "rounds": [{"key": k, "label": v} for k, v in ROUNDS],
             "odds_rounds": [{"key": k, "label": label} for k, label in [("R64", "Round of 64"), ("R32", "Round of 32"), ("S16", "Sweet 16"), ("E8", "Elite Eight"), ("F4", "Final Four"), ("F", "Final"), ("champion", "Champion")]],
             "comparison_build_id": "mock-layout-000", "comparison_as_of": "2026-09-24T12:00:00Z",
             "odds_basis": "unconditional_season", "field": field, "teams": teams, "bubble": bubble, "first_four": first_four,
@@ -139,8 +145,8 @@ document = {"version": "0.1", "display_contract": "matchday-1", "mock": True,
             "matchup_model": None}
 
 if __name__ == "__main__":
-    assert len(field) == 68 and len(games) == 67
+    assert len(field) == 76 and len(games) == 75
     ids = {g["id"] for g in games}
-    assert len(ids) == 67
+    assert len(ids) == 75
     assert all(g["next_game"] in ids or g["next_game"] is None for g in games)
     Path(__file__).with_name("bracketology_ncaam.mock.json").write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8", newline="\n")
