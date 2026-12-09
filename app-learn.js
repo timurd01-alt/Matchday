@@ -123,7 +123,7 @@
     {id:'bracketguide',title:'Filling out a bracket',hook:'Seeds, upsets and why a favorite\'s chances shrink round by round.',
      figure:()=>({big:'12%',cap:'chance a 70% favorite wins six in a row'}),
      sections:()=>[
-      ['The field','Matchday\'s Bracketology projects a 68-team field: one automatic bid for each conference tournament champion, and at-large bids for the best of the rest. Four play-in games, the First Four, cut it to 64 before the first round.'],
+      ['The field','Matchday\'s Bracketology projects the 76-team field the NCAA adopted for 2027: one automatic bid for each conference tournament champion, and at-large bids for the best of the rest. Twelve play-in games, the Opening Round, cut it to 64 before the first round: six between the last at-large teams and six between the lowest-seeded conference champions.'],
       ['Seeds are a forecast','The committee seeds teams 1 to 16 in each of four regions, and a 1 seed plays a 16 seed, a 2 plays a 15, and so on. Seeds are the committee\'s view of strength and résumé on Selection Sunday, so a seed and a rating can disagree, and the rating is often the better guide to a single game.'],
       ['Upsets are normal','The middle of the bracket is where seeds mislead most. A 12 seed beats a 5 seed about a third of the time, and the 8-9 games are close to coin flips. A bracket with no first-round upsets is almost certainly wrong somewhere.'],
       ['Chances multiply','A team that is a 70% favorite in every game has only about a 12% chance to win all six, because 0.7 multiplied by itself six times is 0.12. That is why even the best team in the country is usually an underdog against the field.'],
@@ -174,7 +174,7 @@
     ['Bracketology','A projection of the NCAA tournament field and seeds before the real bracket is announced.'],
     ['Automatic bid','A tournament place earned by winning a conference.'],
     ['Bubble','Teams near the cut line for the last at-large places.'],
-    ['First Four','The four play-in games for the last at-large teams and the lowest seeds.'],
+    ['Opening Round','The twelve play-in games of the 76-team field: six for the last at-large teams, six for the lowest-seeded conference champions. It replaced the four-game First Four in 2027.'],
     ['Preseason rating','A team\'s starting rating before games, from last season and its roster changes.'],
     ['FCS','The football division below FBS; games against FCS opponents are not graded.'],
     ['Correlation','Two things that tend to move together. It does not say which, if either, causes the other.'],

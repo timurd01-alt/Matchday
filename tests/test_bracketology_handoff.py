@@ -137,5 +137,23 @@ class BracketologyHandoffTests(unittest.TestCase):
         """)
 
 
+    def test_seventy_six_team_field_shows_twelve_opening_round_games(self):
+        # From 2027 the field is 76 and the play-in round is a 12-game Opening
+        # Round: six at-large games and six between automatic qualifiers.
+        self.run_js("""
+        assert.equal(api.validate(fixture,true),fixture);
+        assert.equal(fixture.field.length,76);assert.equal(fixture.bracket.games.length,75);
+        const playIns=fixture.bracket.games.filter(g=>g.round==='FF');
+        assert.equal(playIns.length,12);assert.ok(playIns.every(g=>g.region==='Opening Round'&&g.next_game));
+        assert.deepEqual(['at_large','auto'].map(k=>fixture.first_four.filter(p=>p.kind===k).length),[6,6]);
+        await api.render(host);assert.match(host.innerHTML,/data-region="Opening Round"/);
+        host.onclick({target:{closest:()=>({dataset:{region:'Opening Round'},hasAttribute:k=>k==='data-region'})}});
+        assert.equal(host.innerHTML.split('class="bkFFGame"').length-1,12);
+        assert.equal(host.innerHTML.split('· At-large</h3>').length-1,6);
+        assert.equal(host.innerHTML.split('· Auto bids</h3>').length-1,6);
+        assert.doesNotMatch(host.innerHTML,/Opening Round · /);
+        assert.ok(host.innerHTML.indexOf('· 10 seeds')<host.innerHTML.indexOf('· 16 seeds'));
+        """)
+
 if __name__ == '__main__':
     unittest.main()
