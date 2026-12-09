@@ -1,0 +1,104 @@
+{
+  "seasons": [
+    {
+      "season": 2022,
+      "at_large_correct": 31,
+      "at_large_total": 36,
+      "seed_exact": 24,
+      "seed_within_one": 48,
+      "seed_mae": 0.952,
+      "teams_seeded": 63,
+      "missed": [
+        "Indiana Hoosiers",
+        "Michigan Wolverines",
+        "Notre Dame Fighting Irish",
+        "Ohio State Buckeyes",
+        "Rutgers Scarlet Knights"
+      ],
+      "wrongly_in": [
+        "BYU Cougars",
+        "Colorado Buffaloes",
+        "Dayton Flyers",
+        "North Texas Mean Green",
+        "Texas A&M Aggies"
+      ]
+    },
+    {
+      "season": 2023,
+      "at_large_correct": 33,
+      "at_large_total": 36,
+      "seed_exact": 33,
+      "seed_within_one": 52,
+      "seed_mae": 0.8,
+      "teams_seeded": 65,
+      "missed": [
+        "NC State Wolfpack",
+        "Pittsburgh Panthers",
+        "Providence Friars"
+      ],
+      "wrongly_in": [
+        "Oklahoma State Cowboys",
+        "Rutgers Scarlet Knights",
+        "Wisconsin Badgers"
+      ]
+    },
+    {
+      "season": 2024,
+      "at_large_correct": 32,
+      "at_large_total": 36,
+      "seed_exact": 35,
+      "seed_within_one": 51,
+      "seed_mae": 0.875,
+      "teams_seeded": 64,
+      "missed": [
+        "Clemson Tigers",
+        "Michigan State Spartans",
+        "Mississippi State Bulldogs",
+        "Virginia Cavaliers"
+      ],
+      "wrongly_in": [
+        "Indiana State Sycamores",
+        "Oklahoma Sooners",
+        "Providence Friars",
+        "St. John's Red Storm"
+      ]
+    },
+    {
+      "season": 2025,
+      "at_large_correct": 35,
+      "at_large_total": 37,
+      "seed_exact": 28,
+      "seed_within_one": 57,
+      "seed_mae": 0.712,
+      "teams_seeded": 66,
+      "missed": [
+        "North Carolina Tar Heels",
+        "Xavier Musketeers"
+      ],
+      "wrongly_in": [
+        "Ohio State Buckeyes",
+        "West Virginia Mountaineers"
+      ]
+    },
+    {
+      "season": 2026,
+      "at_large_correct": 36,
+      "at_large_total": 37,
+      "seed_exact": 29,
+      "seed_within_one": 62,
+      "seed_mae": 0.687,
+      "teams_seeded": 67,
+      "missed": [
+        "Miami (OH) RedHawks"
+      ],
+      "wrongly_in": [
+        "Oklahoma Sooners"
+      ]
+    }
+  ],
+  "at_large_correct": 167,
+  "at_large_total": 182,
+  "seed_exact": 149,
+  "seed_within_one": 270,
+  "teams_seeded": 325
+}

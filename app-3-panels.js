@@ -616,7 +616,7 @@ function buildNcaamBracketology(rankings){
     regions[names[zigzag]].push({...team,seed});
   });
   return {version:'Top 25 preview',field_size:(rankings||[]).length,
-    methodology:'Current Matchday rankings snapshot; conference auto-bids and the full 68-team field begin when the new season produces results.',
+    methodology:'Current Matchday rankings snapshot; conference auto-bids and the full 76-team field begin when the new season produces results.',
     source_note:'Provisional Matchday bracketology based on the imported college-basketball rankings snapshot.',
     first_four:[],last_four_byes:(rankings||[]).slice(17,21),first_four_out:(rankings||[]).slice(21,25),next_four_out:[],regions};
 }

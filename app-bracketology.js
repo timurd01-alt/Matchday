@@ -134,7 +134,7 @@ window.MatchdayBracketology=(()=>{
     const nav=`<nav class="bkRegions" aria-label="Bracket region"><button type="button" data-full="true" aria-pressed="false">Full bracket</button>${(d.regions.length?d.regions:[null]).map(r=>`<button type="button" data-region="${h(r??'')}" aria-pressed="${r===state.region}">${h(r??'Playoff')}</button>`).join('')}</nav>`;
     const final=games.find(g=>g.round==='F'&&!g.next_game),semis=final?games.filter(g=>g.next_game===final.id).sort((a,b)=>a.id.localeCompare(b.id)):[];
     if(final&&semis.length===2&&games.length===3)return nav+national(d,final,semis);
-    if(games.length&&games.every(g=>g.round==='FF'))return nav+firstFour(d,games);
+    if(games.length&&games.every(g=>g.round==='FF'))return nav+playIns(d,games);
     const columns=d.rounds.filter(r=>games.some(g=>g.round===r.key));
     const last=columns[columns.length-1],nextRound=last&&d.rounds[d.rounds.findIndex(r=>r.key===last.key)+1];
     const contenders=nextRound&&state.region?[...new Set(games.flatMap(g=>g.slots.map(s=>s.team_key).filter(Boolean)))]
@@ -148,14 +148,21 @@ window.MatchdayBracketology=(()=>{
   // trophy's ball on a tall banded pedestal.
   const TROPHY=`<svg class="bkTrophy" viewBox="0 0 80 120" aria-hidden="true"><circle cx="40" cy="22" r="17"/><path d="M23 22h34M40 5v34M28 9.5c6 7 6 18 0 25M52 9.5c-6 7-6 18 0 25"/><path d="M33 40h14l-3 8h-8z"/><path d="M36 48h8l5 40H31z"/><path d="M31 62h18M30 76h20"/><path d="M24 88h32v10H24zM19 98h42v12H19z"/></svg>`;
   const championHead=`<div class="bkChampHead">${TROPHY}<span>National championship</span></div>`;
-  // Play-in games sit side by side, each naming who its winner meets.
-  function firstFour(d,games){
+  // Play-in games sit side by side, each naming who its winner meets: the
+  // First Four's four through 2026, the Opening Round's twelve from 2027
+  // (six between at-large teams, six between conference champions).
+  function playIns(d,games){
+    const playInRegion=d.rounds.find(r=>r.key==='FF')?.label,kinds={at_large:'At-large',auto:'Auto bids'};
+    const seedOf=g=>g.slots.map(s=>d.field.find(f=>f.team_key===s.team_key)?.seed).find(Boolean)||99;
+    const regionOf=g=>{const next=d.bracket.games.find(n=>n.id===g.next_game);return g.region&&g.region!==playInRegion&&g.region!=='First Four'?g.region:next?.region||''};
     const card=g=>{
       const next=d.bracket.games.find(n=>n.id===g.next_game),other=next?.slots.find(s=>s.source_game!==g.id&&s.team_key),t=other&&d.teams[other.team_key],entry=other&&d.field.find(f=>f.team_key===other.team_key);
+      const kind=kinds[(d.first_four||[]).find(p=>p.game_id===g.id)?.kind];
       const html=gameCard(g,d,true).replace(/<\/article>$/,`<footer>Winner plays ${t?`${h(t.team_name)}${entry?.seed?` (${h(entry.seed)})`:''}`:'the Round of 64'} in the ${h(next?.region||'bracket')}</footer></article>`);
-      return `<section class="bkFFGame"><h3>${h(g.region&&g.region!=='First Four'?g.region:next?.region||'')} · ${h(g.slots.map(s=>d.field.find(f=>f.team_key===s.team_key)?.seed).find(Boolean)||'')} seeds</h3>${html}</section>`;
+      return `<section class="bkFFGame"><h3>${h(regionOf(g))} · ${h(seedOf(g)===99?'':seedOf(g))} seeds${kind?` · ${h(kind)}`:''}</h3>${html}</section>`;
     };
-    return `<div class="bkFirstFour">${games.map(card).join('')}</div>`;
+    const regionOrder=g=>{const i=d.regions.indexOf(regionOf(g));return i<0?99:i};
+    return `<div class="bkFirstFour">${games.slice().sort((a,b)=>seedOf(a)-seedOf(b)||regionOrder(a)-regionOrder(b)).map(card).join('')}</div>`;
   }
   // The last weekend: both semifinals feed the championship in the middle.
   function national(d,final,semis){

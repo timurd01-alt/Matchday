@@ -11,20 +11,20 @@
   "phase": "early",
   "calibrated": false,
   "simulations": 10000,
-  "field_size": 68,
+  "field_size": 76,
   "max_seed": 16,
   "regions": [
     "East",
     "West",
     "South",
     "Midwest",
-    "First Four",
+    "Opening Round",
     "National"
   ],
   "rounds": [
     {
       "key": "FF",
-      "label": "First Four"
+      "label": "Opening Round"
     },
     {
       "key": "R64",
@@ -1742,14 +1742,60 @@
       }
     },
     {
-      "team_key": "vanderbilt",
-      "team_name": "Vanderbilt",
+      "team_key": "florida-state",
+      "team_name": "Florida State",
       "conference": "Illustrative conference",
       "seed": 10,
       "region": "East",
       "overall_seed": 37,
       "bid": "at_large",
-      "first_four": false,
+      "first_four": true,
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0.74,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      }
+    },
+    {
+      "team_key": "vanderbilt",
+      "team_name": "Vanderbilt",
+      "conference": "Illustrative conference",
+      "seed": 10,
+      "region": "East",
+      "overall_seed": 38,
+      "bid": "at_large",
+      "first_four": true,
       "odds": {
         "make_field": 0.74,
         "auto_bid": 0.12,
@@ -1793,9 +1839,55 @@
       "conference": "Illustrative conference",
       "seed": 10,
       "region": "West",
-      "overall_seed": 38,
+      "overall_seed": 39,
       "bid": "at_large",
-      "first_four": false,
+      "first_four": true,
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0.74,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      }
+    },
+    {
+      "team_key": "minnesota",
+      "team_name": "Minnesota",
+      "conference": "Illustrative conference",
+      "seed": 10,
+      "region": "West",
+      "overall_seed": 40,
+      "bid": "at_large",
+      "first_four": true,
       "odds": {
         "make_field": 0.74,
         "auto_bid": 0.12,
@@ -1839,7 +1931,7 @@
       "conference": "Illustrative conference",
       "seed": 10,
       "region": "South",
-      "overall_seed": 39,
+      "overall_seed": 41,
       "bid": "at_large",
       "first_four": false,
       "odds": {
@@ -1885,7 +1977,7 @@
       "conference": "Illustrative conference",
       "seed": 10,
       "region": "Midwest",
-      "overall_seed": 40,
+      "overall_seed": 42,
       "bid": "at_large",
       "first_four": false,
       "odds": {
@@ -1926,14 +2018,106 @@
       }
     },
     {
+      "team_key": "notre-dame",
+      "team_name": "Notre Dame",
+      "conference": "Illustrative conference",
+      "seed": 11,
+      "region": "East",
+      "overall_seed": 43,
+      "bid": "at_large",
+      "first_four": true,
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0.74,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      }
+    },
+    {
       "team_key": "vcu",
       "team_name": "VCU",
       "conference": "Illustrative conference",
       "seed": 11,
       "region": "East",
-      "overall_seed": 41,
+      "overall_seed": 44,
       "bid": "at_large",
-      "first_four": false,
+      "first_four": true,
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0.74,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      }
+    },
+    {
+      "team_key": "butler",
+      "team_name": "Butler",
+      "conference": "Illustrative conference",
+      "seed": 11,
+      "region": "West",
+      "overall_seed": 45,
+      "bid": "at_large",
+      "first_four": true,
       "odds": {
         "make_field": 0.74,
         "auto_bid": 0.12,
@@ -1977,9 +2161,9 @@
       "conference": "Illustrative conference",
       "seed": 11,
       "region": "West",
-      "overall_seed": 42,
+      "overall_seed": 46,
       "bid": "at_large",
-      "first_four": false,
+      "first_four": true,
       "odds": {
         "make_field": 0.74,
         "auto_bid": 0.12,
@@ -2023,7 +2207,7 @@
       "conference": "Illustrative conference",
       "seed": 11,
       "region": "South",
-      "overall_seed": 43,
+      "overall_seed": 47,
       "bid": "at_large",
       "first_four": true,
       "odds": {
@@ -2069,7 +2253,7 @@
       "conference": "Illustrative conference",
       "seed": 11,
       "region": "South",
-      "overall_seed": 44,
+      "overall_seed": 48,
       "bid": "at_large",
       "first_four": true,
       "odds": {
@@ -2115,7 +2299,7 @@
       "conference": "Illustrative conference",
       "seed": 11,
       "region": "Midwest",
-      "overall_seed": 45,
+      "overall_seed": 49,
       "bid": "at_large",
       "first_four": true,
       "odds": {
@@ -2161,7 +2345,7 @@
       "conference": "Illustrative conference",
       "seed": 11,
       "region": "Midwest",
-      "overall_seed": 46,
+      "overall_seed": 50,
       "bid": "at_large",
       "first_four": true,
       "odds": {
@@ -2207,7 +2391,7 @@
       "conference": "Illustrative conference",
       "seed": 12,
       "region": "East",
-      "overall_seed": 47,
+      "overall_seed": 51,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2253,7 +2437,7 @@
       "conference": "Illustrative conference",
       "seed": 12,
       "region": "West",
-      "overall_seed": 48,
+      "overall_seed": 52,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2299,7 +2483,7 @@
       "conference": "Illustrative conference",
       "seed": 12,
       "region": "South",
-      "overall_seed": 49,
+      "overall_seed": 53,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2345,7 +2529,7 @@
       "conference": "Illustrative conference",
       "seed": 12,
       "region": "Midwest",
-      "overall_seed": 50,
+      "overall_seed": 54,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2391,7 +2575,7 @@
       "conference": "Illustrative conference",
       "seed": 13,
       "region": "East",
-      "overall_seed": 51,
+      "overall_seed": 55,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2437,7 +2621,7 @@
       "conference": "Illustrative conference",
       "seed": 13,
       "region": "West",
-      "overall_seed": 52,
+      "overall_seed": 56,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2483,7 +2667,7 @@
       "conference": "Illustrative conference",
       "seed": 13,
       "region": "South",
-      "overall_seed": 53,
+      "overall_seed": 57,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2529,7 +2713,7 @@
       "conference": "Illustrative conference",
       "seed": 13,
       "region": "Midwest",
-      "overall_seed": 54,
+      "overall_seed": 58,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2575,7 +2759,7 @@
       "conference": "Illustrative conference",
       "seed": 14,
       "region": "East",
-      "overall_seed": 55,
+      "overall_seed": 59,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2621,7 +2805,7 @@
       "conference": "Illustrative conference",
       "seed": 14,
       "region": "West",
-      "overall_seed": 56,
+      "overall_seed": 60,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2667,7 +2851,7 @@
       "conference": "Illustrative conference",
       "seed": 14,
       "region": "South",
-      "overall_seed": 57,
+      "overall_seed": 61,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2713,7 +2897,7 @@
       "conference": "Illustrative conference",
       "seed": 14,
       "region": "Midwest",
-      "overall_seed": 58,
+      "overall_seed": 62,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2759,7 +2943,7 @@
       "conference": "Illustrative conference",
       "seed": 15,
       "region": "East",
-      "overall_seed": 59,
+      "overall_seed": 63,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2805,7 +2989,7 @@
       "conference": "Illustrative conference",
       "seed": 15,
       "region": "West",
-      "overall_seed": 60,
+      "overall_seed": 64,
       "bid": "auto",
       "first_four": false,
       "odds": {
@@ -2851,9 +3035,101 @@
       "conference": "Illustrative conference",
       "seed": 15,
       "region": "South",
-      "overall_seed": 61,
+      "overall_seed": 65,
       "bid": "auto",
-      "first_four": false,
+      "first_four": true,
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0.74,
+          "16": 0,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      }
+    },
+    {
+      "team_key": "stetson",
+      "team_name": "Stetson",
+      "conference": "Illustrative conference",
+      "seed": 15,
+      "region": "South",
+      "overall_seed": 66,
+      "bid": "auto",
+      "first_four": true,
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0.74,
+          "16": 0,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      }
+    },
+    {
+      "team_key": "little-rock",
+      "team_name": "Little Rock",
+      "conference": "Illustrative conference",
+      "seed": 15,
+      "region": "Midwest",
+      "overall_seed": 67,
+      "bid": "auto",
+      "first_four": true,
       "odds": {
         "make_field": 0.74,
         "auto_bid": 0.12,
@@ -2897,9 +3173,9 @@
       "conference": "Illustrative conference",
       "seed": 15,
       "region": "Midwest",
-      "overall_seed": 62,
+      "overall_seed": 68,
       "bid": "auto",
-      "first_four": false,
+      "first_four": true,
       "odds": {
         "make_field": 0.74,
         "auto_bid": 0.12,
@@ -2943,7 +3219,7 @@
       "conference": "Illustrative conference",
       "seed": 16,
       "region": "East",
-      "overall_seed": 63,
+      "overall_seed": 69,
       "bid": "auto_clinched",
       "first_four": true,
       "odds": {
@@ -2989,7 +3265,53 @@
       "conference": "Illustrative conference",
       "seed": 16,
       "region": "East",
-      "overall_seed": 64,
+      "overall_seed": 70,
+      "bid": "auto_clinched",
+      "first_four": true,
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0.74,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      }
+    },
+    {
+      "team_key": "merrimack",
+      "team_name": "Merrimack",
+      "conference": "Illustrative conference",
+      "seed": 16,
+      "region": "West",
+      "overall_seed": 71,
       "bid": "auto_clinched",
       "first_four": true,
       "odds": {
@@ -3035,9 +3357,9 @@
       "conference": "Illustrative conference",
       "seed": 16,
       "region": "West",
-      "overall_seed": 65,
+      "overall_seed": 72,
       "bid": "auto_clinched",
-      "first_four": false,
+      "first_four": true,
       "odds": {
         "make_field": 0.74,
         "auto_bid": 0.12,
@@ -3081,7 +3403,7 @@
       "conference": "Illustrative conference",
       "seed": 16,
       "region": "South",
-      "overall_seed": 66,
+      "overall_seed": 73,
       "bid": "auto_clinched",
       "first_four": true,
       "odds": {
@@ -3127,7 +3449,7 @@
       "conference": "Illustrative conference",
       "seed": 16,
       "region": "South",
-      "overall_seed": 67,
+      "overall_seed": 74,
       "bid": "auto_clinched",
       "first_four": true,
       "odds": {
@@ -3173,9 +3495,55 @@
       "conference": "Illustrative conference",
       "seed": 16,
       "region": "Midwest",
-      "overall_seed": 68,
+      "overall_seed": 75,
       "bid": "auto_clinched",
-      "first_four": false,
+      "first_four": true,
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0.74,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      }
+    },
+    {
+      "team_key": "southern",
+      "team_name": "Southern",
+      "conference": "Illustrative conference",
+      "seed": 16,
+      "region": "Midwest",
+      "overall_seed": 76,
+      "bid": "auto_clinched",
+      "first_four": true,
       "odds": {
         "make_field": 0.74,
         "auto_bid": 0.12,
@@ -8870,6 +9238,93 @@
       "eliminated_on": null,
       "eliminated_reason": null
     },
+    "merrimack": {
+      "team_key": "merrimack",
+      "team_name": "Merrimack",
+      "conference": "Illustrative conference",
+      "logo_key": "Merrimack",
+      "power_rating": 18.4,
+      "power_rank": 27,
+      "resume_rank": 34,
+      "record": "18-8",
+      "conference_record": "9-5",
+      "quadrants": {
+        "Q1": [
+          3,
+          5
+        ],
+        "Q2": [
+          4,
+          2
+        ],
+        "Q3": [
+          5,
+          1
+        ],
+        "Q4": [
+          6,
+          0
+        ]
+      },
+      "sos_rank": 42,
+      "sor_rank": 36,
+      "best_wins": [
+        {
+          "opponent": "Kansas",
+          "opponent_key": "kansas",
+          "site": "road",
+          "date": "2026-02-01"
+        }
+      ],
+      "bad_losses": [
+        {
+          "opponent": "Dayton",
+          "opponent_key": "dayton",
+          "site": "home",
+          "date": "2026-02-10"
+        }
+      ],
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0.74,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      },
+      "upset_alert": false,
+      "status": "in",
+      "eliminated_on": null,
+      "eliminated_reason": null
+    },
     "saint-francis": {
       "team_key": "saint-francis",
       "team_name": "Saint Francis",
@@ -8954,6 +9409,441 @@
       },
       "upset_alert": false,
       "status": "in",
+      "eliminated_on": null,
+      "eliminated_reason": null
+    },
+    "southern": {
+      "team_key": "southern",
+      "team_name": "Southern",
+      "conference": "Illustrative conference",
+      "logo_key": "Southern",
+      "power_rating": 18.4,
+      "power_rank": 27,
+      "resume_rank": 34,
+      "record": "18-8",
+      "conference_record": "9-5",
+      "quadrants": {
+        "Q1": [
+          3,
+          5
+        ],
+        "Q2": [
+          4,
+          2
+        ],
+        "Q3": [
+          5,
+          1
+        ],
+        "Q4": [
+          6,
+          0
+        ]
+      },
+      "sos_rank": 42,
+      "sor_rank": 36,
+      "best_wins": [
+        {
+          "opponent": "Kansas",
+          "opponent_key": "kansas",
+          "site": "road",
+          "date": "2026-02-01"
+        }
+      ],
+      "bad_losses": [
+        {
+          "opponent": "Dayton",
+          "opponent_key": "dayton",
+          "site": "home",
+          "date": "2026-02-10"
+        }
+      ],
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0.74,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      },
+      "upset_alert": false,
+      "status": "in",
+      "eliminated_on": null,
+      "eliminated_reason": null
+    },
+    "stetson": {
+      "team_key": "stetson",
+      "team_name": "Stetson",
+      "conference": "Illustrative conference",
+      "logo_key": "Stetson",
+      "power_rating": 18.4,
+      "power_rank": 27,
+      "resume_rank": 34,
+      "record": "18-8",
+      "conference_record": "9-5",
+      "quadrants": {
+        "Q1": [
+          3,
+          5
+        ],
+        "Q2": [
+          4,
+          2
+        ],
+        "Q3": [
+          5,
+          1
+        ],
+        "Q4": [
+          6,
+          0
+        ]
+      },
+      "sos_rank": 42,
+      "sor_rank": 36,
+      "best_wins": [
+        {
+          "opponent": "Kansas",
+          "opponent_key": "kansas",
+          "site": "road",
+          "date": "2026-02-01"
+        }
+      ],
+      "bad_losses": [
+        {
+          "opponent": "Dayton",
+          "opponent_key": "dayton",
+          "site": "home",
+          "date": "2026-02-10"
+        }
+      ],
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0.74,
+          "16": 0,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      },
+      "upset_alert": false,
+      "status": "in",
+      "eliminated_on": null,
+      "eliminated_reason": null
+    },
+    "little-rock": {
+      "team_key": "little-rock",
+      "team_name": "Little Rock",
+      "conference": "Illustrative conference",
+      "logo_key": "Little Rock",
+      "power_rating": 18.4,
+      "power_rank": 27,
+      "resume_rank": 34,
+      "record": "18-8",
+      "conference_record": "9-5",
+      "quadrants": {
+        "Q1": [
+          3,
+          5
+        ],
+        "Q2": [
+          4,
+          2
+        ],
+        "Q3": [
+          5,
+          1
+        ],
+        "Q4": [
+          6,
+          0
+        ]
+      },
+      "sos_rank": 42,
+      "sor_rank": 36,
+      "best_wins": [
+        {
+          "opponent": "Kansas",
+          "opponent_key": "kansas",
+          "site": "road",
+          "date": "2026-02-01"
+        }
+      ],
+      "bad_losses": [
+        {
+          "opponent": "Dayton",
+          "opponent_key": "dayton",
+          "site": "home",
+          "date": "2026-02-10"
+        }
+      ],
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0.74,
+          "16": 0,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      },
+      "upset_alert": false,
+      "status": "in",
+      "eliminated_on": null,
+      "eliminated_reason": null
+    },
+    "notre-dame": {
+      "team_key": "notre-dame",
+      "team_name": "Notre Dame",
+      "conference": "Illustrative conference",
+      "logo_key": "Notre Dame",
+      "power_rating": 18.4,
+      "power_rank": 27,
+      "resume_rank": 34,
+      "record": "18-8",
+      "conference_record": "9-5",
+      "quadrants": {
+        "Q1": [
+          3,
+          5
+        ],
+        "Q2": [
+          4,
+          2
+        ],
+        "Q3": [
+          5,
+          1
+        ],
+        "Q4": [
+          6,
+          0
+        ]
+      },
+      "sos_rank": 42,
+      "sor_rank": 36,
+      "best_wins": [
+        {
+          "opponent": "Kansas",
+          "opponent_key": "kansas",
+          "site": "road",
+          "date": "2026-02-01"
+        }
+      ],
+      "bad_losses": [
+        {
+          "opponent": "Dayton",
+          "opponent_key": "dayton",
+          "site": "home",
+          "date": "2026-02-10"
+        }
+      ],
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0.74,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      },
+      "upset_alert": false,
+      "status": "bubble",
+      "eliminated_on": null,
+      "eliminated_reason": null
+    },
+    "butler": {
+      "team_key": "butler",
+      "team_name": "Butler",
+      "conference": "Illustrative conference",
+      "logo_key": "Butler",
+      "power_rating": 18.4,
+      "power_rank": 27,
+      "resume_rank": 34,
+      "record": "18-8",
+      "conference_record": "9-5",
+      "quadrants": {
+        "Q1": [
+          3,
+          5
+        ],
+        "Q2": [
+          4,
+          2
+        ],
+        "Q3": [
+          5,
+          1
+        ],
+        "Q4": [
+          6,
+          0
+        ]
+      },
+      "sos_rank": 42,
+      "sor_rank": 36,
+      "best_wins": [
+        {
+          "opponent": "Kansas",
+          "opponent_key": "kansas",
+          "site": "road",
+          "date": "2026-02-01"
+        }
+      ],
+      "bad_losses": [
+        {
+          "opponent": "Dayton",
+          "opponent_key": "dayton",
+          "site": "home",
+          "date": "2026-02-10"
+        }
+      ],
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0.74,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      },
+      "upset_alert": false,
+      "status": "bubble",
       "eliminated_on": null,
       "eliminated_reason": null
     },
@@ -9105,6 +9995,180 @@
           "9": 0,
           "10": 0,
           "11": 0.74,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      },
+      "upset_alert": false,
+      "status": "bubble",
+      "eliminated_on": null,
+      "eliminated_reason": null
+    },
+    "florida-state": {
+      "team_key": "florida-state",
+      "team_name": "Florida State",
+      "conference": "Illustrative conference",
+      "logo_key": "Florida State",
+      "power_rating": 18.4,
+      "power_rank": 27,
+      "resume_rank": 34,
+      "record": "18-8",
+      "conference_record": "9-5",
+      "quadrants": {
+        "Q1": [
+          3,
+          5
+        ],
+        "Q2": [
+          4,
+          2
+        ],
+        "Q3": [
+          5,
+          1
+        ],
+        "Q4": [
+          6,
+          0
+        ]
+      },
+      "sos_rank": 42,
+      "sor_rank": 36,
+      "best_wins": [
+        {
+          "opponent": "Kansas",
+          "opponent_key": "kansas",
+          "site": "road",
+          "date": "2026-02-01"
+        }
+      ],
+      "bad_losses": [
+        {
+          "opponent": "Dayton",
+          "opponent_key": "dayton",
+          "site": "home",
+          "date": "2026-02-10"
+        }
+      ],
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0.74,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "out": 0.26
+        },
+        "rounds": {
+          "R64": 0.74,
+          "R32": 0.1,
+          "S16": 0.05,
+          "E8": 0.02,
+          "F4": 0.01,
+          "F": 0.005,
+          "champion": 0.001
+        }
+      },
+      "movement": {
+        "seed": -1,
+        "make_field": 0.02
+      },
+      "upset_alert": false,
+      "status": "bubble",
+      "eliminated_on": null,
+      "eliminated_reason": null
+    },
+    "minnesota": {
+      "team_key": "minnesota",
+      "team_name": "Minnesota",
+      "conference": "Illustrative conference",
+      "logo_key": "Minnesota",
+      "power_rating": 18.4,
+      "power_rank": 27,
+      "resume_rank": 34,
+      "record": "18-8",
+      "conference_record": "9-5",
+      "quadrants": {
+        "Q1": [
+          3,
+          5
+        ],
+        "Q2": [
+          4,
+          2
+        ],
+        "Q3": [
+          5,
+          1
+        ],
+        "Q4": [
+          6,
+          0
+        ]
+      },
+      "sos_rank": 42,
+      "sor_rank": 36,
+      "best_wins": [
+        {
+          "opponent": "Kansas",
+          "opponent_key": "kansas",
+          "site": "road",
+          "date": "2026-02-01"
+        }
+      ],
+      "bad_losses": [
+        {
+          "opponent": "Dayton",
+          "opponent_key": "dayton",
+          "site": "home",
+          "date": "2026-02-10"
+        }
+      ],
+      "odds": {
+        "make_field": 0.74,
+        "auto_bid": 0.12,
+        "seed": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0.74,
+          "11": 0,
           "12": 0,
           "13": 0,
           "14": 0,
@@ -10132,6 +11196,20 @@
     },
     {
       "game_id": "ff-2",
+      "region": "West",
+      "seed": 16,
+      "kind": "auto",
+      "teams": [
+        "norfolk-state",
+        "merrimack"
+      ],
+      "win_prob": [
+        0.54,
+        0.46
+      ]
+    },
+    {
+      "game_id": "ff-3",
       "region": "South",
       "seed": 16,
       "kind": "auto",
@@ -10145,7 +11223,77 @@
       ]
     },
     {
-      "game_id": "ff-3",
+      "game_id": "ff-4",
+      "region": "Midwest",
+      "seed": 16,
+      "kind": "auto",
+      "teams": [
+        "siu-edwardsville",
+        "southern"
+      ],
+      "win_prob": [
+        0.54,
+        0.46
+      ]
+    },
+    {
+      "game_id": "ff-5",
+      "region": "South",
+      "seed": 15,
+      "kind": "auto",
+      "teams": [
+        "bryant",
+        "stetson"
+      ],
+      "win_prob": [
+        0.54,
+        0.46
+      ]
+    },
+    {
+      "game_id": "ff-6",
+      "region": "Midwest",
+      "seed": 15,
+      "kind": "auto",
+      "teams": [
+        "wofford",
+        "little-rock"
+      ],
+      "win_prob": [
+        0.54,
+        0.46
+      ]
+    },
+    {
+      "game_id": "ff-7",
+      "region": "East",
+      "seed": 11,
+      "kind": "at_large",
+      "teams": [
+        "vcu",
+        "notre-dame"
+      ],
+      "win_prob": [
+        0.54,
+        0.46
+      ]
+    },
+    {
+      "game_id": "ff-8",
+      "region": "West",
+      "seed": 11,
+      "kind": "at_large",
+      "teams": [
+        "drake",
+        "butler"
+      ],
+      "win_prob": [
+        0.54,
+        0.46
+      ]
+    },
+    {
+      "game_id": "ff-9",
       "region": "South",
       "seed": 11,
       "kind": "at_large",
@@ -10159,13 +11307,41 @@
       ]
     },
     {
-      "game_id": "ff-4",
+      "game_id": "ff-10",
       "region": "Midwest",
       "seed": 11,
       "kind": "at_large",
       "teams": [
         "texas",
         "xavier"
+      ],
+      "win_prob": [
+        0.54,
+        0.46
+      ]
+    },
+    {
+      "game_id": "ff-11",
+      "region": "East",
+      "seed": 10,
+      "kind": "at_large",
+      "teams": [
+        "vanderbilt",
+        "florida-state"
+      ],
+      "win_prob": [
+        0.54,
+        0.46
+      ]
+    },
+    {
+      "game_id": "ff-12",
+      "region": "West",
+      "seed": 10,
+      "kind": "at_large",
+      "teams": [
+        "arkansas",
+        "minnesota"
       ],
       "win_prob": [
         0.54,
@@ -10179,7 +11355,7 @@
       {
         "id": "ff-1",
         "round": "FF",
-        "region": "First Four",
+        "region": "Opening Round",
         "slots": [
           {
             "team_key": "american"
@@ -10198,7 +11374,26 @@
       {
         "id": "ff-2",
         "round": "FF",
-        "region": "First Four",
+        "region": "Opening Round",
+        "slots": [
+          {
+            "team_key": "norfolk-state"
+          },
+          {
+            "team_key": "merrimack"
+          }
+        ],
+        "next_game": "west-r64-1",
+        "next_slot": 1,
+        "status": "projected",
+        "winner_key": null,
+        "score": null,
+        "label": "West \u00b7 Seed 16 play-in"
+      },
+      {
+        "id": "ff-3",
+        "round": "FF",
+        "region": "Opening Round",
         "slots": [
           {
             "team_key": "alabama-state"
@@ -10215,9 +11410,104 @@
         "label": "South \u00b7 Seed 16 play-in"
       },
       {
-        "id": "ff-3",
+        "id": "ff-4",
         "round": "FF",
-        "region": "First Four",
+        "region": "Opening Round",
+        "slots": [
+          {
+            "team_key": "siu-edwardsville"
+          },
+          {
+            "team_key": "southern"
+          }
+        ],
+        "next_game": "midwest-r64-1",
+        "next_slot": 1,
+        "status": "projected",
+        "winner_key": null,
+        "score": null,
+        "label": "Midwest \u00b7 Seed 16 play-in"
+      },
+      {
+        "id": "ff-5",
+        "round": "FF",
+        "region": "Opening Round",
+        "slots": [
+          {
+            "team_key": "bryant"
+          },
+          {
+            "team_key": "stetson"
+          }
+        ],
+        "next_game": "south-r64-8",
+        "next_slot": 1,
+        "status": "projected",
+        "winner_key": null,
+        "score": null,
+        "label": "South \u00b7 Seed 15 play-in"
+      },
+      {
+        "id": "ff-6",
+        "round": "FF",
+        "region": "Opening Round",
+        "slots": [
+          {
+            "team_key": "wofford"
+          },
+          {
+            "team_key": "little-rock"
+          }
+        ],
+        "next_game": "midwest-r64-8",
+        "next_slot": 1,
+        "status": "projected",
+        "winner_key": null,
+        "score": null,
+        "label": "Midwest \u00b7 Seed 15 play-in"
+      },
+      {
+        "id": "ff-7",
+        "round": "FF",
+        "region": "Opening Round",
+        "slots": [
+          {
+            "team_key": "vcu"
+          },
+          {
+            "team_key": "notre-dame"
+          }
+        ],
+        "next_game": "east-r64-5",
+        "next_slot": 1,
+        "status": "projected",
+        "winner_key": null,
+        "score": null,
+        "label": "East \u00b7 Seed 11 play-in"
+      },
+      {
+        "id": "ff-8",
+        "round": "FF",
+        "region": "Opening Round",
+        "slots": [
+          {
+            "team_key": "drake"
+          },
+          {
+            "team_key": "butler"
+          }
+        ],
+        "next_game": "west-r64-5",
+        "next_slot": 1,
+        "status": "projected",
+        "winner_key": null,
+        "score": null,
+        "label": "West \u00b7 Seed 11 play-in"
+      },
+      {
+        "id": "ff-9",
+        "round": "FF",
+        "region": "Opening Round",
         "slots": [
           {
             "team_key": "north-carolina"
@@ -10234,9 +11524,9 @@
         "label": "South \u00b7 Seed 11 play-in"
       },
       {
-        "id": "ff-4",
+        "id": "ff-10",
         "round": "FF",
-        "region": "First Four",
+        "region": "Opening Round",
         "slots": [
           {
             "team_key": "texas"
@@ -10253,6 +11543,44 @@
         "label": "Midwest \u00b7 Seed 11 play-in"
       },
       {
+        "id": "ff-11",
+        "round": "FF",
+        "region": "Opening Round",
+        "slots": [
+          {
+            "team_key": "vanderbilt"
+          },
+          {
+            "team_key": "florida-state"
+          }
+        ],
+        "next_game": "east-r64-7",
+        "next_slot": 1,
+        "status": "projected",
+        "winner_key": null,
+        "score": null,
+        "label": "East \u00b7 Seed 10 play-in"
+      },
+      {
+        "id": "ff-12",
+        "round": "FF",
+        "region": "Opening Round",
+        "slots": [
+          {
+            "team_key": "arkansas"
+          },
+          {
+            "team_key": "minnesota"
+          }
+        ],
+        "next_game": "west-r64-7",
+        "next_slot": 1,
+        "status": "projected",
+        "winner_key": null,
+        "score": null,
+        "label": "West \u00b7 Seed 10 play-in"
+      },
+      {
         "id": "east-r64-1",
         "round": "R64",
         "region": "East",
@@ -10262,7 +11590,7 @@
           },
           {
             "source_game": "ff-1",
-            "label": "First Four winner"
+            "label": "Opening Round winner"
           }
         ],
         "next_game": "east-r32-1",
@@ -10338,7 +11666,8 @@
             "team_key": "byu"
           },
           {
-            "team_key": "vcu"
+            "source_game": "ff-7",
+            "label": "Opening Round winner"
           }
         ],
         "next_game": "east-r32-3",
@@ -10376,7 +11705,8 @@
             "team_key": "saint-marys"
           },
           {
-            "team_key": "vanderbilt"
+            "source_game": "ff-11",
+            "label": "Opening Round winner"
           }
         ],
         "next_game": "east-r32-4",
@@ -10561,7 +11891,8 @@
             "team_key": "florida"
           },
           {
-            "team_key": "norfolk-state"
+            "source_game": "ff-2",
+            "label": "Opening Round winner"
           }
         ],
         "next_game": "west-r32-1",
@@ -10637,7 +11968,8 @@
             "team_key": "missouri"
           },
           {
-            "team_key": "drake"
+            "source_game": "ff-8",
+            "label": "Opening Round winner"
           }
         ],
         "next_game": "west-r32-3",
@@ -10675,7 +12007,8 @@
             "team_key": "kansas"
           },
           {
-            "team_key": "arkansas"
+            "source_game": "ff-12",
+            "label": "Opening Round winner"
           }
         ],
         "next_game": "west-r32-4",
@@ -10860,8 +12193,8 @@
             "team_key": "auburn"
           },
           {
-            "source_game": "ff-2",
-            "label": "First Four winner"
+            "source_game": "ff-3",
+            "label": "Opening Round winner"
           }
         ],
         "next_game": "south-r32-1",
@@ -10937,8 +12270,8 @@
             "team_key": "ole-miss"
           },
           {
-            "source_game": "ff-3",
-            "label": "First Four winner"
+            "source_game": "ff-9",
+            "label": "Opening Round winner"
           }
         ],
         "next_game": "south-r32-3",
@@ -10995,7 +12328,8 @@
             "team_key": "michigan-state"
           },
           {
-            "team_key": "bryant"
+            "source_game": "ff-5",
+            "label": "Opening Round winner"
           }
         ],
         "next_game": "south-r32-4",
@@ -11161,7 +12495,8 @@
             "team_key": "houston"
           },
           {
-            "team_key": "siu-edwardsville"
+            "source_game": "ff-4",
+            "label": "Opening Round winner"
           }
         ],
         "next_game": "midwest-r32-1",
@@ -11237,8 +12572,8 @@
             "team_key": "illinois"
           },
           {
-            "source_game": "ff-4",
-            "label": "First Four winner"
+            "source_game": "ff-10",
+            "label": "Opening Round winner"
           }
         ],
         "next_game": "midwest-r32-3",
@@ -11295,7 +12630,8 @@
             "team_key": "tennessee"
           },
           {
-            "team_key": "wofford"
+            "source_game": "ff-6",
+            "label": "Opening Round winner"
           }
         ],
         "next_game": "midwest-r32-4",

@@ -116,7 +116,7 @@
 .bkNatCenter>.bkGame,.bkFullFinal .bkGame{border:2px solid var(--signal)}
 @media(max-width:760px){.bkNational{grid-template-columns:1fr;gap:20px;max-width:420px}.bkNatCenter{order:-1}.bkNational .bkConnections{display:none}}
 .bkFirstFour{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:4px 0 12px}.bkFFGame h3{font:var(--fw-semibold) var(--fs-md) var(--mono);color:var(--signal);letter-spacing:.05em;margin:0 0 10px}
-@media(max-width:1100px){.bkFirstFour{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.bkFirstFour{grid-template-columns:1fr}}
+@media(max-width:1400px){.bkFirstFour{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:1100px){.bkFirstFour{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.bkFirstFour{grid-template-columns:1fr}}
 .bkZoomBox{position:relative}.bkZoomBox>.bkFullBoard{transform-origin:0 0}
 .bkZoomControls{display:inline-flex;align-items:center;gap:6px;margin-left:auto}.bkZoomControls button{min-width:44px}.bkZoomControls button:disabled{opacity:.4;cursor:default}.bkZoomControls output{font:var(--fw-medium) var(--fs-sm) var(--mono);color:var(--muted);min-width:42px;text-align:right}
 /* Shared with the football bracket: outlined lime trophy, caps card labels, slim cards. */
