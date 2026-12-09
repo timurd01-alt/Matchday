@@ -3,6 +3,11 @@
 Written 2026-12-08, after the conference championship games. Research only: no
 model code was changed.
 
+**Update 2026-12-09:** see `2026-12-09-cfb-weakness-followup.md`. Over a
+2023-26 replay, the QBR finding held up and is now one arm of the sealed shadow
+`ncaaf-margin-terms-v1`. The scoreboard-luck finding did not repeat and is
+dropped.
+
 ## Summary for the owner
 
 - **The record looks good. Against the market, it is behind.** The public
