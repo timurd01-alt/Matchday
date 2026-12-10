@@ -1,0 +1,25 @@
+{
+  "season": 2026,
+  "announced": "2026-12-06",
+  "source": "College Football Playoff selection committee, December 6 announcement",
+  "lock_at": "2026-12-19T01:00:00Z",
+  "seeds": {
+    "1": "Georgia Bulldogs",
+    "2": "Utah Utes",
+    "3": "Notre Dame Fighting Irish",
+    "4": "Wake Forest Demon Deacons",
+    "5": "Texas Longhorns",
+    "6": "Tennessee Volunteers",
+    "7": "Miami Hurricanes",
+    "8": "BYU Cougars",
+    "9": "Indiana Hoosiers",
+    "10": "Texas Tech Red Raiders",
+    "11": "Iowa Hawkeyes",
+    "12": "Boise State Broncos"
+  },
+  "model_bracket": {
+    "frozen_on": "2026-12-10",
+    "basis": "Matchday power rating published 2026-12-06; the higher seed hosts the first round, later rounds neutral; the likelier winner of each game advances",
+    "picks": [9, 5, 7, 6, 1, 4, 7, 3, 1, 3, 1]
+  }
+}

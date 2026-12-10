@@ -17,6 +17,7 @@ import {
   deleteAccount, purgeDormantAccounts,
 } from "./_accounts.js";
 import crypto from "node:crypto";
+import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_bracket.js";
 
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
 const MATCH_RE = /^[A-Za-z0-9:_-]{1,100}$/;
@@ -56,6 +57,10 @@ async function renameGuestRows(db, owner) {
   if (owner.account) return;
   await db.query(
     "UPDATE verified_picks SET handle=$1 WHERE device_id=$2 AND handle IS DISTINCT FROM $1",
+    [owner.handle, owner.ownerId]
+  );
+  await db.query(
+    "UPDATE cfp_brackets SET handle=$1 WHERE device_id=$2 AND handle IS DISTINCT FROM $1",
     [owner.handle, owner.ownerId]
   );
 }
@@ -378,6 +383,109 @@ async function activity(db, comp) {
   return { ok: true, comp, items };
 }
 
+// ---- CFP bracket challenge ------------------------------------------------
+// The field (seeds, lock time, the model's frozen bracket) is a committed,
+// public file; results come from the same free NCAA.com board the CFP tab
+// reads. Neither is ever taken from the browser.
+async function publicJson(path) {
+  try {
+    const response = await fetch(`${PUBLIC_DATA_ORIGIN}/${path}`, {
+      headers: { Accept: "application/json" }, redirect: "error",
+    });
+    return response.ok ? await response.json() : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function loadCfpField() {
+  const field = await publicJson("cfp_field_ncaaf.json");
+  const season = Number(field?.season), lockAt = Date.parse(field?.lock_at || "");
+  const seedOf = new Map(Object.entries(field?.seeds || {}).map(([seed, name]) => [String(name), Number(seed)]));
+  if (!Number.isInteger(season) || !Number.isFinite(lockAt) || seedOf.size !== 12) return null;
+  return { field, season, lockAt, seedOf };
+}
+
+async function cfpResults(cfp) {
+  const board = await publicJson("bowls_ncaaf.json");
+  const games = Number(board?.season) === cfp.season ? (board?.games || []).filter(game => game?.playoff_round) : [];
+  return slotWinners(games, cfp.seedOf);
+}
+
+async function saveBracket(db, body) {
+  const owner = await resolveOwner(db, body);
+  const cfp = await loadCfpField();
+  if (!cfp) return { status: 503, payload: { ok: false, error: "the playoff field is not set yet" } };
+  const picks = parseBracket(body?.picks), tiebreak = parseTiebreak(body?.tiebreak);
+  if (!owner || !picks || tiebreak == null) {
+    return { status: 400, payload: { ok: false, error: "fill every game and the tiebreaker" } };
+  }
+  const now = Date.now();
+  if (now >= cfp.lockAt - 30000) return { status: 409, payload: { ok: false, error: "brackets are locked" } };
+  // The lock is repeated in the write itself, so a request that started
+  // before kickoff cannot land after it.
+  await db.query(
+    `INSERT INTO cfp_brackets(device_id,season,handle,picks,tiebreak,created_at,updated_at)
+     VALUES($1,$2,$3,$4,$5,$6,$6)
+     ON CONFLICT(device_id,season) DO UPDATE
+       SET picks=EXCLUDED.picks, tiebreak=EXCLUDED.tiebreak, handle=EXCLUDED.handle, updated_at=EXCLUDED.updated_at
+       WHERE $7 > EXCLUDED.updated_at + 30000`,
+    [owner.ownerId, cfp.season, owner.handle, picks.join(","), tiebreak, now, cfp.lockAt]
+  );
+  await renameGuestRows(db, owner);
+  return { status: 200, payload: { ok: true, handle: owner.handle, season: cfp.season, picks, tiebreak, savedAt: now } };
+}
+
+async function myBracket(db, body) {
+  const owner = await resolveOwner(db, body);
+  const cfp = await loadCfpField();
+  if (!owner || !cfp) return { status: 200, payload: { ok: true, bracket: null } };
+  const row = (await db.query(
+    "SELECT picks,tiebreak,updated_at FROM cfp_brackets WHERE device_id=$1 AND season=$2",
+    [owner.ownerId, cfp.season]
+  )).rows[0];
+  return {
+    status: 200,
+    payload: {
+      ok: true, season: cfp.season,
+      bracket: row ? { picks: row.picks.split(",").map(Number), tiebreak: row.tiebreak, savedAt: Number(row.updated_at) } : null,
+    },
+  };
+}
+
+// Everyone's standing. Before the lock only champions are shown, so nobody
+// can copy a bracket; after it, every bracket is public.
+async function bracketBoard(db) {
+  const cfp = await loadCfpField();
+  if (!cfp) return { ok: true, season: null, entries: [] };
+  const { winners, losers, titleTotal } = await cfpResults(cfp);
+  const locked = Date.now() >= cfp.lockAt;
+  const rows = await db.query(
+    `SELECT COALESCE(a.handle, b.handle) AS handle, b.picks, b.tiebreak, b.updated_at, (a.owner_key IS NOT NULL) AS verified
+     FROM cfp_brackets b LEFT JOIN accounts a ON a.owner_key = b.device_id
+     WHERE b.season=$1 LIMIT 5000`,
+    [cfp.season]
+  );
+  const entries = rows.rows.map(row => {
+    const picks = row.picks.split(",").map(Number);
+    const score = scoreBracket(picks, winners, losers);
+    return {
+      handle: collegeHandle(row.handle), verified: !!row.verified, champion: picks[10],
+      ...score, tiebreak: locked ? row.tiebreak : null,
+      off: titleTotal == null ? null : Math.abs(row.tiebreak - titleTotal),
+      picks: locked ? picks : null, savedAt: Number(row.updated_at),
+    };
+  });
+  entries.sort((x, y) => y.points - x.points || (x.off ?? 0) - (y.off ?? 0) || y.max - x.max || x.savedAt - y.savedAt);
+  const champions = {};
+  for (const entry of entries) champions[entry.champion] = (champions[entry.champion] || 0) + 1;
+  return {
+    ok: true, season: cfp.season, locked, lockAt: cfp.lockAt, count: entries.length,
+    winners, losers, titleTotal, champions,
+    entries: entries.slice(0, 100).map(({ savedAt, ...entry }) => entry),
+  };
+}
+
 export default async function handler(req, res) {
   setHeaders(req, res);
   if (req.method === "OPTIONS") return res.status(204).end();
@@ -427,6 +535,11 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
       return res.status(payload.ok ? 200 : 400).json(payload);
     }
+    if (action === "bracket-board" && req.method === "GET") {
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
+      return res.status(200).json(await bracketBoard(db));
+    }
     if (action === "providers" && req.method === "GET") {
       return res.status(200).json({
         ok: true,
@@ -455,6 +568,8 @@ export default async function handler(req, res) {
     }
     const result = action === "pick" && req.method === "POST" ? await lockPick(db, body)
       : action === "sync" && req.method === "POST" ? await syncOwner(db, body)
+      : action === "bracket" && req.method === "POST" ? await saveBracket(db, body)
+      : action === "bracket-mine" && req.method === "POST" ? await myBracket(db, body)
       : action === "session-exchange" && req.method === "POST" ? await exchangeSignin(db, body)
       : action === "session" && req.method === "POST" ? await sessionState(db, body)
       : action === "reshuffle" && req.method === "POST" ? await reshuffle(db, body)

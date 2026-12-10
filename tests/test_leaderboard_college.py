@@ -55,7 +55,8 @@ class PickEmRepairTests(unittest.TestCase):
     def test_the_board_uses_the_name_the_guest_sees(self):
         self.assertIn("let handle = poolHandle(body?.handle);", self.board)
         self.assertIn("if (!match || !HANDLE_POOL.includes(match[1])) return \"\";", self.accounts)
-        self.assertEqual(self.board.count("await renameGuestRows(db, owner);"), 2)
+        # Picks, sync and the CFP bracket save each carry the guest's current name.
+        self.assertEqual(self.board.count("await renameGuestRows(db, owner);"), 3)
         self.assertIn("handle:guestHandle(),matchId", self.core)
         self.assertIn("lbPost('sync',{deviceId:deviceId(),handle:guestHandle()})", self.core)
 
