@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1210C",
+  "tag": "Feature",
+  "title": "Where to watch",
+  "items": [
+   "Every upcoming and live game now shows the channel it is on, next to its start time: Games that matter, Your team, the featured game, every Games card, team schedules and the game window.",
+   "The game window lists every channel carrying the game; cards show the first one so they stay on one line.",
+   "Channels come from the public TV listings and refresh every hour. A game with no listing shows its time as before."
+  ]
+ },
+ {
   "date": "Build 1210B",
   "tag": "Feature",
   "title": "CFP bracket challenge",
