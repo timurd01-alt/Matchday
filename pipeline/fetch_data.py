@@ -1631,6 +1631,16 @@ def fetch_college_bundle():
                         + (f"; {len(linked['errors'])} board(s) failed" if linked["errors"] else ""))
         except Exception as exc:
             DIAG.append(f"live-score ids: skipped ({exc})")
+        # Where to watch: the channel each upcoming or live game is on, from
+        # ESPN's public scoreboard (schedule_fallback.refresh_broadcasts). No quota.
+        try:
+            import schedule_fallback
+            tv = schedule_fallback.refresh_broadcasts(all_matches, COMP_KEY)
+            DIAG.append(f"where-to-watch: stamped {tv['stamped']} of {tv['candidates']} "
+                        f"fixture(s) across {tv['days']} day(s)"
+                        + (f"; {len(tv['errors'])} day(s) failed" if tv["errors"] else ""))
+        except Exception as exc:
+            DIAG.append(f"where-to-watch: skipped ({exc})")
     # Retain the complete licensed season only in memory for local aggregate
     # model training; the public dashboard still receives the bounded window.
     adapter._model_history = all_matches + list(bundle.get("history") or [])

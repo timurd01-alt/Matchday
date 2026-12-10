@@ -317,3 +317,100 @@ def add_missing_fixtures(matches: list[dict[str, Any]], comp: str,
                 on_schedule.add((pair, gday + dt.timedelta(days=shift)))
             report["added"] += 1
     return report
+
+
+# ---- Where to watch ---------------------------------------------------------
+# The channel or service carrying a game (owner decision 2026-12-10,
+# PROVIDER_COMPLIANCE.md): a public schedule fact, like a kickoff time. Only the
+# outlet names are kept -- no logos, links, or anything else from the payload.
+# NCAA.com's scoreboard has a `network` field but left it empty on all 275
+# games checked on 2026-12-10, so this always reads ESPN's public scoreboard,
+# whatever MATCHDAY_SOURCES says.
+WATCH_LOOKAHEAD_DAYS = 7
+WATCH_SOURCE_LABEL = "ESPN scoreboard (TV channel only)"
+_MAX_OUTLETS = 3
+
+
+def _espn_get(url: str):
+    # Same request score_fallback makes when ESPN is the source: urllib's own
+    # agent, nothing dressed up as a browser.
+    import urllib.request
+    with urllib.request.urlopen(url, timeout=20) as response:
+        return json.load(response)
+
+
+def _outlets(competition: dict[str, Any]) -> list[str]:
+    """Channel names, national listings first, de-duplicated, short strings only."""
+    rows = competition.get("broadcasts") or []
+    rows = sorted(rows, key=lambda b: 0 if str(b.get("market") or "").lower() == "national" else 1)
+    out: list[str] = []
+    for row in rows:
+        for name in row.get("names") or []:
+            name = str(name or "").strip()
+            if name and len(name) <= 32 and name not in out:
+                out.append(name)
+    return out[:_MAX_OUTLETS]
+
+
+def _broadcast_games(payload) -> list[dict[str, Any]]:
+    games = []
+    for event in (payload or {}).get("events") or []:
+        for competition in event.get("competitions") or []:
+            sides = {c.get("homeAway"): c for c in competition.get("competitors") or []}
+            kickoff = score_fallback._parse(competition.get("date") or event.get("date"))
+            outlets = _outlets(competition)
+            if not sides.get("home") or not sides.get("away") or kickoff is None or not outlets:
+                continue
+            games.append({"kickoff": kickoff, "outlets": outlets,
+                          "home": score_fallback._team_names(sides["home"]),
+                          "away": score_fallback._team_names(sides["away"])})
+    return games
+
+
+def refresh_broadcasts(matches: list[dict[str, Any]], comp: str,
+                       now: dt.datetime | None = None,
+                       fetch: Callable[[str], Any] = _espn_get) -> dict[str, Any]:
+    """Stamp `watch` (channel names) on fixtures not yet finished, in place.
+
+    A game is stamped only when exactly one scoreboard game matches both team
+    names (either way round) within the kickoff tolerance. Anything ambiguous
+    is left without a channel: a missing one is harmless, a wrong one is not.
+    """
+    template = score_fallback.SCOREBOARD.get(comp)
+    report = {"candidates": 0, "stamped": 0, "days": 0, "errors": []}
+    if not template:
+        return report
+    now = now or dt.datetime.now(dt.timezone.utc)
+    horizon = now + dt.timedelta(days=WATCH_LOOKAHEAD_DAYS)
+    # A game in progress still needs its channel; one that started more than
+    # five hours ago is over whatever its status says.
+    earliest = now - dt.timedelta(hours=5)
+    pending = []
+    for match in matches or []:
+        if match.get("status") == "FINISHED":
+            continue
+        kickoff = score_fallback._parse(match.get("kickoff"))
+        if kickoff is not None and earliest < kickoff <= horizon:
+            pending.append((match, kickoff))
+    report["candidates"] = len(pending)
+    by_day: dict[str, list[dict[str, Any]]] = {}
+    for day in sorted({score_fallback._eastern_day(k) for _, k in pending}):
+        try:
+            by_day[day] = _broadcast_games(fetch(template.format(day=day)))
+            report["days"] += 1
+        except Exception as exc:
+            report["errors"].append(f"{day}: {exc}")
+    tolerance = dt.timedelta(hours=score_fallback.KICKOFF_TOLERANCE_HOURS)
+    for match, kickoff in pending:
+        home = score_fallback._fold((match.get("home") or {}).get("name"))
+        away = score_fallback._fold((match.get("away") or {}).get("name"))
+        hits = [game for game in by_day.get(score_fallback._eastern_day(kickoff), [])
+                if abs(game["kickoff"] - kickoff) <= tolerance
+                and ((home in game["home"] and away in game["away"])
+                     or (home in game["away"] and away in game["home"]))]
+        if len(hits) != 1:
+            continue
+        match["watch"] = hits[0]["outlets"]
+        match["watch_source"] = WATCH_SOURCE_LABEL
+        report["stamped"] += 1
+    return report

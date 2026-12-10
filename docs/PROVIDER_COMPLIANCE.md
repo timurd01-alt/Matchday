@@ -1,5 +1,7 @@
 # Matchday provider compliance notes
 
+Reviewed: 2026-12-10 (sourcing change, owner decision 2026-12-10: where to watch. The site's deploy reads ESPN's public scoreboard again for one fact only: the names of the channels or services carrying a college football or men's college basketball game (`schedule_fallback.refresh_broadcasts`, called from `fetch_data.py`), for games not yet finished within the next 7 days. Which channel airs a game is a public schedule fact, like the kickoff time the owner cleared on 2026-09-23. At most three outlet names are stored per game as plain text in `watch`; ESPN's network logos, links, `geoBroadcasts` media objects and every other part of the payload are discarded, and nothing is redistributed beyond the name shown on the game. NCAA.com's scoreboard was checked first and left its `network` field empty on all 275 games sampled, so it cannot supply this. The rest of the 2026-12-03 switch stands: scores, schedules, polls and news still come from the `next` sources, and TRDLab keeps `FROM_ESPN = False`.)
+
 Reviewed: 2026-12-10 (owner decision: the ESPN rule is narrowed to Matchday's own requests to ESPN. ESPN's terms bind the party that accesses ESPN. Matchday and TRDLab have made no ESPN request since 2026-12-03, and the data they read from ESPN before that keeps its conditions (Launch rules, below). Data Matchday gets from a third-party provider is governed by that provider's terms, even when the provider builds it from ESPN; where a provider gets its data is the provider's responsibility. Prompted by CollegeBasketballData's shot locations (`/plays`, `shotInfo.location`), whose ids are ESPN's: under this rule they are CBBD data on CBBD's terms (effective 2026-08-12): display of reasonable portions and charts, and publishing derived outputs, is allowed, commercial use too; publishing its data as a standalone dataset, bulk download or public mirror, giving access to stored raw responses, and putting the key in browser code are not. Attribution is optional ("Data provided by CollegeBasketballData.com" recommended). CBBD and CFBD share one free 1,000-call monthly pool (`/info`: `sharedPool: true`). No sourcing change on the site.)
 
 Reviewed: 2026-12-10 (Build 1210B: CFP bracket challenge, no new provider and no new provider call. The 12-team field -- seeds and team names -- is a public fact from the CFP selection committee's 2026-12-06 announcement, typed into the committed `cfp_field_ncaaf.json` by hand, not scraped. Results come from the bowl board (`bowls_ncaaf.json`) the CFP tab already builds from NCAA.com's scoreboard through the ncaa-api relay, on the 2026-12-06 terms review above: two teams, final score, state. The model's bracket and the per-game chances are Matchday's own power rating. Players' brackets are stored in the existing Vercel Postgres under the assigned pseudonymous handles, no email or free-text name; they follow the account rules already in place (claimed on sign-in, deleted with the account, guest rows purged after 18 months). The challenge is free, awards no prize and uses no betting wording, so no contest or sweepstakes rule is engaged.)
@@ -392,8 +394,10 @@ feeds; no new provider, endpoint family, raw-feed display, or redistribution beh
 
 - Keep every API key in `config_keys.py` or server environment variables. Never
   expose a key in browser JavaScript, generated JSON, screenshots, or Git.
-- **ESPN is no longer read (since 2026-12-03).** Neither TRDLab nor the site
-  makes any ESPN request. TRDLab runs with `engine.FROM_ESPN = False` (Build
+- **ESPN is no longer read (since 2026-12-03), with one exception.** TRDLab makes
+  no ESPN request. The site reads ESPN's public scoreboard only for the names of
+  the channels carrying upcoming games (where to watch, owner decision
+  2026-12-10; see that review entry); every other read below is unchanged. TRDLab runs with `engine.FROM_ESPN = False` (Build
   1203G). The site's deploy runs with `MATCHDAY_SOURCES: next` in
   `deploy.yml`, which routes the score and schedule fallbacks (`score_fallback.py`,
   `schedule_fallback.py`) to NCAA.com's scoreboard through the ncaa-api relay,
