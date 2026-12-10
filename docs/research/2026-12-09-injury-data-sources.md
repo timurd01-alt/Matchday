@@ -111,3 +111,5 @@ A person reading public news and typing a handful of QB statuses into the engine
 The 11-23 ruling names the conference reports specifically, so the source of each fact matters. A coach's press conference or a player's own announcement is general news; the conference report is not. Whether to allow this is the owner's risk decision, not a research finding.
 
 Sources added: rotowire.com/rss and rotowire.com/termsandconditions.php; rotoballer.com/terms-of-use; github.com/stefanodixon-ux/hv-injury-feed; discoverylab.sportsdata.io/personal-use-apis/ncaa-football; ncaaf.balldontlie.io; highlightly.net; api.collegefootballdata.com/data-availability.md; teamrankings.com/terms-of-service; foxsports.com/terms-of-use.
+
+**Update 2026-12-10:** the backtest has run (`2026-12-10-bowl-qb-availability.md`). The portal proxy is obsolete: the January window puts formal entry after the bowls. Knowing the bowl QB is worth about 8.4 points per missing starter, but only December news can supply it.
