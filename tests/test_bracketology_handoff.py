@@ -155,5 +155,41 @@ class BracketologyHandoffTests(unittest.TestCase):
         assert.ok(host.innerHTML.indexOf('· 10 seeds')<host.innerHTML.indexOf('· 16 seeds'));
         """)
 
+    def test_eliminated_tab_lists_teams_out_of_the_at_large_race(self):
+        # The producer's auto_bid_only status decides membership; the page only
+        # groups it: multi-bid leagues as one ranked list, one-bid leagues as
+        # compact conference cards. Closed paths keep their own section.
+        self.run_js("""
+        const d=structuredClone(fixture);
+        d.teams.bradley.status='auto_bid_only';d.teams.bradley.conference='Tiny League';
+        d.conferences.push({conference:'Tiny League',projected_bids:1,auto_bid_odds:{bradley:0.02}});
+        assert.equal(api.validate(d,true),d);
+        response={ok:true,json:async()=>d};
+        host.querySelector=()=>({focus(){}});
+        await api.render(host);
+        host.onclick({target:{closest:()=>({dataset:{tab:'eliminated'},hasAttribute:()=>false})}});
+        const html=host.innerHTML;
+        assert.match(html,/Out of the at-large race<[/]h3><span><b>1<[/]b> team</);
+        assert.match(html,/class="bkRaceRows">.*data-team="george-mason"/s);
+        assert.match(html,/One-bid leagues<[/]h3><span><b>1<[/]b> team</);
+        assert.match(html,/<h3>Tiny League<[/]h3><p class="bkRaceNames"><span>Bradley <b>/);
+        assert.match(html,/Eliminated teams.*data-team="cleveland-state"/s);
+        assert.doesNotMatch(html,/No eliminated teams supplied/);
+        """)
+
+    def test_eliminated_tab_without_any_entries_says_so(self):
+        self.run_js("""
+        const d=structuredClone(fixture);
+        d.eliminated=[];
+        Object.assign(d.teams['cleveland-state'],{status:'out',eliminated_on:null,eliminated_reason:null});
+        d.teams['george-mason'].status='out';
+        response={ok:true,json:async()=>d};
+        host.querySelector=()=>({focus(){}});
+        await api.render(host);
+        host.onclick({target:{closest:()=>({dataset:{tab:'eliminated'},hasAttribute:()=>false})}});
+        assert.match(host.innerHTML,/No eliminated teams supplied/);
+        assert.doesNotMatch(host.innerHTML,/at-large race/);
+        """)
+
 if __name__ == '__main__':
     unittest.main()
