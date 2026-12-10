@@ -225,7 +225,7 @@ function teamGamesHTML(name,games){
   const {upcoming,results}=games||teamGamesRows(name);
   if(!upcoming.length&&!results.length)return '';
   const pct=v=>v==null?'<span class="tpFaint">—</span>':`<span class="tmPct">${tmPct(v)}</span>`;
-  const up=upcoming.map(g=>{const home=g.home===name;return `<tr class="teamUpcoming"><td>${teamGameCell(g.home,g.away,g.ms)}</td><td>${tmOpp(home?'vs':'at',home?g.away:g.home)}</td><td><span class="teamWhen">${kickIn(new Date(g.ms).toISOString())}</span></td><td>${pct(g.model)}${g.locked?' <span class="tpFaint">locked</span>':''}</td><td>${pct(g.market)}</td></tr>`}).join('');
+  const up=upcoming.map(g=>{const home=g.home===name;return `<tr class="teamUpcoming"><td>${teamGameCell(g.home,g.away,g.ms)}</td><td>${tmOpp(home?'vs':'at',home?g.away:g.home)}</td><td><span class="teamWhen">${kickIn(new Date(g.ms).toISOString())}${esc(watchTag(g))}</span></td><td>${pct(g.model)}${g.locked?' <span class="tpFaint">locked</span>':''}</td><td>${pct(g.market)}</td></tr>`}).join('');
   const done=results.map(r=>{const home=r.home===name,mine=home?r.home_score:r.away_score,theirs=home?r.away_score:r.home_score,won=r.winner===name;
     return `<tr><td>${teamGameCell(r.home,r.away,r.ms)}</td><td>${tmOpp(home||r.neutral?'vs':'at',home?r.away:r.home)}</td><td><span class="${won?'tmWin':'tmLoss'}">${won?'W':'L'}</span> ${Math.round(mine)}–${Math.round(theirs)}</td><td>${pct(r.model)}</td><td>${pct(r.market)}</td></tr>`}).join('');
   return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Schedule and results</h3><span class="rsAside">${upcoming.length?`${upcoming.length} ahead · `:''}${results.length} played</span></div>
