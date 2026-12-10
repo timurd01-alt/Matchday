@@ -75,3 +75,39 @@ Under the owner's rule nothing goes into the model on faith.
 - Official viewers (read in a browser, 2026-12-09): bigten.org/sports/2026/9/10/FB_Availability_Reports.aspx; collegefootballplayoff.com/sports/2025/11/12/reports.aspx; app.hdintelligence.com archive views for B10, SEC, ACC and B12.
 - HD Intelligence about page (hdintelligence.com/about). NCAA 2025-10-30 release naming HDI the tournament availability provider.
 - Terms: covers.com/terms; sidearmsports.com/terms-of-service; therx.com/terms-of-use; SEC/Disney and Big Ten as recorded in docs/PROVIDER_COMPLIANCE.md (2026-11-23).
+
+## Update 2026-12-10: wider search
+
+The owner asked to keep looking. Every source below was read live in a browser.
+
+| Source | What it offers | Why it doesn't work |
+|---|---|---|
+| RotoWire college football RSS | Live player news, e.g. today "Weigman (shoulder) hoping to play in the Alamo Bowl". The RSS page says feeds are "for blogs and personal websites" | Terms (effective 2026-09-19) ban access "by any automated means" and using its content to "generate, derive, or compile statistics, projections, rankings, or analysis" outside personal use. Free text, only the latest 5 items |
+| RotoBaller player news | XML/JSON partner feed | Licensed product (paid); site terms bar redistribution |
+| hv-injury-feed (GitHub) | Free JSON feed of key college injuries | No license; built by scraping RotoWire, RotoBaller, ESPN and Covers, so it inherits their terms |
+| SportsDataIO Discovery Lab | College injuries feed | In the $499 season pass; the free tier is last season only, for personal use |
+| API-Sports (NFL & NCAA) | Injuries endpoint, free 100 calls/day | Docs behind a bot check. Its injuries endpoint keeps no history. API-Sports' free soccer plan (see this repo's compliance notes) reached only older seasons, so the free plan very likely gets no current injuries |
+| BallDontLie NCAAF | Games, stats, odds, props | No injuries endpoint |
+| Highlightly | NFL/NCAA highlight clips | "Injuries" means video clips, not availability |
+| CollegeFootballData | Rosters, player usage, transfer portal | No injury or availability family (data-availability page, verified 2026-09-03) |
+| TeamRankings injury pages | Per-matchup injuries | No storing or exploiting content without written consent |
+| FOX Sports player news | Player news | Bars scraping and use of its content to train any "machine learning model" |
+
+**Conclusion unchanged:** no free third party supplies availability data under terms that allow automated use for a public forecast. Every option is an official report (needs written permission), a paid licence, or an aggregator whose terms are stricter than the source's.
+
+### One owned signal worth testing now: the transfer portal for bowls
+
+CFBD, which Matchday already uses under its free licence, publishes the transfer portal from 2021 on, with entry dates. Before a bowl, the biggest availability question is opt-outs, and a starter who has entered the portal almost never plays the bowl.
+
+- **What to test:** "the team's main QB (by CFBD player usage) entered the portal before the bowl" as a term for bowl games.
+- **How:** backtest on the 2021-25 bowls, out of sample, against the closing line, under the same rule as every other model change.
+- **Cost:** about ten CFBD calls (one portal call per season plus the player-usage pulls).
+- **What it adds:** it needs no new provider. It covers the portal half of the opt-out problem; NFL Draft declarations are not in CFBD.
+
+### Manual entry (owner's call)
+
+A person reading public news and typing a handful of QB statuses into the engine is not automated collection, which is the conduct the SEC and RotoWire terms name. It is what the October QB-injury experiment did by hand (`C:\TRDLabData\qb-injury-experiment\source-research.jsonl`).
+
+The 11-23 ruling names the conference reports specifically, so the source of each fact matters. A coach's press conference or a player's own announcement is general news; the conference report is not. Whether to allow this is the owner's risk decision, not a research finding.
+
+Sources added: rotowire.com/rss and rotowire.com/termsandconditions.php; rotoballer.com/terms-of-use; github.com/stefanodixon-ux/hv-injury-feed; discoverylab.sportsdata.io/personal-use-apis/ncaa-football; ncaaf.balldontlie.io; highlightly.net; api.collegefootballdata.com/data-availability.md; teamrankings.com/terms-of-service; foxsports.com/terms-of-use.
