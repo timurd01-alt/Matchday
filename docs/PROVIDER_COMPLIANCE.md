@@ -1,5 +1,7 @@
 # Matchday provider compliance notes
 
+Reviewed: 2026-12-10 (owner decision: the ESPN rule is narrowed to Matchday's own requests to ESPN. ESPN's terms bind the party that accesses ESPN. Matchday and TRDLab have made no ESPN request since 2026-12-03, and the data they read from ESPN before that keeps its conditions (Launch rules, below). Data Matchday gets from a third-party provider is governed by that provider's terms, even when the provider builds it from ESPN; where a provider gets its data is the provider's responsibility. Prompted by CollegeBasketballData's shot locations (`/plays`, `shotInfo.location`), whose ids are ESPN's: under this rule they are CBBD data on CBBD's terms (effective 2026-08-12): display of reasonable portions and charts, and publishing derived outputs, is allowed, commercial use too; publishing its data as a standalone dataset, bulk download or public mirror, giving access to stored raw responses, and putting the key in browser code are not. Attribution is optional ("Data provided by CollegeBasketballData.com" recommended). CBBD and CFBD share one free 1,000-call monthly pool (`/info`: `sharedPool: true`). No sourcing change on the site.)
+
 Reviewed: 2026-12-10 (Build 1210B: CFP bracket challenge, no new provider and no new provider call. The 12-team field -- seeds and team names -- is a public fact from the CFP selection committee's 2026-12-06 announcement, typed into the committed `cfp_field_ncaaf.json` by hand, not scraped. Results come from the bowl board (`bowls_ncaaf.json`) the CFP tab already builds from NCAA.com's scoreboard through the ncaa-api relay, on the 2026-12-06 terms review above: two teams, final score, state. The model's bracket and the per-game chances are Matchday's own power rating. Players' brackets are stored in the existing Vercel Postgres under the assigned pseudonymous handles, no email or free-text name; they follow the account rules already in place (claimed on sign-in, deleted with the account, guest rows purged after 18 months). The challenge is free, awards no prize and uses no betting wording, so no contest or sweepstakes rule is engaged.)
 
 Reviewed: 2026-12-10 (terms check, no sourcing change; widens the 2026-12-09 search. RotoWire's RSS page offers feeds "for blogs and personal websites", but its terms (effective 2026-09-19) ban automated access and deriving "statistics, projections, rankings, or analysis" from its content outside personal use. Also ruled out: RotoBaller (licensed feed), an unlicensed GitHub feed built from scraped sources, SportsDataIO (injuries in the paid tier), BallDontLie and CFBD (no injury data), TeamRankings (no storing without consent) and FOX Sports (no scraping or ML use). No source found permits automated availability data for a public forecast at no cost. CFBD's transfer-portal data, already under the existing CFBD licence, is the one owned signal identified for testing. Notes: docs/research/2026-12-09-injury-data-sources.md.)
@@ -402,6 +404,16 @@ feeds; no new provider, endpoint family, raw-feed display, or redistribution beh
   default-path tests keep passing); removing the line, or setting
   `FROM_ESPN = True` in TRDLab, needs a new review here first.
 
+  **Third-party providers are judged by their own terms (owner, 2026-12-10).**
+  Everything in this ESPN section is about requests Matchday or TRDLab make to
+  ESPN, because ESPN's terms bind whoever accesses ESPN. Data from a provider
+  Matchday has its own access to -- CollegeBasketballData, CollegeFootballData,
+  the ncaa-api relay, or any other -- is governed by that provider's terms,
+  even when the provider builds it from ESPN (CBBD's plays and shot locations
+  carry ESPN game and play ids). Where a provider gets its data is the
+  provider's responsibility. Check that provider's terms, not ESPN's, and
+  follow them; the provider-specific checks below record each one.
+
   **What ESPN-sourced data remains, and where.** Data read from ESPN before
   the switch was kept, not deleted, and some of it still feeds what Matchday
   publishes:
@@ -419,8 +431,9 @@ feeds; no new provider, endpoint family, raw-feed display, or redistribution beh
     ids are shared by ESPN and CFBD.
 
   The conditions of the 2026-09-23 decision below still bind this stored
-  data: no raw or bulk ESPN data is published, and **Matchday adds no paid
-  tier or ESPN-derived data product.** ESPN's terms (Disney Terms of Use,
+  data -- the data Matchday and TRDLab read from ESPN themselves, not data a
+  third-party provider supplies: no raw or bulk ESPN data is published, and
+  **Matchday adds no paid tier or data product built from it.** ESPN's terms (Disney Terms of Use,
   §2.A personal non-commercial use and no ML training, §2.B.x no data sets)
   governed the reads when they happened. Before any commercial use -- ads,
   subscriptions, donations, paid analysis, licensing ratings or widgets --
@@ -558,6 +571,15 @@ feeds; no new provider, endpoint family, raw-feed display, or redistribution beh
   the top-3-per-category leaderboard is written to the public JSON payload;
   full per-player stat objects stay in-process, consistent with the
   no-bulk-download rule above.
+  Terms re-read 2026-12-10 (effective 2026-08-12): commercial use is allowed;
+  Matchday may display reasonable portions of the data and publish derived
+  outputs (charts, analyses, models); it may not publish the data as a
+  standalone dataset, bulk download or public mirror, give access to stored raw
+  responses, or put the key in browser code. Attribution is optional. One free
+  pool of 1,000 calls a month covers both CFBD and CBBD (`/info` reports
+  `sharedPool: true`), so a basketball call spends football's budget too. Its
+  plays and shot locations are built from ESPN; under the 2026-12-10 rule that
+  is CBBD's responsibility, and the data is used on CBBD's terms.
 - **Highlightly (reviewed 2026-12-05; not used -- owner decision 2026-12-05,
   key deleted, because its box rows cannot go into the public game archive).
   The rules below apply if it is ever reconsidered:** free Basic plan,
