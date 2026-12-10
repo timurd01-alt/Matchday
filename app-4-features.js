@@ -326,7 +326,9 @@ function _cfpWinner(m,label){
 function _cfpPlaceholder(team){return /winner|^TBD$|^Seed\b/i.test(team.name)}
 function _cfpBracketTree(){
   const rounds={first:[],quarter:[],semi:[],final:[]};
-  (Array.isArray(DATA.bracket)?DATA.bracket:[]).forEach(r=>{
+  // The committed official field outranks the feed's projection.
+  const source=(typeof cfpxFieldRounds==='function'&&cfpxFieldRounds())||(Array.isArray(DATA.bracket)?DATA.bracket:[]);
+  source.forEach(r=>{
     const key=_cfpRoundKey(r.round||r.stage||r.name);
     if(key)rounds[key].push(...(r.matches||[]));
   });
@@ -591,6 +593,7 @@ function _cfpResponsiveBracket(nodes,trophy){
   return `<div class="cfpCompact" role="region" tabindex="0" aria-label="Playoff bracket. Scroll horizontally to follow the rounds."><svg viewBox="0 60 860 700" role="img" aria-label="Playoff bracket advancing from left to right">${trophy.replace('translate(720 151)','translate(760 238)')}<text x="760" y="319" text-anchor="middle" class="cfpChampLabel">NATIONAL<tspan x="760" dy="14">CHAMPIONSHIP</tspan></text>${compact.map(n=>_cfpSvgConnector(n,compact)).join('')}${compact.map(_cfpSvgCard).join('')}</svg></div>`;
 }
 function _cfpOfficial(){
+  if(typeof CFPX_FIELD!=='undefined'&&CFPX_FIELD)return true;
   return Array.isArray(DATA.bracket)&&DATA.bracket.some(r=>
     !/project(?:ed|ion)/i.test(String(r.round||r.stage||r.name||''))
     &&(r.matches||[]).some(m=>!['PROJECTED','TBD'].includes(String(m.status||'').toUpperCase())));
@@ -610,11 +613,16 @@ function cfpShareSpec(){
     legend:[{text:official?'Title chance by seed':'Projection · not the official bracket'}]};
 }
 function _renderCFPBracket(host){
+  cfpxLoad();
+  if(CFPX_FIELD&&CFPX_STATE&&CFPX_MODE==='pick'){
+    host.innerHTML=`<section class="cfpShell"><header class="cfpHero"><div><span class="cfpEyebrow">College Football Playoff</span><h2>Bracket Challenge</h2></div><span class="cfpHeroSide">${cfpxSwitchHTML()}</span></header>${cfpxHTML()}</section>`;
+    requestAnimationFrame(cfpxLines);cfpxSync();_bowlSlateMount(host);return;
+  }
   const official=_cfpOfficial();
   const nodes=_cfpBracketTree();
   if(!nodes.length){host.innerHTML='<div class="vhead">CFP Playoff</div><div class="empty">The playoff bracket is waiting for complete seed information.</div>';return}
   const trophy=`<g class="cfpTrophy" transform="translate(720 151)" aria-hidden="true"><path d="M 0 -39 C -34 -13 -26 12 0 28 C 26 12 34 -13 0 -39 Z M 0 -29 V 17 M -8 -12 H 8 M -8 -3 H 8 M -8 6 H 8 M -13 23 L -9 47 H 9 L 13 23 M -20 49 H 20"/><path d="M -26 56 H 26"/></g>`;
-  host.innerHTML=`<section class="cfpShell"><header class="cfpHero"><div><span class="cfpEyebrow">College Football Playoff</span><h2>The Road to a Champion</h2></div><span class="cfpHeroSide"><span class="cfpBadge">${official?'Playoff bracket':'Projected field'}</span>${typeof rsShareBtn==='function'&&_cfpOdds(nodes,null)?rsShareBtn('cfp'):''}</span></header>${official?'':`<p class="hint">Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the AP Poll'}. Conference champions remain projected; this is not the official CFP bracket.</p>`}${_cfpResponsiveBracket(nodes,trophy)}<div class="cfpCanvas"><svg class="cfpDiagram" viewBox="17 96 1406 432" role="img" aria-labelledby="cfp-title cfp-description"><title id="cfp-title">Connected College Football Playoff bracket</title><desc id="cfp-description">${official?'Official matchups and unresolved paths.':`Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the current AP Poll'}. Not the official CFP bracket.`} Seeds 1–4 enter in the quarterfinals. First-round games on the outside feed quarterfinals, then semifinals, and the championship in the center. ${esc(nodes.map(n=>n.label+': '+n.teams.map(t=>(t.seed?'seed '+t.seed+' ':'')+t.name).join(' versus ')).join('. '))}</desc>${trophy}<text x="720" y="238" text-anchor="middle" class="cfpChampLabel">NATIONAL CHAMPIONSHIP</text>${nodes.map(n=>_cfpSvgConnector(n,nodes)).join('')}${nodes.map(_cfpSvgCard).join('')}<text x="720" y="418" text-anchor="middle" class="cfpCenterNote">TWO SIDES. ONE CHAMPION.</text><text x="720" y="440" text-anchor="middle" class="cfpCenterSub">Follow the lines to the title.</text></svg></div><footer class="cfpFoot"><span><i aria-hidden="true"></i> Winner advances along the connected path</span><span>12 teams · 4 rounds · No reseeding</span></footer>${_cfpOddsBlock(nodes,official)}${_cfpOutRow(nodes,official)}</section>`;
+  host.innerHTML=`<section class="cfpShell"><header class="cfpHero"><div><span class="cfpEyebrow">College Football Playoff</span><h2>The Road to a Champion</h2></div><span class="cfpHeroSide">${CFPX_FIELD?cfpxSwitchHTML():`<span class="cfpBadge">${official?'Playoff bracket':'Projected field'}</span>`}${typeof rsShareBtn==='function'&&_cfpOdds(nodes,null)?rsShareBtn('cfp'):''}</span></header>${official?'':`<p class="hint">Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the AP Poll'}. Conference champions remain projected; this is not the official CFP bracket.</p>`}${_cfpResponsiveBracket(nodes,trophy)}<div class="cfpCanvas"><svg class="cfpDiagram" viewBox="17 96 1406 432" role="img" aria-labelledby="cfp-title cfp-description"><title id="cfp-title">Connected College Football Playoff bracket</title><desc id="cfp-description">${official?'Official matchups and unresolved paths.':`Projected from ${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'?esc(MATCHDAY_CFB_BRACKET_SOURCE):'the current AP Poll'}. Not the official CFP bracket.`} Seeds 1–4 enter in the quarterfinals. First-round games on the outside feed quarterfinals, then semifinals, and the championship in the center. ${esc(nodes.map(n=>n.label+': '+n.teams.map(t=>(t.seed?'seed '+t.seed+' ':'')+t.name).join(' versus ')).join('. '))}</desc>${trophy}<text x="720" y="238" text-anchor="middle" class="cfpChampLabel">NATIONAL CHAMPIONSHIP</text>${nodes.map(n=>_cfpSvgConnector(n,nodes)).join('')}${nodes.map(_cfpSvgCard).join('')}<text x="720" y="418" text-anchor="middle" class="cfpCenterNote">TWO SIDES. ONE CHAMPION.</text><text x="720" y="440" text-anchor="middle" class="cfpCenterSub">Follow the lines to the title.</text></svg></div><footer class="cfpFoot"><span><i aria-hidden="true"></i> Winner advances along the connected path</span><span>12 teams · 4 rounds · No reseeding</span></footer>${_cfpOddsBlock(nodes,official)}${_cfpOutRow(nodes,official)}</section>`;
   _bowlSlateMount(host);
 
 }
@@ -625,13 +633,14 @@ function _renderCFPBracket(host){
    own forecast when the engine has published one, otherwise the rating rule
    the Matchup tool uses on a neutral field, labelled as such. Before the
    pairings exist the file is empty and nothing is drawn. */
-let BOWL_SLATE=null,BOWL_SLATE_ALL=false;
+let BOWL_SLATE=null,BOWL_SLATE_ALL=false,_bowlLoading=false;
 function _bowlSlateMount(host){
   if(BOWL_SLATE){_bowlSlateRender(host);return}
-  if(BOWL_SLATE===false)return;
+  if(BOWL_SLATE===false||_bowlLoading)return;
+  _bowlLoading=true;
   fetch('/bowls_ncaaf.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
-    BOWL_SLATE=d&&Array.isArray(d.games)?d:false;
-    if(BOWL_SLATE&&DATA.comp_key==='NCAAF')_bowlSlateRender(document.getElementById('view-bracket'));
+    _bowlLoading=false;BOWL_SLATE=d&&Array.isArray(d.games)?d:false;
+    if(BOWL_SLATE&&DATA.comp_key==='NCAAF'&&VIEW==='bracket')renderBracket();
   });
 }
 function _bowlForecast(g){
@@ -859,3 +868,296 @@ window.addEventListener('popstate',()=>{
     else if(e.key==='ArrowRight'){e.preventDefault();window.stepMatchModal(1)}
   });
 })();
+
+/* ---- CFP bracket challenge ----------------------------------------------
+   Fill the 12-team tree, save it before the first kickoff, then follow your
+   score against everyone's and against the model's own bracket, frozen
+   before the field played. The field (seeds, lock time, model bracket) is the
+   committed cfp_field_ncaaf.json; results come from the bowl board the CFP
+   tab already reads. Slot order and points match api/_cfp_bracket.js
+   (tests/test_cfp_challenge.py keeps them identical):
+     0-3 first round 8/9, 5/12, 7/10, 6/11 · 4-7 quarterfinals for 1, 4, 2, 3
+     8-9 semifinals · 10 national championship. */
+const CFPX_FIRST_ROUND=[[8,9],[5,12],[7,10],[6,11]];
+const CFPX_BYES=[1,4,2,3];
+const CFPX_POINTS=[1,1,1,1,2,2,2,2,4,4,8];
+const CFPX_ROUND=['First round','First round','First round','First round','Quarterfinal','Quarterfinal','Quarterfinal','Quarterfinal','Semifinal','Semifinal','Championship'];
+// Grid areas of the mirrored tree: left half feeds semifinal 1, right half semifinal 2.
+const CFPX_AREA=['fa','fb','fc','fd','qa','qb','qc','qd','sa','sb','fin'];
+// One-sided layout (mid widths) lists the branches 1, 4, 2, 3 top to bottom, which is slot order already.
+let CFPX_FIELD=null,CFPX_LOADING=false,CFPX_STATE=null,CFPX_BOARD=null,CFPX_BOARD_AT=0,CFPX_MINE_AT=0,CFPX_MSG='',CFPX_BUSY=false;
+let CFPX_MODE=(()=>{try{return localStorage.getItem('matchday.cfpMode')==='view'?'view':'pick'}catch(e){return 'pick'}})();
+function cfpxEntrants(picks,slot){
+  if(slot<4)return CFPX_FIRST_ROUND[slot];
+  if(slot<8)return [CFPX_BYES[slot-4],picks[slot-4]||0];
+  if(slot<10)return [picks[4+(slot-8)*2]||0,picks[5+(slot-8)*2]||0];
+  return [picks[8]||0,picks[9]||0];
+}
+function cfpxPath(seed){
+  const first=CFPX_FIRST_ROUND.findIndex(p=>p.includes(seed));
+  const quarter=first>=0?4+first:4+CFPX_BYES.indexOf(seed);
+  if(quarter<4)return [];
+  return [...(first>=0?[first]:[]),quarter,quarter<=5?8:9,10];
+}
+function cfpxMeet(a,b){const pb=new Set(cfpxPath(b));const s=cfpxPath(a).find(x=>pb.has(x));return s==null?-1:s}
+function cfpxLoad(){
+  if(CFPX_FIELD!==null||CFPX_LOADING)return;
+  CFPX_LOADING=true;
+  const field=fetch('cfp_field_ncaaf.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  // Results arrive with the bowl board, which the CFP tab already fetches.
+  field.then(f=>{
+    CFPX_LOADING=false;
+    const seeds={};Object.entries(f?.seeds||{}).forEach(([k,v])=>{seeds[Number(k)]=String(v)});
+    const lockAt=Date.parse(f?.lock_at||''),model=f?.model_bracket?.picks;
+    CFPX_FIELD=Object.keys(seeds).length===12&&Number.isFinite(lockAt)?{season:Number(f.season),lockAt,seeds,
+      seedOf:new Map(Object.entries(seeds).map(([k,v])=>[v,Number(k)])),model:Array.isArray(model)&&model.length===11?model.map(Number):null,
+      modelOn:f?.model_bracket?.frozen_on||''}:false;
+    if(CFPX_FIELD)cfpxRestore();
+    if(DATA?.comp_key==='NCAAF'&&typeof VIEW!=='undefined'){if(VIEW==='bracket')renderBracket();else if(VIEW==='community'&&typeof renderCommunity==='function')renderCommunity()}
+  });
+}
+// Finished and scheduled playoff games from the bowl board, placed by seed.
+function cfpxResults(){
+  const out={winners:Array(11).fill(0),losers:new Set(),games:[],title:null};
+  const f=CFPX_FIELD;if(!f||!BOWL_SLATE||Number(BOWL_SLATE.season)!==f.season)return out;
+  for(const g of BOWL_SLATE.games||[]){
+    if(!g.playoff_round)continue;
+    const h=f.seedOf.get(g.home),a=f.seedOf.get(g.away);if(!h||!a)continue;
+    const slot=cfpxMeet(h,a);if(slot<0)continue;
+    out.games[slot]=g;
+    const hs=Number(g.home_score),as=Number(g.away_score);
+    if(g.state!=='final'||g.home_score==null||g.away_score==null||!Number.isFinite(hs)||!Number.isFinite(as)||hs===as)continue;
+    out.winners[slot]=hs>as?h:a;out.losers.add(hs>as?a:h);
+    if(slot===10)out.title=hs+as;
+  }
+  return out;
+}
+function cfpxScore(picks,r){
+  let points=0,possible=0,correct=0;
+  picks.forEach((seed,slot)=>{
+    if(!seed)return;
+    if(r.winners[slot]){if(r.winners[slot]===seed){points+=CFPX_POINTS[slot];correct++}}
+    else if(!r.losers.has(seed))possible+=CFPX_POINTS[slot];
+  });
+  return {points,max:points+possible,correct};
+}
+// The official field replaces the projected one on the CFP tab's own tree
+// as soon as it is published, with results filled in from the bowl board.
+function cfpxFieldRounds(){
+  const f=CFPX_FIELD;if(!f)return null;
+  const r=cfpxResults(),w=r.winners,team=s=>`(${s}) ${f.seeds[s]}`;
+  const game=(slot,a,b)=>{
+    const g=r.games[slot],m={home:a?team(a):'First-round winner',away:b?team(b):'First-round winner',score:{home:null,away:null},status:'UPCOMING',kickoff:g?.kickoff||null};
+    if(g&&w[slot]&&a&&b){const hs=Number(g.home_score),as=Number(g.away_score),flip=f.seedOf.get(g.home)!==a;
+      m.score=flip?{home:as,away:hs}:{home:hs,away:as};m.status='FINISHED'}
+    return m;
+  };
+  const rounds=[{round:'CFP First Round',matches:CFPX_FIRST_ROUND.map((p,i)=>game(i,p[0],p[1]))},
+    {round:'CFP Quarterfinals',matches:CFPX_BYES.map((s,i)=>game(4+i,s,w[i]))}];
+  const semis=[0,1].map(i=>w[4+i*2]&&w[5+i*2]?game(8+i,w[4+i*2],w[5+i*2]):null).filter(Boolean);
+  if(semis.length)rounds.push({round:'CFP Semifinals',matches:semis});
+  if(w[8]&&w[9])rounds.push({round:'CFP National Championship',matches:[game(10,w[8],w[9])]});
+  return rounds;
+}
+function cfpxKey(){return 'matchday.cfpBracket.'+(CFPX_FIELD?.season||'')}
+function cfpxRestore(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(cfpxKey())||'null')}catch(e){}
+  const ok=a=>Array.isArray(a)&&a.length===11;
+  CFPX_STATE={picks:ok(s?.picks)?s.picks.map(Number):Array(11).fill(0),tiebreak:s?.tiebreak??'',
+    saved:ok(s?.saved)?s.saved.map(Number):null,savedTiebreak:s?.savedTiebreak??null,savedAt:s?.savedAt||0};
+}
+function cfpxStore(){try{localStorage.setItem(cfpxKey(),JSON.stringify(CFPX_STATE))}catch(e){}}
+function cfpxLocked(){return !!CFPX_FIELD&&Date.now()>=CFPX_FIELD.lockAt}
+function cfpxDirty(){const s=CFPX_STATE;return !s.saved||s.saved.join()!==s.picks.join()||String(s.savedTiebreak)!==String(s.tiebreak)}
+function cfpxFilled(){return CFPX_STATE.picks.filter(Boolean).length}
+function cfpxName(seed){return CFPX_FIELD.seeds[seed]||''}
+function cfpxShort(seed){const n=cfpxName(seed);return typeof homeShort==='function'?homeShort(n):n}
+function cfpxChance(slot,a,b){
+  const ra=_cfpRatingOf(cfpxName(a)),rb=_cfpRatingOf(cfpxName(b));
+  if(ra==null||rb==null)return null;
+  return matchupWinProb('ncaaf',ra,rb,slot<4?(a<b?1:-1):0);
+}
+function cfpxPick(slot,seed){
+  if(!CFPX_STATE||cfpxLocked())return;
+  const p=CFPX_STATE.picks.slice();p[slot]=seed;
+  // A changed winner takes its later picks with it, in slot order.
+  for(let s=4;s<11;s++)if(p[s]&&!cfpxEntrants(p,s).includes(p[s]))p[s]=0;
+  CFPX_STATE.picks=p;CFPX_MSG='';cfpxStore();cfpxRerender(`[data-pick="${slot}-${seed}"]`);
+}
+function cfpxUseModel(){if(!CFPX_FIELD?.model||cfpxLocked())return;CFPX_STATE.picks=CFPX_FIELD.model.slice();CFPX_MSG='';cfpxStore();cfpxRerender('[data-cfpx="model"]')}
+function cfpxClear(){if(cfpxLocked())return;CFPX_STATE.picks=Array(11).fill(0);CFPX_MSG='';cfpxStore();cfpxRerender('[data-cfpx="clear"]')}
+function cfpxTiebreak(el){CFPX_STATE.tiebreak=String(el.value||'').replace(/\D/g,'').slice(0,3);CFPX_MSG='';cfpxStore();const st=document.querySelector('.cfpxStatus');if(st)st.innerHTML=cfpxStatusText()}
+async function cfpxSave(){
+  if(!CFPX_STATE||cfpxLocked()||CFPX_BUSY)return;
+  const tb=Number(CFPX_STATE.tiebreak);
+  if(cfpxFilled()<11){CFPX_MSG='Pick all 11 games first.';cfpxRerender('[data-cfpx="save"]');return}
+  if(CFPX_STATE.tiebreak===''||!Number.isInteger(tb)||tb>200){CFPX_MSG='Add the title game’s total points (0–200).';cfpxRerender('#cfpxTb');return}
+  CFPX_BUSY=true;CFPX_MSG='';cfpxRerender('[data-cfpx="save"]');
+  const d=await lbPost('bracket',{deviceId:deviceId(),handle:typeof guestHandle==='function'?guestHandle():undefined,picks:CFPX_STATE.picks,tiebreak:tb});
+  CFPX_BUSY=false;
+  if(d&&d.ok){CFPX_STATE.saved=d.picks.map(Number);CFPX_STATE.savedTiebreak=String(d.tiebreak);CFPX_STATE.tiebreak=String(d.tiebreak);CFPX_STATE.savedAt=d.savedAt;CFPX_BOARD_AT=0;cfpxStore()}
+  else CFPX_MSG=d?.error?d.error.charAt(0).toUpperCase()+d.error.slice(1)+'.':'Could not save. Check your connection and try again.';
+  cfpxRerender('[data-cfpx="save"]');
+}
+function cfpxSync(){
+  const now=Date.now();
+  if(typeof LEADERBOARD_URL==='undefined'||!LEADERBOARD_URL)return;
+  if(now-CFPX_BOARD_AT>60000){CFPX_BOARD_AT=now;
+    fetch(LEADERBOARD_URL+'?action=bracket-board').then(r=>r.json()).then(d=>{if(d?.ok){CFPX_BOARD=d;cfpxRerender()}}).catch(()=>{})}
+  // The saved copy on the server wins over an untouched local draft, so a
+  // signed-in player sees their bracket on any device.
+  if(!CFPX_MINE_AT){CFPX_MINE_AT=now;
+    lbPost('bracket-mine',{deviceId:deviceId(),handle:typeof guestHandle==='function'?guestHandle():undefined}).then(d=>{
+      const b=d?.bracket;if(!b||!CFPX_STATE)return;
+      const untouched=!cfpxFilled()||!cfpxDirty();
+      CFPX_STATE.saved=b.picks;CFPX_STATE.savedTiebreak=String(b.tiebreak);CFPX_STATE.savedAt=b.savedAt;
+      if(untouched){CFPX_STATE.picks=b.picks.slice();CFPX_STATE.tiebreak=String(b.tiebreak)}
+      cfpxStore();cfpxRerender();
+    });
+  }
+}
+function cfpxRerender(focus){
+  const host=document.querySelector('#view-bracket .cfpx');if(!host||!CFPX_FIELD)return;
+  host.outerHTML=cfpxHTML();
+  requestAnimationFrame(cfpxLines);
+  if(focus)document.querySelector('#view-bracket .cfpx '+focus)?.focus({preventScroll:true});
+}
+function cfpxWhen(ms){
+  return new Date(ms).toLocaleString(uiLocale(),{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET';
+}
+function cfpxDay(iso){
+  const ms=Date.parse(iso||'');if(!Number.isFinite(ms))return '';
+  return new Date(ms).toLocaleDateString(uiLocale(),{weekday:'short',month:'short',day:'numeric',timeZone:'America/New_York'});
+}
+function cfpxPct(p){return p>=.995?'>99':p<.005?'<1':String(Math.round(p*100))}
+function cfpxStatusText(){
+  const s=CFPX_STATE;
+  if(CFPX_MSG)return `<span class="isWarn">${esc(CFPX_MSG)}</span>`;
+  if(CFPX_BUSY)return 'Saving…';
+  if(cfpxFilled()<11)return `${11-cfpxFilled()} game${11-cfpxFilled()===1?'':'s'} left to pick`;
+  if(s.tiebreak==='')return 'Add the tiebreaker to save';
+  if(cfpxDirty())return s.saved?'Changes not saved yet':'Ready to save';
+  return `<span class="isOk">Saved</span> · editable until the lock`;
+}
+function cfpxTeamRow(slot,seed,i,r,picks,locked,pct){
+  if(!seed){
+    const from=slot<8?`${CFPX_FIRST_ROUND[slot-4].join('/')} winner`:slot<10?'Quarterfinal winner':'Semifinal winner';
+    return `<div class="cfpxTeam isTbd"><span class="cfpxSeed">·</span><span class="cfpxBlank" aria-hidden="true"></span><span class="cfpxName">${esc(from)}</span></div>`;
+  }
+  const picked=picks[slot]===seed,won=r.winners[slot]===seed,lost=!!r.winners[slot]&&!won,dead=!r.winners[slot]&&r.losers.has(seed);
+  const cls=['cfpxTeam',picked?'isPick':'',won?'isWon':'',lost?'isLost':'',dead?'isDead':''].filter(Boolean).join(' ');
+  const mark=picked&&r.winners[slot]?(won?'<span class="cfpxMark isRight" aria-label="Correct">✓</span>':'<span class="cfpxMark isWrong" aria-label="Missed">✕</span>')
+    :won?'<span class="cfpxMark isWin" aria-label="Won">W</span>':'';
+  const inner=`<span class="cfpxSeed">${seed}</span>${teamMark(cfpxName(seed),'cfpxLogo')}<span class="cfpxName">${esc(cfpxShort(seed))}</span>${pct!=null&&!r.winners[slot]?`<span class="cfpxPct">${cfpxPct(pct)}<small>%</small></span>`:''}${mark}`;
+  const label=`${CFPX_ROUND[slot]}: ${seed} seed ${cfpxName(seed)}${pct!=null?`, the model's chance ${cfpxPct(pct)}%`:''}${picked?', your pick':''}${won?', won':lost?', lost':''}`;
+  if(locked)return `<div class="${cls}" aria-label="${esc(label)}">${inner}</div>`;
+  return `<button type="button" class="${cls}" data-pick="${slot}-${seed}" aria-pressed="${picked}" aria-label="${esc(label)}" onclick="cfpxPick(${slot},${seed})">${inner}</button>`;
+}
+function cfpxGame(slot,r,picks,locked){
+  const [a,b]=cfpxEntrants(picks,slot);
+  // Once the earlier games are played, the real entrants replace the picks.
+  const real=cfpxEntrants(r.winners,slot),ea=real[0]||a,eb=real[1]||b;
+  const p=ea&&eb?cfpxChance(slot,ea,eb):null;
+  const g=r.games[slot],day=g?.kickoff?cfpxDay(g.kickoff):'';
+  const pts=picks[slot]&&r.winners[slot]?(r.winners[slot]===picks[slot]?`<b class="cfpxPts isRight">+${CFPX_POINTS[slot]}</b>`:`<b class="cfpxPts isWrong">0</b>`):`<span class="cfpxPts">${CFPX_POINTS[slot]} pt${CFPX_POINTS[slot]>1?'s':''}</span>`;
+  const live=g&&g.state==='live'?'<span class="cfpxLive">Live</span>':'';
+  return `<article class="cfpxGame${picks[slot]?' isPicked':''}${slot===10?' isTitle':''}" data-slot="${slot}" style="grid-area:${CFPX_AREA[slot]};order:${slot}">`
+    +`<header><span>${CFPX_ROUND[slot]}${day?` · ${esc(day)}`:''}</span>${live||pts}</header>`
+    +cfpxTeamRow(slot,ea,0,r,picks,locked,p)+cfpxTeamRow(slot,eb,1,r,picks,locked,p==null?null:1-p)
+    // A pick knocked out before this game is still shown, crossed out.
+    +(picks[slot]&&![ea,eb].includes(picks[slot])?`<div class="cfpxGone">Your pick: <s>${esc(cfpxShort(picks[slot]))}</s></div>`:'')+`</article>`;
+}
+function cfpxBoardHTML(r){
+  const b=CFPX_BOARD,f=CFPX_FIELD,me=(ACCOUNT?.signedIn?ACCOUNT.handle:myHandle())||'';
+  const rows=(b?.entries||[]).map(e=>({...e,kind:e.handle===me?'me':''}));
+  if(f.model){const s=cfpxScore(f.model,r);rows.push({handle:'Matchday model',champion:f.model[10],...s,kind:'model'})}
+  rows.sort((x,y)=>y.points-x.points||y.max-x.max||(x.kind==='model')-(y.kind==='model'));
+  let rank=0;
+  const list=rows.slice(0,12).map(e=>{if(e.kind!=='model')rank++;
+    return `<li class="cfpxRow${e.kind?' is'+e.kind[0].toUpperCase()+e.kind.slice(1):''}"><span class="cfpxRank">${e.kind==='model'?'—':rank}</span><span class="cfpxWho">${esc(e.handle)}${e.kind==='me'?' <em>You</em>':''}</span><span class="cfpxChampPick" title="${esc(cfpxName(e.champion))}">${teamMark(cfpxName(e.champion),'cfpxLogo')}</span><b class="cfpxNum">${e.points}</b><span class="cfpxNum isMax">${e.max}</span></li>`}).join('');
+  const count=b?.count||0,champs=b?.champions||{},total=Object.values(champs).reduce((x,y)=>x+y,0);
+  const champList=Object.entries(champs).map(([s,n])=>[Number(s),n]).sort((x,y)=>y[1]-x[1]||x[0]-y[0]).slice(0,6);
+  const top=champList.length?champList[0][1]:1;
+  const bars=champList.map(([s,n])=>`<li>${teamMark(cfpxName(s),'cfpxLogo')}<span class="cfpxBarName">${esc(cfpxShort(s))}</span><span class="cfpxBarTrack"><i style="width:${Math.max(4,Math.round(n/top*100))}%"></i></span><b>${Math.round(n/total*100)}<small>%</small></b></li>`).join('');
+  return `<div class="cfpxLower"><section class="cfpxStand" aria-labelledby="cfpx-stand"><div class="cfpxSecHead"><h3 class="seclbl" id="cfpx-stand">Standings</h3><span>${count} bracket${count===1?'':'s'}</span></div>`
+    +`<ol class="cfpxTable"><li class="cfpxRow isHead" aria-hidden="true"><span>#</span><span>Player</span><span>Champ</span><span>Pts</span><span>Max</span></li>${list}</ol>`
+    +(count?'':`<p class="cfpxEmpty">No brackets saved yet. Yours can be the first on the board.</p>`)
+    +`<dl class="cfpxScale" aria-label="Points per correct pick">${[['First round',1],['Quarterfinal',2],['Semifinal',4],['Champion',8]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}<small> pt${v>1?'s':''}</small></dd></div>`).join('')}</dl></section>`
+    +`<section class="cfpxChamps" aria-labelledby="cfpx-champs"><div class="cfpxSecHead"><h3 class="seclbl" id="cfpx-champs">${bars?'Champion picks':'Title chances'}</h3><span>${bars?`${total} bracket${total===1?'':'s'}`:'Model'}</span></div>`
+    +(bars?`<ol class="cfpxBars">${bars}</ol>`:cfpxOddsBars())
+    +`<details class="scMethod cfpxMethod"><summary>How the challenge works <span aria-hidden="true">ⓘ</span></summary><div><p>Pick a winner for all 11 games. Correct picks earn 1 point in the first round, 2 in the quarterfinals, 4 in the semifinals and 8 for the champion, 28 in all. <b>Max</b> is the most a bracket can still reach.</p><p>Brackets lock at the first kickoff, ${esc(cfpxWhen(f.lockAt))}, and are public after that. Ties go to the closest guess of the title game's total points.</p><p>The model's bracket takes the likelier winner of every game from the Matchday power rating${f.modelOn?`, frozen on ${esc(f.modelOn)}`:''}. It is shown for comparison and isn't ranked. The percentage beside each team is the model's chance in that game.</p></div></details></section></div>`;
+}
+// Until anyone has saved a bracket, the panel shows the model's own title
+// chances instead of an empty list.
+function cfpxOddsBars(){
+  const odds=(_cfpOdds(_cfpBracketTree())?.teams||[]).slice(0,5);
+  if(!odds.length)return `<p class="cfpxEmpty">Champion picks show here once brackets are saved.</p>`;
+  const top=odds[0].title||1;
+  return `<ol class="cfpxBars">${odds.map(t=>`<li>${teamMark(t.name,'cfpxLogo')}<span class="cfpxBarName">${esc(homeShort(t.name))}</span><span class="cfpxBarTrack"><i style="width:${Math.max(4,Math.round(t.title/top*100))}%"></i></span><b>${cfpxPct(t.title)}<small>%</small></b></li>`).join('')}</ol>`;
+}
+function cfpxHTML(){
+  const f=CFPX_FIELD,s=CFPX_STATE,r=cfpxResults(),locked=cfpxLocked();
+  const picks=s.picks,filled=cfpxFilled(),champ=picks[10];
+  const games=Array.from({length:11},(_,i)=>cfpxGame(i,r,picks,locked)).join('');
+  const mine=locked&&s.saved?cfpxScore(s.saved,r):null;
+  const champOdds=champ?(_cfpOdds(_cfpBracketTree())?.teams||[]).find(t=>t.name===cfpxName(champ)):null;
+  const champBlock=`<div class="cfpxChamp${champ?' isSet':''}" style="grid-area:champ">`
+    +`<svg class="cfpxTrophy" viewBox="-30 -42 60 102" aria-hidden="true"><path d="M 0 -39 C -34 -13 -26 12 0 28 C 26 12 34 -13 0 -39 Z M 0 -29 V 17 M -8 -12 H 8 M -8 -3 H 8 M -8 6 H 8 M -13 23 L -9 47 H 9 L 13 23 M -20 49 H 20"/><path d="M -26 56 H 26"/></svg>`
+    +`<span class="cfpxChampLbl">Your champion</span>`
+    +(champ?`${teamMark(cfpxName(champ),'cfpxChampLogo')}<b class="cfpxChampName">${esc(cfpxShort(champ))}</b><span class="cfpxChampMeta">${champ} seed${champOdds?` · model title chance ${cfpxPct(champOdds.title)}%`:''}</span>`
+      :`<span class="cfpxChampEmpty" aria-hidden="true"></span><b class="cfpxChampName isEmpty">Pick the title game</b>`)+`</div>`;
+  const save=locked?(mine?`<div class="cfpxScore" style="grid-area:save"><span>Your score</span><b>${mine.points}</b><small>of ${mine.max} still possible</small></div>`:`<div class="cfpxScore isNone" style="grid-area:save"><span>Brackets locked</span><small>You didn't save one this year</small></div>`)
+    :`<div class="cfpxSave" style="grid-area:save"><label class="cfpxTb" for="cfpxTb"><span>Tiebreaker · title game total points</span><input id="cfpxTb" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="52" value="${esc(s.tiebreak)}" oninput="cfpxTiebreak(this)"></label>`
+      +`<button type="button" class="cfpxSaveBtn" data-cfpx="save" onclick="cfpxSave()">${s.saved?'Update bracket':'Save bracket'}</button><span class="cfpxStatus" role="status">${cfpxStatusText()}</span></div>`;
+  const bar=`<div class="cfpxBar"><div class="cfpxBarMain"><span class="cfpxProgress"><b>${filled}</b>/11 picked</span><span class="cfpxMeter" aria-hidden="true"><i style="width:${Math.round(filled/11*100)}%"></i></span></div>`
+    +`<div class="cfpxBarSide"><span class="cfpxLock">${locked?'Locked':'Locks'} ${esc(cfpxWhen(f.lockAt))}</span>`
+    +(locked?'':`${f.model?`<button type="button" class="cfpxGhost" data-cfpx="model" onclick="cfpxUseModel()">Use the model's picks</button>`:''}<button type="button" class="cfpxGhost" data-cfpx="clear" onclick="cfpxClear()">Clear</button>`)+`</div></div>`;
+  return `<section class="cfpx${locked?' isLocked':''}" aria-label="CFP bracket challenge">${bar}<div class="cfpxTree"><svg class="cfpxLines" aria-hidden="true"></svg>${games}${champBlock}${save}</div>${cfpxBoardHTML(r)}</section>`;
+}
+// Connector lines, drawn from the laid-out cards so they follow any width.
+// A line lights up once the pick that travels along it is made.
+function cfpxLines(){
+  const tree=document.querySelector('#view-bracket .cfpxTree'),svg=tree?.querySelector('.cfpxLines');if(!svg)return;
+  const box=tree.getBoundingClientRect();
+  if(getComputedStyle(svg).display==='none'||!box.width){svg.innerHTML='';return}
+  svg.setAttribute('viewBox',`0 0 ${box.width} ${box.height}`);
+  const card=s=>tree.querySelector(`.cfpxGame[data-slot="${s}"]`);
+  const next=s=>s<4?[4+s,1]:s<8?[s<6?8:9,(s-4)%2]:s<10?[10,s-8]:null;
+  const picks=CFPX_STATE?.picks||[];
+  let out='';
+  for(let s=0;s<10;s++){
+    const [n,row]=next(s),from=card(s),to=card(n);if(!from||!to)continue;
+    const fb=from.getBoundingClientRect(),target=to.querySelectorAll('.cfpxTeam')[row];if(!target)continue;
+    const tb=target.getBoundingClientRect(),cb=to.getBoundingClientRect();
+    const rightward=fb.right<=cb.left+1;
+    const x1=(rightward?fb.right:fb.left)-box.left,y1=fb.top+fb.height/2-box.top;
+    const x2=(rightward?cb.left:cb.right)-box.left,y2=tb.top+tb.height/2-box.top;
+    const mid=x1+(x2-x1)/2,rad=Math.min(8,Math.abs(y2-y1)/2,Math.abs(x2-x1)/4),dy=Math.sign(y2-y1),dx=Math.sign(x2-x1);
+    const d=Math.abs(y2-y1)<1?`M${x1} ${y1}H${x2}`:`M${x1} ${y1}H${mid-dx*rad}Q${mid} ${y1} ${mid} ${y1+dy*rad}V${y2-dy*rad}Q${mid} ${y2} ${mid+dx*rad} ${y2}H${x2}`;
+    out+=`<path class="${picks[s]?'isLit':''}" d="${d}"/>`;
+  }
+  svg.innerHTML=out;
+}
+if(typeof window!=='undefined'){
+  let cfpxResize=0;
+  window.addEventListener('resize',()=>{cancelAnimationFrame(cfpxResize);cfpxResize=requestAnimationFrame(cfpxLines)});
+}
+function cfpxSwitch(mode){
+  CFPX_MODE=mode==='view'?'view':'pick';try{localStorage.setItem('matchday.cfpMode',CFPX_MODE)}catch(e){}
+  renderBracket();document.querySelector(`#view-bracket [data-cfp-mode="${CFPX_MODE}"]`)?.focus({preventScroll:true});
+}
+function cfpxSwitchHTML(){
+  const b=(m,label)=>`<button type="button" data-cfp-mode="${m}" aria-pressed="${CFPX_MODE===m}" onclick="cfpxSwitch('${m}')">${label}</button>`;
+  return `<div class="cfpxSwitch" role="group" aria-label="CFP view">${b('pick','Bracket challenge')}${b('view','Bracket &amp; odds')}</div>`;
+}
+// The Pick 'Em tab points at the challenge while it is football's postseason.
+function cfpxPromoHTML(){
+  if(DATA?.comp_key!=='NCAAF')return '';
+  cfpxLoad();
+  if(!CFPX_FIELD||!CFPX_STATE)return '';
+  const locked=cfpxLocked(),n=cfpxFilled(),saved=!!CFPX_STATE.saved;
+  const champ=CFPX_STATE.picks[10];
+  const line=locked?(saved&&BOWL_SLATE?(()=>{const s=cfpxScore(CFPX_STATE.saved,cfpxResults());return `Locked · your bracket has ${s.points} point${s.points===1?'':'s'}`})():saved?'Locked · follow your bracket':'Brackets are locked · see the standings')
+    :saved&&!cfpxDirty()?`Saved · ${esc(cfpxShort(champ))} to win it all`:n?`${n} of 11 games picked · not saved yet`:`Pick all 11 playoff games before ${esc(cfpxWhen(CFPX_FIELD.lockAt))}`;
+  return `<button type="button" class="cfpxPromo" onclick="CFPX_MODE='pick';try{localStorage.setItem('matchday.cfpMode','pick')}catch(e){};setView('bracket')">${champ?teamMark(cfpxName(champ),'cfpxLogo'):`<svg class="cfpxPromoIcon" viewBox="-30 -42 60 102" aria-hidden="true"><path d="M 0 -39 C -34 -13 -26 12 0 28 C 26 12 34 -13 0 -39 Z M -13 23 L -9 47 H 9 L 13 23 M -20 49 H 20"/></svg>`}<span><b>CFP bracket challenge</b><small>${line}</small></span><span class="cfpxPromoGo" aria-hidden="true">${locked?'Standings':'Fill bracket'} →</span></button>`;
+}

@@ -211,6 +211,19 @@ export async function ensureSchema(db) {
         request_count INT NOT NULL
       )`);
       await db.query("CREATE INDEX IF NOT EXISTS verified_picks_graded_idx ON verified_picks(graded_at)");
+      // CFP bracket challenge: one bracket per owner per season, eleven seeds
+      // in slot order (see _cfp_bracket.js). Scores are never stored; they are
+      // worked out from published results on every read.
+      await db.query(`CREATE TABLE IF NOT EXISTS cfp_brackets(
+        device_id VARCHAR(64) NOT NULL,
+        season INT NOT NULL,
+        handle VARCHAR(64) NOT NULL,
+        picks VARCHAR(40) NOT NULL,
+        tiebreak INT NOT NULL,
+        created_at BIGINT NOT NULL,
+        updated_at BIGINT NOT NULL,
+        PRIMARY KEY(device_id, season)
+      )`);
       await db.query(`CREATE TABLE IF NOT EXISTS accounts(
         owner_key VARCHAR(64) PRIMARY KEY,
         handle VARCHAR(64) NOT NULL UNIQUE,
@@ -366,6 +379,7 @@ export async function deleteAccount(db, ownerKey) {
   try {
     await db.query("BEGIN");
     await db.query("DELETE FROM verified_picks WHERE device_id=$1", [ownerKey]);
+    await db.query("DELETE FROM cfp_brackets WHERE device_id=$1", [ownerKey]);
     await db.query("DELETE FROM sessions WHERE owner_key=$1", [ownerKey]);
     await db.query("DELETE FROM signin_codes WHERE owner_key=$1", [ownerKey]);
     await db.query("DELETE FROM account_identities WHERE owner_key=$1", [ownerKey]);
@@ -404,6 +418,10 @@ export async function purgeDormantAccounts(db) {
     "DELETE FROM verified_picks WHERE device_id LIKE 'mdx-%' AND created_at < $1",
     [cutoff]
   );
+  await db.query(
+    "DELETE FROM cfp_brackets WHERE device_id LIKE 'mdx-%' AND updated_at < $1",
+    [cutoff]
+  );
   return purged;
 }
 
@@ -421,6 +439,15 @@ export async function claimDevicePicks(db, ownerKey, deviceId, handle) {
   // Anything left collided with a pick the account already made for that
   // fixture; the account's own pick wins.
   await db.query("DELETE FROM verified_picks WHERE device_id=$1", [deviceId]);
+  // A guest bracket follows the same rule: moved only where the account has
+  // none for that season.
+  await db.query(
+    `UPDATE cfp_brackets b SET device_id=$1, handle=$2
+     WHERE b.device_id=$3 AND NOT EXISTS (
+       SELECT 1 FROM cfp_brackets o WHERE o.device_id=$1 AND o.season=b.season)`,
+    [ownerKey, handle, deviceId]
+  );
+  await db.query("DELETE FROM cfp_brackets WHERE device_id=$1", [deviceId]);
   return moved.rowCount || 0;
 }
 
