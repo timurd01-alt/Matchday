@@ -12359,7 +12359,7 @@
     "make_field": 0.0
    },
    "upset_alert": false,
-   "status": "out",
+   "status": "auto_bid_only",
    "eliminated_on": null,
    "eliminated_reason": null
   },
@@ -12707,7 +12707,7 @@
     "make_field": 0.0
    },
    "upset_alert": false,
-   "status": "out",
+   "status": "auto_bid_only",
    "eliminated_on": null,
    "eliminated_reason": null
   },
@@ -15344,7 +15344,7 @@
     "make_field": 0.0
    },
    "upset_alert": false,
-   "status": "out",
+   "status": "auto_bid_only",
    "eliminated_on": null,
    "eliminated_reason": null
   },
@@ -18570,7 +18570,7 @@
     "make_field": 0.0001
    },
    "upset_alert": false,
-   "status": "out",
+   "status": "auto_bid_only",
    "eliminated_on": null,
    "eliminated_reason": null
   },
@@ -29394,7 +29394,7 @@
     "make_field": 0.0008
    },
    "upset_alert": false,
-   "status": "out",
+   "status": "auto_bid_only",
    "eliminated_on": null,
    "eliminated_reason": null
   },
