@@ -361,6 +361,7 @@ jobs:
           python pipeline/build_team_form.py _site
           cp index.html styles.css bracketology.css research-signals.css article-links.js translations.js updates.js legal.html qa.html roadmap.html manifest.json _site/
           cp robots.txt sitemap.xml _site/
+          cp cfp_field_ncaaf.json _site/
           # TRDLab owns this handoff. Missing data stays visibly unavailable.
           if [ -f bracketology_ncaam.json ]; then cp bracketology_ncaam.json _site/; fi
           # Program history on team pages (build_team_history.py; public-record facts).

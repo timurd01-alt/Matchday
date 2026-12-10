@@ -254,6 +254,7 @@ function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH=
   // A background refresh re-renders right after a submit; it must not wipe the
   // message that says which picks went through.
   if(COMM_FLASH){h+=`<div class="commFlash" role="status">${esc(COMM_FLASH)}</div>`;if(!fromFetch&&!COMM_SUBMITTING)COMM_FLASH_SHOWN=true;}
+  if(typeof cfpxPromoHTML==='function')h+=cfpxPromoHTML();
   h+=`<div class="commLayout"><section class="commMain" aria-labelledby="commPicksTitle"><div class="commHead"><h2 id="commPicksTitle">Everyone's picks</h2><span>${postseason?'Bowls & playoff':'This week'}</span></div>`;
   if(!open.length)h+=`<div class="empty">No games are open for picks yet.<br><span class="faintline">Games open seven days before kickoff.</span></div>`;
   else{

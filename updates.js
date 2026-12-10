@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1210B",
+  "tag": "Feature",
+  "title": "CFP bracket challenge",
+  "items": [
+   "The CFP Playoff tab opens on a bracket challenge: tap a team in each of the 11 games to fill the tree from the first round to your champion, add a tiebreaker and save it before the first kickoff on Friday, Dec 18 at 8:00 PM ET.",
+   "Correct picks earn 1, 2, 4 and 8 points by round, 28 in all. Standings show every player's points, the most they can still reach and their champion, beside the model's own bracket, frozen before the field plays.",
+   "The model's chance in each game sits beside every team. The Pick 'Em tab links to the challenge.",
+   "The playoff bracket now shows the official field the committee announced on Dec 6, with Boise State as the 12 seed, in place of the projection."
+  ]
+ },
+ {
   "date": "Build 1210A",
   "tag": "Feature",
   "title": "Bracketology: who is out of the at-large race",
