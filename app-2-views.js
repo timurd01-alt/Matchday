@@ -1242,7 +1242,7 @@ function rsFeatured(){
     :`Matchday and the market give ${esc(team)} almost the same chance.`;
   const kick=p.kickoff||m.kickoff;
   const hoops=currentSportKey()==='ncaam';
-  const when=kick?kickIn(kick):'';
+  const when=kick?kickIn(kick)+watchTag(m.id?m:p):'';
   const side=(name,label)=>`<div class="rsFeatSide">${typeof teamMark==='function'?teamMark(name):''}<div><span class="rsKicker">${label}</span><b>${esc(rsShortName(name))}</b><span>${rsTeamRow(name)}</span></div></div>`;
   const open=!hoops&&m.id?`<button type="button" class="rsMoreBtn" onclick="openMatchModal('${esc(String(m.id))}')">Open matchup <span aria-hidden="true">→</span></button>`:'';
   return `<section class="rsBlock rsFeatured rsSpan12">${rsTop('Featured read','live',when)}`

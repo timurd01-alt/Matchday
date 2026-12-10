@@ -221,6 +221,23 @@ function ago(iso){try{const s=(Date.now()-new Date(iso).getTime())/1000;if(!isFi
 // Past kickoffs read "in play" (a game an hour old said "this minute"), and
 // anything older than a game lasts reads as time ago.
 function kickIn(iso){try{const m=Math.round((new Date(iso)-Date.now())/60000);if(m<-300)return relativeTime(Math.round(m/60),'hour');if(m<-1)return 'in play';if(m<=0)return relativeTime(0,'minute');if(m<60)return relativeTime(m,'minute');if(m<1440)return relativeTime(Math.round(m/60),'hour');return relativeTime(Math.round(m/1440),'day')}catch(e){return''}}
+// Where to watch (1210A): the channels the build stamped on a match from ESPN's
+// public scoreboard (schedule_fallback.refresh_broadcasts). Accepts a match, a
+// published pick or a team-page row; the last two are joined to their match.
+// A finished game, or one with no listing, gets nothing, so the card reads
+// exactly as it did before.
+function watchOf(x){
+  if(!x||x.status==='FINISHED')return[];
+  let w=x.watch;
+  if(!Array.isArray(w)&&typeof homeFindMatch==='function'){
+    const kickoff=x.kickoff||(Number.isFinite(x.ms)?new Date(x.ms).toISOString():'');
+    try{const m=homeFindMatch({event_id:x.event_id??x.id,kickoff,home:x.home?.name||x.home||'',away:x.away?.name||x.away||''});
+      if(m&&m.status!=='FINISHED')w=m.watch}catch(e){}
+  }
+  return Array.isArray(w)?w.filter(s=>typeof s==='string'&&s.trim()).slice(0,3):[];
+}
+// " · CBS": the first channel, for a one-line time label.
+function watchTag(x){const w=watchOf(x)[0];return w?` · ${w}`:''}
 const ODDS_WINDOW_HOURS=24; // mirrors fetch_data.py's PREGAME_ODDS_WINDOW_HOURS quota gate
 function oddsEtaLabel(m){try{const mins=(new Date(m.kickoff)-Date.now())/60000;if(mins>ODDS_WINDOW_HOURS*60)return `Market odds checked from ${ODDS_WINDOW_HOURS}h before kickoff`}catch(e){}return null}
 const STALE_MATCH_MINUTES=150;
@@ -1237,7 +1254,7 @@ function homeYourNextHTML(team){
   const p=typeof homeUpcomingFor==='function'?homeUpcomingFor(team)[0]:null;
   if(!p)return `<li class="homeTileRow homeYourNext"><small>Next: no game in the next 7 days</small></li>`;
   const home=homeSame(p.home,team),opp=home?p.away:p.home,pct=p.sides?.length||p.model_pct!=null?homeSidePct(p,team):null;
-  return `<li class="homeTileRow homeYourNext"><small>Next: <b>${home?'vs':'at'} ${esc(homeShort(opp))}</b> <span class="yrWhen"> · ${esc(kickIn(p.kickoff))}</span></small>${pct!=null?`<strong title="Model's chance">${modelPctLabel(pct)}</strong>`:''}</li>`;
+  return `<li class="homeTileRow homeYourNext"><small>Next: <b>${home?'vs':'at'} ${esc(homeShort(opp))}</b> <span class="yrWhen"> · ${esc(kickIn(p.kickoff)+watchTag(p))}</span></small>${pct!=null?`<strong title="Model's chance">${modelPctLabel(pct)}</strong>`:''}</li>`;
 }
 function homeYourTeams(keys,anchor){
   const favs=favoriteTeams().slice(0,3);if(!favs.length)return [];
@@ -1477,7 +1494,7 @@ function homeStakesCardHTML(r){
     // tooltip. Your team cards keep theirs: it carries the market price or the
     // race, which nothing else on the card shows.
     const why=r.why&&!r.quiet?`<small class="homeStakesWhy">${r.why}</small>`:'';
-    const body=`<span class="homeStakesHead"><em>${esc(r.label)}</em><small>${esc(kickIn(p.kickoff))}</small></span><ul>${order.map(line).join('')}</ul>${why}`;
+    const body=`<span class="homeStakesHead"><em>${esc(r.label)}</em><small>${esc(kickIn(p.kickoff)+watchTag(p))}</small></span><ul>${order.map(line).join('')}</ul>${why}`;
     const name=`${homeShort(p.away)} at ${homeShort(p.home)}.${r.why?' '+String(r.why).replace(/<[^>]*>/g,''):''}`;
     return match?`<button type="button" class="homeStakesGame" title="${esc(name)}" aria-label="${esc(name)} Open match." onclick="openMatchModal('${esc(String(match.id))}')">${body}</button>`:`<div class="homeStakesGame" title="${esc(name)}">${body}</div>`;
   }
@@ -1798,7 +1815,7 @@ function gamesFeaturedHTML(read){
   const model=read.model==null
     ?`<div><span>Live model</span><b>No prediction yet</b></div>`
     :`<div><span>Live model · ${esc(read.pick)}</span><b>${modelPctLabel(read.model)}</b></div>`;
-  return `<button type="button" class="gamesFeaturedButton" onclick="openMatchModal('${esc(String(m.id))}')"><span class="gamesFeaturedWhen">${esc(m.stage||'Fixture')} · ${esc(kickIn(m.kickoff))}</span><strong><span class="gamesFeaturedTeam">${teamMark(m.home?.name)}<span>${esc(m.home?.name||'Home')}</span></span><i>vs</i><span class="gamesFeaturedTeam away">${teamMark(m.away?.name)}<span>${esc(m.away?.name||'Away')}</span></span></strong><div class="gamesFeaturedCompare">${model}${comparison}</div><em>View analysis <span aria-hidden="true">→</span></em></button>`;
+  return `<button type="button" class="gamesFeaturedButton" onclick="openMatchModal('${esc(String(m.id))}')"><span class="gamesFeaturedWhen">${esc(m.stage||'Fixture')} · ${esc(kickIn(m.kickoff)+watchTag(m))}</span><strong><span class="gamesFeaturedTeam">${teamMark(m.home?.name)}<span>${esc(m.home?.name||'Home')}</span></span><i>vs</i><span class="gamesFeaturedTeam away">${teamMark(m.away?.name)}<span>${esc(m.away?.name||'Away')}</span></span></strong><div class="gamesFeaturedCompare">${model}${comparison}</div><em>View analysis <span aria-hidden="true">→</span></em></button>`;
 }
 // Home has no fixture board of its own, so "View all games" opens the Games
 // view; where the board is on the same page, it scrolls to it instead.
