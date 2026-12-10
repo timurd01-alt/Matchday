@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1210A",
+  "tag": "Feature",
+  "title": "Bracketology: who is out of the at-large race",
+  "items": [
+   "The Eliminated tab now lists every team whose only way into the field is winning its conference tournament: the model picked it as an at-large team in fewer than 1 in 1,000 simulated seasons.",
+   "Teams from leagues expected to send more than one team are ranked strongest first, with their chance to win the conference tournament. Leagues expected to send one team are shown as one compact card each.",
+   "Teams that no simulated season sent to the tournament now count as out of the at-large race too. They were shown as outside the projected field, which ranked a 0-10 team as more alive than a 4-7 team with a small chance at its conference title.",
+   "Teams with no path left at all, such as a conference-tournament loser no longer in at-large contention, still appear under Eliminated teams."
+  ]
+ },
+ {
   "date": "Build 1209A",
   "tag": "Feature",
   "title": "Bracketology: the 76-team field and the 12-game Opening Round",

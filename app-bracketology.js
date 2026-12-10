@@ -246,7 +246,28 @@ window.MatchdayBracketology=(()=>{
     const ranked=c=>Object.entries(c.auto_bid_odds||{}).sort((a,b)=>(number(b[1])?b[1]:-1)-(number(a[1])?a[1]:-1));
     return `<div class="bkConferenceGrid">${(d.conferences||[]).map(c=>`<section class="bkSupport"><h3>${h(c.conference)}</h3><p class="bkConferenceBids"><span><b>${value(c.projected_bids)}</b> projected bid${Number(c.projected_bids)===1?'':'s'}</span><span>Win tournament</span></p>${ranked(c).map(([key,p])=>`<div class="bkConferenceTeam">${teamButton(key)}<span>${odds(p)}</span></div>`).join('')}</section>`).join('')||'<p>Conference projections unavailable.</p>'}</div>`}
   function tournamentOdds(d){return table(['School',...d.odds_rounds.map(r=>h(r.label)),'Model alert'],d.field.map(f=>{const t=d.teams[f.team_key];return `<tr><th scope="row">${teamButton(f.team_key,`Seed ${h(f.seed)}`)}</th>${d.odds_rounds.map(r=>`<td>${odds(t.odds?.rounds?.[r.key])}</td>`).join('')}<td>${t.upset_alert?'⚑ Upset alert':'—'}</td></tr>`}))}
-  function eliminated(d){return `<section class="bkSupport"><h3>Eliminated teams</h3>${(d.eliminated||[]).slice().sort((a,b)=>String(b.eliminated_on).localeCompare(String(a.eliminated_on))).map(t=>`<article class="bkEliminated">${teamButton(t.team_key)}<span>${h(t.eliminated_reason||'Reason unavailable')}</span><time>${h(t.eliminated_on||'Date unavailable')}</time></article>`).join('')||'<p class="bkHint">No eliminated teams supplied.</p>'}</section>`}
+  function eliminated(d){
+    const closed=(d.eliminated||[]).slice().sort((a,b)=>String(b.eliminated_on).localeCompare(String(a.eliminated_on)));
+    const closedBox=closed.length?`<section class="bkSupport"><h3>Eliminated teams</h3>${closed.map(t=>`<article class="bkEliminated">${teamButton(t.team_key)}<span>${h(t.eliminated_reason||'Reason unavailable')}</span><time>${h(t.eliminated_on||'Date unavailable')}</time></article>`).join('')}</section>`:'';
+    // Out of the at-large race: the producer's auto_bid_only status, never a
+    // threshold applied here. Grouped by conference, because a conference
+    // title is the only way left in. Leagues projected for one bid have every
+    // team in this list, so they get a compact card instead of tap rows.
+    const groups=new Map();
+    Object.entries(d.teams).forEach(([key,t])=>{if(t.status!=='auto_bid_only')return;const c=t.conference||'Conference unavailable';if(!groups.has(c))groups.set(c,[]);groups.get(c).push(key)});
+    const info=new Map((d.conferences||[]).map((c,i)=>[c.conference,{i,bids:number(c.projected_bids)?c.projected_bids:null}]));
+    const chance=key=>{const p=d.teams[key].odds?.auto_bid;return number(p)?p:-1};
+    const byChance=(a,b)=>chance(b)-chance(a)||(d.teams[a].power_rank??999)-(d.teams[b].power_rank??999);
+    const confs=[...groups].map(([c,keys])=>[c,keys.sort(byChance)]).sort((a,b)=>(info.get(a[0])?.i??999)-(info.get(b[0])?.i??999)||a[0].localeCompare(b[0]));
+    const multi=confs.filter(([c])=>Math.round(info.get(c)?.bids??0)>=2),single=confs.filter(([c])=>Math.round(info.get(c)?.bids??0)<2);
+    const count=list=>list.reduce((n,[,keys])=>n+keys.length,0);
+    const head=(title,n)=>`<div class="bkSectionHead"><h3>${title}</h3><span><b>${n}</b> team${n===1?'':'s'}</span></div>`;
+    const short=key=>{const t=d.teams[key];return typeof rsShortName==='function'?rsShortName(t.team_name):t.team_name};
+    // Few enough to read as one ranked list: the strongest team out first.
+    const multiKeys=multi.flatMap(([,keys])=>keys).sort((a,b)=>(d.teams[a].power_rank??999)-(d.teams[b].power_rank??999));
+    const multiGrid=multiKeys.length?`${head('Out of the at-large race',multiKeys.length)}<section class="bkSupport bkRaceList"><p class="bkConferenceBids"><span>Multi-bid leagues</span><span>Win tournament</span></p><div class="bkRaceRows">${multiKeys.map(key=>`<div class="bkConferenceTeam">${teamButton(key,h(d.teams[key].conference||''))}<span>${odds(d.teams[key].odds?.auto_bid)}</span></div>`).join('')}</div></section>`:'';
+    const singleGrid=single.length?`${head('One-bid leagues',count(single))}<div class="bkConferenceGrid bkRaceGrid bkOneBid">${single.map(([c,keys])=>`<section class="bkSupport"><h3>${h(c)}</h3><p class="bkRaceNames">${keys.map(key=>`<span>${h(short(key))} <b>${odds(d.teams[key].odds?.auto_bid)}</b></span>`).join('')}</p></section>`).join('')}</div>`:'';
+    return closedBox+multiGrid+singleGrid||'<section class="bkSupport"><h3>Eliminated teams</h3><p class="bkHint">No eliminated teams supplied.</p></section>'}
   function resume(key){
     const d=current(),t=d.teams[key];if(!t||expired())return;
     let dialog=document.getElementById('bk-resume');if(dialog)dialog.remove();
