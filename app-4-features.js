@@ -1028,7 +1028,7 @@ function cfpxWhen(ms){
 }
 function cfpxDay(iso){
   const ms=Date.parse(iso||'');if(!Number.isFinite(ms))return '';
-  return new Date(ms).toLocaleDateString(uiLocale(),{weekday:'short',month:'short',day:'numeric',timeZone:'America/New_York'});
+  return new Date(ms).toLocaleDateString(uiLocale(),{month:'short',day:'numeric',timeZone:'America/New_York'});
 }
 function cfpxPct(p){return p>=.995?'>99':p<.005?'<1':String(Math.round(p*100))}
 function cfpxStatusText(){
@@ -1043,7 +1043,7 @@ function cfpxStatusText(){
 function cfpxTeamRow(slot,seed,i,r,picks,locked,pct){
   if(!seed){
     const from=slot<8?`${CFPX_FIRST_ROUND[slot-4].join('/')} winner`:slot<10?'Quarterfinal winner':'Semifinal winner';
-    return `<div class="cfpxTeam isTbd"><span class="cfpxSeed">·</span><span class="cfpxBlank" aria-hidden="true"></span><span class="cfpxName">${esc(from)}</span></div>`;
+    return `<div class="cfpxTeam isTbd"><span class="cfpxSeed"></span><span class="cfpxBlank" aria-hidden="true"></span><span class="cfpxName">${esc(from)}</span></div>`;
   }
   const picked=picks[slot]===seed,won=r.winners[slot]===seed,lost=!!r.winners[slot]&&!won,dead=!r.winners[slot]&&r.losers.has(seed);
   const cls=['cfpxTeam',picked?'isPick':'',won?'isWon':'',lost?'isLost':'',dead?'isDead':''].filter(Boolean).join(' ');
@@ -1108,7 +1108,7 @@ function cfpxHTML(){
     +(champ?`${teamMark(cfpxName(champ),'cfpxChampLogo')}<b class="cfpxChampName">${esc(cfpxShort(champ))}</b><span class="cfpxChampMeta">${champ} seed${champOdds?` · model title chance ${cfpxPct(champOdds.title)}%`:''}</span>`
       :`<span class="cfpxChampEmpty" aria-hidden="true"></span><b class="cfpxChampName isEmpty">Pick the title game</b>`)+`</div>`;
   const save=locked?(mine?`<div class="cfpxScore" style="grid-area:save"><span>Your score</span><b>${mine.points}</b><small>of ${mine.max} still possible</small></div>`:`<div class="cfpxScore isNone" style="grid-area:save"><span>Brackets locked</span><small>You didn't save one this year</small></div>`)
-    :`<div class="cfpxSave" style="grid-area:save"><label class="cfpxTb" for="cfpxTb"><span>Tiebreaker · title game total points</span><input id="cfpxTb" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="52" value="${esc(s.tiebreak)}" oninput="cfpxTiebreak(this)"></label>`
+    :`<div class="cfpxSave" style="grid-area:save"><label class="cfpxTb" for="cfpxTb"><span>Tiebreaker · title game total</span><input id="cfpxTb" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="52" value="${esc(s.tiebreak)}" oninput="cfpxTiebreak(this)"></label>`
       +`<button type="button" class="cfpxSaveBtn" data-cfpx="save" onclick="cfpxSave()">${s.saved?'Update bracket':'Save bracket'}</button><span class="cfpxStatus" role="status">${cfpxStatusText()}</span></div>`;
   const bar=`<div class="cfpxBar"><div class="cfpxBarMain"><span class="cfpxProgress"><b>${filled}</b>/11 picked</span><span class="cfpxMeter" aria-hidden="true"><i style="width:${Math.round(filled/11*100)}%"></i></span></div>`
     +`<div class="cfpxBarSide"><span class="cfpxLock">${locked?'Locked':'Locks'} ${esc(cfpxWhen(f.lockAt))}</span>`
@@ -1119,6 +1119,12 @@ function cfpxHTML(){
 // A line lights up once the pick that travels along it is made.
 function cfpxLines(){
   const tree=document.querySelector('#view-bracket .cfpxTree'),svg=tree?.querySelector('.cfpxLines');if(!svg)return;
+  // Redraw whenever the tree itself changes size (sidebar, fonts), not only
+  // on window resize: the layout switches on the tree's own width.
+  if(typeof ResizeObserver!=='undefined'&&cfpxLines.tree!==tree){
+    cfpxLines.ro?.disconnect();cfpxLines.tree=tree;
+    cfpxLines.ro=new ResizeObserver(()=>requestAnimationFrame(cfpxLines));cfpxLines.ro.observe(tree);
+  }
   const box=tree.getBoundingClientRect();
   if(getComputedStyle(svg).display==='none'||!box.width){svg.innerHTML='';return}
   svg.setAttribute('viewBox',`0 0 ${box.width} ${box.height}`);
