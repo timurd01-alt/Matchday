@@ -1131,7 +1131,10 @@ function gamesSummaryHTML(active,options={}){
     // Home's Spotlight already leads with the game of the week (1211D); the
     // block below only stands in when the Spotlight's feed failed to load.
     +(options.spotlight&&SPOT_FEED!==null?'':`<section class="gamesFeatured"><div class="gamesSectionHead"><span>This week's featured game</span><small>${featured?.model!=null?'Live model':'Next 7 days'}</small></div>${feature}${onlyFeatured?`<button type="button" class="gamesTextLink gamesFeaturedAll" onclick="openAllGames()">View all games <span aria-hidden="true">→</span></button>`:''}</section>`)
-    +`<div class="gamesSupportGrid${onlyFeatured?' fewComparisons':top.length?top.length<4?' fewComparisons':'':' noComparisons'}">${top.length?`<div class="gamesMainCol">${gamesDifferencesHTML(top)}<div class="gamesSideCol gamesSideSpill"></div></div>`:''}<div class="gamesSideCol">${gamesRecordHTML()}${gamesNotableHTML()}${gamesBracketHTML()}</div></div>`;
+    // Home lays both sports out alike (1211E): the market differences as a
+    // card grid of their own, then the three cards in one row beneath.
+    +(options.spotlight&&top.length?homeDiffsHTML(top):'')
+    +`<div class="gamesSupportGrid${options.spotlight||onlyFeatured?' fewComparisons':top.length?top.length<4?' fewComparisons':'':' noComparisons'}">${top.length&&!options.spotlight?`<div class="gamesMainCol">${gamesDifferencesHTML(top)}<div class="gamesSideCol gamesSideSpill"></div></div>`:''}<div class="gamesSideCol">${gamesRecordHTML()}${gamesNotableHTML()}${gamesBracketHTML()}</div></div>`;
 }
 function homeLatestReactionHTML(){
   if(!window.MATCHDAY_REACTIONS_ENABLED)return "";
@@ -1340,7 +1343,8 @@ function renderHome(){
     if(!seedsHost.isConnected||DATA.comp_key!=='NCAAM')return;
     if(!seeds.length){seedsHost.textContent='Current projections are unavailable.';return}
     if(seeds.basis==='preseason'){const label=seedsHost.parentElement?.querySelector('span');if(label)label.textContent='Projected No. 1 seeds · preseason'}
-    seedsHost.innerHTML=`<ul class="gamesSeeds">${seeds.map(team=>`<li>${teamMark(team.team_name)}<span><b>${esc(typeof rsShortName==='function'?rsShortName(team.team_name):team.team_name)}</b><small>${esc(team.region)}</small></span></li>`).join('')}</ul>`;
+    // Same row as football's playoff seeds: mark, name, then the region (1211E).
+    seedsHost.innerHTML=`<ul class="gamesSeeds">${seeds.map(team=>`<li>${teamMark(team.team_name)}<b>${esc(typeof rsShortName==='function'?rsShortName(team.team_name):team.team_name)}</b><small class="gamesSeedRegion">${esc(team.region)}</small></li>`).join('')}</ul>`;
     requestAnimationFrame(balanceHomeSupport);
   });
 }
@@ -2035,6 +2039,23 @@ function openAllGames(){
   const board=VIEW==='matches'&&document.querySelector('#view-matches .gamesFixtureBoard');
   if(board){board.scrollIntoView({behavior:prefersReducedMotion()?'auto':'smooth'});return}
   setView('matches');
+}
+// Home's market differences (1211E): the same reads as the list below,
+// stated from the side Matchday rates above the market, as cards.
+function homeDiffsHTML(reads){
+  const mk=n=>typeof teamMark==='function'?teamMark(n):'';
+  const sameName=(a,b)=>typeof bbNameMatches==='function'?bbNameMatches(a,b):a===b;
+  const short=n=>typeof rsShortName==='function'?rsShortName(n):n;
+  const cards=reads.slice(0,6).map(read=>{
+    const m=read.match,flip=read.difference<0;
+    const other=sameName(m.home?.name,read.pick)?m.away?.name:m.home?.name;
+    const turned=flip&&other,team=turned?other:read.pick;
+    const model=turned?100-read.model:read.model,market=turned?100-read.market:read.market,d=turned?-read.difference:read.difference;
+    return `<button type="button" class="spotCard homeDiff" onclick="openMatchModal('${esc(String(m.id))}')"><span class="spotPair">${mk(m.away?.name)}<i>vs</i>${mk(m.home?.name)}</span>`
+      +`<span class="spotCardText"><b>${esc(short(m.away?.name||'Away'))} vs ${esc(short(m.home?.name||'Home'))}</b><small><span>${esc(short(team))} ${Number(model).toFixed(1)}%</span> · <span>market ${Number(market).toFixed(1)}%</span></small></span>`
+      +`<span class="spotCardPct">${d>=0?'+':'−'}${Math.abs(d).toFixed(1)}</span></button>`;
+  }).join('');
+  return `<section class="homeDiffs" aria-labelledby="homeDiffsTitle"><div class="spotFeatHead"><h2 id="homeDiffsTitle">Model vs the market</h2><button type="button" class="gamesTextLink homeDiffsAll" onclick="openAllGames()">All games <span aria-hidden="true">→</span></button></div><div class="homeDiffGrid">${cards}</div></section>`;
 }
 function gamesDifferencesHTML(reads){
   const rows=reads.length?reads.map(read=>{
