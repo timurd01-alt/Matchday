@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211F",
+  "tag": "Feature",
+  "title": "A thin utility row over the page names",
+  "items": [
+   "The top bar is now two rows, the way a store client's menu bar sits over its tabs: a thin row with the Matchday mark, Football and Basketball, Roadmap, How it works, the team search, and account and alerts; and below it the pages by name.",
+   "The page names have the whole second row to themselves, so they stay large on smaller laptop screens.",
+   "The bar is 28px shorter. Phones keep their own bar and the bottom menu."
+  ]
+ },
+ {
   "date": "Build 1211E",
   "tag": "Fix",
   "title": "Basketball Home matches football's, and the top bar sits on one line",

@@ -87,7 +87,7 @@ class MobileNavigationTests(unittest.TestCase):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         # The top bar's grid (1211C) is declared only for screens wider than a
         # phone, so the phone's strip-main-bottom-bar grid stays in charge there.
-        top = css[css.index("/* Top bar (1211C)"):]
+        top = css[css.index("/* Top bar (1211C, two rows since 1211F)"):]
         self.assertIn('@media(min-width:701px){\n  body{--topPad:', top)
         self.assertIn('grid-template-areas:"strip strip" "strip strip" "main insight"', top)
         outside = re.sub(r"@media\(min-width:701px\)[^{]*\{(?:[^{}]|\{[^{}]*\})*\}", "", top)
