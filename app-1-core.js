@@ -1128,7 +1128,9 @@ function gamesSummaryHTML(active,options={}){
   if(onlyFeatured)top=[];
   const feature=featured?gamesFeaturedHTML(featured):`<div class="gamesEmpty">No games in the next seven days. The full schedule remains below.</div>`;
   return `<section class="gamesLandingHead"><span>GAMES</span><h1>${esc(sport)}</h1></section>`
-    +`<section class="gamesFeatured"><div class="gamesSectionHead"><span>This week's featured game</span><small>${featured?.model!=null?'Live model':'Next 7 days'}</small></div>${feature}${onlyFeatured?`<button type="button" class="gamesTextLink gamesFeaturedAll" onclick="openAllGames()">View all games <span aria-hidden="true">→</span></button>`:''}</section>`
+    // Home's Spotlight already leads with the game of the week (1211D); the
+    // block below only stands in when the Spotlight's feed failed to load.
+    +(options.spotlight&&SPOT_FEED!==null?'':`<section class="gamesFeatured"><div class="gamesSectionHead"><span>This week's featured game</span><small>${featured?.model!=null?'Live model':'Next 7 days'}</small></div>${feature}${onlyFeatured?`<button type="button" class="gamesTextLink gamesFeaturedAll" onclick="openAllGames()">View all games <span aria-hidden="true">→</span></button>`:''}</section>`)
     +`<div class="gamesSupportGrid${onlyFeatured?' fewComparisons':top.length?top.length<4?' fewComparisons':'':' noComparisons'}">${top.length?`<div class="gamesMainCol">${gamesDifferencesHTML(top)}<div class="gamesSideCol gamesSideSpill"></div></div>`:''}<div class="gamesSideCol">${gamesRecordHTML()}${gamesNotableHTML()}${gamesBracketHTML()}</div></div>`;
 }
 function homeLatestReactionHTML(){
@@ -1208,7 +1210,7 @@ function spotName(t){return `${t.rank?`<span class="spotRank">#${esc(t.rank)}</s
 function spotPct(v){return v==null?'—':`${Number(v).toFixed(1)}%`}
 function spotGameSlide(g,kicker){
   const pickHome=g.pick===g.home.short,first=pickHome?g.home:g.away,second=pickHome?g.away:g.home;
-  const title=g.market_pct!=null?`${esc(first.short)} <em>vs ${esc(second.short)}</em>`:`${spotName(g.away)} <em>at ${spotName(g.home)}</em>`;
+  const title=g.market_pct!=null?`${esc(first.short)} <em>vs ${esc(second.short)}</em>`:`${esc(g.away.short)} <em>at ${esc(g.home.short)}</em>`;
   const lead=`The model gives ${esc(g.pick)} a ${spotPct(g.model_pct)} chance${g.market_pct!=null?`. The market's chance is ${spotPct(g.market_pct)}`:''}.`;
   const side=t=>`<div class="spotSide">${spotLogo(t,112)}<b>${spotName(t)}</b><small>${[t.record,t.power_rank?`Power #${t.power_rank}`:''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small></div>`;
   return {sport:g.sport,view:'matches',
@@ -1274,7 +1276,7 @@ function spotlightHTML(){
 // more model reads beside it, and the graded record of the sport on screen.
 function spotGameTitle(g){
   const pickHome=g.pick===g.home.short,first=pickHome?g.home:g.away,second=pickHome?g.away:g.home;
-  return g.market_pct!=null?{first,second,text:`${esc(first.short)} vs ${esc(second.short)}`}:{first:g.away,second:g.home,text:`${spotName(g.away)} at ${spotName(g.home)}`};
+  return g.market_pct!=null?{first,second,text:`${esc(first.short)} vs ${esc(second.short)}`}:{first:g.away,second:g.home,text:`${esc(g.away.short)} at ${esc(g.home.short)}`};
 }
 function spotlightFeaturedHTML(f){
   if(!f)return '';
@@ -1298,7 +1300,7 @@ function spotlightFeaturedHTML(f){
   const card=g=>`<button type="button" class="spotCard" onclick="spotlightGo('${g.sport}','matches')">${spotPair(g.away,g.home,40)}<span class="spotCardText"><b>${spotName(g.away)} at ${spotName(g.home)}</b><small>${esc(spotWhen(g.kickoff).replace(' ET',''))} · ${esc(g.pick)}</small></span><span class="spotCardPct">${spotPct(g.model_pct)}</span></button>`;
   const recHTML=rec?`<button type="button" class="spotRec" onclick="setView('score')"><b>${esc(rec.wins)}–${esc(rec.losses)}</b><span>${sport==='ncaam'?'Basketball':'Football'} model's graded record<br>${esc(rec.hit_rate_pct)}% of ${esc(rec.picks)} locked picks</span></button>`:'';
   return `<section class="spotFeat" aria-labelledby="spotFeatTitle"><div class="spotFeatHead"><h2 id="spotFeatTitle">Featured this week</h2><small>Model reads · locked before the game</small></div>
-    <div class="spotFeatGrid">${bigHTML}<div class="spotSideList">${side.map(card).join('')}${recHTML}</div></div></section>`;
+    <div class="spotFeatGrid">${bigHTML}<div class="spotSideList">${side.length?side.map(card).join(''):recHTML}</div></div></section>`;
 }
 function spotlightShow(k,byHand){
   const host=$('#view-home'),spot=host&&host.querySelector('.spot');if(!spot)return;
@@ -1329,7 +1331,7 @@ function renderHome(){
   host.innerHTML=spotlightHTML()
     +homeWeekHTML()
     +homeLatestReactionHTML()
-    +gamesSummaryHTML(active);
+    +gamesSummaryHTML(active,{spotlight:true});
   homeWeekHydrate();
   spotlightHydrate(host);
   requestAnimationFrame(balanceHomeSupport);
@@ -1922,9 +1924,11 @@ function homeYourTeamHTML(){
   return `<div class="homeYour">`+d.teams.map(y=>{
     const rec=y.row.record?` · ${esc(y.row.record)}`:'';
     const conf=y.conf?.started?` · ${homeOrdinal(y.conf.index+1)} in the ${esc(y.conf.group)}`:'';
-    const head=`<div class="homeYourHead">${teamMark(y.name)}<b>${esc(y.name)}</b><small>Power #${y.row.rank}${y.cfp!=null?` · CFP #${y.cfp}`:''}${rec}${conf}</small></div>`;
+    // No game ahead: say so in the header line instead of a near-empty box (1211D).
+    const idle=!y.cards.length&&!y.watch.length;
+    const head=`<div class="homeYourHead">${teamMark(y.name)}<b>${esc(y.name)}</b><small>Power #${y.row.rank}${y.cfp!=null?` · CFP #${y.cfp}`:''}${rec}${conf}${idle?' · No game scheduled':''}</small></div>`;
     const next=y.cards.length?y.cards.map(homeStakesCardHTML).join(''):`<div class="homeStakesGame"><span class="homeStakesHead"><em>Next game</em></span><small class="homeStakesWhy">No game on the schedule.</small></div>`;
-    const cells=[homeYourChangedHTML(y,fmt),...(y.cards.length?y.cards.map(r=>homeStakesCardHTML(r)):[next]),...y.watch.map(r=>homeStakesCardHTML(r))];
+    const cells=[homeYourChangedHTML(y,fmt),...(idle?[]:y.cards.length?y.cards.map(r=>homeStakesCardHTML(r)):[next]),...y.watch.map(r=>homeStakesCardHTML(r))];
     // What changed spans the grid's first row, so the columns are sized for
     // the game cards below it.
     // Basketball: the rooting guide fills in once bracketology has loaded, and
@@ -2054,8 +2058,11 @@ function gamesBracketHTML(){
   if(DATA.comp_key==='NCAAM')return `<section class="gamesRecord gamesBracket"><div><span>Projected No. 1 seeds</span><div class="homeBasketballSeeds" data-home-basketball-seeds>Loading projections…</div></div>
     <button type="button" onclick="setView('bracket')">View bracketology <span aria-hidden="true">→</span></button></section>`;
   if(String(DATA?.comp_key||'').toUpperCase()!=='NCAAF')return '';
+  // The selected CFP field, once there is one, so this agrees with the
+  // Spotlight above it (1211D); before Selection Day, the AP projection.
+  const field=(SPOT_FEED&&SPOT_FEED.cfp&&SPOT_FEED.cfp.seeds||[]).slice(0,4).map(t=>({home_slot:t.seed,home:t.name}));
   const rounds=(typeof MATCHDAY_CFB_AP_BRACKET!=='undefined'&&MATCHDAY_CFB_AP_BRACKET)||[];
-  const byes=(rounds.find(r=>/quarter/i.test(r.round||''))?.matches||[])
+  const byes=field.length===4?field:(rounds.find(r=>/quarter/i.test(r.round||''))?.matches||[])
     .filter(m=>/^[1-4]$/.test(String(m.home_slot||''))).sort((a,b)=>Number(a.home_slot)-Number(b.home_slot));
   if(!byes.length)return '';
   const short=n=>typeof rsShortName==='function'?rsShortName(n):n;
@@ -2103,7 +2110,12 @@ function gamesRecordHTML(){
   const r=sc?.record;
   if(!sc?.available||!r?.picks)return `<section class="gamesRecord"><div><span>Public record</span><strong>Record begins after picks are graded.</strong></div><button type="button" onclick="setView('score')">View Scorecard <span aria-hidden="true">→</span></button></section>`;
   const expected=Number(r.expected_hit_rate_pct),actual=Number(r.hit_rate_pct),gap=Number(r.calibration_gap_points);
-  return `<section class="gamesRecord"><div><span>Public record</span><strong>${Number(r.wins)||0}–${Number(r.losses)||0}</strong><p>${Number.isFinite(actual)?`${actual.toFixed(1)}% of ${r.picks} locked picks`:`${r.picks} locked picks`}${Number.isFinite(expected)?` · ${expected.toFixed(1)}% expected`:''}</p></div><button type="button" onclick="setView('score')">View Scorecard <span aria-hidden="true">→</span></button></section>`;
+  // Last ten graded picks, from the same locked rows as the Scorecard (1211D).
+  const last=(sc.recent||[]).filter(x=>['win','loss'].includes(String(x.result||'').toLowerCase())).slice(0,10);
+  const lastW=last.filter(x=>String(x.result).toLowerCase()==='win').length;
+  const stat=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  const stats=(Number.isFinite(actual)?stat('Hit rate',`${actual.toFixed(1)}%`):'')+(Number.isFinite(expected)?stat('Expected',`${expected.toFixed(1)}%`):'')+(last.length>=5?stat(`Last ${last.length}`,`${lastW}–${last.length-lastW}`):'');
+  return `<section class="gamesRecord"><div><span>Public record</span><strong>${Number(r.wins)||0}–${Number(r.losses)||0}</strong><p>${Number.isFinite(actual)?`${actual.toFixed(1)}% of ${r.picks} locked picks`:`${r.picks} locked picks`}${Number.isFinite(expected)?` · ${expected.toFixed(1)}% expected`:''}</p>${stats?`<dl class="gamesRecStats">${stats}</dl>`:''}</div><button type="button" onclick="setView('score')">View Scorecard <span aria-hidden="true">→</span></button></section>`;
 }
 /* Games-board filters. Kind is one of all / top25 / ranked (both teams in the
    poll) / conf (same-conference game) / nonconf; conf narrows to one league.
