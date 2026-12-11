@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211A",
+  "tag": "New",
+  "title": "Five sections and your own corner of the site",
+  "items": [
+   "The side rail now has five sections instead of eleven tabs: Today, Games, Teams, Model and Playoff (Bracket in basketball). Each section's pages sit as tabs along the top, so Games and Results, Rankings, Standings and Teams, and Scorecard, Research and Learn are each one click apart.",
+   "A section opens on the page you last used in it. Old links and bookmarks still open the same pages.",
+   "New account button at the top right: follow teams, open Pick 'Em and the CFP bracket challenge, and see how your picks are saved.",
+   "Today opens on Your team when you follow one."
+  ]
+ },
+ {
   "date": "Build 1210D",
   "tag": "Fix",
   "title": "CFP bracket challenge fits every screen",

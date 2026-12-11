@@ -1097,7 +1097,7 @@ function checkParkedViewsCollapse(){if(VIEW_PARK_DISPLAY==='none')return;
   document.querySelectorAll('.view.viewParked').forEach(el=>{el.style.display='none'});
 }
 function setView(v,options={}){VIEW=safeView(v);v=VIEW;try{document.title=viewDocTitle(v)}catch(e){}if(typeof closeNavSheet==='function')closeNavSheet();
-  $('#app')?.classList.toggle('gamesWide',v==='matches'||v==='home');document.querySelectorAll('.navbtn[data-v]').forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-pressed',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});const reuse=viewIsReusable(v),stale=!reuse&&viewIsShowable(v);
+  $('#app')?.classList.toggle('gamesWide',v==='matches'||v==='home');syncNavState(v);const reuse=viewIsReusable(v),stale=!reuse&&viewIsShowable(v);
   // Hidden views are parked with content-visibility:hidden rather than
   // display:none. display:none discards every computed style in the view, so
   // showing it again recalculated style and layout for the whole subtree

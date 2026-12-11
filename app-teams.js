@@ -90,7 +90,7 @@ function teamBack(){
   setTeamSlug('');setView('teams');
 }
 // The Teams button always opens the list, even from inside a team.
-document.addEventListener('click',e=>{if(e.target.closest?.('.navbtn[data-v="teams"]'))setTeamSlug('')},true);
+document.addEventListener('click',e=>{if(e.target.closest?.('.subtab[data-v="teams"]'))setTeamSlug('')},true);
 
 /* ---- formatting ---------------------------------------------------------- */
 const tmNum=(v,d=1,sign=false)=>{const n=Number(v);if(v==null||!Number.isFinite(n))return '—';const s=n.toFixed(d);return sign&&n>0?'+'+s:s.replace('-','−')};

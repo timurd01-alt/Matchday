@@ -62,7 +62,7 @@ function i18nFragmentKeys(dict){
 let I18N_APPLIED=false;
 function applyStaticI18n(){
   const dict=(LANG&&window.MD_I18N&&MD_I18N[LANG])||{};
-  document.querySelectorAll('.navbtn .lbl,.navExternal .lbl').forEach(el=>{const en=el.getAttribute('data-en')||el.textContent.trim();if(el.getAttribute('data-en')!==en)el.setAttribute('data-en',en);const label=dict[en]||en;if(el.textContent!==label)el.textContent=label;});
+  document.querySelectorAll('.navbtn .lbl,.subtab .lbl,.navExternal .lbl').forEach(el=>{const en=el.getAttribute('data-en')||el.textContent.trim();if(el.getAttribute('data-en')!==en)el.setAttribute('data-en',en);const label=dict[en]||en;if(el.textContent!==label)el.textContent=label;});
   // Rewriting an unchanged label still replaces its text node and dirties layout.
   if(document.documentElement.lang!==(LANG||'en'))document.documentElement.lang=LANG||'en';
   // This walk visited every text node in the document -- every hidden view
@@ -163,22 +163,60 @@ function applySportNav(){
   const prof=navProfile();
   const allowed=NAV_DEF[prof];
   const labels=NAV_LABELS[prof]||{};
-  document.querySelectorAll('.navbtn[data-v]').forEach(b=>{
-    const hasBracket=DATA?.comp_key==='NCAAM'||(Array.isArray(DATA?.bracket)&&DATA.bracket.some(r=>(r?.matches||[]).length))||!!DATA?.bracketology;
-    const hasThirdRace=Array.isArray(DATA?.third_race)&&DATA.third_race.length>0;
-    const hasViewData=b.dataset.v==='bracket'?hasBracket:b.dataset.v==='third'?hasThirdRace:true;
+  const hasBracket=DATA?.comp_key==='NCAAM'||(Array.isArray(DATA?.bracket)&&DATA.bracket.some(r=>(r?.matches||[]).length))||!!DATA?.bracketology;
+  document.querySelectorAll('.subtab[data-v]').forEach(b=>{
+    const hasViewData=b.dataset.v==='bracket'?hasBracket:true;
     b.style.display=allowed.includes(b.dataset.v)&&hasViewData?'':'none';
     const l=b.querySelector('.lbl');
-    if(l){const en=l.getAttribute('data-en')||l.textContent.trim();l.setAttribute('data-en',en);
-      l.textContent=labels[b.dataset.v]||t(en);
-      // sidebar icons carry no visible label outside the guided tour, so a
-      // native tooltip is the only way to tell them apart on hover
+    if(l){const en=l.getAttribute('data-en')||l.textContent.trim();l.setAttribute('data-en',en);l.textContent=labels[b.dataset.v]||t(en);}});
+  // A section with no page left for this sport drops out of the rail.
+  document.querySelectorAll('.navbtn[data-section]').forEach(b=>{
+    b.style.display=sectionViews(b.dataset.section).length?'':'none';
+    const l=b.querySelector('.lbl');
+    // data-en is what the translation pass reads, so it carries the sport's
+    // own label; the markup's label is kept apart as the fallback.
+    if(l){if(!b.dataset.base)b.dataset.base=l.textContent.trim();
+      const en=(SECTION_LABELS[prof]||{})[b.dataset.section]||b.dataset.base;
+      l.setAttribute('data-en',en);l.textContent=t(en);
+      // rail icons carry no visible label on narrow screens, so a native
+      // tooltip is the only way to tell them apart on hover
       b.title=l.textContent;}});
-  document.querySelectorAll('.navGroup').forEach(g=>{
-    g.hidden=!g.querySelector('.navbtn[data-v]:not([style*="display: none"]),.navExternal');
-  });
-  const activeButton=document.querySelector(`.navbtn[data-v="${VIEW}"]`);
-  if(!allowed.includes(VIEW)||!activeButton||activeButton.style.display==='none')setView('matches');
+  const reachable=VIEW==='community'||sectionViews(sectionOf(VIEW)).includes(VIEW);
+  if(!allowed.includes(VIEW)||!reachable)setView('matches');
+  else syncNavState(VIEW);
+}
+// ---- Sections: five places in the rail, each holding related pages ---------
+// The rail used to list eleven pages side by side. Related ones now share a
+// section, and the section's pages sit as tabs along the top of the content.
+// Every page keeps its own view key and URL, so bookmarks and links still land.
+// Pick 'Em is not in a section: it lives in the account menu, with the teams
+// a visitor follows.
+const NAV_SECTIONS={today:['home','reactions'],games:['matches','results'],teams:['groups','standings','teams'],model:['score','news','learn'],postseason:['bracket']};
+const SECTION_LABELS={college:{postseason:'Playoff'},college_basketball:{postseason:'Bracket'}};
+const SECTION_LAST={};
+function sectionOf(v){for(const [k,views] of Object.entries(NAV_SECTIONS))if(views.includes(v))return k;return ''}
+function sectionViews(sec){
+  return [...document.querySelectorAll(`.subtab[data-section="${sec}"]`)].filter(b=>b.style.display!=='none').map(b=>b.dataset.v);
+}
+// A section opens on the page last used in it this visit, else its first.
+function goSection(sec){
+  const views=sectionViews(sec);if(!views.length)return;
+  const last=SECTION_LAST[sec];
+  if(sec==='teams'&&typeof setTeamSlug==='function'&&VIEW!=='teams'&&last!=='teams')setTeamSlug('');
+  setView(views.includes(last)?last:views[0]);
+}
+function syncNavState(v){
+  const sec=sectionOf(v);if(sec)SECTION_LAST[sec]=v;
+  document.querySelectorAll('.navbtn[data-section]').forEach(b=>{const on=b.dataset.section===sec;b.setAttribute('aria-pressed',String(on));if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+  const bar=document.getElementById('subnav');if(!bar)return;
+  const visible=sec?sectionViews(sec):[];
+  bar.querySelectorAll('.subtab').forEach(b=>{
+    b.hidden=b.dataset.section!==sec;
+    const on=b.dataset.v===v;b.setAttribute('aria-pressed',String(on));
+    if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  // A one-page section needs no tab row.
+  bar.hidden=visible.length<2;
+  const acct=document.getElementById('acctBtn');if(acct)acct.classList.toggle('on',v==='community');
 }
 function loadingBoardHTML(){return '<div class="loadingBoard" aria-label="Loading matches"><span></span><span></span><span></span><span></span></div>'}
 function showMatchLoading(){if(typeof invalidateViewStamps==='function')invalidateViewStamps();const host=$('#view-matches');if(host)host.innerHTML=loadingBoardHTML()}
@@ -566,11 +604,12 @@ function enterMatchday(targetView='',startWithTour=false){
 // ---- guided tour (first-visit walkthrough) --------------------------------
 const TOUR_STEPS=[
   {target:'#sportSel',title:'Start here',body:'Switch between College Football and Men’s College Basketball. Each has its own predictions, accuracy tracking and playoff picture.'},
-  {target:'.navbtn[data-v="matches"]',title:'Matches',body:'Every upcoming fixture with the model’s locked pregame pick shown next to the market’s.'},
-  {target:'.navbtn[data-v="score"]',title:'Scorecard',body:'Every locked pick, tracked in public. Nothing gets rewritten after the fact — good calls or bad ones.'},
-  {target:'.navbtn[data-v="bracket"]',title:'Bracket',body:'Explore the playoff field and follow each team’s path through the bracket.'},
-  {target:'.navbtn[data-v="community"]',title:"Pick 'Em",body:'Set a handle, make your own picks, and see how you stack up against the model on the leaderboard.'},
-  {target:'.navbtn[data-v="customize"]',title:'Customize',body:'Tune the accent color, layout density, language, and your favorite team here. You can replay this tour anytime from this tab.'}
+  {target:'.navbtn[data-section="today"]',title:'Today',body:'What is on now and next, with the teams you follow first.'},
+  {target:'.navbtn[data-section="games"]',title:'Games',body:'Every game with the model’s locked pregame pick, and the results once they are final.'},
+  {target:'.navbtn[data-section="teams"]',title:'Teams',body:'Rankings, standings and a page for every team.'},
+  {target:'.navbtn[data-section="model"]',title:'Model',body:'Every locked pick tracked in public, the research behind it, and how it works.'},
+  {target:'.navbtn[data-section="postseason"]',title:'Playoff',body:'The playoff field and each team’s path through the bracket.'},
+  {target:'#acctBtn',title:'You',body:"Follow your teams, play Pick 'Em against the model, and sign in to keep your record."}
 ];
 let TOUR_I=0;
 function tourSeen(){try{return localStorage.getItem('matchday.tourSeen')==='1'}catch(e){return true}}
@@ -1179,7 +1218,9 @@ function homeWeekDefaultTab(now=Date.now()){
   const day=new Date(centralDayKey(now)+'T12:00:00Z').getUTCDay();
   return day<=3?'recap':'stakes';
 }
-function homeWeekTab(){return HOME_WEEK_TAB||homeWeekDefaultTab()}
+// Someone who follows a team opens on it: Today is ordered around them.
+function homeWeekTab(){return HOME_WEEK_TAB||(homeFollowsHere()?'yours':homeWeekDefaultTab())}
+function homeFollowsHere(){const t=homeRankingTable(),favs=favoriteTeams();return !!(t&&favs.length)&&favs.some(f=>(t.rankings||[]).some(r=>homeSame(r.name||r.team_name,f)))}
 // The Saturday the recap is about: the most recent one that is over. On a
 // Saturday that is the previous one, because today's games are still going.
 function homeRecapAnchor(now=Date.now()){
@@ -1742,7 +1783,7 @@ function homeWeekHTML(){
   // Links live in the header line beside the date: a button alone under the
   // content left a full-width empty row (owner, 2026-11-20).
   const link=(go,label)=>`<button type="button" class="homeWeekLink" onclick="${go}">${label} <span aria-hidden="true">→</span></button>`;
-  const links=tab==='recap'?link("setView('score')",'Scorecard')+link("setView('groups')",'Rankings'):tab==='yours'?link("setView('customize')",'Change teams'):link('openAllGames()','All games');
+  const links=tab==='recap'?link("setView('score')",'Scorecard')+link("setView('groups')",'Rankings'):tab==='yours'?link("toggleAccountMenu(true)",'Change teams'):link('openAllGames()','All games');
   return `<section class="homeWeek" data-home-week><div class="gamesSectionHead homeWeekHead"><div class="homeWeekTabs" role="tablist" aria-label="The week">${tabs}</div><div class="homeWeekMeta"><small>${esc(meta)}</small>${links}</div></div>`
     +`<div id="homeWeekPanel" role="tabpanel" aria-labelledby="homeWeekTab-${tab}">${body}</div></section>`;
 }
@@ -2298,6 +2339,7 @@ document.addEventListener('click',e=>{if(navSheetOpen()&&!e.target.closest('#nav
 function toggleAlertCenter(force){
   const panel=$('#alertCenter'),bell=$('#alertBell');if(!panel)return;
   const open=force===undefined?panel.hidden:!!force;panel.hidden=!open;
+  if(open&&!$('#acctPanel')?.hidden)toggleAccountMenu(false);
   if(bell){bell.setAttribute('aria-expanded',String(open));bell.setAttribute('aria-label',open?'Close alerts':'Open alerts')}
   if(open){renderSignalAlerts();markAlertsRead(computeSignalAlerts(),false);const c=$('#alertCount');if(c)c.hidden=true;panel.querySelector('.alertCenterClose')?.focus()}else renderSignalAlerts()
 }
@@ -2308,7 +2350,7 @@ function renderSignalAlerts(){
   // Alerts live in the bell only. The pill bar above every tab repeated them
   // ("Tulsa 6, Arkansas 34.") on every page until dismissed.
   if(bar){const urgent=[];bar.style.display='none';bar.innerHTML=urgent.map(a=>`<button class="alertPill ${a.t}" onclick="openAlertMatch('${esc(a.id||'')}','${esc(a.view||'')}')">${_alertIcon(a.t)} ${esc(a.txt)}</button>`).join('')}
-  if(panel)panel.innerHTML=`<div class="alertCenterHead"><div><span>Signal center</span><b>${unseen?`${unseen} new`:alerts.length?'All caught up':'All quiet'}</b></div><button class="alertCenterClose" onclick="toggleAlertCenter(false)" aria-label="Close alerts">&times;</button></div><div class="alertCenterList">${alerts.length?[...alerts].sort((x,y)=>seen.has(_alertKey(x))-seen.has(_alertKey(y))).map(a=>{const old=seen.has(_alertKey(a));return `<button class="alertItem ${a.t}${old?' read':''}" onclick="openAlertMatch('${esc(a.id||'')}','${esc(a.view||'')}')"><i>${_alertIcon(a.t)}</i><span><b>${_alertLabel(a.t)}${old?'':' <em class="alertNew">new</em>'}</b><small>${esc(a.txt)}</small></span></button>`}).join(''):`<div class="alertEmpty"><span>&#10003;</span><b>No active signals</b><p>New ratings, AP polls and weekly picks show up here. Star a team for kickoff and final-score alerts.</p></div>`}</div><div class="alertCenterFoot"><button onclick="markAlertsRead()">Mark all read</button><button onclick="toggleAlertCenter(false);setView('customize')">Alert settings</button></div>`;
+  if(panel)panel.innerHTML=`<div class="alertCenterHead"><div><span>Signal center</span><b>${unseen?`${unseen} new`:alerts.length?'All caught up':'All quiet'}</b></div><button class="alertCenterClose" onclick="toggleAlertCenter(false)" aria-label="Close alerts">&times;</button></div><div class="alertCenterList">${alerts.length?[...alerts].sort((x,y)=>seen.has(_alertKey(x))-seen.has(_alertKey(y))).map(a=>{const old=seen.has(_alertKey(a));return `<button class="alertItem ${a.t}${old?' read':''}" onclick="openAlertMatch('${esc(a.id||'')}','${esc(a.view||'')}')"><i>${_alertIcon(a.t)}</i><span><b>${_alertLabel(a.t)}${old?'':' <em class="alertNew">new</em>'}</b><small>${esc(a.txt)}</small></span></button>`}).join(''):`<div class="alertEmpty"><span>&#10003;</span><b>No active signals</b><p>New ratings, AP polls and weekly picks show up here. Star a team for kickoff and final-score alerts.</p></div>`}</div><div class="alertCenterFoot"><button onclick="markAlertsRead()">Mark all read</button><button onclick="toggleAlertCenter(false);toggleAccountMenu(true)">Your teams</button></div>`;
 }
 computeAlerts=computeSignalAlerts;
 renderAlerts=renderSignalAlerts;
@@ -2601,7 +2643,54 @@ async function bootAccount(){
   // The community view may already have painted a guest state while this was
   // in flight, so repaint it whether or not it is the visible tab.
   try{renderCommunity()}catch(e){}
+  if(!$('#acctPanel')?.hidden)renderAccountMenu();
 }
+// ---- Account menu: the visitor's own corner of the site ---------------------
+// One place for what belongs to the person rather than to the sport: the teams
+// they follow, the games they play against the model, and the sign-in that
+// keeps both. It replaces the Pick 'Em entry that used to sit in the rail.
+function acctRatedNames(){
+  const names=(homeRankingTable()?.rankings||[]).map(r=>r.name||r.team_name).filter(Boolean);
+  return [...new Set(names)].sort((a,b)=>a.localeCompare(b));
+}
+function acctToggleTeam(name){toggleFavoriteTeam(name);renderAccountMenu()}
+function acctGo(go){toggleAccountMenu(false);go()}
+function renderAccountMenu(){
+  const panel=$('#acctPanel');if(!panel)return;
+  const q=v=>esc(JSON.stringify(v));
+  const following=favoriteTeams();
+  const chips=following.length
+    ?following.map(name=>`<button type="button" class="favChip" onclick="acctToggleTeam(${q(name)})" aria-label="${esc('Stop following '+name)}">${esc(name)}<span aria-hidden="true">&times;</span></button>`).join('')
+    :`<span class="acctMuted">No teams yet</span>`;
+  const rated=acctRatedNames().filter(n=>!isFollowingTeam(n));
+  const picker=`<select class="favAdd" onchange="if(this.value){acctToggleTeam(this.value)}" aria-label="Add a team to follow"><option value="">Add a team…</option>${rated.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select>`;
+  const football=currentSportKey()==='ncaaf';
+  const play=`<button type="button" class="acctLink" onclick="acctGo(()=>setView('community'))"><b>Pick 'Em</b><small>Pick this week's games against the model</small><span aria-hidden="true">→</span></button>`
+    +(football?`<button type="button" class="acctLink" onclick="acctGo(()=>{try{CFPX_MODE='pick';localStorage.setItem('matchday.cfpMode','pick')}catch(e){};setView('bracket')})"><b>CFP bracket challenge</b><small>Fill your playoff bracket</small><span aria-hidden="true">→</span></button>`:'');
+  const label={google:'Google',github:'GitHub'};
+  const name=ACCOUNT.signedIn?(ACCOUNT.handle||myHandle()):myHandle();
+  const who=ACCOUNT.signedIn
+    ?`<p class="acctState"><b>${esc(name||'Signed in')}</b><small>Signed in · your record is saved to your account</small></p><div class="acctBtns"><button type="button" class="btmbtn" onclick="signOut().then(renderAccountMenu)">Sign out</button></div>`
+    :AUTH_PROVIDERS.length
+      ?`<p class="acctState"><b>${esc(name||'Guest')}</b><small>Guest · sign in to keep your teams and record on any device</small></p><div class="acctBtns">${AUTH_PROVIDERS.map(p=>`<button type="button" class="btmbtn" onclick="signIn(${q(p)})">Continue with ${esc(label[p]||p)}</button>`).join('')}</div>`
+      :`<p class="acctState"><b>${esc(name||'Guest')}</b><small>Guest · your teams and picks are saved in this browser</small></p>`;
+  const err=SIGNIN_ERROR?`<p class="acctErr">${esc(SIGNIN_ERROR)}</p>`:'';
+  panel.innerHTML=`<div class="acctHead"><span>You</span><button type="button" class="alertCenterClose" onclick="toggleAccountMenu(false)" aria-label="Close your account">&times;</button></div>`
+    +`<div class="acctBody"><section class="acctSec">${who}${err}</section>`
+    +`<section class="acctSec"><h3>Your teams</h3><div class="favChips">${chips}</div>${picker}</section>`
+    +`<section class="acctSec"><h3>Play</h3>${play}</section></div>`;
+}
+function toggleAccountMenu(force){
+  const panel=$('#acctPanel'),btn=$('#acctBtn');if(!panel)return;
+  const open=force===undefined?panel.hidden:!!force;
+  if(open&&typeof toggleAlertCenter==='function'&&!$('#alertCenter')?.hidden)toggleAlertCenter(false);
+  if(open)renderAccountMenu();
+  panel.hidden=!open;
+  if(btn){btn.setAttribute('aria-expanded',String(open));btn.setAttribute('aria-label',open?'Close your account':'Open your account')}
+  if(open)panel.querySelector('.alertCenterClose')?.focus();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#acctPanel')?.hidden){toggleAccountMenu(false);$('#acctBtn')?.focus()}});
+document.addEventListener('click',e=>{const p=$('#acctPanel');if(p&&!p.hidden&&!e.target.closest('#acctPanel,#acctBtn'))toggleAccountMenu(false)});
 // ---- Community identity: assigned real-player names, never free text ------
 // A free-text handle on a shared public board is an open door for offensive
 // or trolling names. Rather than moderate input, there's no input at all --

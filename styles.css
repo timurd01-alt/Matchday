@@ -4302,3 +4302,44 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 /* Build 1207C: when the only priced game is the featured game, the list is
    left out; a plain link to every game sits under the featured card. */
 #view-home .gamesFeaturedAll{display:inline-flex;align-items:center;gap:8px;margin-top:10px}
+
+/* ---- Sections (1211) --------------------------------------------------------
+   Five sections in the rail; a section's pages are tabs along the top of the
+   content, styled like Home's week tabs so there is one tab look site-wide. */
+.subnav{display:flex;gap:4px 22px;margin:0 0 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.subnav::-webkit-scrollbar{display:none}
+.subnav[hidden],.subtab[hidden]{display:none}
+.subtab{flex:0 0 auto;min-height:44px;padding:0;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.subtab:hover{color:var(--text)}
+.subtab[aria-pressed="true"]{color:var(--signal);border-bottom-color:var(--signal)}
+.subtab:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+
+/* ---- Account menu ---------------------------------------------------------- */
+.acctBtn{position:relative;z-index:1;width:32px;height:32px;display:grid;place-items:center;flex:0 0 32px;border:1px solid var(--line2);border-radius:10px;background:rgba(12,17,24,.94);color:var(--muted);cursor:pointer}
+.acctBtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.acctBtn:hover,.acctBtn[aria-expanded=true],.acctBtn.on{color:var(--signal);border-color:var(--signal);background:var(--panel2)}
+.acctBtn:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.acctPanel{position:fixed;right:14px;top:51px;z-index:71;width:min(360px,calc(100vw - 28px));max-height:min(620px,calc(100vh - 68px));overflow:auto;border:1px solid var(--line2);border-radius:16px;background:rgba(12,17,24,.98);box-shadow:0 24px 70px rgba(0,0,0,.58)}
+.acctPanel[hidden]{display:none}
+.acctHead{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid var(--line)}
+.acctHead>span,.acctSec h3{font:var(--fw-bold) var(--fs-3xs)/1 var(--mono);color:var(--signal);letter-spacing:.1em;text-transform:uppercase;margin:0}
+.acctSec{display:grid;gap:9px;padding:13px 14px;border-bottom:1px solid var(--line)}
+.acctSec:last-child{border-bottom:0}
+.acctSec .favChips{margin:0}
+.acctState{display:grid;gap:4px;margin:0}
+.acctState b{font:var(--fw-bold) var(--fs-lg)/1.2 var(--sans);color:var(--text)}
+.acctState small,.acctMuted{color:var(--muted);font-size:var(--fs-sm);line-height:1.4}
+.acctErr{margin:0;color:var(--loss);font-size:var(--fs-sm)}
+.acctBtns{display:flex;flex-wrap:wrap;gap:8px}
+.acctPanel .btmbtn{flex:0 0 auto;min-height:40px;padding:8px 13px;background:var(--bg2);color:var(--text);border:1px solid var(--line2);border-radius:9px;font:var(--fw-bold) var(--fs-sm)/1 var(--mono);cursor:pointer}
+.acctPanel .btmbtn:hover{border-color:var(--signal)}
+.acctLink{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:10px;row-gap:3px;align-items:center;width:100%;min-height:48px;padding:10px 12px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--text);cursor:pointer}
+.acctLink b{font:var(--fw-bold) var(--fs-sm)/1.1 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.acctLink small{grid-row:2;color:var(--muted);font-size:var(--fs-sm)}
+.acctLink span{grid-row:1/3;grid-column:2;color:var(--signal)}
+.acctLink:hover{border-color:var(--signal)}
+.acctLink:focus-visible,.acctPanel .btmbtn:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+@media(max-width:760px){.acctPanel{right:8px;top:47px;width:calc(100vw - 16px)}}
+/* The account button joined the top strip; on a narrow phone the wordmark
+   gives way to the logo alone so the alert bell stays on screen. */
+@media(max-width:440px){.livestrip .ls-brand{font-size:0;gap:0}.livestrip .ls-brand .ls-logo{margin:0}}
