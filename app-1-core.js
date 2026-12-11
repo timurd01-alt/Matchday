@@ -168,7 +168,9 @@ function applySportNav(){
     const hasViewData=b.dataset.v==='bracket'?hasBracket:true;
     b.style.display=allowed.includes(b.dataset.v)&&hasViewData?'':'none';
     const l=b.querySelector('.lbl');
-    if(l){const en=l.getAttribute('data-en')||l.textContent.trim();l.setAttribute('data-en',en);l.textContent=labels[b.dataset.v]||t(en);}});
+    // Only the bracket's tab takes the sport's own name; the others keep the
+    // tab names in the markup (the rail button already says "Games").
+    if(l){const en=l.getAttribute('data-en')||l.textContent.trim();l.setAttribute('data-en',en);l.textContent=(b.dataset.v==='bracket'&&labels.bracket)||t(en);}});
   // A section with no page left for this sport drops out of the rail.
   document.querySelectorAll('.navbtn[data-section]').forEach(b=>{
     b.style.display=sectionViews(b.dataset.section).length?'':'none';
@@ -185,14 +187,15 @@ function applySportNav(){
   if(!allowed.includes(VIEW)||!reachable)setView('matches');
   else syncNavState(VIEW);
 }
-// ---- Sections: five places in the rail, each holding related pages ---------
-// The rail used to list eleven pages side by side. Related ones now share a
-// section, and the section's pages sit as tabs along the top of the content.
+// ---- Rail: one button per page, with close pairs merged ------------------
+// The rail listed eleven pages. Pages that answer the same question now share
+// a button, and its pages sit as tabs along the top of the content: Games holds
+// upcoming games and results, Rankings holds standings, Research holds Learn.
+// Every other button is still one page, named for that page, so people can
+// tell them apart (owner, 2026-12-11, after a five-section rail hid them).
 // Every page keeps its own view key and URL, so bookmarks and links still land.
-// Pick 'Em is not in a section: it lives in the account menu, with the teams
-// a visitor follows.
-const NAV_SECTIONS={today:['home','reactions'],games:['matches','results'],teams:['groups','standings','teams'],model:['score','news','learn'],postseason:['bracket']};
-const SECTION_LABELS={college:{postseason:'Playoff'},college_basketball:{postseason:'Bracket'}};
+const NAV_SECTIONS={home:['home','reactions'],matches:['matches','results'],groups:['groups','standings'],teams:['teams'],news:['news','learn'],score:['score'],bracket:['bracket'],community:['community']};
+const SECTION_LABELS={college:{bracket:'CFP Playoff'},college_basketball:{bracket:'Bracketology'}};
 const SECTION_LAST={};
 function sectionOf(v){for(const [k,views] of Object.entries(NAV_SECTIONS))if(views.includes(v))return k;return ''}
 function sectionViews(sec){
@@ -604,11 +607,11 @@ function enterMatchday(targetView='',startWithTour=false){
 // ---- guided tour (first-visit walkthrough) --------------------------------
 const TOUR_STEPS=[
   {target:'#sportSel',title:'Start here',body:'Switch between College Football and Men’s College Basketball. Each has its own predictions, accuracy tracking and playoff picture.'},
-  {target:'.navbtn[data-section="today"]',title:'Today',body:'What is on now and next, with the teams you follow first.'},
-  {target:'.navbtn[data-section="games"]',title:'Games',body:'Every game with the model’s locked pregame pick, and the results once they are final.'},
-  {target:'.navbtn[data-section="teams"]',title:'Teams',body:'Rankings, standings and a page for every team.'},
-  {target:'.navbtn[data-section="model"]',title:'Model',body:'Every locked pick tracked in public, the research behind it, and how it works.'},
-  {target:'.navbtn[data-section="postseason"]',title:'Playoff',body:'The playoff field and each team’s path through the bracket.'},
+  {target:'.navbtn[data-section="matches"]',title:'Games',body:'Every game with the model’s locked pregame pick, and the results once they are final.'},
+  {target:'.navbtn[data-section="groups"]',title:'Rankings',body:'The power rating and the standings, side by side.'},
+  {target:'.navbtn[data-section="score"]',title:'Scorecard',body:'Every locked pick, tracked in public. Nothing gets rewritten after the fact — good calls or bad ones.'},
+  {target:'.navbtn[data-section="bracket"]',title:'Bracket',body:'Explore the playoff field and follow each team’s path through the bracket.'},
+  {target:'.navbtn[data-section="community"]',title:"Pick 'Em",body:'Make your own picks and see how you stack up against the model on the leaderboard.'},
   {target:'#acctBtn',title:'You',body:"Follow your teams, play Pick 'Em against the model, and sign in to keep your record."}
 ];
 let TOUR_I=0;
@@ -2332,7 +2335,7 @@ function toggleNavSheet(){
   nav.classList.add('navSheet');
   nav.querySelector('.navMore')?.setAttribute('aria-expanded','true');
   document.body.classList.add('navSheetOpen');
-  nav.querySelector('.navbtn[data-v]:not([data-primary]):not([style*="display: none"])')?.focus();
+  nav.querySelector('.navbtn[data-section]:not([data-mobile-primary]):not([style*="display: none"])')?.focus();
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&navSheetOpen()){closeNavSheet();document.querySelector('#nav .navMore')?.focus()}});
 document.addEventListener('click',e=>{if(navSheetOpen()&&!e.target.closest('#nav'))closeNavSheet()});

@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211B",
+  "tag": "Fix",
+  "title": "Back to named buttons, with fewer of them",
+  "items": [
+   "The side rail lists pages by name again, so each button says what it opens: Home, Games, Rankings, Teams, Research, Scorecard, the playoff bracket and Pick 'Em.",
+   "Three pairs now share one button, with tabs along the top: Games holds upcoming games and results, Rankings holds standings, and Research holds Learn.",
+   "On phones, Home, Games, Rankings and Research sit in the bottom bar and the rest are under More, as before.",
+   "The account button at the top right stays, with the teams you follow and your games."
+  ]
+ },
+ {
   "date": "Build 1211A",
   "tag": "New",
   "title": "Five sections and your own corner of the site",
