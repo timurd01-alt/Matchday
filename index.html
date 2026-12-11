@@ -99,110 +99,14 @@
   ]
 }
 </script>
-<script>
-// Keep this exit independent of the larger application bundle: the welcome
-// screen must never trap a visitor when a script or data request stalls.
-window.matchdayEnterNow=function(targetView){
-  window.MATCHDAY_ENTERED=true;
-  try{sessionStorage.setItem('matchday.welcome.entered','1');localStorage.setItem('matchday.heroSeen','1')}catch(e){}
-  var gate=document.getElementById('welcomeGate');if(gate)gate.hidden=true;
-  document.body.classList.remove('welcomeOpen','welcomeExiting','navSheetOpen');
-  var nav=document.getElementById('nav');if(nav){nav.classList.remove('navSheet');var more=nav.querySelector('.navMore');if(more)more.setAttribute('aria-expanded','false')}
-  var app=document.getElementById('app');if(app){app.classList.remove('appRevealing');app.style.visibility='visible'}
-  // Show only the view being entered. Forcing #view-home visible here while
-  // the app re-rendered the last-used view left both on screen at once.
-  var reactionLink=new URLSearchParams(window.location.search).get('view')==='reactions';
-  var target=targetView||(reactionLink?'reactions':null)||(typeof VIEW!=='undefined'&&VIEW)||'home';
-  document.querySelectorAll('.view').forEach(function(el){el.style.display=el.id==='view-'+target?'block':'none'});
-  try{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}
-  if(typeof window.startMatchdayApp==='function')window.startMatchdayApp();
-  window.setTimeout(function(){
-    try{if(typeof setView==='function')setView(target,{replace:!targetView});else if(typeof renderCurrent==='function')renderCurrent()}catch(e){console.error('Matchday view failed to render',e)}
-  },0);
-  window.setTimeout(function(){
-    var home=document.getElementById('view-home'),waiting=home&&home.querySelector('.empty');
-    if(waiting&&waiting.textContent.trim()==='Loading…')waiting.innerHTML='The page is taking too long to load.<br><button class="actionbtn" type="button" onclick="location.reload()">Retry loading</button>';
-  },15000);
-};
-// A capture listener keeps entry working in browsers that fail to dispatch an
-// inline handler after composited welcome-page effects are promoted to layers.
-document.addEventListener('click',function(event){
-  var trigger=event.target&&event.target.closest&&event.target.closest('.welcomeEnter');
-  if(!trigger)return;
-  event.preventDefault();
-  event.stopPropagation();
-  window.matchdayEnterNow();
-},true);
-</script>
 </head>
-<!-- welcomeOpen is set in the markup, not by renderWelcome(). That function
-     lives in the application bundle, which no longer runs until entry, so the
-     class arrived too late to matter: the body kept its app-shell
-     height:100vh/overflow:hidden and the welcome page could not be scrolled. -->
-<body class="welcomeOpen">
-<section class="welcomeGate" id="welcomeGate" aria-labelledby="welcomeTitle">
-  <!-- One page, one system: a single family, five text roles, one card style,
-       one button style and an 8px spacing scale (see .wx in styles.css).
-       Hierarchy comes from type and whitespace, not decoration. -->
-  <div class="wx">
-    <header class="wx-top">
-      <span class="wx-brand"><img src="icon-192.png?v=4" class="wx-logo" alt="" width="24" height="24">Matchday Terminal</span>
-      <nav class="wx-topNav" aria-label="Contact">
-        <a class="wx-social" href="https://www.tiktok.com/@matchdayterminal" target="_blank" rel="noopener" aria-label="Contact on TikTok, @matchdayterminal (opens in a new tab)">Contact</a>
-      </nav>
-    </header>
-
-    <section class="wx-hero">
-      <h1 id="welcomeTitle" aria-label="Matchday Terminal"><span class="wx-word" aria-hidden="true"><svg class="wx-titleMark" viewBox="0 0 188 182" focusable="false"><path d="M0 0 94 79 188 0v146l-39 36V86l-55 45-55-45v96L0 146Z"/></svg>atchday</span> <span class="wx-word" aria-hidden="true">Terminal</span></h1>
-      <p class="wx-lead">A free research desk for college football and basketball fans. Ratings, win probabilities and a graded record, open to anyone who loves the game.</p>
-      <div class="welcomeActions">
-        <button class="welcomeEnter" type="button" onclick="matchdayEnterNow()">Enter Matchday Terminal <span aria-hidden="true">→</span></button>
-      </div>
-      <p class="wx-meta wx-quiet">Free · No account · No ads · No paywall</p>
-    </section>
-
-    <section class="wx-section" aria-labelledby="wxHow">
-      <p class="wx-meta">Made for fans</p>
-      <h2 id="wxHow">Everything here is yours to use.</h2>
-      <ol class="wx-grid">
-        <li><span class="wx-num">01</span><h3>Look it up</h3><p>Team ratings, win probabilities and schedule context for every game, free and without signing up.</p></li>
-        <li><span class="wx-num">02</span><h3>Check the work</h3><p>Every pick locks before kickoff and is graded after, misses included. Nothing locked is ever rewritten.</p></li>
-        <li><span class="wx-num">03</span><h3>Bring it to the argument</h3><p>Use the numbers in your group chat, your blog or your bracket. A mention of Matchday is appreciated, never required.</p></li>
-      </ol>
-      <!-- Kept for renderWelcomeStatusNote(), which fills it from the pause flag; not shown on the gate. -->
-      <div id="welcomeStatusNote" hidden></div>
-    </section>
-
-    <section class="wx-section" aria-labelledby="wxExplore">
-      <p class="wx-meta">Explore Matchday</p>
-      <h2 id="wxExplore">Start wherever you're curious.</h2>
-      <div class="wx-grid wx-grid4">
-        <button class="wx-card" type="button" onclick="matchdayEnterNow('matches')"><span class="wx-meta">Games</span><h3>The current board</h3><p>Upcoming matchups, model probabilities and market differences.</p><span class="wx-cta">Explore games <span aria-hidden="true">→</span></span></button>
-        <button class="wx-card" type="button" onclick="matchdayEnterNow('groups')"><span class="wx-meta">Rankings</span><h3>Who's actually good?</h3><p>Team ratings, schedule context and conference strength.</p><span class="wx-cta">Explore rankings <span aria-hidden="true">→</span></span></button>
-        <button class="wx-card" type="button" onclick="matchdayEnterNow('score')"><span class="wx-meta">Scorecard</span><h3>The permanent record</h3><p>Every locked prediction, graded after the result.</p><span class="wx-cta">View scorecard <span aria-hidden="true">→</span></span></button>
-        <button class="wx-card" type="button" onclick="matchdayEnterNow('community')"><span class="wx-meta">Pick 'Em</span><h3>Play along</h3><p>Call games yourself, just for fun, and see how you stack up against the model.</p><span class="wx-cta">Make picks <span aria-hidden="true">→</span></span></button>
-      </div>
-    </section>
-
-    <footer class="wx-foot">
-      <span class="wx-brand"><img src="icon-192.png?v=4" class="wx-logo" alt="" width="24" height="24">Matchday Terminal</span>
-      <nav class="wx-footLinks" aria-label="Site">
-        <a href="college-football/">College football</a>
-        <a href="college-basketball/">College basketball</a>
-        <a href="learn/">Learn</a>
-        <a href="qa.html">How it works</a>
-        <a href="roadmap.html">Roadmap</a>
-        <a href="legal.html">Legal &amp; data sources</a>
-      </nav>
-      <p class="wx-volunteer">Volunteer-run and unpaid · No sponsors, ads or affiliate links · <a href="legal.html#independent">Independent</a></p>
-      <p class="wx-volunteer">Heads up: the person behind this site is dealing with computer problems right now, so updates may be late or uneven until that is sorted.</p>
-    </footer>
-  </div>
-</section>
+<!-- No separate welcome page since 1211C: the site opens straight on Home,
+     whose Spotlight banner is the front door. -->
+<body>
 <section class="alertCenter" id="alertCenter" aria-label="Alert center" hidden></section>
 <section class="acctPanel" id="acctPanel" aria-label="Your account" hidden></section>
 <div class="app" id="app">
-  <div class="livestrip"><button type="button" class="ls-brand ls-brandHome" onclick="openWelcome()" title="Back to the welcome page" aria-label="Back to the welcome page"><img src="icon-192.png?v=4" class="ls-logo" alt="" width="22" height="22">Matchday Terminal</button><select id="sportSel" class="sportSel" onchange="changeSport(this.value)" aria-label="Sport"><option value="ncaaf">College Football</option><option value="ncaam">Men's College Basketball</option></select><div id="strip" class="ls-next">loading…</div><div class="topActions"><button class="acctBtn" id="acctBtn" type="button" aria-label="Open your account" aria-controls="acctPanel" aria-expanded="false" onclick="toggleAccountMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button><button class="alertBell" id="alertBell" type="button" aria-label="Open alerts" aria-controls="alertCenter" aria-expanded="false" onclick="toggleAlertCenter()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="alertCount" hidden>0</span></button></div></div>
+  <div class="livestrip"><button type="button" class="ls-brand ls-brandHome" onclick="setView('home')" title="Home" aria-label="Matchday Terminal home"><img src="icon-192.png?v=4" class="ls-logo" alt="" width="22" height="22">Matchday Terminal</button><select id="sportSel" class="sportSel" onchange="changeSport(this.value)" aria-label="Sport"><option value="ncaaf">College Football</option><option value="ncaam">Men's College Basketball</option></select><div id="strip" class="ls-next">loading…</div><div class="tier2Left"><div class="sportChips" role="group" aria-label="Sport"><button type="button" data-sport="ncaaf" aria-pressed="true" onclick="pickSport('ncaaf')" aria-label="College football">Football</button><button type="button" data-sport="ncaam" aria-pressed="false" onclick="pickSport('ncaam')" aria-label="Men's college basketball">Basketball</button></div></div><form class="teamFind" role="search" onsubmit="return teamFindGo(event)"><input id="teamFind" type="search" list="teamFindList" placeholder="Search a team" aria-label="Search a team" autocomplete="off" onfocus="teamFindFill()"><datalist id="teamFindList"></datalist><button type="submit" aria-label="Open team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></form><span class="ls-promise">Free · No ads · No account needed</span><div class="topActions"><button class="acctBtn" id="acctBtn" type="button" aria-label="Open your account" aria-controls="acctPanel" aria-expanded="false" onclick="toggleAccountMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button><button class="alertBell" id="alertBell" type="button" aria-label="Open alerts" aria-controls="alertCenter" aria-expanded="false" onclick="toggleAlertCenter()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="alertCount" hidden>0</span></button></div></div>
   <nav class="sidebar" id="nav">
     <div class="navGroup" data-group="home">
     <button class="navbtn" data-primary data-mobile-primary data-section="home" aria-pressed="true" onclick="goSection('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span class="lbl">Home</span></button>
@@ -212,6 +116,7 @@ document.addEventListener('click',function(event){
     </div>
     <div class="navGroup" data-group="competition">
     <button class="navbtn" data-primary data-mobile-primary data-section="groups" aria-pressed="false" onclick="goSection('groups')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v16"/></svg><span class="lbl">Rankings</span></button>
+    <button class="navbtn" data-primary data-section="standings" aria-pressed="false" onclick="goSection('standings')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.5h16M10 4v16"/></svg><span class="lbl">Standings</span></button>
     <button class="navbtn" data-primary data-section="teams" aria-pressed="false" onclick="goSection('teams')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M5.5 11h13"/></svg><span class="lbl">Teams</span></button>
     </div>
     <div class="navGroup" data-group="content">
@@ -229,14 +134,20 @@ document.addEventListener('click',function(event){
     
     <button class="navbtn navMore" type="button" onclick="toggleNavSheet()" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span class="lbl">More</span></button>
   </nav>
-  <main class="content" tabindex="-1"><nav class="subnav" id="subnav" aria-label="Pages in this section" hidden><button type="button" class="subtab" data-section="home" data-v="home" aria-pressed="true" onclick="setView('home')"><span class="lbl">Home</span></button><button type="button" class="subtab" data-section="home" data-v="reactions" aria-pressed="false" style="display:none" onclick="setView('reactions')"><span class="lbl">Reactions</span></button><button type="button" class="subtab" data-section="matches" data-v="matches" aria-pressed="false" onclick="setView('matches')"><span class="lbl">Upcoming</span></button><button type="button" class="subtab" data-section="matches" data-v="results" aria-pressed="false" onclick="setView('results')"><span class="lbl">Results</span></button><button type="button" class="subtab" data-section="groups" data-v="groups" aria-pressed="false" onclick="setView('groups')"><span class="lbl">Rankings</span></button><button type="button" class="subtab" data-section="groups" data-v="standings" aria-pressed="false" onclick="setView('standings')"><span class="lbl">Standings</span></button><button type="button" class="subtab" data-section="teams" data-v="teams" aria-pressed="false" onclick="setView('teams')"><span class="lbl">Teams</span></button><button type="button" class="subtab" data-section="news" data-v="news" aria-pressed="false" onclick="setView('news')"><span class="lbl">Research</span></button><button type="button" class="subtab" data-section="news" data-v="learn" aria-pressed="false" onclick="setView('learn')"><span class="lbl">Learn</span></button><button type="button" class="subtab" data-section="score" data-v="score" aria-pressed="false" onclick="setView('score')"><span class="lbl">Scorecard</span></button><button type="button" class="subtab" data-section="bracket" data-v="bracket" aria-pressed="false" onclick="setView('bracket')"><span class="lbl">Bracket</span></button><button type="button" class="subtab" data-section="community" data-v="community" aria-pressed="false" onclick="setView('community')"><span class="lbl">Pick 'Em</span></button></nav><div id="alertBar" class="alertBar" style="display:none"></div><div class="view" id="view-home"><div class="empty">Loading…</div></div><div class="view" id="view-matches"><div class="empty">Loading…</div></div><div class="view" id="view-groups"></div><div class="view" id="view-teams"></div><div class="view" id="view-standings"></div>
-<div class="view" id="view-score"></div><div class="view" id="view-bracket"></div><div class="view" id="view-results"></div><div class="view" id="view-news"></div><div class="view" id="view-reactions"></div><div class="view" id="view-learn"></div><div class="view" id="view-community"></div></main>
+  <main class="content" tabindex="-1"><nav class="subnav" id="subnav" aria-label="Pages in this section" hidden><button type="button" class="subtab" data-section="home" data-v="home" aria-pressed="true" onclick="setView('home')"><span class="lbl">Home</span></button><button type="button" class="subtab" data-section="home" data-v="reactions" aria-pressed="false" style="display:none" onclick="setView('reactions')"><span class="lbl">Reactions</span></button><button type="button" class="subtab" data-section="matches" data-v="matches" aria-pressed="false" onclick="setView('matches')"><span class="lbl">Upcoming</span></button><button type="button" class="subtab" data-section="matches" data-v="results" aria-pressed="false" onclick="setView('results')"><span class="lbl">Results</span></button><button type="button" class="subtab" data-section="groups" data-v="groups" aria-pressed="false" onclick="setView('groups')"><span class="lbl">Rankings</span></button><button type="button" class="subtab" data-section="standings" data-v="standings" aria-pressed="false" onclick="setView('standings')"><span class="lbl">Standings</span></button><button type="button" class="subtab" data-section="teams" data-v="teams" aria-pressed="false" onclick="setView('teams')"><span class="lbl">Teams</span></button><button type="button" class="subtab" data-section="news" data-v="news" aria-pressed="false" onclick="setView('news')"><span class="lbl">Research</span></button><button type="button" class="subtab" data-section="news" data-v="learn" aria-pressed="false" onclick="setView('learn')"><span class="lbl">Learn</span></button><button type="button" class="subtab" data-section="score" data-v="score" aria-pressed="false" onclick="setView('score')"><span class="lbl">Scorecard</span></button><button type="button" class="subtab" data-section="bracket" data-v="bracket" aria-pressed="false" onclick="setView('bracket')"><span class="lbl">Bracket</span></button><button type="button" class="subtab" data-section="community" data-v="community" aria-pressed="false" onclick="setView('community')"><span class="lbl">Pick 'Em</span></button></nav><div id="alertBar" class="alertBar" style="display:none"></div><div class="view" id="view-home"><div class="empty">Loading…</div></div><div class="view" id="view-matches"><div class="empty">Loading…</div></div><div class="view" id="view-groups"></div><div class="view" id="view-teams"></div><div class="view" id="view-standings"></div>
+<div class="view" id="view-score"></div><div class="view" id="view-bracket"></div><div class="view" id="view-results"></div><div class="view" id="view-news"></div><div class="view" id="view-reactions"></div><div class="view" id="view-learn"></div><div class="view" id="view-community"></div><footer class="siteFoot">
+      <nav class="siteFootLinks" aria-label="Site">
+        <a href="roadmap.html">Roadmap</a>
+        <a href="qa.html">How it works</a>
+        <a href="legal.html">Legal</a>
+        <a href="https://www.tiktok.com/@matchdayterminal" target="_blank" rel="noopener">Contact</a>
+      </nav>
+    </footer>
+  </main>
 </div>
 <script>
-// Keep the welcome page interactive. The large data/application bundles used
-// to execute as soon as parsing finished, monopolizing the main thread before
-// a visitor's click could be dispatched. Start them only after entry (or
-// immediately for a visitor who already entered during this browser session).
+// The application bundles are injected rather than written as <script src>
+// tags so they download in parallel and run in order (async=false below).
 var MATCHDAY_FILES=['team-form-history.js','reactions-data.js','translations.js','updates.js','matchday-cfb-snapshot.js','app-1-core.js','app-2-views.js','app-3-panels.js','app-teams.js','app-bracketology.js','app-4-features.js','research-signals.js','research-share.js','app-reactions.js','app-learn.js'];
 function matchdayAsset(file){return file+'?v=__BUILD__'}
 window.startMatchdayApp=function(){
@@ -256,8 +167,7 @@ window.startMatchdayApp=function(){
   })).catch(function(error){console.error('Matchday failed to start',error)});
   return window.MATCHDAY_APP_STARTING;
 };
-// Fetch the bundles into the HTTP cache while the visitor is still reading the
-// welcome page. A preload does not execute, so the page stays interactive, and
+// Fetch the bundles into the HTTP cache ahead of time. A preload does not execute, so the page stays interactive, and
 // entry then runs against bytes that have already arrived.
 window.warmMatchdayApp=function(){
   if(window.MATCHDAY_APP_WARMED||window.MATCHDAY_APP_STARTING)return;
@@ -268,19 +178,9 @@ window.warmMatchdayApp=function(){
     document.head.appendChild(link);
   });
 };
-try{
-  // A link that names a view -- from a team or lesson page, or one a fan
-  // shared -- goes straight to it. The welcome page is the front door, not a
-  // stop on the way to a page somebody asked for by name; without this the
-  // link landed on the welcome page and Enter then opened Home instead.
-  if(new URLSearchParams(window.location.search).get('view'))sessionStorage.setItem('matchday.welcome.entered','1');
-  if(sessionStorage.getItem('matchday.welcome.entered')==='1'){
-    document.body.classList.remove('welcomeOpen');
-    window.startMatchdayApp();
-  }
-  else if('requestIdleCallback' in window)requestIdleCallback(window.warmMatchdayApp,{timeout:1500});
-  else window.setTimeout(window.warmMatchdayApp,700);
-}catch(e){}
+// The site opens straight on Home (1211C): there is no welcome page to
+// wait behind, so the bundles start as soon as this script runs.
+window.startMatchdayApp();
 </script>
 
 </body>

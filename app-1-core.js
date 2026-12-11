@@ -159,7 +159,7 @@ function currentSportKey(){const m=(DATA_FILE||'').match(/data_(\w+)\.json/);ret
 function navProfile(){return SPORT_KIND[currentSportKey()]||'college';}
 const NAV_LABELS={college:{home:'Home',matches:'Games',groups:'Rankings',standings:'Standings',news:'Research',bracket:'CFP Playoff'},college_basketball:{home:'Home',matches:'Games',groups:'Rankings',standings:'Standings',news:'Research',bracket:'Bracketology'}};
 function tottTitle(){return 'Team of the Tournament'}
-function applySportNav(){
+function applySportNav(){syncSportChips();
   const prof=navProfile();
   const allowed=NAV_DEF[prof];
   const labels=NAV_LABELS[prof]||{};
@@ -194,7 +194,7 @@ function applySportNav(){
 // Every other button is still one page, named for that page, so people can
 // tell them apart (owner, 2026-12-11, after a five-section rail hid them).
 // Every page keeps its own view key and URL, so bookmarks and links still land.
-const NAV_SECTIONS={home:['home','reactions'],matches:['matches','results'],groups:['groups','standings'],teams:['teams'],news:['news','learn'],score:['score'],bracket:['bracket'],community:['community']};
+const NAV_SECTIONS={home:['home','reactions'],matches:['matches','results'],groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],bracket:['bracket'],community:['community']};
 const SECTION_LABELS={college:{bracket:'CFP Playoff'},college_basketball:{bracket:'Bracketology'}};
 const SECTION_LAST={};
 function sectionOf(v){for(const [k,views] of Object.entries(NAV_SECTIONS))if(views.includes(v))return k;return ''}
@@ -226,6 +226,27 @@ function showMatchLoading(){if(typeof invalidateViewStamps==='function')invalida
 function clearCompetitionViewsForLoad(){
   if(typeof invalidateViewStamps==='function')invalidateViewStamps();
   ['groups','standings','bracket','third'].forEach(view=>{const host=$('#view-'+view);if(host)host.innerHTML='<div class="empty">Loading current-season data…</div>'});
+}
+// Top bar (1211C): two sport buttons and a team search stand in for the
+// select on wide screens. The select stays the one source of the sport.
+function pickSport(v){const sel=$('#sportSel');if(sel)sel.value=v;changeSport(v);syncSportChips()}
+function syncSportChips(){
+  const v=(DATA_FILE.match(/data_(\w+)\.json/)||['',''])[1]||$('#sportSel')?.value||'ncaaf';
+  document.querySelectorAll('.sportChips [data-sport]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sport===v)));
+}
+function teamFindNames(){return ((typeof teamsTable==='function'&&teamsTable()?.rankings)||[]).map(r=>r.name).filter(Boolean)}
+function teamFindFill(){
+  const list=$('#teamFindList'),names=teamFindNames();if(!list||list.dataset.n===String(names.length)+DATA_FILE)return;
+  list.innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');list.dataset.n=String(names.length)+DATA_FILE;
+}
+function teamFindGo(ev){
+  ev?.preventDefault?.();
+  const input=$('#teamFind'),q=String(input?.value||'').trim().toLowerCase();if(!q)return false;
+  const names=teamFindNames();
+  const hit=names.find(n=>n.toLowerCase()===q)||names.find(n=>n.toLowerCase().startsWith(q))||names.find(n=>n.toLowerCase().includes(q));
+  if(hit&&typeof openTeamPage==='function'&&openTeamPage(hit)){input.value='';input.blur()}
+  else{input.setCustomValidity('No team by that name in this sport');input.reportValidity();setTimeout(()=>input.setCustomValidity(''),2500)}
+  return false;
 }
 function changeSport(v){DATA_FILE=/^(ncaaf|ncaam)$/.test(v)?('data_'+v+'.json'):DEFAULT_SPORT_FILE;MATCH_VISIBLE=FIXTURE_PAGE_SIZE;RESULT_VISIBLE=FIXTURE_PAGE_SIZE;try{localStorage.setItem('matchday.sport',DATA_FILE)}catch(e){};if(typeof syncViewLocation==='function')syncViewLocation(VIEW,'replace');const cached=SPORT_DATA_CACHE[DATA_FILE];if(cached){showSportData(cached,true)}else{applySportNav();showMatchLoading();clearCompetitionViewsForLoad()}load(true);}
 
@@ -583,7 +604,8 @@ function heroSeen(){try{return localStorage.getItem('matchday.heroSeen')==='1'||
 function heroDismiss(){try{localStorage.setItem('matchday.heroSeen','1')}catch(e){};renderCurrent();}
 function welcomeDismissed(){if(window.MATCHDAY_ENTERED)return true;try{return sessionStorage.getItem('matchday.welcome.entered')==='1'}catch(e){return false}}
 // The Matchday wordmark in the top bar takes a fan back to the welcome page.
-function openWelcome(){window.MATCHDAY_ENTERED=false;try{sessionStorage.removeItem('matchday.welcome.entered')}catch(e){}renderWelcome();window.scrollTo?.(0,0);document.getElementById('welcomeGate')?.focus?.()}
+// The welcome page is gone (1211C); anything that still asks for it gets Home.
+function openWelcome(){setView('home')}
 function enterMatchday(targetView='',startWithTour=false){
   window.MATCHDAY_ENTERED=true;
   try{sessionStorage.setItem('matchday.welcome.entered','1');localStorage.setItem('matchday.heroSeen','1')}catch(e){}
@@ -1158,18 +1180,158 @@ function weekGameCount(matches,keys=centralWeekKeys()){
   });
   return listed.length+extra.length;
 }
+/* Spotlight (1211C): the top of Home, and the site's front door since the
+   separate welcome page was retired. A banner that steps through what is
+   happening across both sports -- the CFP bracket challenge, the game of the
+   week, a featured game, the bracketology field -- with a thumbnail row to
+   pick a slide. Built from welcome_feed.json (pipeline/build_welcome_feed.py),
+   so it shows both sports whichever one the visitor has open. No slide
+   animates in; a slide changes in place. */
+let SPOT_FEED,SPOT_LOADING=null,SPOT_SLIDE=0,SPOT_TIMER=0;
+function spotlightFeed(){
+  if(!SPOT_LOADING)SPOT_LOADING=fetch('welcome_feed.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>(SPOT_FEED=d));
+  return SPOT_LOADING;
+}
+const SPOT_TZ='America/New_York';
+function spotWhen(iso){
+  const d=new Date(iso);if(isNaN(d))return '';
+  return d.toLocaleString('en-US',{timeZone:SPOT_TZ,weekday:'short',hour:'numeric',minute:'2-digit'})+' ET';
+}
+function spotDay(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('en-US',{timeZone:SPOT_TZ,month:'short',day:'numeric'})}
+function spotLogo(t,size){
+  if(!t)return '';
+  return t.logo?`<img class="spotLogo" src="team-logos/${esc(t.logo)}" alt="" width="${size}" height="${size}" loading="lazy">`
+    :`<span class="spotLogo spotMono" style="width:${size}px;height:${size}px" aria-hidden="true">${esc((t.short||'').slice(0,2).toUpperCase())}</span>`;
+}
+function spotPair(a,b,size,vs=true){return `<span class="spotPair">${spotLogo(a,size)}${vs?'<i>vs</i>':''}${spotLogo(b,size)}</span>`}
+function spotName(t){return `${t.rank?`<span class="spotRank">#${esc(t.rank)}</span> `:''}${esc(t.short)}`}
+function spotPct(v){return v==null?'—':`${Number(v).toFixed(1)}%`}
+function spotGameSlide(g,kicker){
+  const pickHome=g.pick===g.home.short,first=pickHome?g.home:g.away,second=pickHome?g.away:g.home;
+  const title=g.market_pct!=null?`${esc(first.short)} <em>vs ${esc(second.short)}</em>`:`${spotName(g.away)} <em>at ${spotName(g.home)}</em>`;
+  const lead=`The model gives ${esc(g.pick)} a ${spotPct(g.model_pct)} chance${g.market_pct!=null?`. The market's chance is ${spotPct(g.market_pct)}`:''}.`;
+  const side=t=>`<div class="spotSide">${spotLogo(t,112)}<b>${spotName(t)}</b><small>${[t.record,t.power_rank?`Power #${t.power_rank}`:''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small></div>`;
+  return {sport:g.sport,view:'matches',
+    kicker:`${kicker} · ${spotWhen(g.kickoff)}`,title,lead,
+    actions:[['Open the game','matches']],
+    panel:`<div class="spotPanel spotMatch"><div class="spotMatchRow">${g.market_pct!=null?side(first)+'<i>vs</i>'+side(second):side(g.away)+'<i>at</i>'+side(g.home)}</div>
+      <div class="spotChance"><span><b>${esc(g.pick)}</b><b class="spotWin">${spotPct(g.model_pct)}</b></span><div class="spotBar"><b style="width:${Math.max(0,Math.min(100,+g.model_pct||0))}%"></b></div>${g.market_pct!=null?`<span class="spotMarket"><small>The market's chance</small><small>${spotPct(g.market_pct)}</small></span>`:''}</div></div>`,
+    thumb:g.market_pct!=null?{art:spotPair(first,second,32),title:`${esc(first.short)} vs ${esc(second.short)}`,sub:spotWhen(g.kickoff)}
+      :{art:spotPair(g.away,g.home,32),title:`${spotName(g.away)} at ${spotName(g.home)}`,sub:spotWhen(g.kickoff)}};
+}
+function spotlightSlides(f){
+  const out=[];if(!f)return out;
+  const cfp=f.cfp;
+  if(cfp&&cfp.open&&(cfp.seeds||[]).length){
+    const n=cfp.seeds.length,word={12:'Twelve',8:'Eight',4:'Four'}[n]||n,top=cfp.seeds.slice(0,4),rest=cfp.seeds.slice(4);
+    out.push({sport:'ncaaf',kicker:`CFP bracket challenge · locks ${spotDay(cfp.lock_at)}`,
+      title:`${word} teams.<br><em>One bracket.</em>`,
+      lead:`Pick every round of the College Football Playoff, then see how your bracket does against the model's, which is frozen in public.`,
+      actions:[['Fill your bracket','bracket'],['CFP rankings','groups']],
+      panel:`<div class="spotPanel spotField"><div class="spotPanelHead"><span>The field</span><small>Byes · seeds 1–4</small></div>
+        <div class="spotSeeds">${top.map(t=>`<div class="spotSeed${t.short===cfp.model_champion?' champ':''}">${spotLogo(t,56)}<b>${esc(t.short)}</b><small>${t.short===cfp.model_champion?`Model's pick`:`${t.seed} seed`}</small></div>`).join('')}</div>
+        ${rest.length?`<div class="spotPanelHead"><span>First round</span><small>Seeds 5–${n}</small></div><div class="spotRest" style="--n:${rest.length}">${rest.map(t=>`<span title="${esc(t.seed)} ${esc(t.short)}">${spotLogo(t,34)}</span>`).join('')}</div>`:''}</div>`,
+      thumb:{art:spotPair(top[0],top[1],32,false),title:'CFP bracket challenge',sub:`Locks ${spotDay(cfp.lock_at)}`}});
+  }
+  if(f.game_of_the_week)out.push(spotGameSlide(f.game_of_the_week,'Game of the week'));
+  const feat=(f.featured||[])[0];
+  if(feat)out.push(spotGameSlide(feat,'Featured game'));
+  const bk=f.bracketology;
+  if(bk&&(bk.one_seeds||[]).length){
+    out.push({sport:'ncaam',kicker:`Bracketology · updated ${spotDay(bk.as_of)}`,
+      title:`The field of ${esc(bk.field_size||68)},<br><em>projected.</em>`,
+      lead:`Every seed line for March, rebuilt from the model as results come in.`,
+      actions:[['See the bracket','bracket']],
+      panel:`<div class="spotPanel"><div class="spotPanelHead"><span>Projected No. 1 seeds</span><small>Men's basketball</small></div>
+        <div class="spotSeeds">${bk.one_seeds.map(t=>`<div class="spotSeed">${spotLogo(t,56)}<b>${esc(t.short)}</b><small>${t.region?`${esc(t.region)} region`:'No. 1 seed'}</small></div>`).join('')}</div></div>`,
+      thumb:{art:spotPair(bk.one_seeds[0],bk.one_seeds[1],32,false),title:'Bracketology',sub:'Projected No. 1 seeds'}});
+  }
+  return out.slice(0,4);
+}
+function spotlightGo(sport,view){
+  const sel=$('#sportSel');
+  setView(view);
+  if(sel&&sel.value!==sport){sel.value=sport;changeSport(sport)}
+}
+function spotlightSlideHTML(s,i,n){
+  return `<div class="spotCopy"><p class="spotKicker">${s.kicker}</p><h2 class="spotTitle">${s.title}</h2><p class="spotLead">${s.lead}</p>
+    <div class="spotActions">${s.actions.map(([label,view],k)=>`<button type="button" class="spotBtn${k?' ghost':''}" onclick="spotlightGo('${s.sport}','${view}')">${esc(label)}${k?'':' <span aria-hidden="true">→</span>'}</button>`).join('')}</div></div>${s.panel}`;
+}
+const SPOT_H1=`<h1 class="srOnly">Matchday Terminal: college football and basketball predictions and research</h1>`;
+function spotlightHTML(){
+  // Not loaded yet: hold the banner's space so Home does not jump when it
+  // arrives. Failed or empty: no banner at all, the week below leads.
+  if(SPOT_FEED===undefined)return SPOT_H1+`<section class="spot spotWaiting" aria-hidden="true"><div class="spotHero"></div></section>`;
+  const slides=spotlightSlides(SPOT_FEED);
+  if(!slides.length)return SPOT_H1;
+  const i=Math.min(SPOT_SLIDE,slides.length-1);
+  return SPOT_H1+`<section class="spot" aria-roledescription="carousel" aria-label="This week on Matchday">
+    <div class="spotHero"><div class="spotSlide" aria-live="polite">${spotlightSlideHTML(slides[i],i,slides.length)}</div></div>
+    <div class="spotThumbs" role="tablist" aria-label="Spotlight" style="--n:${slides.length}">${slides.map((s,k)=>`<button type="button" role="tab" class="spotThumb" aria-selected="${k===i}" onclick="spotlightShow(${k},true)">${s.thumb.art}<span class="spotThumbText"><b>${s.thumb.title}</b><small>${esc(s.thumb.sub)}</small></span></button>`).join('')}</div>
+  </section>`+spotlightFeaturedHTML(SPOT_FEED);
+}
+// "Featured this week" under the banner: the game of the week large, three
+// more model reads beside it, and the graded record of the sport on screen.
+function spotGameTitle(g){
+  const pickHome=g.pick===g.home.short,first=pickHome?g.home:g.away,second=pickHome?g.away:g.home;
+  return g.market_pct!=null?{first,second,text:`${esc(first.short)} vs ${esc(second.short)}`}:{first:g.away,second:g.home,text:`${spotName(g.away)} at ${spotName(g.home)}`};
+}
+function spotlightFeaturedHTML(f){
+  if(!f)return '';
+  const big=f.game_of_the_week||(f.featured||[])[0];if(!big)return '';
+  const side=(f.featured||[]).filter(g=>g!==big).slice(0,3);
+  const sport=(DATA_FILE.match(/data_(\w+)\.json/)||['',''])[1]==='ncaam'?'ncaam':'ncaaf';
+  const rec=(f.record||{})[sport];
+  const t=spotGameTitle(big),d=new Date(big.kickoff);
+  const day=isNaN(d)?'':d.toLocaleDateString('en-US',{timeZone:SPOT_TZ,weekday:'short'});
+  const time=isNaN(d)?'':d.toLocaleTimeString('en-US',{timeZone:SPOT_TZ,hour:'numeric',minute:'2-digit'})+' ET';
+  const sub=x=>x.power_rank?`Power #${x.power_rank}`:x.rank?`AP #${x.rank}`:'';
+  const fact=(label,value,note)=>`<div><small>${esc(label)}</small><b>${esc(value||'—')}</b><span>${esc(note||'')}</span></div>`;
+  const bigHTML=`<article class="spotBig">
+    <div class="spotBigArt">${spotPair(t.first,t.second,130)}</div>
+    <div class="spotBigBody"><p class="spotKicker">${big===f.game_of_the_week?'Game of the week':'Featured game'} · ${esc(spotWhen(big.kickoff))}</p>
+      <h3>${t.text}</h3>
+      <div class="spotChance"><span><b>${esc(big.pick)}</b><b class="spotWin">${spotPct(big.model_pct)}</b></span><div class="spotBar"><b style="width:${Math.max(0,Math.min(100,+big.model_pct||0))}%"></b></div>${big.market_pct!=null?`<span class="spotMarket"><small>The market's chance</small><small>${spotPct(big.market_pct)}</small></span>`:''}</div>
+      <div class="spotFacts">${fact(t.first.short,t.first.record,sub(t.first))}${fact(t.second.short,t.second.record,sub(t.second))}${fact('Kickoff',day,time)}</div>
+      <button type="button" class="spotBtn spotBtnSmall" onclick="spotlightGo('${big.sport}','matches')">Open the game <span aria-hidden="true">→</span></button></div>
+  </article>`;
+  const card=g=>`<button type="button" class="spotCard" onclick="spotlightGo('${g.sport}','matches')">${spotPair(g.away,g.home,40)}<span class="spotCardText"><b>${spotName(g.away)} at ${spotName(g.home)}</b><small>${esc(spotWhen(g.kickoff).replace(' ET',''))} · ${esc(g.pick)}</small></span><span class="spotCardPct">${spotPct(g.model_pct)}</span></button>`;
+  const recHTML=rec?`<button type="button" class="spotRec" onclick="setView('score')"><b>${esc(rec.wins)}–${esc(rec.losses)}</b><span>${sport==='ncaam'?'Basketball':'Football'} model's graded record<br>${esc(rec.hit_rate_pct)}% of ${esc(rec.picks)} locked picks</span></button>`:'';
+  return `<section class="spotFeat" aria-labelledby="spotFeatTitle"><div class="spotFeatHead"><h2 id="spotFeatTitle">Featured this week</h2><small>Model reads · locked before the game</small></div>
+    <div class="spotFeatGrid">${bigHTML}<div class="spotSideList">${side.map(card).join('')}${recHTML}</div></div></section>`;
+}
+function spotlightShow(k,byHand){
+  const host=$('#view-home'),spot=host&&host.querySelector('.spot');if(!spot)return;
+  const slides=spotlightSlides(SPOT_FEED);if(!slides.length)return;
+  SPOT_SLIDE=((k%slides.length)+slides.length)%slides.length;
+  spot.querySelector('.spotSlide').innerHTML=spotlightSlideHTML(slides[SPOT_SLIDE],SPOT_SLIDE,slides.length);
+  spot.querySelectorAll('.spotThumb').forEach((b,j)=>b.setAttribute('aria-selected',String(j===SPOT_SLIDE)));
+  if(byHand){spot.dataset.held='1';clearInterval(SPOT_TIMER)}
+}
+function spotlightHydrate(host){
+  clearInterval(SPOT_TIMER);
+  if(SPOT_FEED===undefined){spotlightFeed().then(()=>{if(host.isConnected&&VIEW==='home')renderHome()});return}
+  const spot=host.querySelector('.spot');if(!spot||spot.classList.contains('spotWaiting'))return;
+  // Steps on its own only for visitors who have not asked for reduced motion,
+  // pauses while pointed at or focused, and stops for good once a thumbnail
+  // is chosen by hand.
+  if(prefersReducedMotion())return;
+  SPOT_TIMER=setInterval(()=>{
+    if(!spot.isConnected||VIEW!=='home'||document.hidden){if(!spot.isConnected)clearInterval(SPOT_TIMER);return}
+    if(spot.dataset.held||spot.matches(':hover')||spot.contains(document.activeElement))return;
+    spotlightShow(SPOT_SLIDE+1,false);
+  },8000);
+}
 function renderHome(){
   const host=$('#view-home'),active=(DATA.matches||[]).filter(m=>!isCompleteOrPast(m)).sort(favoriteFixtureSort);
-  const weekKeys=centralWeekKeys(),week=active.filter(m=>m.status==='LIVE'||inCentralWeek(m.kickoff,weekKeys));
-  const reads=week.map(gamesBoardRead).filter(Boolean),priced=reads.filter(r=>r.market!=null&&r.difference!=null);
-  const edges=priced.filter(r=>Math.abs(r.difference)>=5).length;
-  const sc=typeof trdlabScorecard==='function'?trdlabScorecard():null;
-  host.innerHTML=`<section class="homeIntro"><span>MATCHDAY TERMINAL</span><h1>College sports predictions &amp; research</h1></section>`
-    +`<section class="homeKpis" aria-label="This week's overview"><div title="Monday to Sunday, Central time, finished games included"><strong>${weekGameCount(DATA.matches,weekKeys)}</strong><span>Games this week</span></div><div><strong>${priced.length?edges:'—'}</strong><span>${priced.length?'Model / market gaps':'Edges awaiting market'}</span></div><div><strong>${Number(sc?.record?.picks)||0}</strong><span>Picks graded</span></div></section>`
+  // The week's count strip (games, market gaps, graded picks) gave way to the
+  // Spotlight in 1211C; those numbers live on Games and the Scorecard.
+  host.innerHTML=spotlightHTML()
     +homeWeekHTML()
     +homeLatestReactionHTML()
     +gamesSummaryHTML(active);
   homeWeekHydrate();
+  spotlightHydrate(host);
   requestAnimationFrame(balanceHomeSupport);
   const seedsHost=host.querySelector('[data-home-basketball-seeds]');
   if(seedsHost&&window.MatchdayBracketology)window.MatchdayBracketology.projectedTopSeeds().then(seeds=>{
@@ -1934,7 +2096,7 @@ function gamesNotableHTML(){
   };
   const body=item(best,bestLabel,true)+item(miss,'Toughest miss',false);
   if(!body)return '';
-  return `<section class="gamesRecord gamesNotable"><div><span>Latest calls</span><ul>${body}</ul></div></section>`;
+  return `<section class="gamesRecord gamesNotable"><div><span>Latest calls</span><ul>${body}</ul></div><button type="button" onclick="setView('results')">View results <span aria-hidden="true">→</span></button></section>`;
 }
 function gamesRecordHTML(){
   const sc=typeof trdlabScorecard==='function'?trdlabScorecard():null;
