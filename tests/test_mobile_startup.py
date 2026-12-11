@@ -11,67 +11,45 @@ class MobileStartupTests(unittest.TestCase):
         cls.html = (ROOT / "index.html").read_text(encoding="utf-8")
         cls.panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
 
-    def test_enter_action_exists_before_application_bundles(self):
-        self.assertLess(
-            self.html.index("window.matchdayEnterNow=function"),
-            self.html.index('<body class="welcomeOpen">'),
-        )
-        self.assertLess(
-            self.html.index("window.matchdayEnterNow=function"),
-            self.html.index("window.startMatchdayApp=function()"),
-        )
-        # The button belongs in the brand column beside the rest of the copy.
-        # It was briefly pinned to the bottom of the viewport to work around an
-        # entry bug that turned out to be a blocked main thread; floating it
-        # detached it from the page.
-        enter_button = '<button class="welcomeEnter" type="button" onclick="matchdayEnterNow()">'
-        self.assertIn(enter_button, self.html)
-        self.assertNotIn('welcomeEnterFast', self.html)
-        self.assertLess(self.html.index('<div class="welcomeActions">'), self.html.index(enter_button))
-        # The gate is one plain design system now: no decorative stadium,
-        # blobs or noise layers competing with the copy.
-        self.assertNotIn('<div class="welcomeScene"', self.html)
-        self.assertNotIn('id="retiredWelcomeScene"', self.html)
-        self.assertNotIn('class="welcomeEnter" href=', self.html)
-        self.assertIn("if(gate)gate.hidden=true", self.html)
-        self.assertIn("window.scrollTo(0,0)", self.html)
-        self.assertIn("document.documentElement.scrollTop=0", self.html)
-        self.assertIn("'welcomeOpen','welcomeExiting','navSheetOpen'", self.html)
-        self.assertIn("document.addEventListener('click',function(event)", self.html)
-        self.assertIn("event.target.closest('.welcomeEnter')", self.html)
-        self.assertIn('<section class="welcomeGate" id="welcomeGate" aria-labelledby="welcomeTitle">', self.html)
-        self.assertNotIn('id="welcomeGate" aria-labelledby="welcomeTitle" hidden', self.html)
-        self.assertNotIn('id="welcomeGate" role="dialog"', self.html)
-
-    def test_welcome_uses_session_entry_state(self):
+    def test_the_site_opens_straight_on_home(self):
+        # 1211C retired the separate welcome page: the owner wanted the site
+        # itself to be the front door. Nothing may put a gate back in front
+        # of it -- no gate markup, no body class hiding the app, no entry step.
+        self.assertNotIn('id="welcomeGate"', self.html)
+        self.assertNotIn('<body class="welcomeOpen">', self.html)
+        self.assertNotIn("window.matchdayEnterNow=function", self.html)
+        self.assertIn("<body>", self.html)
+        # The bundles start as soon as the loader runs, not after a click.
+        loader = self.html[self.html.index("window.startMatchdayApp=function()"):]
+        self.assertIn("\nwindow.startMatchdayApp();", loader)
+        # The top strip's mark leads Home, not back to a welcome page.
+        self.assertIn('class="ls-brand ls-brandHome" onclick="setView(\'home\')"', self.html)
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
-        self.assertIn("sessionStorage.getItem('matchday.welcome.entered')==='1'", core)
-        self.assertIn("sessionStorage.removeItem('matchday.welcome.entered')", core)
-        self.assertNotIn("MATCHDAY_SHOW_WELCOME", core)
+        self.assertIn("function openWelcome(){setView('home')}", core)
 
-    def test_welcome_is_not_a_fullscreen_scroll_trap(self):
+    def test_home_leads_with_the_spotlight(self):
+        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
+        home = core[core.index("function renderHome(){"):]
+        home = home[:home.index("\n}")]
+        self.assertIn("host.innerHTML=spotlightHTML()", home)
+        self.assertIn("spotlightHydrate(host)", home)
+        self.assertIn("fetch('welcome_feed.json'", core)
+        # Home keeps a heading for the page even while the banner loads.
+        self.assertIn('<h1 class="srOnly">', core)
+        # A slide changes in place and only steps on its own without reduced motion.
+        hydrate = core[core.index("function spotlightHydrate(host){"):]
+        self.assertIn("if(prefersReducedMotion())return;", hydrate[:hydrate.index("\n}")])
+        workflow = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+        self.assertIn("python pipeline/build_welcome_feed.py _site/welcome_feed.json", workflow)
+
+    def test_spotlight_spacing_is_one_step(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        self.assertIn('.welcomeGate:not([hidden]){position:relative;inset:auto', css)
-        self.assertIn('body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}', css)
-        # The site is not appended underneath the welcome page: the document is
-        # the welcome page alone, so scrolling down reaches the end of it rather
-        # than a second copy of the home view.
-        self.assertIn('.welcomeOpen .app{display:none}', css)
-        self.assertNotIn('.welcomeOpen .app{visibility:visible', css)
-        # welcomeOpen ships in the markup. renderWelcome() sets it too, but that
-        # lives in the application bundle, which no longer runs before entry --
-        # without the markup class the body kept overflow:hidden and the welcome
-        # page could not be scrolled at all.
-        self.assertIn('<body class="welcomeOpen">', self.html)
-        self.assertIn("document.body.classList.remove('welcomeOpen');", self.html)
-        self.assertIn('min-height:52px', css)
-        self.assertIn('touch-action:manipulation', css)
-        self.assertIn('.welcomeActions{position:relative;z-index:20;pointer-events:auto}', css)
-        self.assertIn('.welcomeEnter{position:relative;z-index:21;', css)
-        self.assertIn('.welcomeEnter::after{content:"";position:absolute;inset:0;pointer-events:none', css)
-        self.assertNotIn('.welcomeEnterFast', css)
-        self.assertIn('.welcomeGate:not([hidden]) .welcomeActions,', css)
-        self.assertIn('animation:none!important;opacity:1!important;transform:none!important', css)
+        spot = css[css.index("/* Spotlight (1211C)"):]
+        # The same gap either side of "vs", and the same gap between cards.
+        self.assertIn("#view-home .spotPair{display:inline-flex;align-items:center;gap:var(--spot-pair)", spot)
+        self.assertIn("#view-home .spotThumbs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--spot-gap)}", spot)
+        self.assertIn("#view-home .spotRest{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))", spot)
+        self.assertNotIn("margin-left:-", spot)
 
     def test_large_scripts_do_not_block_welcome_interaction(self):
         for filename in (

@@ -294,10 +294,9 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
     def test_home_populates_market_gaps_without_a_separate_upset_card(self):
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         home = core[core.index("function renderHome(){"):core.index("function gamesFeaturedHTML(")]
-        self.assertIn("priced=reads.filter", home)
         self.assertNotIn("publishedMarketGapReads", home)
-        self.assertIn("priced.length?edges:'—'", home)
-        self.assertIn("Edges awaiting market", home)
+        # The count strip left Home in 1211C; the Spotlight leads instead.
+        self.assertNotIn('class="homeKpis"', home)
         self.assertIn("onlyFeatured?' fewComparisons':top.length?top.length<4?' fewComparisons':'':' noComparisons'", core)
         styles = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertIn(".gamesSupportGrid.noComparisons", styles)
@@ -319,10 +318,6 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
     def test_matchday_terminal_brand_is_consistent_on_the_entry_screen(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         styles = (ROOT / "styles.css").read_text(encoding="utf-8")
-        self.assertIn('<h1 id="welcomeTitle" aria-label="Matchday Terminal">', html)
-        self.assertIn('</svg>atchday</span>', html)
-        self.assertIn('<span class="wx-word" aria-hidden="true">Terminal</span>', html)
-        self.assertIn("Enter Matchday Terminal", html)
         # The top strip carries the same mark as the welcome page, not a dot.
         self.assertIn('<img src="icon-192.png?v=4" class="ls-logo" alt="" width="22" height="22">Matchday Terminal', html)
         self.assertIn(".welcomeLogo{width:104px;height:104px", styles)

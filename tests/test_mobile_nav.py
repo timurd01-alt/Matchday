@@ -40,7 +40,7 @@ class MobileNavigationTests(unittest.TestCase):
         )
         self.assertEqual(
             [(key, label) for _, key, label in rail],
-            [("home", "Home"), ("matches", "Games"), ("groups", "Rankings"), ("teams", "Teams"),
+            [("home", "Home"), ("matches", "Games"), ("groups", "Rankings"), ("standings", "Standings"), ("teams", "Teams"),
              ("news", "Research"), ("score", "Scorecard"), ("bracket", "Bracket"), ("community", "Pick 'Em")],
         )
         phone = [key for attrs, key, _ in rail if "data-mobile-primary" in attrs]
@@ -61,13 +61,15 @@ class MobileNavigationTests(unittest.TestCase):
         for sec, v in tabs:
             shared.setdefault(sec, []).append(v)
         self.assertEqual(shared["matches"], ["matches", "results"])
-        self.assertEqual(shared["groups"], ["groups", "standings"])
+        # Standings has its own link in the top bar since 1211C.
+        self.assertEqual(shared["groups"], ["groups"])
+        self.assertEqual(shared["standings"], ["standings"])
         self.assertEqual(shared["news"], ["news", "learn"])
         for sec in ("teams", "score", "bracket", "community"):
             self.assertEqual(shared[sec], [sec])
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         self.assertIn("const NAV_SECTIONS={home:['home','reactions'],matches:['matches','results'],"
-                      "groups:['groups','standings'],teams:['teams'],news:['news','learn'],score:['score'],"
+                      "groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],"
                       "bracket:['bracket'],community:['community']};", core)
         # the old public names still resolve, so bookmarks keep working
         self.assertIn("games:'matches'", core)
@@ -83,16 +85,19 @@ class MobileNavigationTests(unittest.TestCase):
 
     def test_desktop_full_width_grid_cannot_override_the_phone_layout(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        desktop = css[css.rindex("@media(min-width:701px){"):]
-        # Inspect the app grid, not whichever component happens to declare
-        # the last phone breakpoint (the CFP row has its own two-column grid).
+        # The top bar's grid (1211C) is declared only for screens wider than a
+        # phone, so the phone's strip-main-bottom-bar grid stays in charge there.
+        top = css[css.index("/* Top bar (1211C)"):]
+        self.assertIn('@media(min-width:701px){\n  body{--topPad:', top)
+        self.assertIn('grid-template-areas:"strip strip" "strip strip" "main insight"', top)
+        outside = re.sub(r"@media\(min-width:701px\)[^{]*\{(?:[^{}]|\{[^{}]*\})*\}", "", top)
+        self.assertNotIn("grid-template-areas", outside)
         phone_grids = re.findall(
             r"@media\(max-width:700px\)\s*\{\s*(\.app,\.app\.noinsight,\.app\.gamesWide\{[^}]+\})",
             css,
         )
         self.assertTrue(phone_grids, "The app's phone grid rule is missing")
         phone = phone_grids[-1]
-        self.assertIn("grid-template-columns:62px minmax(0,1fr)", desktop)
         self.assertIn("grid-template-columns:1fr", phone)
         self.assertIn('grid-template-areas:"strip" "main" "side"', phone)
 
