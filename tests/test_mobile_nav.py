@@ -7,53 +7,79 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class MobileNavigationTests(unittest.TestCase):
-    def test_rail_holds_five_sections_that_all_fit_on_a_phone(self):
-        """The rail is five sections; with no More sheet, every one is primary."""
+    def test_more_trigger_is_phone_only(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.navMore\s*\{\s*display:none\s*\}")
+        phone_rules = re.findall(
+            r"@media\(max-width:700px\)\s*\{(.*?)(?=\n\})",
+            css,
+            flags=re.DOTALL,
+        )
+        self.assertTrue(
+            any(re.search(r"\.sidebar\s+\.navMore\s*\{\s*display:flex\s*\}", block)
+                for block in phone_rules),
+            "the More trigger must remain available in the phone navigation",
+        )
+        desktop_rules = re.findall(
+            r"@media\(min-width:701px\)\s*\{(.*?)(?=\n\})",
+            css,
+            flags=re.DOTALL,
+        )
+        self.assertTrue(any(".sidebar .navMore{display:none!important}" in block
+                            for block in desktop_rules))
+
+    def test_rail_is_eight_named_pages(self):
+        """Every rail button is one page, named for it, so people can tell
+        them apart; four of them fit the phone bar, the rest sit under More."""
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        sections = re.findall(
-            r'<button class="navbtn" data-primary data-mobile-primary data-section="([^"]+)"[^>]*>.*?'
+        rail = re.findall(
+            r'<button class="navbtn" ((?:data-primary )?(?:data-mobile-primary )?)data-section="([^"]+)"[^>]*>.*?'
             r'<span class="lbl">([^<]+)</span>',
             html,
             flags=re.DOTALL,
         )
         self.assertEqual(
-            sections,
-            [("today", "Today"), ("games", "Games"), ("teams", "Teams"), ("model", "Model"), ("postseason", "Playoff")],
+            [(key, label) for _, key, label in rail],
+            [("home", "Home"), ("matches", "Games"), ("groups", "Rankings"), ("teams", "Teams"),
+             ("news", "Research"), ("score", "Scorecard"), ("bracket", "Bracket"), ("community", "Pick 'Em")],
         )
-        self.assertNotIn('class="navbtn navMore"', html)
+        phone = [key for attrs, key, _ in rail if "data-mobile-primary" in attrs]
+        self.assertEqual(phone, ["home", "matches", "groups", "news"])
+        self.assertEqual(html.count('class="navbtn navMore"'), 1)
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        # five buttons share the phone bar at a fifth each
-        self.assertIn(".sidebar .navbtn{width:20%;min-width:0;flex:1 1 20%}", css)
+        self.assertIn(".sidebar .navbtn:not([data-mobile-primary]):not(.navMore){display:none}", css)
+        self.assertIn(".sidebar.navSheet .navbtn:not(.navMore){display:flex}", css)
+        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
+        self.assertIn("document.querySelector('#nav .navMore')?.focus()", core)
 
-    def test_every_page_is_a_tab_in_exactly_one_section(self):
+    def test_only_close_pairs_share_a_button(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         tabs = re.findall(r'class="subtab" data-section="([^"]+)" data-v="([^"]+)"', html)
         views = [v for _, v in tabs]
         self.assertEqual(len(views), len(set(views)))
-        self.assertEqual(
-            tabs,
-            [("today", "home"), ("today", "reactions"), ("games", "matches"), ("games", "results"),
-             ("teams", "groups"), ("teams", "standings"), ("teams", "teams"),
-             ("model", "score"), ("model", "news"), ("model", "learn"), ("postseason", "bracket")],
-        )
+        shared = {}
+        for sec, v in tabs:
+            shared.setdefault(sec, []).append(v)
+        self.assertEqual(shared["matches"], ["matches", "results"])
+        self.assertEqual(shared["groups"], ["groups", "standings"])
+        self.assertEqual(shared["news"], ["news", "learn"])
+        for sec in ("teams", "score", "bracket", "community"):
+            self.assertEqual(shared[sec], [sec])
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
-        self.assertIn("const NAV_SECTIONS={today:['home','reactions'],games:['matches','results'],"
-                      "teams:['groups','standings','teams'],model:['score','news','learn'],postseason:['bracket']};", core)
+        self.assertIn("const NAV_SECTIONS={home:['home','reactions'],matches:['matches','results'],"
+                      "groups:['groups','standings'],teams:['teams'],news:['news','learn'],score:['score'],"
+                      "bracket:['bracket'],community:['community']};", core)
         # the old public names still resolve, so bookmarks keep working
         self.assertIn("games:'matches'", core)
         self.assertIn("rankings:'groups'", core)
         self.assertIn("research:'news'", core)
 
-    def test_pick_em_lives_in_the_account_menu(self):
+    def test_account_menu_keeps_your_teams_and_games(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertNotIn('data-v="community"', html)
         self.assertIn('id="acctBtn"', html)
         self.assertIn('id="acctPanel"', html)
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         self.assertIn("setView('community')", core[core.index("function renderAccountMenu()"):])
-        # Pick 'Em is reachable without a rail button, so the sport switch
-        # must not bounce a visitor off it.
-        self.assertIn("VIEW==='community'||", core)
 
     def test_desktop_full_width_grid_cannot_override_the_phone_layout(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
