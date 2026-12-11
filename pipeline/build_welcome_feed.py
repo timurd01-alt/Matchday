@@ -1,0 +1,215 @@
+"""Build welcome_feed.json: the small file the welcome page reads.
+
+The welcome page is shown before the application bundles load (they are
+injected only after a visitor enters), so it cannot use the app's data or its
+helpers. This writes the handful of facts its spotlight needs -- the game of
+the week, a few featured games with the model's read, the CFP field and the
+graded record -- into one file of a few kilobytes, with every team's display
+name and logo file already resolved.
+
+Everything here comes from files Matchday already publishes: trdlab_picks.json
+(the engine handoff), cfp_field_ncaaf.json, the AP poll snapshots and
+bracketology_ncaam.json. Nothing is fetched from a provider.
+
+Run from the repository root:
+    python pipeline/build_welcome_feed.py _site/welcome_feed.json
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FEATURED_WINDOW_DAYS = 5
+FEATURED_COUNT = 3
+
+
+def _load(name):
+    path = ROOT / name
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+# ---- logos: the same rules as teamLogoCandidates() in app-1-core.js --------
+_DISTINCT = {"state", "tech", "university", "college", "international", "christian", "baptist", "a&m", "a"}
+
+
+def _logo_tables():
+    core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
+    available = set(re.findall(r'"([^"]+\.png)"', re.search(r"const TEAM_LOGO_AVAILABLE=new Set\(\[(.*?)\]\)", core, re.S).group(1)))
+    block = core[core.index("const TEAM_LOGO_FILES"):]
+    block = block[:block.index("});")]
+    mapped = {}
+    for quoted1, quoted2, bare, file in re.findall(r"""(?:'([^']+)'|"([^"]+)"|([A-Za-z][A-Za-z0-9]*))\s*:\s*'([^']+\.png)'""", block):
+        mapped[quoted1 or quoted2 or bare] = file
+    return available, mapped
+
+
+def _words(label):
+    return re.sub(r"[^A-Za-z0-9]+", " ", label.replace("&", " and ")).split()
+
+
+def _inferred(words):
+    return "".join(w.lower() if i == 0 else w[0].upper() + w[1:] for i, w in enumerate(words)) + ".png" if words else ""
+
+
+def team_identity(name, tables):
+    """Return (short display name, logo file or '') for a full team name."""
+    available, mapped = tables
+    label = str(name or "").strip()
+    words = _words(label)
+    ranked = []
+    for end in range(len(words), 0, -1):
+        nxt = words[end].lower() if end < len(words) else ""
+        if nxt not in _DISTINCT:
+            ranked.append((len(" ".join(words[:end])), 1, _inferred(words[:end]), " ".join(words[:end])))
+    for school, file in mapped.items():
+        if label.startswith(school + " "):
+            nxt = label[len(school):].strip().split(" ")[0].lower()
+            if nxt not in _DISTINCT:
+                ranked.append((len(school), 0, file, school))
+    ranked.sort(key=lambda r: (-r[0], r[1]))
+    exact = mapped.get(label)
+    if exact and exact in available:
+        short = next((r[3] for r in ranked if r[2] == exact), label)
+        return short, exact
+    for _, _, file, school in ranked:
+        if file in available:
+            return school, file
+    return label, ""
+
+
+def _team(name, tables, rank=None, record=None):
+    short, logo = team_identity(name, tables)
+    out = {"name": name, "short": short, "logo": logo}
+    if rank:
+        out["rank"] = rank
+    if record:
+        out["record"] = record
+    return out
+
+
+def _poll_ranks(snapshot):
+    rows = (snapshot or {}).get("rankings") or []
+    return {r.get("name"): r for r in rows if r.get("name")}
+
+
+def build(now=None):
+    now = now or datetime.now(timezone.utc)
+    tables = _logo_tables()
+    picks_doc = _load("trdlab_picks.json") or {}
+    ap = {"ncaam": _poll_ranks(_load("ap_poll_ncaam_snapshot.json")),
+          "ncaaf": _poll_ranks(_load("cfp_poll_snapshot.json")) or _poll_ranks(_load("ap_poll_snapshot.json"))}
+    feed = {"generated_at": now.isoformat(timespec="seconds")}
+
+    # graded record, per sport
+    record = {}
+    for sport, block in ((picks_doc.get("scorecard") or {}).get("sports") or {}).items():
+        r = (block or {}).get("record") or {}
+        if r.get("picks"):
+            record[sport] = {"wins": r.get("wins"), "losses": r.get("losses"),
+                             "picks": r.get("picks"), "hit_rate_pct": r.get("hit_rate_pct")}
+    feed["record"] = record
+
+    def rank_of(sport, name):
+        row = ap.get(sport, {}).get(name)
+        return row.get("rank") if row else None
+
+    def record_of(sport, name):
+        row = ap.get(sport, {}).get(name)
+        return row.get("record") if row else None
+
+    def parse(ts):
+        try:
+            return datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+        except ValueError:
+            return None
+
+    # game of the week
+    gotw = (picks_doc.get("game_of_the_week") or {})
+    game = gotw.get("game") if gotw.get("available") else None
+    gotw_id = None
+    if game and parse(game.get("kickoff")) and parse(game["kickoff"]) > now - timedelta(hours=4):
+        sport = "ncaaf" if game.get("competition") == "NCAAF" else "ncaam"
+        h, a = game.get("home") or {}, game.get("away") or {}
+        gotw_id = game.get("event_id")
+        feed["game_of_the_week"] = {
+            "sport": sport, "kickoff": game.get("kickoff"),
+            "home": _team(h.get("team"), tables, record=h.get("record")) | {"power_rank": h.get("rank")},
+            "away": _team(a.get("team"), tables, record=a.get("record")) | {"power_rank": a.get("rank")},
+            "pick": team_identity(game.get("model_pick"), tables)[0],
+            "model_pct": game.get("model_pct"), "market_pct": game.get("market_pct"),
+        }
+
+    # featured: the upcoming games between ranked teams, best-ranked first
+    pool = []
+    for p in picks_doc.get("picks") or []:
+        k = parse(p.get("kickoff"))
+        if not k or not (now <= k <= now + timedelta(days=FEATURED_WINDOW_DAYS)):
+            continue
+        if p.get("model_pct") is None or p.get("event_id") == gotw_id:
+            continue
+        sport = p.get("sport")
+        hr, ar = rank_of(sport, p.get("home")), rank_of(sport, p.get("away"))
+        ranked = [r for r in (hr, ar) if r]
+        if not ranked:
+            continue
+        pool.append((-len(ranked), min(ranked), k, p, hr, ar))
+    pool.sort(key=lambda r: (r[0], r[1], r[2]))
+    featured, seen = [], set()
+    for _, _, _, p, hr, ar in pool:
+        if p.get("event_id") in seen:
+            continue
+        seen.add(p.get("event_id"))
+        featured.append({
+            "sport": p.get("sport"), "kickoff": p.get("kickoff"),
+            "home": _team(p.get("home"), tables, rank=hr, record=record_of(p.get("sport"), p.get("home"))),
+            "away": _team(p.get("away"), tables, rank=ar, record=record_of(p.get("sport"), p.get("away"))),
+            "pick": team_identity(p.get("pick_name"), tables)[0], "model_pct": p.get("model_pct"),
+        })
+        if len(featured) == FEATURED_COUNT:
+            break
+    feed["featured"] = featured
+
+    # CFP field and the bracket challenge
+    cfp = _load("cfp_field_ncaaf.json")
+    if cfp and cfp.get("seeds"):
+        seeds = [{"seed": int(s), **_team(n, tables)} for s, n in sorted(cfp["seeds"].items(), key=lambda kv: int(kv[0]))]
+        champ = None
+        picks = ((cfp.get("model_bracket") or {}).get("picks")) or []
+        if picks:
+            champ_seed = str(picks[-1])
+            champ = team_identity(cfp["seeds"].get(champ_seed), tables)[0]
+        lock = parse(cfp.get("lock_at"))
+        feed["cfp"] = {"lock_at": cfp.get("lock_at"), "open": bool(lock and lock > now),
+                       "seeds": seeds, "model_champion": champ}
+
+    # bracketology: the projected 1 seeds
+    bk = _load("bracketology_ncaam.json")
+    if bk and bk.get("field"):
+        ones = sorted((t for t in bk["field"] if t.get("seed") == 1), key=lambda t: t.get("overall_seed") or 99)
+        feed["bracketology"] = {"as_of": bk.get("as_of"), "field_size": bk.get("field_size"),
+                                "one_seeds": [_team(t.get("team_name"), tables) | {"region": t.get("region")}
+                                              for t in ones[:4]]}
+    return feed
+
+
+def main(argv):
+    out = Path(argv[1]) if len(argv) > 1 else ROOT / "welcome_feed.json"
+    feed = build()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"wrote {out} ({out.stat().st_size} bytes): "
+          f"{'game of the week, ' if 'game_of_the_week' in feed else ''}{len(feed['featured'])} featured, "
+          f"{'cfp, ' if 'cfp' in feed else ''}{'bracketology' if 'bracketology' in feed else ''}")
+
+
+if __name__ == "__main__":
+    main(sys.argv)

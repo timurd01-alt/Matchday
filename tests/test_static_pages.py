@@ -319,12 +319,14 @@ class Wiring(unittest.TestCase):
         self.assertLess(workflow.index("cp robots.txt sitemap.xml _site/"),
                         workflow.index("python pipeline/build_static_pages.py _site"))
 
-    def test_the_welcome_page_links_to_the_hubs(self):
-        # The sitemap lists the pages; a link from the front page is what
-        # tells a crawler they belong to the site.
+    def test_the_footer_is_the_four_site_links(self):
+        # 1211C: the owner trimmed the footer to Roadmap, How it works, Legal
+        # and Contact. The hub pages stay discoverable through the sitemap,
+        # which build_static_pages.py extends at deploy (see the test above).
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        for href in ("learn/", "college-football/", "college-basketball/"):
-            self.assertIn(f'href="{href}"', html)
+        foot = html[html.index('<footer class="siteFoot">'):html.index("</footer>")]
+        self.assertEqual(re.findall(r'<a href="([^"]+)"', foot),
+                         ["roadmap.html", "qa.html", "legal.html", "https://www.tiktok.com/@matchdayterminal"])
 
 
 if __name__ == "__main__":

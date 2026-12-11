@@ -77,3 +77,6 @@ next_sources_cache.json
 /tests/test_stream_overlays.py
 /tests/test_data_pack.py
 /tests/test_data_studio.py
+
+# Built at deploy by pipeline/build_welcome_feed.py
+welcome_feed.json

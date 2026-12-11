@@ -2273,61 +2273,22 @@ body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}
    welcome layers above without deleting rules other tests pin. */
 #welcomeGate{--fs-wx-mark:min(78vh,60vw);--fs-wx-hero:3.714rem;--fs-wx-hero-sm:2.857rem;--fs-wx-section:1.857rem;--fs-wx-section-sm:1.714rem;--fs-wx-sub:1.214rem;--fs-wx-body:1.143rem;--fs-wx-meta:.857rem;display:block;place-items:initial;padding:0;background:var(--bg);font-family:var(--sans);font-size:var(--fs-wx-body);line-height:1.6;color:var(--text)}
 #welcomeGate[hidden]{display:none}
-#welcomeGate .wx{width:min(1152px,100%);margin:0 auto;padding:0 32px}
 #welcomeGate h1,#welcomeGate h2,#welcomeGate h3{color:var(--text);margin:0;font-family:var(--display);font-weight:var(--fw-bold);text-transform:uppercase;letter-spacing:.02em}
 #welcomeGate h1{font-size:var(--fs-wx-hero);line-height:1.1;font-weight:var(--fw-semibold);letter-spacing:-.025em;animation:none}
 #welcomeGate h2{font-weight:var(--fw-semibold);margin-top:8px;line-height:1.1;font-size:var(--fs-5xl)}
 #welcomeGate h3{font-weight:var(--fw-medium);line-height:1.2;font-size:var(--fs-4xl)}
 #welcomeGate p{margin:0}
-#welcomeGate .wx-meta{font-size:var(--fs-wx-meta);line-height:1.5;font-weight:var(--fw-medium);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-#welcomeGate .wx-quiet{text-transform:none;letter-spacing:.04em}
-#welcomeGate .wx-lead,#welcomeGate .wx-body,#welcomeGate .wx-body p{font-size:var(--fs-wx-body);font-weight:var(--fw-regular);color:var(--muted);max-width:60ch}
-#welcomeGate .wx-brand{font-size:var(--fs-wx-meta);font-weight:var(--fw-semibold);letter-spacing:.08em;text-transform:uppercase;color:var(--text)}
-/* The one link style: every secondary action on the page. */
-#welcomeGate .wx-link,#welcomeGate .wx-footLinks a{appearance:none;background:none;border:0;padding:8px 0;min-height:44px;display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:var(--fs-wx-meta);font-weight:var(--fw-semibold);letter-spacing:.08em;text-transform:uppercase;color:var(--signal);cursor:pointer}
-#welcomeGate .wx-link:hover,#welcomeGate .wx-footLinks a:hover{text-decoration:underline;text-underline-offset:4px}
 #welcomeGate :is(.wx-link,.wx-card,.wx-footLinks a,.welcomeEnter):focus-visible{outline:2px solid var(--signal);outline-offset:4px;border-radius:var(--r)}
-#welcomeGate .wx-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0}
-#welcomeGate .wx-hero{padding:128px 0 96px;text-align:center;display:flex;flex-direction:column;align-items:center}
-#welcomeGate .wx-hero h1{margin-top:16px}
-#welcomeGate .wx-hero .wx-lead{margin-top:16px}
-#welcomeGate .wx-hero .welcomeActions{margin-top:32px;justify-content:center}
-#welcomeGate .wx-hero .wx-quiet{margin-top:19px}
 /* The one button. */
 #welcomeGate .welcomeEnter{width:auto;min-height:48px;padding:0 24px;gap:8px;justify-content:center;border:1px solid var(--signal);border-radius:8px;background:var(--signal);color:var(--bg);font-family:var(--sans);font-size:var(--fs-wx-body);font-weight:var(--fw-semibold);box-shadow:none;transform:none;transition:background-color .15s ease}
 #welcomeGate .welcomeEnter:hover{background:var(--signal);transform:none;box-shadow:none}
 #welcomeGate .welcomeEnter::after{content:none;animation:none}
 #welcomeGate .welcomeActions{animation:none}
-#welcomeGate .wx-section{padding:96px 0;border-top:1px solid var(--line)}
-#welcomeGate .wx-grid{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
-#welcomeGate .wx-grid li h3{margin-top:8px}
-#welcomeGate .wx-grid li p{margin-top:8px;color:var(--muted)}
-#welcomeGate .wx-num{font-size:var(--fs-wx-meta);font-weight:var(--fw-medium);letter-spacing:.08em;color:var(--signal)}
-/* The one card: only for things you can click. Identical by construction. */
-#welcomeGate .wx-card{appearance:none;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;height:100%;padding:24px;border:1px solid var(--line2);border-radius:8px;background:var(--bg2);transition:border-color .15s ease}
-#welcomeGate .wx-card:hover{border-color:var(--signal)}
-#welcomeGate .wx-card h3{margin-top:8px}
-#welcomeGate .wx-card p{margin-top:8px;color:var(--muted);flex:1}
-#welcomeGate .wx-cta{margin-top:24px;font-size:var(--fs-wx-meta);font-weight:var(--fw-semibold);letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
-#welcomeGate .wx-record,#welcomeGate .wx-research{text-align:center;display:flex;flex-direction:column;align-items:center}
-#welcomeGate .wx-record .wx-body,#welcomeGate .wx-research .wx-body{margin-top:16px}
-#welcomeGate .wx-stat{margin-top:48px;display:flex;flex-direction:column;align-items:center;gap:8px}
-#welcomeGate .wx-stat[hidden]{display:none}
-#welcomeGate .wx-stat b{font-size:var(--fs-wx-hero);line-height:1.1;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--text);font-family:var(--display);font-weight:var(--fw-bold)}
-#welcomeGate .wx-stat span{font-size:var(--fs-wx-meta);font-weight:var(--fw-medium);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-#welcomeGate .wx-record>.wx-link,#welcomeGate .wx-research>.wx-link{margin-top:32px}
-#welcomeGate .wx-foot{padding:96px 0 64px;border-top:1px solid var(--line);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
-#welcomeGate .wx-footLinks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;margin-top:24px}
 /* Who runs the site, stated where every visitor passes: unpaid, unsponsored. */
-.wx-volunteer{margin-top:16px;color:var(--muted);font-family:var(--mono);font-size:var(--fs-md);line-height:1.6}.wx-volunteer a{color:var(--signal)}
-#welcomeGate .wx-footLinks a{color:var(--muted);font-weight:var(--fw-medium);letter-spacing:.02em;text-transform:none}
+.wx-volunteer{margin-top:16px;color:var(--muted);font-family:var(--mono);font-size:var(--fs-md);line-height:1.6}
 @media(max-width:760px){
-  #welcomeGate .wx{padding:0 16px}
   #welcomeGate h1,#welcomeGate .wx-stat b{font-size:var(--fs-wx-hero-sm)}
   #welcomeGate h2{font-size:var(--fs-wx-section-sm)}
-  #welcomeGate .wx-hero{padding:64px 0}
-  #welcomeGate .wx-section{padding:64px 0}
-  #welcomeGate .wx-grid{grid-template-columns:1fr;gap:24px;margin-top:32px}
   #welcomeGate .welcomeEnter{width:100%}
 }
 @media(prefers-reduced-motion:reduce){#welcomeGate .wx-card,#welcomeGate .welcomeEnter{transition:none}}
@@ -2344,18 +2305,9 @@ body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}
    does not change between the hero and the footer, and entering the app
    lands on the same colours the visitor was already looking at. */
 #welcomeGate .wx-brand{display:inline-flex;align-items:center;gap:8px}
-#welcomeGate .wx-logo{width:24px;height:24px;border-radius:6px;margin:0;box-shadow:none;animation:none}
 #welcomeGate::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   background:none}
-#welcomeGate .wx{position:relative;z-index:1}
-/* The header is the app's top strip: --glass with a --line rule. */
-#welcomeGate .wx-top{margin:0 -32px;padding:16px 32px;background:rgba(14,20,29,.72);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-/* Section rules and cards use the app's own surfaces: .card is --panel on
-   --line at --r. */
-#welcomeGate .wx-section,#welcomeGate .wx-foot{border-top-color:var(--line)}
-#welcomeGate .wx-card{background:var(--panel);border-radius:var(--r);box-shadow:0 25px 60px -15px rgba(0,0,0,.65);border-color:var(--line2)}
-#welcomeGate .wx-card:hover{border-color:rgba(180,214,44,.45)}
-@media(max-width:760px){#welcomeGate .wx-top{margin:0 -16px;padding:16px}}
+
 
 /* ---- welcome gate: a short entrance ---------------------------------------
    Three jobs only -- what Matchday is, how it works, where to go -- so the
@@ -2363,41 +2315,15 @@ body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}
    tightens to 96/64. X is the one configured social account; it sits in the
    header as a quiet outlined chip rather than only in the footer. */
 #welcomeGate .wx-hero{padding:96px 0 64px}
-#welcomeGate .wx-section{padding:64px 0}
-#welcomeGate .wx-topNav{display:flex;align-items:center;gap:16px}
-#welcomeGate .wx-social{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;color:var(--text);font-size:var(--fs-wx-meta);font-weight:var(--fw-medium);text-decoration:none;transition:border-color .15s ease}
-#welcomeGate .wx-social:hover{border-color:var(--signal)}
-#welcomeGate .wx-social:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
-#welcomeGate .wx-xicon{width:14px;height:14px;fill:currentColor}
-#welcomeGate .wx-grid4{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:24px}
-#welcomeGate .wx-note{margin-top:32px;font-size:var(--fs-wx-meta)}
-#welcomeGate .wx-note p{font-size:inherit}
-#welcomeGate .wx-foot{padding:48px 0;gap:16px}
-#welcomeGate .wx-footLinks{margin-top:0}
-#welcomeGate .wx-footLinks button{appearance:none;background:none;border:0;padding:8px 0;min-height:44px;font:inherit;font-size:var(--fs-wx-meta);font-weight:var(--fw-medium);color:var(--muted);cursor:pointer}
-#welcomeGate .wx-footLinks button:hover{color:var(--text)}
-#welcomeGate .wx-footLinks button:focus-visible{outline:2px solid var(--signal);outline-offset:4px;border-radius:8px}
-@media(max-width:1000px){#welcomeGate .wx-grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){
-  #welcomeGate .wx-hero{padding:48px 0}
-  #welcomeGate .wx-section{padding:48px 0}
-  #welcomeGate .wx-grid4{grid-template-columns:1fr}
-  #welcomeGate .wx-social span{display:none}
-  #welcomeGate .wx-social{padding:0 12px;min-height:44px}
-}
-@media(prefers-reduced-motion:reduce){#welcomeGate .wx-social{transition:none}}
-#welcomeGate .wx-foot .wx-socials{display:flex;gap:8px;justify-content:center}
+
+
+
 
 /* ---- welcome gate: tighter rhythm ------------------------------------------
    The hero is a title, one line and the button; How it works sits closer to
    it and its steps closer to their heading. Still on the 8px scale. */
 #welcomeGate .wx-hero{padding:80px 0 56px}
-#welcomeGate .wx-hero h1{margin-top:0}
-#welcomeGate .wx-hero .wx-lead{max-width:56ch}
-#welcomeGate .wx-section{padding:48px 0}
-#welcomeGate .wx-grid{margin-top:32px}
-#welcomeGate .wx-grid:not(.wx-grid4){gap:24px}
-@media(max-width:760px){#welcomeGate .wx-hero{padding:48px 0 40px}#welcomeGate .wx-section{padding:40px 0}#welcomeGate .wx-grid{margin-top:24px}}
+
 
 /* AP Top 25 movement matches the power-rating table: the same ▲/▼ marks, in a
    narrow centred column beside the rank, instead of a wide right-aligned one
@@ -2415,18 +2341,8 @@ body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}
    a white fill with a lime outline, and sits in a single soft --signal spotlight: the
    same corner-glow treatment the app gives its hero panels, centred. */
 #welcomeGate{--fs-wx-display:clamp(3.5rem,9vw,8rem);--fs-wx-lead:clamp(1.143rem,1.6vw,1.429rem)}
-#welcomeGate .wx-hero{position:relative;isolation:isolate;padding:96px 0 72px}
-#welcomeGate .wx-hero::before{content:"";position:absolute;left:50%;top:44%;width:min(900px,100%);height:420px;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;
-  background:none}
-#welcomeGate .wx-hero h1{font-family:var(--display);font-size:var(--fs-wx-display);font-weight:var(--fw-heavy);line-height:.95;letter-spacing:.02em;
-  color:#f3f6ef;
-  padding-bottom:.06em}
-@supports not ((-webkit-background-clip:text) or (background-clip:text)){#welcomeGate .wx-hero h1{color:var(--text);background:none}}
-#welcomeGate .wx-hero .wx-lead{margin-top:24px;font-size:var(--fs-wx-lead);color:var(--text);opacity:.78;max-width:none}
-#welcomeGate .wx-hero .welcomeActions{margin-top:17px}
-#welcomeGate .wx-hero .welcomeEnter{min-height:56px;padding:0 32px;font-size:var(--fs-wx-sub);box-shadow:0 8px 32px rgba(180,214,44,.28)}
-#welcomeGate .wx-hero .welcomeEnter:hover{box-shadow:0 10px 40px rgba(180,214,44,.4)}
-@media(max-width:760px){#welcomeGate .wx-hero{padding:64px 0 48px}#welcomeGate .wx-hero .welcomeEnter{width:100%}}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){}
+
 
 /* News cards are one size. The grid used align-items:start, so every card was
    as tall as its own copy and each row went ragged. Rows now share one height
@@ -3091,25 +3007,14 @@ body{font-variant-numeric:tabular-nums}
 
 /* Compact welcome heading with muted lettering and a subtle olive edge. */
 #welcomeGate::before{opacity:.22}
-#welcomeGate .wx-hero{padding:56px 0 40px}
-#welcomeGate .wx-hero::before{opacity:.2}
-#welcomeGate .wx-hero h1{font-family:"Oxanium",var(--display);font-weight:var(--fw-bold);text-transform:uppercase;font-size:clamp(2.25rem,5.8vw,5rem);letter-spacing:.02em;line-height:1.08}
-#welcomeGate .wx-word{display:inline-block;white-space:nowrap;paint-order:stroke fill;color:var(--text);-webkit-text-stroke:0}
-#welcomeGate .wx-titleMark{display:inline-block;width:.77em;height:.74em;margin-right:.025em;vertical-align:-.025em;stroke-width:2;paint-order:stroke fill;overflow:visible;stroke:none;fill:var(--brand)}
-#welcomeGate .wx-hero .wx-lead{margin-top:16px;font-size:var(--fs-xl);opacity:1;color:var(--text)}
-#welcomeGate .wx-hero .welcomeActions{margin-top:24px}
-#welcomeGate .wx-hero .wx-quiet{margin-top:12px}
-#welcomeGate .wx-hero .welcomeEnter{min-height:48px;padding:0 24px;font-size:var(--fs-wx-body);box-shadow:none;font-weight:var(--fw-bold);background:var(--brand);border-color:var(--brand);color:var(--bg)}
-#welcomeGate .wx-hero .welcomeEnter:hover{box-shadow:none;background:#e9fc5c;border-color:#e9fc5c}
-#welcomeGate .wx-section{padding:32px 0}
-@media(max-width:760px){#welcomeGate .wx-hero{padding:36px 0 28px}}
-@supports not ((-webkit-background-clip:text) or (background-clip:text)){#welcomeGate .wx-word{color:#adb5ac;background:none}}
-@media(forced-colors:active){#welcomeGate .wx-word{color:CanvasText;background:none;-webkit-text-stroke:0}#welcomeGate .wx-titleMark{fill:CanvasText;stroke:none}}
+
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){}
+
 
 @font-face{font-family:Oxanium;font-style:normal;font-weight:700;font-display:swap;src:url("assets/fonts/oxanium-700.ttf") format("truetype")}
 #welcomeGate{overflow-x:clip;--muted:#a3aebb}
-@media(max-width:600px){#welcomeGate .wx-hero h1{font-size:clamp(2rem,8.5vw,3rem)}#welcomeGate .wx-word{display:block}}
-@media(max-width:360px){#welcomeGate .wx-top{flex-wrap:wrap;justify-content:center;gap:12px}#welcomeGate .wx-topNav{justify-content:center}}
+
+
 /* Tighter gutters give each team name ~6px more, so no school name has to
    split mid-word (see CARD_SHORT_NAMES); the time column keeps its 64px so
    "12:30 PM" still fits. */
@@ -3179,16 +3084,12 @@ body{font-variant-numeric:tabular-nums}
 /* Status text stays sentence case so the strip fits on one line. */
 :is(#strip,.livestrip) :is(.ls-next,.ls-next b,.ls-extra){font-family:var(--mono);letter-spacing:0;text-transform:none}
 .sidebar :is(.navbtn,.navExternal) .lbl{font-family:var(--mono);letter-spacing:0}
-
-/* ---- welcome gate ---------------------------------------------------------- */
-#welcomeGate :is(.wx-meta,.wx-brand,.wx-num,.wx-cta,.wx-link,.wx-stat span,.wx-social,.wx-note,.wx-footLinks a,.wx-footLinks button){font-family:var(--mono);letter-spacing:.1em}
 #welcomeGate .wx-footLinks :is(a,button){text-transform:uppercase}
 /* Card-level titles are mixed case; capitals are for page titles and labels. */
 #welcomeGate h3{text-transform:none}
 #welcomeGate .welcomeEnter,#welcomeGate .wx-social{border-radius:var(--r)}
-#welcomeGate .wx-section>.wx>.wx-meta,#welcomeGate .wx-section>.wx-meta{color:var(--signal)}
 #welcomeGate .welcomeEnter:focus-visible{outline-color:var(--brand)}
-@supports not ((-webkit-background-clip:text) or (background-clip:text)){#welcomeGate .wx-word{color:var(--text)}}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){}
 
 /* ---- home ------------------------------------------------------------------ */
 #view-home .homeIntro h1{font-family:var(--display);font-size:var(--fs-5xl);font-weight:var(--fw-bold);text-transform:uppercase;letter-spacing:.02em;line-height:1}
@@ -3326,9 +3227,6 @@ body{font-variant-numeric:tabular-nums}
    Expected, stay on one line, and carry their unit small beside the figure. */
 :is(#view-score,#view-news,#view-teams) .rsCompare div>b .scGap{font-family:inherit;white-space:nowrap}
 .scGap .scUnit{margin-left:.2em;font-size:.45em;font-weight:var(--fw-medium);color:var(--muted);letter-spacing:0}
-/* Welcome lead: two even lines instead of a full line and one orphaned word
-   ("game."). The width keeps it to two lines on desktop; balance evens them. */
-.wx .wx-lead{max-width:62ch;margin-left:auto;margin-right:auto;text-wrap:balance}
 /* Latest calls and Playoff picture fill their column at every width; only the
    phone rule did this before, so on wider screens they shrank to their text
    and left empty space on the right. */
@@ -4343,3 +4241,208 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 /* The account button joined the top strip; on a narrow phone the wordmark
    gives way to the logo alone so the alert bell stays on screen. */
 @media(max-width:440px){.livestrip .ls-brand{font-size:0;gap:0}.livestrip .ls-brand .ls-logo{margin:0}}
+
+/* Spotlight (1211C): the top of Home and the site's front door. One spacing
+   step (--spot-gap) between every card, and one inside every logo pair, so the
+   gap either side of "vs" is the same. Display type for titles, mono for
+   kickers and small labels, sans for reading text; lime is the interface,
+   green is the model's percentage. */
+#view-home{--spot-gap:16px;--spot-pair:12px}
+#view-home .spot{margin:0 0 28px;display:grid;gap:var(--spot-gap)}
+#view-home .spotHero{position:relative;min-height:440px;border-radius:14px;overflow:hidden;border:1px solid #1d2632;background:#080d14}
+#view-home .spotHero::before{content:"";position:absolute;inset:0;background:url(assets/welcome/college-athletes-illustrated.webp) center 18%/cover no-repeat;opacity:.9}
+#view-home .spotHero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#070a0f 0%,rgba(7,10,15,.92) 38%,rgba(7,10,15,.35) 64%,rgba(7,10,15,.6) 100%),linear-gradient(0deg,rgba(7,10,15,.85) 0%,transparent 35%)}
+#view-home .spotSlide{position:relative;z-index:1;min-height:440px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;padding:40px 44px}
+#view-home .spotKicker{font:var(--fw-bold) var(--fs-sm)/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--signal);margin:0}
+#view-home .spotTitle{font:var(--fw-bold) var(--fs-hero)/.92 var(--display);text-transform:uppercase;letter-spacing:.01em;color:#fff;margin:16px 0}
+#view-home .spotTitle em{font-style:normal;color:var(--signal)}
+#view-home .spotTitle .spotRank{font-size:var(--fs-3xl);vertical-align:.35em;color:var(--muted)}
+#view-home .spotLead{font:var(--fw-medium) var(--fs-xl)/1.5 var(--sans);color:#c3ccd6;max-width:34em;margin:0 0 24px}
+#view-home .spotActions{display:flex;flex-wrap:wrap;gap:12px}
+#view-home .spotBtn{min-height:48px;display:inline-flex;align-items:center;gap:10px;padding:0 20px;border-radius:6px;border:1px solid var(--signal);background:var(--signal);color:#0b0f06;font:var(--fw-bold) var(--fs-md)/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;touch-action:manipulation}
+#view-home .spotBtn.ghost{background:rgba(7,10,15,.55);color:#e7edf4;border-color:#3c4a24}
+#view-home .spotBtn:hover{filter:brightness(1.08)}
+#view-home .spotBtn:focus-visible,#view-home .spotThumb:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+#view-home .spotPanel{justify-self:end;width:100%;max-width:580px;background:rgba(12,17,24,.88);border:1px solid #3c4a24;border-radius:14px;padding:20px;display:grid;gap:var(--spot-gap)}
+#view-home .spotPanelHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--signal)}
+#view-home .spotPanelHead small{font:inherit;color:var(--muted)}
+#view-home .spotSeeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#view-home .spotSeed{background:#121821;border:1px solid #222c3a;border-radius:10px;padding:16px 8px 14px;display:grid;justify-items:center;gap:8px;text-align:center}
+#view-home .spotSeed b{font:var(--fw-bold) var(--fs-xl)/1 var(--display);text-transform:uppercase;color:#fff}
+#view-home .spotSeed small{font:var(--fw-bold) var(--fs-3xs)/1.2 var(--mono);letter-spacing:.06em;color:var(--muted)}
+#view-home .spotSeed.champ{border-color:var(--signal);box-shadow:inset 0 0 0 1px var(--signal)}
+#view-home .spotSeed.champ small{color:var(--signal)}
+#view-home .spotRest{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;justify-items:center}
+#view-home .spotLogo{display:block;object-fit:contain;flex:0 0 auto}
+#view-home .spotMono{display:grid;place-items:center;border-radius:50%;background:#172030;color:#c9d2dc;font:var(--fw-bold) var(--fs-xs)/1 var(--mono)}
+#view-home .spotPair{display:inline-flex;align-items:center;gap:var(--spot-pair);flex:0 0 auto}
+#view-home .spotPair i,#view-home .spotMatchRow>i{font:var(--fw-bold) var(--fs-3xs)/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#7b8798}
+#view-home .spotMatchRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--spot-gap)}
+#view-home .spotMatchRow>i{font-size:var(--fs-lg)}
+#view-home .spotSide{display:grid;justify-items:center;gap:8px;text-align:center}
+#view-home .spotSide b{font:var(--fw-bold) var(--fs-3xl)/1 var(--display);text-transform:uppercase;color:#fff}
+#view-home .spotSide small{font:var(--fw-semibold) var(--fs-xs)/1.2 var(--mono);color:var(--muted)}
+#view-home .spotChance{display:grid;gap:10px}
+#view-home .spotChance>span{display:flex;justify-content:space-between;align-items:baseline;font:var(--fw-bold) var(--fs-base)/1 var(--mono);color:#e7edf4}
+#view-home .spotChance .spotWin{color:var(--win)}
+#view-home .spotBar{height:10px;border-radius:5px;background:#26303d;overflow:hidden}
+#view-home .spotBar b{display:block;height:100%;background:var(--win)}
+#view-home .spotMarket small{font:var(--fw-semibold) var(--fs-sm)/1 var(--mono);color:var(--muted)}
+#view-home .spotThumbs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--spot-gap)}
+#view-home .spotThumb{min-height:68px;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;background:#121821;border:1px solid #222c3a;border-radius:10px;color:#e7edf4;cursor:pointer;touch-action:manipulation}
+#view-home .spotThumb[aria-selected="true"]{border-color:var(--signal);background:#16201a}
+#view-home .spotThumbText{display:grid;gap:6px;min-width:0}
+#view-home .spotThumb b{font:var(--fw-bold) var(--fs-base)/1.2 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-home .spotThumb b .spotRank{color:var(--muted);font-weight:var(--fw-semibold)}
+#view-home .spotThumb small{font:var(--fw-semibold) var(--fs-xs)/1.2 var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-home .spotWaiting .spotHero{min-height:440px}
+.siteFoot{margin:40px 0 8px;padding:20px 0 0;border-top:1px solid #1d2632;display:grid;gap:10px;color:var(--muted);font:var(--fw-medium) var(--fs-sm)/1.5 var(--mono)}
+.siteFootLinks{display:flex;flex-wrap:wrap;gap:8px 20px}
+.siteFootLinks a{color:#c9d2dc;text-decoration:none;min-height:24px;display:inline-flex;align-items:center}
+.siteFootLinks a:hover{color:var(--signal)}
+.siteFoot p{margin:0}
+@media(max-width:1180px){
+  #view-home .spotSlide{grid-template-columns:1fr;gap:28px;padding:32px}
+  #view-home .spotPanel{justify-self:stretch;max-width:none}
+  #view-home .spotThumbs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  #view-home{--spot-gap:12px;--spot-pair:8px}
+  #view-home .spotHero,#view-home .spotSlide,#view-home .spotWaiting .spotHero{min-height:0}
+  #view-home .spotWaiting .spotHero{min-height:520px}
+  #view-home .spotSlide{padding:24px 18px;gap:20px}
+  #view-home .spotTitle{font-size:var(--fs-6xl);margin:12px 0}
+  #view-home .spotLead{font-size:var(--fs-lg);margin-bottom:18px}
+  #view-home .spotActions .spotBtn{flex:1 1 auto;justify-content:center}
+  #view-home .spotPanel{padding:14px}
+  #view-home .spotSeeds{gap:8px}
+  #view-home .spotSeed{padding:12px 4px 10px}
+  #view-home .spotSeed .spotLogo{width:40px;height:40px}
+  #view-home .spotSeed b{font-size:var(--fs-base)}
+  #view-home .spotSeed small{font-size:var(--fs-3xs)}
+  #view-home .spotRest{gap:6px}
+  #view-home .spotRest .spotLogo{width:28px;height:28px}
+  #view-home .spotSide .spotLogo{width:72px;height:72px}
+  #view-home .spotSide b{font-size:var(--fs-2xl)}
+  #view-home .spotThumbs{grid-template-columns:1fr 1fr}
+  #view-home .spotThumb{padding:12px;gap:10px}
+  #view-home .spotThumb .spotPair{display:none}
+  #view-home .spotThumb b,#view-home .spotThumb small{white-space:normal}
+}
+
+/* Spotlight at mockup scale on wide screens (1211C): the banner runs edge to
+   edge under the top bar, the thumbnails overlap its foot, and "Featured
+   this week" follows with the same 16px step between every card. */
+#view-home .spotFeat{margin:8px 0 40px}
+#view-home .spotFeatHead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px}
+#view-home .spotFeatHead h2{margin:0;font:var(--fw-heavy) var(--fs-4xl)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}
+#view-home .spotFeatHead small{font:var(--fw-semibold) var(--fs-sm)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#view-home .spotFeatGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--spot-gap,16px)}
+#view-home .spotBig{display:grid;grid-template-columns:1fr 1fr;background:#121821;border:1px solid #222c3a;border-radius:14px;overflow:hidden}
+#view-home .spotBigArt{display:grid;place-items:center;padding:28px;background:radial-gradient(circle at 30% 40%,#1b2a14,transparent 70%),#172030}
+#view-home .spotBigArt .spotPair{gap:26px}
+#view-home .spotBigArt .spotPair i{font:var(--fw-heavy) var(--fs-5xl)/1 var(--display);color:#5d6878;letter-spacing:0}
+#view-home .spotBigBody{padding:28px 30px;display:flex;flex-direction:column;gap:14px}
+#view-home .spotBig h3{margin:0;font:var(--fw-heavy) var(--fs-6xl)/.95 var(--display);text-transform:uppercase;color:#fff}
+#view-home .spotFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#view-home .spotFacts div{background:#0c1118;border:1px solid #222c3a;border-radius:9px;padding:12px;min-width:0}
+#view-home .spotFacts small{display:block;font:var(--fw-bold) var(--fs-3xs)/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-home .spotFacts b{display:block;margin:6px 0 2px;font:var(--fw-heavy) var(--fs-4xl)/1.1 var(--display);color:#fff}
+#view-home .spotFacts span{font:var(--fw-semibold) var(--fs-xs)/1 var(--mono);color:var(--muted)}
+#view-home .spotBtnSmall{min-height:40px;padding:0 14px;font-size:var(--fs-xs);align-self:flex-start;margin-top:auto}
+#view-home .spotSideList{display:grid;gap:12px;align-content:start}
+#view-home .spotCard,#view-home .spotRec{display:flex;align-items:center;gap:14px;padding:16px 18px;background:#121821;border:1px solid #222c3a;border-radius:12px;color:#e7edf4;text-align:left;cursor:pointer;min-height:72px}
+#view-home .spotCard:hover,#view-home .spotRec:hover,#view-home .spotThumb:hover{border-color:#3c4a24}
+#view-home .spotCard:focus-visible,#view-home .spotRec:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+#view-home .spotCardText{display:grid;gap:5px;min-width:0}
+#view-home .spotCardText b{font:var(--fw-bold) var(--fs-lg)/1.25 var(--sans)}
+#view-home .spotCardText b .spotRank{color:var(--muted);font-weight:var(--fw-semibold)}
+#view-home .spotCardText small{font:var(--fw-semibold) var(--fs-xs)/1 var(--mono);color:var(--muted)}
+#view-home .spotCardPct{margin-left:auto;font:var(--fw-bold) var(--fs-xl)/1 var(--mono);color:var(--win)}
+#view-home .spotRec{align-items:baseline}
+#view-home .spotRec b{font:var(--fw-heavy) var(--fs-5xl)/1 var(--display);color:#fff}
+#view-home .spotRec span{font:var(--fw-semibold) var(--fs-sm)/1.4 var(--mono);color:var(--muted)}
+@media(min-width:701px){
+  #view-home .spot{margin-top:-16px}
+  #view-home .spotHero{margin:0 calc(-1 * var(--topPad));padding:0 var(--topPad);min-height:500px;border:0;border-radius:0}
+  #view-home .spotSlide{min-height:500px;grid-template-columns:minmax(0,620px) minmax(0,1fr);padding:0 0 58px}
+  #view-home .spotTitle{font-size:calc(var(--fs-6xl) * 1.85);margin:18px 0}
+  #view-home .spotPanel{max-width:600px;padding:22px 24px}
+  #view-home .spotThumbs{position:relative;z-index:2;margin-top:-74px}
+}
+@media(min-width:701px) and (max-width:1180px){
+  #view-home .spotSlide{grid-template-columns:1fr;padding:32px 0 90px}
+  #view-home .spotTitle{font-size:var(--fs-6xl)}
+  #view-home .spotFeatGrid,#view-home .spotBig{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  #view-home .spotFeatGrid,#view-home .spotBig{grid-template-columns:1fr}
+  #view-home .spotBigArt .spotLogo{width:84px;height:84px}
+  #view-home .spotBig h3{font-size:var(--fs-5xl)}
+  #view-home .spotBigBody{padding:20px}
+  #view-home .spotFacts b{font-size:var(--fs-2xl)}
+}
+
+/* Top bar (1211C): on screens wider than a phone the side rail and the thin
+   strip become one two-tier bar, the store-front layout of the Spotlight
+   mockup. Tier 1: the mark, the pages by name, account and alerts. Tier 2:
+   the FOOTBALL / BASKETBALL tabs and a team search. Same elements and ids as
+   before, laid out differently, so every script that drives the rail and the
+   strip keeps working. Phones keep the strip and the bottom bar. */
+.sportChips,.teamFind,.ls-promise{display:none}
+.tier2Left{display:contents}
+@media(min-width:701px){
+  body{--topPad:max(24px,calc((100vw - 1360px) / 2));--brandW:330px}
+  body .app,body .app.noinsight,body .app.gamesWide{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:84px 56px minmax(0,1fr);grid-template-areas:"strip strip" "strip strip" "main insight"}
+  body .app .insight{width:clamp(288px,22vw,320px)}
+  body .app.noinsight .content,body .app.gamesWide .content{padding-left:var(--topPad);padding-right:var(--topPad)}
+  body .app .livestrip{display:grid;grid-template-columns:var(--brandW) auto minmax(0,1fr) auto auto;grid-template-rows:84px 56px;column-gap:0;padding:0 var(--topPad);background:linear-gradient(#0b1016,#070a0f);border-bottom:1px solid #1a2432;overflow:visible;white-space:nowrap}
+  body .app .livestrip::before{content:"";grid-row:2;grid-column:1/-1;align-self:stretch;position:static;width:auto;height:auto;margin:0 calc(-1 * var(--topPad));background:rgba(23,32,48,.9);border-top:1px solid #1a2432;z-index:0}
+  body .app .livestrip>*{position:relative;z-index:1}
+  body .app .livestrip .sportSel,body .app .livestrip #strip{display:none}
+  body .app .ls-brand{grid-row:1;grid-column:1;justify-self:start;align-self:center;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;color:#fff;font:var(--fw-heavy) var(--fs-3xl)/1 var(--display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+  body .app .ls-brand .ls-logo{width:40px;height:40px;flex:0 0 40px;border-radius:8px}
+  body .app .ls-promise{display:block;grid-row:1;grid-column:4;align-self:center;margin-right:18px;font:var(--fw-medium) var(--fs-sm)/1 var(--mono);color:var(--muted)}
+  body .app .livestrip .topActions{grid-row:1;grid-column:5;justify-self:end;align-self:center;margin:0;display:flex;gap:8px}
+  /* tier 2 */
+  body .app .tier2Left{grid-row:2;grid-column:1/-1;justify-self:start;align-self:stretch;display:flex;align-items:stretch;gap:30px;min-width:0}
+  body .app .sportChips{display:flex;align-items:stretch;gap:26px;margin:10px 0}
+  body .app .sportChips button{flex:0 0 auto;min-height:0;margin-bottom:-10px;padding:0 0 7px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);font:var(--fw-bold) var(--fs-2xl)/1 var(--display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+  body .app .sportChips button:hover{color:#fff}
+  body .app .sportChips button[aria-pressed="true"]{color:var(--signal);border-bottom-color:var(--signal)}
+  body .app .teamFind{grid-row:2;grid-column:1/-1;justify-self:end;align-self:center;display:flex;width:clamp(200px,26vw,420px);height:40px;border:1px solid #2a3647;border-radius:5px;overflow:hidden;background:#0d131c}
+  body .app .teamFind input{flex:1;min-width:0;padding:0 14px;border:0;background:none;color:var(--text);font:var(--fw-medium) var(--fs-md)/1 var(--sans)}
+  body .app .teamFind input::placeholder{color:var(--faint);font-style:italic}
+  body .app .teamFind input:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
+  body .app .teamFind button{width:44px;border:0;background:var(--signal);display:grid;place-items:center;cursor:pointer}
+  body .app .teamFind svg{width:18px;height:18px;fill:none;stroke:#0b0f06;stroke-width:2.4;stroke-linecap:round}
+  /* the pages, by name, in tier 1 beside the mark */
+  body .app .sidebar{grid-area:strip;grid-row:1;align-self:center;justify-self:start;margin-left:calc(var(--topPad) + var(--brandW) + 16px);max-width:calc(100vw - 2 * var(--topPad) - var(--brandW) - 110px);width:auto;height:auto;flex-direction:row;align-items:center;gap:28px;padding:0;border:0;background:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;z-index:13}
+  body .app .sidebar::-webkit-scrollbar{display:none}
+  body .app .sidebar .navGroup{display:contents}
+  body .app .sidebar .navbtn{display:flex;width:auto;height:auto;min-height:40px;padding:8px 0;gap:0;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#c9d2dc;font:var(--fw-bold) var(--fs-3xl)/1 var(--display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+  body .app .sidebar .navbtn .lbl{font:inherit;letter-spacing:inherit;text-transform:inherit;opacity:1;width:auto;max-width:none;overflow:visible;text-overflow:clip}
+  body .app .sidebar .navbtn svg,body .app .sidebar .navbtn::before{display:none}
+  body .app .sidebar .navbtn[aria-pressed=true]{color:var(--signal);border-bottom-color:var(--signal);background:none}
+  body .app .sidebar .navbtn:hover{color:#fff;background:none}
+  body .app .sidebar .navbtn[data-section="home"],body .app .sidebar .navMore{display:none}
+  body .app .sidebar .navbtn:focus-visible,body .app .sportChips button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+}
+@media(min-width:701px) and (max-width:1600px){body .app .ls-promise{display:none}}
+/* Below 1500px the wordmark gives way to the mark, so the links stay large;
+   they step down only where eight would no longer fit. */
+@media(min-width:701px) and (max-width:1500px){
+  body{--brandW:44px}
+  body .app .ls-brand{font-size:0;gap:0}
+  body .app .sidebar{margin-left:calc(var(--topPad) + var(--brandW) + 32px)}
+}
+@media(min-width:961px) and (max-width:1139px){body .app .sidebar{gap:22px}body .app .sidebar .navbtn{font-size:var(--fs-2xl);letter-spacing:.04em}}
+@media(min-width:861px) and (max-width:960px){body .app .sidebar{gap:18px}body .app .sidebar .navbtn{font-size:var(--fs-xl);letter-spacing:.03em}}
+@media(min-width:761px) and (max-width:860px){body .app .sidebar{gap:16px}body .app .sidebar .navbtn{font-size:var(--fs-lg);letter-spacing:.02em}}
+@media(min-width:701px) and (max-width:760px){body .app .sidebar{gap:14px}body .app .sidebar .navbtn{font-size:var(--fs-md);letter-spacing:.02em}}
+/* The three blocks under the featured game (1211C): same top, same button,
+   buttons on one line at the foot, and the playoff seeds' names in full. */
+#view-home .gamesSideCol>.gamesRecord{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;gap:16px}
+#view-home .gamesSideCol>.gamesRecord>div{width:100%}
+#view-home .gamesSideCol>.gamesRecord>button{margin-top:auto;min-height:48px}
+#view-home .gamesSupportGrid .gamesSeeds b{font-size:var(--fs-lg);overflow:visible;text-overflow:clip;white-space:nowrap}

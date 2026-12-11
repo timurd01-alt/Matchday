@@ -362,6 +362,8 @@ jobs:
           cp index.html styles.css bracketology.css research-signals.css article-links.js translations.js updates.js legal.html qa.html roadmap.html manifest.json _site/
           cp robots.txt sitemap.xml _site/
           cp cfp_field_ncaaf.json _site/
+          # The Spotlight at the top of Home reads this (1211C).
+          python pipeline/build_welcome_feed.py _site/welcome_feed.json || echo "::warning::welcome feed was not built; Home simply opens without its Spotlight"
           # TRDLab owns this handoff. Missing data stays visibly unavailable.
           if [ -f bracketology_ncaam.json ]; then cp bracketology_ncaam.json _site/; fi
           # Program history on team pages (build_team_history.py; public-record facts).
