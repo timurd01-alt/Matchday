@@ -4342,42 +4342,42 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   #view-home .spotFacts b{font-size:var(--fs-2xl)}
 }
 
-/* Top bar (1211C): on screens wider than a phone the side rail and the thin
-   strip become one two-tier bar, the store-front layout of the Spotlight
-   mockup. Tier 1: the mark, the pages by name, account and alerts. Tier 2:
-   the FOOTBALL / BASKETBALL tabs and a team search. Same elements and ids as
-   before, laid out differently, so every script that drives the rail and the
-   strip keeps working. Phones keep the strip and the bottom bar. */
-.sportChips,.teamFind,.ls-promise{display:none}
+/* Top bar (1211C, two rows since 1211F): a thin utility row -- the mark,
+   the sport switch, Roadmap and How it works, account and alerts -- over the
+   page row, the pages by name and the team search, the way a store client's
+   menu bar sits over its tabs. Same elements and ids as before, laid out
+   differently, so every script that drives the rail and the strip keeps
+   working. Phones keep the strip and the bottom bar. */
+.sportChips,.teamFind,.ls-promise,.utilLinks{display:none}
 .tier2Left{display:contents}
 @media(min-width:701px){
-  body{--topPad:max(24px,calc((100vw - 1360px) / 2));--brandW:330px}
-  body .app,body .app.noinsight,body .app.gamesWide{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:84px 56px minmax(0,1fr);grid-template-areas:"strip strip" "strip strip" "main insight"}
+  body{--topPad:max(24px,calc((100vw - 1360px) / 2));--utilH:48px;--pageH:64px;--findW:0px}
+  body .app,body .app.noinsight,body .app.gamesWide{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:var(--utilH) var(--pageH) minmax(0,1fr);grid-template-areas:"strip strip" "strip strip" "main insight"}
   body .app .insight{width:clamp(288px,22vw,320px)}
   /* every page starts and ends where the top bar does (1211D) */
   body .app .content{padding-left:var(--topPad);padding-right:var(--topPad)}
-  body .app .livestrip{display:grid;grid-template-columns:var(--brandW) auto minmax(0,1fr) auto auto;grid-template-rows:84px 56px;column-gap:0;padding:0 var(--topPad);background:linear-gradient(#0b1016,#070a0f);border-bottom:1px solid #1a2432;overflow:visible;white-space:nowrap}
-  body .app .livestrip::before{content:"";grid-row:2;grid-column:1/-1;align-self:stretch;position:static;width:auto;height:auto;margin:0 calc(-1 * var(--topPad));background:rgba(23,32,48,.9);border-top:1px solid #1a2432;z-index:0}
+  body .app .livestrip{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:var(--utilH) var(--pageH);column-gap:0;padding:0 var(--topPad);background:#0b1016;border-bottom:1px solid #1a2432;overflow:visible;white-space:nowrap}
+  body .app .livestrip::before{content:"";grid-row:1;grid-column:1/-1;align-self:stretch;position:static;width:auto;height:auto;margin:0 calc(-1 * var(--topPad));background:#06090d;border-bottom:1px solid #1a2432;z-index:0}
   body .app .livestrip>*{position:relative;z-index:1}
   body .app .livestrip .sportSel,body .app .livestrip #strip{display:none}
-  body .app .ls-brand{grid-row:1;grid-column:1;justify-self:start;align-self:center;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;color:#fff;font:var(--fw-heavy) var(--fs-3xl)/1 var(--display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
-  body .app .ls-brand .ls-logo{width:40px;height:40px;flex:0 0 40px;border-radius:8px}
-  body .app .ls-promise{display:none;grid-row:1;grid-column:4;align-self:center;margin-right:18px;font:var(--fw-medium) var(--fs-sm)/1 var(--mono);color:var(--muted)}
-  body .app .livestrip .topActions{grid-row:1;grid-column:5;justify-self:end;align-self:center;margin:0;display:flex;gap:8px}
-  /* tier 2 */
-  body .app .tier2Left{grid-row:2;grid-column:1/-1;justify-self:start;align-self:stretch;display:flex;align-items:stretch;gap:30px;min-width:0}
-  body .app .sportChips{display:flex;align-items:stretch;gap:26px;margin:10px 0}
-  body .app .sportChips button{flex:0 0 auto;min-height:0;margin-bottom:-10px;padding:0 0 7px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);font:var(--fw-bold) var(--fs-2xl)/1 var(--display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
-  body .app .sportChips button:hover{color:#fff}
-  body .app .sportChips button[aria-pressed="true"]{color:var(--signal);border-bottom-color:var(--signal)}
-  body .app .teamFind{grid-row:2;grid-column:1/-1;justify-self:end;align-self:center;display:flex;width:clamp(200px,26vw,420px);height:40px;border:1px solid #2a3647;border-radius:5px;overflow:hidden;background:#0d131c}
+  /* utility row */
+  body .app .ls-brand{grid-row:1;grid-column:1;align-self:center;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:#fff;font:var(--fw-heavy) var(--fs-lg)/1 var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+  body .app .ls-brand .ls-logo{width:28px;height:28px;flex:0 0 28px;border-radius:6px}
+  body .app .tier2Left{grid-row:1;grid-column:2;align-self:stretch;display:flex;align-items:center;gap:22px;margin-left:32px;min-width:0}
+  body .app .sportChips,body .app .utilLinks{display:flex;align-items:center;gap:22px}
+  body .app .utilLinks{padding-left:22px;border-left:1px solid #222c3a}
+  body .app .sportChips button,body .app .utilLinks a{display:inline-flex;align-items:center;min-height:32px;padding:0;border:0;background:none;color:#9aa6b4;font:var(--fw-semibold) var(--fs-sm)/1 var(--sans);text-decoration:none;white-space:nowrap;cursor:pointer}
+  body .app .sportChips button:hover,body .app .utilLinks a:hover{color:#fff}
+  body .app .sportChips button[aria-pressed="true"]{color:var(--signal)}
+  body .app .ls-promise{display:none}
+  body .app .livestrip .topActions{grid-row:1;grid-column:4;justify-self:end;align-self:center;margin:0;display:flex;gap:8px}
+  body .app .teamFind{grid-row:2;grid-column:1/-1;justify-self:end;align-self:center;display:flex;width:var(--findW);height:40px;border:1px solid #2a3647;border-radius:5px;overflow:hidden;background:#0d131c}
   body .app .teamFind input{flex:1;min-width:0;padding:0 14px;border:0;background:none;color:var(--text);font:var(--fw-medium) var(--fs-md)/1 var(--sans)}
   body .app .teamFind input::placeholder{color:var(--faint);font-style:italic}
   body .app .teamFind input:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
   body .app .teamFind button{width:44px;border:0;background:var(--signal);display:grid;place-items:center;cursor:pointer}
   body .app .teamFind svg{width:18px;height:18px;fill:none;stroke:#0b0f06;stroke-width:2.4;stroke-linecap:round}
-  /* the pages, by name, in tier 1 beside the mark */
-  body .app .sidebar{grid-area:strip;grid-row:1;align-self:center;justify-self:start;margin-left:calc(var(--topPad) + var(--brandW) + 13px);max-width:calc(100vw - 2 * var(--topPad) - var(--brandW) - 110px);width:auto;height:auto;flex-direction:row;align-items:center;gap:28px;padding:0;border:0;background:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;z-index:13}
+  body .app .sidebar{grid-area:strip;grid-row:2;align-self:center;justify-self:start;margin-left:var(--topPad);max-width:calc(100vw - 2 * var(--topPad) - var(--findW) - 32px);width:auto;height:auto;flex-direction:row;align-items:center;gap:28px;padding:0;border:0;background:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;z-index:13}
   body .app .sidebar::-webkit-scrollbar{display:none}
   body .app .sidebar .navGroup{display:contents}
   body .app .sidebar .navbtn{display:flex;width:auto;height:auto;min-height:40px;padding:8px 0;gap:0;border:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-radius:0;background:none;color:#c9d2dc;font:var(--fw-bold) var(--fs-3xl)/1 var(--display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
@@ -4386,20 +4386,17 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   body .app .sidebar .navbtn[aria-pressed=true]{color:var(--signal);border-bottom-color:var(--signal);background:none}
   body .app .sidebar .navbtn:hover{color:#fff;background:none}
   body .app .sidebar .navbtn[data-section="home"],body .app .sidebar .navMore{display:none}
-  body .app .sidebar .navbtn:focus-visible,body .app .sportChips button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  body .app .sidebar .navbtn:focus-visible,body .app .sportChips button:focus-visible,body .app .utilLinks a:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 }
-@media(min-width:701px) and (max-width:1600px){body .app .ls-promise{display:none}}
-/* Below 1500px the wordmark gives way to the mark, so the links stay large;
-   they step down only where eight would no longer fit. */
-@media(min-width:701px) and (max-width:1500px){
-  body{--brandW:44px}
-  body .app .ls-brand{font-size:0;gap:0}
-  body .app .sidebar{margin-left:calc(var(--topPad) + var(--brandW) + 36px)}
-}
-@media(min-width:961px) and (max-width:1139px){body .app .sidebar{gap:22px}body .app .sidebar .navbtn{font-size:var(--fs-2xl);letter-spacing:.04em}}
-@media(min-width:861px) and (max-width:960px){body .app .sidebar{gap:18px}body .app .sidebar .navbtn{font-size:var(--fs-xl);letter-spacing:.03em}}
-@media(min-width:761px) and (max-width:860px){body .app .sidebar{gap:16px}body .app .sidebar .navbtn{font-size:var(--fs-lg);letter-spacing:.02em}}
-@media(min-width:701px) and (max-width:760px){body .app .sidebar{gap:14px}body .app .sidebar .navbtn{font-size:var(--fs-md);letter-spacing:.02em}}
+/* The search sits in the utility row, so the pages keep the whole page row;
+   Roadmap and How it works stay in the footer below 960px. */
+@media(min-width:701px){body .app .teamFind{grid-row:1;grid-column:3;width:clamp(170px,22vw,300px);height:32px;margin:0 16px}body .app .teamFind button{width:36px}}
+@media(min-width:701px) and (max-width:960px){body .app .utilLinks{display:none}}
+@media(min-width:701px) and (max-width:820px){body .app .ls-brand{font-size:0;gap:0}body .app .tier2Left{margin-left:20px}}
+@media(min-width:891px) and (max-width:1059px){body .app .sidebar{gap:22px}body .app .sidebar .navbtn{font-size:var(--fs-2xl);letter-spacing:.04em}}
+@media(min-width:801px) and (max-width:890px){body .app .sidebar{gap:18px}body .app .sidebar .navbtn{font-size:var(--fs-xl);letter-spacing:.03em}}
+@media(min-width:731px) and (max-width:800px){body .app .sidebar{gap:16px}body .app .sidebar .navbtn{font-size:var(--fs-lg);letter-spacing:.02em}}
+@media(min-width:701px) and (max-width:730px){body .app .sidebar{gap:14px}body .app .sidebar .navbtn{font-size:var(--fs-md);letter-spacing:.02em}}
 /* The three blocks under the featured game (1211C): same top, same button,
    buttons on one line at the foot, and the playoff seeds' names in full. */
 #view-home .gamesSideCol>.gamesRecord{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;gap:16px}
