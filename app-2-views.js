@@ -1171,7 +1171,9 @@ function rsShortName(name){
   // A name with no nickname ("Michigan State", "Texas Tech") keeps its last
   // word: it is part of the school's name, not a mascot.
   if(/^(State|St\.?|Tech|A&M|Southern|Christian|Atlantic|International|Carolina|Kentucky|Illinois|Michigan|Mississippi|Florida|Texas|Virginia|Dakota|Forest|Dominion|Dame|Miss|Force|Madison|Tennessee|Houston|College|Citadel|Monroe|Mexico|Alabama|Georgia|Utah|Arizona|Iowa|Ohio|Colorado|Indiana|Kansas|Louisiana|Oklahoma|Oregon|Washington|Wisconsin|Nevada|Idaho|Montana|Arkansas|Missouri|Maine|Island|Jersey|York|Orleans|Diego|Jose|Francisco|Antonio|Paso|Beach|Valley|Peay|Morris|Point|Lafayette|Green|\(OH\)|\(FL\)|\(PA\))$/.test(parts[parts.length-1]))return s;
-  return parts.length>1?parts.slice(0,-1).join(' '):s;
+  // "St. Bonaventure" has no nickname to drop: cutting it leaves "St." (1211E).
+  const cut=parts.slice(0,-1).join(' ');
+  return parts.length>1&&!/\.$/.test(cut)?cut:s;
 }
 /* Every Research panel says what kind of number it holds. Live reads move
    until kickoff; "only" figures use this season's games; blended ones are

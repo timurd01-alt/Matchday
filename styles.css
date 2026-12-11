@@ -4377,10 +4377,10 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   body .app .teamFind button{width:44px;border:0;background:var(--signal);display:grid;place-items:center;cursor:pointer}
   body .app .teamFind svg{width:18px;height:18px;fill:none;stroke:#0b0f06;stroke-width:2.4;stroke-linecap:round}
   /* the pages, by name, in tier 1 beside the mark */
-  body .app .sidebar{grid-area:strip;grid-row:1;align-self:center;justify-self:start;margin-left:calc(var(--topPad) + var(--brandW) + 16px);max-width:calc(100vw - 2 * var(--topPad) - var(--brandW) - 110px);width:auto;height:auto;flex-direction:row;align-items:center;gap:28px;padding:0;border:0;background:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;z-index:13}
+  body .app .sidebar{grid-area:strip;grid-row:1;align-self:center;justify-self:start;margin-left:calc(var(--topPad) + var(--brandW) + 13px);max-width:calc(100vw - 2 * var(--topPad) - var(--brandW) - 110px);width:auto;height:auto;flex-direction:row;align-items:center;gap:28px;padding:0;border:0;background:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;z-index:13}
   body .app .sidebar::-webkit-scrollbar{display:none}
   body .app .sidebar .navGroup{display:contents}
-  body .app .sidebar .navbtn{display:flex;width:auto;height:auto;min-height:40px;padding:8px 0;gap:0;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#c9d2dc;font:var(--fw-bold) var(--fs-3xl)/1 var(--display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+  body .app .sidebar .navbtn{display:flex;width:auto;height:auto;min-height:40px;padding:8px 0;gap:0;border:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-radius:0;background:none;color:#c9d2dc;font:var(--fw-bold) var(--fs-3xl)/1 var(--display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
   body .app .sidebar .navbtn .lbl{font:inherit;letter-spacing:inherit;text-transform:inherit;opacity:1;width:auto;max-width:none;overflow:visible;text-overflow:clip}
   body .app .sidebar .navbtn svg,body .app .sidebar .navbtn::before{display:none}
   body .app .sidebar .navbtn[aria-pressed=true]{color:var(--signal);border-bottom-color:var(--signal);background:none}
@@ -4394,7 +4394,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 @media(min-width:701px) and (max-width:1500px){
   body{--brandW:44px}
   body .app .ls-brand{font-size:0;gap:0}
-  body .app .sidebar{margin-left:calc(var(--topPad) + var(--brandW) + 32px)}
+  body .app .sidebar{margin-left:calc(var(--topPad) + var(--brandW) + 36px)}
 }
 @media(min-width:961px) and (max-width:1139px){body .app .sidebar{gap:22px}body .app .sidebar .navbtn{font-size:var(--fs-2xl);letter-spacing:.04em}}
 @media(min-width:861px) and (max-width:960px){body .app .sidebar{gap:18px}body .app .sidebar .navbtn{font-size:var(--fs-xl);letter-spacing:.03em}}
@@ -4426,8 +4426,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 @media(min-width:701px) and (max-width:1299px){#view-home .spotThumbText>b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}}
 /* Your team (1211D): a short story sits above one full-width row of tiles,
    so neither half of the card is left empty; the picker matches the inputs. */
-#view-home .homeYourChanged:has(.homeYourTiles.one){grid-template-columns:minmax(0,1fr)}
-#view-home .homeYourTiles.one{grid-template-columns:repeat(var(--t),minmax(0,1fr))}
 #view-home .homeYourEmpty .favAdd{width:clamp(220px,26vw,360px);height:44px;padding:0 14px;border:1px solid #2a3647;border-radius:8px;background:#0d131c;color:var(--text);font:var(--fw-medium) var(--fs-md)/1 var(--sans)}
 #view-home .homeYourEmpty .favAdd:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 /* Every page opens below the top bar, its subtabs included (1211D). */
@@ -4436,3 +4434,44 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   body .app .content>.view:not(#view-home){padding-top:28px}
   body .app .content>#subnav:not([hidden])~.view{padding-top:4px}
 }
+/* Home, both sports alike (1211E). Model vs the market: six cards, three
+   across, the same card as Featured this week's. */
+.homeDiffs{margin-top:var(--spot-gap,16px)}
+.homeDiffs .spotFeatHead{align-items:center}
+.homeDiffsAll{min-height:40px}
+.homeDiffGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--spot-gap,16px)}
+.homeDiff .spotPair{display:flex;align-items:center;gap:var(--spot-pair,12px);flex:0 0 auto}
+.homeDiff .spotPair i{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);color:var(--muted);font-style:normal;text-transform:uppercase}
+.homeDiff .teamMark{width:40px;height:40px;flex:0 0 40px;border-radius:8px}
+.homeDiff .teamMark img{width:32px;height:32px}
+.homeDiff .spotCardText b,.homeDiff .spotCardText small{white-space:normal;overflow-wrap:anywhere}
+.homeDiff .spotCardText small{line-height:1.3}
+#view-home .homeDiffs+.gamesSupportGrid{margin-top:var(--spot-gap,16px)}
+@media(max-width:1180px){.homeDiffGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.homeDiffGrid{grid-template-columns:minmax(0,1fr)}}
+/* Seeds: one row style in both sports, region last. */
+#view-home .gamesSeeds li{gap:10px}
+.gamesSeedRegion{margin-left:auto;font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#view-home .homeBasketballSeeds{min-height:0}
+/* Your team: the story across the top, its games side by side, then one
+   full-width row of tiles, whatever the number of games. */
+#view-home .homeYourChanged{grid-template-columns:minmax(0,1fr)}
+#view-home .homeYourChanged .homeYourStory ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 28px}
+#view-home .homeYourTiles{grid-template-columns:repeat(var(--t),minmax(0,1fr))}
+@media(max-width:960px){#view-home .homeYourTiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#view-home .homeYourTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Model vs the market cards, tighter marks so both lines fit (1211E); the
+   cards below keep the same 16px gutter as every card grid on Home. */
+.homeDiff{gap:12px;padding:14px 16px}
+.homeDiff .spotPair{gap:6px}
+.homeDiff .spotPair i{display:none}
+.homeDiff .teamMark{width:34px;height:34px;flex-basis:34px}
+.homeDiff .teamMark img{width:28px;height:28px}
+#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol{column-gap:var(--spot-gap,16px)!important;row-gap:var(--spot-gap,16px)!important}
+@media(max-width:700px){
+  #view-home .gamesSideCol>.gamesRecord>button,#view-home .homeDiffsAll{align-self:stretch;width:100%;justify-content:center}
+  #view-home .homeDiffs .spotFeatHead{flex-wrap:wrap}
+  #view-home .gamesSupportGrid>.gamesSideCol>.gamesRecord.gamesRecord{padding:18px!important}
+}
+.homeDiff .spotCardText small>span{display:inline-block;white-space:nowrap}
+@media(max-width:700px){.homeDiff{padding:12px 14px}.homeDiff .teamMark{width:30px;height:30px;flex-basis:30px}.homeDiff .teamMark img{width:24px;height:24px}}
