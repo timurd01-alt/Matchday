@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1210D",
+  "tag": "Fix",
+  "title": "CFP bracket challenge fits every screen",
+  "items": [
+   "The two-sided bracket now appears only when there is room for it. On narrower screens the bracket runs left to right, so cards no longer overlap or cut off team names and percentages.",
+   "Game headers show a shorter date, empty slots no longer show a stray dot, and the tiebreaker label stays on one line.",
+   "Connector lines redraw whenever the bracket changes size, not only when the window does."
+  ]
+ },
+ {
   "date": "Build 1210C",
   "tag": "Feature",
   "title": "Where to watch",

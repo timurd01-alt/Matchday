@@ -157,9 +157,10 @@
 .cfpxLock{font:var(--fw-medium) var(--fs-xs) var(--mono);color:var(--muted);margin-right:6px}
 .cfpxGhost{font:var(--fw-semibold) var(--fs-xs) var(--sans);color:var(--text);background:none;border:1px solid var(--line2);border-radius:6px;padding:7px 12px;min-height:32px;cursor:pointer}
 .cfpxGhost:hover{border-color:var(--signal);color:var(--signal)}
-.cfpxTree{position:relative;display:grid;gap:14px 26px;align-items:center;
+.cfpxTree{position:relative;display:grid;gap:14px 20px;align-items:center;
   grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr) repeat(3,minmax(0,1fr));
   grid-template-areas:"fa qa sa champ sb qc fc" "fa qa sa champ sb qc fc" "fb qb sa fin sb qd fd" "fb qb sa save sb qd fd"}
+.cfpxTree>*{min-width:0}
 .cfpxLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .cfpxLines path{fill:none;stroke:var(--line2);stroke-width:2;stroke-linejoin:round}
 .cfpxLines path.isLit{stroke:color-mix(in srgb,var(--signal) 70%,var(--line2))}
@@ -171,7 +172,7 @@
 .cfpxPts{color:var(--muted)}
 .cfpxPts.isRight{color:var(--win)}.cfpxPts.isWrong{color:var(--loss)}
 .cfpxLive{color:var(--signal)}
-.cfpxTeam{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:5px 8px;border:1px solid transparent;border-radius:7px;background:var(--bg2);color:var(--text);font:var(--fw-semibold) var(--fs-sm) var(--sans);text-align:left}
+.cfpxTeam{display:flex;align-items:center;gap:7px;width:100%;min-width:0;min-height:40px;padding:5px 7px;border:1px solid transparent;border-radius:7px;background:var(--bg2);color:var(--text);font:var(--fw-semibold) var(--fs-sm) var(--sans);text-align:left}
 button.cfpxTeam{cursor:pointer}
 button.cfpxTeam:hover{border-color:var(--line2);background:color-mix(in srgb,var(--signal) 6%,var(--bg2))}
 .cfpxTeam.isPick{border-color:var(--signal);background:color-mix(in srgb,var(--signal) 14%,var(--bg2))}
@@ -252,11 +253,11 @@ button.cfpxTeam:hover{border-color:var(--line2);background:color-mix(in srgb,var
 .cfpxPromoIcon{width:22px;height:34px;flex:0 0 26px;fill:none;stroke:var(--signal);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .cfpxPromoGo{font:var(--fw-bold) var(--fs-xs) var(--mono);color:var(--signal);white-space:nowrap}
 .cfpxPromo:hover{border-color:var(--signal)}
-@container (max-width:1080px){
+@container (max-width:1500px){
   .cfpxTree{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.15fr);gap:12px 24px;
     grid-template-areas:"fa qa sa champ" "fa qa sa champ" "fb qb sa champ" "fb qb sa fin" "fc qc sb fin" "fc qc sb save" "fd qd sb save" "fd qd sb save"}
 }
-@container (max-width:760px){
+@container (max-width:900px){
   .cfpxTree{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:none;gap:12px}
   .cfpxTree>*{grid-area:auto!important}
   .cfpxLines{display:none}
