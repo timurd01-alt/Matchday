@@ -294,23 +294,30 @@ function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH=
     // Season board that hid them read as broken to a player with ten picks in
     // and five still to be played (2026-11-15). Older servers send no
     // `qualified`; everything they send already met the minimum.
-    const need=period==='week'?3:10,me=myHandle(),ranked=COMM_BOARD.filter(r=>r.qualified!==false);
+    const need=period==='week'?3:10,me=myHandle(),myPid=typeof myProfileId==='function'?myProfileId():'',ranked=COMM_BOARD.filter(r=>r.qualified!==false);
+    // A profile id identifies a player exactly; the handle is the fallback for
+    // a server that predates profiles.
+    const isMe=r=>myPid&&r.pid?r.pid===myPid:r.handle===me;
     const waiting=COMM_BOARD.filter(r=>r.qualified===false);
     const rows=[...ranked.slice(0,10),...waiting.slice(0,Math.max(0,10-ranked.length))];
-    const mine=waiting.find(r=>r.handle===me);if(mine&&!rows.includes(mine))rows.push(mine);
-    const row=r=>{const rank=ranked.indexOf(r);return `<li class="${[r.handle===me?'me':'',rank<0?'provisional':''].filter(Boolean).join(' ')}"${rank<0?` title="${need-r.graded} more graded pick${need-r.graded===1?'':'s'} to be ranked"`:''}><span>${rank<0?'–':rank+1}</span><b>${esc(r.handle)}</b><em>${r.hits}–${Math.max(0,r.graded-r.hits)}</em></li>`};
+    const mine=waiting.find(isMe);if(mine&&!rows.includes(mine))rows.push(mine);
+    const nameOf=r=>typeof profileNameLink==='function'?profileNameLink(r.name||r.handle,r.pid):`<b>${esc(r.name||r.handle)}</b>`;
+    const row=r=>{const rank=ranked.indexOf(r);return `<li class="${[isMe(r)?'me':'',rank<0?'provisional':''].filter(Boolean).join(' ')}"${rank<0?` title="${need-r.graded} more graded pick${need-r.graded===1?'':'s'} to be ranked"`:''}><span>${rank<0?'–':rank+1}</span>${nameOf(r)}<em>${r.hits}–${Math.max(0,r.graded-r.hits)}</em></li>`};
     h+=`<ol class="commBoard">${rows.map(row).join('')}</ol>`;
     if(rows.some(r=>r.qualified===false))h+=`<p class="commBoardNote">Ranked from ${need} graded picks${period==='week'?' this week':''}; players marked – are still qualifying.</p>`;
   }
-  h+=`<p class="commYou">You are <b>${esc(myHandle()||'')}</b> · ${s.you}–${Math.max(0,(s.n||0)-s.you)}${canReshuffleHandle()?` · <button type="button" class="gamesTextLink" onclick="reshuffleHandle()">new name</button>`:''}</p>${renderAccountRow()}</section>`;
+  // A chosen name is changed on the profile; an assigned one can still be redrawn.
+  const shown=typeof myShownName==='function'?myShownName():myHandle(),chosen=shown&&shown!==myHandle();
+  h+=`<p class="commYou">You are <button type="button" class="profLink" onclick="openMyProfile()">${esc(shown||'')}</button> · ${s.you}–${Math.max(0,(s.n||0)-s.you)} · ${chosen||!canReshuffleHandle()?'':`<button type="button" class="gamesTextLink" onclick="reshuffleHandle()">new name</button> · `}<button type="button" class="gamesTextLink" onclick="openMyProfile()">${chosen?'edit profile':'choose your own'}</button></p>${renderAccountRow()}</section>`;
   // Recent activity.
   const byId=new Map((DATA.matches||[]).map(m=>[String(m.id),m]));
   const items=(COMM_ACTIVITY||[]).map(it=>{
-    if(it.kind==='day')return `<li><b>${esc(it.handle)}</b> went ${it.wins}–${it.losses} yesterday<small>${commAgo(it.at)}</small></li>`;
+    const who=typeof profileNameLink==='function'?profileNameLink(it.name||it.handle,it.pid):`<b>${esc(it.name||it.handle)}</b>`;
+    if(it.kind==='day')return `<li>${who} went ${it.wins}–${it.losses} yesterday<small>${commAgo(it.at)}</small></li>`;
     // A finished game has left the slate; the server sends its teams.
     const m=byId.get(String(it.matchId)),home=m?.home?.name||it.home,away=m?.away?.name||it.away;if(!home||!away)return '';
     const team=it.pick==='h'?home:it.pick==='a'?away:'a draw',other=it.pick==='h'?away:home;
-    return `<li><b>${esc(it.handle)}</b> picked ${esc(team)} over ${esc(other)}<small>${commAgo(it.at)}</small></li>`;
+    return `<li>${who} picked ${esc(team)} over ${esc(other)}<small>${commAgo(it.at)}</small></li>`;
   }).filter(Boolean);
   h+=`<section class="commBox" aria-labelledby="commActTitle"><div class="commHead"><h2 id="commActTitle">Recent activity</h2></div>${COMM_ACTIVITY===null?'<div class="empty">Loading…</div>':items.length?`<ul class="commFeed">${items.slice(0,12).join('')}</ul>`:'<div class="empty">No picks yet this week. Be the first.</div>'}</section>`;
   h+=`</aside></div>`;

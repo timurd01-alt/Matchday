@@ -985,6 +985,8 @@ const PAGE_TAGS={
   results:()=>'Final scores',
   bracket:()=>'Playoff projection',
   community:()=>'Picks & polls',
+  players:()=>'Every player',
+  profile:()=>PROFILE_PID?'Player':'Yours',
   insights:()=>'Model recaps',
   customize:()=>'Saved in this browser',
 };
@@ -1015,7 +1017,7 @@ function viewIsReusable(v){
   return !!(stamp&&host&&host.firstChild&&stamp.epoch===VIEW_EPOCH&&stamp.data===DATA&&stamp.lang===LANG&&stamp.sport===DATA_FILE&&Date.now()-stamp.at<(VIEW_REUSE_MS[v]||VIEW_REUSE_DEFAULT_MS));
 }
 function renderViewChrome(){renderWelcome();highlightFavoriteRows();applyStaticI18n();tagPageHead()}
-const VIEW_RENDERERS={home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),community:()=>renderCommunity()};
+const VIEW_RENDERERS={home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile()};
 function stampView(v){const stamp={epoch:VIEW_EPOCH,data:DATA,lang:LANG,sport:DATA_FILE,at:Date.now()};VIEW_STAMPS[v]=stamp;
   // renderGroups() builds Rankings and Conference standings together (it moves
   // the conference tables into #view-standings), so either visit builds both.
@@ -1047,9 +1049,12 @@ function syncViewLocation(v,mode='push'){
   const url=new URL(window.location.href),publicName=VIEW_PUBLIC_NAMES[safeView(v)]||safeView(v),sport=currentSportKey();
   // One team in the Teams view has an address of its own (app-teams.js).
   const team=safeView(v)==='teams'?(window.TEAM_SLUG||''):'';
-  if(url.searchParams.get('view')===publicName&&url.searchParams.get('sport')===sport&&(url.searchParams.get('team')||'')===team)return;
+  // So does one player's profile (app-profile.js); your own has none.
+  const pid=safeView(v)==='profile'&&typeof PROFILE_PID!=='undefined'?PROFILE_PID:'';
+  if(url.searchParams.get('view')===publicName&&url.searchParams.get('sport')===sport&&(url.searchParams.get('team')||'')===team&&(url.searchParams.get('p')||'')===pid)return;
   url.searchParams.set('view',publicName);if(sport)url.searchParams.set('sport',sport);url.searchParams.delete('match');
   if(team)url.searchParams.set('team',team);else url.searchParams.delete('team');
+  if(pid)url.searchParams.set('p',pid);else url.searchParams.delete('p');
   // i counts the entries this visit has pushed, so the team view's Back
   // button knows whether there is an in-app page to go back to.
   const i=(window.history.state?.i||0)+(mode==='replace'?0:1);

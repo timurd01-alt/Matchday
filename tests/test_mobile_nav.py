@@ -65,12 +65,14 @@ class MobileNavigationTests(unittest.TestCase):
         self.assertEqual(shared["groups"], ["groups"])
         self.assertEqual(shared["standings"], ["standings"])
         self.assertEqual(shared["news"], ["news", "learn"])
-        for sec in ("teams", "score", "bracket", "community"):
+        for sec in ("teams", "score", "bracket"):
             self.assertEqual(shared[sec], [sec])
+        # Pick 'Em, the players directory and profiles share a button (1211Q).
+        self.assertEqual(shared["community"], ["community", "players", "profile"])
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         self.assertIn("const NAV_SECTIONS={home:['home','reactions'],matches:['matches','results'],"
                       "groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],"
-                      "bracket:['bracket'],community:['community']};", core)
+                      "bracket:['bracket'],community:['community','players','profile']};", core)
         # the old public names still resolve, so bookmarks keep working
         self.assertIn("games:'matches'", core)
         self.assertIn("rankings:'groups'", core)

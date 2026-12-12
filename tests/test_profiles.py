@@ -1,0 +1,133 @@
+"""Player profiles, chosen names and the Community tab (Build 1211Q).
+
+The owner asked (2026-12-11) for Steam-style profiles where people pick their
+own names, with a safeguard against offensive ones. These tests hold the
+parts that must not drift: the name filter, the option lists the browser and
+server share, and the rule that a profile never exposes its owner id (a device
+id is a credential: anyone holding one can pick as that guest).
+"""
+import pathlib
+import re
+import shutil
+import subprocess
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PROFILES = (ROOT / "api" / "_profiles.js").read_text(encoding="utf-8")
+NAMES = (ROOT / "api" / "_names.js").read_text(encoding="utf-8")
+BOARD = (ROOT / "api" / "leaderboard.js").read_text(encoding="utf-8")
+ACCOUNTS = (ROOT / "api" / "_accounts.js").read_text(encoding="utf-8")
+CLIENT = (ROOT / "app-profile.js").read_text(encoding="utf-8")
+
+
+def _server_list(name):
+    body = PROFILES[PROFILES.index(f"export const {name} = ["):]
+    body = body[body.index("[") + 1:body.index("];")]
+    return re.findall(r'"([^"]+)"', body)
+
+
+def _client_keys(name):
+    body = CLIENT[CLIENT.index(f"const {name}={{"):]
+    body = body[:body.index("};")]
+    # Top-level keys only: quoted ('mono-lime':) or bare (none:).
+    return re.findall(r"(?:^|[{,]\s*)'?([a-z][a-z0-9-]*)'?:", body)
+
+
+class SharedListsTests(unittest.TestCase):
+    def test_browser_and_server_offer_the_same_choices(self):
+        pairs = {
+            "AVATARS": "PROFILE_AVATARS", "FRAMES": "PROFILE_FRAMES",
+            "BACKDROPS": "PROFILE_BACKDROPS", "TAGLINES": "PROFILE_TAGLINES",
+            "SHOWCASES": "PROFILE_SHOWCASES",
+        }
+        for server, client in pairs.items():
+            keys = [k for k in _client_keys(client) if k not in {"label", "kind"}]
+            self.assertEqual(keys, _server_list(server), server)
+
+    def test_every_badge_the_server_awards_has_a_name_in_the_page(self):
+        awarded = re.findall(r'\["([a-z-]+)", ', PROFILES[PROFILES.index("export function badgesFor"):])
+        self.assertGreaterEqual(len(awarded), 8)
+        badges = CLIENT[CLIENT.index("const PROFILE_BADGES={"):CLIENT.index("const PROFILE_ICON_PATHS")]
+        for badge in awarded:
+            self.assertRegex(badges, rf"['\s{{]'?{re.escape(badge)}'?:\{{name:", badge)
+
+
+class PrivacyTests(unittest.TestCase):
+    def test_owner_ids_never_leave_the_server(self):
+        public = PROFILES[PROFILES.index("export function publicProfile"):]
+        self.assertNotIn("owner_id", public)
+        players = BOARD[BOARD.index("async function players(db)"):BOARD.index("export default async function handler")]
+        mapped = players[players.index("players: rows.rows.map"):]
+        self.assertNotIn("owner_id", mapped)
+        self.assertNotIn("device_id", mapped)
+
+    def test_profiles_follow_the_account_lifecycle(self):
+        self.assertIn('DELETE FROM profiles WHERE owner_id=$1", [ownerKey]', ACCOUNTS)
+        self.assertIn("DELETE FROM profiles WHERE owner_id LIKE 'mdx-%' AND last_seen_at < $1", ACCOUNTS)
+        self.assertIn("UPDATE profiles p SET owner_id=$1, handle=$2", ACCOUNTS)
+
+    def test_name_changes_are_rationed(self):
+        self.assertIn("`rename:${opaqueKey(owner.ownerId)}`, 86400000, 5", BOARD)
+        self.assertIn("CREATE UNIQUE INDEX IF NOT EXISTS profiles_name_key_idx", PROFILES)
+
+
+class PageTests(unittest.TestCase):
+    def test_profile_bundle_ships_and_loads_before_startup(self):
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("'app-profile.js','app-4-features.js'", index)
+        self.assertIn('href="profile.css?v=__BUILD__"', index)
+        deploy = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+        self.assertIn("app-profile.js", deploy)
+        self.assertIn("profile.css", deploy)
+
+    def test_typed_and_stored_text_is_escaped(self):
+        # Every player-supplied field passes through esc() before it is drawn.
+        for field in ("name", "team", "handle"):
+            raw = re.findall(r"\$\{(?:p|me|base|preview)\.%s\}" % field, CLIENT)
+            self.assertEqual(raw, [], field)
+
+
+@unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+class ServerLogicTests(unittest.TestCase):
+    def test_name_filter_levels_and_badges(self):
+        script = r"""
+import assert from 'node:assert/strict';
+const base='file://'+process.cwd().replace(/\\/g,'/')+'/';
+const n=await import(new URL('./api/_names.js', base).href);
+const p=await import(new URL('./api/_profiles.js', base).href);
+const ok=s=>n.checkName(s).ok;
+for (const s of ['Timurety','Big Red','Hancock','Dickerson','Analytics','Therapist Tom','Torpedo',
+  'Crisis Mode','Raccoon','Cocky Gamecock','Essex','Montenegro',"Sky's Limit",'OkState 4L',"D'Andre",
+  'Skunk','Peacock','Coach K','Mississippi','Classy','Sussex']) assert.ok(ok(s), s);
+for (const s of ['n1gg3r','N.I.G.G.E.R','niiigger','f4ggot','fagggot','Fag','sh1tposter','FUCKER','kike',
+  'K1KE','Hitler Fan','nazi','admin','Matchday Staff','matchday_official','MOD','d1ck','Big Dick 22',
+  'cumlord','rapist','kys','1488','White Power','kkkk','r3tard','tr4nny','ab','12345','<b>x</b>',
+  'hi\u{1F600}','Bo__b']) assert.ok(!ok(s), s);
+assert.equal(n.nameKey('Big Red'), n.nameKey('big_red'));
+assert.equal(n.isOffensive('Texas A&M'), false);
+assert.deepEqual([0,99,100,299,300,600,2960].map(x=>p.levelFor(x).level),[0,0,1,1,2,3,7]);
+assert.equal(p.longestRun([true,true,false,true,true,true]),3);
+const st={picks:30,graded:25,hits:16,bySport:{ncaaf:{graded:20},ncaam:{graded:5}},bestRun:5,bracket:null,verified:false,createdAt:Date.parse('2026-12-01')};
+assert.deepEqual(p.badgesFor(st),['rookie','ten','two-sport','hot-hand','sharp','founder']);
+const edit=p.parseProfileEdit({name:'  Big   Red ',avatar:'nope',frame:'neon',showcases:['form','form','x','team','record','badges'],team:'Texas A&M'});
+assert.ok(edit.ok);
+assert.equal(edit.fields.display_name,'Big Red');
+assert.equal(edit.fields.avatar,'mono-lime');
+assert.deepEqual(edit.fields.showcases,['form','team','record']);
+assert.equal(p.parseProfileEdit({name:'n1gg3r'}).field,'name');
+assert.equal(p.parseProfileEdit({team:'Nazi U'}).field,'team');
+const pub=p.publicProfile({owner_id:'mdx-secret123456',public_id:'AbCdEfGhIj',display_name:null,avatar:'team',frame:'none',backdrop:'night',tagline:'none',favorite_team:null,showcases:'record',created_at:1,last_seen_at:2},'Bo Jackson #3');
+assert.ok(!JSON.stringify(pub).includes('mdx-secret'));
+assert.equal(pub.name,'Bo Jackson #3');
+"""
+        path = ROOT / "tests" / "_profiles_check.mjs"
+        path.write_text(script, encoding="utf-8")
+        try:
+            result = subprocess.run(["node", str(path)], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        finally:
+            path.unlink(missing_ok=True)
+        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

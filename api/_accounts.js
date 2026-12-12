@@ -14,6 +14,7 @@
 
 import crypto from "node:crypto";
 import { Client } from "pg";
+import { ensureProfileSchema } from "./_profiles.js";
 
 export const PUBLIC_SITE_ORIGIN = process.env.PUBLIC_SITE_ORIGIN || "https://matchdayterminal.com";
 export const PUBLIC_DATA_ORIGIN = process.env.PUBLIC_DATA_ORIGIN || PUBLIC_SITE_ORIGIN;
@@ -262,6 +263,8 @@ export async function ensureSchema(db) {
         device_id VARCHAR(64),
         expires_at BIGINT NOT NULL
       )`);
+      // Player profiles (Build 1211N): see _profiles.js.
+      await ensureProfileSchema(db);
     })().catch(error => { schemaPromise = null; throw error; });
   }
   return schemaPromise;
@@ -380,6 +383,7 @@ export async function deleteAccount(db, ownerKey) {
     await db.query("BEGIN");
     await db.query("DELETE FROM verified_picks WHERE device_id=$1", [ownerKey]);
     await db.query("DELETE FROM cfp_brackets WHERE device_id=$1", [ownerKey]);
+    await db.query("DELETE FROM profiles WHERE owner_id=$1", [ownerKey]);
     await db.query("DELETE FROM sessions WHERE owner_key=$1", [ownerKey]);
     await db.query("DELETE FROM signin_codes WHERE owner_key=$1", [ownerKey]);
     await db.query("DELETE FROM account_identities WHERE owner_key=$1", [ownerKey]);
@@ -422,6 +426,10 @@ export async function purgeDormantAccounts(db) {
     "DELETE FROM cfp_brackets WHERE device_id LIKE 'mdx-%' AND updated_at < $1",
     [cutoff]
   );
+  await db.query(
+    "DELETE FROM profiles WHERE owner_id LIKE 'mdx-%' AND last_seen_at < $1",
+    [cutoff]
+  );
   return purged;
 }
 
@@ -448,6 +456,14 @@ export async function claimDevicePicks(db, ownerKey, deviceId, handle) {
     [ownerKey, handle, deviceId]
   );
   await db.query("DELETE FROM cfp_brackets WHERE device_id=$1", [deviceId]);
+  // The guest's profile (name, look, showcases) comes too, unless the account
+  // already has one of its own; its public link stays the same.
+  await db.query(
+    `UPDATE profiles p SET owner_id=$1, handle=$2
+     WHERE p.owner_id=$3 AND NOT EXISTS (SELECT 1 FROM profiles o WHERE o.owner_id=$1)`,
+    [ownerKey, handle, deviceId]
+  );
+  await db.query("DELETE FROM profiles WHERE owner_id=$1", [deviceId]);
   return moved.rowCount || 0;
 }
 
