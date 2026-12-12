@@ -3638,8 +3638,8 @@ a.lnGo{text-decoration:none}
 .homeWeekLink:hover{color:var(--text)}
 .homeWeekLink:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
 .homeWeekRecap{display:grid;gap:18px;padding:16px 2px 0}
-.homeWeekTiles,.homeWeekMovers{display:grid;gap:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
-.homeWeekTiles{background:none}
+/* Both boxes of Last week share the darker card grey (1211Q). */
+.homeWeekTiles,.homeWeekMovers{display:grid;gap:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2)}
 .homeWeekTiles{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
 .homeWeekTile,.homeWeekMovers>li{box-shadow:-1px 0 0 var(--line),0 -1px 0 var(--line)}
 .homeWeekTile{display:grid;align-content:start;gap:6px;min-width:0;padding:16px 20px}
