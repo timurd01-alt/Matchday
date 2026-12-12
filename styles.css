@@ -1261,8 +1261,6 @@ body.modalOpen{overflow:hidden}.matchModal{position:fixed;inset:0;z-index:99;dis
   .navbtn[aria-pressed=true]::before{top:6px;bottom:6px}
 }
 
-@media(min-width:921px) and (max-width:1180px){
-}
 
 .viewIntro{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-left:3px solid var(--signal);border-radius:12px;background:var(--panel);margin-bottom:var(--space-1)}
 .viewIntro .vhead{margin:0 0 var(--space-1);font-size:var(--fs-xl)}
@@ -1288,8 +1286,6 @@ body.modalOpen{overflow:hidden}.matchModal{position:fixed;inset:0;z-index:99;dis
    scroll inside it repaint ~2,900 elements, which is what felt laggy. */
 @keyframes modalBackdropIn{from{background:rgba(2,5,10,0)}to{background:rgba(2,5,10,.84)}}
 
-@media(max-width:920px){
-}
 
 @media(max-width:700px){
   .sidebar{overscroll-behavior-x:contain}
@@ -2811,7 +2807,7 @@ body{font-variant-numeric:tabular-nums}
 .homeBasketballSeeds li>span{display:grid;min-width:0;gap:2px}
 .homeBasketballSeeds li b{color:var(--text)}
 .homeBasketballSeeds small{font-size:var(--fs-xs)}
-@media(min-width:900px){#view-home .gamesSupportGrid{column-gap:clamp(24px,4vw,56px)}#view-home .gamesBracket>button{min-height:48px}}
+@media(min-width:900px){#view-home .gamesBracket>button{min-height:48px}}
 .gamesSeeds em{font-style:normal;width:16px;color:var(--signal);font-weight:var(--fw-bold)}
 .gamesSeeds b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:var(--fw-semibold)}
 .gamesSeeds .teamMark{width:26px;height:26px;flex:0 0 26px;overflow:hidden}.gamesSeeds .teamMark img{width:22px;height:22px;object-fit:contain}
@@ -3020,8 +3016,8 @@ button){text-transform:uppercase}
 #view-home .gamesDifferenceRows b{font-size:var(--fs-xl);font-weight:var(--fw-bold)}
 #view-home .gamesDifferenceRows strong{font-size:var(--fs-lg);font-weight:var(--fw-bold)}
 #view-home .gamesRecord strong{font-size:var(--fs-6xl);font-weight:var(--fw-bold)}
-#view-home .gamesSeeds em{font-family:var(--mono);font-style:normal}
-#view-home .gamesSeeds b{font-family:var(--sans);font-size:var(--fs-xl);font-weight:var(--fw-semibold)}
+
+
 #view-home :is(.gamesTextLink,.gamesRecord button,.gamesFeaturedButton>em){font-family:var(--mono);font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.08em;text-transform:uppercase}
 #view-home :is(.gamesFeaturedButton,.gamesRecord button){border-radius:var(--r)}
 
@@ -3083,7 +3079,7 @@ button){text-transform:uppercase}
 /* Match the 18px between the two Rankings cells (9px padding each). */
 #view-standings .gteam .pos{margin-inline-end:10px}
 /* A rank is a position, not a result or an action: one muted grey everywhere. */
-:is(.pollRank,.pollRanked .pollRank,.pos,.rsRank,.rsQuadRank,.gamesSeeds em,#view-home .gamesSeeds em){color:var(--muted)}
+:is(.pollRank,.pollRanked .pollRank,.pos,.rsRank,.rsQuadRank,.gamesSeeds em{color:var(--muted)}
 
 /* ---- phones ---------------------------------------------------------------- */
 @media(max-width:760px){
@@ -3400,12 +3396,12 @@ a.lnGo{text-decoration:none}
 #view-home .gdMarks{display:flex;font-style:normal}
 #view-home .gdMarks{gap:6px}
 #view-home .gdMarks .teamMark{width:34px;height:34px;flex:0 0 34px;border-radius:9px}
-#view-home .gamesNotable b{display:flex;align-items:center;gap:10px}
-#view-home .gamesNotable b .teamMark{width:30px;height:30px;flex:0 0 30px;border-radius:8px}
-#view-home .gamesNotable small{padding-left:40px}
+
+
+
 /* Home: the side column's first header line sits level with the differences header line. */
-#view-home .gamesSideCol>.gamesRecord:first-child{padding-top:0!important}
-#view-home .gamesSideCol>.gamesRecord>div>span:first-child{padding-bottom:9px}
+
+
 /* Home on phones: difference rows size to their text instead of a shared fixed height. */
 @media(max-width:700px){
   #view-home .gamesDifferences>.gamesDifferenceRows>button{flex:none;height:auto;min-height:0;padding:12px 0;gap:12px}
@@ -3524,12 +3520,11 @@ a.lnGo{text-decoration:none}
 
 
 /* Home with no model/market list: room below the divider above Public Record. */
-@media(min-width:900px){#view-home .gamesSupportGrid.noComparisons .gamesSideCol>.gamesRecord:first-child{padding-top:20px!important}}
 
 /* On phones the side column stacks under a divider, so its first section needs
    real space below that line; the 4px top padding only exists to align with
    the list beside it on desktop. */
-@media(max-width:899px){#view-home .gamesSideCol>.gamesRecord:first-child,.gamesSideCol>.gamesRecord:first-child{padding-top:18px!important}}
+@media(max-width:899px){.gamesSideCol>.gamesRecord:first-child{padding-top:18px!important}}
 
 /* Basketball defensive comparison uses the existing conference-bar layout. */
 .rsConfHead.rsDefenseBars,.rsConfRow.rsDefenseBars,
@@ -3778,20 +3773,10 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 /* Side blocks moved under the games list (balanceHomeSupport). */
 .gamesMainCol{display:flex;flex-direction:column;min-width:0}
 .gamesSideSpill:empty{display:none}
-#view-home .gamesSideSpill{margin-top:18px;border-top:1px solid var(--line)}
-#view-home .gamesSideSpill>.gamesRecord:first-child{padding-top:18px!important}
+
+
 #view-home .gamesMainCol>.gamesDifferences{align-self:stretch;flex:1 1 auto}
 /* A side block under the wide list spreads across it instead of hugging the left edge. */
-@media(min-width:761px){
-  #view-home .gamesSideSpill>.gamesRecord{flex-direction:row!important;align-items:flex-end!important;justify-content:space-between;gap:16px 28px}
-  #view-home .gamesSideSpill>.gamesRecord>div{flex:1 1 auto;min-width:0}
-  #view-home .gamesSideSpill>.gamesRecord>button{flex:0 0 auto;margin-top:0!important}
-  #view-home .gamesSideSpill .gamesNotable ul{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:28px}
-  #view-home .gamesSideSpill .gamesNotable li{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px}
-  #view-home .gamesSideSpill .gamesNotable li>em{grid-column:1/-1}
-  #view-home .gamesSideSpill .gamesNotable li>small{text-align:right}
-  #view-home .gamesSideSpill .gamesSeeds{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
 /* Wide week cells carry more instead of a gap in the middle: up to three
    market splits side by side, and each followed team's next game. The cell's
    own width decides (container queries), not the window's. */
@@ -4109,12 +4094,11 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 /* Build 1207B: a short model/market list (1-3 games, e.g. football's one game
    this week) no longer stretches beside the side column with a tall empty
    area. The list runs full width and the side blocks sit in a row under it. */
-#view-home .gamesSupportGrid.fewComparisons{grid-template-columns:minmax(0,1fr);row-gap:18px}
-#view-home .gamesSupportGrid.fewComparisons .gamesSideSpill{display:none}
-#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:clamp(24px,4vw,56px);align-items:stretch;padding-top:4px}
-#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol>.gamesRecord{padding:0 2px!important;border:0!important;margin:0}
-#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol>.gamesBracket{flex:none}
-@media(max-width:899px){#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol{row-gap:22px}#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol>.gamesRecord+.gamesRecord{border-top:1px solid var(--line)!important;padding-top:18px!important}}
+
+
+
+
+
 /* Build 1207C: when the only priced game is the featured game, the list is
    left out; a plain link to every game sits under the featured card. */
 #view-home .gamesFeaturedAll{display:inline-flex;align-items:center;gap:8px;margin-top:10px}
@@ -4365,27 +4349,22 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 @media(min-width:701px) and (max-width:730px){body .app .sidebar{gap:14px}body .app .sidebar .navbtn{font-size:var(--fs-md);letter-spacing:.02em}}
 /* The three blocks under the featured game (1211C): same top, same button,
    buttons on one line at the foot, and the playoff seeds' names in full. */
-#view-home .gamesSideCol>.gamesRecord{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;gap:16px}
-#view-home .gamesSideCol>.gamesRecord>div{width:100%}
-#view-home .gamesSideCol>.gamesRecord>button{margin-top:auto;min-height:48px}
-#view-home .gamesSupportGrid .gamesSeeds b{font-size:var(--fs-lg);overflow:visible;text-overflow:clip;white-space:nowrap}
+
+
+
+
 /* Home, alignment pass (1211D): the featured side cards share the big
    card's height, and the three blocks below are cards like everything above. */
 #view-home .spotSideList{grid-auto-rows:1fr;align-content:stretch}
-#view-home .gamesSupportGrid .gamesSideCol{gap:var(--spot-gap)}
-#view-home .gamesSupportGrid>.gamesSideCol>.gamesRecord.gamesRecord{padding:20px 22px!important;background:#0c1118;border:1px solid #222c3a!important;border-radius:12px}
-#view-home .gamesSideCol>.gamesRecord>div>span:first-child{padding:0 0 12px;border-bottom:1px solid #222c3a}
-#view-home .gamesSideCol>.gamesRecord>button{align-self:flex-start}
-#view-home .gamesSupportGrid .gamesSeeds{grid-template-columns:minmax(0,1fr);gap:10px}
+
+
+
+
+
 .gamesRecStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 0}
 .gamesRecStats div{display:grid;gap:6px;padding:10px 12px;border:1px solid #222c3a;border-radius:8px;background:#0d131c}
 .gamesRecStats dt{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .gamesRecStats dd{margin:0;font:var(--fw-bold) var(--fs-2xl)/1 var(--display);color:#fff}
-@media(max-width:899px){
-  #view-home .gamesSupportGrid>.gamesSideCol>.gamesRecord:nth-child(3):last-child{grid-column:1/-1}
-  #view-home .gamesSupportGrid>.gamesSideCol>.gamesRecord:nth-child(3):last-child .gamesSeeds{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:700px){#view-home .gamesSupportGrid>.gamesSideCol>.gamesRecord:nth-child(3):last-child .gamesSeeds{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:701px) and (max-width:1299px){#view-home .spotThumbText>b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}}
 /* Your team (1211D): a short story sits above one full-width row of tiles,
    so neither half of the card is left empty; the picker matches the inputs. */
@@ -4409,13 +4388,13 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .homeDiff .teamMark img{width:32px;height:32px}
 .homeDiff .spotCardText b,.homeDiff .spotCardText small{white-space:normal;overflow-wrap:anywhere}
 .homeDiff .spotCardText small{line-height:1.3}
-#view-home .homeDiffs+.gamesSupportGrid{margin-top:var(--spot-gap,16px)}
+
 @media(max-width:1180px){.homeDiffGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.homeDiffGrid{grid-template-columns:minmax(0,1fr)}}
 /* Seeds: one row style in both sports, region last. */
-#view-home .gamesSeeds li{gap:10px}
+
 .gamesSeedRegion{margin-left:auto;font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-#view-home .homeBasketballSeeds{min-height:0}
+
 /* Your team: the story across the top, its games side by side, then one
    full-width row of tiles, whatever the number of games. */
 #view-home .homeYourChanged{grid-template-columns:minmax(0,1fr)}
@@ -4430,11 +4409,11 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .homeDiff .spotPair i{display:none}
 .homeDiff .teamMark{width:34px;height:34px;flex-basis:34px}
 .homeDiff .teamMark img{width:28px;height:28px}
-#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol{column-gap:var(--spot-gap,16px)!important;row-gap:var(--spot-gap,16px)!important}
+
 @media(max-width:700px){
-  #view-home .gamesSideCol>.gamesRecord>button,#view-home .homeDiffsAll{align-self:stretch;width:100%;justify-content:center}
+  #view-home .homeDiffsAll{align-self:stretch;width:100%;justify-content:center}
   #view-home .homeDiffs .spotFeatHead{flex-wrap:wrap}
-  #view-home .gamesSupportGrid>.gamesSideCol>.gamesRecord.gamesRecord{padding:18px!important}
+  
 }
 .homeDiff .spotCardText small>span{display:inline-block;white-space:nowrap}
 @media(max-width:700px){.homeDiff{padding:12px 14px}.homeDiff .teamMark{width:30px;height:30px;flex-basis:30px}.homeDiff .teamMark img{width:24px;height:24px}}
@@ -4447,58 +4426,58 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
    line, so no button sits in a strip of its own, and each card holds the same
    shape of content -- four stat tiles, two call tiles, four seed rows -- so
    equal heights come from the content rather than from stretching. */
-#view-home .gamesSideCol>.gamesRecord{position:relative;justify-content:flex-start!important}
-#view-home .gamesSideCol>.gamesRecord>button{position:absolute;top:16px;right:22px;width:auto!important;height:auto;min-height:24px;padding:0!important;border:0!important;background:none!important;color:var(--signal);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
-#view-home .gamesSideCol>.gamesRecord>button:hover{text-decoration:underline}
-#view-home .gamesSideCol>.gamesRecord>div{display:flex;flex-direction:column;flex:1}
-#view-home .gamesSideCol>.gamesRecord>div>p{display:none}
-#view-home .gamesRecStats{grid-template-columns:1fr 1fr!important;flex:1;align-content:stretch}
-#view-home .gamesNotable ul{grid-template-columns:1fr;flex:1;grid-auto-rows:1fr}
-#view-home .gamesSupportGrid .gamesSeeds{grid-template-columns:1fr!important;flex:1;grid-auto-rows:1fr}
-#view-home .gamesSideCol>.gamesRecord>button{top:15px}
+
+
+
+
+
+
+
+
+
 #view-home .homeYourStory>p{display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;column-gap:6px;row-gap:4px}
 #view-home .homeYourStory>p>small{flex-basis:100%}
 /* A game card alone in its row: its two teams are two tiles sharing the row. */
 #view-home .homeStakesGrid>button.homeStakesGame:only-of-type>ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 /* Bigger, not boxed (1211G): the lower cards fill their height with larger
    logos, names and figures rather than with tiles inside the card. */
-#view-home .gamesRecStats{gap:0!important;border-top:1px solid var(--line)}
-#view-home .gamesRecStats>div{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:14px 0 0!important;border:0!important;background:none!important}
-#view-home .gamesRecStats dt{font-size:var(--fs-xs)!important}
-#view-home .gamesRecStats dd{font-size:var(--fs-4xl)!important;line-height:1}
-#view-home .gamesSideCol>.gamesRecord>div>strong{font-size:var(--fs-6xl)!important;line-height:1}
-#view-home .gamesNotable ul{gap:0!important}
-#view-home .gamesNotable li{align-content:center;gap:8px;padding:14px 0}#view-home .gamesNotable li:first-child{padding-top:4px}#view-home .gamesNotable li:last-child{padding-bottom:0}
-#view-home .gamesNotable li+li{border-top:1px solid var(--line)}
-#view-home .gamesNotable em{font-size:var(--fs-xs)}
-#view-home .gamesNotable b{font-size:var(--fs-3xl)}
-#view-home .gamesNotable small{font-size:var(--fs-md)}
-#view-home .gamesNotable .teamMark{width:52px!important;height:52px!important;flex:0 0 52px;padding:6px}#view-home .gamesNotable .teamMark img{width:100%!important;height:100%!important;object-fit:contain}
-#view-home .gamesSeeds{gap:0!important}
-#view-home .gamesSeeds li{display:flex;align-items:center;gap:16px;padding:9px 0!important;border:0!important;background:none!important}
-#view-home .gamesSeeds li+li{border-top:1px solid var(--line)}
-#view-home .gamesSeeds li:first-child{padding-top:2px!important}#view-home .gamesSeeds li:last-child{padding-bottom:0!important}
-#view-home .gamesSeeds .teamMark{width:44px!important;height:44px!important;flex:0 0 44px;padding:5px}#view-home .gamesSeeds .teamMark img{width:100%!important;height:100%!important;object-fit:contain}
-#view-home .gamesSeedRegion{margin-left:auto;font-size:var(--fs-sm)}
-#view-home .gamesNotable .teamMark{flex:0 0 52px!important;min-width:52px}
-#view-home .gamesSeeds .teamMark{width:48px!important;height:48px!important;flex:0 0 48px!important;min-width:48px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* A logo always fits inside its box, whatever its shape (1211G): wide marks
    such as UCLA or Ole Miss were cut off at the box edge. */
 .teamMark img{max-width:calc(100% - 4px)!important;max-height:calc(100% - 4px)!important;object-fit:contain}
 .bowlTeam{grid-template-columns:36px minmax(0,1fr) auto}
 .bowlTeam .teamMark{width:36px;height:36px;flex-basis:36px}
 .bowlTeam .teamMark img{width:30px;height:30px}
-#view-home .gamesSupportGrid .gamesSeeds b{font-size:var(--fs-2xl);font-weight:var(--fw-bold)}
-#view-home .gamesSupportGrid .gamesSeeds em{min-width:22px;font:normal var(--fw-bold) var(--fs-xl)/1 var(--display);color:var(--muted)}
-#view-home .gamesNotable small{padding-left:62px}
-#view-home .gamesSupportGrid .gamesSideCol>.gamesRecord>div>strong{font-size:var(--fs-6xl)!important}
-#view-home .gamesSupportGrid .gamesRecStats dd{font-size:var(--fs-5xl)!important}
-#view-home .gamesSupportGrid .gamesRecStats dt{font-size:var(--fs-sm)!important}
-#view-home .gamesSupportGrid .gamesRecStats>div{padding:0!important}
-#view-home .gamesSupportGrid .gamesRecStats>div:nth-child(n+3){border-top:1px solid var(--line)!important}
-#view-home .gamesSupportGrid .gamesRecStats{column-gap:16px!important;border-top:0}
-#view-home .gamesSupportGrid .gamesRecStats>div{padding:14px 0!important;border-radius:0!important}
-#view-home .gamesSupportGrid .gamesRecStats>div:nth-child(-n+2){border-top:1px solid var(--line)!important}
+
+
+
+
+
+
+
+
+
+
+
 /* Your team, bigger rather than boxed (1211G). What changed reads as columns
    split by rules, in larger type; the stat figures and a lone game card's
    teams are sized up to use their row. */
@@ -4544,9 +4523,9 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .homeYourChanged .homeYourStory>ul>li>small.homeYourPlays{font-size:var(--fs-sm)}
 @media(max-width:700px){#view-home .homeYourChanged .homeYourStory>p,#view-home .homeYourChanged .homeYourStory>ul>li{padding-left:17px;padding-right:17px}}
 /* Public record figures sized to their card (1211J). */
-#view-home .gamesSupportGrid .gamesSideCol>.gamesRecord>div>strong{font-size:calc(var(--fs-6xl) * 1.35)!important}
-#view-home .gamesSupportGrid .gamesRecStats dd{font-size:var(--fs-6xl)!important}
-#view-home .gamesSupportGrid .gamesRecStats>div{gap:8px;padding:12px 0!important}
+
+
+
 /* Room for the header link, so a long card title wraps instead of running
    under it. */
-#view-home .gamesSideCol>.gamesRecord>div>span:first-child{padding-right:150px}
+
