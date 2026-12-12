@@ -1,0 +1,1 @@
+{"rank": 748, "date": "Build 1211I", "tag": "Fix", "title": "Smaller stylesheet", "items": ["Removed 1.6 KB of styling for phone-menu links that no longer exist, keeping the page's first paint within its size budget."]}
