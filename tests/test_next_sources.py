@@ -119,6 +119,18 @@ class Polls(unittest.TestCase):
             self.assertEqual(ns.cached("ap-ncaam", lambda: (calls.append(1), week6)[1], later, path), week6)
             self.assertEqual(len(calls), 2)
 
+    def test_the_ap_poll_read_is_tier_2(self):
+        # Owner, 2026-12-12: the weekly poll read outranks background data.
+        seen = []
+        with mock.patch("provider_adapters._get_json",
+                        side_effect=lambda url, headers, provider=None, tier=None: seen.append((url, tier)) or []):
+            ns._team_names.cache_clear()
+            ns.rankings("ncaam", today=dt.date(2026, 12, 12))
+        self.assertTrue(seen)
+        self.assertTrue(all(tier == 2 for _, tier in seen), seen)
+        import provider_adapters
+        self.assertEqual(provider_adapters.endpoint_tier("https://api.collegebasketballdata.com/rankings"), 3)
+
     def test_a_final_poll_is_never_overdue(self):
         with tempfile.TemporaryDirectory() as tmp:
             path, calls = Path(tmp) / "c.json", []

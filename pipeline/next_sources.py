@@ -135,13 +135,24 @@ def _eastern(when: str | None) -> str:
 
 # -- rankings: CFBD / CBBD in ESPN's shape -----------------------------------------------
 
-def _provider_get(provider: str, path: str, params: dict) -> object:
+def _provider_get(provider: str, path: str, params: dict, tier: int | None = None) -> object:
     import provider_adapters
     base = {"cfbd": "https://api.collegefootballdata.com", "cbbd": "https://api.collegebasketballdata.com"}[provider]
     key = os.environ.get("CFBD_KEY" if provider == "cfbd" else "CBBD_KEY") or _config_key(provider)
     url = f"{base}{path}?{urllib.parse.urlencode(params)}"
     return provider_adapters._get_json(url, {"Authorization": f"Bearer {key}", "User-Agent": "Matchday/1.0"},
-                                       provider=provider)
+                                       provider=provider, tier=tier)
+
+
+# The weekly AP poll read, rankings and its team names together, is tier 2 in
+# the shared CFBD/CBBD budget (owner, 2026-12-12). At the endpoints' own tiers
+# (3 and 4) the hourly game fetches used each day's allowance first and the
+# basketball poll sat on Week 5 for two weeks. About two calls a week a sport.
+POLL_TIER = 2
+
+
+def _poll_get(provider: str, path: str, params: dict) -> object:
+    return _provider_get(provider, path, params, tier=POLL_TIER)
 
 
 def _config_key(provider: str) -> str | None:
@@ -206,7 +217,7 @@ def _espn_poll(kind: str, ranks: list[dict], previous: dict, names: dict, record
 def rankings(sport: str, today: dt.date | None = None, get=None) -> dict:
     """The AP poll in ESPN's rankings shape (what ap_poll.extract_poll reads)."""
     today = today or dt.date.today()
-    get = get or _provider_get
+    get = get or _poll_get
     if sport == "ncaam":
         season = today.year + 1 if today.month >= 7 else today.year
         rows = [r for r in get("cbbd", "/rankings", {"season": season, "pollType": "ap"}) if r.get("ranking")]
