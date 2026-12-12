@@ -2997,8 +2997,8 @@ body{font-variant-numeric:tabular-nums}
 /* ---- shell: top strip and navigation are labels ---------------------------- */
 :is(#strip,.livestrip) .ls-brand{font-family:var(--mono);font-weight:var(--fw-bold);letter-spacing:.06em;text-transform:uppercase}
 /* Status text stays sentence case so the strip fits on one line. */
-:is(#strip,.livestrip) :is(.ls-next,.ls-next b,.ls-extra){font-family:var(--mono);letter-spacing:0;text-transform:none}.sidebar :is(.navbtn{font-family:var(--mono);letter-spacing:0}
-button){text-transform:uppercase}
+:is(#strip,.livestrip) :is(.ls-next,.ls-next b,.ls-extra){font-family:var(--mono);letter-spacing:0;text-transform:none}
+.sidebar .navbtn .lbl{font-family:var(--mono);letter-spacing:0}
 /* Card-level titles are mixed case; capitals are for page titles and labels. */
 #welcomeGate h3{text-transform:none}
 
@@ -3079,7 +3079,7 @@ button){text-transform:uppercase}
 /* Match the 18px between the two Rankings cells (9px padding each). */
 #view-standings .gteam .pos{margin-inline-end:10px}
 /* A rank is a position, not a result or an action: one muted grey everywhere. */
-:is(.pollRank,.pollRanked .pollRank,.pos,.rsRank,.rsQuadRank,.gamesSeeds em{color:var(--muted)}
+:is(.pollRank,.pollRanked .pollRank,.pos,.rsRank,.rsQuadRank,.gamesSeeds em){color:var(--muted)}
 
 /* ---- phones ---------------------------------------------------------------- */
 @media(max-width:760px){
