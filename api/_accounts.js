@@ -15,7 +15,7 @@
 import crypto from "node:crypto";
 import { Client } from "pg";
 import { ensureProfileSchema } from "./_profiles.js";
-import { CHALLENGE_RE, verifierMatches, isLocalDevOrigin } from "./_signin.js";
+import { CHALLENGE_RE, verifierMatches, isLocalDevOrigin, newRecoveryCode, normalizeRecoveryCode, recoveryHash } from "./_signin.js";
 
 export const PUBLIC_SITE_ORIGIN = process.env.PUBLIC_SITE_ORIGIN || "https://matchdayterminal.com";
 export const PUBLIC_DATA_ORIGIN = process.env.PUBLIC_DATA_ORIGIN || PUBLIC_SITE_ORIGIN;
@@ -272,6 +272,12 @@ export async function ensureSchema(db) {
         expires_at BIGINT NOT NULL
       )`);
       await db.query("ALTER TABLE signin_codes ADD COLUMN IF NOT EXISTS challenge CHAR(64)");
+      // One recovery code per player; making a new one replaces the old.
+      await db.query(`CREATE TABLE IF NOT EXISTS recovery_codes(
+        owner_id VARCHAR(64) PRIMARY KEY,
+        code_hash CHAR(64) NOT NULL UNIQUE,
+        created_at BIGINT NOT NULL
+      )`);
       // Player profiles (Build 1211N): see _profiles.js.
       await ensureProfileSchema(db);
     })().catch(error => { schemaPromise = null; throw error; });
@@ -402,6 +408,7 @@ export async function deleteAccount(db, ownerKey) {
     await db.query("DELETE FROM verified_picks WHERE device_id=$1", [ownerKey]);
     await db.query("DELETE FROM cfp_brackets WHERE device_id=$1", [ownerKey]);
     await db.query("DELETE FROM profiles WHERE owner_id=$1", [ownerKey]);
+    await db.query("DELETE FROM recovery_codes WHERE owner_id=$1", [ownerKey]);
     await db.query("DELETE FROM sessions WHERE owner_key=$1", [ownerKey]);
     await db.query("DELETE FROM signin_codes WHERE owner_key=$1", [ownerKey]);
     await db.query("DELETE FROM account_identities WHERE owner_key=$1", [ownerKey]);
@@ -448,6 +455,11 @@ export async function purgeDormantAccounts(db) {
     "DELETE FROM profiles WHERE owner_id LIKE 'mdx-%' AND last_seen_at < $1",
     [cutoff]
   );
+  // A guest's code goes with its profile: it would lead to nothing.
+  await db.query(
+    `DELETE FROM recovery_codes r WHERE r.owner_id LIKE 'mdx-%'
+     AND NOT EXISTS (SELECT 1 FROM profiles p WHERE p.owner_id = r.owner_id)`
+  );
   return purged;
 }
 
@@ -455,6 +467,19 @@ export async function purgeDormantAccounts(db) {
 // so a guessed device id cannot lift someone else's graded history.
 export async function claimDevicePicks(db, ownerKey, deviceId, handle) {
   if (!OWNER_RE.test(String(ownerKey || "")) || !DEVICE_RE.test(String(deviceId || ""))) return 0;
+  return moveOwnerRows(db, ownerKey, deviceId, handle);
+}
+
+// A browser restored with a guest's recovery code folds whatever it played
+// under its own device id into the restored one; the restored record wins
+// wherever both picked the same game.
+export async function mergeGuestDevice(db, targetDevice, fromDevice, handle) {
+  if (!DEVICE_RE.test(String(targetDevice || "")) || !DEVICE_RE.test(String(fromDevice || ""))) return 0;
+  if (targetDevice === fromDevice) return 0;
+  return moveOwnerRows(db, targetDevice, fromDevice, handle);
+}
+
+async function moveOwnerRows(db, ownerKey, deviceId, handle) {
   const moved = await db.query(
     `UPDATE verified_picks v SET device_id=$1, handle=$2
      WHERE v.device_id=$3 AND NOT EXISTS (
@@ -482,7 +507,43 @@ export async function claimDevicePicks(db, ownerKey, deviceId, handle) {
     [ownerKey, handle, deviceId]
   );
   await db.query("DELETE FROM profiles WHERE owner_id=$1", [deviceId]);
+  // So does its recovery code, so the code still leads to this record.
+  await db.query(
+    `UPDATE recovery_codes r SET owner_id=$1
+     WHERE r.owner_id=$2 AND NOT EXISTS (SELECT 1 FROM recovery_codes o WHERE o.owner_id=$1)`,
+    [ownerKey, deviceId]
+  );
+  await db.query("DELETE FROM recovery_codes WHERE owner_id=$1", [deviceId]);
   return moved.rowCount || 0;
+}
+
+export async function setRecoveryCode(db, ownerId) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const code = newRecoveryCode();
+    try {
+      await db.query(
+        `INSERT INTO recovery_codes(owner_id,code_hash,created_at) VALUES($1,$2,$3)
+         ON CONFLICT(owner_id) DO UPDATE SET code_hash=EXCLUDED.code_hash, created_at=EXCLUDED.created_at`,
+        [ownerId, recoveryHash(normalizeRecoveryCode(code)), Date.now()]
+      );
+      return code;
+    } catch (error) {
+      if (error?.code !== "23505" || attempt === 2) throw error;
+    }
+  }
+  return null;
+}
+
+export async function recoveryOwner(db, raw) {
+  const normalized = normalizeRecoveryCode(raw);
+  if (!normalized) return null;
+  const row = await db.query("SELECT owner_id FROM recovery_codes WHERE code_hash=$1", [recoveryHash(normalized)]);
+  return row.rows[0]?.owner_id || null;
+}
+
+export async function recoveryMadeAt(db, ownerId) {
+  const row = await db.query("SELECT created_at FROM recovery_codes WHERE owner_id=$1", [ownerId]);
+  return row.rows[0] ? Number(row.rows[0].created_at) : null;
 }
 
 export async function reshuffleAccountHandle(db, ownerKey) {

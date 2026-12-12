@@ -2802,8 +2802,14 @@ if(LIVE_URL&&typeof window!=='undefined'){
   setTimeout(pollLiveScores,1500);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollLiveScores()});
 }
+// The device id is a guest's only credential (a recovery code leads to it),
+// so it is drawn from the browser's secure random source (1212B).
 function deviceId(){let id;try{id=localStorage.getItem('matchday.device')}catch(e){}
-  if(!id){id='mdx-'+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('matchday.device',id)}catch(e){}}return id;}
+  if(!id){
+    try{id='mdx-'+[...crypto.getRandomValues(new Uint8Array(20))].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('')}
+    catch(e){id='mdx-'+Math.random().toString(36).slice(2)+Date.now().toString(36)}
+    try{localStorage.setItem('matchday.device',id)}catch(e){}}
+  return id;}
 function myHandle(){try{return localStorage.getItem('matchday.handle')||''}catch(e){return ''}}
 // ---- Accounts: identity that outlives the browser ------------------------
 // A device id lives and dies with localStorage, so clearing a browser or
@@ -2946,7 +2952,7 @@ function renderAccountMenu(){
   const err=SIGNIN_ERROR?`<p class="acctErr">${esc(SIGNIN_ERROR)}</p>`:'';
   panel.innerHTML=`<div class="acctHead"><span>You</span><button type="button" class="alertCenterClose" onclick="toggleAccountMenu(false)" aria-label="Close your account">&times;</button></div>`
     +`<div class="acctBody"><section class="acctSec">${who}${err}</section>`
-    +`<section class="acctSec"><button type="button" class="acctLink" onclick="acctGo(()=>openMyProfile())"><b>Your profile</b><small>Name, avatar, badges and showcases</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>setView('players'))"><b>Community</b><small>Every Matchday player</small><span aria-hidden="true">→</span></button></section>`
+    +`<section class="acctSec"><button type="button" class="acctLink" onclick="acctGo(()=>openMyProfile())"><b>Your profile</b><small>Name, avatar, badges and showcases</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>setView('players'))"><b>Community</b><small>Every Matchday player</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>openRecovery())"><b>Recovery code</b><small>Save your profile, or restore it here</small><span aria-hidden="true">→</span></button></section>`
     +`<section class="acctSec"><h3>Your teams</h3><div class="favChips">${chips}</div>${picker}</section>`
     +`<section class="acctSec"><h3>Play</h3>${play}</section></div>`;
 }

@@ -70,6 +70,9 @@ let PROFILE_EDIT_ERR=null;     // {field,error}
 let PROFILE_SAVING=false;
 let PLAYERS=null,PLAYERS_FAILED=false,PLAYERS_AT=0,PLAYERS_QUERY='',PLAYERS_SORT='level';
 let PROFILE_CFP_FIELD=null;
+// Recovery codes (Build 1212B). PROFILE_RECOVERY is the open panel:
+// {code (shown once, right after making it), copied, busy, err, input, restoreErr}.
+let PROFILE_RECOVERY=null,PROFILE_RECOVERY_AT=null,PROFILE_FLASH='';
 function myProfileId(){try{return localStorage.getItem('matchday.pid')||''}catch(e){return ''}}
 // The name the board knows you by: your chosen one, else the assigned handle.
 function myShownName(){try{return localStorage.getItem('matchday.chosenName')||myHandle()}catch(e){return myHandle()}}
@@ -94,7 +97,7 @@ function setProfileId(pid){
   if(pid!==PROFILE_PID){PROFILE_PID=pid;PROFILE_EDIT=null;PROFILE_EDIT_ERR=null;PROFILE_SHOWN=null;delete VIEW_STAMPS.profile}
 }
 function openProfile(pid){setProfileId(pid);setView('profile')}
-function openMyProfile(){setProfileId('');setView('profile')}
+function openMyProfile(){PROFILE_FLASH='';setProfileId('');setView('profile')}
 // A name anywhere on the site that leads to its profile.
 function profileNameLink(name,pid,cls=''){
   const label=esc(name||'Player');
@@ -116,10 +119,11 @@ async function loadProfile(){
   PROFILE_LOADING='';
   if(d&&d.ok&&d.profile){
     PROFILE_SHOWN=d.profile;
-    if(!PROFILE_PID){PROFILE_ME=d.profile;rememberProfileIdentity(d.profile)}
+    if(!PROFILE_PID){PROFILE_ME=d.profile;rememberProfileIdentity(d.profile);PROFILE_RECOVERY_AT=d.recoveryAt||null}
   }else PROFILE_FAILED=key;
-  // Never redraw under someone typing a name; the save redraws anyway.
-  if(VIEW==='profile'&&!PROFILE_EDIT)renderProfile(true);
+  // Never redraw under someone typing a name or a code; those redraw themselves.
+  // (The recovery panel can be opened before the profile arrives: draw then.)
+  if(VIEW==='profile'&&!PROFILE_EDIT&&!(PROFILE_RECOVERY&&document.querySelector('#view-profile .profRecovery')))renderProfile(true);
 }
 async function loadPlayers(force){
   if(!LEADERBOARD_URL||(!force&&PLAYERS&&Date.now()-PLAYERS_AT<60000))return;
@@ -235,8 +239,8 @@ function renderProfile(fromFetch){
   const tagline=PROFILE_TAGLINES[p.tagline]||'';
   const toNext=Math.max(0,lvl.next-lvl.xp),span=Math.max(1,lvl.next-lvl.floor),fill=Math.min(100,Math.round((lvl.xp-lvl.floor)/span*100));
   const topBadge=(st.badges||[]).slice(-1)[0];
-  const editing=mine&&!!PROFILE_EDIT;
-  let h=head+`<div class="prof bd-${esc(PROFILE_BACKDROPS[p.backdrop]?p.backdrop:'terminal')}"><div class="profShell">`;
+  const editing=mine&&!!PROFILE_EDIT,recovering=mine&&!editing&&!!PROFILE_RECOVERY;
+  let h=head+(mine&&PROFILE_FLASH?`<div class="commFlash" role="status">${esc(PROFILE_FLASH)}</div>`:'')+`<div class="prof bd-${esc(PROFILE_BACKDROPS[p.backdrop]?p.backdrop:'terminal')}"><div class="profShell">`;
   h+=`<header class="profHead">${profileAvatarHTML(p,'xl')}
     <div class="profWho"><h2 class="profName">${esc(p.name)}</h2>
       ${tagline?`<p class="profTagline">${esc(tagline)}</p>`:''}
@@ -244,9 +248,10 @@ function renderProfile(fromFetch){
     <div class="profLevelBox"><div class="profLevelLine"><span>Level</span>${profileLevelBadge(lvl.level,'lg')}</div>
       <div class="profXp"><div class="profXpTop"><b>${lvl.xp.toLocaleString()} XP</b><span>${toNext.toLocaleString()} to level ${lvl.level+1}</span></div><i><em style="width:${fill}%"></em></i>
       ${topBadge&&PROFILE_BADGES[topBadge]?`<div class="profXpBadge">${profileIconSVG(PROFILE_BADGES[topBadge].icon)}<span>Latest badge · <b>${esc(PROFILE_BADGES[topBadge].name)}</b></span></div>`:''}</div>
-      ${mine?(editing?'':`<button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button>`):`<button type="button" class="profBtn ghost" onclick="setView('players')">All players</button>`}</div>
+      ${mine?(editing||recovering?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button></div>`):`<button type="button" class="profBtn ghost" onclick="setView('players')">All players</button>`}</div>
   </header>`;
   if(editing)h+=profileEditorHTML(p0);
+  else if(recovering)h+=profileRecoveryHTML();
   else{
     const shown=p.showcases&&p.showcases.length?p.showcases:['record','form','badges'];
     const cases=shown.map(k=>
@@ -308,10 +313,97 @@ function balanceProfileColumns(host,p,st,mine){
   }
 }
 
+// ---- Recovery codes -------------------------------------------------------------
+// A code brings this profile back on another device or after clearing the
+// browser; entering one here restores a profile into this browser.
+function openRecovery(){
+  PROFILE_EDIT=null;PROFILE_FLASH='';
+  PROFILE_RECOVERY={code:'',copied:false,busy:false,err:'',input:'',restoreErr:''};
+  if(VIEW!=='profile'||PROFILE_PID){setProfileId('');setView('profile')}else renderProfile(true);
+}
+function closeRecovery(){PROFILE_RECOVERY=null;renderProfile(true)}
+function profileDate(ms){try{return new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){return ''}}
+function profileRecoveryHTML(){
+  const R=PROFILE_RECOVERY;
+  let mine;
+  if(R.code)mine=`<output class="profCode" aria-label="Your recovery code">${esc(R.code)}</output>
+    <div class="profBtns"><button type="button" class="profBtn" onclick="copyRecoveryCode()">${R.copied?'Copied ✓':'Copy code'}</button></div>
+    <p class="profHint">Save it somewhere safe. It won't be shown again.</p>`;
+  else if(PROFILE_RECOVERY_AT)mine=`<p class="profRecLine">You made a code on <b>${esc(profileDate(PROFILE_RECOVERY_AT))}</b>.</p>
+    <div class="profBtns"><button type="button" class="profBtn ghost" onclick="makeRecoveryCode()"${R.busy?' disabled':''}>Make a new code</button></div>
+    <p class="profHint">A new code replaces the old one.</p>`;
+  else mine=`<p class="profRecLine">Get this profile back on any device, or after clearing your browser.</p>
+    <div class="profBtns"><button type="button" class="profBtn" onclick="makeRecoveryCode()"${R.busy?' disabled':''}>Make my code</button></div>`;
+  return `<section class="profEditor profRecovery" aria-labelledby="profRecTitle"><h3 id="profRecTitle" class="profCaseHead">Recovery code</h3>
+    <div class="profEditGrid">
+      <div class="profEditCol"><div class="profField"><span>Your code</span>${mine}${R.err?`<p class="profErr" role="alert">${esc(R.err)}</p>`:''}</div></div>
+      <div class="profEditCol"><label class="profField"><span>Restore a profile</span>
+        <input id="profRestoreInput" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" value="${esc(R.input)}" oninput="PROFILE_RECOVERY.input=this.value" onkeydown="if(event.key==='Enter')restoreFromCode()"></label>
+        ${R.restoreErr?`<p class="profErr" role="alert">${esc(R.restoreErr)}</p>`:''}
+        <div class="profBtns"><button type="button" class="profBtn" onclick="restoreFromCode()"${R.busy?' disabled':''}>Restore</button></div>
+        <p class="profHint">Picks made in this browser join the restored profile.</p></div>
+    </div>
+    <div class="profEditBar"><button type="button" class="profBtn ghost" onclick="closeRecovery()">Close</button></div></section>`;
+}
+async function makeRecoveryCode(){
+  const R=PROFILE_RECOVERY;if(!R||R.busy)return;
+  if(PROFILE_RECOVERY_AT&&!confirm('Make a new recovery code?\n\nYour old code will stop working.'))return;
+  R.busy=true;R.err='';renderProfile(true);
+  const d=await lbPost('recovery-create',{deviceId:deviceId(),handle:guestHandle()});
+  if(PROFILE_RECOVERY!==R)return;
+  R.busy=false;
+  if(d&&d.ok&&d.code){R.code=d.code;R.copied=false;PROFILE_RECOVERY_AT=d.recoveryAt||Date.now()}
+  else R.err=(d&&d.error)||'Could not make a code. Please try again.';
+  renderProfile(true);
+}
+async function copyRecoveryCode(){
+  const R=PROFILE_RECOVERY;if(!R?.code)return;
+  try{await navigator.clipboard.writeText(R.code);R.copied=true}catch(e){R.err='Copy did not work. Select the code and copy it by hand.'}
+  renderProfile(true);
+}
+async function restoreFromCode(){
+  const R=PROFILE_RECOVERY;if(!R||R.busy)return;
+  const input=document.getElementById('profRestoreInput');if(input)R.input=input.value;
+  if(String(R.input).replace(/[^0-9A-Za-z]/g,'').length!==16){R.restoreErr='A code has 16 letters and numbers.';renderProfile(true);return}
+  R.busy=true;R.restoreErr='';renderProfile(true);
+  const d=await lbPost('recovery-redeem',{code:R.input,deviceId:deviceId(),handle:guestHandle()});
+  if(PROFILE_RECOVERY!==R)return;
+  R.busy=false;
+  if(!d||!d.ok){R.restoreErr=(d&&d.error)||'Could not reach the server. Please try again.';renderProfile(true);return}
+  applyRestore(d);
+}
+function applyRestore(d){
+  if(d.token)setAuthToken(d.token);
+  if(d.deviceId){try{localStorage.setItem('matchday.device',d.deviceId)}catch(e){}}
+  applyAccount(d);
+  restoreOpenPicks(d.openPicks||[]);
+  // Everything cached belonged to the identity this browser just left.
+  PROFILE_ME=null;PROFILE_SHOWN=null;PROFILE_RECOVERY=null;PROFILE_RECOVERY_AT=null;PLAYERS=null;PLAYERS_AT=0;
+  if(typeof COMM_BOARD!=='undefined'){COMM_BOARD=null;COMM_FETCHED=''}
+  PROFILE_FLASH=`Welcome back, ${d.name||d.handle||'player'}. Your profile is restored.`;
+  setProfileId('');delete VIEW_STAMPS.profile;
+  if(VIEW==='profile')renderProfile();else setView('profile');
+}
+// Open picks come back as made, for games this page has loaded.
+function restoreOpenPicks(list){
+  if(!list.length||!DATA?.matches)return;
+  const db=btmLoad();db.picks=db.picks||{};let changed=false;
+  for(const p of list){
+    const m=DATA.matches.find(x=>String(x.id)===String(p.matchId));
+    if(!m||db.picks[m.id]||!['h','a','d'].includes(p.pick))continue;
+    const read=typeof trdlabReadFor==='function'?trdlabReadFor(m):m.trdlab_pick;
+    db.picks[m.id]={pick:p.pick,ts:Date.now(),home:m.home.name,away:m.away.name,code:{h:m.home.code,a:m.away.code},
+      comp:m._comp||DATA.comp_key||p.comp||'',modelPick:read?.pick||null,marketPick:null};
+    changed=true;
+  }
+  if(changed)btmSave(db);
+}
+
 // ---- Editing -----------------------------------------------------------------
 let PROFILE_EDIT_FOCUS='';
 function startProfileEdit(){
   const p=PROFILE_ME||PROFILE_SHOWN;if(!p)return;
+  PROFILE_RECOVERY=null;PROFILE_FLASH='';
   PROFILE_EDIT={name:p.chosenName?p.name:'',avatar:p.avatar,frame:p.frame,backdrop:p.backdrop,tagline:p.tagline,team:p.team||'',showcases:[...(p.showcases||[])]};
   PROFILE_EDIT_ERR=null;PROFILE_EDIT_FOCUS='#profNameInput';renderProfile(true);
 }

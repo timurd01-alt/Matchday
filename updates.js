@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1212B",
+  "tag": "New",
+  "title": "Recovery codes: get your profile back anywhere",
+  "items": [
+   "Make a recovery code from your profile or the account menu, and use it to bring your picks, record, name and profile back on another device or after clearing your browser. Picks made in the new browser join the restored profile.",
+   "The code is shown once and only a scrambled form is stored. Making a new one stops the old one working, and wrong codes can only be tried a few times an hour.",
+   "New players' browser IDs now come from a secure random source.",
+   "The Legal page describes what a recovery code stores."
+  ]
+ },
+ {
   "date": "Build 1212A",
   "tag": "Fix",
   "title": "No playoff bubble after selection; awaiting-tip games; shorter share footer",

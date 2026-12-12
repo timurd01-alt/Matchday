@@ -23,3 +23,28 @@ export function verifierMatches(challenge, verifier) {
   if (!CHALLENGE_RE.test(String(challenge || "")) || !VERIFIER_RE.test(v)) return false;
   return crypto.timingSafeEqual(Buffer.from(sha256(v)), Buffer.from(challenge));
 }
+
+// ---- Recovery codes (Build 1212B) -----------------------------------------
+// A recovery code brings a profile back on another device or after a cleared
+// browser, without any sign-in provider. 16 characters from Crockford's
+// base32 (no I, L, O or U, so nothing is misread) is 80 bits: with redemption
+// rate-limited, guessing one is out of reach. Only a hash is stored.
+const RECOVERY_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+export function newRecoveryCode() {
+  // 256 is a multiple of 32, so masking a byte to five bits is unbiased.
+  const chars = [...crypto.randomBytes(16)].map(b => RECOVERY_ALPHABET[b & 31]).join("");
+  return chars.match(/.{4}/g).join("-");
+}
+
+// Forgiving about how it is typed: case, spaces, dashes, and the letters
+// people confuse with digits.
+export function normalizeRecoveryCode(raw) {
+  const s = String(raw || "").toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-Z]/g, "");
+  if (s.length !== 16 || [...s].some(c => !RECOVERY_ALPHABET.includes(c))) return null;
+  return s;
+}
+
+export function recoveryHash(normalized) {
+  return sha256(`recovery:${normalized}`);
+}
