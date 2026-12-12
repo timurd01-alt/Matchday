@@ -18,6 +18,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ACCOUNTS = (ROOT / "api" / "_accounts.js").read_text(encoding="utf-8")
+SIGNIN = (ROOT / "api" / "_signin.js").read_text(encoding="utf-8")
 AUTH = (ROOT / "api" / "auth.js").read_text(encoding="utf-8")
 CALLBACK = (ROOT / "api" / "auth-callback.js").read_text(encoding="utf-8")
 BOARD = (ROOT / "api" / "leaderboard.js").read_text(encoding="utf-8")
@@ -42,7 +43,9 @@ class BrowserBindingTests(unittest.TestCase):
         # Deleted first, so a wrong verifier also burns the code.
         self.assertLess(redeem.index("DELETE FROM signin_codes"), redeem.index("verifierMatches("))
         self.assertIn("return null", redeem)
-        self.assertIn("crypto.timingSafeEqual", ACCOUNTS)
+        self.assertIn("crypto.timingSafeEqual", SIGNIN)
+        # Importable without the database driver, so CI can run the Node test.
+        self.assertNotIn("from \"pg\"", SIGNIN)
         self.assertIn("redeemSigninCode(db, body?.code, body?.verifier)", BOARD)
 
     def test_browser_keeps_the_verifier_and_sends_only_its_hash(self):
@@ -60,8 +63,8 @@ class BrowserBindingTests(unittest.TestCase):
 
 class OriginTests(unittest.TestCase):
     def test_localhost_is_trusted_only_outside_production(self):
-        self.assertIn('process.env.VERCEL_ENV !== "production" && LOCAL_ORIGIN_RE.test', ACCOUNTS)
-        for source in (ACCOUNTS, AUTH, CALLBACK, BOARD):
+        self.assertIn('process.env.VERCEL_ENV !== "production" && LOCAL_ORIGIN_RE.test', SIGNIN)
+        for source in (ACCOUNTS, SIGNIN, AUTH, CALLBACK, BOARD):
             self.assertEqual(source.count("(localhost|127"), source.count("const LOCAL_ORIGIN_RE"))
         self.assertIn("if (isTrustedOrigin(origin))", ACCOUNTS)
         self.assertIn("const returnOrigin = isTrustedOrigin(requested) ? requested : PUBLIC_SITE_ORIGIN", AUTH)
@@ -87,7 +90,7 @@ class VerifierLogicTests(unittest.TestCase):
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 process.env.VERCEL_ENV='production';
-const m=await import(new URL('./api/_accounts.js', 'file://'+process.cwd().replace(/\\/g,'/')+'/').href);
+const m=await import(new URL('./api/_signin.js', 'file://'+process.cwd().replace(/\\/g,'/')+'/').href);
 const v=crypto.randomBytes(32).toString('base64url');
 const c=crypto.createHash('sha256').update(v).digest('hex');
 assert.equal(m.verifierMatches(c,v),true);
@@ -95,8 +98,10 @@ assert.equal(m.verifierMatches(c,v+'x'),false);
 assert.equal(m.verifierMatches(null,v),false);
 assert.equal(m.verifierMatches(c,''),false);
 assert.equal(m.verifierMatches(c,undefined),false);
-assert.equal(m.isTrustedOrigin('http://localhost:8743'),false);
-assert.equal(m.isTrustedOrigin('https://matchdayterminal.com'),true);
+assert.equal(m.isLocalDevOrigin('http://localhost:8743'),false);
+process.env.VERCEL_ENV='preview';
+assert.equal(m.isLocalDevOrigin('http://localhost:8743'),true);
+assert.equal(m.isLocalDevOrigin('http://evil.example'),false);
 """
         path = ROOT / "tests" / "_signin_check.mjs"
         path.write_text(script, encoding="utf-8")

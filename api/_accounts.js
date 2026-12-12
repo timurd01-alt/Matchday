@@ -15,6 +15,7 @@
 import crypto from "node:crypto";
 import { Client } from "pg";
 import { ensureProfileSchema } from "./_profiles.js";
+import { CHALLENGE_RE, verifierMatches, isLocalDevOrigin } from "./_signin.js";
 
 export const PUBLIC_SITE_ORIGIN = process.env.PUBLIC_SITE_ORIGIN || "https://matchdayterminal.com";
 export const PUBLIC_DATA_ORIGIN = process.env.PUBLIC_DATA_ORIGIN || PUBLIC_SITE_ORIGIN;
@@ -24,13 +25,7 @@ export const SAFE_ORIGINS = new Set([
   ...(process.env.ALLOWED_ORIGINS || "").split(",").map(v => v.trim()).filter(Boolean),
 ]);
 
-// A local dev server is trusted only by preview and local deployments. In
-// production any program on a visitor's machine could serve localhost, read
-// API responses through CORS, or be handed a sign-in code as a return origin.
-const LOCAL_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
-export function isLocalDevOrigin(origin) {
-  return process.env.VERCEL_ENV !== "production" && LOCAL_ORIGIN_RE.test(String(origin || ""));
-}
+// localhost counts only outside production; see _signin.js.
 export function isTrustedOrigin(origin) {
   return SAFE_ORIGINS.has(origin) || isLocalDevOrigin(origin);
 }
@@ -358,14 +353,7 @@ export async function redeemSigninCode(db, code, verifier) {
   return found;
 }
 
-export const CHALLENGE_RE = /^[0-9a-f]{64}$/;
-const VERIFIER_RE = /^[A-Za-z0-9_-]{43,128}$/;
-
-export function verifierMatches(challenge, verifier) {
-  const v = String(verifier || "");
-  if (!CHALLENGE_RE.test(String(challenge || "")) || !VERIFIER_RE.test(v)) return false;
-  return crypto.timingSafeEqual(Buffer.from(sha256(v)), Buffer.from(challenge));
-}
+export { CHALLENGE_RE };
 
 export async function createSession(db, ownerKey) {
   const token = randomToken();
