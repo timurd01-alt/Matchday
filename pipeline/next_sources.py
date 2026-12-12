@@ -333,6 +333,9 @@ def cached(key: str, load, now: dt.datetime | None = None, path: pathlib.Path | 
     entry = store.get(key) or {}
     have = bool(entry.get("data", {}).get("rankings"))
     if have and not _in_window(key, now) and not _overdue(entry, now):
+        poll = entry["data"]["rankings"][0]
+        print(f"next_sources: {key} kept: {(poll.get('occurrence') or {}).get('displayValue')} "
+              f"dated {poll.get('date')}, stored {entry.get('at')}, tried {entry.get('tried')}")
         return entry["data"]
     age = now - dt.datetime.fromisoformat(entry["at"]) if entry.get("at") else None
     if have and age is not None and age < dt.timedelta(hours=2):
