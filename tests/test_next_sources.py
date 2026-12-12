@@ -78,6 +78,38 @@ class Polls(unittest.TestCase):
             ns.cached("cfp", load, thursday, path)
             self.assertEqual(len(calls), 3)
 
+    def test_an_overdue_poll_is_retried_once_a_day_outside_the_window(self):
+        # Basketball sat on Week 5 for two weeks (2026-12-11): the Monday read
+        # missed Week 6 and nothing re-read it until the next Monday.
+        with tempfile.TemporaryDirectory() as tmp:
+            path, calls = Path(tmp) / "c.json", []
+            week5 = {"rankings": [{"ranks": [{"current": 1}], "date": "2026-11-30",
+                                   "season": {"type": {"type": 2}}}]}
+            week6 = {"rankings": [{"ranks": [{"current": 2}], "date": "2026-12-07",
+                                   "season": {"type": {"type": 2}}}]}
+            path.write_text(json.dumps({"ap-ncaam": {"at": "2026-12-08T03:00:00+00:00", "data": week5}}))
+            answers = [week5, week6]
+            load = lambda: (calls.append(1), answers.pop(0))[1]
+            friday = dt.datetime(2026, 12, 11, 12, tzinfo=dt.timezone.utc)
+            self.assertEqual(ns.cached("ap-ncaam", load, friday, path), week5)   # provider still behind
+            ns.cached("ap-ncaam", load, friday + dt.timedelta(hours=6), path)    # not again the same day
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(ns.cached("ap-ncaam", load, friday + dt.timedelta(hours=25), path), week6)
+            self.assertEqual(len(calls), 2)
+            # Week 6 is current: nothing is read again before the window.
+            ns.cached("ap-ncaam", load, friday + dt.timedelta(hours=50), path)
+            self.assertEqual(len(calls), 2)
+
+    def test_a_final_poll_is_never_overdue(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, calls = Path(tmp) / "c.json", []
+            final = {"rankings": [{"ranks": [{"current": 1}], "date": "2026-04-07",
+                                   "season": {"type": {"type": 3}}}]}
+            path.write_text(json.dumps({"ap-ncaam": {"at": "2026-04-08T00:00:00+00:00", "data": final}}))
+            ns.cached("ap-ncaam", lambda: (calls.append(1), final)[1],
+                      dt.datetime(2026, 7, 2, 12, tzinfo=dt.timezone.utc), path)
+            self.assertEqual(calls, [])
+
     def test_cfp_module_uses_the_next_path_only_when_enabled(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"MATCHDAY_SOURCES": "next"}), \
                 mock.patch.object(ns, "cached", return_value={"rankings": []}) as cached:

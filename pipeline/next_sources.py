@@ -301,6 +301,28 @@ def _in_window(key: str, now: dt.datetime) -> bool:
     return start <= now < start + dt.timedelta(hours=length)
 
 
+def _overdue(entry: dict, now: dt.datetime) -> bool:
+    """A stored weekly poll a week or more old, last tried over a day ago.
+
+    The release window alone left basketball on Week 5 for two weeks
+    (2026-12-11): the one Monday read came before the provider had Week 6,
+    and outside the window the stored poll was never read again. Dated by the
+    poll itself where it carries a date, else by when it was stored; a final
+    poll is never overdue, so the off-season costs nothing."""
+    poll = ((entry.get("data") or {}).get("rankings") or [{}])[0]
+    if ((poll.get("season") or {}).get("type") or {}).get("type") == 3:
+        return False
+    try:
+        dated = (dt.datetime.fromisoformat(str(poll["date"])[:10]).replace(tzinfo=dt.timezone.utc)
+                 if poll.get("date") else dt.datetime.fromisoformat(entry["at"]))
+    except (KeyError, ValueError):
+        return False
+    if now - dated < dt.timedelta(days=7):
+        return False
+    tried = entry.get("tried")
+    return not tried or now - dt.datetime.fromisoformat(tried) >= dt.timedelta(hours=24)
+
+
 def cached(key: str, load, now: dt.datetime | None = None, path: pathlib.Path | None = None):
     now = now or dt.datetime.now(dt.timezone.utc)
     path = path or CACHE
@@ -310,17 +332,22 @@ def cached(key: str, load, now: dt.datetime | None = None, path: pathlib.Path | 
         store = {}
     entry = store.get(key) or {}
     have = bool(entry.get("data", {}).get("rankings"))
-    if have and not _in_window(key, now):
+    if have and not _in_window(key, now) and not _overdue(entry, now):
         return entry["data"]
     age = now - dt.datetime.fromisoformat(entry["at"]) if entry.get("at") else None
     if have and age is not None and age < dt.timedelta(hours=2):
         return entry["data"]
+    if have:
+        # Every attempt is noted, so an overdue poll is retried once a day,
+        # not on every run, while the provider still lacks the new week.
+        store[key] = {**entry, "tried": now.isoformat()}
+        path.write_text(json.dumps(store), encoding="utf-8", newline="\n")
     try:
         data = load()
     except Exception:  # noqa: BLE001 -- a refused (quota) or failed read keeps the last poll
         return entry.get("data") or {}
     if (data or {}).get("rankings") and (data["rankings"][0].get("ranks")):
-        store[key] = {"at": now.isoformat(), "data": data}
+        store[key] = {"at": now.isoformat(), "data": data, "tried": now.isoformat()}
         path.write_text(json.dumps(store), encoding="utf-8", newline="\n")
         return data
     return entry.get("data") or data
