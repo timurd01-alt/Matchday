@@ -1131,12 +1131,9 @@ function gamesSummaryHTML(active,options={}){
     // Home's Spotlight already leads with the game of the week (1211D); the
     // block below only stands in when the Spotlight's feed failed to load.
     +(options.spotlight&&SPOT_FEED!==null?'':`<section class="gamesFeatured"><div class="gamesSectionHead"><span>This week's featured game</span><small>${featured?.model!=null?'Live model':'Next 7 days'}</small></div>${feature}${onlyFeatured?`<button type="button" class="gamesTextLink gamesFeaturedAll" onclick="openAllGames()">View all games <span aria-hidden="true">→</span></button>`:''}</section>`)
-    // Home lays both sports out alike (1211E): the market differences as a
-    // card grid of their own, then the three cards in one row beneath.
-    +(options.spotlight&&top.length?homeDiffsHTML(top):'')
-    // Home ends with Model vs the market (1211L): the owner removed the record,
-    // calls and seeds row there. Its numbers live on Scorecard, Results and
-    // Bracketology, and the seeds already lead the Spotlight.
+    // Home draws neither the market card grid (removed 1211N) nor the record,
+    // calls and seeds row (removed 1211L), both at the owner's request: their
+    // numbers live on Research, Scorecard, Results and Bracketology.
     +(options.spotlight?'':`<div class="gamesSupportGrid${options.spotlight||onlyFeatured?' fewComparisons':top.length?top.length<4?' fewComparisons':'':' noComparisons'}">${top.length&&!options.spotlight?`<div class="gamesMainCol">${gamesDifferencesHTML(top)}<div class="gamesSideCol gamesSideSpill"></div></div>`:''}<div class="gamesSideCol">${gamesRecordHTML()}${gamesNotableHTML()}${gamesBracketHTML()}</div></div>`);
 }
 function homeLatestReactionHTML(){
@@ -1308,9 +1305,13 @@ function spotGameTitle(g){
 }
 function spotlightFeaturedHTML(f){
   if(!f)return '';
-  const big=f.game_of_the_week||(f.featured||[])[0];if(!big)return '';
-  const side=(f.featured||[]).filter(g=>g!==big).slice(0,3);
+  // Only the sport on screen (1211N): the feed holds football's game of the
+  // week beside basketball's featured games, and Army-Navy used to lead
+  // basketball Home too.
   const sport=(DATA_FILE.match(/data_(\w+)\.json/)||['',''])[1]==='ncaam'?'ncaam':'ncaaf';
+  const pool=[f.game_of_the_week,...(f.featured||[])].filter(g=>g&&g.sport===sport);
+  const big=pool[0];if(!big)return '';
+  const side=pool.slice(1,4);
   const rec=(f.record||{})[sport];
   const t=spotGameTitle(big),d=new Date(big.kickoff);
   const day=isNaN(d)?'':d.toLocaleDateString('en-US',{timeZone:SPOT_TZ,weekday:'short'});
@@ -2067,21 +2068,6 @@ function openAllGames(){
 }
 // Home's market differences (1211E): the same reads as the list below,
 // stated from the side Matchday rates above the market, as cards.
-function homeDiffsHTML(reads){
-  const mk=n=>typeof teamMark==='function'?teamMark(n):'';
-  const sameName=(a,b)=>typeof bbNameMatches==='function'?bbNameMatches(a,b):a===b;
-  const short=n=>typeof rsShortName==='function'?rsShortName(n):n;
-  const cards=reads.slice(0,6).map(read=>{
-    const m=read.match,flip=read.difference<0;
-    const other=sameName(m.home?.name,read.pick)?m.away?.name:m.home?.name;
-    const turned=flip&&other,team=turned?other:read.pick;
-    const model=turned?100-read.model:read.model,market=turned?100-read.market:read.market,d=turned?-read.difference:read.difference;
-    return `<button type="button" class="spotCard homeDiff" onclick="openMatchModal('${esc(String(m.id))}')"><span class="spotPair">${mk(m.away?.name)}<i>vs</i>${mk(m.home?.name)}</span>`
-      +`<span class="spotCardText"><b>${esc(short(m.away?.name||'Away'))} vs ${esc(short(m.home?.name||'Home'))}</b><small><span>${esc(short(team))} ${Number(model).toFixed(1)}%</span> · <span>market ${Number(market).toFixed(1)}%</span></small></span>`
-      +`<span class="spotCardPct">${d>=0?'+':'−'}${Math.abs(d).toFixed(1)}</span></button>`;
-  }).join('');
-  return `<section class="homeDiffs" aria-labelledby="homeDiffsTitle"><div class="spotFeatHead"><h2 id="homeDiffsTitle">Model vs the market</h2><button type="button" class="gamesTextLink homeDiffsAll" onclick="openAllGames()">All games <span aria-hidden="true">→</span></button></div><div class="homeDiffGrid">${cards}</div></section>`;
-}
 function gamesDifferencesHTML(reads){
   const rows=reads.length?reads.map(read=>{
     const m=read.match;

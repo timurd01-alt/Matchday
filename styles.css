@@ -4378,19 +4378,17 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 }
 /* Home, both sports alike (1211E). Model vs the market: six cards, three
    across, the same card as Featured this week's. */
-.homeDiffs{margin-top:var(--spot-gap,16px)}
-.homeDiffs .spotFeatHead{align-items:center}
-.homeDiffsAll{min-height:40px}
-.homeDiffGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--spot-gap,16px)}
-.homeDiff .spotPair{display:flex;align-items:center;gap:var(--spot-pair,12px);flex:0 0 auto}
-.homeDiff .spotPair i{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);color:var(--muted);font-style:normal;text-transform:uppercase}
-.homeDiff .teamMark{width:40px;height:40px;flex:0 0 40px;border-radius:8px}
-.homeDiff .teamMark img{width:32px;height:32px}
-.homeDiff .spotCardText b,.homeDiff .spotCardText small{white-space:normal;overflow-wrap:anywhere}
-.homeDiff .spotCardText small{line-height:1.3}
 
-@media(max-width:1180px){.homeDiffGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.homeDiffGrid{grid-template-columns:minmax(0,1fr)}}
+
+
+
+
+
+
+
+
+
+
 /* Seeds: one row style in both sports, region last. */
 
 .gamesSeedRegion{margin-left:auto;font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
@@ -4404,19 +4402,13 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 @media(max-width:600px){#view-home .homeYourTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Model vs the market cards, tighter marks so both lines fit (1211E); the
    cards below keep the same 16px gutter as every card grid on Home. */
-.homeDiff{gap:12px;padding:14px 16px}
-.homeDiff .spotPair{gap:6px}
-.homeDiff .spotPair i{display:none}
-.homeDiff .teamMark{width:34px;height:34px;flex-basis:34px}
-.homeDiff .teamMark img{width:28px;height:28px}
 
-@media(max-width:700px){
-  #view-home .homeDiffsAll{align-self:stretch;width:100%;justify-content:center}
-  #view-home .homeDiffs .spotFeatHead{flex-wrap:wrap}
-  
-}
-.homeDiff .spotCardText small>span{display:inline-block;white-space:nowrap}
-@media(max-width:700px){.homeDiff{padding:12px 14px}.homeDiff .teamMark{width:30px;height:30px;flex-basis:30px}.homeDiff .teamMark img{width:24px;height:24px}}
+
+
+
+
+
+
 /* The footer's four links (1211G): the utility row on wider screens, the
    foot of the More sheet on phones. */
 .sidebar.navSheet .navSite{display:flex;grid-column:1/-1;justify-content:space-around;gap:8px;margin-top:6px;padding:12px 4px 4px;border-top:1px solid var(--line)}
@@ -4529,3 +4521,22 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 /* Room for the header link, so a long card title wraps instead of running
    under it. */
 
+/* Scouting read, easier to read (1211N): label and rank above, the fact
+   below in larger type; lines split by rules. */
+.tpScoutCard{gap:0;padding:16px 18px}
+.tpScoutCard>.tpStatLbl{margin-bottom:4px;color:var(--signal);font-size:var(--fs-sm)}
+.tpScoutLine{display:grid;gap:6px;padding:12px 0}
+.tpScoutLine+.tpScoutLine{border-top:1px solid var(--line)}
+.tpScoutLine:last-child{padding-bottom:0}
+.tpScoutHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tpScoutKey{font:var(--fw-bold) var(--fs-xs)/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#9aa6b4}
+.tpRank{flex:0 0 auto;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);font:normal var(--fw-bold) var(--fs-xs)/1 var(--mono);color:var(--text);white-space:nowrap}
+.tpRank.good{color:var(--win);border-color:rgba(43,179,102,.45)}
+.tpRank.bad{color:var(--loss);border-color:rgba(255,93,108,.45)}
+.tpScoutCard .tpScoutLine p{font-size:var(--fs-lg);line-height:1.45}
+/* Methodology keeps its place when opened (1211N): the panel opens as a
+   layer under the legend row instead of pushing the button onto a new line. */
+body .rsLegend2{position:relative}
+body .rsLegend2 .rsMethod[open]{flex-basis:auto!important;margin-left:auto!important}
+body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;margin:0;background:var(--panel);box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.tpScoutLine.noKey{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
