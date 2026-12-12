@@ -327,6 +327,8 @@ function isStaleUpcoming(m){const t=kickMs(m);if(m?.status!=='UPCOMING'||t<=0)re
 function isStuckLive(m){const t=kickMs(m);return m?.status==='LIVE'&&t>0&&Date.now()-t>12*3600e3}
 // LegacyBoard's live feed saying final moves a game to Results at once; the
 // hourly build (which GitHub often runs hours late) then grades it.
+// LegacyBoard still lists the game as not started (the relay's {s:'pre'}).
+function liveNotStarted(m){return !!(m&&m.live_id&&m.status!=='FINISHED'&&LIVE_SCORES&&LIVE_SCORES[m.live_id]?.s==='pre')}
 function isLiveFinal(m){return !!liveScore(m)?.final}
 function isCompleteOrPast(m){return m?.status==='FINISHED'||isStaleUpcoming(m)||isStuckLive(m)||isLiveFinal(m)}
 function isVisibleUpcoming(m){return m?.status==='UPCOMING'&&!isStaleUpcoming(m)}
@@ -973,7 +975,7 @@ function groupedBoardHTML(list){
     // after that day's timed games.
     // Tipped off and not final yet: In play, until the score or the stale
     // cutoff moves it to Results.
-    const started=m.status==='UPCOMING'&&ms&&ms<=now&&!kickoffTimeTbd(m);
+    const started=m.status==='UPCOMING'&&ms&&ms<=now&&!kickoffTimeTbd(m)&&!liveNotStarted(m);
     const key=m.status==='LIVE'||started?'0-live':(ms?'1-'+(kickoffTimeTbd(m)?easternDayKey(ms):boardDayKey(ms)):'2-tbd');
     if(!buckets.has(key))buckets.set(key,[]);
     buckets.get(key).push(m);
@@ -1671,24 +1673,52 @@ function homePickStories(games,meta){
     take(g,st);
   }
   out.sort((a,b)=>b.st.score-a.st.score);
-  return out.map(({g,st})=>({p:g.p,label:st.label,why:st.why,teams:g.teams.map(t=>({name:t.name,pct:t.pct,meta:meta(t,st)}))}));
+  return out.map(({g,st})=>({p:g.p,label:st.label,why:st.why,teams:g.teams.map(t=>({name:t.name,pct:t.pct,meta:meta(t,st,g.p)}))}));
+}
+/* The committee's field (cfp_field_ncaaf.json). Once it is announced there
+   is no bubble and nothing is projected: games after that date use the real
+   seeds (owner, 2026-12-12). undefined = not loaded yet, null = none. */
+let HOME_CFP_FIELD,HOME_CFP_FIELD_LOADING=false;
+function homeCfpField(){
+  if(HOME_CFP_FIELD!==undefined||HOME_CFP_FIELD_LOADING)return HOME_CFP_FIELD||null;
+  HOME_CFP_FIELD_LOADING=true;
+  fetch('cfp_field_ncaaf.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(f=>{
+    const seeds=Object.entries(f?.seeds||{}).map(([k,v])=>[String(v),Number(k)]),at=Date.parse(f?.announced||'');
+    HOME_CFP_FIELD=seeds.length===12&&Number.isFinite(at)&&at<=Date.now()?{at,seeds}:null;
+    if(VIEW==='home'&&currentSportKey()==='ncaaf')renderHome();
+  });
+  return null;
 }
 function homeFootballStakes(){
+  const set=homeCfpField();
   const cfp=typeof MATCHDAY_CFB_CFP_POLL!=='undefined'&&Array.isArray(MATCHDAY_CFB_CFP_POLL?.rankings)&&MATCHDAY_CFB_CFP_POLL.rankings.length?MATCHDAY_CFB_CFP_POLL:null;
   const seeds=[];
   (typeof MATCHDAY_CFB_AP_BRACKET!=='undefined'&&Array.isArray(MATCHDAY_CFB_AP_BRACKET)?MATCHDAY_CFB_AP_BRACKET:[]).forEach(round=>(round.matches||[]).forEach(m=>
     [[m.home,m.home_slot],[m.away,m.away_slot]].forEach(([team,slot])=>{if(team&&/^\d+$/.test(String(slot||''))&&!/^winner/i.test(team))seeds.push([team,Number(slot)])})));
-  const seedOf=name=>seeds.find(([team])=>homeSame(team,name))?.[1]??null;
+  const after=p=>set&&Date.parse(p.kickoff)>=set.at;
+  const seedOf=(name,p)=>(after(p)?set.seeds:seeds).find(([team])=>homeSame(team,name))?.[1]??null;
   const nm=n=>esc(homeShort(n));
   const playoff=(p,teams)=>{
     if(!cfp)return [];
-    const field=teams.filter(t=>seedOf(t.name)!=null),bubble=teams.find(t=>t.rank>=9&&t.rank<=16&&seedOf(t.name)==null),out=[];
+    const field=teams.filter(t=>seedOf(t.name,p)!=null),out=[];
+    if(after(p)){
+      if(field.length===2)out.push({kind:'playoff',label:'Playoff game',score:100,why:`CFP: No. ${seedOf(field[0].name,p)} ${nm(field[0].name)} and No. ${seedOf(field[1].name,p)} ${nm(field[1].name)}.`});
+      // Every other game after selection is a bowl (Army–Navy keeps its rivalry tag).
+      else if(!field.length&&!homeRivalry('ncaaf',p.home,p.away)){
+        const top=Math.min(...teams.map(t=>t.rank??99));
+        out.push({kind:'bowl',label:'Bowl game',score:60+(top<=25?(30-top)/2:0),why:`${nm(p.away)} and ${nm(p.home)} meet in a bowl game.`});
+      }
+      return out;
+    }
+    // Before the field is announced. The bubble waits for the field file to
+    // load, so a postseason game never flashes the tag.
+    const bubble=HOME_CFP_FIELD!==undefined&&teams.find(t=>t.rank>=9&&t.rank<=16&&seedOf(t.name,p)==null);
     if(field.length===2)out.push({kind:'playoff',label:'Playoff teams meet',score:100,why:'Both teams are in the projected playoff field.'});
-    else if(field.length===1&&field[0].pct!=null&&field[0].pct<70)out.push({kind:'playoff',label:'Playoff team at risk',score:90+(70-field[0].pct)/5,why:`A loss puts ${nm(field[0].name)}'s projected ${seedOf(field[0].name)} seed at risk.`});
+    else if(field.length===1&&field[0].pct!=null&&field[0].pct<70)out.push({kind:'playoff',label:'Playoff team at risk',score:90+(70-field[0].pct)/5,why:`A loss puts ${nm(field[0].name)}'s projected ${seedOf(field[0].name,p)} seed at risk.`});
     if(bubble)out.push({kind:'bubble',label:'Playoff bubble',score:76,why:`${nm(bubble.name)} sits on the playoff bubble at CFP #${bubble.rank}.`});
     return out;
   };
-  const meta=(t,st)=>{const seed=seedOf(t.name);
+  const meta=(t,st,p)=>{const seed=seedOf(t.name,p);
     return [t.rank!=null?`CFP #${t.rank}`:'',st.kind==='playoff'&&seed!=null?`${seed} seed`:st.kind==='streak'&&st.team===t.name?`${st.streak.kind}${st.streak.n}`:t.record].filter(Boolean).join(' · ')};
   return {rows:homePickStories(homeGameStories('ncaaf',playoff),meta),empty:'No games in the next seven days have a published read yet.'};
 }
@@ -2591,14 +2621,26 @@ function liveSportsNeeded(now=Date.now()){
   return need;
 }
 var LIVE_FINALS_SEEN=new Set();
+var LIVE_WAITING_SEEN='';
 function paintLiveScores(){
   // A game that just went final leaves Games for Results: redraw the view once.
   let newFinal=false;
   for(const m of (DATA&&DATA.matches)||[]){if(isLiveFinal(m)&&!LIVE_FINALS_SEEN.has(m.live_id)){LIVE_FINALS_SEEN.add(m.live_id);newFinal=true}}
+  // A game past its listed tip that LegacyBoard has not started sits under its
+  // day, not In play: redraw when that set changes (it waits, or it tips).
+  const waiting=((DATA&&DATA.matches)||[]).filter(m=>liveNotStarted(m)&&kickMs(m)<=Date.now()).map(m=>m.live_id).sort().join();
+  if(waiting!==LIVE_WAITING_SEEN){LIVE_WAITING_SEEN=waiting;newFinal=true}
   if(newFinal&&typeof renderCurrent==='function'){try{renderCurrent()}catch(e){}}
   for(const m of (DATA&&DATA.matches)||[]){
-    const L=liveScore(m);if(!L)continue;
     const sel=`article.card[data-id="${CSS.escape(String(m.id))}"]`;
+    if(liveNotStarted(m)&&kickMs(m)<=Date.now()){
+      document.querySelectorAll(sel).forEach(card=>{
+        const k=card.querySelector('.center > .kick');if(k)k.textContent='awaiting tip';
+        const pill=card.querySelector('.pill');if(pill){pill.className='pill UPCOMING';pill.textContent='UPCOMING'}
+      });
+      continue;
+    }
+    const L=liveScore(m);if(!L)continue;
     document.querySelectorAll(sel).forEach(card=>{
       const sc=card.querySelector('.center .score');if(sc)sc.innerHTML=scoreText(m);
       const k=card.querySelector('.center .kick');if(k)k.textContent=L.label;

@@ -109,7 +109,9 @@ function rsShareMonogram(ctx,name,x,y,s){
 }
 
 /* The frame every card shares: mark and name, badge, title, subtitle, and a
-   footer with the legend, the address, the date and the independence line.
+   footer with the legend, the address and the date. The independence line and
+   the bracket cards' "Projection" legend were dropped as repetitive (owner,
+   2026-12-12): the titles already say "Projected".
    Returns the box left for the chart. */
 function rsShareFrame(ctx,W,H,{title,chip,sub,legend}){
   const C={bg:rsShareCss('--bg'),text:rsShareCss('--text'),muted:rsShareCss('--muted'),faint:rsShareCss('--faint'),
@@ -152,7 +154,6 @@ function rsShareFrame(ctx,W,H,{title,chip,sub,legend}){
   ctx.font=fF;const rw=ctx.measureText(right).width;
   rsShareText(ctx,RS_SHARE_SITE,W-pad-rw,fy-zf(9),{font:fF,color:C.signal});
   rsShareText(ctx,` · ${rsShareDate()}`,W-pad,fy-zf(9),{font:fF,color:C.muted,align:'right'});
-  rsShareText(ctx,'Independent · not affiliated with any team or league',W-pad,fy+zf(11),{font:`400 ${zf(12)}px ${M}`,color:C.faint,align:'right'});
   // On a tall card the legend gets its own line above the rule; beside the
   // address it would be cut short.
   const own=H>W,ly=own?fy-zf(42)-zf(16):fy-zf(9);

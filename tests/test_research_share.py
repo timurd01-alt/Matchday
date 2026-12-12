@@ -15,13 +15,14 @@ class ResearchShareTests(unittest.TestCase):
         self.src = (ROOT / "research-share.js").read_text(encoding="utf-8")
         self.views = (ROOT / "app-2-views.js").read_text(encoding="utf-8")
 
-    def test_every_image_names_the_site_and_independence(self):
+    def test_every_image_names_the_site_and_date(self):
         self.assertIn("RS_SHARE_SITE='matchdayterminal.com'", self.src)
-        self.assertIn("Independent · not affiliated with any team or league", self.src)
-        # Both are drawn by the frame every card goes through.
+        # Drawn by the frame every card goes through. The independence line
+        # was removed as repetitive (owner, 2026-12-12).
         frame = self.src[self.src.index("function rsShareFrame"):self.src.index("function rsShareScatterSpec")]
         self.assertIn("RS_SHARE_SITE", frame)
-        self.assertIn("Independent", frame)
+        self.assertIn("rsShareDate()", frame)
+        self.assertNotIn("not affiliated with any team or league", frame)
 
     def test_no_market_figures_on_an_image(self):
         # The Odds API allows derived values on the site; a shared image keeps
