@@ -29,6 +29,12 @@ provider is configured in Vercel, so account creation is currently impossible on
 
 ## Real findings to fix
 
+**Status 2026-12-11 (Build 1211S): findings 1-3 fixed.** Sign-in now requires a
+browser-held verifier (`verifierMatches` in `api/_accounts.js`), localhost is
+trusted only when `VERCEL_ENV` is not `production`, and `.env` files are
+ignored. `tests/test_signin_hardening.py` holds all three. Finding 4 stands
+while profiles carry no free text beyond the filtered name.
+
 1. **Login CSRF on OAuth sign-in (medium).** `oauth_states` is stored server-side but not bound
    to the browser that started sign-in. An attacker can start sign-in, finish it with their own
    Google account, stop before following the callback, and send that callback link to a victim:

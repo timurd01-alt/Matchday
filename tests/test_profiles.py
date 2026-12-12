@@ -43,6 +43,9 @@ class SharedListsTests(unittest.TestCase):
         for server, client in pairs.items():
             keys = [k for k in _client_keys(client) if k not in {"label", "kind"}]
             self.assertEqual(keys, _server_list(server), server)
+        # Lime is the plain neon frame; every other glow colour is stored.
+        self.assertEqual(_client_keys("PROFILE_NEON_COLORS"), ["lime"] + _server_list("NEON_COLORS"))
+        self.assertIn('pickFrom(ALL_FRAMES, body?.frame, "none")', PROFILES)
 
     def test_every_badge_the_server_awards_has_a_name_in_the_page(self):
         awarded = re.findall(r'\["([a-z-]+)", ', PROFILES[PROFILES.index("export function badgesFor"):])

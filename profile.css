@@ -68,8 +68,21 @@
 .pf-ice{background:linear-gradient(135deg,#e9f8ff,#7fd3ff 45%,#2a83c0);box-shadow:0 0 18px rgba(76,194,255,.45)}
 .pf-ember{background:linear-gradient(160deg,#ffd166,#ff6b2c 45%,#b3121f);box-shadow:0 0 18px rgba(255,107,44,.4)}
 .pf-pixel{background:repeating-conic-gradient(var(--signal) 0 25%,#1c2410 0 50%) 0 0/10px 10px}
-.pf-neon{overflow:hidden;box-shadow:0 0 22px rgba(255,61,214,.45),0 0 22px rgba(0,229,255,.35)}
-.pf-neon::before{content:"";position:absolute;inset:-50%;z-index:-1;background:conic-gradient(#00e5ff,#7a5cff,#ff3dd6,#ffe14d,#00e5ff);animation:profNeon 6s linear infinite}
+/* The neon frame glows in the colour its owner picks (2026-12-11): a dim ring
+   with a bright streak travelling round it. Lime is the default; rainbow is
+   one option among the rest, not the look. */
+.pf-neon,.profGlowDot{--glow:180,214,44;--dim:#3b4a12;--hi:var(--signal);--tip:#eaf7b0}
+.nc-sky{--glow:76,194,255;--dim:#123a52;--hi:#4cc2ff;--tip:#d6f1ff}
+.nc-coral{--glow:255,138,102;--dim:#4d2014;--hi:#ff8a66;--tip:#ffe0d4}
+.nc-violet{--glow:167,139,250;--dim:#2e2452;--hi:#a78bfa;--tip:#ebe4ff}
+.nc-gold{--glow:240,195,60;--dim:#4a3a0c;--hi:#f0c33c;--tip:#fff1c4}
+.nc-mint{--glow:69,220,160;--dim:#0f4230;--hi:#45dca0;--tip:#d4fbea}
+.pf-neon{overflow:hidden;box-shadow:0 0 18px rgba(var(--glow),.38),0 0 4px rgba(var(--glow),.6)}
+.pf-neon::before{content:"";position:absolute;inset:-50%;z-index:-1;background:conic-gradient(from 0deg,var(--dim),var(--dim) 60%,var(--hi) 85%,var(--tip) 92%,var(--dim));animation:profNeon 6s linear infinite}
+.pf-neon.nc-rainbow{box-shadow:0 0 22px rgba(255,61,214,.45),0 0 22px rgba(0,229,255,.35)}
+.pf-neon.nc-rainbow::before{background:conic-gradient(#00e5ff,#7a5cff,#ff3dd6,#ffe14d,#00e5ff)}
+.profGlowDot{display:block;width:28px;height:28px;border-radius:50%;background:var(--hi);box-shadow:0 0 10px rgba(var(--glow),.55)}
+.profGlowDot.nc-rainbow{background:conic-gradient(#00e5ff,#7a5cff,#ff3dd6,#ffe14d,#00e5ff);box-shadow:0 0 10px rgba(255,61,214,.4)}
 @keyframes profNeon{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.pf-neon::before{animation:none}}
 

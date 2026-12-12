@@ -24,6 +24,17 @@ export const SAFE_ORIGINS = new Set([
   ...(process.env.ALLOWED_ORIGINS || "").split(",").map(v => v.trim()).filter(Boolean),
 ]);
 
+// A local dev server is trusted only by preview and local deployments. In
+// production any program on a visitor's machine could serve localhost, read
+// API responses through CORS, or be handed a sign-in code as a return origin.
+const LOCAL_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+export function isLocalDevOrigin(origin) {
+  return process.env.VERCEL_ENV !== "production" && LOCAL_ORIGIN_RE.test(String(origin || ""));
+}
+export function isTrustedOrigin(origin) {
+  return SAFE_ORIGINS.has(origin) || isLocalDevOrigin(origin);
+}
+
 // Handles stay assigned, never free text: a public board with user-typed names
 // is an open door for offensive ones, and moderation is not a thing we staff.
 // College names only, to match what the site covers. These are retired college
@@ -136,7 +147,7 @@ export function setHeaders(req, res) {
   // carries no Allow-Origin -- is served to the site too and every browser call
   // fails as a CORS error until the cache expires or a deploy purges it.
   res.setHeader("Vary", "Origin");
-  if (SAFE_ORIGINS.has(origin) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+  if (isTrustedOrigin(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
   }
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
@@ -254,6 +265,8 @@ export async function ensureSchema(db) {
         device_id VARCHAR(64),
         expires_at BIGINT NOT NULL
       )`);
+      // Sign-in is bound to the browser that started it (see startOauth).
+      await db.query("ALTER TABLE oauth_states ADD COLUMN IF NOT EXISTS challenge CHAR(64)");
       // The browser never receives its session token over a redirect URL --
       // it receives a single-use code it trades for one, so the durable
       // credential never lands in history, logs or a Referer header.
@@ -263,6 +276,7 @@ export async function ensureSchema(db) {
         device_id VARCHAR(64),
         expires_at BIGINT NOT NULL
       )`);
+      await db.query("ALTER TABLE signin_codes ADD COLUMN IF NOT EXISTS challenge CHAR(64)");
       // Player profiles (Build 1211N): see _profiles.js.
       await ensureProfileSchema(db);
     })().catch(error => { schemaPromise = null; throw error; });
@@ -319,22 +333,38 @@ export async function findOrCreateAccount(db, provider, subject) {
   return account;
 }
 
-export async function issueSigninCode(db, ownerKey, deviceId) {
+export async function issueSigninCode(db, ownerKey, deviceId, challenge) {
   const code = randomToken();
   await db.query("DELETE FROM signin_codes WHERE expires_at < $1", [Date.now()]);
   await db.query(
-    "INSERT INTO signin_codes(code_hash,owner_key,device_id,expires_at) VALUES($1,$2,$3,$4)",
-    [sha256(code), ownerKey, DEVICE_RE.test(String(deviceId || "")) ? deviceId : null, Date.now() + SIGNIN_CODE_TTL_MS]
+    "INSERT INTO signin_codes(code_hash,owner_key,device_id,expires_at,challenge) VALUES($1,$2,$3,$4,$5)",
+    [sha256(code), ownerKey, DEVICE_RE.test(String(deviceId || "")) ? deviceId : null, Date.now() + SIGNIN_CODE_TTL_MS, challenge]
   );
   return code;
 }
 
-export async function redeemSigninCode(db, code) {
+// A sign-in code alone is not enough: it must come with the verifier whose
+// hash the browser registered when it started sign-in. Without this, someone
+// could finish a sign-in with their own Google account and send the callback
+// link to a victim, signing the victim into the attacker's account (login
+// CSRF). The code is spent either way, so a wrong verifier cannot be retried.
+export async function redeemSigninCode(db, code, verifier) {
   const row = await db.query(
-    "DELETE FROM signin_codes WHERE code_hash=$1 AND expires_at > $2 RETURNING owner_key,device_id",
+    "DELETE FROM signin_codes WHERE code_hash=$1 AND expires_at > $2 RETURNING owner_key,device_id,challenge",
     [sha256(String(code || "")), Date.now()]
   );
-  return row.rows[0] || null;
+  const found = row.rows[0];
+  if (!found || !verifierMatches(found.challenge, verifier)) return null;
+  return found;
+}
+
+export const CHALLENGE_RE = /^[0-9a-f]{64}$/;
+const VERIFIER_RE = /^[A-Za-z0-9_-]{43,128}$/;
+
+export function verifierMatches(challenge, verifier) {
+  const v = String(verifier || "");
+  if (!CHALLENGE_RE.test(String(challenge || "")) || !VERIFIER_RE.test(v)) return false;
+  return crypto.timingSafeEqual(Buffer.from(sha256(v)), Buffer.from(challenge));
 }
 
 export async function createSession(db, ownerKey) {
@@ -486,19 +516,22 @@ export async function reshuffleAccountHandle(db, ownerKey) {
   return null;
 }
 
-export async function startOauth(db, provider, returnOrigin, deviceId) {
+// `challenge` is sha256 of a verifier the browser keeps to itself; it rides
+// with the state to the sign-in code, and only the browser holding the
+// verifier can trade that code for a session (see redeemSigninCode).
+export async function startOauth(db, provider, returnOrigin, deviceId, challenge) {
   const state = randomToken();
   await db.query("DELETE FROM oauth_states WHERE expires_at < $1", [Date.now()]);
   await db.query(
-    "INSERT INTO oauth_states(state_hash,provider,return_origin,device_id,expires_at) VALUES($1,$2,$3,$4,$5)",
-    [sha256(state), provider, returnOrigin, DEVICE_RE.test(String(deviceId || "")) ? deviceId : null, Date.now() + OAUTH_STATE_TTL_MS]
+    "INSERT INTO oauth_states(state_hash,provider,return_origin,device_id,expires_at,challenge) VALUES($1,$2,$3,$4,$5,$6)",
+    [sha256(state), provider, returnOrigin, DEVICE_RE.test(String(deviceId || "")) ? deviceId : null, Date.now() + OAUTH_STATE_TTL_MS, challenge]
   );
   return state;
 }
 
 export async function consumeOauthState(db, state) {
   const row = await db.query(
-    "DELETE FROM oauth_states WHERE state_hash=$1 AND expires_at > $2 RETURNING provider,return_origin,device_id",
+    "DELETE FROM oauth_states WHERE state_hash=$1 AND expires_at > $2 RETURNING provider,return_origin,device_id,challenge",
     [sha256(String(state || "")), Date.now()]
   );
   return row.rows[0] || null;

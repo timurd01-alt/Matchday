@@ -2788,10 +2788,23 @@ async function lbPost(action,body){
   try{const r=await fetch(LEADERBOARD_URL+'?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({token:authToken()||undefined,...body})});return await r.json();}catch(e){return null;}
 }
-function signIn(provider){
+// Sign-in is bound to this browser: it keeps a random verifier and sends only
+// its hash. The server will not hand out a session for the returning code
+// without the verifier, so a sign-in link finished by someone else (with
+// their own account) cannot sign this browser into it.
+async function signIn(provider){
   if(!AUTH_BASE)return;
+  let challenge='';
+  try{
+    const bytes=crypto.getRandomValues(new Uint8Array(32));
+    const verifier=btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    localStorage.setItem('matchday.signinVerifier',verifier);
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+    challenge=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }catch(e){SIGNIN_ERROR='Sign-in needs a secure connection — please try again.';try{renderCommunity()}catch(_){}return;}
   const url=AUTH_BASE+'/api/auth?provider='+encodeURIComponent(provider)
-    +'&return='+encodeURIComponent(location.origin)+'&deviceId='+encodeURIComponent(deviceId());
+    +'&return='+encodeURIComponent(location.origin)+'&deviceId='+encodeURIComponent(deviceId())
+    +'&challenge='+challenge;
   location.assign(url);
 }
 async function signOut(){
@@ -2834,7 +2847,8 @@ async function consumeSigninRedirect(){
   const code=decodeURIComponent(m[1]);
   history.replaceState(null,'',location.pathname+location.search);
   if(code==='cancelled'||code==='failed'){SIGNIN_ERROR=code==='cancelled'?'Sign-in cancelled.':'Sign-in failed — please try again.';return false;}
-  const d=await lbPost('session-exchange',{code,deviceId:deviceId()});
+  let verifier='';try{verifier=localStorage.getItem('matchday.signinVerifier')||'';localStorage.removeItem('matchday.signinVerifier')}catch(e){}
+  const d=await lbPost('session-exchange',{code,verifier,deviceId:deviceId()});
   if(d&&d.ok){applyAccount(d);SIGNIN_CLAIMED=Number(d.claimed||0);return true;}
   SIGNIN_ERROR='Sign-in failed — please try again.';return false;
 }

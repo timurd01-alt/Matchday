@@ -230,7 +230,7 @@ async function syncOwner(db, body) {
 // Trades the single-use code from the sign-in redirect for a session token,
 // and folds the browser's anonymous history into the account it just proved.
 async function exchangeSignin(db, body) {
-  const redeemed = await redeemSigninCode(db, body?.code);
+  const redeemed = await redeemSigninCode(db, body?.code, body?.verifier);
   if (!redeemed) return { status: 400, payload: { ok: false, error: "sign-in expired, please try again" } };
   const account = await db.query("SELECT * FROM accounts WHERE owner_key=$1", [redeemed.owner_key]);
   if (!account.rows[0]) return { status: 400, payload: { ok: false, error: "sign-in expired, please try again" } };
