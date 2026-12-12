@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211N",
+  "tag": "Design",
+  "title": "Home follows the sport; easier scouting reads",
+  "items": [
+   "Featured this week now shows only the sport on screen: basketball leads with its own featured game instead of Army–Navy.",
+   "Model vs the market is gone from Home; the same comparisons stay on Research.",
+   "The Scouting read on team pages splits each line into a label, a rank chip and the fact in larger type.",
+   "Methodology on Research opens below the legend without the button jumping to the other side."
+  ]
+ },
+ {
   "date": "Build 1211M",
   "tag": "Fix",
   "title": "Styling restored after a broken rule",
