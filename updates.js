@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211L",
+  "tag": "Change",
+  "title": "Home ends at Model vs the market",
+  "items": [
+   "The Public record, Latest calls and seeds row is gone from Home. It repeated the Spotlight and the Scorecard; the record is on Scorecard, the calls on Results, and the seeds lead the Spotlight and Bracketology.",
+   "Removed 8.6 KB of styling that only served that row, so the page loads a little faster."
+  ]
+ },
+ {
   "date": "Build 1211K",
   "tag": "Fix",
   "title": "Home cards all in the darker grey",

@@ -310,12 +310,12 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertIn("if(onlyFeatured)top=[];", core)
         self.assertIn('class="gamesTextLink gamesFeaturedAll" onclick="openAllGames()"', core)
 
-    def test_short_market_list_does_not_leave_an_empty_column(self):
-        # One to three priced games (football's one game in the week) used to
-        # stretch beside the side column with a tall empty area (Build 1207B).
-        styles = (ROOT / "styles.css").read_text(encoding="utf-8")
-        self.assertIn("#view-home .gamesSupportGrid.fewComparisons{grid-template-columns:minmax(0,1fr)", styles)
-        self.assertIn("#view-home .gamesSupportGrid.fewComparisons>.gamesSideCol{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))", styles)
+    def test_home_has_no_record_calls_and_seeds_row(self):
+        # 1211L: the owner removed the record, calls and seeds row from Home;
+        # it repeated the Spotlight and the Scorecard, whose pages (Scorecard,
+        # Results, Bracketology) still carry those numbers.
+        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
+        self.assertIn("+(options.spotlight?'':`<div class=\"gamesSupportGrid", core)
 
     def test_matchday_terminal_brand_is_consistent_on_the_entry_screen(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
