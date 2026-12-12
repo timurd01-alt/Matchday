@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1212A",
+  "tag": "Fix",
+  "title": "No playoff bubble after selection; awaiting-tip games; shorter share footer",
+  "items": [
+   "Home: games after the committee's announcement no longer carry a \"Playoff bubble\" tag or \"projected\" seeds. First-round games show as \"Playoff game\" with the real seeds.",
+   "Home: bowl games now appear in Games that matter as \"Bowl game\".",
+   "Games: a game past its listed start that LegacyBoard has not started yet (often the later game of a doubleheader) now shows \"Upcoming · awaiting tip\" under its day, not \"In play · score after final\".",
+   "Share images: the footer now shows only matchdayterminal.com and the date. The \"Projection · not the official bracket\" and \"Independent · not affiliated\" lines are gone."
+  ]
+ },
+ {
   "date": "Build 1211T",
   "tag": "Fix",
   "title": "AP polls get read; Last week in one grey",

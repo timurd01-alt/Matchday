@@ -358,8 +358,7 @@ connectBracket(host,d);if(typeof ResizeObserver!=='undefined'){state.observer=ne
     const title=f=>Number(d.teams?.[f.team_key]?.odds?.rounds?.champion)||0,top=Math.max(...field.map(title))||1;
     const row=f=>{const t=d.teams?.[f.team_key]||{};return {name:t.team_name||f.team_name,rank:f.seed,frac:title(f)/top,good:true,value:(100*title(f)).toFixed(1)+'%',meta:f.region||''}};
     return {title:'Bracketology',sub:`Projected top seeds · chance to win the title, from ${Number(d.simulations)?Number(d.simulations).toLocaleString('en-US')+' ':''}simulated tournaments`,
-      lists:[{label:'Seeds 1–2',rows:field.slice(0,8).map(row)},{label:'Seeds 3–4',rows:field.slice(8).map(row)}],
-      legend:[{text:'Projection · not the official bracket'}]};
+      lists:[{label:'Seeds 1–2',rows:field.slice(0,8).map(row)},{label:'Seeds 3–4',rows:field.slice(8).map(row)}]};
   }
   return {render:load,validate,formatOdds:odds,projectedTopSeeds,snapshot,shareSpec};
 })();
