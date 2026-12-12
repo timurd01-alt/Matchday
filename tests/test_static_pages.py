@@ -319,15 +319,18 @@ class Wiring(unittest.TestCase):
         self.assertLess(workflow.index("cp robots.txt sitemap.xml _site/"),
                         workflow.index("python pipeline/build_static_pages.py _site"))
 
-    def test_the_footer_is_the_four_site_links(self):
-        # 1211C: the owner trimmed the footer to Roadmap, How it works, Legal
-        # and Contact. The hub pages stay discoverable through the sitemap,
-        # which build_static_pages.py extends at deploy (see the test above).
+    def test_the_four_site_links_live_in_the_top_bar_and_the_phone_menu(self):
+        # 1211G: the owner removed the footer. Roadmap, How it works, Legal and
+        # Contact sit in the top bar's utility row, and at the foot of the
+        # phone's More sheet. The hub pages stay discoverable through the
+        # sitemap, which build_static_pages.py extends at deploy.
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        foot = html[html.index('<footer class="siteFoot">'):html.index("</footer>")]
-        self.assertEqual(re.findall(r'<a href="([^"]+)"', foot),
-                         ["roadmap.html", "qa.html", "legal.html", "https://www.tiktok.com/@matchdayterminal"])
-
+        self.assertNotIn('<footer class="siteFoot">', html)
+        want = ["roadmap.html", "qa.html", "legal.html", "https://www.tiktok.com/@matchdayterminal"]
+        for start in ('<nav class="utilLinks"', '<div class="navSite"'):
+            block = html[html.index(start):]
+            block = block[:block.index("</nav>" if start.startswith("<nav") else "</div>")]
+            self.assertEqual(re.findall(r'<a href="([^"]+)"', block), want)
 
 if __name__ == "__main__":
     unittest.main()

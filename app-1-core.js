@@ -2135,7 +2135,7 @@ function gamesRecordHTML(){
   const last=(sc.recent||[]).filter(x=>['win','loss'].includes(String(x.result||'').toLowerCase())).slice(0,10);
   const lastW=last.filter(x=>String(x.result).toLowerCase()==='win').length;
   const stat=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
-  const stats=(Number.isFinite(actual)?stat('Hit rate',`${actual.toFixed(1)}%`):'')+(Number.isFinite(expected)?stat('Expected',`${expected.toFixed(1)}%`):'')+(last.length>=5?stat(`Last ${last.length}`,`${lastW}–${last.length-lastW}`):'');
+  const stats=(Number.isFinite(actual)?stat('Hit rate',`${actual.toFixed(1)}%`):'')+(Number.isFinite(expected)?stat('Expected',`${expected.toFixed(1)}%`):'')+(last.length>=5?stat(`Last ${last.length}`,`${lastW}–${last.length-lastW}`):'')+stat('Locked picks',Number(r.picks).toLocaleString('en-US'));
   return `<section class="gamesRecord"><div><span>Public record</span><strong>${Number(r.wins)||0}–${Number(r.losses)||0}</strong><p>${Number.isFinite(actual)?`${actual.toFixed(1)}% of ${r.picks} locked picks`:`${r.picks} locked picks`}${Number.isFinite(expected)?` · ${expected.toFixed(1)}% expected`:''}</p>${stats?`<dl class="gamesRecStats">${stats}</dl>`:''}</div><button type="button" onclick="setView('score')">View Scorecard <span aria-hidden="true">→</span></button></section>`;
 }
 /* Games-board filters. Kind is one of all / top25 / ranked (both teams in the
