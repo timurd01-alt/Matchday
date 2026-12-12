@@ -1134,7 +1134,10 @@ function gamesSummaryHTML(active,options={}){
     // Home lays both sports out alike (1211E): the market differences as a
     // card grid of their own, then the three cards in one row beneath.
     +(options.spotlight&&top.length?homeDiffsHTML(top):'')
-    +`<div class="gamesSupportGrid${options.spotlight||onlyFeatured?' fewComparisons':top.length?top.length<4?' fewComparisons':'':' noComparisons'}">${top.length&&!options.spotlight?`<div class="gamesMainCol">${gamesDifferencesHTML(top)}<div class="gamesSideCol gamesSideSpill"></div></div>`:''}<div class="gamesSideCol">${gamesRecordHTML()}${gamesNotableHTML()}${gamesBracketHTML()}</div></div>`;
+    // Home ends with Model vs the market (1211L): the owner removed the record,
+    // calls and seeds row there. Its numbers live on Scorecard, Results and
+    // Bracketology, and the seeds already lead the Spotlight.
+    +(options.spotlight?'':`<div class="gamesSupportGrid${options.spotlight||onlyFeatured?' fewComparisons':top.length?top.length<4?' fewComparisons':'':' noComparisons'}">${top.length&&!options.spotlight?`<div class="gamesMainCol">${gamesDifferencesHTML(top)}<div class="gamesSideCol gamesSideSpill"></div></div>`:''}<div class="gamesSideCol">${gamesRecordHTML()}${gamesNotableHTML()}${gamesBracketHTML()}</div></div>`);
 }
 function homeLatestReactionHTML(){
   if(!window.MATCHDAY_REACTIONS_ENABLED)return "";
