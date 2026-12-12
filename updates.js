@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1212G",
+  "tag": "Design",
+  "title": "Pick 'Em: one less line",
+  "items": [
+   "The \"You are … · new name · choose your own\" line under the Pick 'Em leaderboard is gone. Your name, record and look are on your profile."
+  ]
+ },
+ {
   "date": "Build 1212F",
   "tag": "New",
   "title": "A Founder tag for the site's founder",

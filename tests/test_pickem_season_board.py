@@ -86,6 +86,14 @@ class ClientBoardTests(unittest.TestCase):
         self.assertIn("myPid&&r.pid?r.pid===myPid:r.handle===me", render)
         self.assertIn("rank<0?'–':rank+1", render)
 
+    def test_you_are_line_is_gone(self):
+        # Owner, 2026-12-12: the "You are ... new name / choose your own" line
+        # under the leaderboard was removed; names live on the profile.
+        render = self.views[self.views.index("function renderCommunity("):self.views.index("// Recent activity.")]
+        self.assertNotIn("commYou", render)
+        self.assertNotIn("choose your own", render)
+        self.assertNotIn("reshuffleHandle()", render)
+
 
 if __name__ == "__main__":
     unittest.main()

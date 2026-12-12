@@ -306,9 +306,9 @@ function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH=
     h+=`<ol class="commBoard">${rows.map(row).join('')}</ol>`;
     if(rows.some(r=>r.qualified===false))h+=`<p class="commBoardNote">Ranked from ${need} graded picks${period==='week'?' this week':''}; players marked – are still qualifying.</p>`;
   }
-  // A chosen name is changed on the profile; an assigned one can still be redrawn.
-  const shown=typeof myShownName==='function'?myShownName():myHandle(),chosen=shown&&shown!==myHandle();
-  h+=`<p class="commYou">You are <button type="button" class="profLink" onclick="openMyProfile()">${esc(shown||'')}</button> · ${s.you}–${Math.max(0,(s.n||0)-s.you)} · ${chosen||!canReshuffleHandle()?'':`<button type="button" class="gamesTextLink" onclick="reshuffleHandle()">new name</button> · `}<button type="button" class="gamesTextLink" onclick="openMyProfile()">${chosen?'edit profile':'choose your own'}</button></p>${renderAccountRow()}</section>`;
+  // Who you are and your name live on your profile now; the old "You are ...
+  // new name / choose your own" line was removed (owner, 2026-12-12).
+  h+=`${renderAccountRow()}</section>`;
   // Recent activity.
   const byId=new Map((DATA.matches||[]).map(m=>[String(m.id),m]));
   const items=(COMM_ACTIVITY||[]).map(it=>{
