@@ -20,7 +20,7 @@ import {
 import crypto from "node:crypto";
 import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_bracket.js";
 import {
-  PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, levelFor,
+  PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, levelFor, roleFor,
 } from "./_profiles.js";
 
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
@@ -654,6 +654,7 @@ async function players(db) {
     ok: true,
     players: rows.rows.map(row => ({
       pid: row.public_id,
+      role: roleFor(row.public_id),
       name: row.display_name || collegeHandle(row.account_handle || row.handle),
       chosenName: !!row.display_name,
       avatar: row.avatar, frame: row.frame, tagline: row.tagline, team: row.favorite_team || null,

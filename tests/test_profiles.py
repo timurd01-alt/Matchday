@@ -93,6 +93,17 @@ class PageTests(unittest.TestCase):
         self.assertIn("app-profile.js", deploy)
         self.assertIn("profile.css", deploy)
 
+    def test_founder_role_is_assigned_only_by_the_server(self):
+        # Owner, 2026-12-12: the founder's profile (Roger Staubach #16).
+        self.assertIn('export const ROLES = { "2ecb38c76b": "founder" };', PROFILES)
+        public = PROFILES[PROFILES.index("export function publicProfile"):]
+        self.assertIn("role: roleFor(profile.public_id)", public)
+        self.assertIn("role: roleFor(row.public_id)", BOARD)
+        # Nothing a player sends can set a role.
+        self.assertNotIn("role", PROFILES[PROFILES.index("export function parseProfileEdit"):PROFILES.index("export async function saveProfile")])
+        self.assertIn('"founder"', NAMES[NAMES.index("const RESERVED_WORD"):NAMES.index("const LEET")])
+        self.assertIn("const PROFILE_ROLES={founder:'Founder'}", CLIENT)
+
     def test_accounts_are_marked_beta(self):
         # Owner, 2026-12-12: accounts are in beta testing, and say so.
         self.assertIn('class="betaTag" title="Accounts are in beta testing">Beta<', CLIENT)
