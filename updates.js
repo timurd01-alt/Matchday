@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211O",
+  "tag": "Fix",
+  "title": "Basketball AP poll catches up",
+  "items": [
+   "The basketball AP Top 25 was stuck on the November 30 poll: it was only re-read on Mondays, and that read came before the new week was available. A poll a week or more old is now retried once a day until the new one arrives."
+  ]
+ },
+ {
   "date": "Build 1211N",
   "tag": "Design",
   "title": "Home follows the sport; easier scouting reads",
