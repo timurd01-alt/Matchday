@@ -1,0 +1,1 @@
+{"rank": 755, "date": "Build 1211P", "tag": "Fix", "title": "Poll reads report their failures", "items": ["When the AP poll can't be read, the deploy log now says why instead of quietly keeping the old poll."]}

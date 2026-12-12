@@ -378,6 +378,7 @@ def build(path: pathlib.Path = SNAPSHOT) -> str:
     ncaam_poll = ap_poll.refresh(ap_poll.NCAAM_SNAPSHOT,
                                  fetch_rankings=ap_poll._download_ncaam_rankings,
                                  sport="ncaam")
+    print(f"basketball AP poll: {ncaam_poll.get('period')} published {ncaam_poll.get('published_on')}")
     ncaam_entry = trdlab_handoff.rankings(document, "ncaam")
     ncaam_by_name = {_team_key(r.get("name")): r
                      for r in _dedupe(_rows(ncaam_entry), ncaam_entry)}

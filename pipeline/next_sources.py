@@ -344,8 +344,13 @@ def cached(key: str, load, now: dt.datetime | None = None, path: pathlib.Path | 
         path.write_text(json.dumps(store), encoding="utf-8", newline="\n")
     try:
         data = load()
-    except Exception:  # noqa: BLE001 -- a refused (quota) or failed read keeps the last poll
+    except Exception as exc:  # noqa: BLE001 -- a refused (quota) or failed read keeps the last poll
+        # Said out loud (1211P): a silent failure here kept basketball on a
+        # two-week-old poll with nothing in the deploy log to say why.
+        print(f"next_sources: {key} read failed, keeping the stored poll: {type(exc).__name__}: {exc}")
         return entry.get("data") or {}
+    if not ((data or {}).get("rankings") and data["rankings"][0].get("ranks")):
+        print(f"next_sources: {key} read returned no poll, keeping the stored one")
     if (data or {}).get("rankings") and (data["rankings"][0].get("ranks")):
         store[key] = {"at": now.isoformat(), "data": data, "tried": now.isoformat()}
         path.write_text(json.dumps(store), encoding="utf-8", newline="\n")
