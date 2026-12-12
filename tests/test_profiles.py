@@ -104,6 +104,11 @@ class PageTests(unittest.TestCase):
         self.assertIn('"founder"', NAMES[NAMES.index("const RESERVED_WORD"):NAMES.index("const LEET")])
         self.assertIn("const PROFILE_ROLES={founder:'Founder'}", CLIENT)
 
+    def test_chosen_name_replaces_the_assigned_one(self):
+        # Owner, 2026-12-12: a chosen name shows alone, with no
+        # "Also known as" line naming the assigned one.
+        self.assertNotIn("Also known as", CLIENT)
+
     def test_accounts_are_marked_beta(self):
         # Owner, 2026-12-12: accounts are in beta testing, and say so.
         self.assertIn('class="betaTag" title="Accounts are in beta testing">Beta<', CLIENT)

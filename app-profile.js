@@ -250,7 +250,7 @@ function renderProfile(fromFetch){
   h+=`<header class="profHead">${profileAvatarHTML(p,'xl')}
     <div class="profWho">${profileRoleTag(p)}<h2 class="profName">${esc(p.name)}</h2>
       ${tagline?`<p class="profTagline">${esc(tagline)}</p>`:''}
-      <p class="profMeta"><span>Member since ${esc(profileSince(p.memberSince))}</span>${p.chosenName&&p.handle?`<span>Also known as ${esc(p.handle)}</span>`:''}</p></div>
+      <p class="profMeta"><span>Member since ${esc(profileSince(p.memberSince))}</span></p></div>
     <div class="profLevelBox"><div class="profLevelLine"><span>Level</span>${profileLevelBadge(lvl.level,'lg')}</div>
       <div class="profXp"><div class="profXpTop"><b>${lvl.xp.toLocaleString()} XP</b><span>${toNext.toLocaleString()} to level ${lvl.level+1}</span></div><i><em style="width:${fill}%"></em></i>
       ${topBadge&&PROFILE_BADGES[topBadge]?`<div class="profXpBadge">${profileIconSVG(PROFILE_BADGES[topBadge].icon)}<span>Latest badge · <b>${esc(PROFILE_BADGES[topBadge].name)}</b></span></div>`:''}</div>

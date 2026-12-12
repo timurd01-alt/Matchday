@@ -306,8 +306,8 @@ function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH=
     h+=`<ol class="commBoard">${rows.map(row).join('')}</ol>`;
     if(rows.some(r=>r.qualified===false))h+=`<p class="commBoardNote">Ranked from ${need} graded picks${period==='week'?' this week':''}; players marked – are still qualifying.</p>`;
   }
-  // Who you are and your name live on your profile now; the old "You are ...
-  // new name / choose your own" line was removed (owner, 2026-12-12).
+  // Your name and record live on your profile; the line under the board
+  // that repeated them was removed (owner, 2026-12-12).
   h+=`${renderAccountRow()}</section>`;
   // Recent activity.
   const byId=new Map((DATA.matches||[]).map(m=>[String(m.id),m]));
