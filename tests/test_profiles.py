@@ -93,6 +93,14 @@ class PageTests(unittest.TestCase):
         self.assertIn("app-profile.js", deploy)
         self.assertIn("profile.css", deploy)
 
+    def test_accounts_are_marked_beta(self):
+        # Owner, 2026-12-12: accounts are in beta testing, and say so.
+        self.assertIn('class="betaTag" title="Accounts are in beta testing">Beta<', CLIENT)
+        self.assertIn("'Your profile':'Profile'}${ACCOUNTS_BETA_TAG}", CLIENT)
+        self.assertIn("Community${ACCOUNTS_BETA_TAG}", CLIENT)
+        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
+        self.assertIn("<b>Your profile <span class=\"betaTag\"", core)
+
     def test_typed_and_stored_text_is_escaped(self):
         # Every player-supplied field passes through esc() before it is drawn.
         for field in ("name", "team", "handle"):
