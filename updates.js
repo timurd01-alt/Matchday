@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1212I",
+  "tag": "Design",
+  "title": "Your teams: a cleaner team picker; What changed fits narrow windows",
+  "items": [
+   "The \"Add a team\" picker in your account panel now matches the rest of the site: a dark field with a thin border, the same type as the team chips above it, and a small arrow. The border lights up on hover and keyboard focus.",
+   "Your team's What changed: on a narrower window the game headline wraps instead of being cut off with \"…\", and the three columns use slightly smaller type so they fit."
+  ]
+ },
+ {
   "date": "Build 1212H",
   "tag": "Design",
   "title": "Your chosen name stands alone",
