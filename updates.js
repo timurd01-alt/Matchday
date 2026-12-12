@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211T",
+  "tag": "Fix",
+  "title": "AP polls get read; Last week in one grey",
+  "items": [
+   "The weekly AP poll read now has priority in the daily data budget, so the basketball poll moved from November 30 (Week 5) to December 7 (Week 6) and keeps up from here.",
+   "On Home's Last week tab, the ranking-moves strip now uses the same darker grey as the box above it."
+  ]
+ },
+ {
   "date": "Build 1211S",
   "tag": "Fix",
   "title": "Safer sign-in, and pick your neon frame's colour",
