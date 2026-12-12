@@ -70,6 +70,7 @@ let PROFILE_EDIT_ERR=null;     // {field,error}
 let PROFILE_SAVING=false;
 let PLAYERS=null,PLAYERS_FAILED=false,PLAYERS_AT=0,PLAYERS_QUERY='',PLAYERS_SORT='level';
 let PROFILE_CFP_FIELD=null;
+const ACCOUNTS_BETA_TAG='<span class="betaTag" title="Accounts are in beta testing">Beta</span>';
 // Recovery codes (Build 1212B). PROFILE_RECOVERY is the open panel:
 // {code (shown once, right after making it), copied, busy, err, input, restoreErr}.
 let PROFILE_RECOVERY=null,PROFILE_RECOVERY_AT=null,PROFILE_FLASH='';
@@ -226,7 +227,9 @@ function renderProfile(fromFetch){
     if(!PROFILE_SHOWN||(mine&&PROFILE_SHOWN.pid!==PROFILE_ME?.pid)||(!mine&&PROFILE_SHOWN.pid!==PROFILE_PID))PROFILE_SHOWN=mine?PROFILE_ME:null;
     loadProfile();
   }
-  const head=`<div class="vhead">${mine?'Your profile':'Profile'}</div>`;
+  // Accounts are in beta testing (owner, 2026-12-12): profiles, names and
+  // recovery codes say so wherever they are titled.
+  const head=`<div class="vhead">${mine?'Your profile':'Profile'}${ACCOUNTS_BETA_TAG}</div>`;
   const p0=PROFILE_SHOWN;
   if(!LEADERBOARD_URL){host.innerHTML=head+'<div class="empty">Profiles are unavailable right now.</div>';return}
   if(!p0){
@@ -541,7 +544,7 @@ function renderPlayers(fromFetch){
   if(!fromFetch)loadPlayers();
   if(!PROFILE_ME&&!PROFILE_LOADING)loadProfileQuietly();
   const me=PROFILE_ME,sortBtn=(id,label)=>`<button type="button" class="lbTab${PLAYERS_SORT===id?' on':''}" aria-pressed="${PLAYERS_SORT===id}" onclick="setPlayersSort('${id}')">${esc(label)}</button>`;
-  let h=`<div class="vhead">Community</div>`;
+  let h=`<div class="vhead">Community${ACCOUNTS_BETA_TAG}</div>`;
   h+=`<div class="playersTop">`;
   h+=me
     ?`<button type="button" class="playerMe" onclick="openMyProfile()">${profileAvatarHTML(me,'md')}<span class="playerWho"><small>You</small><b>${esc(me.name)}</b></span>${profileLevelBadge(me.stats?.level?.level||0)}<span class="playerMeGo">Your profile →</span></button>`

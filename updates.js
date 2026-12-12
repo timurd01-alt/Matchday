@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1212D",
+  "tag": "Design",
+  "title": "Accounts are in beta",
+  "items": [
+   "Profiles, the Community tab and your account menu now carry a Beta tag: accounts are still being tested, and things may change as they are."
+  ]
+ },
+ {
   "date": "Build 1212C",
   "tag": "Fix",
   "title": "Games past their start show as in play again",
