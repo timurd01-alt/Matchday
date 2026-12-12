@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211K",
+  "tag": "Fix",
+  "title": "Home cards all in the darker grey",
+  "items": [
+   "Public record, Latest calls, the seeds and the Spotlight tabs now use the same darker grey as the rest of Home; 1211J missed them."
+  ]
+ },
+ {
   "date": "Build 1211J",
   "tag": "Fix",
   "title": "Open the game opens the game",

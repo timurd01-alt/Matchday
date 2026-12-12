@@ -4207,7 +4207,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .spotBar b{display:block;height:100%;background:var(--win)}
 #view-home .spotMarket small{font:var(--fw-semibold) var(--fs-sm)/1 var(--mono);color:var(--muted)}
 #view-home .spotThumbs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--spot-gap)}
-#view-home .spotThumb{min-height:68px;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;background:#121821;border:1px solid #222c3a;border-radius:10px;color:#e7edf4;cursor:pointer;touch-action:manipulation}
+#view-home .spotThumb{min-height:68px;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;background:#0c1118;border:1px solid #222c3a;border-radius:10px;color:#e7edf4;cursor:pointer;touch-action:manipulation}
 #view-home .spotThumb[aria-selected="true"]{border-color:var(--signal);background:#16201a}
 #view-home .spotThumbText{display:grid;gap:6px;min-width:0}
 #view-home .spotThumb b{font:var(--fw-bold) var(--fs-base)/1.2 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4251,7 +4251,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .spotFeatHead h2{margin:0;font:var(--fw-heavy) var(--fs-4xl)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}
 #view-home .spotFeatHead small{font:var(--fw-semibold) var(--fs-sm)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 #view-home .spotFeatGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--spot-gap,16px)}
-#view-home .spotBig{display:grid;grid-template-columns:1fr 1fr;background:#121821;border:1px solid #222c3a;border-radius:14px;overflow:hidden}
+#view-home .spotBig{display:grid;grid-template-columns:1fr 1fr;background:#0c1118;border:1px solid #222c3a;border-radius:14px;overflow:hidden}
 #view-home .spotBigArt{display:grid;place-items:center;padding:28px;background:radial-gradient(circle at 30% 40%,#1b2a14,transparent 70%),#172030}
 #view-home .spotBigArt .spotPair{gap:26px}
 #view-home .spotBigArt .spotPair i{font:var(--fw-heavy) var(--fs-5xl)/1 var(--display);color:#5d6878;letter-spacing:0}
@@ -4264,7 +4264,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .spotFacts span{font:var(--fw-semibold) var(--fs-xs)/1 var(--mono);color:var(--muted)}
 #view-home .spotBtnSmall{min-height:40px;padding:0 14px;font-size:var(--fs-xs);align-self:flex-start;margin-top:auto}
 #view-home .spotSideList{display:grid;gap:12px;align-content:start}
-#view-home .spotCard,#view-home .spotRec{display:flex;align-items:center;gap:14px;padding:16px 18px;background:#121821;border:1px solid #222c3a;border-radius:12px;color:#e7edf4;text-align:left;cursor:pointer;min-height:72px}
+#view-home .spotCard,#view-home .spotRec{display:flex;align-items:center;gap:14px;padding:16px 18px;background:#0c1118;border:1px solid #222c3a;border-radius:12px;color:#e7edf4;text-align:left;cursor:pointer;min-height:72px}
 #view-home .spotCard:hover,#view-home .spotRec:hover,#view-home .spotThumb:hover{border-color:#3c4a24}
 #view-home .spotCard:focus-visible,#view-home .spotRec:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 #view-home .spotCardText{display:grid;gap:5px;min-width:0}
@@ -4373,7 +4373,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
    card's height, and the three blocks below are cards like everything above. */
 #view-home .spotSideList{grid-auto-rows:1fr;align-content:stretch}
 #view-home .gamesSupportGrid .gamesSideCol{gap:var(--spot-gap)}
-#view-home .gamesSupportGrid>.gamesSideCol>.gamesRecord.gamesRecord{padding:20px 22px!important;background:#121821;border:1px solid #222c3a!important;border-radius:12px}
+#view-home .gamesSupportGrid>.gamesSideCol>.gamesRecord.gamesRecord{padding:20px 22px!important;background:#0c1118;border:1px solid #222c3a!important;border-radius:12px}
 #view-home .gamesSideCol>.gamesRecord>div>span:first-child{padding:0 0 12px;border-bottom:1px solid #222c3a}
 #view-home .gamesSideCol>.gamesRecord>button{align-self:flex-start}
 #view-home .gamesSupportGrid .gamesSeeds{grid-template-columns:minmax(0,1fr);gap:10px}
@@ -4547,8 +4547,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .gamesSupportGrid .gamesSideCol>.gamesRecord>div>strong{font-size:calc(var(--fs-6xl) * 1.35)!important}
 #view-home .gamesSupportGrid .gamesRecStats dd{font-size:var(--fs-6xl)!important}
 #view-home .gamesSupportGrid .gamesRecStats>div{gap:8px;padding:12px 0!important}
-/* One card grey on Home (1211J): the darker panel grey everywhere. */
-#view-home .spotCard,#view-home .homeDiff,#view-home .gamesSideCol>.gamesRecord,#view-home .spotBig,#view-home .spotThumb:not([aria-selected="true"]){background-color:#0c1118}
 /* Room for the header link, so a long card title wraps instead of running
    under it. */
 #view-home .gamesSideCol>.gamesRecord>div>span:first-child{padding-right:150px}
