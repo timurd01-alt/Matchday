@@ -163,7 +163,12 @@ function teamGamesRows(name){
   const card=(typeof MATCHDAY_TRDLAB_SCORECARD!=='undefined'?MATCHDAY_TRDLAB_SCORECARD?.sports?.[key]?.recent:null)||[];
   const locks=card.map(r=>{const s=String(r.event_name||''),at=s.indexOf(' at ');return at<0?null:{away:s.slice(0,at),home:s.slice(at+4),ms:Date.parse(r.starts_at),r}})
     .filter(x=>x&&(x.home===name||x.away===name));
-  const lockFor=(home,away,ms)=>locks.find(x=>near(x.ms,ms)&&((x.home===home&&x.away===away)||(x.home===away&&x.away===home)));
+  // The card and the schedule can name the opponent differently ("Kennesaw St
+  // Owls" against "Kennesaw State Owls"), so the opponent matches loosely; and
+  // a team plays one game at a time, so a lock within three hours is that game.
+  const opp=(h,a)=>h===name?a:h;
+  const lockFor=(home,away,ms)=>locks.find(x=>Math.abs(x.ms-ms)<3*3600e3)
+    ||locks.find(x=>near(x.ms,ms)&&bbNameMatches(opp(x.home,x.away),opp(home,away)));
   const lockedPct=(l,field)=>{const p=l?.r?.[field];return p==null?null:(l.r.selection===name?Number(p):100-Number(p))};
   const ahead=new Map();
   for(const l of locks)if(l.ms>now)ahead.set(`${l.home}|${l.away}|${l.ms}`,{home:l.home,away:l.away,ms:l.ms,model:lockedPct(l,'probability_pct'),market:lockedPct(l,'market_probability_pct'),locked:true});

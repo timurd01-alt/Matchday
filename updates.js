@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1212E",
+  "tag": "Fix",
+  "title": "Team pages: Matchday and market chances on more past games",
+  "items": [
+   "Schedule and results now finds a game's locked pick even when the scorecard spells the opponent differently (\"Kennesaw St Owls\" against \"Kennesaw State Owls\"). About 390 more past basketball games now show their Matchday chance, and the market's where one was recorded."
+  ]
+ },
+ {
   "date": "Build 1212D",
   "tag": "Design",
   "title": "Accounts are in beta",
