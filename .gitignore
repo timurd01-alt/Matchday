@@ -1,6 +1,10 @@
 # never publish credentials or personal data
 config_keys.py
 config_keys*.py
+.env
+.env.*
+!.env.example
+*.pem
 
 # Build payloads and provider caches: regenerated every run, CI-cache-owned.
 # A tracked copy would be checked out over the restored cache.

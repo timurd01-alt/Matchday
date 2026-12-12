@@ -6,7 +6,7 @@
 // without the browser being trusted to say whose history it is.
 
 import {
-  PROVIDERS, SAFE_ORIGINS, PUBLIC_SITE_ORIGIN, providerConfigured, redirectUri,
+  PROVIDERS, PUBLIC_SITE_ORIGIN, providerConfigured, redirectUri, isTrustedOrigin, CHALLENGE_RE,
   newClient, ensureSchema, setHeaders, requestIp, opaqueKey, consumeLimit, startOauth,
 } from "./_accounts.js";
 
@@ -22,8 +22,11 @@ export default async function handler(req, res) {
   // An open redirect here would hand a sign-in code to any site that asked, so
   // the return origin must be one we published, never whatever was requested.
   const requested = String(req.query.return || "");
-  const returnOrigin = SAFE_ORIGINS.has(requested) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(requested)
-    ? requested : PUBLIC_SITE_ORIGIN;
+  const returnOrigin = isTrustedOrigin(requested) ? requested : PUBLIC_SITE_ORIGIN;
+  // Required: a sign-in nobody can tie to a browser is the one that can be
+  // forced on someone else's.
+  const challenge = String(req.query.challenge || "");
+  if (!CHALLENGE_RE.test(challenge)) return res.status(400).json({ ok: false, error: "please reload the page and try again" });
 
   const db = newClient();
   try {
@@ -32,7 +35,7 @@ export default async function handler(req, res) {
     if (!await consumeLimit(db, `auth:${opaqueKey(requestIp(req))}`, 60000, 20)) {
       return res.status(429).json({ ok: false, error: "slow down" });
     }
-    const state = await startOauth(db, providerName, returnOrigin, String(req.query.deviceId || ""));
+    const state = await startOauth(db, providerName, returnOrigin, String(req.query.deviceId || ""), challenge);
     const provider = PROVIDERS[providerName];
     const params = new URLSearchParams({
       client_id: process.env[provider.idEnv],
