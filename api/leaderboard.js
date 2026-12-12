@@ -15,6 +15,7 @@ import {
   opaqueKey, consumeLimit, accountForToken, createSession, destroySession,
   redeemSigninCode, claimDevicePicks, reshuffleAccountHandle,
   deleteAccount, purgeDormantAccounts,
+  OWNER_RE, mergeGuestDevice, setRecoveryCode, recoveryOwner, recoveryMadeAt,
 } from "./_accounts.js";
 import crypto from "node:crypto";
 import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_bracket.js";
@@ -517,7 +518,89 @@ async function ownProfile(db, body) {
   if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
   const profile = await ensureProfile(db, owner.ownerId, owner.handle);
   const stats = await profileStats(db, profile, await loadCfpField());
-  return { status: 200, payload: { ok: true, profile: publicProfile(profile, owner.handle, stats) } };
+  // Only the owner learns whether a recovery code exists, and only when it
+  // was made: the code itself is stored as a hash and cannot be shown again.
+  const recoveryAt = await recoveryMadeAt(db, owner.ownerId);
+  return { status: 200, payload: { ok: true, profile: publicProfile(profile, owner.handle, stats), recoveryAt } };
+}
+
+// ---- Recovery codes (Build 1212B) -------------------------------------------
+async function makeRecoveryCode(db, body) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  if (!await consumeLimit(db, `recovery:${opaqueKey(owner.ownerId)}`, 86400000, 5)) {
+    return { status: 429, payload: { ok: false, error: "That's a lot of new codes today. Try again tomorrow." } };
+  }
+  await ensureProfile(db, owner.ownerId, owner.handle);
+  const code = await setRecoveryCode(db, owner.ownerId);
+  return { status: 200, payload: { ok: true, code, recoveryAt: Date.now() } };
+}
+
+// Picks still open on the restored record, so the Pick 'Em tab on the new
+// device shows them as made rather than inviting a second pick.
+async function openPicksFor(db, ownerId) {
+  const rows = await db.query(
+    "SELECT comp, match_id, pick FROM verified_picks WHERE device_id=$1 AND result IS NULL AND kickoff > $2 LIMIT 300",
+    [ownerId, Date.now()]
+  );
+  return rows.rows.map(r => ({ comp: r.comp, matchId: r.match_id, pick: String(r.pick).trim() }));
+}
+
+async function redeemRecoveryCode(db, body, req) {
+  // Checked before the lookup, so every guess counts against the limit.
+  if (!await consumeLimit(db, `restore:${opaqueKey(requestIp(req))}`, 3600000, 10)) {
+    return { status: 429, payload: { ok: false, error: "Too many tries. Wait an hour and try again." } };
+  }
+  const restored = await recoveryOwner(db, body?.code);
+  if (!restored) return { status: 404, payload: { ok: false, error: "No profile has that code. Check it and try again." } };
+  const here = String(body?.deviceId || "");
+  const account = await accountForToken(db, body?.token);
+
+  // The code belongs to an account: sign this browser in to it.
+  if (OWNER_RE.test(restored)) {
+    const row = (await db.query("SELECT * FROM accounts WHERE owner_key=$1", [restored])).rows[0];
+    if (!row) return { status: 404, payload: { ok: false, error: "No profile has that code. Check it and try again." } };
+    const handle = collegeHandle(row.handle);
+    if (!account && DEVICE_RE.test(here)) await claimDevicePicks(db, restored, here, row.handle);
+    const token = await createSession(db, restored);
+    const stats = await gradeAndCount(db, { ownerId: restored });
+    return {
+      status: 200,
+      payload: {
+        ok: true, restored: "account", token, handle, signedIn: true, canReshuffle: true,
+        expiresAt: Date.now() + SESSION_TTL_MS, ...stats,
+        ...await profileFields(db, restored, handle), openPicks: await openPicksFor(db, restored),
+      },
+    };
+  }
+  if (!DEVICE_RE.test(restored)) return { status: 404, payload: { ok: false, error: "No profile has that code. Check it and try again." } };
+
+  const profile = (await db.query("SELECT handle FROM profiles WHERE owner_id=$1", [restored])).rows[0];
+  const handle = poolHandle(profile?.handle) || serverHandle(restored);
+  // Signed in already: the guest record joins the account.
+  if (account) {
+    await claimDevicePicks(db, account.owner_key, restored, account.handle);
+    const accountHandle = collegeHandle(account.handle);
+    const stats = await gradeAndCount(db, { ownerId: account.owner_key });
+    return {
+      status: 200,
+      payload: {
+        ok: true, restored: "merged", handle: accountHandle, signedIn: true, canReshuffle: true, ...stats,
+        ...await profileFields(db, account.owner_key, accountHandle), openPicks: await openPicksFor(db, account.owner_key),
+      },
+    };
+  }
+  // A guest: this browser takes the restored device id, bringing along
+  // anything it played under its own.
+  if (DEVICE_RE.test(here)) await mergeGuestDevice(db, restored, here, handle);
+  const stats = await gradeAndCount(db, { ownerId: restored });
+  return {
+    status: 200,
+    payload: {
+      ok: true, restored: "guest", deviceId: restored, handle, signedIn: false, canReshuffle: true, ...stats,
+      ...await profileFields(db, restored, handle), openPicks: await openPicksFor(db, restored),
+    },
+  };
 }
 
 async function editProfile(db, body) {
@@ -679,6 +762,8 @@ export default async function handler(req, res) {
       : action === "delete-account" && req.method === "POST" ? await removeAccount(db, body)
       : action === "profile-mine" && req.method === "POST" ? await ownProfile(db, body)
       : action === "profile-save" && req.method === "POST" ? await editProfile(db, body)
+      : action === "recovery-create" && req.method === "POST" ? await makeRecoveryCode(db, body)
+      : action === "recovery-redeem" && req.method === "POST" ? await redeemRecoveryCode(db, body, req)
       : { status: 404, payload: { ok: false, error: "unknown action" } };
     return res.status(result.status).json(result.payload);
   } catch (error) {

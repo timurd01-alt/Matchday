@@ -39,6 +39,12 @@
 .profBtn{justify-self:start;min-height:40px;padding:8px 16px;border-radius:6px;border:1px solid var(--signal);background:rgba(180,214,44,.14);color:var(--text);font:var(--fw-bold) var(--fs-sm)/1 var(--mono);cursor:pointer}
 .profBtn:hover,.profBtn:focus-visible{background:rgba(180,214,44,.26)}
 .profBtn.ghost{border-color:var(--line2);background:transparent}
+.profBtn[disabled]{opacity:.55;cursor:wait}
+.profBtns{display:flex;flex-wrap:wrap;gap:8px}
+/* Recovery code panel (1212B). */
+.profCode{display:block;padding:14px 16px;border:1px dashed var(--signal);border-radius:6px;background:rgba(180,214,44,.06);font:var(--fw-bold) var(--fs-2xl)/1.2 var(--mono);letter-spacing:.08em;color:var(--text);user-select:all;overflow-wrap:anywhere}
+.profRecLine{margin:0;color:var(--text);font-size:var(--fs-md)}
+.profRecovery #profRestoreInput{font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase}
 
 /* Level rings step colour every ten levels. */
 .profLevel{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 4px;border-radius:999px;border:2px solid currentColor;font:var(--fw-bold) var(--fs-sm)/1 var(--mono);color:var(--muted);flex:none}
