@@ -55,6 +55,26 @@ export async function ensureProfileSchema(db) {
   // Names are unique by their squashed key, so "Big Red" and "big_red" cannot
   // both exist. A race between two saves is settled by this index.
   await db.query("CREATE UNIQUE INDEX IF NOT EXISTS profiles_name_key_idx ON profiles(name_key) WHERE name_key IS NOT NULL");
+  // Players from before profiles existed get one now, rather than only when
+  // they next pick: otherwise the Community list starts empty and their
+  // leaderboard names lead nowhere. "Member since" is their first pick. A
+  // public_id clash skips that player until the next cold start, and a
+  // failure here never blocks the API.
+  try {
+    await db.query(
+      `INSERT INTO profiles(owner_id,public_id,handle,created_at,updated_at,last_seen_at)
+       SELECT x.device_id, substr(md5(random()::text || x.device_id), 1, 10),
+              (array_agg(x.handle ORDER BY x.created_at DESC))[1],
+              MIN(x.created_at), MAX(x.created_at), MAX(x.created_at)
+       FROM (SELECT device_id, handle, created_at FROM verified_picks
+             UNION ALL SELECT device_id, handle, created_at FROM cfp_brackets) x
+       WHERE NOT EXISTS (SELECT 1 FROM profiles p WHERE p.owner_id = x.device_id)
+       GROUP BY x.device_id
+       ON CONFLICT DO NOTHING`
+    );
+  } catch (error) {
+    console.error("profile backfill skipped", error?.code || error);
+  }
 }
 
 const newPublicId = () => crypto.randomBytes(8).toString("base64url").slice(0, 10);

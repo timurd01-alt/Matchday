@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211R",
+  "tag": "Fix",
+  "title": "Every existing player has a profile",
+  "items": [
+   "Players who joined Pick 'Em before profiles existed now have one straight away, instead of only after their next pick, so the Community tab lists them and their names on the leaderboard open their profile. Their member date is the day of their first pick."
+  ]
+ },
+ {
   "date": "Build 1211Q",
   "tag": "New",
   "title": "Player profiles and a Community tab",
