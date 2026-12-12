@@ -4243,11 +4243,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .spotThumb b .spotRank{color:var(--muted);font-weight:var(--fw-semibold)}
 #view-home .spotThumb small{font:var(--fw-semibold) var(--fs-xs)/1.2 var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #view-home .spotWaiting .spotHero{min-height:440px}
-.siteFoot{margin:40px 0 8px;padding:20px 0 0;border-top:1px solid #1d2632;display:grid;gap:10px;color:var(--muted);font:var(--fw-medium) var(--fs-sm)/1.5 var(--mono)}
-.siteFootLinks{display:flex;flex-wrap:wrap;gap:8px 20px}
-.siteFootLinks a{color:#c9d2dc;text-decoration:none;min-height:24px;display:inline-flex;align-items:center}
-.siteFootLinks a:hover{color:var(--signal)}
-.siteFoot p{margin:0}
 @media(max-width:960px){
   #view-home .spotSlide{grid-template-columns:1fr;gap:28px;padding:32px}
   #view-home .spotPanel{justify-self:stretch;max-width:none}
@@ -4348,7 +4343,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
    menu bar sits over its tabs. Same elements and ids as before, laid out
    differently, so every script that drives the rail and the strip keeps
    working. Phones keep the strip and the bottom bar. */
-.sportChips,.teamFind,.ls-promise,.utilLinks{display:none}
+.sportChips,.teamFind,.ls-promise,.utilLinks,.navSite{display:none}
 .tier2Left{display:contents}
 @media(min-width:701px){
   body{--topPad:max(24px,calc((100vw - 1360px) / 2));--utilH:48px;--pageH:64px;--findW:0px}
@@ -4472,3 +4467,91 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 }
 .homeDiff .spotCardText small>span{display:inline-block;white-space:nowrap}
 @media(max-width:700px){.homeDiff{padding:12px 14px}.homeDiff .teamMark{width:30px;height:30px;flex-basis:30px}.homeDiff .teamMark img{width:24px;height:24px}}
+/* The footer's four links (1211G): the utility row on wider screens, the
+   foot of the More sheet on phones. */
+.sidebar.navSheet .navSite{display:flex;grid-column:1/-1;justify-content:space-around;gap:8px;margin-top:6px;padding:12px 4px 4px;border-top:1px solid var(--line)}
+.sidebar.navSheet .navSite a{display:inline-flex;align-items:center;min-height:40px;padding:0 6px;color:var(--muted);font:var(--fw-semibold) var(--fs-sm)/1 var(--sans);text-decoration:none}
+.sidebar.navSheet .navSite a:hover,.sidebar.navSheet .navSite a:focus-visible{color:var(--signal)}
+/* Lower cards without holes (1211G). The card's link moves into its header
+   line, so no button sits in a strip of its own, and each card holds the same
+   shape of content -- four stat tiles, two call tiles, four seed rows -- so
+   equal heights come from the content rather than from stretching. */
+#view-home .gamesSideCol>.gamesRecord{position:relative;justify-content:flex-start!important}
+#view-home .gamesSideCol>.gamesRecord>button{position:absolute;top:16px;right:22px;width:auto!important;height:auto;min-height:24px;padding:0!important;border:0!important;background:none!important;color:var(--signal);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+#view-home .gamesSideCol>.gamesRecord>button:hover{text-decoration:underline}
+#view-home .gamesSideCol>.gamesRecord>div{display:flex;flex-direction:column;flex:1}
+#view-home .gamesSideCol>.gamesRecord>div>p{display:none}
+#view-home .gamesRecStats{grid-template-columns:1fr 1fr!important;flex:1;align-content:stretch}
+#view-home .gamesNotable ul{grid-template-columns:1fr;flex:1;grid-auto-rows:1fr}
+#view-home .gamesSupportGrid .gamesSeeds{grid-template-columns:1fr!important;flex:1;grid-auto-rows:1fr}
+#view-home .gamesSideCol>.gamesRecord>button{top:15px}
+#view-home .homeYourStory>p{display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;column-gap:6px;row-gap:4px}
+#view-home .homeYourStory>p>small{flex-basis:100%}
+/* A game card alone in its row: its two teams are two tiles sharing the row. */
+#view-home .homeStakesGrid>button.homeStakesGame:only-of-type>ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+/* Bigger, not boxed (1211G): the lower cards fill their height with larger
+   logos, names and figures rather than with tiles inside the card. */
+#view-home .gamesRecStats{gap:0!important;border-top:1px solid var(--line)}
+#view-home .gamesRecStats>div{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:14px 0 0!important;border:0!important;background:none!important}
+#view-home .gamesRecStats dt{font-size:var(--fs-xs)!important}
+#view-home .gamesRecStats dd{font-size:var(--fs-4xl)!important;line-height:1}
+#view-home .gamesSideCol>.gamesRecord>div>strong{font-size:var(--fs-6xl)!important;line-height:1}
+#view-home .gamesNotable ul{gap:0!important}
+#view-home .gamesNotable li{align-content:center;gap:8px;padding:14px 0}#view-home .gamesNotable li:first-child{padding-top:4px}#view-home .gamesNotable li:last-child{padding-bottom:0}
+#view-home .gamesNotable li+li{border-top:1px solid var(--line)}
+#view-home .gamesNotable em{font-size:var(--fs-xs)}
+#view-home .gamesNotable b{font-size:var(--fs-3xl)}
+#view-home .gamesNotable small{font-size:var(--fs-md)}
+#view-home .gamesNotable .teamMark{width:52px!important;height:52px!important;flex:0 0 52px;padding:6px}#view-home .gamesNotable .teamMark img{width:100%!important;height:100%!important;object-fit:contain}
+#view-home .gamesSeeds{gap:0!important}
+#view-home .gamesSeeds li{display:flex;align-items:center;gap:16px;padding:9px 0!important;border:0!important;background:none!important}
+#view-home .gamesSeeds li+li{border-top:1px solid var(--line)}
+#view-home .gamesSeeds li:first-child{padding-top:2px!important}#view-home .gamesSeeds li:last-child{padding-bottom:0!important}
+#view-home .gamesSeeds .teamMark{width:44px!important;height:44px!important;flex:0 0 44px;padding:5px}#view-home .gamesSeeds .teamMark img{width:100%!important;height:100%!important;object-fit:contain}
+#view-home .gamesSeedRegion{margin-left:auto;font-size:var(--fs-sm)}
+#view-home .gamesNotable .teamMark{flex:0 0 52px!important;min-width:52px}
+#view-home .gamesSeeds .teamMark{width:48px!important;height:48px!important;flex:0 0 48px!important;min-width:48px}
+/* A logo always fits inside its box, whatever its shape (1211G): wide marks
+   such as UCLA or Ole Miss were cut off at the box edge. */
+.teamMark img{max-width:calc(100% - 4px)!important;max-height:calc(100% - 4px)!important;object-fit:contain}
+.bowlTeam{grid-template-columns:36px minmax(0,1fr) auto}
+.bowlTeam .teamMark{width:36px;height:36px;flex-basis:36px}
+.bowlTeam .teamMark img{width:30px;height:30px}
+#view-home .gamesSupportGrid .gamesSeeds b{font-size:var(--fs-2xl);font-weight:var(--fw-bold)}
+#view-home .gamesSupportGrid .gamesSeeds em{min-width:22px;font:normal var(--fw-bold) var(--fs-xl)/1 var(--display);color:var(--muted)}
+#view-home .gamesNotable small{padding-left:62px}
+#view-home .gamesSupportGrid .gamesSideCol>.gamesRecord>div>strong{font-size:var(--fs-6xl)!important}
+#view-home .gamesSupportGrid .gamesRecStats dd{font-size:var(--fs-5xl)!important}
+#view-home .gamesSupportGrid .gamesRecStats dt{font-size:var(--fs-sm)!important}
+#view-home .gamesSupportGrid .gamesRecStats>div{padding:0!important}
+#view-home .gamesSupportGrid .gamesRecStats>div:nth-child(n+3){border-top:1px solid var(--line)!important}
+#view-home .gamesSupportGrid .gamesRecStats{column-gap:16px!important;border-top:0}
+#view-home .gamesSupportGrid .gamesRecStats>div{padding:14px 0!important;border-radius:0!important}
+#view-home .gamesSupportGrid .gamesRecStats>div:nth-child(-n+2){border-top:1px solid var(--line)!important}
+/* Your team, bigger rather than boxed (1211G). What changed reads as columns
+   split by rules, in larger type; the stat figures and a lone game card's
+   teams are sized up to use their row. */
+#view-home .homeYourStory{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0}
+#view-home .homeYourChanged .homeYourStory>ul{display:contents}
+#view-home .homeYourStory>p,#view-home .homeYourStory>ul>li{margin:0;padding:6px 24px;border-left:1px solid var(--line);align-content:center}
+#view-home .homeYourStory>p{padding-left:0;border-left:0;font-size:var(--fs-2xl)}
+#view-home .homeYourStory>ul>li{display:grid;gap:8px}
+#view-home .homeYourStory>ul>li>b,#view-home .homeYourStory>ul>li>strong{font-size:var(--fs-2xl)}
+#view-home .homeYourStory>ul>li small,#view-home .homeYourStory>ul>li span:not(.homeWeekMove){font-size:var(--fs-md)}
+#view-home .homeYourStory>p>small{font-size:var(--fs-sm)}
+#view-home .homeYourTile strong{font-size:var(--fs-3xl)}
+#view-home .homeStakesGrid>button.homeStakesGame:only-of-type>ul>li{padding:4px 0}
+#view-home .homeStakesGrid>button.homeStakesGame:only-of-type>ul>li .teamMark{width:52px;height:52px;flex:0 0 52px}
+#view-home .homeStakesGrid>button.homeStakesGame:only-of-type>ul>li>span:not(.teamMark){font-size:var(--fs-2xl)}
+@media(max-width:700px){#view-home .homeYourStory>p,#view-home .homeYourStory>ul>li{padding:12px 0;border-left:0;border-top:1px solid var(--line)}#view-home .homeYourStory>p{border-top:0;padding-top:0}}
+#view-home .homeYourStory .homeYourResult b{font-size:var(--fs-2xl)}
+#view-home .homeYourStory>ul>li>small{font-size:var(--fs-md)}
+#view-home .homeStakesGrid>button.homeStakesGame:only-of-type>ul>li b{font-size:var(--fs-2xl)}
+#view-home .homeStakesGrid>button.homeStakesGame:only-of-type>ul>li small{font-size:var(--fs-sm)}
+/* Less empty space between the bar and a page's first line (1211G). */
+@media(min-width:701px){
+  body .app .content>.view.view:not(#view-home){padding-top:10px}
+  body .app .content>#subnav#subnav:not([hidden]){margin-top:14px}
+  body .app .content>#subnav:not([hidden])~.view.view{padding-top:0}
+  body .app .view>.viewIntro:first-child{margin-top:0}
+}
