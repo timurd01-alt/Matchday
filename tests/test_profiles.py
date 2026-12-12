@@ -70,6 +70,16 @@ class PrivacyTests(unittest.TestCase):
         self.assertIn("`rename:${opaqueKey(owner.ownerId)}`, 86400000, 5", BOARD)
         self.assertIn("CREATE UNIQUE INDEX IF NOT EXISTS profiles_name_key_idx", PROFILES)
 
+    def test_players_from_before_profiles_get_one(self):
+        schema = PROFILES[PROFILES.index("export async function ensureProfileSchema"):PROFILES.index("const newPublicId")]
+        self.assertIn("FROM verified_picks", schema)
+        self.assertIn("SELECT device_id, handle, created_at FROM cfp_brackets", schema)
+        self.assertIn("ON CONFLICT DO NOTHING", schema)
+        # An md5 prefix is ten hex characters, which PUBLIC_ID_RE accepts.
+        self.assertIn("substr(md5(random()::text || x.device_id), 1, 10)", schema)
+        accounts = ACCOUNTS[ACCOUNTS.index("export async function ensureSchema"):]
+        self.assertLess(accounts.index("CREATE TABLE IF NOT EXISTS cfp_brackets"), accounts.index("ensureProfileSchema(db)"))
+
 
 class PageTests(unittest.TestCase):
     def test_profile_bundle_ships_and_loads_before_startup(self):
