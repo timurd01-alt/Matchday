@@ -23,6 +23,10 @@ export const AVATARS = [
   "icon-star", "icon-whistle", "icon-megaphone", "icon-chart",
 ];
 export const FRAMES = ["none", "lime", "gold", "ice", "ember", "neon", "pixel"];
+// The neon frame glows in a colour the player picks; lime is plain "neon".
+// Stored in the frame column as "neon-<colour>" (fits its 16 characters).
+export const NEON_COLORS = ["sky", "coral", "violet", "gold", "mint", "rainbow"];
+const ALL_FRAMES = [...FRAMES, ...NEON_COLORS.map(c => `neon-${c}`)];
 export const BACKDROPS = ["terminal", "night", "dusk", "gridiron", "hardwood", "frost"];
 export const TAGLINES = [
   "none", "chalk", "upsets", "vibes", "fade", "ride", "bracket", "hoops", "saturday",
@@ -138,7 +142,7 @@ export function parseShowcases(raw) {
 export function parseProfileEdit(body) {
   const fields = {
     avatar: pickFrom(AVATARS, body?.avatar, "mono-lime"),
-    frame: pickFrom(FRAMES, body?.frame, "none"),
+    frame: pickFrom(ALL_FRAMES, body?.frame, "none"),
     backdrop: pickFrom(BACKDROPS, body?.backdrop, "terminal"),
     tagline: pickFrom(TAGLINES, body?.tagline, "none"),
     showcases: parseShowcases(body?.showcases),

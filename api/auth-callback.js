@@ -41,7 +41,7 @@ export default async function handler(req, res) {
     const account = await findOrCreateAccount(db, state.provider, subject);
     if (!account) return bounce(res, state.return_origin, "mdsignin=failed");
 
-    const code = await issueSigninCode(db, account.owner_key, state.device_id);
+    const code = await issueSigninCode(db, account.owner_key, state.device_id, state.challenge);
     return bounce(res, state.return_origin, `mdsignin=${encodeURIComponent(code)}`);
   } catch (error) {
     console.error("auth callback failed", error);

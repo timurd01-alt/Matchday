@@ -18,6 +18,14 @@ const PROFILE_AVATARS={
   'icon-whistle':{label:'Whistle',kind:'icon'},'icon-megaphone':{label:'Megaphone',kind:'icon'},'icon-chart':{label:'Chart',kind:'icon'},
 };
 const PROFILE_FRAMES={none:'No frame',lime:'Lime',gold:'Gold',ice:'Ice',ember:'Ember',neon:'Neon',pixel:'Pixel'};
+// The neon frame's glow colour is the player's pick; lime is plain 'neon',
+// the rest are stored as 'neon-<colour>'. Must match NEON_COLORS on the server.
+const PROFILE_NEON_COLORS={lime:'Lime',sky:'Sky',coral:'Coral',violet:'Violet',gold:'Gold',mint:'Mint',rainbow:'Rainbow'};
+function profileFrameParts(frame){
+  const m=/^neon-([a-z]+)$/.exec(String(frame||''));
+  if(m&&PROFILE_NEON_COLORS[m[1]]&&m[1]!=='lime')return {base:'neon',color:m[1]};
+  return {base:PROFILE_FRAMES[frame]?frame:'none',color:'lime'};
+}
 const PROFILE_BACKDROPS={terminal:'Terminal',night:'Night game',dusk:'Dusk city',gridiron:'Gridiron',hardwood:'Hardwood',frost:'Frost bowl'};
 const PROFILE_TAGLINES={none:'',chalk:'Chalk eater',upsets:'Upset hunter',vibes:'Here for the vibes',fade:'Fading the model',
   ride:'Riding with the model',bracket:'Bracket brain',hoops:'Hoops head',saturday:'Saturday lifer',numbers:'Numbers first',
@@ -134,7 +142,7 @@ function profileInitials(name){
 }
 function profileAvatarHTML(p,size=''){
   const avatar=PROFILE_AVATARS[p?.avatar]?p.avatar:'mono-lime',kind=PROFILE_AVATARS[avatar].kind;
-  const frame=PROFILE_FRAMES[p?.frame]?p.frame:'none';
+  const fp=profileFrameParts(p?.frame),frame=fp.base+(fp.base==='neon'?' nc-'+fp.color:'');
   let inner;
   if(kind==='team'&&p?.team)inner=teamMark(p.team,'profAvTeam');
   else if(kind==='icon')inner=profileIconSVG(avatar,'profAvIcon');
@@ -310,6 +318,9 @@ function startProfileEdit(){
 function cancelProfileEdit(){PROFILE_EDIT=null;PROFILE_EDIT_ERR=null;renderProfile(true)}
 function profileEditSet(key,value,focus){
   if(!PROFILE_EDIT)return;
+  // Picking Neon again keeps its colour; a colour swatch rewrites the frame.
+  if(key==='neonColor'){key='frame';value=value==='lime'?'neon':'neon-'+value}
+  else if(key==='frame'&&value==='neon'&&profileFrameParts(PROFILE_EDIT.frame).base==='neon')value=PROFILE_EDIT.frame;
   PROFILE_EDIT[key]=value;
   if(PROFILE_EDIT_ERR?.field===key)PROFILE_EDIT_ERR=null;
   PROFILE_EDIT_FOCUS=focus||'';renderProfile(true);
@@ -377,7 +388,11 @@ function profileEditorHTML(base){
   const shapeErr=profileNameShapeError(e.name);
   const preview={...base,...e,name:e.name||base.handle};
   const avatars=profileChoiceGrid('avatar',PROFILE_AVATARS,e.avatar,{label:id=>PROFILE_AVATARS[id].label,html:id=>profileAvatarHTML({...preview,avatar:id,frame:'none'},'sm')},8,4);
-  const frames=profileChoiceGrid('frame',PROFILE_FRAMES,e.frame,{label:id=>PROFILE_FRAMES[id],html:id=>profileAvatarHTML({...preview,frame:id},'sm')},7,4);
+  const fp=profileFrameParts(e.frame);
+  const frames=profileChoiceGrid('frame',PROFILE_FRAMES,fp.base,{label:id=>PROFILE_FRAMES[id],html:id=>profileAvatarHTML({...preview,frame:id==='neon'&&fp.base==='neon'?e.frame:id},'sm')},7,4);
+  // Always shown, so the two columns stay level; a colour picked while another
+  // frame is on switches to the neon frame in that colour.
+  const glows=profileChoiceGrid('neonColor',PROFILE_NEON_COLORS,fp.base==='neon'?fp.color:'',{label:id=>PROFILE_NEON_COLORS[id],html:id=>`<span class="profGlowDot nc-${esc(id)}"></span>`},7,4);
   const backdrops=profileChoiceGrid('backdrop',PROFILE_BACKDROPS,e.backdrop,{label:id=>PROFILE_BACKDROPS[id],html:id=>`<span class="profSwatch bd-${esc(id)}"></span>`},6,3);
   const teams=profileTeamOptions(e.team);
   const slot=i=>`<label class="profField"><span>Showcase ${i+1}</span><select onchange="profileEditShowcase(${i},this.value)"><option value="">None</option>${Object.entries(PROFILE_SHOWCASES).map(([id,label])=>`<option value="${esc(id)}"${e.showcases?.[i]===id?' selected':''}>${esc(label)}</option>`).join('')}</select></label>`;
@@ -395,6 +410,7 @@ function profileEditorHTML(base){
       <div class="profEditCol">
         <div class="profField"><span>Avatar</span>${avatars}</div>
         <div class="profField"><span>Frame</span>${frames}</div>
+        <div class="profField"><span>Neon glow</span>${glows}</div>
       </div>
     </div>
     ${err.error&&!['name','team'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
