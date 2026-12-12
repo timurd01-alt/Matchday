@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211J",
+  "tag": "Fix",
+  "title": "Open the game opens the game",
+  "items": [
+   "On Home, Open the game now opens that game's match window, from the big featured card and from the top Spotlight, switching sport first if it needs to. It used to land on the Games list.",
+   "Every card on Home uses the same darker grey.",
+   "Public record's figures are larger and fill their card.",
+   "Card header links no longer run into a long card title."
+  ]
+ },
+ {
   "date": "Build 1211I",
   "tag": "Fix",
   "title": "Smaller stylesheet",
