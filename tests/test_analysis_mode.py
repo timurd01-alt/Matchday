@@ -118,10 +118,7 @@ class AnalysisModeTests(unittest.TestCase):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         # Without a live feed the card still hides a partial score...
         self.assertIn("if(m.status==='LIVE')return'<span class=\"pendingScore\"", core)
-        self.assertIn("pending||(tipPassed&&!awaiting)||live?'IN PLAY'", cards)
-        # A game LegacyBoard still lists as not started is not In play (1212A).
-        self.assertIn("awaiting?'awaiting tip'", cards)
-        self.assertIn("&&!liveNotStarted(m);", core)
+        self.assertIn("pending||tipPassed||live?'IN PLAY'", cards)
         self.assertIn("pending?'score after final'", cards)
         # ...and with one (api/live.js, live_ids.py) the live score comes first.
         self.assertIn("function scoreText(m){const L=liveScore(m);if(L)return", core)

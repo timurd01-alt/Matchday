@@ -327,8 +327,6 @@ function isStaleUpcoming(m){const t=kickMs(m);if(m?.status!=='UPCOMING'||t<=0)re
 function isStuckLive(m){const t=kickMs(m);return m?.status==='LIVE'&&t>0&&Date.now()-t>12*3600e3}
 // LegacyBoard's live feed saying final moves a game to Results at once; the
 // hourly build (which GitHub often runs hours late) then grades it.
-// LegacyBoard still lists the game as not started (the relay's {s:'pre'}).
-function liveNotStarted(m){return !!(m&&m.live_id&&m.status!=='FINISHED'&&LIVE_SCORES&&LIVE_SCORES[m.live_id]?.s==='pre')}
 function isLiveFinal(m){return !!liveScore(m)?.final}
 function isCompleteOrPast(m){return m?.status==='FINISHED'||isStaleUpcoming(m)||isStuckLive(m)||isLiveFinal(m)}
 function isVisibleUpcoming(m){return m?.status==='UPCOMING'&&!isStaleUpcoming(m)}
@@ -975,7 +973,7 @@ function groupedBoardHTML(list){
     // after that day's timed games.
     // Tipped off and not final yet: In play, until the score or the stale
     // cutoff moves it to Results.
-    const started=m.status==='UPCOMING'&&ms&&ms<=now&&!kickoffTimeTbd(m)&&!liveNotStarted(m);
+    const started=m.status==='UPCOMING'&&ms&&ms<=now&&!kickoffTimeTbd(m);
     const key=m.status==='LIVE'||started?'0-live':(ms?'1-'+(kickoffTimeTbd(m)?easternDayKey(ms):boardDayKey(ms)):'2-tbd');
     if(!buckets.has(key))buckets.set(key,[]);
     buckets.get(key).push(m);
@@ -2621,26 +2619,14 @@ function liveSportsNeeded(now=Date.now()){
   return need;
 }
 var LIVE_FINALS_SEEN=new Set();
-var LIVE_WAITING_SEEN='';
 function paintLiveScores(){
   // A game that just went final leaves Games for Results: redraw the view once.
   let newFinal=false;
   for(const m of (DATA&&DATA.matches)||[]){if(isLiveFinal(m)&&!LIVE_FINALS_SEEN.has(m.live_id)){LIVE_FINALS_SEEN.add(m.live_id);newFinal=true}}
-  // A game past its listed tip that LegacyBoard has not started sits under its
-  // day, not In play: redraw when that set changes (it waits, or it tips).
-  const waiting=((DATA&&DATA.matches)||[]).filter(m=>liveNotStarted(m)&&kickMs(m)<=Date.now()).map(m=>m.live_id).sort().join();
-  if(waiting!==LIVE_WAITING_SEEN){LIVE_WAITING_SEEN=waiting;newFinal=true}
   if(newFinal&&typeof renderCurrent==='function'){try{renderCurrent()}catch(e){}}
   for(const m of (DATA&&DATA.matches)||[]){
-    const sel=`article.card[data-id="${CSS.escape(String(m.id))}"]`;
-    if(liveNotStarted(m)&&kickMs(m)<=Date.now()){
-      document.querySelectorAll(sel).forEach(card=>{
-        const k=card.querySelector('.center > .kick');if(k)k.textContent='awaiting tip';
-        const pill=card.querySelector('.pill');if(pill){pill.className='pill UPCOMING';pill.textContent='UPCOMING'}
-      });
-      continue;
-    }
     const L=liveScore(m);if(!L)continue;
+    const sel=`article.card[data-id="${CSS.escape(String(m.id))}"]`;
     document.querySelectorAll(sel).forEach(card=>{
       const sc=card.querySelector('.center .score');if(sc)sc.innerHTML=scoreText(m);
       const k=card.querySelector('.center .kick');if(k)k.textContent=L.label;

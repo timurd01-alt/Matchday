@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1212C",
+  "tag": "Fix",
+  "title": "Games past their start show as in play again",
+  "items": [
+   "Undoes 1212A's \"awaiting tip\" label. LegacyBoard's scoreboard can list a game that is already being played as not started (Florida vs Georgia Tech today), so a game past its start time shows \"In play\" again until its score arrives."
+  ]
+ },
+ {
   "date": "Build 1212B",
   "tag": "New",
   "title": "Recovery codes: get your profile back anywhere",
