@@ -4555,3 +4555,20 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   body .app .content>#subnav:not([hidden])~.view.view{padding-top:0}
   body .app .view>.viewIntro:first-child{margin-top:0}
 }
+/* What changed on the stat grid (1211H). The story above and the stat row
+   below share one set of columns, one inner padding and one set of rules, so
+   the block reads as a single table rather than two rows that almost line
+   up. Each story column is two stat columns wide; with one game the game
+   column takes the remaining two thirds. */
+@media(min-width:701px){
+  #view-home .homeYourChanged .homeYourStory{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;padding:0 1px;margin-bottom:6px}
+  #view-home .homeYourChanged .homeYourStory>p,#view-home .homeYourChanged .homeYourStory>ul>li{padding:2px 20px 4px;align-content:start}
+  #view-home .homeYourChanged .homeYourStory>p{border-left:0}
+  #view-home .homeYourChanged .homeYourStory>ul>li:only-child{grid-column:span 2}
+  #view-home .homeYourChanged .homeYourTiles>.homeYourTile{padding:14px 20px}
+}
+#view-home .homeYourChanged .homeYourStory>p{font-weight:var(--fw-bold);line-height:1.2}
+#view-home .homeYourChanged .homeYourStory .homeWeekMove{font-size:inherit;font-family:inherit}
+#view-home .homeYourChanged .homeYourStory>p>small,#view-home .homeYourChanged .homeYourStory>ul>li>small{font:var(--fw-regular) var(--fs-md)/1.4 var(--sans);color:var(--muted);letter-spacing:0;text-transform:none}
+#view-home .homeYourChanged .homeYourStory>ul>li>small.homeYourPlays{font-size:var(--fs-sm)}
+@media(max-width:700px){#view-home .homeYourChanged .homeYourStory>p,#view-home .homeYourChanged .homeYourStory>ul>li{padding-left:17px;padding-right:17px}}
