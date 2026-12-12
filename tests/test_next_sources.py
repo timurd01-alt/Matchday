@@ -100,6 +100,25 @@ class Polls(unittest.TestCase):
             ns.cached("ap-ncaam", load, friday + dt.timedelta(hours=50), path)
             self.assertEqual(len(calls), 2)
 
+    def test_a_failed_read_does_not_use_up_the_daily_retry(self):
+        # A push deploy has no provider keys; its failed read once blocked the
+        # scheduled run behind it for a day (2026-12-12).
+        with tempfile.TemporaryDirectory() as tmp:
+            path, calls = Path(tmp) / "c.json", []
+            week5 = {"rankings": [{"ranks": [{"current": 1}], "date": "2026-11-30",
+                                   "season": {"type": {"type": 2}}}]}
+            week6 = {"rankings": [{"ranks": [{"current": 2}], "date": "2026-12-07",
+                                   "season": {"type": {"type": 2}}}]}
+            path.write_text(json.dumps({"ap-ncaam": {"at": "2026-12-03T18:00:00+00:00", "data": week5}}))
+            def unauthorised():
+                calls.append(1)
+                raise OSError("HTTP 401")
+            friday = dt.datetime(2026, 12, 12, 5, tzinfo=dt.timezone.utc)
+            self.assertEqual(ns.cached("ap-ncaam", unauthorised, friday, path), week5)
+            later = friday + dt.timedelta(minutes=5)
+            self.assertEqual(ns.cached("ap-ncaam", lambda: (calls.append(1), week6)[1], later, path), week6)
+            self.assertEqual(len(calls), 2)
+
     def test_a_final_poll_is_never_overdue(self):
         with tempfile.TemporaryDirectory() as tmp:
             path, calls = Path(tmp) / "c.json", []

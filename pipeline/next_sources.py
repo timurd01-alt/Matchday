@@ -302,7 +302,7 @@ def _in_window(key: str, now: dt.datetime) -> bool:
 
 
 def _overdue(entry: dict, now: dt.datetime) -> bool:
-    """A stored weekly poll a week or more old, last tried over a day ago.
+    """A stored weekly poll a week or more old, last answered over a day ago.
 
     The release window alone left basketball on Week 5 for two weeks
     (2026-12-11): the one Monday read came before the provider had Week 6,
@@ -319,8 +319,8 @@ def _overdue(entry: dict, now: dt.datetime) -> bool:
         return False
     if now - dated < dt.timedelta(days=7):
         return False
-    tried = entry.get("tried")
-    return not tried or now - dt.datetime.fromisoformat(tried) >= dt.timedelta(hours=24)
+    answered = entry.get("answered")
+    return not answered or now - dt.datetime.fromisoformat(answered) >= dt.timedelta(hours=24)
 
 
 def cached(key: str, load, now: dt.datetime | None = None, path: pathlib.Path | None = None):
@@ -335,16 +335,11 @@ def cached(key: str, load, now: dt.datetime | None = None, path: pathlib.Path | 
     if have and not _in_window(key, now) and not _overdue(entry, now):
         poll = entry["data"]["rankings"][0]
         print(f"next_sources: {key} kept: {(poll.get('occurrence') or {}).get('displayValue')} "
-              f"dated {poll.get('date')}, stored {entry.get('at')}, tried {entry.get('tried')}")
+              f"dated {poll.get('date')}, stored {entry.get('at')}, answered {entry.get('answered')}")
         return entry["data"]
     age = now - dt.datetime.fromisoformat(entry["at"]) if entry.get("at") else None
     if have and age is not None and age < dt.timedelta(hours=2):
         return entry["data"]
-    if have:
-        # Every attempt is noted, so an overdue poll is retried once a day,
-        # not on every run, while the provider still lacks the new week.
-        store[key] = {**entry, "tried": now.isoformat()}
-        path.write_text(json.dumps(store), encoding="utf-8", newline="\n")
     try:
         data = load()
     except Exception as exc:  # noqa: BLE001 -- a refused (quota) or failed read keeps the last poll
@@ -354,8 +349,14 @@ def cached(key: str, load, now: dt.datetime | None = None, path: pathlib.Path | 
         return entry.get("data") or {}
     if not ((data or {}).get("rankings") and data["rankings"][0].get("ranks")):
         print(f"next_sources: {key} read returned no poll, keeping the stored one")
+        if have:
+            # Only a read the provider answered counts as the day's retry: a
+            # run without keys or with a refused quota (a push deploy) must not
+            # use it up for the scheduled run that can actually read (1211P).
+            store[key] = {**entry, "answered": now.isoformat()}
+            path.write_text(json.dumps(store), encoding="utf-8", newline="\n")
     if (data or {}).get("rankings") and (data["rankings"][0].get("ranks")):
-        store[key] = {"at": now.isoformat(), "data": data, "tried": now.isoformat()}
+        store[key] = {"at": now.isoformat(), "data": data, "answered": now.isoformat()}
         path.write_text(json.dumps(store), encoding="utf-8", newline="\n")
         return data
     return entry.get("data") or data
