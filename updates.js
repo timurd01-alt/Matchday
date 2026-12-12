@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211P",
+  "tag": "Fix",
+  "title": "Poll reads report their failures",
+  "items": [
+   "When the AP poll can't be read, the deploy log now says why instead of quietly keeping the old poll."
+  ]
+ },
+ {
   "date": "Build 1211O",
   "tag": "Fix",
   "title": "Basketball AP poll catches up",
