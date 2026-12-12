@@ -1218,7 +1218,7 @@ function spotGameSlide(g,kicker){
   const side=t=>`<div class="spotSide">${spotLogo(t,112)}<b>${spotName(t)}</b><small>${[t.record,t.power_rank?`Power #${t.power_rank}`:''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small></div>`;
   return {sport:g.sport,view:'matches',
     kicker:`${kicker} · ${spotWhen(g.kickoff)}`,title,lead,
-    actions:[['Open the game','matches']],
+    actions:[['Open the game','matches']],game:g,
     panel:`<div class="spotPanel spotMatch"><div class="spotMatchRow">${g.market_pct!=null?side(first)+'<i>vs</i>'+side(second):side(g.away)+'<i>at</i>'+side(g.home)}</div>
       <div class="spotChance"><span><b>${esc(g.pick)}</b><b class="spotWin">${spotPct(g.model_pct)}</b></span><div class="spotBar"><b style="width:${Math.max(0,Math.min(100,+g.model_pct||0))}%"></b></div>${g.market_pct!=null?`<span class="spotMarket"><small>The market's chance</small><small>${spotPct(g.market_pct)}</small></span>`:''}</div></div>`,
     thumb:g.market_pct!=null?{art:spotPair(first,second,32),title:`${esc(first.short)} vs ${esc(second.short)}`,sub:spotWhen(g.kickoff)}
@@ -1258,9 +1258,31 @@ function spotlightGo(sport,view){
   setView(view);
   if(sel&&sel.value!==sport){sel.value=sport;changeSport(sport)}
 }
+// "Open the game" opens that game's window, not the Games list (1211J). The
+// feed carries kickoff and names, not the match id, so the match is found in
+// the sport's own data once it has loaded; without a match it falls back to
+// the list.
+function spotGameAttrs(g){return `data-sport="${esc(g.sport)}" data-kick="${esc(g.kickoff)}" data-home="${esc(g.home.name||g.home.short)}" data-away="${esc(g.away.name||g.away.short)}" data-home-short="${esc(g.home.short)}" data-away-short="${esc(g.away.short)}"`}
+function spotlightOpenGame(d){
+  const sel=$('#sportSel'),want=d.sport==='ncaam'?'NCAAM':'NCAAF';
+  if(sel&&sel.value!==d.sport){sel.value=d.sport;changeSport(d.sport);if(typeof syncSportChips==='function')syncSportChips()}
+  const same=(a,b)=>homeSame(a,b);
+  const find=()=>(DATA?.matches||[]).find(m=>{
+    const kickOk=Math.abs(new Date(m.kickoff)-new Date(d.kick))<36e5;
+    const h=m.home?.name,a=m.away?.name;
+    const pair=(x,y)=>(same(h,x)||same(h,y))&&(same(a,x)||same(a,y));
+    return kickOk&&(pair(d.home,d.away)||pair(d.homeShort,d.awayShort)||same(h,d.home)||same(h,d.homeShort));
+  });
+  const t0=Date.now();
+  (function tryOpen(){
+    if(DATA?.comp_key===want){const m=find();if(m){openMatchModal(m.id);return}setView('matches');return}
+    if(Date.now()-t0>8000){setView('matches');return}
+    setTimeout(tryOpen,150);
+  })();
+}
 function spotlightSlideHTML(s,i,n){
   return `<div class="spotCopy"><p class="spotKicker">${s.kicker}</p><h2 class="spotTitle">${s.title}</h2><p class="spotLead">${s.lead}</p>
-    <div class="spotActions">${s.actions.map(([label,view],k)=>`<button type="button" class="spotBtn${k?' ghost':''}" onclick="spotlightGo('${s.sport}','${view}')">${esc(label)}${k?'':' <span aria-hidden="true">→</span>'}</button>`).join('')}</div></div>${s.panel}`;
+    <div class="spotActions">${s.actions.map(([label,view],k)=>`<button type="button" class="spotBtn${k?' ghost':''}" ${!k&&s.game?`${spotGameAttrs(s.game)} onclick="spotlightOpenGame(this.dataset)"`:`onclick="spotlightGo('${s.sport}','${view}')"`}>${esc(label)}${k?'':' <span aria-hidden="true">→</span>'}</button>`).join('')}</div></div>${s.panel}`;
 }
 const SPOT_H1=`<h1 class="srOnly">Matchday Terminal: college football and basketball predictions and research</h1>`;
 function spotlightHTML(){
@@ -1298,7 +1320,7 @@ function spotlightFeaturedHTML(f){
       <h3>${t.text}</h3>
       <div class="spotChance"><span><b>${esc(big.pick)}</b><b class="spotWin">${spotPct(big.model_pct)}</b></span><div class="spotBar"><b style="width:${Math.max(0,Math.min(100,+big.model_pct||0))}%"></b></div>${big.market_pct!=null?`<span class="spotMarket"><small>The market's chance</small><small>${spotPct(big.market_pct)}</small></span>`:''}</div>
       <div class="spotFacts">${fact(t.first.short,t.first.record,sub(t.first))}${fact(t.second.short,t.second.record,sub(t.second))}${fact('Kickoff',day,time)}</div>
-      <button type="button" class="spotBtn spotBtnSmall" onclick="spotlightGo('${big.sport}','matches')">Open the game <span aria-hidden="true">→</span></button></div>
+      <button type="button" class="spotBtn spotBtnSmall" ${spotGameAttrs(big)} onclick="spotlightOpenGame(this.dataset)">Open the game <span aria-hidden="true">→</span></button></div>
   </article>`;
   const card=g=>`<button type="button" class="spotCard" onclick="spotlightGo('${g.sport}','matches')">${spotPair(g.away,g.home,40)}<span class="spotCardText"><b>${spotName(g.away)} at ${spotName(g.home)}</b><small>${esc(spotWhen(g.kickoff).replace(' ET',''))} · ${esc(g.pick)}</small></span><span class="spotCardPct">${spotPct(g.model_pct)}</span></button>`;
   const recHTML=rec?`<button type="button" class="spotRec" onclick="setView('score')"><b>${esc(rec.wins)}–${esc(rec.losses)}</b><span>${sport==='ncaam'?'Basketball':'Football'} model's graded record<br>${esc(rec.hit_rate_pct)}% of ${esc(rec.picks)} locked picks</span></button>`:'';
@@ -2077,7 +2099,7 @@ function gamesDifferencesHTML(reads){
    the Bracket tab draws, as a way into that tab from the home page. */
 function gamesBracketHTML(){
   if(DATA.comp_key==='NCAAM')return `<section class="gamesRecord gamesBracket"><div><span>Projected No. 1 seeds</span><div class="homeBasketballSeeds" data-home-basketball-seeds>Loading projections…</div></div>
-    <button type="button" onclick="setView('bracket')">View bracketology <span aria-hidden="true">→</span></button></section>`;
+    <button type="button" onclick="setView('bracket')">Bracketology <span aria-hidden="true">→</span></button></section>`;
   if(String(DATA?.comp_key||'').toUpperCase()!=='NCAAF')return '';
   // The selected CFP field, once there is one, so this agrees with the
   // Spotlight above it (1211D); before Selection Day, the AP projection.

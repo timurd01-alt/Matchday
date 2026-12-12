@@ -4543,3 +4543,12 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .homeYourChanged .homeYourStory>p>small,#view-home .homeYourChanged .homeYourStory>ul>li>small{font:var(--fw-regular) var(--fs-md)/1.4 var(--sans);color:var(--muted);letter-spacing:0;text-transform:none}
 #view-home .homeYourChanged .homeYourStory>ul>li>small.homeYourPlays{font-size:var(--fs-sm)}
 @media(max-width:700px){#view-home .homeYourChanged .homeYourStory>p,#view-home .homeYourChanged .homeYourStory>ul>li{padding-left:17px;padding-right:17px}}
+/* Public record figures sized to their card (1211J). */
+#view-home .gamesSupportGrid .gamesSideCol>.gamesRecord>div>strong{font-size:calc(var(--fs-6xl) * 1.35)!important}
+#view-home .gamesSupportGrid .gamesRecStats dd{font-size:var(--fs-6xl)!important}
+#view-home .gamesSupportGrid .gamesRecStats>div{gap:8px;padding:12px 0!important}
+/* One card grey on Home (1211J): the darker panel grey everywhere. */
+#view-home .spotCard,#view-home .homeDiff,#view-home .gamesSideCol>.gamesRecord,#view-home .spotBig,#view-home .spotThumb:not([aria-selected="true"]){background-color:#0c1118}
+/* Room for the header link, so a long card title wraps instead of running
+   under it. */
+#view-home .gamesSideCol>.gamesRecord>div>span:first-child{padding-right:150px}
