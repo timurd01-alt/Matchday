@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211M",
+  "tag": "Fix",
+  "title": "Styling restored after a broken rule",
+  "items": [
+   "A cleanup in 1211L left one style rule unclosed, and browsers ignored everything after it: about a third of the site's styling, including much of the phone layout. It is closed again, along with two smaller breaks from earlier cleanups, and a new test fails the build if this can happen again."
+  ]
+ },
+ {
   "date": "Build 1211L",
   "tag": "Change",
   "title": "Home ends at Model vs the market",

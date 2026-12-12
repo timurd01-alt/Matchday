@@ -332,5 +332,17 @@ class Wiring(unittest.TestCase):
             block = block[:block.index("</nav>" if start.startswith("<nav") else "</div>")]
             self.assertEqual(re.findall(r'<a href="([^"]+)"', block), want)
 
+class StylesheetParses(unittest.TestCase):
+    def test_every_selector_closes_its_brackets(self):
+        # 1211L's cleanup cut ":is(...)" mid-list and left a bracket open; the
+        # browser then ignored the remaining third of styles.css, phones
+        # included. An unbalanced selector anywhere is therefore a failure.
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+        bad = [m.group(1).strip()[:80] for m in re.finditer(r"([^{};]*)\{", css)
+               if m.group(1).count("(") != m.group(1).count(")")]
+        self.assertEqual(bad, [])
+
+
 if __name__ == "__main__":
     unittest.main()
