@@ -61,14 +61,17 @@ def endpoint_tier(url):
     return ENDPOINT_TIERS.get(path)
 
 
-def _get_json(url, headers=None, timeout=25, provider=None):
+def _get_json(url, headers=None, timeout=25, provider=None, tier=None):
     """`provider`, when given, gates the call against provider_quota's ledger
     before it fires and records whatever quota header this response carried
     afterward -- see provider_quota.py for why. Callers that never pass it
     (tests, or a provider provider_quota doesn't know about) behave exactly
     as before."""
     if provider:
-        tier = endpoint_tier(url) if provider in ("cfbd", "cbbd") else None
+        # A caller may state its own tier where one endpoint serves calls of
+        # different worth: the weekly AP poll read is tier 2 (owner, 2026-12-12).
+        if tier is None:
+            tier = endpoint_tier(url) if provider in ("cfbd", "cbbd") else None
         try:
             provider_quota.check(provider, tier=tier)
         except provider_quota.QuotaExceededError as exc:
