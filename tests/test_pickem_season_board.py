@@ -81,7 +81,9 @@ class ClientBoardTests(unittest.TestCase):
         render = self.views[self.views.index("function renderCommunity("):self.views.index("// Recent activity.")]
         self.assertNotIn("No one has 10 graded picks yet.", render)
         self.assertIn("r.qualified===false", render)
-        self.assertIn("waiting.find(r=>r.handle===me)", render)
+        # Matched by profile id, falling back to the handle on an older server.
+        self.assertIn("waiting.find(isMe)", render)
+        self.assertIn("myPid&&r.pid?r.pid===myPid:r.handle===me", render)
         self.assertIn("rank<0?'–':rank+1", render)
 
 

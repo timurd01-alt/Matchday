@@ -1,0 +1,455 @@
+// Player profiles and the Community tab (Build 1211N).
+//
+// A profile is a player's own page: a chosen name, an avatar and frame, a
+// backdrop, a level that grows with play, earned badges and up to three
+// showcases they arrange. Community lists every player who has one.
+//
+// The name is the only thing a player types; api/_names.js screens it. Every
+// other choice comes from the lists below, which match api/_profiles.js
+// (tests/test_profiles.py keeps the two in step). Nothing here is ever drawn
+// without esc().
+
+const PROFILE_AVATARS={
+  'mono-lime':{label:'Lime',kind:'mono'},'mono-sky':{label:'Sky',kind:'mono'},'mono-coral':{label:'Coral',kind:'mono'},
+  'mono-violet':{label:'Violet',kind:'mono'},'mono-gold':{label:'Gold',kind:'mono'},'mono-mint':{label:'Mint',kind:'mono'},
+  'team':{label:'Your team',kind:'team'},
+  'icon-football':{label:'Football',kind:'icon'},'icon-basketball':{label:'Basketball',kind:'icon'},'icon-trophy':{label:'Trophy',kind:'icon'},
+  'icon-flame':{label:'Flame',kind:'icon'},'icon-crown':{label:'Crown',kind:'icon'},'icon-star':{label:'Star',kind:'icon'},
+  'icon-whistle':{label:'Whistle',kind:'icon'},'icon-megaphone':{label:'Megaphone',kind:'icon'},'icon-chart':{label:'Chart',kind:'icon'},
+};
+const PROFILE_FRAMES={none:'No frame',lime:'Lime',gold:'Gold',ice:'Ice',ember:'Ember',neon:'Neon',pixel:'Pixel'};
+const PROFILE_BACKDROPS={terminal:'Terminal',night:'Night game',dusk:'Dusk city',gridiron:'Gridiron',hardwood:'Hardwood',frost:'Frost bowl'};
+const PROFILE_TAGLINES={none:'',chalk:'Chalk eater',upsets:'Upset hunter',vibes:'Here for the vibes',fade:'Fading the model',
+  ride:'Riding with the model',bracket:'Bracket brain',hoops:'Hoops head',saturday:'Saturday lifer',numbers:'Numbers first',
+  homer:'Proud homer',lurker:'Lurking the board',rookie:'Rookie season',closer:'Late-week closer'};
+const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Badge case',bracket:'CFP bracket',team:'Favorite team'};
+const PROFILE_BADGES={
+  rookie:{name:'First pick',desc:'Made a pick',icon:'icon-star'},
+  ten:{name:'Ten graded',desc:'10 picks graded',icon:'icon-chart'},
+  fifty:{name:'Fifty graded',desc:'50 picks graded',icon:'icon-chart'},
+  century:{name:'Century',desc:'100 picks graded',icon:'icon-trophy'},
+  'two-sport':{name:'Two-sport',desc:'Graded picks in football and basketball',icon:'icon-whistle'},
+  'hot-hand':{name:'Hot hand',desc:'5 right in a row',icon:'icon-flame'},
+  sharp:{name:'Sharp',desc:'60% or better over 20+ graded',icon:'icon-crown'},
+  bracket:{name:'Bracket filed',desc:'Entered the CFP bracket challenge',icon:'icon-football'},
+  founder:{name:'Founding fan',desc:'Joined before the 2027 season',icon:'icon-megaphone'},
+  verified:{name:'Verified',desc:'Signed in to an account',icon:'icon-basketball'},
+};
+const PROFILE_ICON_PATHS={
+  'icon-football':'<ellipse cx="12" cy="12" rx="9" ry="5.6" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10.5 11.5l2 2M12 10l2 2M9 13l2 2"/>',
+  'icon-basketball':'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>',
+  'icon-trophy':'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/>',
+  'icon-flame':'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.4-3.8 2.4-5 .3 1.6 1 2.4 1.9 2.8C11 8 11.2 5.4 12 3z"/>',
+  'icon-crown':'<path d="M4 8l4 3.5L12 5l4 6.5L20 8l-1.6 10H5.6zM5.6 18h12.8"/>',
+  'icon-star':'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z"/>',
+  'icon-whistle':'<circle cx="9" cy="14" r="5"/><path d="M12.5 10.5L20 6v4l-5 2.5M9 14h.01"/>',
+  'icon-megaphone':'<path d="M4 10v4h3l7 4V6L7 10zM17 9.5a3 3 0 0 1 0 5M7 14l1.5 5h2.5l-1-5"/>',
+  'icon-chart':'<path d="M4 20h16M7 16v-4M11 16V8M15 16v-6M19 16V5"/>',
+};
+function profileIconSVG(id,cls=''){
+  const d=PROFILE_ICON_PATHS[id]||PROFILE_ICON_PATHS['icon-star'];
+  return `<svg class="${esc(cls)}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+}
+
+// ---- State -----------------------------------------------------------------
+let PROFILE_PID='';            // the profile being viewed; '' means your own
+let PROFILE_ME=null;           // your own profile, once loaded
+let PROFILE_SHOWN=null;        // the profile on screen
+let PROFILE_LOADING='';        // pid (or 'me') of a fetch in flight
+let PROFILE_FAILED='';
+let PROFILE_EDIT=null;         // a draft while editing
+let PROFILE_EDIT_ERR=null;     // {field,error}
+let PROFILE_SAVING=false;
+let PLAYERS=null,PLAYERS_FAILED=false,PLAYERS_AT=0,PLAYERS_QUERY='',PLAYERS_SORT='level';
+let PROFILE_CFP_FIELD=null;
+function myProfileId(){try{return localStorage.getItem('matchday.pid')||''}catch(e){return ''}}
+// The name the board knows you by: your chosen one, else the assigned handle.
+function myShownName(){try{return localStorage.getItem('matchday.chosenName')||myHandle()}catch(e){return myHandle()}}
+function rememberProfileIdentity(d){
+  if(!d)return;
+  // Signing in or out changes whose profile "yours" is.
+  if(d.pid&&PROFILE_ME&&PROFILE_ME.pid!==d.pid){PROFILE_ME=null;if(!PROFILE_PID)PROFILE_SHOWN=null}
+  try{
+    if(d.pid)localStorage.setItem('matchday.pid',d.pid);
+    // Only a reply that says whether the name was chosen may change it.
+    if(d.chosenName===true&&d.name)localStorage.setItem('matchday.chosenName',d.name);
+    else if(d.chosenName===false)localStorage.removeItem('matchday.chosenName');
+  }catch(e){}
+}
+function forgetProfileIdentity(){
+  PROFILE_ME=null;if(!PROFILE_PID)PROFILE_SHOWN=null;
+  try{localStorage.removeItem('matchday.pid');localStorage.removeItem('matchday.chosenName')}catch(e){}
+}
+function setProfileId(pid){
+  pid=/^[A-Za-z0-9_-]{10}$/.test(String(pid||''))?String(pid):'';
+  if(pid===myProfileId())pid='';
+  if(pid!==PROFILE_PID){PROFILE_PID=pid;PROFILE_EDIT=null;PROFILE_EDIT_ERR=null;PROFILE_SHOWN=null;delete VIEW_STAMPS.profile}
+}
+function openProfile(pid){setProfileId(pid);setView('profile')}
+function openMyProfile(){setProfileId('');setView('profile')}
+// A name anywhere on the site that leads to its profile.
+function profileNameLink(name,pid,cls=''){
+  const label=esc(name||'Player');
+  if(!pid)return `<b class="${esc(cls)}">${label}</b>`;
+  return `<button type="button" class="profLink ${esc(cls)}" onclick="openProfile(${esc(JSON.stringify(pid))})">${label}</button>`;
+}
+
+// ---- Fetching --------------------------------------------------------------
+async function profileGet(pid){
+  if(!LEADERBOARD_URL)return null;
+  try{const r=await fetch(`${LEADERBOARD_URL}?action=profile&id=${encodeURIComponent(pid)}`);return await r.json()}catch(e){return null}
+}
+async function loadProfile(){
+  const key=PROFILE_PID||'me';
+  if(PROFILE_LOADING===key)return;
+  PROFILE_LOADING=key;PROFILE_FAILED='';
+  const d=PROFILE_PID?await profileGet(PROFILE_PID):await lbPost('profile-mine',{deviceId:deviceId(),handle:guestHandle()});
+  if((PROFILE_PID||'me')!==key){PROFILE_LOADING='';return}
+  PROFILE_LOADING='';
+  if(d&&d.ok&&d.profile){
+    PROFILE_SHOWN=d.profile;
+    if(!PROFILE_PID){PROFILE_ME=d.profile;rememberProfileIdentity(d.profile)}
+  }else PROFILE_FAILED=key;
+  // Never redraw under someone typing a name; the save redraws anyway.
+  if(VIEW==='profile'&&!PROFILE_EDIT)renderProfile(true);
+}
+async function loadPlayers(force){
+  if(!LEADERBOARD_URL||(!force&&PLAYERS&&Date.now()-PLAYERS_AT<60000))return;
+  try{
+    const r=await fetch(`${LEADERBOARD_URL}?action=players`);const d=await r.json();
+    if(d&&d.ok){PLAYERS=d.players||[];PLAYERS_FAILED=false;PLAYERS_AT=Date.now()}else PLAYERS_FAILED=true;
+  }catch(e){PLAYERS_FAILED=true}
+  if(VIEW==='players')renderPlayers(true);
+}
+async function loadCfpFieldForProfile(){
+  if(PROFILE_CFP_FIELD)return PROFILE_CFP_FIELD;
+  try{const r=await fetch('cfp_field_ncaaf.json');PROFILE_CFP_FIELD=await r.json()}catch(e){PROFILE_CFP_FIELD={}}
+  return PROFILE_CFP_FIELD;
+}
+
+// ---- Pieces ----------------------------------------------------------------
+function profileInitials(name){
+  const words=String(name||'').replace(/[^A-Za-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+  return (words.length>1?words[0][0]+words[1][0]:(words[0]||'?').slice(0,2)).toUpperCase();
+}
+function profileAvatarHTML(p,size=''){
+  const avatar=PROFILE_AVATARS[p?.avatar]?p.avatar:'mono-lime',kind=PROFILE_AVATARS[avatar].kind;
+  const frame=PROFILE_FRAMES[p?.frame]?p.frame:'none';
+  let inner;
+  if(kind==='team'&&p?.team)inner=teamMark(p.team,'profAvTeam');
+  else if(kind==='icon')inner=profileIconSVG(avatar,'profAvIcon');
+  else inner=`<span class="profAvMono">${esc(profileInitials(p?.name))}</span>`;
+  const tone=kind==='mono'?avatar.slice(5):kind==='icon'?'icon':'team';
+  return `<span class="profAv ${esc(size)} av-${esc(tone)} pf-${esc(frame)}" aria-hidden="true"><span class="profAvFace">${inner}</span></span>`;
+}
+function profileLevelTone(level){return level>=50?'l50':level>=40?'l40':level>=30?'l30':level>=20?'l20':level>=10?'l10':'l0'}
+function profileLevelBadge(level,cls=''){return `<span class="profLevel ${profileLevelTone(level)} ${esc(cls)}">${Number(level)||0}</span>`}
+function profileAgo(ms){
+  if(!ms)return 'No picks yet';
+  const s=Math.max(0,(Date.now()-ms)/1000);
+  if(s<3600)return 'Picked in the last hour';
+  if(s<86400)return `Last pick ${Math.round(s/3600)}h ago`;
+  return `Last pick ${Math.round(s/86400)}d ago`;
+}
+function profileSince(ms){
+  try{return new Date(ms).toLocaleDateString(undefined,{month:'short',year:'numeric'})}catch(e){return ''}
+}
+function profilePct(h,g){return g?Math.round(h/g*100)+'%':'—'}
+function profileRecord(x){return `${x?.hits||0}–${Math.max(0,(x?.graded||0)-(x?.hits||0))}`}
+
+// ---- Showcases -------------------------------------------------------------
+function profileCase(title,body,cls=''){
+  return `<section class="profCase ${esc(cls)}"><h3 class="profCaseHead">${esc(title)}</h3><div class="profCaseBody">${body}</div></section>`;
+}
+function caseRecord(st){
+  const sport=(k,label)=>{const x=st.bySport?.[k]||{};return `<div class="profStat"><span>${esc(label)}</span><b>${profileRecord(x)}</b><em>${profilePct(x.hits,x.graded)}</em></div>`};
+  return profileCase('Pick record',`<div class="profStats">
+    <div class="profStat big"><span>Overall</span><b>${profileRecord(st)}</b><em>${profilePct(st.hits,st.graded)}</em></div>
+    ${sport('ncaaf','Football')}${sport('ncaam','Basketball')}
+    <div class="profStat"><span>Picks made</span><b>${st.picks||0}</b><em class="plain">${st.graded||0} graded</em></div></div>`);
+}
+function caseForm(st){
+  const dots=(st.form||[]).map(hit=>`<i class="${hit?'w':'l'}" title="${hit?'Right':'Wrong'}">${hit?'W':'L'}</i>`).join('');
+  const body=dots
+    ?`<div class="profForm" aria-label="Last ${st.form.length} graded picks, newest first">${dots}</div><div class="profFormMeta"><span>Newest first</span><span>Best run <b>${st.bestRun||0}</b></span></div>`
+    :`<p class="profEmpty">No graded picks yet.</p>`;
+  return profileCase('Recent form',body);
+}
+function caseBadges(st){
+  const earned=new Set(st.badges||[]);
+  const tiles=Object.entries(PROFILE_BADGES).map(([id,b])=>`<div class="profBadge${earned.has(id)?' on':''}" title="${esc(b.desc)}">${profileIconSVG(b.icon)}<b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join('');
+  return profileCase(`Badge case · ${earned.size} of ${Object.keys(PROFILE_BADGES).length}`,`<div class="profBadges">${tiles}</div>`);
+}
+function caseBracket(st,mine){
+  const b=st.bracket;let body;
+  if(!b)body=`<p class="profEmpty">No bracket this season.</p>${mine&&currentSportKey()==='ncaaf'?`<button type="button" class="profBtn" onclick="try{CFPX_MODE='pick';localStorage.setItem('matchday.cfpMode','pick')}catch(e){};setView('bracket')">Fill your bracket</button>`:''}`;
+  else if(!b.locked)body=`<div class="profBracket">${profileIconSVG('icon-trophy','profBracketIcon')}<div><b>Bracket filed</b><span>${esc(String(b.season))} playoff · picks show after the lock</span></div></div>`;
+  else{
+    const team=PROFILE_CFP_FIELD?.seeds?.[String(b.champion)]||`Seed ${b.champion}`;
+    if(!PROFILE_CFP_FIELD)loadCfpFieldForProfile().then(()=>{if(VIEW==='profile')renderProfile(true)});
+    body=`<div class="profBracket">${teamMark(team,'profBracketMark')}<div><b>${esc(team)}</b><span>Champion pick · ${esc(String(b.season))} playoff</span></div></div>`;
+  }
+  return profileCase('CFP bracket',body);
+}
+function caseTeam(p,mine){
+  const body=p.team
+    ?`<button type="button" class="profTeam" onclick="openTeamPage(${esc(JSON.stringify(p.team))})">${teamMark(p.team,'profTeamMark')}<span><b>${esc(p.team)}</b><small>Open team page →</small></span></button>`
+    :`<p class="profEmpty">${mine?'Pick a favorite team in Edit profile.':'No favorite team yet.'}</p>`;
+  return profileCase('Favorite team',body);
+}
+function caseModelsSoon(){
+  return profileCase('Your models',`<div class="profSoon">${profileIconSVG('icon-chart','profSoonIcon')}<div><b>Coming soon</b><span>Share your own models and data on your profile.</span></div></div>`,'soon');
+}
+
+// ---- Profile page ------------------------------------------------------------
+function profileDraftView(base){
+  if(!PROFILE_EDIT)return base;
+  return {...base,...PROFILE_EDIT,name:PROFILE_EDIT.name||base.handle||base.name};
+}
+function renderProfile(fromFetch){
+  const host=$('#view-profile');if(!host)return;
+  const mine=!PROFILE_PID;
+  // Opening the page shows what is known at once and refreshes it behind.
+  if(!fromFetch){
+    if(!PROFILE_SHOWN||(mine&&PROFILE_SHOWN.pid!==PROFILE_ME?.pid)||(!mine&&PROFILE_SHOWN.pid!==PROFILE_PID))PROFILE_SHOWN=mine?PROFILE_ME:null;
+    loadProfile();
+  }
+  const head=`<div class="vhead">${mine?'Your profile':'Profile'}</div>`;
+  const p0=PROFILE_SHOWN;
+  if(!LEADERBOARD_URL){host.innerHTML=head+'<div class="empty">Profiles are unavailable right now.</div>';return}
+  if(!p0){
+    host.innerHTML=head+(PROFILE_FAILED===(PROFILE_PID||'me')
+      ?`<div class="empty">${mine?'Your profile could not load.':'That profile could not be found.'}<br><button type="button" class="gamesTextLink" onclick="loadProfile()">Try again</button></div>`
+      :'<div class="empty">Loading…</div>');
+    return;
+  }
+  const p=profileDraftView(p0),st=p0.stats||{},lvl=st.level||{level:0,xp:0,floor:0,next:100};
+  const tagline=PROFILE_TAGLINES[p.tagline]||'';
+  const toNext=Math.max(0,lvl.next-lvl.xp),span=Math.max(1,lvl.next-lvl.floor),fill=Math.min(100,Math.round((lvl.xp-lvl.floor)/span*100));
+  const topBadge=(st.badges||[]).slice(-1)[0];
+  const editing=mine&&!!PROFILE_EDIT;
+  let h=head+`<div class="prof bd-${esc(PROFILE_BACKDROPS[p.backdrop]?p.backdrop:'terminal')}"><div class="profShell">`;
+  h+=`<header class="profHead">${profileAvatarHTML(p,'xl')}
+    <div class="profWho"><h2 class="profName">${esc(p.name)}</h2>
+      ${tagline?`<p class="profTagline">${esc(tagline)}</p>`:''}
+      <p class="profMeta"><span>Member since ${esc(profileSince(p.memberSince))}</span>${p.chosenName&&p.handle?`<span>Also known as ${esc(p.handle)}</span>`:''}</p></div>
+    <div class="profLevelBox"><div class="profLevelLine"><span>Level</span>${profileLevelBadge(lvl.level,'lg')}</div>
+      <div class="profXp"><div class="profXpTop"><b>${lvl.xp.toLocaleString()} XP</b><span>${toNext.toLocaleString()} to level ${lvl.level+1}</span></div><i><em style="width:${fill}%"></em></i>
+      ${topBadge&&PROFILE_BADGES[topBadge]?`<div class="profXpBadge">${profileIconSVG(PROFILE_BADGES[topBadge].icon)}<span>Latest badge · <b>${esc(PROFILE_BADGES[topBadge].name)}</b></span></div>`:''}</div>
+      ${mine?(editing?'':`<button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button>`):`<button type="button" class="profBtn ghost" onclick="setView('players')">All players</button>`}</div>
+  </header>`;
+  if(editing)h+=profileEditorHTML(p0);
+  else{
+    const shown=p.showcases&&p.showcases.length?p.showcases:['record','form','badges'];
+    const cases=shown.map(k=>
+      k==='record'?caseRecord(st):k==='form'?caseForm(st):k==='badges'?caseBadges(st):k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):'').join('');
+    const badgeIcons=(st.badges||[]).slice(0,8).map(id=>PROFILE_BADGES[id]?`<span class="profSideBadge" title="${esc(PROFILE_BADGES[id].name)}">${profileIconSVG(PROFILE_BADGES[id].icon)}</span>`:'').join('');
+    const active=st.lastPick&&Date.now()-st.lastPick<86400000;
+    h+=`<div class="profCols"><div class="profMain">${cases}${mine?caseModelsSoon():''}</div>
+      <aside class="profSide">
+        <p class="profStatus${active?' on':''}">${active?'Active today':esc(profileAgo(st.lastPick))}</p>
+        <div class="profSideBlock"><h3>Badges <b>${(st.badges||[]).length}</b></h3>${badgeIcons?`<div class="profSideBadges">${badgeIcons}</div>`:'<p class="profEmpty">None yet</p>'}</div>
+        <dl class="profCounts">
+          <div><dt>Picks</dt><dd>${st.picks||0}</dd></div>
+          <div><dt>Right</dt><dd class="win">${st.hits||0}</dd></div>
+          <div><dt>Hit rate</dt><dd class="win">${profilePct(st.hits,st.graded)}</dd></div>
+          <div><dt>Best run</dt><dd>${st.bestRun||0}</dd></div>
+        </dl>
+        <div class="profSideBlock"><h3>By sport</h3>${[['ncaaf','Football'],['ncaam','Basketball']].map(([k,label])=>{const x=st.bySport?.[k]||{};const pct=x.graded?Math.round(x.hits/x.graded*100):0;return `<div class="profSport"><span>${label}</span><b>${profileRecord(x)}</b><i><em style="width:${pct}%"></em></i></div>`}).join('')}</div>
+        ${p.team&&!shown.includes('team')?`<button type="button" class="profSideTeam" onclick="openTeamPage(${esc(JSON.stringify(p.team))})">${teamMark(p.team,'profTeamMark')}<span><small>Favorite team</small><b>${esc(p.team)}</b></span></button>`:''}
+        <div class="profSideLinks">${mine?`<button type="button" class="profSideLink" onclick="setView('community')">Pick 'Em <span aria-hidden="true">→</span></button>`:''}
+        <button type="button" class="profSideLink" onclick="setView('players')">Community <span aria-hidden="true">→</span></button></div>
+      </aside></div>`;
+  }
+  h+=`</div></div>`;
+  host.innerHTML=h;
+  if(!editing)balanceProfileColumns(host,p,st,mine);
+  if(VIEW==='profile'&&typeof tagPageHead==='function')tagPageHead();
+  if(editing&&PROFILE_EDIT_FOCUS){const el=host.querySelector(PROFILE_EDIT_FOCUS);if(el){el.focus();if(el.setSelectionRange&&typeof el.value==='string')el.setSelectionRange(el.value.length,el.value.length)}PROFILE_EDIT_FOCUS=''}
+}
+
+// Three short showcases leave the main column well above the sidebar. Rather
+// than a gap, the showcases the player did not pick fill it, most useful
+// first, until the two columns meet. Only on wide layouts, where they sit
+// side by side.
+function balanceProfileColumns(host,p,st,mine){
+  const main=host.querySelector('.profMain'),side=host.querySelector('.profSide');
+  if(!main||!side||getComputedStyle(host.querySelector('.profCols')).gridTemplateColumns.split(' ').length<2)return;
+  const chosen=new Set(p.showcases&&p.showcases.length?p.showcases:['record','form','badges']);
+  const html={record:()=>caseRecord(st),badges:()=>caseBadges(st),form:()=>caseForm(st),bracket:()=>caseBracket(st,mine)};
+  const sideContent=()=>[...side.children].reduce((sum,el)=>sum+el.getBoundingClientRect().height,0)+16*(side.children.length-1)+32;
+  const mainContent=()=>[...main.children].reduce((sum,el)=>sum+el.getBoundingClientRect().height,0)+14*(main.children.length-1);
+  // The other way round, the coming-soon card may move into the sidebar --
+  // kept there only if the columns end up closer than before.
+  const soon=main.querySelector('.profCase.soon');
+  if(soon&&mainContent()>sideContent()+60){
+    const gap=Math.abs(mainContent()-sideContent()),links=side.querySelector('.profSideLinks');
+    side.insertBefore(soon,links);
+    if(Math.abs(mainContent()-sideContent())<gap)return;
+    main.appendChild(soon);
+  }
+  const sideH=sideContent();
+  const before=soon;
+  // Not the team: the sidebar already shows it whenever it is not a showcase.
+  for(const key of ['record','badges','form','bracket']){
+    if(chosen.has(key))continue;
+    if(main.getBoundingClientRect().height+120>sideH)break;
+    const wrap=document.createElement('div');wrap.innerHTML=html[key]();
+    const el=wrap.firstElementChild;if(!el)continue;
+    main.insertBefore(el,before||null);
+  }
+}
+
+// ---- Editing -----------------------------------------------------------------
+let PROFILE_EDIT_FOCUS='';
+function startProfileEdit(){
+  const p=PROFILE_ME||PROFILE_SHOWN;if(!p)return;
+  PROFILE_EDIT={name:p.chosenName?p.name:'',avatar:p.avatar,frame:p.frame,backdrop:p.backdrop,tagline:p.tagline,team:p.team||'',showcases:[...(p.showcases||[])]};
+  PROFILE_EDIT_ERR=null;PROFILE_EDIT_FOCUS='#profNameInput';renderProfile(true);
+}
+function cancelProfileEdit(){PROFILE_EDIT=null;PROFILE_EDIT_ERR=null;renderProfile(true)}
+function profileEditSet(key,value,focus){
+  if(!PROFILE_EDIT)return;
+  PROFILE_EDIT[key]=value;
+  if(PROFILE_EDIT_ERR?.field===key)PROFILE_EDIT_ERR=null;
+  PROFILE_EDIT_FOCUS=focus||'';renderProfile(true);
+}
+function profileEditShowcase(slot,value){
+  if(!PROFILE_EDIT)return;
+  const list=[...(PROFILE_EDIT.showcases||[])];
+  list[slot]=value;
+  // A showcase appears once; picking it in a second slot moves it there.
+  PROFILE_EDIT.showcases=list.filter((v,i)=>v&&list.indexOf(v)===i).slice(0,3);
+  renderProfile(true);
+}
+// Same shape rule as the server, for an instant answer; the server's word
+// check is the one that counts.
+function profileNameShapeError(name){
+  const v=String(name||'').replace(/\s+/g,' ').trim();
+  if(!v)return '';
+  if(v.length<3||v.length>20)return 'Names are 3 to 20 characters.';
+  if(!/^[A-Za-z0-9 _.'-]+$/.test(v))return "Use letters, numbers, spaces and _ . - ' only.";
+  if((v.match(/[A-Za-z]/g)||[]).length<2)return 'Use at least two letters.';
+  return '';
+}
+function profileNameInput(el){
+  if(!PROFILE_EDIT)return;
+  PROFILE_EDIT.name=el.value;
+  const err=profileNameShapeError(el.value),slot=document.getElementById('profNameErr');
+  if(PROFILE_EDIT_ERR?.field==='name')PROFILE_EDIT_ERR=null;
+  if(slot){slot.textContent=err;slot.hidden=!err}
+  const live=document.querySelector('#view-profile .profName');if(live)live.textContent=el.value.trim()||PROFILE_SHOWN?.handle||'';
+}
+async function saveProfileEdit(){
+  if(!PROFILE_EDIT||PROFILE_SAVING)return;
+  const shape=profileNameShapeError(PROFILE_EDIT.name);
+  if(shape){PROFILE_EDIT_ERR={field:'name',error:shape};PROFILE_EDIT_FOCUS='#profNameInput';renderProfile(true);return}
+  PROFILE_SAVING=true;renderProfile(true);
+  const d=await lbPost('profile-save',{deviceId:deviceId(),handle:guestHandle(),...PROFILE_EDIT});
+  PROFILE_SAVING=false;
+  if(d&&d.ok&&d.profile){
+    PROFILE_ME=PROFILE_SHOWN=d.profile;PROFILE_EDIT=null;PROFILE_EDIT_ERR=null;
+    rememberProfileIdentity(d.profile);
+    PLAYERS_AT=0;if(typeof COMM_BOARD!=='undefined'){COMM_BOARD=null;COMM_FETCHED=''}
+  }else{
+    PROFILE_EDIT_ERR={field:d?.field||'',error:d?.error||'Could not save. Try again.'};
+    if(d?.field==='name')PROFILE_EDIT_FOCUS='#profNameInput';
+  }
+  renderProfile(true);
+}
+// cols/phone set the row length so every grid fills whole rows (16 avatars in
+// eights or fours, 7 frames in one row, 6 backdrops in sixes or threes).
+function profileChoiceGrid(key,options,current,render,cols,phone){
+  return `<div class="profChoices" role="radiogroup" style="--cols:${cols};--cols-sm:${phone}">${Object.keys(options).map(id=>{
+    const on=id===current;
+    return `<button type="button" class="profChoice${on?' on':''}" role="radio" aria-checked="${on}" title="${esc(render.label(id))}" onclick="profileEditSet(${esc(JSON.stringify(key))},${esc(JSON.stringify(id))})">${render.html(id)}<small>${esc(render.label(id))}</small></button>`;
+  }).join('')}</div>`;
+}
+function profileTeamOptions(current){
+  let names=[];
+  try{names=typeof acctRatedNames==='function'?acctRatedNames():[]}catch(e){}
+  const follow=typeof favoriteTeams==='function'?favoriteTeams():[];
+  return [...new Set([...(current?[current]:[]),...follow,...names])].filter(Boolean);
+}
+function profileEditorHTML(base){
+  const e=PROFILE_EDIT,err=PROFILE_EDIT_ERR||{};
+  const fieldErr=f=>err.field===f&&err.error?`<p class="profErr" role="alert">${esc(err.error)}</p>`:'';
+  const shapeErr=profileNameShapeError(e.name);
+  const preview={...base,...e,name:e.name||base.handle};
+  const avatars=profileChoiceGrid('avatar',PROFILE_AVATARS,e.avatar,{label:id=>PROFILE_AVATARS[id].label,html:id=>profileAvatarHTML({...preview,avatar:id,frame:'none'},'sm')},8,4);
+  const frames=profileChoiceGrid('frame',PROFILE_FRAMES,e.frame,{label:id=>PROFILE_FRAMES[id],html:id=>profileAvatarHTML({...preview,frame:id},'sm')},7,4);
+  const backdrops=profileChoiceGrid('backdrop',PROFILE_BACKDROPS,e.backdrop,{label:id=>PROFILE_BACKDROPS[id],html:id=>`<span class="profSwatch bd-${esc(id)}"></span>`},6,3);
+  const teams=profileTeamOptions(e.team);
+  const slot=i=>`<label class="profField"><span>Showcase ${i+1}</span><select onchange="profileEditShowcase(${i},this.value)"><option value="">None</option>${Object.entries(PROFILE_SHOWCASES).map(([id,label])=>`<option value="${esc(id)}"${e.showcases?.[i]===id?' selected':''}>${esc(label)}</option>`).join('')}</select></label>`;
+  return `<section class="profEditor" aria-labelledby="profEditTitle"><h3 id="profEditTitle" class="profCaseHead">Edit profile</h3>
+    <div class="profEditGrid">
+      <div class="profEditCol">
+        <label class="profField"><span>Name</span><input id="profNameInput" type="text" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(e.name)}" placeholder="${esc(base.handle||'Your name')}" oninput="profileNameInput(this)" onkeydown="if(event.key==='Enter')saveProfileEdit()"></label>
+        <p id="profNameErr" class="profErr" role="alert"${shapeErr?'':' hidden'}>${esc(shapeErr)}</p>${err.field==='name'&&!shapeErr?fieldErr('name'):''}
+        <p class="profHint">Leave empty to go by ${esc(base.handle||'your assigned name')}.</p>
+        <label class="profField"><span>Tagline</span><select onchange="profileEditSet('tagline',this.value)">${Object.entries(PROFILE_TAGLINES).map(([id,label])=>`<option value="${esc(id)}"${e.tagline===id?' selected':''}>${esc(label||'None')}</option>`).join('')}</select></label>
+        <label class="profField"><span>Favorite team</span><select onchange="profileEditSet('team',this.value)"><option value="">None</option>${teams.map(n=>`<option value="${esc(n)}"${e.team===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label>${fieldErr('team')}
+        <div class="profSlots">${[0,1,2].map(slot).join('')}</div>
+        <div class="profField"><span>Backdrop</span>${backdrops}</div>
+      </div>
+      <div class="profEditCol">
+        <div class="profField"><span>Avatar</span>${avatars}</div>
+        <div class="profField"><span>Frame</span>${frames}</div>
+      </div>
+    </div>
+    ${err.error&&!['name','team'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
+    <div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div>
+  </section>`;
+}
+
+// ---- Community -------------------------------------------------------------
+function setPlayersQuery(v){PLAYERS_QUERY=String(v||'');renderPlayersList()}
+function setPlayersSort(v){PLAYERS_SORT=v;renderPlayers(true)}
+function playersFiltered(){
+  const q=PLAYERS_QUERY.trim().toLowerCase();
+  const list=(PLAYERS||[]).filter(p=>!q||String(p.name).toLowerCase().includes(q)||String(p.team||'').toLowerCase().includes(q));
+  const pct=p=>p.graded?p.hits/p.graded:0;
+  if(PLAYERS_SORT==='rate')list.sort((a,b)=>(b.graded>=10)-(a.graded>=10)||pct(b)-pct(a)||b.graded-a.graded);
+  else if(PLAYERS_SORT==='new')list.sort((a,b)=>b.memberSince-a.memberSince);
+  else list.sort((a,b)=>b.level-a.level||b.picks-a.picks);
+  return list;
+}
+function playerCardHTML(p){
+  const me=p.pid&&p.pid===myProfileId();
+  const tagline=PROFILE_TAGLINES[p.tagline]||'';
+  return `<button type="button" class="playerCard${me?' me':''}" onclick="openProfile(${esc(JSON.stringify(p.pid))})">${profileAvatarHTML(p,'md')}
+    <span class="playerWho"><b>${esc(p.name)}</b><small>${esc(tagline||(p.team||'Matchday player'))}</small></span>
+    ${profileLevelBadge(p.level)}
+    <span class="playerNums"><span><b>${profileRecord(p)}</b> record</span><span><b class="win">${profilePct(p.hits,p.graded)}</b> hit rate</span></span></button>`;
+}
+function renderPlayersList(){
+  const box=document.getElementById('playersGrid');if(!box)return;
+  const list=playersFiltered();
+  box.innerHTML=list.length?list.map(playerCardHTML).join(''):`<div class="empty">${PLAYERS_QUERY?'No players match that search.':'No players yet. Make a pick to join.'}</div>`;
+  const count=document.getElementById('playersCount');if(count)count.textContent=`${list.length} player${list.length===1?'':'s'}`;
+}
+function renderPlayers(fromFetch){
+  const host=$('#view-players');if(!host)return;
+  if(!fromFetch)loadPlayers();
+  if(!PROFILE_ME&&!PROFILE_LOADING)loadProfileQuietly();
+  const me=PROFILE_ME,sortBtn=(id,label)=>`<button type="button" class="lbTab${PLAYERS_SORT===id?' on':''}" aria-pressed="${PLAYERS_SORT===id}" onclick="setPlayersSort('${id}')">${esc(label)}</button>`;
+  let h=`<div class="vhead">Community</div>`;
+  h+=`<div class="playersTop">`;
+  h+=me
+    ?`<button type="button" class="playerMe" onclick="openMyProfile()">${profileAvatarHTML(me,'md')}<span class="playerWho"><small>You</small><b>${esc(me.name)}</b></span>${profileLevelBadge(me.stats?.level?.level||0)}<span class="playerMeGo">Your profile →</span></button>`
+    :`<button type="button" class="playerMe" onclick="openMyProfile()"><span class="playerWho"><small>You</small><b>${esc(myShownName()||'Guest')}</b></span><span class="playerMeGo">Your profile →</span></button>`;
+  h+=`<div class="playersTools"><input type="search" class="playersSearch" placeholder="Search players or teams" aria-label="Search players" value="${esc(PLAYERS_QUERY)}" oninput="setPlayersQuery(this.value)"><div class="lbTabs" role="group" aria-label="Sort players">${sortBtn('level','Level')}${sortBtn('rate','Hit rate')}${sortBtn('new','Newest')}</div><span id="playersCount" class="playersCount"></span></div></div>`;
+  if(!LEADERBOARD_URL)h+=`<div class="empty">Community is unavailable right now.</div>`;
+  else if(PLAYERS===null)h+=PLAYERS_FAILED?`<div class="empty">Players could not load.<br><button type="button" class="gamesTextLink" onclick="loadPlayers(true)">Try again</button></div>`:`<div class="empty">Loading…</div>`;
+  else h+=`<div id="playersGrid" class="playersGrid"></div>`;
+  host.innerHTML=h;
+  renderPlayersList();
+  if(VIEW==='players'&&typeof tagPageHead==='function')tagPageHead();
+}
+async function loadProfileQuietly(){
+  if(!LEADERBOARD_URL||PROFILE_LOADING)return;
+  PROFILE_LOADING='me-quiet';
+  const d=await lbPost('profile-mine',{deviceId:deviceId(),handle:guestHandle()});
+  PROFILE_LOADING='';
+  if(d&&d.ok&&d.profile){PROFILE_ME=d.profile;rememberProfileIdentity(d.profile);if(VIEW==='players')renderPlayers(true)}
+}

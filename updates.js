@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211Q",
+  "tag": "New",
+  "title": "Player profiles and a Community tab",
+  "items": [
+   "Every Pick 'Em player now has a profile: a level that grows with picks made and picks right, badges, pick record, recent form, record by sport and a CFP bracket case. Click any name on the leaderboard or in the activity feed to open one.",
+   "Choose your own display name on your profile. Offensive names, names that pose as the site and names already taken are refused. Pick a picture, frame, background, tagline, favorite team and up to three sections to show off.",
+   "A new Community tab next to Pick 'Em lists every player, searchable and sortable by level, hit rate or newest.",
+   "A space for sharing your own models and data is on your profile, marked Coming soon.",
+   "The Legal page now describes what a profile shows and stores."
+  ]
+ },
+ {
   "date": "Build 1211P",
   "tag": "Fix",
   "title": "Poll reads report their failures",
