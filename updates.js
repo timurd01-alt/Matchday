@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211I",
+  "tag": "Fix",
+  "title": "Smaller stylesheet",
+  "items": [
+   "Removed 1.6 KB of styling for phone-menu links that no longer exist, keeping the page's first paint within its size budget."
+  ]
+ },
+ {
   "date": "Build 1211H",
   "tag": "Fix",
   "title": "What changed lines up with the stats under it",
