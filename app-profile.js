@@ -70,6 +70,9 @@ let PROFILE_EDIT_ERR=null;     // {field,error}
 let PROFILE_SAVING=false;
 let PLAYERS=null,PLAYERS_FAILED=false,PLAYERS_AT=0,PLAYERS_QUERY='',PLAYERS_SORT='level';
 let PROFILE_CFP_FIELD=null;
+// Site roles come from the server (ROLES in api/_profiles.js); unknown ones are ignored.
+const PROFILE_ROLES={founder:'Founder'};
+function profileRoleTag(p,cls=''){const label=PROFILE_ROLES[p?.role];return label?`<span class="roleTag ${esc(cls)}" title="Matchday Terminal's founder">${esc(label)}</span>`:''}
 const ACCOUNTS_BETA_TAG='<span class="betaTag" title="Accounts are in beta testing">Beta</span>';
 // Recovery codes (Build 1212B). PROFILE_RECOVERY is the open panel:
 // {code (shown once, right after making it), copied, busy, err, input, restoreErr}.
@@ -245,7 +248,7 @@ function renderProfile(fromFetch){
   const editing=mine&&!!PROFILE_EDIT,recovering=mine&&!editing&&!!PROFILE_RECOVERY;
   let h=head+(mine&&PROFILE_FLASH?`<div class="commFlash" role="status">${esc(PROFILE_FLASH)}</div>`:'')+`<div class="prof bd-${esc(PROFILE_BACKDROPS[p.backdrop]?p.backdrop:'terminal')}"><div class="profShell">`;
   h+=`<header class="profHead">${profileAvatarHTML(p,'xl')}
-    <div class="profWho"><h2 class="profName">${esc(p.name)}</h2>
+    <div class="profWho">${profileRoleTag(p)}<h2 class="profName">${esc(p.name)}</h2>
       ${tagline?`<p class="profTagline">${esc(tagline)}</p>`:''}
       <p class="profMeta"><span>Member since ${esc(profileSince(p.memberSince))}</span>${p.chosenName&&p.handle?`<span>Also known as ${esc(p.handle)}</span>`:''}</p></div>
     <div class="profLevelBox"><div class="profLevelLine"><span>Level</span>${profileLevelBadge(lvl.level,'lg')}</div>
@@ -529,7 +532,7 @@ function playerCardHTML(p){
   const me=p.pid&&p.pid===myProfileId();
   const tagline=PROFILE_TAGLINES[p.tagline]||'';
   return `<button type="button" class="playerCard${me?' me':''}" onclick="openProfile(${esc(JSON.stringify(p.pid))})">${profileAvatarHTML(p,'md')}
-    <span class="playerWho"><b>${esc(p.name)}</b><small>${esc(tagline||(p.team||'Matchday player'))}</small></span>
+    <span class="playerWho"><b>${esc(p.name)}</b><small>${profileRoleTag(p,'sm')}${esc(tagline||p.team||(PROFILE_ROLES[p.role]?'':'Matchday player'))}</small></span>
     ${profileLevelBadge(p.level)}
     <span class="playerNums"><span><b>${profileRecord(p)}</b> record</span><span><b class="win">${profilePct(p.hits,p.graded)}</b> hit rate</span></span></button>`;
 }

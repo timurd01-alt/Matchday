@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1212F",
+  "tag": "New",
+  "title": "A Founder tag for the site's founder",
+  "items": [
+   "The founder's profile now carries a Founder tag, on the profile and in the Community tab. Roles like this are set by the site, never by a player, and \"founder\" can't be used in a chosen name."
+  ]
+ },
+ {
   "date": "Build 1212E",
   "tag": "Fix",
   "title": "Team pages: Matchday and market chances on more past games",

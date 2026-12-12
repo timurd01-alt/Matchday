@@ -269,9 +269,18 @@ export async function profileStats(db, profile, cfp) {
 }
 
 // The public shape of a profile. Never includes owner_id.
+// Site roles, assigned here and nowhere else: keyed by the server-drawn public
+// id, so no player can claim one by name or by anything they send. The id
+// survives a recovery-code restore and a later sign-in, which carry the
+// profile row (and its public id) across. Owner, 2026-12-12: the founder is
+// the site's owner, first player on the board.
+export const ROLES = { "2ecb38c76b": "founder" };
+export const roleFor = publicId => ROLES[String(publicId || "")] || null;
+
 export function publicProfile(profile, handle, stats) {
   return {
     pid: profile.public_id,
+    role: roleFor(profile.public_id),
     name: shownName(profile, handle),
     chosenName: !!profile.display_name,
     handle,

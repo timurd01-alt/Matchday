@@ -53,7 +53,7 @@ const WORD = [
 ];
 // Nobody may pose as the site or its people.
 const RESERVED_STRICT = ["matchday", "matchdayterminal", "trdlab", "administrator", "admin", "moderator", "official"];
-const RESERVED_WORD = ["mod", "mods", "staff", "support", "system", "owner", "team matchday"];
+const RESERVED_WORD = ["mod", "mods", "staff", "support", "system", "owner", "founder", "team matchday"];
 
 const LEET = { "0": "o", "1": "i", "2": "z", "3": "e", "4": "a", "5": "s", "6": "g", "7": "t", "8": "b", "9": "g", "@": "a", "$": "s", "!": "i", "|": "i", "+": "t" };
 
