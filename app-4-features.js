@@ -803,6 +803,7 @@ const requestedView=startupParams.get('view');
 const requestedSport=String(startupParams.get('sport')||'').toLowerCase();
 const requestedMatch=startupParams.get('match');
 if(startupParams.get('team')&&typeof setTeamSlug==='function')setTeamSlug(startupParams.get('team'));
+if(startupParams.get('p')&&typeof setProfileId==='function')setProfileId(startupParams.get('p'));
 if(Object.prototype.hasOwnProperty.call(SPORT_LABELS,requestedSport)){
   DATA_FILE=`data_${requestedSport}.json`;
   try{localStorage.setItem('matchday.sport',DATA_FILE)}catch(e){}
@@ -829,6 +830,7 @@ window.addEventListener('popstate',()=>{
     load(true).then(()=>{setView(target,{history:false});window.restoreViewScroll?.()});
   }else{
     if(target==='teams'&&typeof setTeamSlug==='function')setTeamSlug(params.get('team')||'');
+    if(target==='profile'&&typeof setProfileId==='function')setProfileId(params.get('p')||'');
     setView(target,{history:false});window.restoreViewScroll?.();
   }
 });

@@ -144,14 +144,14 @@ const NAV_DEF={
   // Matchday covers college football and men's college basketball only. Every
   // profile exposes the same destinations. The established route keys remain
   // in place so saved preferences and bookmarks continue to work.
-  college:           ['home','reactions','matches','groups','teams','standings','results','news','learn','score','bracket','community'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED),
-  college_basketball:['home','reactions','matches','groups','teams','standings','results','news','learn','score','bracket','community'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)
+  college:           ['home','reactions','matches','groups','teams','standings','results','news','learn','score','bracket','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED),
+  college_basketball:['home','reactions','matches','groups','teams','standings','results','news','learn','score','bracket','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)
 };
 // The only views that exist after the college pivot. A stored defaultView or a
 // bookmarked hash can still name a removed one (Customize let people save
 // 'news' or 'updates' for years), so every entry point clamps through this
 // rather than trusting what it was handed and rendering into a null host.
-const VIEWS=new Set(['home','reactions','matches','results','groups','teams','standings','bracket','score','news','learn','community'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED));
+const VIEWS=new Set(['home','reactions','matches','results','groups','teams','standings','bracket','score','news','learn','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED));
 const VIEW_ALIASES={games:'matches',rankings:'groups',research:'news'};
 function safeView(v){v=VIEW_ALIASES[v]||v;return VIEWS.has(v)?v:'home';}
 const SPORT_KIND={ncaaf:'college',ncaam:'college_basketball'};
@@ -194,7 +194,7 @@ function applySportNav(){syncSportChips();
 // Every other button is still one page, named for that page, so people can
 // tell them apart (owner, 2026-12-11, after a five-section rail hid them).
 // Every page keeps its own view key and URL, so bookmarks and links still land.
-const NAV_SECTIONS={home:['home','reactions'],matches:['matches','results'],groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],bracket:['bracket'],community:['community']};
+const NAV_SECTIONS={home:['home','reactions'],matches:['matches','results'],groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],bracket:['bracket'],community:['community','players','profile']};
 const SECTION_LABELS={college:{bracket:'CFP Playoff'},college_basketball:{bracket:'Bracketology'}};
 const SECTION_LAST={};
 function sectionOf(v){for(const [k,views] of Object.entries(NAV_SECTIONS))if(views.includes(v))return k;return ''}
@@ -219,7 +219,7 @@ function syncNavState(v){
     if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   // A one-page section needs no tab row.
   bar.hidden=visible.length<2;
-  const acct=document.getElementById('acctBtn');if(acct)acct.classList.toggle('on',v==='community');
+  const acct=document.getElementById('acctBtn');if(acct)acct.classList.toggle('on',v==='community'||v==='profile');
 }
 function loadingBoardHTML(){return '<div class="loadingBoard" aria-label="Loading matches"><span></span><span></span><span></span><span></span></div>'}
 function showMatchLoading(){if(typeof invalidateViewStamps==='function')invalidateViewStamps();const host=$('#view-matches');if(host)host.innerHTML=loadingBoardHTML()}
@@ -2780,6 +2780,8 @@ function applyAccount(d){if(typeof invalidateViewStamps==='function')invalidateV
   ACCOUNT={signedIn:!!d.signedIn,handle:d.handle||ACCOUNT.handle,
     canReshuffle:d.canReshuffle===undefined?ACCOUNT.canReshuffle:!!d.canReshuffle};
   if(d.handle){try{localStorage.setItem('matchday.handle',d.handle);localStorage.setItem('matchday.handleAssigned','1')}catch(e){}}
+  // Profiles (Build 1211N): the name shown on the board and the profile link.
+  if(typeof rememberProfileIdentity==='function')rememberProfileIdentity(d);
 }
 async function lbPost(action,body){
   if(!LEADERBOARD_URL)return null;
@@ -2795,6 +2797,7 @@ function signIn(provider){
 async function signOut(){
   await lbPost('signout',{});
   setAuthToken('');ACCOUNT={signedIn:false,handle:'',canReshuffle:false};SIGNIN_CLAIMED=0;
+  if(typeof forgetProfileIdentity==='function')forgetProfileIdentity();
   // Drop the account's handle too, or a guest would keep wearing a name the
   // board no longer knows them by.
   try{localStorage.removeItem('matchday.handle');localStorage.removeItem('matchday.handleAssigned')}catch(e){}
@@ -2810,6 +2813,7 @@ async function deleteAccount(){
   const d=await lbPost('delete-account',{});
   if(!d||!d.ok){ACCOUNT_ERROR='Could not delete the account — please try again.';try{renderCommunity()}catch(e){};return;}
   setAuthToken('');ACCOUNT={signedIn:false,handle:'',canReshuffle:false};SIGNIN_CLAIMED=0;ACCOUNT_ERROR='';
+  if(typeof forgetProfileIdentity==='function')forgetProfileIdentity();
   // Local picks are this browser's own copy and were never the server's to
   // delete; clearing them keeps the app from re-uploading what was just erased.
   try{localStorage.removeItem('matchday.handle');localStorage.removeItem('matchday.handleAssigned');
@@ -2877,7 +2881,7 @@ function renderAccountMenu(){
   const play=`<button type="button" class="acctLink" onclick="acctGo(()=>setView('community'))"><b>Pick 'Em</b><small>Pick this week's games against the model</small><span aria-hidden="true">→</span></button>`
     +(football?`<button type="button" class="acctLink" onclick="acctGo(()=>{try{CFPX_MODE='pick';localStorage.setItem('matchday.cfpMode','pick')}catch(e){};setView('bracket')})"><b>CFP bracket challenge</b><small>Fill your playoff bracket</small><span aria-hidden="true">→</span></button>`:'');
   const label={google:'Google',github:'GitHub'};
-  const name=ACCOUNT.signedIn?(ACCOUNT.handle||myHandle()):myHandle();
+  const name=typeof myShownName==='function'?myShownName():(ACCOUNT.signedIn?(ACCOUNT.handle||myHandle()):myHandle());
   const who=ACCOUNT.signedIn
     ?`<p class="acctState"><b>${esc(name||'Signed in')}</b><small>Signed in · your record is saved to your account</small></p><div class="acctBtns"><button type="button" class="btmbtn" onclick="signOut().then(renderAccountMenu)">Sign out</button></div>`
     :AUTH_PROVIDERS.length
@@ -2886,6 +2890,7 @@ function renderAccountMenu(){
   const err=SIGNIN_ERROR?`<p class="acctErr">${esc(SIGNIN_ERROR)}</p>`:'';
   panel.innerHTML=`<div class="acctHead"><span>You</span><button type="button" class="alertCenterClose" onclick="toggleAccountMenu(false)" aria-label="Close your account">&times;</button></div>`
     +`<div class="acctBody"><section class="acctSec">${who}${err}</section>`
+    +`<section class="acctSec"><button type="button" class="acctLink" onclick="acctGo(()=>openMyProfile())"><b>Your profile</b><small>Name, avatar, badges and showcases</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>setView('players'))"><b>Community</b><small>Every Matchday player</small><span aria-hidden="true">→</span></button></section>`
     +`<section class="acctSec"><h3>Your teams</h3><div class="favChips">${chips}</div>${picker}</section>`
     +`<section class="acctSec"><h3>Play</h3>${play}</section></div>`;
 }

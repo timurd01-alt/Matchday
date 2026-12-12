@@ -18,6 +18,9 @@ import {
 } from "./_accounts.js";
 import crypto from "node:crypto";
 import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_bracket.js";
+import {
+  PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, levelFor,
+} from "./_profiles.js";
 
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
 const MATCH_RE = /^[A-Za-z0-9:_-]{1,100}$/;
@@ -63,6 +66,14 @@ async function renameGuestRows(db, owner) {
     "UPDATE cfp_brackets SET handle=$1 WHERE device_id=$2 AND handle IS DISTINCT FROM $1",
     [owner.handle, owner.ownerId]
   );
+}
+
+// Every request that knows who is asking keeps that player's profile row
+// alive and hands back the two things the page needs to link to it: the name
+// to show (chosen, else the pool handle) and the public profile id.
+async function profileFields(db, ownerId, handle) {
+  const profile = await ensureProfile(db, ownerId, handle);
+  return profile ? { name: profile.display_name || handle, chosenName: !!profile.display_name, pid: profile.public_id } : {};
 }
 
 async function loadCompetition(comp) {
@@ -145,7 +156,7 @@ async function lockPick(db, body) {
     [owner.ownerId, comp, matchId, owner.handle, pick, kickoff, Date.now()]
   );
   await renameGuestRows(db, owner);
-  return { status: 200, payload: { ok: true, handle: owner.handle, signedIn: !!owner.account } };
+  return { status: 200, payload: { ok: true, handle: owner.handle, signedIn: !!owner.account, ...await profileFields(db, owner.ownerId, owner.handle) } };
 }
 
 // Grades pending rows (device_id, comp, match_id) from the published results.
@@ -211,6 +222,7 @@ async function syncOwner(db, body) {
       signedIn: !!owner.account,
       canReshuffle: !!owner.account,
       ...stats,
+      ...await profileFields(db, owner.ownerId, owner.handle),
     },
   };
 }
@@ -234,6 +246,7 @@ async function exchangeSignin(db, body) {
     payload: {
       ok: true, token, handle: collegeHandle(row.handle), signedIn: true,
       canReshuffle: true, claimed,
+      ...await profileFields(db, row.owner_key, collegeHandle(row.handle)),
       expiresAt: Date.now() + SESSION_TTL_MS, ...stats,
     },
   };
@@ -248,6 +261,7 @@ async function sessionState(db, body) {
     payload: {
       ok: true, signedIn: true, handle: collegeHandle(account.handle),
       canReshuffle: true, ...stats,
+      ...await profileFields(db, account.owner_key, collegeHandle(account.handle)),
     },
   };
 }
@@ -257,7 +271,7 @@ async function reshuffle(db, body) {
   if (!account) return { status: 401, payload: { ok: false, error: "sign in first" } };
   const handle = await reshuffleAccountHandle(db, account.owner_key);
   if (!handle) return { status: 409, payload: { ok: false, error: "no new name available, try again" } };
-  return { status: 200, payload: { ok: true, handle, canReshuffle: true } };
+  return { status: 200, payload: { ok: true, handle, canReshuffle: true, ...await profileFields(db, account.owner_key, collegeHandle(handle)) } };
 }
 
 // Deleting requires the session, not just the account id: the person doing it
@@ -287,11 +301,13 @@ async function leaderboard(db, period) {
   // reshuffle renames the player everywhere at once.
   const rows = await db.query(
     `SELECT COALESCE(MAX(a.handle), MAX(v.handle)) AS handle,
+            MAX(p.display_name) AS display_name, MAX(p.public_id) AS pid,
             BOOL_OR(a.owner_key IS NOT NULL) AS verified,
             COUNT(*)::int AS graded,
             COUNT(*) FILTER (WHERE v.result=v.pick)::int AS hits
      FROM verified_picks v
      LEFT JOIN accounts a ON a.owner_key = v.device_id
+     LEFT JOIN profiles p ON p.owner_id = v.device_id
      WHERE v.result IS NOT NULL AND v.graded_at >= $1 AND v.comp IN ('ncaaf','ncaam')
      GROUP BY v.device_id
      ORDER BY (COUNT(*) >= $2) DESC,
@@ -301,7 +317,10 @@ async function leaderboard(db, period) {
   );
   return {
     ok: true, minimum, period: allowedPeriod,
-    board: rows.rows.map(row => ({ ...row, handle: collegeHandle(row.handle), qualified: row.graded >= minimum, streak: 0 })),
+    board: rows.rows.map(({ display_name: chosen, ...row }) => ({
+      ...row, handle: collegeHandle(row.handle), name: chosen || null, pid: row.pid || null,
+      qualified: row.graded >= minimum, streak: 0,
+    })),
   };
 }
 
@@ -353,8 +372,9 @@ async function gameNames(comp, matchIds) {
 async function activity(db, comp) {
   if (!ALLOWED_COMPS.has(comp)) return { ok: false, error: "invalid competition" };
   const picks = await db.query(
-    `SELECT COALESCE(a.handle, v.handle) AS handle, v.match_id, v.pick, v.created_at
+    `SELECT COALESCE(a.handle, v.handle) AS handle, p.display_name, p.public_id AS pid, v.match_id, v.pick, v.created_at
      FROM verified_picks v LEFT JOIN accounts a ON a.owner_key = v.device_id
+     LEFT JOIN profiles p ON p.owner_id = v.device_id
      WHERE v.comp=$1 AND v.created_at >= $2
      ORDER BY v.created_at DESC LIMIT 25`,
     [comp, Date.now() - 7 * 86400000]
@@ -363,10 +383,12 @@ async function activity(db, comp) {
   const since = dayStart.getTime() - 86400000;
   const days = await db.query(
     `SELECT COALESCE(MAX(a.handle), MAX(v.handle)) AS handle,
+            MAX(p.display_name) AS display_name, MAX(p.public_id) AS pid,
             COUNT(*) FILTER (WHERE v.result=v.pick)::int AS wins,
             COUNT(*) FILTER (WHERE v.result<>v.pick)::int AS losses,
             MAX(v.graded_at) AS at
      FROM verified_picks v LEFT JOIN accounts a ON a.owner_key = v.device_id
+     LEFT JOIN profiles p ON p.owner_id = v.device_id
      WHERE v.comp=$1 AND v.result IS NOT NULL AND v.graded_at >= $2 AND v.graded_at < $3
      GROUP BY v.device_id HAVING COUNT(*) >= 3
      ORDER BY COUNT(*) FILTER (WHERE v.result=v.pick) DESC LIMIT 5`,
@@ -377,8 +399,8 @@ async function activity(db, comp) {
   // carries its teams: from the slate, else from the season's results.
   const names = await gameNames(comp, picks.rows.map(row => row.match_id));
   const items = [
-    ...picks.rows.map(row => ({ kind: "pick", handle: collegeHandle(row.handle), matchId: row.match_id, pick: row.pick, at: Number(row.created_at), ...(names.get(row.match_id) || {}) })),
-    ...days.rows.map(row => ({ kind: "day", handle: collegeHandle(row.handle), wins: row.wins, losses: row.losses, at: Number(row.at) })),
+    ...picks.rows.map(row => ({ kind: "pick", handle: collegeHandle(row.handle), name: row.display_name || null, pid: row.pid || null, matchId: row.match_id, pick: row.pick, at: Number(row.created_at), ...(names.get(row.match_id) || {}) })),
+    ...days.rows.map(row => ({ kind: "day", handle: collegeHandle(row.handle), name: row.display_name || null, pid: row.pid || null, wins: row.wins, losses: row.losses, at: Number(row.at) })),
   ].sort((x, y) => y.at - x.at).slice(0, 25);
   return { ok: true, comp, items };
 }
@@ -433,7 +455,7 @@ async function saveBracket(db, body) {
     [owner.ownerId, cfp.season, owner.handle, picks.join(","), tiebreak, now, cfp.lockAt]
   );
   await renameGuestRows(db, owner);
-  return { status: 200, payload: { ok: true, handle: owner.handle, season: cfp.season, picks, tiebreak, savedAt: now } };
+  return { status: 200, payload: { ok: true, handle: owner.handle, season: cfp.season, picks, tiebreak, savedAt: now, ...await profileFields(db, owner.ownerId, owner.handle) } };
 }
 
 async function myBracket(db, body) {
@@ -461,8 +483,10 @@ async function bracketBoard(db) {
   const { winners, losers, titleTotal } = await cfpResults(cfp);
   const locked = Date.now() >= cfp.lockAt;
   const rows = await db.query(
-    `SELECT COALESCE(a.handle, b.handle) AS handle, b.picks, b.tiebreak, b.updated_at, (a.owner_key IS NOT NULL) AS verified
+    `SELECT COALESCE(a.handle, b.handle) AS handle, p.display_name, p.public_id AS pid,
+            b.picks, b.tiebreak, b.updated_at, (a.owner_key IS NOT NULL) AS verified
      FROM cfp_brackets b LEFT JOIN accounts a ON a.owner_key = b.device_id
+     LEFT JOIN profiles p ON p.owner_id = b.device_id
      WHERE b.season=$1 LIMIT 5000`,
     [cfp.season]
   );
@@ -470,7 +494,8 @@ async function bracketBoard(db) {
     const picks = row.picks.split(",").map(Number);
     const score = scoreBracket(picks, winners, losers);
     return {
-      handle: collegeHandle(row.handle), verified: !!row.verified, champion: picks[10],
+      handle: collegeHandle(row.handle), name: row.display_name || null, pid: row.pid || null,
+      verified: !!row.verified, champion: picks[10],
       ...score, tiebreak: locked ? row.tiebreak : null,
       off: titleTotal == null ? null : Math.abs(row.tiebreak - titleTotal),
       picks: locked ? picks : null, savedAt: Number(row.updated_at),
@@ -483,6 +508,76 @@ async function bracketBoard(db) {
     ok: true, season: cfp.season, locked, lockAt: cfp.lockAt, count: entries.length,
     winners, losers, titleTotal, champions,
     entries: entries.slice(0, 100).map(({ savedAt, ...entry }) => entry),
+  };
+}
+
+// ---- Profiles (Build 1211N) ------------------------------------------------
+async function ownProfile(db, body) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const profile = await ensureProfile(db, owner.ownerId, owner.handle);
+  const stats = await profileStats(db, profile, await loadCfpField());
+  return { status: 200, payload: { ok: true, profile: publicProfile(profile, owner.handle, stats) } };
+}
+
+async function editProfile(db, body) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const parsed = parseProfileEdit(body);
+  if (!parsed.ok) return { status: 400, payload: parsed };
+  const current = await ensureProfile(db, owner.ownerId, owner.handle);
+  // Names are the one typed thing, so changing one is rationed: five a day.
+  if ((parsed.fields.name_key || null) !== (current.name_key || null)
+      && !await consumeLimit(db, `rename:${opaqueKey(owner.ownerId)}`, 86400000, 5)) {
+    return { status: 429, payload: { ok: false, field: "name", error: "That's a lot of new names today. Try again tomorrow." } };
+  }
+  const saved = await saveProfile(db, owner.ownerId, parsed.fields);
+  if (!saved.ok) return { status: 409, payload: saved };
+  const stats = await profileStats(db, saved.profile, await loadCfpField());
+  return { status: 200, payload: { ok: true, profile: publicProfile(saved.profile, owner.handle, stats) } };
+}
+
+async function viewProfile(db, pid) {
+  if (!PUBLIC_ID_RE.test(pid)) return { status: 400, payload: { ok: false, error: "bad profile id" } };
+  const row = (await db.query(
+    `SELECT p.*, a.handle AS account_handle FROM profiles p
+     LEFT JOIN accounts a ON a.owner_key = p.owner_id WHERE p.public_id=$1`,
+    [pid]
+  )).rows[0];
+  if (!row) return { status: 404, payload: { ok: false, error: "profile not found" } };
+  const stats = await profileStats(db, row, await loadCfpField());
+  return { status: 200, payload: { ok: true, profile: publicProfile(row, collegeHandle(row.account_handle || row.handle), stats) } };
+}
+
+// Community: everyone who has played or named themselves, busiest first.
+async function players(db) {
+  const rows = await db.query(
+    `SELECT p.public_id, p.display_name, p.handle, a.handle AS account_handle, p.avatar, p.frame,
+            p.tagline, p.favorite_team, p.created_at, p.last_seen_at,
+            COALESCE(s.picks,0)::int AS picks, COALESCE(s.graded,0)::int AS graded, COALESCE(s.hits,0)::int AS hits
+     FROM profiles p
+     LEFT JOIN accounts a ON a.owner_key = p.owner_id
+     LEFT JOIN (
+       SELECT device_id, COUNT(*) AS picks,
+              COUNT(*) FILTER (WHERE result IS NOT NULL) AS graded,
+              COUNT(*) FILTER (WHERE result=pick) AS hits
+       FROM verified_picks WHERE comp IN ('ncaaf','ncaam') GROUP BY device_id
+     ) s ON s.device_id = p.owner_id
+     WHERE COALESCE(s.picks,0) > 0 OR p.display_name IS NOT NULL
+     ORDER BY COALESCE(s.picks,0)*10 + COALESCE(s.hits,0)*20 DESC, p.created_at ASC
+     LIMIT 200`
+  );
+  return {
+    ok: true,
+    players: rows.rows.map(row => ({
+      pid: row.public_id,
+      name: row.display_name || collegeHandle(row.account_handle || row.handle),
+      chosenName: !!row.display_name,
+      avatar: row.avatar, frame: row.frame, tagline: row.tagline, team: row.favorite_team || null,
+      picks: row.picks, graded: row.graded, hits: row.hits,
+      level: levelFor(row.picks * 10 + row.hits * 20).level,
+      memberSince: Number(row.created_at), lastSeen: Number(row.last_seen_at),
+    })),
   };
 }
 
@@ -540,6 +635,14 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
       return res.status(200).json(await bracketBoard(db));
     }
+    if ((action === "profile" || action === "players") && req.method === "GET") {
+      // Public, credential-free and edge-cached like the board.
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=60");
+      if (action === "players") return res.status(200).json(await players(db));
+      const result = await viewProfile(db, String(req.query.id || ""));
+      return res.status(result.status).json(result.payload);
+    }
     if (action === "providers" && req.method === "GET") {
       return res.status(200).json({
         ok: true,
@@ -574,6 +677,8 @@ export default async function handler(req, res) {
       : action === "session" && req.method === "POST" ? await sessionState(db, body)
       : action === "reshuffle" && req.method === "POST" ? await reshuffle(db, body)
       : action === "delete-account" && req.method === "POST" ? await removeAccount(db, body)
+      : action === "profile-mine" && req.method === "POST" ? await ownProfile(db, body)
+      : action === "profile-save" && req.method === "POST" ? await editProfile(db, body)
       : { status: 404, payload: { ok: false, error: "unknown action" } };
     return res.status(result.status).json(result.payload);
   } catch (error) {
