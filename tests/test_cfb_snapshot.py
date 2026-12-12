@@ -74,8 +74,8 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
     def test_home_skips_empty_market_comparison_section(self):
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         self.assertIn("${top.length&&!options.spotlight?`<div class=\"gamesMainCol\">${gamesDifferencesHTML(top)}", core)
-        # Home's own card grid (1211E) is skipped the same way when nothing is priced.
-        self.assertIn("+(options.spotlight&&top.length?homeDiffsHTML(top):'')", core)
+        # Home's market card grid (1211E) was removed at the owner's request (1211N).
+        self.assertNotIn("homeDiffsHTML", core)
         # The Explore card row was removed in 1206C; the sidebar links to each view.
         self.assertNotIn("gamesExplore", core)
 

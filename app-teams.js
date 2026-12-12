@@ -255,7 +255,27 @@ function tmScoutRank(src,name,get,high){
   for(const p of Object.values(src)){const v=Number(get(p||{}));if(!Number.isFinite(v))continue;of++;if(high?v>me:v<me)better++}
   return {rank:better+1,of,q:(better+1)/of};
 }
-const tmScoutCard=(label,lines)=>`<div class="tpScoutCard"><span class="tpStatLbl">${esc(label)}</span>${lines.filter(Boolean).map(l=>`<p>${l}</p>`).join('')}</div>`;
+// Each line is split for reading (1211N): its lead-in ("Adjusted offense")
+// becomes a small label, its rank a chip coloured by where it sits among every
+// rated team, and what is left is the fact itself, in larger type.
+function tmScoutLine(l,of){
+  let key='',text=String(l),chip='';
+  const k=text.match(/^(?:<b>)?([^:<]{3,40}):(?:<\/b>)?\s+/);
+  if(k){key=k[1];text=text.slice(k[0].length)}
+  const r=text.match(/\s*\((\d+)(?:st|nd|rd|th)(?: of (\d+))?\)/);
+  if(r){
+    const rank=+r[1],total=+(r[2]||of||0),q=total?rank/total:null;
+    chip=`<em class="tpRank${q==null?'':q<=1/3?' good':q>=2/3?' bad':''}">${r[0].trim().slice(1,-1)}</em>`;
+    text=text.replace(r[0],'').replace(/\s+\./,'.').replace(/,\s*\./,'.');
+  }
+  text=text.charAt(0).toUpperCase()+text.slice(1);
+  if(!key)return `<div class="tpScoutLine noKey"><p>${text}</p>${chip}</div>`;
+  return `<div class="tpScoutLine"><span class="tpScoutHead"><span class="tpScoutKey">${esc(key)}</span>${chip}</span><p>${text}</p></div>`;
+}
+const tmScoutCard=(label,lines)=>{
+  const ls=lines.filter(Boolean),of=Math.max(0,...ls.map(l=>+(String(l).match(/ of (\d+)\)/)||[])[1]||0));
+  return `<div class="tpScoutCard"><span class="tpStatLbl">${esc(label)}</span>${ls.map(l=>tmScoutLine(l,of)).join('')}</div>`;
+};
 function tmScoutSection(cards,of){
   return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Scouting read</h3></div><div class="tpScout">${cards}</div></section>`;
 }
