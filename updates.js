@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1212H",
+  "tag": "Design",
+  "title": "Your chosen name stands alone",
+  "items": [
+   "Once you pick your own name, your profile no longer shows the assigned one underneath as \"Also known as\"."
+  ]
+ },
+ {
   "date": "Build 1212G",
   "tag": "Design",
   "title": "Pick 'Em: one less line",
