@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1211H",
+  "tag": "Fix",
+  "title": "What changed lines up with the stats under it",
+  "items": [
+   "On Your team, the rating move and the latest games now sit in the same columns as the stat row below, with the same padding and dividers, so the block reads as one table.",
+   "All three columns start at the top, the small lines under them use one typeface, and the rank arrow matches the size of its sentence."
+  ]
+ },
+ {
   "date": "Build 1211G",
   "tag": "Fix",
   "title": "No footer, bigger Home cards, logos that fit",
