@@ -1795,8 +1795,11 @@ function rsZoomDraw(c,key,W,H,PL,PR,PT,PB,cls){
         +`<circle class="rsZHit" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${(L/2).toFixed(1)}" ${data}></circle>`;
     }else if(q.logo&&teamColors(p.name)){
       const tc=teamColors(p.name),r=L/2,txt=teamLetters(p.name);
+      const fs=L*(txt.length>3?.28:.34);
+      // Centre the capitals, not the em box: the baseline sits half a cap height
+      // (JetBrains Mono caps are .73em) below the disc's centre.
       g+=`<circle class="rsZDisc" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${tc.bg}" style="stroke:${tc.ring}" ${data}></circle>`
-        +`<text class="rsZDiscTxt" x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${tc.fg}" font-size="${(L*(txt.length>3?.28:.34)).toFixed(1)}">${esc(txt)}</text>`;
+        +`<text class="rsZDiscTxt" x="${q.x.toFixed(1)}" y="${(q.y+fs*.365).toFixed(1)}" text-anchor="middle" fill="${tc.fg}" font-size="${fs.toFixed(1)}">${esc(txt)}</text>`;
     }else{
       g+=`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${wide?3.4:3.2}" class="${String(p.row?.tier||'')==='power'?'dotP':'dotG'}" ${data}></circle>`;
     }

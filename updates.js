@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1214V",
+  "tag": "Fix",
+  "title": "Team badge letters centred everywhere",
+  "items": [
+   "Badge letters are now centred on their capitals in every tab, the Research charts and share images.",
+   "The Games tab for games that have started is now called Awaiting Results."
+  ]
+ },
+ {
   "date": "Build 1214U",
   "tag": "Feature",
   "title": "School-colour team badges, and the Research tab is back",

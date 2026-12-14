@@ -2289,7 +2289,7 @@ function renderPending(){
     const side=team=>`<span class="pendingTeam">${teamMarkHTML(team)}<strong>${esc(team.name)}</strong></span>`;
     return `<li>${side(m.away)}<span class="pendingAt">at</span>${side(m.home)}${scheduled?`<small>Scheduled · ${esc(scheduled)}</small>`:''}</li>`;
   }).join('');
-  $('#view-pending').innerHTML='<div class="vhead">In Play · Awaiting Results</div>'+
+  $('#view-pending').innerHTML='<div class="vhead">Awaiting Results</div>'+
     (rows?`<p class="hint">Scheduled start times have passed. Games move to Results when a final score is confirmed.</p><ul class="pendingList">${rows}</ul>`:'<p class="hint">No games are awaiting results.</p>');
 }
 function renderMatches(){const M=DATA.matches||[];
