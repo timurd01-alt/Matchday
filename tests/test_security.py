@@ -194,11 +194,10 @@ class PrivacyPromiseTests(unittest.TestCase):
             self.assertNotIn("disabled in the current release", self.legal)
             self.assertIn("When you lock a pick, the site sends", self.legal)
 
-    def test_policy_states_there_are_no_accounts(self):
-        """Sign-in code exists but no provider is configured on the live API,
-        so the policy says there are no accounts. Enabling a provider means
-        rewriting the policy's account sections first."""
-        self.assertIn("There are no accounts", self.legal)
+    def test_policy_distinguishes_guest_access_from_optional_identity_linking(self):
+        self.assertIn("make picks as a guest", self.legal)
+        self.assertIn("If a Google or GitHub sign-in button is available", self.legal)
+        self.assertIn("provider name and its account identifier", self.legal)
 
     def test_stated_retention_window_matches_the_purge(self):
         window = re.search(r"RETENTION_MS = (\d+) \* 86400000", self.accounts)
