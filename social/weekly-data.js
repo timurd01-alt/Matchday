@@ -2,10 +2,10 @@
 // Every number here comes from trdlab_picks.json, filtered to the
 // current playing week. Regenerate with: python social_export.py --js
 window.MATCHDAY_SOCIAL = {
-  "week": "WEEK OF DEC 08",
+  "week": "WEEK OF DEC 14",
   "season": "2026 SEASON",
   "published": "2026-12-06",
-  "generated_at": "2026-12-08T23:53:13Z",
+  "generated_at": "2026-12-14T10:20:03Z",
   "logos": {
     "Georgia Bulldogs": "logos/georgia.png",
     "GEORGIA": "logos/georgia.png",
@@ -40,7 +40,7 @@ window.MATCHDAY_SOCIAL = {
     "Tennessee Volunteers": "logos/tennessee.png",
     "TENNESSEE": "logos/tennessee.png",
     "Tennessee": "logos/tennessee.png",
-    "Texas Tech Red Raiders": "logos/texasTech.png",
+    "Texas Tech Red Raiders": "logos/texas.png",
     "TEXAS TECH": "logos/texasTech.png",
     "Texas Tech": "logos/texasTech.png",
     "Iowa Hawkeyes": "logos/iowa.png",
@@ -77,11 +77,11 @@ window.MATCHDAY_SOCIAL = {
     "Northwestern Wildcats": "logos/northwestern.png",
     "NORTHWESTERN": "logos/northwestern.png",
     "Northwestern": "logos/northwestern.png",
-    "Duke Blue Devils": "logos/duke.png",
-    "DUKE": "logos/duke.png",
-    "Duke": "logos/duke.png",
-    "UCF Knights": "logos/ucf.png",
-    "UCF": "logos/ucf.png"
+    "Cincinnati Bearcats": "logos/cincinnati.png",
+    "CINCINNATI BEARCATS": "logos/cincinnati.png",
+    "Boise State Broncos": "logos/boiseState.png",
+    "BOISE STATE": "logos/boiseState.png",
+    "Boise State": "logos/boiseState.png"
   },
   "top25": [
     [
@@ -197,38 +197,38 @@ window.MATCHDAY_SOCIAL = {
   "slate": [
     {
       "rank": 1,
-      "away": "OHIO STATE",
-      "home": "NOTRE DAME",
-      "time": "SAT · 2:30 PM ET",
-      "hook": "#3 vs #2"
+      "away": "TEXAS TECH",
+      "home": "MIAMI",
+      "time": "SAT · 7:30 PM ET",
+      "hook": "#12 vs #5"
     },
     {
       "rank": 2,
-      "away": "MIAMI",
-      "home": "TEXAS",
-      "time": "SAT · 5:30 PM ET",
-      "hook": "#5 vs #6"
+      "away": "IOWA",
+      "home": "TENNESSEE",
+      "time": "SAT · 3:30 PM ET",
+      "hook": "#13 vs #11"
     },
     {
       "rank": 3,
-      "away": "USC",
-      "home": "TEXAS TECH",
-      "time": "SUN · 2:00 PM ET",
-      "hook": "#16 vs #12"
+      "away": "INDIANA",
+      "home": "BYU",
+      "time": "FRI · 8:00 PM ET",
+      "hook": "#7 vs #17"
     },
     {
       "rank": 4,
-      "away": "GEORGIA",
-      "home": "DUKE",
-      "time": "TUE · 9:00 PM ET",
-      "hook": "RANKED #1 ON THE ROAD"
+      "away": "CINCINNATI BEARCATS",
+      "home": "ALABAMA",
+      "time": "FRI · 2:30 PM ET",
+      "hook": "RANKED #9 AT HOME"
     },
     {
       "rank": 5,
-      "away": "UCF",
-      "home": "INDIANA",
-      "time": "SAT · 12:00 PM ET",
-      "hook": "RANKED #7 AT HOME"
+      "away": "BOISE STATE",
+      "home": "TEXAS",
+      "time": "SAT · 7:30 PM ET",
+      "hook": "RANKED #6 AT HOME"
     }
   ]
 };
