@@ -4,22 +4,23 @@ Owner rule (2026-12-14): the site publishes data only from providers whose
 terms grant display rights -- CollegeFootballData and CollegeBasketballData
 (schedules, results, rankings), The Odds API (market prices, shown as the
 market's chance), Open-Meteo (weather, CC BY 4.0) and Wikipedia (program
-history facts, CC BY-SA 4.0). No scraping, no unofficial relays, no RSS
-headlines, no provider whose terms forbid derived works.
+history facts, CC BY-SA 4.0) -- plus Matchday's own model output. No
+scraping, no unofficial relays, no RSS headlines.
 
-Earlier editions read LegacyFeed's public endpoints, LegacyBoard through the legacy-board
-relay, publisher RSS feeds and LegacyOdds. `sanitize()` removes everything
-that came from them from a published payload:
+The check is an allowlist: every provenance field must name a licensed
+provider, and every fixture id must be a licensed provider's id. Anything
+else is treated as unlicensed:
 
 - news headlines, broadcast listings, live ids and box scores are dropped;
-- market prices and provenance rows from an unlicensed provider are dropped;
-- a final score that only an unlicensed source supplied is returned to
-  "awaiting results" so `confirmed_finals.py` can confirm it through CFBD/CBBD;
-- a fixture that only an unlicensed source listed is flagged `_unlicensed` so
-  `relink()` can match it to the licensed provider's game, and anything still
-  unmatched is removed by `drop_unlicensed()`.
+- market prices and provenance rows without a licensed source are dropped;
+- a final score without a licensed source is returned to "awaiting results"
+  so `confirmed_finals.py` can confirm it through CFBD/CBBD;
+- a fixture without a licensed id is flagged `_unlicensed` so `relink()` can
+  match it to the licensed provider's game, and anything still unmatched is
+  removed by `drop_unlicensed()`.
 
-`assert_clean()` is the publish gate: it fails if any unlicensed name survives.
+`assert_clean()` is the publish gate: it fails if any provenance field or
+fixture id falls outside the allowlist.
 """
 from __future__ import annotations
 
@@ -27,13 +28,24 @@ import datetime as dt
 import json
 import re
 
-UNLICENSED = re.compile(r"legacyfeed|ncaa\.com|legacy-board|legacyodds|cbs ?sports|legacynews|LegacyNews|legacy",
-                        re.IGNORECASE)
+LICENSED = re.compile(
+    r"collegefootballdata|collegebasketballdata|\bcfbd\b|\bcbbd\b|the[ -]odds[ -]api|odds_api|"
+    r"open-meteo|wikipedia|selection committee|matchday|trdlab|\bmodel\b",
+    re.IGNORECASE)
+LICENSED_ID_PREFIXES = ("cfbd-", "cbbd-")
 GAME_FIELDS_DROPPED = ("live_id", "live_flip", "minute", "watch", "watch_source", "boxscore", "playerStats")
+PROVENANCE_KEYS = {"source", "data_source", "score_source", "watch_source", "feed", "source_reference",
+                   "source_url", "link", "url", "provider"}
 
 
-def _bad(value) -> bool:
-    return bool(UNLICENSED.search(json.dumps(value, ensure_ascii=False))) if value is not None else False
+def _licensed(value) -> bool:
+    """A provenance value names a licensed provider (or is empty)."""
+    if value in (None, "", [], {}):
+        return True
+    if isinstance(value, dict):
+        sources = [v for k, v in value.items() if k in PROVENANCE_KEYS]
+        return bool(sources) and all(_licensed(v) for v in sources)
+    return bool(LICENSED.search(json.dumps(value, ensure_ascii=False)))
 
 
 def sanitize(data: dict) -> dict:
@@ -41,23 +53,22 @@ def sanitize(data: dict) -> dict:
               "markets_dropped": 0}
     data["news"] = []
     data.pop("news_scope", None)
-    data["diagnostics"] = [d for d in data.get("diagnostics") or [] if not _bad(d)]
     for game in data.get("matches") or []:
         for field in GAME_FIELDS_DROPPED:
             game.pop(field, None)
         markets = game.get("markets") or {}
-        for name in [k for k, v in markets.items() if _bad(v)]:
+        for name in [k for k, v in markets.items() if isinstance(v, dict) and not _licensed(v)]:
             markets.pop(name)
             counts["markets_dropped"] += 1
         if isinstance(game.get("pregame_provenance"), list):
-            game["pregame_provenance"] = [p for p in game["pregame_provenance"] if not _bad(p)]
-        if _bad(game.get("score_source")):
+            game["pregame_provenance"] = [p for p in game["pregame_provenance"] if _licensed(p)]
+        if game.get("score_source") is not None and not _licensed(game.get("score_source")):
             game.pop("score_source")
             if game.get("status") == "FINISHED":
                 game["status"] = "UPCOMING"
                 game["score"] = {"home": None, "away": None}
                 counts["scores_reopened"] += 1
-        if _bad(game.get("data_source")) or str(game.get("id", "")).startswith(("legacyfeed-", "ncaa-")):
+        if not _licensed(game.get("data_source")) or not str(game.get("id", "")).startswith(LICENSED_ID_PREFIXES):
             game["_unlicensed"] = True
             counts["fixtures_flagged"] += 1
     return counts
@@ -109,29 +120,25 @@ def drop_unlicensed(data: dict) -> int:
     return before - len(data["matches"])
 
 
-PROVENANCE_KEYS = {"source", "data_source", "score_source", "watch_source", "feed", "source_reference",
-                   "source_url", "link", "url", "provider", "diagnostics"}
-
-
-def _provenance_hits(value, key="", found=None):
-    """Unlicensed names in provenance fields and ids only. Prose (a team history
-    mentioning a TV show) and venue names are facts, not sources."""
+def _provenance_hits(value, key="", found=None, in_matches=False):
+    """Provenance values outside the allowlist, and fixture ids that are not a
+    licensed provider's. Prose and venue names are facts, not sources."""
     found = set() if found is None else found
     if isinstance(value, dict):
         for k, v in value.items():
-            _provenance_hits(v, k, found)
+            _provenance_hits(v, k, found, in_matches or k == "matches")
     elif isinstance(value, list):
         for v in value:
-            _provenance_hits(v, key, found)
+            _provenance_hits(v, key, found, in_matches)
     elif isinstance(value, str):
-        if key in PROVENANCE_KEYS:
-            found.update(m.group(0).lower() for m in UNLICENSED.finditer(value))
-        if key == "id" and value.startswith(("legacyfeed-", "ncaa-")):
-            found.add(value.split("-")[0] + "- id")
+        if key in PROVENANCE_KEYS and not _licensed(value):
+            found.add(f"{key}={value[:60]}")
+        if key == "id" and in_matches and not value.startswith(LICENSED_ID_PREFIXES):
+            found.add(f"id={value[:40]}")
     return found
 
 
 def assert_clean(payload, label: str) -> None:
     found = sorted(_provenance_hits(payload))
     if found:
-        raise SystemExit(f"{label}: unlicensed source still named in the payload: {', '.join(found)}")
+        raise SystemExit(f"{label}: unlicensed provenance in the payload: {', '.join(found[:10])}")

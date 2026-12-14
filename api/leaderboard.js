@@ -408,8 +408,8 @@ async function activity(db, comp) {
 
 // ---- CFP bracket challenge ------------------------------------------------
 // The field (seeds, lock time, the model's frozen bracket) is a committed,
-// public file; results come from the same free LegacyBoard board the CFP tab
-// reads. Neither is ever taken from the browser.
+// public file; results come from the published bowl slate (CollegeFootballData
+// public facts) the CFP tab reads. Neither is ever taken from the browser.
 async function publicJson(path) {
   try {
     const response = await fetch(`${PUBLIC_DATA_ORIGIN}/${path}`, {

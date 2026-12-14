@@ -25,19 +25,13 @@ Terms were read on 2026-12-14. Quotes are short; follow the links for the text.
 The AP Top 25 and the CFP rankings reach us as factual API data from CFBD/CBBD
 and are shown as ranks and team names only, labeled as the polls they are.
 
-## Removed on 2026-12-14
+## Not used
 
-Everything below is gone from the Matchday pipeline, the published site and
-the TRDLab engine. Do not reintroduce any of it.
-
-- LegacyFeed (every endpoint, odds, FPI, QBR, injuries, rosters, depth charts, logos)
-- LegacyBoard, including through the legacy-board relay (scores, box scores, bowl board, game ids)
-- LegacyOdds (its terms bar derivative works and published benchmarks) and LegacyData (trial key)
-- LegacyMarket and LegacyMarket prediction-market prices (engine)
-- Publisher RSS headlines (LegacyBoard, LegacyNews, LegacyNews, LegacyNews)
-- Injury and availability reports from conference pages or their aggregators
-- LegacyDepth depth charts and any scraped school athletics site
-- School logos and other team marks (no licence; CFBD Section 8 grants none)
+Anything not in the table above is not used by the Matchday pipeline, the
+published site or the TRDLab engine. In particular: no scraped pages, no
+unofficial endpoints or relays, no RSS headlines, no prediction markets, no
+injury or availability reports, no depth charts, and no school logos or other
+team marks (no licence; CFBD Section 8 grants none).
 
 Team badges instead (1214U): each school drawn as a disc in its primary colour
 with its abbreviation in its second colour. Colours and abbreviations are plain

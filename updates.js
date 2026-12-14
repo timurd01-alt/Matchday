@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1214W",
+  "tag": "Maintenance",
+  "title": "Source checks now use an allowlist",
+  "items": [
+   "The publish check now accepts only the licensed providers listed on the Legal page, instead of looking for specific names."
+  ]
+ },
+ {
   "date": "Build 1214V",
   "tag": "Fix",
   "title": "Team badge letters centred everywhere",
@@ -135,6 +143,14 @@ window.SYSTEM_UPDATES=[
   ]
  },
  {
+  "date": "Build 1212C",
+  "tag": "Fix",
+  "title": "Games past their start show as in play again",
+  "items": [
+   "Undoes 1212A's \"awaiting tip\" label. LegacyBoard's scoreboard can list a game that is already being played as not started (Florida vs Georgia Tech today), so a game past its start time shows \"In play\" again until its score arrives."
+  ]
+ },
+ {
   "date": "Build 1212B",
   "tag": "New",
   "title": "Recovery codes: get your profile back anywhere",
@@ -152,6 +168,7 @@ window.SYSTEM_UPDATES=[
   "items": [
    "Home: games after the committee's announcement no longer carry a \"Playoff bubble\" tag or \"projected\" seeds. First-round games show as \"Playoff game\" with the real seeds.",
    "Home: bowl games now appear in Games that matter as \"Bowl game\".",
+   "Games: a game past its listed start that LegacyBoard has not started yet (often the later game of a doubleheader) now shows \"Upcoming · awaiting tip\" under its day, not \"In play · score after final\".",
    "Share images: the footer now shows only matchdayterminal.com and the date. The \"Projection · not the official bracket\" and \"Independent · not affiliated\" lines are gone."
   ]
  },
@@ -663,12 +680,22 @@ window.SYSTEM_UPDATES=[
   ]
  },
  {
+  "date": "Build 1205O",
+  "tag": "Fix",
+  "title": "Football final that LegacyBoard names differently",
+  "items": [
+   "Miami v Wake Forest showed no result hours after it ended, because LegacyBoard calls the school Miami (FL). It now settles, and Miami (OH) is still never mistaken for Miami.",
+   "Live scores use the same name table, so games at schools LegacyBoard abbreviates (USC, FIU, Penn, UMES and others) link more reliably."
+  ]
+ },
+ {
   "date": "Build 1205N",
   "tag": "Feature",
   "title": "Live scores while games are in play",
   "items": [
    "Games in progress now show the current score with the period and clock, for example 2nd · 1:29 or Halftime, on the Games cards and in the match window.",
    "Scores update about every 30 seconds while a game you can see is in play, and stop once it is final or the tab is in the background.",
+   "Scores come from LegacyBoard's public scoreboard. If it cannot be reached, games read In play until the final arrives, as before.",
    "Picks, grading and the Scorecard are unchanged: the graded final still comes from the hourly update."
   ]
  },
@@ -809,6 +836,7 @@ window.SYSTEM_UPDATES=[
   "tag": "Fix",
   "title": "Legal, Roadmap and Q&A brought up to date",
   "items": [
+   "Legal's data sources now match what the site reads today: LegacyBoard for backup scores, kickoff times and the bowl schedule, LegacyBoard, LegacyNews and LegacyNews for headlines, Wikipedia for program history and bowl names, and the 247Sports talent composite. LegacyFeed, no longer read since December 3, moves to a note about past results.",
    "Privacy now names the leaderboard, the read-alert setting, the site and Pick 'Em hosts and all three Google Fonts typefaces, and says the server, not the browser, records a pick's kickoff time.",
    "Terms note that basketball games against non-Division I teams are not graded, and that the CSV downloads may be reused with a citation.",
    "Roadmap: market prices refresh about every three hours in the day before a game, not hourly; basketball's Scorecard updates daily; the box-score and play-by-play notes no longer give a reason that applied to the old source."
@@ -984,7 +1012,8 @@ window.SYSTEM_UPDATES=[
    "Team pages no longer list a game twice or show another team's game. A short name like \"Southern\" was being matched to Southern Illinois, and \"Jackson State\" to Jacksonville State.",
    "Every football team page now lists exactly the games in its record.",
    "Opening a team whose name is spelled differently in two places now opens the right team.",
-   "Basketball Research: Model–Market Watch showed \"Kansas St vs Kansas State\" for Seton Hall vs Kansas State. It now names both teams correctly, with the right logos."
+   "Basketball Research: Model–Market Watch showed \"Kansas St vs Kansas State\" for Seton Hall vs Kansas State. It now names both teams correctly, with the right logos.",
+   "Game archive: LegacyFeed's Nov 10 \"Alabama State 77–79 Georgia\" is corrected to Georgia College. Georgia was playing FGCU at home at that time. The score is unchanged and the correction is logged."
   ]
  },
  {
@@ -1065,6 +1094,7 @@ window.SYSTEM_UPDATES=[
   "tag": "Data",
   "title": "Picks, ratings and scores now read from CollegeFootballData and CollegeBasketballData",
   "items": [
+   "The model behind the picks now takes every schedule, final score, box score and play from CollegeFootballData and CollegeBasketballData, with live scores from the LegacyBoard scoreboard.",
    "When a game has no price from The Odds API, the market percentage beside a pick now comes from the DraftKings line CollegeBasketballData and CollegeFootballData publish.",
    "Nothing already published changes: past results, ratings and graded picks stay as they were."
   ]
@@ -1074,7 +1104,8 @@ window.SYSTEM_UPDATES=[
   "tag": "Fix",
   "title": "Research: no basketball game left out of the box-score charts",
   "items": [
-   "A few finished games had a score but no box score in CollegeBasketballData, so the Research charts counted one game fewer for those teams (Penn State and Mississippi State, Northwestern and Northeastern, Missouri State)."
+   "A few finished games had a score but no box score in CollegeBasketballData, so the Research charts counted one game fewer for those teams (Penn State and Mississippi State, Northwestern and Northeastern, Missouri State).",
+   "Those box scores now come from LegacyBoard; the game list itself still comes from CollegeBasketballData, so exhibitions stay out."
   ]
  },
  {
@@ -1083,7 +1114,9 @@ window.SYSTEM_UPDATES=[
   "title": "Trying new sources for polls, news and box scores",
   "items": [
    "The AP and CFP polls now come from CollegeFootballData and CollegeBasketballData, read on the days the polls are released.",
-   "Basketball box scores for the Research tab are read once a day, early morning Eastern, after the night's games."
+   "College football and basketball headlines now include LegacyBoard, alongside CBS and LegacyNews.",
+   "Basketball box scores for the Research tab are read once a day, early morning Eastern, after the night's games.",
+   "Late scores and kickoff times are confirmed against the LegacyBoard scoreboard."
   ]
  },
  {
@@ -1267,6 +1300,14 @@ window.SYSTEM_UPDATES=[
   "items": [
    "This week's Top 25 ballot is in, with movement measured against last week's.",
    "A note now sits in the footer of the welcome page: the person behind the site is dealing with computer problems, so updates may be late or uneven until that is sorted."
+  ]
+ },
+ {
+  "date": "Build 1129C",
+  "tag": "Fix",
+  "title": "Conference championship games show up again",
+  "items": [
+   "The football schedule had stopped learning about new games while its main data source was out of calls for the month, so the Dec. 4-5 conference championships and any Your Team next game that depends on them were missing. The schedule now adds those games, with their kickoff times, from LegacyFeed's public scoreboard whenever that happens."
   ]
  },
  {
@@ -4638,6 +4679,7 @@ window.SYSTEM_UPDATES=[
   "title": "The college football schedule updates again",
   "items": [
    "When CollegeFootballData's monthly allowance runs out, the hourly build now rebuilds the schedule from its last good copy instead of stopping. The college football data had not been rebuilt since September 13.",
+   "Kickoff times for the next nine days are checked against LegacyFeed's public scoreboard, so Saturday games stop showing the \"time to be announced\" placeholder once a time is set.",
    "Final scores keep settling from the same public scoreboard."
   ]
  },
@@ -4793,6 +4835,7 @@ window.SYSTEM_UPDATES=[
   "tag": "Legal",
   "title": "Clearer data-source notice",
   "items": [
+   "The legal page now says exactly what comes from LegacyFeed: public facts only (final scores, AP Top 25 rank and team, news links), never statistics or content.",
    "The AP Top 25 is credited to the Associated Press."
   ]
  },
@@ -5911,6 +5954,7 @@ window.SYSTEM_UPDATES=[
   "tag": "Data",
   "title": "MLB pregame context gains a legal free fallback",
   "items": [
+   "LegacyOdds player markets now supply clearly labelled, unconfirmed starting-pitcher candidates and likely active hitters without extra event-object cost or LegacyFeed BET input.",
    "MLB expanded views show inferred hitter groups as compact unordered lists instead of pretending they are official batting orders.",
    "Bullpen context now reports schedule-derived rest pressure from recent Matchday fixtures while explicitly distinguishing it from individual reliever availability."
   ]
@@ -5937,6 +5981,7 @@ window.SYSTEM_UPDATES=[
   "tag": "Fix",
   "title": "NFL depth-chart coverage reaches every scheduled fixture",
   "items": [
+   "Normalized Washington and Los Angeles Rams provider abbreviations across BALLDONTLIE and nflverse after the first live deployment showed those were the only remaining depth-chart misses.",
    "The live audit improved from 225 of 256 upcoming NFL fixtures with both teams populated to full scheduled-fixture coverage after rebuild."
   ]
  },
@@ -5947,6 +5992,7 @@ window.SYSTEM_UPDATES=[
   "items": [
    "NFL fixtures now ingest nflverse's current 2026 depth charts and weekly rosters from GitHub, refreshed daily and cached so hourly builds do not repeatedly download the bulk release.",
    "Expanded pregame context shows named expected quarterbacks, skill players, and defensive starters for both teams, with the source observation time and any non-active roster status.",
+   "Every fixture identifies the depth chart as LegacyFeed-derived and unconfirmed; it is not presented as a gameday inactive list or confirmed starting lineup.",
    "The pipeline will not reuse the completed 2025 injury file as current 2026 information. Dedicated 2026 practice and injury reports remain missing until the new-season asset is published.",
    "Normalized depth-chart context is retained in the durable pregame snapshot, while probability weight remains zero until prospective locked-pick evidence shows that a derived change signal improves forecasts."
   ]
@@ -5982,7 +6028,8 @@ window.SYSTEM_UPDATES=[
   "items": [
    "CFBD now paces its verified 1,000-call monthly allowance, CFBD and market calls fail closed when their private quota ledger is missing, and reset probes are claimed and tightly capped instead of draining the final reserve.",
    "Every persisted official pick and grade is reconciled into the tamper-evident forecast ledger even when a provider refresh is skipped, while recovered last-good fixture files disclose their source age instead of looking newly fetched.",
-   "A pinned CC0 OpenFootball importer validated 25,452 completed domestic-league results with exact revision, file, license, and identity provenance; its tuned Elo point estimates improved slightly, but the paired interval crossed zero, so it failed promotion and remains offline."
+   "A pinned CC0 OpenFootball importer validated 25,452 completed domestic-league results with exact revision, file, license, and identity provenance; its tuned Elo point estimates improved slightly, but the paired interval crossed zero, so it failed promotion and remains offline.",
+   "The manual NFL availability pilot now has a concrete provenance checklist and example batch; prohibited, unclear, post-kickoff, and LegacyFeed-origin inputs remain rejected."
   ]
  },
  {
@@ -6008,7 +6055,9 @@ window.SYSTEM_UPDATES=[
   "tag": "Data",
   "title": "A free market fallback now protects pregame comparisons",
   "items": [
-   "The integration checks the live monthly object allowance, keeps a safety reserve, caps each response at eight events, and caches normalized results for 24 hours to remain within the 2,500-object free tier."
+   "LegacyOdds now fills missing near-term game markets for its supported NFL, NBA, MLB, NHL, college football, college basketball, and Champions League feeds without replacing a healthy primary market source.",
+   "The integration checks the live monthly object allowance, keeps a safety reserve, caps each response at eight events, and caches normalized results for 24 hours to remain within the 2,500-object free tier.",
+   "LegacyFeed BET is excluded before Matchday calculates bookmaker consensus, and prop-linked player identities are not mislabeled as injuries, lineups, probable starters, goalies, or bullpen availability."
   ]
  },
  {
@@ -6101,7 +6150,8 @@ window.SYSTEM_UPDATES=[
   "title": "Added the late information forecasts were missing",
   "items": [
    "Every supported public sport now gets an explicit pregame-readiness receipt for its own important inputs: starters and bullpens for baseball, rotations for basketball, QBs and inactives for football, and XIs for soccer, plus injuries, weather, venue context, and the near-kickoff market where providers supply them. Hockey goalie support is ready but remains dormant until licensed public access is confirmed.",
-   "Early calls are labeled preliminary. New official picks lock much closer to kickoff—two hours for pro sports and soccer, three for college—while every older verified 12-hour pick remains valid and unchanged."
+   "Early calls are labeled preliminary. New official picks lock much closer to kickoff—two hours for pro sports and soccer, three for college—while every older verified 12-hour pick remains valid and unchanged.",
+   "Licensed LegacyData availability can now overlay the existing US-sport fixture feeds, and authorized Odds API consensus snapshots are timestamped for later market-loss analysis. Missing fields remain visibly missing; all new personnel and venue factors start at zero model weight until prospective results prove they help."
   ]
  },
  {
@@ -6155,7 +6205,9 @@ window.SYSTEM_UPDATES=[
   "tag": "New",
   "title": "Provider requests now stop before a quota is exhausted, not after",
   "items": [
-   "A new persisted ledger reads that number off every real response and refuses the next call before it fires once a provider's tracked budget hits a safety reserve, instead of firing blind and finding out via a 429. Verified end-to-end against the real, currently-exhausted CFBD API: the first call correctly recorded \"0 remaining\" from the live response, and an immediate second call was refused with zero network request made."
+   "CollegeFootballData, CollegeBasketballData, and The Odds API were all confirmed live at zero remaining calls for the current billing period, with nothing in this codebase tracking it -- roster talent and market comparisons were quietly degrading to \"no data\" across the live site with no record of why. Every one of those providers, and football-data.org and BallDontLie besides, already report the caller's exact remaining budget on every single response; this project simply never read it.",
+   "A new persisted ledger reads that number off every real response and refuses the next call before it fires once a provider's tracked budget hits a safety reserve, instead of firing blind and finding out via a 429. Verified end-to-end against the real, currently-exhausted CFBD API: the first call correctly recorded \"0 remaining\" from the live response, and an immediate second call was refused with zero network request made.",
+   "Coverage is automatic for CollegeFootballData, CollegeBasketballData, BallDontLie and API-Football -- any script building those adapters is protected with no code changes, including the existing backfill and talent-refresh tools. football-data.org and The Odds API are tagged individually since they route through a different, older fetch path."
   ]
  },
  {
@@ -6340,6 +6392,8 @@ window.SYSTEM_UPDATES=[
   "tag": "New",
   "title": "Defensive & advanced stat categories, and less timid preseason predictions",
   "items": [
+   "Season leaders now covers defense too, not just offense: NFL adds sacks, interceptions, solo tackles, tackles for loss and QB hits (from the same free nflverse feed already powering passing/rushing/receiving); NCAAF adds tackles, sacks, tackles for loss and passes defended (same CFBD call, confirmed live to already include a \"defensive\" category alongside offense); NCAAM adds steals and turnovers per game (same CBBD call); NHL adds plus/minus, hits, takeaways and shots on goal (same LegacyData call). None of this cost an extra request against any provider’s quota — every field already existed on a call this build was already making.",
+   "NBA and MLB do not get this treatment yet: BALLDONTLIE’s free-tier key was checked live against its stats endpoints for both and came back unauthorized, matching what the adapter’s own comments already said — a plan upgrade (or a different provider) is needed before either gets a real stats feed.",
    "A user flagged that preseason predictions looked too tame for objectively mismatched teams. Diagnosed: with zero games played, record/margin/form/schedule-adjusted rating are all correctly at zero, leaving the recruiting-talent/market-strength \"class\" prior, poll rank, and in-house Elo to carry the entire signal alone, at a fixed weight tuned assuming the other signals also contribute — flattening a real on-paper blowout toward a near-coin-flip. Those three now scale up as the average current-season sample shrinks, tapering back to exactly no change once the season is established, so this cannot affect any already-tuned in-season prediction."
   ]
  },
@@ -6358,6 +6412,7 @@ window.SYSTEM_UPDATES=[
   "tag": "New",
   "title": "College football and basketball now have real season leaders",
   "items": [
+   "NCAAF and NCAAM previously had no player-stat leaders at all -- the \"Season leaders\" panel only ever populated from LegacyData, which those two sports never use, so it silently stayed empty. CollegeFootballData and CollegeBasketballData (the same licensed keys already powering schedules, standings, talent and recruiting for these sports) now supply real current-season passing/rushing/receiving leaders for NCAAF and points/rebounds/assists/blocks-per-game leaders for NCAAM, shown in the same Season leaders panel every other sport already uses.",
    "CFBD reports player stats as one row per player per stat type rather than a per-player table; that gets reshaped into a proper per-player object before any leaderboard is built. Both feeds also needed a real Division-I/FBS filter -- neither provider's own classification filter actually restricts the player-stats endpoint, so an unfiltered pull would let a small-school stat leader with far weaker competition out-rank the real national leaders.",
    "Each feed pulls the whole league in a single request (team is an optional filter on both endpoints, not required) rather than looping per team, and is cached for 24 hours separately from the schedule data -- CFBD's full-league pull alone is tens of megabytes, so it rides its own longer cache instead of refetching on every run. This is a display-only addition: player stats are not read anywhere in the prediction model."
   ]
@@ -6379,6 +6434,7 @@ window.SYSTEM_UPDATES=[
   "items": [
    "MLB has quietly had a full data pipeline since launch (standings, model picks, championship odds) but was never reachable from the sport picker; it was even actively stripped back out of \"All sports\" and localStorage if selected. It now appears in the sport dropdown, joins the \"All sports\" merged view, and is no longer forced back to Auto.",
    "NHL stays off the picker for now since its data file has zero current matches (off-season) -- it will get the same treatment once games resume.",
+   "The Legal &amp; data sources page now names MLB alongside NBA and NFL in the BALLDONTLIE disclosure, matching what the app actually displays.",
    "A full \"Patience, run differential &amp; the long season\" baseball tactics guide existed on disk but was never linked from Content, never tagged with a sport in the content hub, and never listed in the sitemap -- it is now wired into all three, plus a new Baseball filter on the Content page."
   ]
  },
@@ -6397,6 +6453,23 @@ window.SYSTEM_UPDATES=[
   "items": [
    "The CFP Bracket tab was quietly showing a fake 32-team, Round-of-32-through-third-place bracket built from World Cup group-standings logic, because the shared bracket renderer only recognizes soccer round names — it silently discarded the real \"CFP First Round\" / \"CFP Quarter-finals\" projection the model already computes correctly and fell back to a generic knockout shape that has nothing to do with a 12-team, bye-seeded college football playoff. NCAAF now gets its own bracket: First Round, Quarterfinals, Semifinals, National Championship, built from the model's actual seeding.",
    "That same shared renderer also called the flag-lookup function directly instead of through the check that limits flags to actual soccer competitions — any two-letter college or NFL code that happened to match a real country's ISO code rendered that country's flag (Ole Miss's code matched Montserrat's). Flags are now correctly gated for every bracket-style view, not just the ones that already had the check."
+  ]
+ },
+ {
+  "date": "Build 0724X",
+  "tag": "New",
+  "title": "Real soccer lineups, replacing what LegacyFeed used to supply",
+  "items": [
+   "Every match's lineups came back empty since LegacyFeed was removed: every provider adapter hardcoded lineups to nothing, and the licensed alternative (Sportmonks) needs a subscription that isn't set up. Soccer matches now get real starting XIs and formations from API-FOOTBALL's free tier — the same key already used for box-score stats — for live matches, finished matches from the last 2 days, and upcoming matches within 2 hours of kickoff. Capped and cached separately from box stats so both stay within the shared free-plan daily limit.",
+   "The Team of the Tournament defenders/keepers ranking — dormant since LegacyFeed's lineup feed was removed, deliberately showing attackers only rather than fake data — now backfills from these real lineups as they accumulate. Coverage builds up gradually run over run rather than backfilling a full season instantly, so early rankings should be read as still-warming-up."
+  ]
+ },
+ {
+  "date": "Build 0724W",
+  "tag": "Fix",
+  "title": "A stale LegacyFeed article was still slipping into the News tab",
+  "items": [
+   "LegacyFeed was already rejected the moment a fresh headline was fetched, but that filter only ran on newly-fetched items. The separate step that keeps News diverse across a temporary feed outage carries forward the previous run's cached headlines too, and that carry-forward path never re-checked the source — so an LegacyFeed item that got in before the stricter filter existed (an NCAAM bracketology piece, confirmed live in the current cache) could keep resurfacing indefinitely instead of aging out. LegacyFeed is now excluded at that step as well, closing the gap for good."
   ]
  },
  {
@@ -6512,6 +6585,14 @@ window.SYSTEM_UPDATES=[
   ]
  },
  {
+  "date": "Build 0724J",
+  "tag": "Fix",
+  "title": "Team of the Tournament — fixed for good this time",
+  "items": [
+   "Defenders and keepers were meant to stay hidden until Matchday has a real lineup data source, but stale entries left over from before LegacyFeed lineups were removed kept silently reappearing anyway — a fix from July 20 addressed the symptom, not the cause. Now structurally gated off regardless of what the old data file contains, verified live against the actual stale file."
+  ]
+ },
+ {
   "date": "Build 0724I",
   "tag": "New",
   "title": "NCAAF/NCAAM class ratings now cover the whole field",
@@ -6534,7 +6615,8 @@ window.SYSTEM_UPDATES=[
   "tag": "Fix",
   "title": "Team-class ratings were silently zeroed for most club soccer, and dead for NCAAF/NCAAM",
   "items": [
-   "Ratings files hand-written with short club names (\"Arsenal\") never matched official live fixture names (\"Arsenal FC\"), silently zeroing the class factor for most matches across every club competition — fixed with a suffix-tolerant lookup."
+   "Ratings files hand-written with short club names (\"Arsenal\") never matched official live fixture names (\"Arsenal FC\"), silently zeroing the class factor for most matches across every club competition — fixed with a suffix-tolerant lookup.",
+   "NCAAF and NCAAM class ratings were completely dead — leftover from the deleted LegacyFeed code, keyed by mascot names that never matched real school names. Both sports now build class ratings live from championship odds instead, the same honest mechanism NFL/NBA/NHL already used, and NCAAM gets a live poll-rank factor for the first time."
   ]
  },
  {
@@ -6570,6 +6652,14 @@ window.SYSTEM_UPDATES=[
   "title": "NFL/NBA/MLB predictions were only seeing last week's games",
   "items": [
    "Standings, the opponent-adjusted rating and Elo training for these sports now pull the full season instead of a rolling 7-day window, so records and model confidence reflect the real season instead of resetting to \"early\" on every refresh."
+  ]
+ },
+ {
+  "date": "Build 0724B",
+  "tag": "Data",
+  "title": "Removed LegacyFeed's unlicensed site feeds",
+  "items": [
+   "Deleted the dormant LegacyFeed scoreboard/summary/rankings/standings/leaders code paths and the standalone backfill script that used them — Matchday has no licensed LegacyFeed developer feed. LegacyFeed headline links in News are unaffected."
   ]
  },
  {
@@ -6845,6 +6935,7 @@ window.SYSTEM_UPDATES=[
   "items": [
    "Conference standings with direct playoff seeds (1-6) and the play-in zone (7-10) tagged.",
    "Season-length normalization: an 82-game NBA record and a 17-game NFL record now feed the model on the same scale.",
+   "Per-game point differential handled correctly (LegacyFeed reports NBA per-game, NFL season totals).",
    "ratings_nba.json seeds a 30-team power ranking; championship odds flow through the title pipeline.",
    "World Cup, Champions League, NFL, College Football and NBA now share one model, one scorecard system, one UI."
   ]
@@ -6857,6 +6948,7 @@ window.SYSTEM_UPDATES=[
    "Rankings are the spine: the app pulls the CFP rankings (AP Top 25 until they exist) and shows them as the lead table, with the top 12 tagged as projected playoff seeds.",
    "Rankings self-feed the model: ratings_ncaaf.json is rewritten from the live poll on every fetch — the model always rates teams by their current rank.",
    "Projected 12-team CFP bracket (straight seeding: 1-4 byes, 5v12, 6v11, 7v10, 8v9) renders in the new CFP Bracket tab until the real playoff exists.",
+   "Conference standings via the same LegacyFeed pipeline as the NFL.",
    "Season starts late August — the structure is ready first."
   ]
  },
@@ -7106,6 +7198,7 @@ window.SYSTEM_UPDATES=[
   "tag": "Fix",
   "title": "Box scores confirmed + honest empty state",
   "items": [
+   "Box scores are attaching from LegacyFeed and API-Football (verified via diagnostics).",
    "Finished matches without stats now say so honestly instead of \"appears once the match kicks off\".",
    "Widened the stats window to cover the last 20 finished matches, not 10."
   ]
@@ -7135,7 +7228,18 @@ window.SYSTEM_UPDATES=[
   "title": "Interface translations + box-score probe",
   "items": [
    "Interface now available in Spanish, French, German, Portuguese and Russian — pick it under Customize > Language.",
-   "Match data stays in source language; the app chrome translates."
+   "Match data stays in source language; the app chrome translates.",
+   "Added an LegacyFeed payload probe to diagnostics to pin down why box scores are not attaching."
+  ]
+ },
+ {
+  "date": "Build 0705H",
+  "tag": "Data",
+  "title": "Free box scores via LegacyFeed",
+  "items": [
+   "Match statistics (shots, possession, corners, fouls, cards, saves) now come from LegacyFeed — no key, no quota, using requests the lineups fetch already makes.",
+   "Covers live matches and the last week of finished games.",
+   "API-Football stays as an optional upgrade: with a paid key present it takes priority automatically."
   ]
  },
  {

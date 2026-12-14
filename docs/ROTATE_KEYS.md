@@ -5,8 +5,7 @@ exposed. Rotation = generate new key, paste into config_keys.py, done. Nothing
 else in the app changes -- the code reads keys only from that file.
 
 Matchday covers college football and men's college basketball only. The
-football-data.org, API-Football, BALLDONTLIE, Sportmonks, Big Balls,
-LegacyOdds and LegacyData keys are
+football-data.org, API-Football, BALLDONTLIE, Sportmonks and Big Balls keys are
 no longer read by anything; revoke them at the provider rather than rotating.
 
 ## 1. The Odds API  (odds)

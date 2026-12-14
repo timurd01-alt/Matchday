@@ -20,7 +20,6 @@ Create an ignored `config_keys.py` beside `fetch_data.py` and add only the provi
 ODDS_API_KEY = "your_key"
 CFBD_KEY = "your_college_football_key"
 CBBD_KEY = "your_college_basketball_key"
-legacydata_PREGAME_ENABLED = True         # only after rights + live quota headers are verified
 ```
 
 Never commit `config_keys.py`. The production workflow writes credentials from GitHub Actions secrets and removes the file before assembling the public site.
@@ -65,7 +64,7 @@ The production workflow runs hourly. The scheduler may use longer caches for dis
 The Odds API is queried only for upcoming fixtures close to kickoff and the response is cached to protect quota. A missing market does not prevent the model from locking its independent prediction.
 
 
-The expanded match view shows market, injury, lineup, starter/key-player, weather, and venue readiness using sport-native labels. Empty provider containers count as missing data. LegacyData can overlay injuries on the college feeds without replacing their schedules; endpoint availability still depends on the configured LegacyData product and account tier. Keep `legacydata_PREGAME_ENABLED` off for free-trial, replay, or personal/research-only access. Before production activation, confirm that the agreement permits live public redistribution, inspect the contracted tier's live quota headers, add its verified quota-ledger rule, and explicitly wire the enable flag into CI. New personnel and venue fields are captured as prospective shadows with production weight zero until they pass the model-promotion protocol.
+The expanded match view shows market, injury, lineup, starter/key-player, weather, and venue readiness using sport-native labels. Empty provider containers count as missing data. New personnel and venue fields are captured as prospective shadows with production weight zero until they pass the model-promotion protocol.
 
 ## News and articles
 
