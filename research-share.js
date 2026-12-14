@@ -102,10 +102,12 @@ function rsShareFit(ctx,text,font,max){
   return t+'…';
 }
 function rsShareMonogram(ctx,name,x,y,s){
-  ctx.fillStyle=rsShareCss('--panel2')||'#172030';
+  const tc=typeof teamColors==='function'?teamColors(name):null;
+  ctx.fillStyle=tc?tc.bg:(rsShareCss('--panel2')||'#172030');
   ctx.beginPath();ctx.arc(x+s/2,y+s/2,s/2,0,Math.PI*2);ctx.fill();
-  const letters=String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
-  rsShareText(ctx,letters,x+s/2,y+s/2+1,{font:`700 ${Math.round(s*.38)}px ${rsShareCss('--mono')}`,color:rsShareCss('--muted'),align:'center',base:'middle'});
+  if(tc&&tc.ring&&tc.ring[0]==='#'){ctx.strokeStyle=tc.ring;ctx.lineWidth=Math.max(1.5,s*.05);ctx.beginPath();ctx.arc(x+s/2,y+s/2,s/2-ctx.lineWidth/2,0,Math.PI*2);ctx.stroke()}
+  const letters=typeof teamLetters==='function'?teamLetters(name):(String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?');
+  rsShareText(ctx,letters,x+s/2,y+s/2+1,{font:`700 ${Math.round(s*(letters.length>3?.3:.38))}px ${rsShareCss('--mono')}`,color:tc?tc.fg:rsShareCss('--muted'),align:'center',base:'middle'});
 }
 
 /* The frame every card shares: mark and name, badge, title, subtitle, and a

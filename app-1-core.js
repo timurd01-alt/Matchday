@@ -144,15 +144,15 @@ const NAV_DEF={
   // Matchday covers college football and men's college basketball only. Every
   // profile exposes the same destinations. The established route keys remain
   // in place so saved preferences and bookmarks continue to work.
-  college:           ['home','reactions','matches','pending','groups','teams','standings','results','learn','score','bracket','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED),
-  college_basketball:['home','reactions','matches','pending','groups','teams','standings','results','learn','score','bracket','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)
+  college:           ['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED),
+  college_basketball:['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)
 };
 // The only views that exist after the college pivot. A stored defaultView or a
 // bookmarked hash can still name a removed one (Customize let people save
 // 'news' or 'updates' for years), so every entry point clamps through this
 // rather than trusting what it was handed and rendering into a null host.
-const VIEWS=new Set(['home','reactions','matches','pending','results','groups','teams','standings','bracket','score','learn','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED));
-const VIEW_ALIASES={games:'matches',rankings:'groups',research:'learn',news:'learn'};
+const VIEWS=new Set(['home','reactions','matches','pending','results','groups','teams','standings','bracket','score','news','learn','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED));
+const VIEW_ALIASES={games:'matches',rankings:'groups',research:'news'};
 function safeView(v){v=VIEW_ALIASES[v]||v;return VIEWS.has(v)?v:'home';}
 const SPORT_KIND={ncaaf:'college',ncaam:'college_basketball'};
 function currentSportKey(){const m=(DATA_FILE||'').match(/data_(\w+)\.json/);return m?m[1]:'';}
@@ -194,7 +194,7 @@ function applySportNav(){syncSportChips();
 // Every other button is still one page, named for that page, so people can
 // tell them apart (owner, 2026-12-11, after a five-section rail hid them).
 // Every page keeps its own view key and URL, so bookmarks and links still land.
-const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],groups:['groups'],standings:['standings'],teams:['teams'],news:['learn'],score:['score'],bracket:['bracket'],community:['community','players','profile']};
+const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],bracket:['bracket'],community:['community','players','profile']};
 const SECTION_LABELS={college:{bracket:'CFP Playoff'},college_basketball:{bracket:'Bracketology'}};
 const SECTION_LAST={};
 function sectionOf(v){for(const [k,views] of Object.entries(NAV_SECTIONS))if(views.includes(v))return k;return ''}
@@ -1111,10 +1111,41 @@ function teamLogoFallback(img){
   if(remaining.length){img.dataset.logoFallback=remaining.slice(1).join('|');img.src='team-logos/'+remaining[0];return}
   img.hidden=true;img.nextElementSibling.hidden=false;
 }
+// School colours (1214U): a disc in the primary colour with the school's
+// abbreviation in its second colour, from team-colors.js (CollegeFootballData /
+// CollegeBasketballData team facts). When the two colours are too close to
+// read, the letters switch to white or black, whichever reads better.
+const _TEAM_COLOR_CACHE=new Map();
+function _lum(hex){const v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]}
+function _contrast(a,b){const x=_lum(a),y=_lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function teamColors(name){
+  const label=String(name||'');
+  if(_TEAM_COLOR_CACHE.has(label))return _TEAM_COLOR_CACHE.get(label);
+  const table=window.TEAM_COLORS||{};
+  let words=teamKey(label).split(' ').filter(Boolean),row=null;
+  // "Georgia Bulldogs" -> "georgia bulldogs", then "georgia": drop the mascot.
+  while(words.length&&!row){row=table[words.join(' ')]||null;words=words.slice(0,-1)}
+  let out=null;
+  if(row){
+    const [bg,second,abbr]=row,white='#ffffff',black='#111111';
+    const best=_contrast(bg,white)>=_contrast(bg,black)?white:black;
+    const fg=second&&_contrast(bg,second)>=3?second:best;
+    // A near-black disc vanishes on the dark interface: ring it in its own second colour.
+    out={bg,fg,abbr:abbr||null,ring:_lum(bg)<.04?fg:'rgba(255,255,255,.22)'};
+  }
+  _TEAM_COLOR_CACHE.set(label,out);
+  return out;
+}
+function teamLetters(name){
+  const c=teamColors(name);
+  if(c&&c.abbr)return c.abbr;
+  return String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+}
+function teamColorStyle(name){const c=teamColors(name);return c?` style="--tm-bg:${c.bg};--tm-fg:${c.fg};--tm-ring:${c.ring}"`:''}
 function teamMark(name,extra=''){
   const candidates=teamLogoCandidates(name),file=candidates.shift()||'';
-  const letters=String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
-  if(!file)return `<span class="teamMark ${esc(extra)}"><span class="teamMonogramText" aria-hidden="true">${esc(letters)}</span></span>`;
+  const letters=teamLetters(name),tc=(teamColors(name)?' tc':'')+(letters.length>3?' l4':'');
+  if(!file)return `<span class="teamMark${tc} ${esc(extra)}"${teamColorStyle(name)}><span class="teamMonogramText" aria-hidden="true">${esc(letters)}</span></span>`;
   return `<span class="teamMark ${esc(extra)}"><img src="team-logos/${esc(file)}" data-logo-fallback="${esc(candidates.join('|'))}" alt="" width="32" height="32" loading="lazy" onerror="teamLogoFallback(this)"><span class="teamMonogramText" hidden aria-hidden="true">${esc(letters)}</span></span>`;
 }
 function gamesSummaryHTML(active,options={}){
@@ -1213,7 +1244,7 @@ function spotDay(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateStr
 function spotLogo(t,size){
   if(!t)return '';
   return t.logo?`<img class="spotLogo" src="team-logos/${esc(t.logo)}" alt="" width="${size}" height="${size}" loading="lazy">`
-    :`<span class="spotLogo spotMono" style="width:${size}px;height:${size}px" aria-hidden="true">${esc((t.short||'').slice(0,2).toUpperCase())}</span>`;
+    :`<span class="spotLogo spotMono${teamColors(t.name||t.short)?' tc':''}" data-n="${(teamColors(t.name||t.short)?.abbr||'').length>3?4:3}" style="width:${size}px;height:${size}px;${(teamColorStyle(t.name||t.short).match(/style="([^"]*)"/)||['',''])[1]}" aria-hidden="true"><span>${esc(teamColors(t.name||t.short)?.abbr||(t.short||'').slice(0,2).toUpperCase())}</span></span>`;
 }
 function spotPair(a,b,size,vs=true){return `<span class="spotPair">${spotLogo(a,size)}${vs?'<i>vs</i>':''}${spotLogo(b,size)}</span>`}
 function spotName(t){return `${t.rank?`<span class="spotRank">#${esc(t.rank)}</span> `:''}${esc(t.short)}`}

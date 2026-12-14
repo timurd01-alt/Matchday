@@ -1729,10 +1729,10 @@ function rsZoomBlock(kind,c,title,chip,aside){
 /* Every team's logo, on the full chart as well as in a zoomed corner (owner,
    2026-12-04): one switch in the legend line, so it adds no row of its own. */
 function rsLogoToggle(all){
-  return `<button type="button" class="rsZoomBack rsLogoToggle" aria-pressed="${all}" onclick="rsZoomAllLogos(this)">${all?'Fewer logos':'Show all logos'}</button>`;
+  return `<button type="button" class="rsZoomBack rsLogoToggle" aria-pressed="${all}" onclick="rsZoomAllLogos(this)">${all?'Fewer badges':'Show all badges'}</button>`;
 }
 function rsLogoNote(key,all){
-  return all?'Logos: every team':key==='all'?'Logos: top 10 · tap a corner to zoom in':'Logos: top 40 in this corner';
+  return all?'Badges: every team':key==='all'?'Badges: top 10 · tap a corner to zoom in':'Badges: top 40 in this corner';
 }
 function rsZoomCharts(c,key){
   // Wide for desktop, mid for tablets, tall for phones (CSS shows one). The
@@ -1793,6 +1793,10 @@ function rsZoomDraw(c,key,W,H,PL,PR,PT,PB,cls){
     if(cand.length){
       g+=`<image class="rsZLogo" href="team-logos/${esc(cand[0]||'')}" data-fb="${esc(cand.slice(1).join('|'))}" onerror="rsZoomLogoNext(this)" x="${(q.x-L/2).toFixed(1)}" y="${(q.y-L/2).toFixed(1)}" width="${L}" height="${L}"/>`
         +`<circle class="rsZHit" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${(L/2).toFixed(1)}" ${data}></circle>`;
+    }else if(q.logo&&teamColors(p.name)){
+      const tc=teamColors(p.name),r=L/2,txt=teamLetters(p.name);
+      g+=`<circle class="rsZDisc" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${tc.bg}" style="stroke:${tc.ring}" ${data}></circle>`
+        +`<text class="rsZDiscTxt" x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${tc.fg}" font-size="${(L*(txt.length>3?.28:.34)).toFixed(1)}">${esc(txt)}</text>`;
     }else{
       g+=`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${wide?3.4:3.2}" class="${String(p.row?.tier||'')==='power'?'dotP':'dotG'}" ${data}></circle>`;
     }

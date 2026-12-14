@@ -39,6 +39,12 @@ the TRDLab engine. Do not reintroduce any of it.
 - LegacyDepth depth charts and any scraped school athletics site
 - School logos and other team marks (no licence; CFBD Section 8 grants none)
 
+Team badges instead (1214U): each school drawn as a disc in its primary colour
+with its abbreviation in its second colour. Colours and abbreviations are plain
+facts from CFBD/CBBD `/teams`, read once by `pipeline/build_team_colors.py`
+(raw responses stay in a gitignored cache; only the derived colour table ships
+in `team-colors.js`). The badge is a generic shape, not a copy of any mark.
+
 ## How it is enforced
 
 - `pipeline/licensed_sources.py` runs on every publish (`confirmed_finals.py`):

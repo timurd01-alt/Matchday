@@ -24,7 +24,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FEATURED_WINDOW_DAYS = 5
-FEATURED_COUNT = 3
+# Four per sport: basketball has no game of the week, so its first featured
+# game becomes the big card and the other three fill the side list.
+FEATURED_COUNT = 4
 
 
 def _load(name):
