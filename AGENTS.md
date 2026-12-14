@@ -151,7 +151,7 @@ Two writers, deliberately separate:
   that cost no quota (the CFBD/CBBD caches already on disk, the current
   `data_<comp>.json` payloads, and -- hourly in `deploy.yml` -- the TRDLab
   handoff's football `results`). Safe to re-run at any time. The handoff is
-  football-only because its ids are LegacyFeed's: equal to CFBD's, never to CBBD's,
+  football-only because its ids match CFBD's, never CBBD's,
   so its basketball rows put 523 second-provider rows in 2026-27 NCAAM until
   Build 1112T removed them. Its mascot names map to a pipeline name only on
   whole words not followed by a school qualifier ("Texas" never claims
@@ -379,7 +379,7 @@ The suites most worth knowing by name when something fails:
 `docs/PROVIDER_COMPLIANCE.md` is the live checklist of provider terms, licensing, and attribution
 requirements. Owner rule (2026-12-14): Matchday and TRDLab use only providers whose terms grant
 public display rights -- CollegeFootballData, CollegeBasketballData, The Odds API, Open-Meteo,
-Wikipedia. No scraping, no unofficial endpoints or relays (LegacyFeed, LegacyBoard/legacy-board), no RSS
+Wikipedia. No scraping, no unofficial endpoints or relays, no RSS
 headlines, no prediction markets, no injury-report collection, no team logos.
 `pipeline/licensed_sources.py` gates every publish. Re-check it, and update its
 review date, before any change to provider sourcing, data display, or redistribution. See also

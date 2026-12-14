@@ -7,8 +7,8 @@ from market_snapshots import append_batch, fixture_snapshots, no_vig_probabiliti
 
 
 def batch(outcomes=None, observed_at="2026-09-09T14:55:00Z"):
-    return {"source": "Licensed Odds Provider", "authorization_basis": "licensed",
-            "source_reference": "provider-contract:odds", "fetched_at": "2026-09-09T15:00:00Z",
+    return {"source": "The Odds API consensus", "authorization_basis": "licensed",
+            "source_reference": "https://the-odds-api.com/", "fetched_at": "2026-09-09T15:00:00Z",
             "snapshots": [{"fixture_id": "game-1", "competition": "NFL",
                 "kickoff": "2026-09-10T00:20:00Z", "observed_at": observed_at,
                 "participants": {"home": {"id": "A", "name": "Alpha"},
@@ -46,8 +46,8 @@ class MarketSnapshotTests(unittest.TestCase):
             append_batch(self.path, payload, "2026-09-09T15:01:00Z")
         with self.assertRaisesRegex(ValueError, "before kickoff"):
             append_batch(self.path, batch(), "2026-09-10T00:21:00Z")
-        payload = batch(); payload["source"] = "LegacyFeed odds"
-        with self.assertRaisesRegex(ValueError, "LegacyFeed-origin"):
+        payload = batch(); payload["source"] = "Other odds"; payload["source_reference"] = "https://example.com/"
+        with self.assertRaisesRegex(ValueError, "licensed provider"):
             append_batch(self.path, payload, "2026-09-09T15:01:00Z")
 
     def test_rejects_ambiguous_orientation(self):

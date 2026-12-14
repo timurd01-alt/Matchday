@@ -1,0 +1,1 @@
+{"rank": 778, "date": "Build 1214W", "tag": "Maintenance", "title": "Source checks now use an allowlist", "items": ["The publish check now accepts only the licensed providers listed on the Legal page, instead of looking for specific names."]}

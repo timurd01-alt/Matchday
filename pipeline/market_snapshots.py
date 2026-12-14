@@ -10,6 +10,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import licensed_sources
+
 
 SCHEMA_VERSION = 2
 SUPPORTED_SCHEMA_VERSIONS = {1, SCHEMA_VERSION}
@@ -167,8 +169,8 @@ def append_batch(
     reference = str(payload.get("source_reference") or "").strip()
     if not source or not reference:
         raise ValueError("market snapshots require source and source_reference provenance")
-    if "legacyfeed" in f"{source} {reference}".lower():
-        raise ValueError("LegacyFeed-origin market snapshots are excluded")
+    if not licensed_sources._licensed(f"{source} {reference}"):
+        raise ValueError("market snapshots must come from a licensed provider")
     if authorization not in AUTHORIZATION_BASES:
         raise ValueError("market authorization_basis is missing or unsupported")
     recorded = _time(recorded_at or datetime.now(timezone.utc).isoformat(), "recorded_at")

@@ -33,9 +33,9 @@ class AdvancedMetricStoreTests(unittest.TestCase):
         self.assertEqual(matches[0]["advanced_metrics_meta"]["production_weight"], 0)
         self.assertEqual(matches[0]["research_signal_schema"], 1)
 
-    def test_rejects_legacyfeed_origin_profile(self):
-        path = self._write("LegacyFeed downstream dump")
-        with self.assertRaisesRegex(ValueError, "LegacyFeed-origin"):
+    def test_rejects_unlicensed_profile(self):
+        path = self._write("Some downstream dump")
+        with self.assertRaisesRegex(ValueError, "licensed provider"):
             load_profile_file(path)
 
     def test_historical_research_profile_does_not_attach_live(self):

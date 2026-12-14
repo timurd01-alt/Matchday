@@ -4,7 +4,7 @@ Matchday is a multi-sport prediction and analytics product built around a simple
 
 It combines attributed sports data with Matchday's ratings and probability models to produce matchup forecasts, projected margins, rankings, tournament views, and performance tracking. Model outputs are estimates that anyone can use, not official league information or guarantees.
 
-Matchday is deliberately not an LegacyFeed-style live-score service. In-progress games remain **Result pending** until a provider supplies a final result suitable for grading.
+Matchday is deliberately not a live-score service. In-progress games remain **Result pending** until a provider supplies a final result suitable for grading.
 
 ## Start here
 

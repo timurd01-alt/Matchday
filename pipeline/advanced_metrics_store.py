@@ -7,6 +7,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+import licensed_sources
+
 
 def normalize_team(value: Any) -> str:
     return re.sub(r"[^a-z0-9]+", "", str(value or "").lower())
@@ -22,8 +24,8 @@ def load_profile_file(path: str | Path) -> dict[str, Any] | None:
     if payload.get("shadow_only") is not True or not isinstance(payload.get("profiles"), dict):
         raise ValueError(f"advanced metrics must be explicit shadow profiles: {source}")
     provider = str(payload.get("source") or "")
-    if "legacyfeed" in provider.lower():
-        raise ValueError(f"LegacyFeed-origin advanced metrics are prohibited: {source}")
+    if provider and not licensed_sources._licensed(provider):
+        raise ValueError(f"advanced metrics must come from a licensed provider: {source}")
     return payload
 
 

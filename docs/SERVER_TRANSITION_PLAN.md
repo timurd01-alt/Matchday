@@ -71,7 +71,7 @@ the PC to what is unavoidable.
    Pushing to `main` needs a GitHub credential with write access to this
    repository only (a deploy key or a fine-grained token), stored on the server.
 7. **Shadow week.** For one week the server runs every job but does not push.
-   Its exports are compared with the PC's, the same way the LegacyFeed switch was
+   Its exports are compared with the PC's, the same way the engine's provider switch was
    checked: every pick, rating, scorecard row, ballot and Top 25 identical. The
    PC runs its jobs by hand during this week, only if the SSD allows.
 8. **Cut over.** The server starts pushing. The PC's tasks stay disabled. From
@@ -125,9 +125,7 @@ run cleanly for a week.
 **Data rules before money.** Moving hosts is not enough on its own. Before
 earning anything, re-check `docs/PROVIDER_COMPLIANCE.md`: the free
 CollegeFootballData and CollegeBasketballData keys, The Odds API terms,
-switching off or replacing Open-Meteo weather (non-commercial), and the
-"no paid tier or LegacyFeed-derived data product" condition on LegacyFeed-sourced data the
-engine still stores.
+and switching off or replacing Open-Meteo weather (non-commercial).
 
 ## Part 3: new products
 
