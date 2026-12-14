@@ -4555,3 +4555,21 @@ body .rsLegend2{position:relative}
 body .rsLegend2 .rsMethod[open]{flex-basis:auto!important;margin-left:auto!important}
 body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;margin:0;background:var(--panel);box-shadow:0 18px 40px rgba(0,0,0,.55)}
 .tpScoutLine.noKey{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+
+/* Waiting games use only the fields available before a confirmed final. */
+.pendingList{padding:0;margin:16px 0;list-style:none;border-top:1px solid var(--line)}
+.pendingList li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.pendingTeam{display:flex;gap:10px;align-items:center;min-width:0;overflow-wrap:anywhere}
+.pendingAt,.pendingList small{color:var(--muted);font:var(--fs-xs)/1.5 var(--mono)}
+.pendingTeam .teamMark{width:30px;height:30px;flex:none}
+.pendingList small{justify-self:end}
+@media(max-width:760px){
+  .pendingList li{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
+  .pendingList small{grid-column:1/-1;justify-self:start}
+  .pendingTeam{font-size:14px;gap:5px}
+  .subnav:has([data-v="pending"]:not([hidden])){gap:12px;flex-wrap:wrap;height:auto}
+  .subnav .subtab[data-section="matches"]{letter-spacing:.025em;font-size:11px}
+}
+@media(max-width:430px){
+  .subnav .subtab[data-v="pending"]{white-space:normal;max-width:112px;line-height:1.35}
+}

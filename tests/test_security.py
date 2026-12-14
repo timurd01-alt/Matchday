@@ -252,7 +252,7 @@ class SourceSafetyTests(unittest.TestCase):
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8", errors="replace")
         self.assertIn("!Number.isFinite(x.h)||!Number.isFinite(x.a)", core)
         relay = (ROOT / "api" / "live.js").read_text(encoding="utf-8")
-        self.assertIn("h: score(g.home?.score)", relay)
+        self.assertNotIn("fetch(", relay)
 
     def test_api_dependencies_are_locked_with_hashes(self):
         import json

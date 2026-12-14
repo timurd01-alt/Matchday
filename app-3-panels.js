@@ -1013,11 +1013,12 @@ const VIEW_REUSE_MS={groups:600000,standings:600000,bracket:600000,score:600000,
 const VIEW_REUSE_DEFAULT_MS=60000;
 function invalidateViewStamps(){VIEW_EPOCH++}
 function viewIsReusable(v){
+  if(v==='pending'||v==='matches')return false;
   const stamp=VIEW_STAMPS[v],host=document.getElementById('view-'+v);
   return !!(stamp&&host&&host.firstChild&&stamp.epoch===VIEW_EPOCH&&stamp.data===DATA&&stamp.lang===LANG&&stamp.sport===DATA_FILE&&Date.now()-stamp.at<(VIEW_REUSE_MS[v]||VIEW_REUSE_DEFAULT_MS));
 }
 function renderViewChrome(){renderWelcome();highlightFavoriteRows();applyStaticI18n();tagPageHead()}
-const VIEW_RENDERERS={home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile()};
+const VIEW_RENDERERS={home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),pending:()=>renderPending(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile()};
 function stampView(v){const stamp={epoch:VIEW_EPOCH,data:DATA,lang:LANG,sport:DATA_FILE,at:Date.now()};VIEW_STAMPS[v]=stamp;
   // renderGroups() builds Rankings and Conference standings together (it moves
   // the conference tables into #view-standings), so either visit builds both.
@@ -1128,6 +1129,7 @@ function setView(v,options={}){VIEW=safeView(v);v=VIEW;try{document.title=viewDo
 // click -- and even when cheap it held the page half-faded for a third of a
 // second, which read as lag. The owner asked for instant switches.
 function viewIsShowable(v){
+  if(v==='pending'||v==='matches')return false;
   const stamp=VIEW_STAMPS[v],host=document.getElementById('view-'+v);
   return !!(stamp&&host&&host.firstChild&&stamp.lang===LANG&&stamp.sport===DATA_FILE);
 }
@@ -1464,6 +1466,7 @@ function newsCard(a,k,lead){
 }
 function renderNews(){
   const n=DATA.news||[],host=$('#view-news');
+  if(!n.length){host.innerHTML='<div class="vhead">News</div><p class="hint">News updates are paused.</p>';return}
   const buckets=newsBuckets(),srcs=newsSources();
   if(NEWS_FILTER!=='all'&&!buckets[NEWS_FILTER])NEWS_FILTER='all';
   const all=diverseNews(Math.max(n.length,18)).map((a,i)=>({a,i,k:newsKind(a)}));
@@ -2351,6 +2354,7 @@ function gameShareSpec(id){
     legend:[{text:'Matchday forecast · may change before kickoff'}]};
 }
 function details(m){
+  if(awaitingResult(m))return '<p class="hint">Awaiting a confirmed final score.</p>';
   const bb=trdlabReadFor(m);
   const read=bb?trdlabModelRead(m,bb):(finishedPanel(m)||trdlabNoReadPanel());
   return `<div class="detailGrid v4Detail modernExpandedView">${typeof liveBoxHTML==='function'?liveBoxHTML(m):''}<div class="expandedDecision"><div class="readCard modelReadCard">${read}</div></div>${matchupTape(m)||matchProfilePanel(m)}</div>`;
