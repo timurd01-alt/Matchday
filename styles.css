@@ -2055,7 +2055,7 @@ html{color-scheme:dark}
 .modernMatchSheet .modalClose{top:14px;right:14px;width:40px;height:40px;font-size:var(--fs-2xl);color:var(--text);background:var(--panel2)}
 .modernMatchSheet .modalName .teamMark{width:56px;height:56px;flex-basis:56px;border-radius:12px}
 .modernMatchSheet .modalName .teamMark img{width:50px;height:50px}
-.modernMatchSheet .modalName .teamMonogramText{font-size:var(--fs-lg)}
+
 .modernMatchSheet .modalFixture{gap:26px}
 .modernMatchSheet .modalCode{color:var(--muted)}
 .modernMatchSheet .modalMeta{color:var(--text)}
@@ -4573,3 +4573,24 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 @media(max-width:430px){
   .subnav .subtab[data-v="pending"]{white-space:normal;max-width:112px;line-height:1.35}
 }
+/* Team badges (1214U): a disc in the school's primary colour with its
+   abbreviation in the second colour. The letters are sized from the disc
+   itself (container units), so a 22px Pick 'Em chip and a 130px Home badge
+   read the same in every tab. Teams without colours keep the neutral disc. */
+.teamMark{border-radius:50%!important;container-type:size;overflow:hidden}
+.teamMark .teamMonogramText{font-size:42cqmin;line-height:1;letter-spacing:-.02em;font-weight:var(--fw-bold)}
+.teamMark.l4 .teamMonogramText{font-size:33cqmin}
+.teamMark.tc{background:var(--tm-bg)!important;border-color:transparent!important;box-shadow:inset 0 0 0 1.5px var(--tm-ring,rgba(255,255,255,.22))!important}
+.teamMark.tc .teamMonogramText{color:var(--tm-fg)!important}
+#view-home .spotMono{container-type:size}
+#view-home .spotMono>span{font-size:42cqmin;line-height:1;letter-spacing:-.02em}
+#view-home .spotMono[data-n="4"]>span{font-size:33cqmin}
+#view-home .spotMono.tc{background:var(--tm-bg);color:var(--tm-fg);box-shadow:inset 0 0 0 3px var(--tm-ring,rgba(255,255,255,.22))}
+.rsZDisc{cursor:pointer;stroke:rgba(255,255,255,.28);stroke-width:1}
+.rsZDiscTxt{font-family:var(--mono);font-weight:700;pointer-events:none}
+/* The game-of-the-week pair shrinks to its column: at 130px fixed it spilled
+   into the text beside it between ~960 and ~1150px wide. */
+#view-home .spotBigArt{min-width:0}
+#view-home .spotBigArt .spotPair{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;gap:clamp(8px,3vw,26px)}
+#view-home .spotBigArt .spotLogo{flex:0 1 130px;width:auto!important;height:auto!important;aspect-ratio:1;min-width:44px}
+@media(max-width:700px){#view-home .spotBigArt .spotLogo{flex-basis:84px}}

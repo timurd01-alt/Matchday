@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1214U",
+  "tag": "Feature",
+  "title": "School-colour team badges, and the Research tab is back",
+  "items": [
+   "Every team badge is now a disc in the school's own colours with its abbreviation, sized to read the same in every tab.",
+   "Research, with its charts, Rating vs Schedule and Model-Market Watch, is back in the menu. The licensing cleanup had removed it by mistake.",
+   "Home's game-of-the-week badges now shrink to fit narrower screens instead of running into the text.",
+   "Basketball Home's Featured this week shows three games beside the main one, like football."
+  ]
+ },
+ {
   "date": "Build 1214T",
   "tag": "Fix",
   "title": "Basketball Home shows its featured games again",
