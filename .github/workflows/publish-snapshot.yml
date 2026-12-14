@@ -39,6 +39,7 @@ jobs:
       - name: Check for a prior final-score receipt
         id: receipt
         run: test ! -f provider_quota_state.json || echo "present=yes" >> "$GITHUB_OUTPUT"
+      # Preserve the previous multiline path input byte-for-byte for the cache version.
       - name: Recover only the existing quota ledger on first migration
         if: steps.receipt.outputs.present != 'yes'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -51,12 +52,26 @@ jobs:
             odds_open*.json
             title_open*.json
             *_cache.json
+            # odds_market_cache_<comp>.json / outrights_market_cache_<comp>.json
+            # put "cache" BEFORE the per-competition suffix, so *_cache.json
+            # (which needs the filename to END in "_cache.json") never matched
+            # them, and every run re-fetched from the provider regardless of
+            # the intended cache window.
             odds_market_cache_*.json
             advanced_metrics_*.json
             ncaaf_venue_coords.json
             market_snapshot_ledger.jsonl
             next_task.json
             ui_audit_report.json
+            # posts.json / posts_state.json / posts/*.html are NOT cached.
+            # They are git-tracked and committed back below, and caching a
+            # tracked file means the restore-keys fallback lands an older
+            # copy on top of the checked-out one every run -- the clobber
+            # already documented for ratings*.json. It cost 13 consecutive
+            # hourly deploys: generate_posts.py's comp filter culled the
+            # editorial posts, the culled posts.json was cached, and it was
+            # then restored over every fixed checkout, so the source fix
+            # could not take effect.
             fetch_failure_*.json
           key: matchday-fetch-state-${{ github.run_id }}
           restore-keys: matchday-fetch-state-
@@ -184,3 +199,24 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Verify the deployed legal page and Games navigation
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, time, urllib.request
+          origin = 'https://matchdayterminal.com/'
+          for attempt in range(8):
+              try:
+                  for path, needle in [('legal.html', 'Only confirmed final scores are refreshed.'), ('index.html','In Play · Awaiting Results')]:
+                      url = origin + path + '?release=${{ github.sha }}'
+                      with urllib.request.urlopen(url, timeout=15) as response:
+                          body = response.read()
+                      if needle not in body.decode('utf-8'):
+                          raise ValueError('Old content at ' + path)
+                      print(path, 'verified:', needle, hashlib.sha256(body).hexdigest())
+                  break
+              except Exception as error:
+                  if attempt == 7:
+                      raise
+                  print('Waiting for Pages', type(error).__name__)
+                  time.sleep(8)
+          PY
