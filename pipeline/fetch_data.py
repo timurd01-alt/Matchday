@@ -401,8 +401,7 @@ def _get(url, headers=None, provider=None):
 
 def _get_text(url, headers=None):
     req = urllib.request.Request(url, headers=headers or {})
-    with urllib.request.urlopen(req, timeout=25) as r:
-        return r.read().decode("utf-8", "replace")
+    raise OSError("Automated third-party collection paused for permissions review")
 
 
 def _clean(s):

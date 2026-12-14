@@ -175,8 +175,7 @@ def _wiki_get(season: int) -> str:
     title = f"{season}\u2013{str(season + 1)[-2:]} NCAA football bowl games".replace(" ", "_")
     request = urllib.request.Request(WIKI_PAGE + urllib.parse.quote(title, safe=""),
                                      headers={"User-Agent": next_sources.USER_AGENT})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read().decode("utf-8")
+    raise OSError("Automated third-party collection paused for permissions review")
 
 
 def _key(name: str) -> str:
