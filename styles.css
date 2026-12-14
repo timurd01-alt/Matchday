@@ -4577,13 +4577,14 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
    abbreviation in the second colour. The letters are sized from the disc
    itself (container units), so a 22px Pick 'Em chip and a 130px Home badge
    read the same in every tab. Teams without colours keep the neutral disc. */
-.teamMark{border-radius:50%!important;container-type:size;overflow:hidden}
-.teamMark .teamMonogramText{font-size:42cqmin;line-height:1;letter-spacing:-.02em;font-weight:var(--fw-bold)}
+.teamMark{border-radius:50%!important;container-type:size;overflow:hidden;grid-template:100%/100%!important;place-items:center!important;padding:0!important}
+.teamMark>*{grid-area:1/1!important;margin:0!important}
+.teamMark .teamMonogramText{font-size:42cqmin;line-height:1;letter-spacing:0;font-weight:var(--fw-bold);text-box:trim-both cap alphabetic}
 .teamMark.l4 .teamMonogramText{font-size:33cqmin}
 .teamMark.tc{background:var(--tm-bg)!important;border-color:transparent!important;box-shadow:inset 0 0 0 1.5px var(--tm-ring,rgba(255,255,255,.22))!important}
 .teamMark.tc .teamMonogramText{color:var(--tm-fg)!important}
 #view-home .spotMono{container-type:size}
-#view-home .spotMono>span{font-size:42cqmin;line-height:1;letter-spacing:-.02em}
+#view-home .spotMono>span{font-size:42cqmin;line-height:1;letter-spacing:0;text-box:trim-both cap alphabetic}
 #view-home .spotMono[data-n="4"]>span{font-size:33cqmin}
 #view-home .spotMono.tc{background:var(--tm-bg);color:var(--tm-fg);box-shadow:inset 0 0 0 3px var(--tm-ring,rgba(255,255,255,.22))}
 .rsZDisc{cursor:pointer;stroke:rgba(255,255,255,.28);stroke-width:1}
