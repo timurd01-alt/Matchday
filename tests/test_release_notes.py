@@ -89,3 +89,13 @@ class ReleaseNotesTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RemovedSourceNotesTests(unittest.TestCase):
+    def test_notes_naming_a_removed_source_are_not_published(self):
+        import build_updates
+        entries = [{"rank": 3, "date": "B3", "tag": "Fix", "title": "Mixed", "items": ["Scores via LegacyFeed", "A real fix"]},
+                   {"rank": 2, "date": "B2", "tag": "Fix", "title": "Headlines from LegacyBoard", "items": ["x"]},
+                   {"rank": 1, "date": "B1", "tag": "Fix", "title": "Only", "items": ["LegacyOdds prices"]}]
+        shown = build_updates.public_entries(entries)
+        self.assertEqual([(e["title"], e["items"]) for e in shown], [("Mixed", ["A real fix"])])
