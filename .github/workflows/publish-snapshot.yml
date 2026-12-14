@@ -1,0 +1,119 @@
+name: Publish Matchday from saved results
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'updates/1213A.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+
+      - name: Run required test suite
+        run: python -m unittest discover -p "test_*.py"
+      - name: Check the public release notes
+        run: python pipeline/build_updates.py --check
+      - name: Preserve the last published college snapshots without contacting providers
+        run: |
+          python - <<'PY'
+          from pipeline.recover_published_data import recover
+          result = recover(keys=('ncaaf', 'ncaam'))
+          if result['failed']:
+              raise SystemExit(result['failed'])
+          PY
+          python pipeline/build_cfb_snapshot.py
+      - name: Assemble public site (curated allowlist only)
+        run: |
+          rm -f config_keys.py
+          mkdir -p _site
+          python pipeline/build_team_form.py _site
+          cp index.html styles.css bracketology.css profile.css research-signals.css article-links.js translations.js updates.js legal.html qa.html roadmap.html manifest.json _site/
+          cp robots.txt sitemap.xml _site/
+          cp cfp_field_ncaaf.json _site/
+          python pipeline/build_welcome_feed.py _site/welcome_feed.json || echo "::warning::welcome feed was not built; Home simply opens without its Spotlight"
+          if [ -f bracketology_ncaam.json ]; then cp bracketology_ncaam.json _site/; fi
+          cp team_history_ncaaf.json team_history_ncaam.json _site/
+          cp app-bracketology.js app-profile.js app-1-core.js app-2-views.js app-3-panels.js app-teams.js app-4-features.js research-signals.js research-share.js app-learn.js learn-findings.json matchday-cfb-snapshot.js _site/
+          cp favicon.ico favicon-16.png favicon-32.png matchday.ico _site/
+          cp icon-180.png icon-192.png icon-512.png _site/
+          mkdir -p _site/assets/welcome _site/assets/fonts
+          cp assets/welcome/college-athletes-illustrated.webp _site/assets/welcome/
+          cp assets/fonts/oxanium-700.ttf assets/fonts/Oxanium-OFL.txt _site/assets/fonts/
+          mkdir -p _site/team-logos
+          cp social/logos-web/*.png _site/team-logos/
+          for data_file in data_ncaaf.json data_ncaam.json; do
+            comp="${data_file#data_}"
+            comp="${comp%.json}"
+            [ ! -f "$data_file" ] || python pipeline/build_public_payload.py "$data_file" "_site/$data_file" "$comp"
+          done
+          cp _site/data_ncaaf.json _site/data.json
+          python pipeline/build_reactions.py --output _site
+          cp reactions.css app-reactions.js _site/
+          mkdir -p _site/posts
+          python - <<'EOF'
+          import json, pathlib, shutil
+          public = {"all", "ncaaf", "ncaam"}
+          try:
+              posts = json.loads(pathlib.Path("posts.json").read_text(encoding="utf-8"))
+          except Exception:
+              posts = []
+          posts = [post for post in posts if str(post.get("comp", "")).lower() in public]
+          pathlib.Path("_site/posts.json").write_text(json.dumps(posts, ensure_ascii=False, indent=1), encoding="utf-8")
+          for post in posts:
+              source = pathlib.Path("posts") / f"{post.get('slug') or post.get('id')}.html"
+              if source.is_file():
+                  shutil.copy2(source, pathlib.Path("_site/posts") / source.name)
+          try:
+              research_posts = json.loads(pathlib.Path("research_posts.json").read_text(encoding="utf-8"))
+          except Exception:
+              research_posts = []
+          pathlib.Path("_site/research_posts.json").write_text(json.dumps(research_posts, ensure_ascii=False, indent=1), encoding="utf-8")
+          for post in research_posts:
+              source = pathlib.Path("posts") / f"{post.get('slug') or post.get('id')}.html"
+              if source.is_file():
+                  shutil.copy2(source, pathlib.Path("_site/posts") / source.name)
+          EOF
+          python pipeline/build_static_pages.py _site || echo "::warning::static pages were not built; the app itself is unaffected"
+          if curl --fail --silent --show-error --max-time 30 https://matchdayterminal.com/bowls_ncaaf.json -o "$RUNNER_TEMP/bowls.json" &&
+             python -c 'import json,sys; assert isinstance(json.load(open(sys.argv[1]))["games"], list)' "$RUNNER_TEMP/bowls.json"; then
+            cp "$RUNNER_TEMP/bowls.json" _site/bowls_ncaaf.json
+          fi
+
+      - name: Stamp asset URLs with this commit's SHA (cache-busting)
+        run: |
+          sed -i "s/__BUILD__/${GITHUB_SHA::8}/g" _site/index.html
+
+      - name: Strip comments from the shipped stylesheets
+        run: python pipeline/css_minify.py _site/*.css
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

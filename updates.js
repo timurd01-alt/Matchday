@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1213A",
+  "tag": "Update",
+  "title": "Live coverage and automatic updates paused",
+  "items": [
+   "Live scores and box scores are unavailable while we review data permissions. Previously published results and forecasts may be out of date.",
+   "The privacy notice explains optional sign-in and how long account and guest records are kept."
+  ]
+ },
+ {
   "date": "Build 1212I",
   "tag": "Design",
   "title": "Your teams: a cleaner team picker; What changed fits narrow windows",
