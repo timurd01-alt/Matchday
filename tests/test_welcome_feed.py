@@ -30,6 +30,28 @@ class WelcomeFeedTests(unittest.TestCase):
         if "cfp" in out:
             self.assertFalse(out["cfp"]["open"])
 
+    def test_each_sport_gets_its_own_featured_games(self):
+        # 2026-12-14: one shared cap let ranked bowls fill every slot, so
+        # basketball Home showed a single game.
+        now = datetime(2026, 12, 15, tzinfo=timezone.utc)
+        kick = (now + timedelta(days=1)).isoformat()
+        picks = [{"sport": "ncaaf", "event_id": f"f{i}", "kickoff": kick, "home": f"F{i}",
+                  "away": f"G{i}", "pick_name": f"F{i}", "model_pct": 60} for i in range(4)]
+        picks += [{"sport": "ncaam", "event_id": f"m{i}", "kickoff": kick, "home": f"M{i}",
+                   "away": f"N{i}", "pick_name": f"M{i}", "model_pct": 60} for i in range(3)]
+        polls = {"cfp_poll_snapshot.json": {"rankings": [{"name": f"F{i}", "rank": i + 1} for i in range(4)]},
+                 "ap_poll_ncaam_snapshot.json": {"rankings": [{"name": f"M{i}", "rank": i + 10} for i in range(3)]},
+                 "trdlab_picks.json": {"picks": picks}}
+        real = feed._load
+        feed._load = lambda name: polls.get(name)
+        try:
+            out = feed.build(now=now)
+        finally:
+            feed._load = real
+        sports = [g["sport"] for g in out["featured"]]
+        self.assertEqual(sports.count("ncaaf"), feed.FEATURED_COUNT)
+        self.assertEqual(sports.count("ncaam"), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1214T",
+  "tag": "Fix",
+  "title": "Basketball Home shows its featured games again",
+  "items": [
+   "Home's Featured this week now picks up to three games for each sport. Ranked bowl games had been taking every slot, leaving basketball with one game."
+  ]
+ },
+ {
   "date": "Build 1214S774",
   "tag": "Data",
   "title": "Engine publication refreshed",

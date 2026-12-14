@@ -163,19 +163,21 @@ def build(now=None):
             continue
         pool.append((-len(ranked), min(ranked), k, p, hr, ar))
     pool.sort(key=lambda r: (r[0], r[1], r[2]))
-    featured, seen = [], set()
+    # FEATURED_COUNT per sport: Home shows only the sport on screen, so one
+    # shared cap let ranked bowl games take every slot and left basketball
+    # Home with a single game in December (2026-12-14).
+    featured, seen, per_sport = [], set(), {}
     for _, _, _, p, hr, ar in pool:
-        if p.get("event_id") in seen:
+        if p.get("event_id") in seen or per_sport.get(p.get("sport"), 0) >= FEATURED_COUNT:
             continue
         seen.add(p.get("event_id"))
+        per_sport[p.get("sport")] = per_sport.get(p.get("sport"), 0) + 1
         featured.append({
             "sport": p.get("sport"), "kickoff": p.get("kickoff"),
             "home": _team(p.get("home"), tables, rank=hr, record=record_of(p.get("sport"), p.get("home"))),
             "away": _team(p.get("away"), tables, rank=ar, record=record_of(p.get("sport"), p.get("away"))),
             "pick": team_identity(p.get("pick_name"), tables)[0], "model_pct": p.get("model_pct"),
         })
-        if len(featured) == FEATURED_COUNT:
-            break
     feed["featured"] = featured
 
     # CFP field and the bracket challenge
