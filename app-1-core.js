@@ -144,14 +144,14 @@ const NAV_DEF={
   // Matchday covers college football and men's college basketball only. Every
   // profile exposes the same destinations. The established route keys remain
   // in place so saved preferences and bookmarks continue to work.
-  college:           ['home','reactions','matches','groups','teams','standings','results','news','learn','score','bracket','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED),
-  college_basketball:['home','reactions','matches','groups','teams','standings','results','news','learn','score','bracket','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)
+  college:           ['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED),
+  college_basketball:['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)
 };
 // The only views that exist after the college pivot. A stored defaultView or a
 // bookmarked hash can still name a removed one (Customize let people save
 // 'news' or 'updates' for years), so every entry point clamps through this
 // rather than trusting what it was handed and rendering into a null host.
-const VIEWS=new Set(['home','reactions','matches','results','groups','teams','standings','bracket','score','news','learn','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED));
+const VIEWS=new Set(['home','reactions','matches','pending','results','groups','teams','standings','bracket','score','news','learn','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED));
 const VIEW_ALIASES={games:'matches',rankings:'groups',research:'news'};
 function safeView(v){v=VIEW_ALIASES[v]||v;return VIEWS.has(v)?v:'home';}
 const SPORT_KIND={ncaaf:'college',ncaam:'college_basketball'};
@@ -194,7 +194,7 @@ function applySportNav(){syncSportChips();
 // Every other button is still one page, named for that page, so people can
 // tell them apart (owner, 2026-12-11, after a five-section rail hid them).
 // Every page keeps its own view key and URL, so bookmarks and links still land.
-const NAV_SECTIONS={home:['home','reactions'],matches:['matches','results'],groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],bracket:['bracket'],community:['community','players','profile']};
+const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],bracket:['bracket'],community:['community','players','profile']};
 const SECTION_LABELS={college:{bracket:'CFP Playoff'},college_basketball:{bracket:'Bracketology'}};
 const SECTION_LAST={};
 function sectionOf(v){for(const [k,views] of Object.entries(NAV_SECTIONS))if(views.includes(v))return k;return ''}
@@ -282,7 +282,7 @@ function kickClock(iso){try{const d=new Date(iso);return Number.isNaN(d.getTime(
 function ago(iso){try{const s=(Date.now()-new Date(iso).getTime())/1000;if(!isFinite(s))return'';if(s<70)return relativeTime(0,'second');if(s<3600)return relativeTime(-Math.round(s/60),'minute');if(s<86400)return relativeTime(-Math.round(s/3600),'hour');return relativeTime(-Math.round(s/86400),'day')}catch(e){return''}}
 // Past kickoffs read "in play" (a game an hour old said "this minute"), and
 // anything older than a game lasts reads as time ago.
-function kickIn(iso){try{const m=Math.round((new Date(iso)-Date.now())/60000);if(m<-300)return relativeTime(Math.round(m/60),'hour');if(m<-1)return 'in play';if(m<=0)return relativeTime(0,'minute');if(m<60)return relativeTime(m,'minute');if(m<1440)return relativeTime(Math.round(m/60),'hour');return relativeTime(Math.round(m/1440),'day')}catch(e){return''}}
+function kickIn(iso){try{const m=Math.round((new Date(iso)-Date.now())/60000);if(m<-300)return relativeTime(Math.round(m/60),'hour');if(m<-1)return 'awaiting result';if(m<=0)return relativeTime(0,'minute');if(m<60)return relativeTime(m,'minute');if(m<1440)return relativeTime(Math.round(m/60),'hour');return relativeTime(Math.round(m/1440),'day')}catch(e){return''}}
 // Where to watch (1210A): the channels the build stamped on a match from LegacyFeed's
 // public scoreboard (schedule_fallback.refresh_broadcasts). Accepts a match, a
 // published pick or a team-page row; the last two are joined to their match.
@@ -328,8 +328,18 @@ function isStuckLive(m){const t=kickMs(m);return m?.status==='LIVE'&&t>0&&Date.n
 // LegacyBoard's live feed saying final moves a game to Results at once; the
 // hourly build (which GitHub often runs hours late) then grades it.
 function isLiveFinal(m){return !!liveScore(m)?.final}
-function isCompleteOrPast(m){return m?.status==='FINISHED'||isStaleUpcoming(m)||isStuckLive(m)||isLiveFinal(m)}
-function isVisibleUpcoming(m){return m?.status==='UPCOMING'&&!isStaleUpcoming(m)}
+function hasFinalScore(m){
+  const valid=n=>(typeof n==='number'||typeof n==='string'&&n.trim()!=='')&&Number.isFinite(Number(n))&&Number(n)>=0;
+  return m?.status==='FINISHED'&&valid(m.score?.home)&&valid(m.score?.away);
+}
+function isCompleteOrPast(m){return hasFinalScore(m)}
+function awaitingResult(m,now=Date.now()){
+  if(m?.status==='LIVE'||(m?.status==='FINISHED'&&!hasFinalScore(m)))return true;
+  const t=kickMs(m);
+  return m?.status==='UPCOMING'&&t>0&&t<=now&&!kickoffTimeTbd(m);
+}
+function hasTeams(m){return !!(m?.home?.name?.trim()&&m?.away?.name?.trim())}
+function isVisibleUpcoming(m){return m?.status==='UPCOMING'&&!awaitingResult(m)&&hasTeams(m)}
 function fixtureSort(a,b){const o={LIVE:0,UPCOMING:1,FINISHED:2};return (o[a.status]??9)-(o[b.status]??9)||(a.kickoff||'').localeCompare(b.kickoff||'')}
 // Pure function of the name, and the fixture merge calls it millions of times
 // across a few hundred distinct schools, so the answer is kept.
@@ -543,7 +553,7 @@ function teamStandingsMeta(team,comp,opts){
 var LIVE_SCORES={};
 function liveLabel(x){if(x.s==='final')return 'Final';const p=String(x.p||'').trim().toUpperCase(),c=String(x.c||'').trim().replace(/^0(\d:)/,'$1');if(!p)return 'Live';if(/^HALF/.test(p))return 'Halftime';if(/^(END|FINAL)/.test(p))return p.charAt(0)+p.slice(1).toLowerCase();if(!c||/^0?0:00$/.test(c))return 'End '+p.toLowerCase();return p+' · '+c}
 function liveScore(m){if(!m||!m.live_id||m.status==='FINISHED'||!LIVE_SCORES)return null;const x=LIVE_SCORES[m.live_id];if(!x||!Number.isFinite(x.h)||!Number.isFinite(x.a))return null;const f=!!m.live_flip;return {home:f?x.a:x.h,away:f?x.h:x.a,final:x.s==='final',label:liveLabel(x)}}
-function scoreText(m){const L=liveScore(m);if(L)return `<span class="liveScore${L.final?' liveFinal':''}">${L.home}<span class="sep">–</span>${L.away}</span>`;if(m.status==='LIVE')return'<span class="pendingScore" aria-label="Score shown after final">—</span>';const done=m.status==='FINISHED';if(isStaleUpcoming(m))return'<span class="kick">Past kickoff</span>';return done?`${m.score?.home??'-'}<span class="sep">–</span>${m.score?.away??'-'}${m.score?.pens?`<span class="pensTag">(${m.score.pens.home}-${m.score.pens.away} pens)</span>`:''}`:`<span class="kick">${kickoffTimeTbd(m)?'Time TBA':(kickClock(m.kickoff)||'TBD')}</span>`}
+function scoreText(m){const L=liveScore(m);if(L)return `<span class="liveScore${L.final?' liveFinal':''}">${L.home}<span class="sep">–</span>${L.away}</span>`;if(awaitingResult(m))return'<span class="pendingScore" aria-label="Score shown after final">—</span>';const done=m.status==='FINISHED';if(isStaleUpcoming(m))return'<span class="kick">Past kickoff</span>';return done?`${m.score?.home??'-'}<span class="sep">–</span>${m.score?.away??'-'}${m.score?.pens?`<span class="pensTag">(${m.score.pens.home}-${m.score.pens.away} pens)</span>`:''}`:`<span class="kick">${kickoffTimeTbd(m)?'Time TBA':(kickClock(m.kickoff)||'TBD')}</span>`}
 function scorePlainText(m){const L=liveScore(m);if(L)return `${L.home}–${L.away}`;if(m?.status==='LIVE')return '—';if(isStaleUpcoming(m))return 'Past kickoff';if(m?.status==='FINISHED'){const pens=m.score?.pens?` (${m.score.pens.home}-${m.score.pens.away} pens)`:'';return `${m.score?.home??'-'}–${m.score?.away??'-'}${pens}`;}return kickClock(m?.kickoff)||'TBD';}
 function statNum(v){const m=String(v??'').match(/-?\d+(\.\d+)?/);return m?Number(m[0]):0}
 function pressure(stats,side){if(!stats)return 0;const s=stats[side]||{};return statNum(s.shots_on_target)*4+statNum(s.shots)*1.2+statNum(s.corners)*1.4+statNum(String(s.possession).replace('%',''))*.08-statNum(s.red_cards)*4}
@@ -971,17 +981,14 @@ function groupedBoardHTML(list){
     const ms=kickMs(m);
     // An unannounced kickoff belongs to its Eastern calendar date, and sits
     // after that day's timed games.
-    // Tipped off and not final yet: In play, until the score or the stale
-    // cutoff moves it to Results.
-    const started=m.status==='UPCOMING'&&ms&&ms<=now&&!kickoffTimeTbd(m);
-    const key=m.status==='LIVE'||started?'0-live':(ms?'1-'+(kickoffTimeTbd(m)?easternDayKey(ms):boardDayKey(ms)):'2-tbd');
+    const key=ms?'1-'+(kickoffTimeTbd(m)?easternDayKey(ms):boardDayKey(ms)):'2-tbd';
     if(!buckets.has(key))buckets.set(key,[]);
     buckets.get(key).push(m);
   });
   buckets.forEach(games=>games.sort((a,b)=>Number(kickoffTimeTbd(a))-Number(kickoffTimeTbd(b))));
   return [...buckets.keys()].sort().map(key=>{
     const games=buckets.get(key);
-    const label=key==='0-live'?'In play':key==='2-tbd'?'Date to be announced':boardDayLabel(key.slice(2),now);
+    const label=key==='2-tbd'?'Date to be announced':boardDayLabel(key.slice(2),now);
     return `<div class="boardHorizon"><span>${esc(label)}</span><i>${games.length} ${games.length===1?'game':'games'}</i></div>`+games.map(cardHTML).join('');
   }).join('');
 }
@@ -1130,7 +1137,7 @@ function gamesSummaryHTML(active,options={}){
   return `<section class="gamesLandingHead"><span>GAMES</span><h1>${esc(sport)}</h1></section>`
     // Home's Spotlight already leads with the game of the week (1211D); the
     // block below only stands in when the Spotlight's feed failed to load.
-    +(options.spotlight&&SPOT_FEED!==null?'':`<section class="gamesFeatured"><div class="gamesSectionHead"><span>This week's featured game</span><small>${featured?.model!=null?'Live model':'Next 7 days'}</small></div>${feature}${onlyFeatured?`<button type="button" class="gamesTextLink gamesFeaturedAll" onclick="openAllGames()">View all games <span aria-hidden="true">→</span></button>`:''}</section>`)
+    +(!featured||options.spotlight&&SPOT_FEED!==null?'':`<section class="gamesFeatured"><div class="gamesSectionHead"><span>This week's featured game</span><small>${featured?.model!=null?'Model forecast':'Next 7 days'}</small></div>${feature}${onlyFeatured?`<button type="button" class="gamesTextLink gamesFeaturedAll" onclick="openAllGames()">View all games <span aria-hidden="true">→</span></button>`:''}</section>`)
     // Home draws neither the market card grid (removed 1211N) nor the record,
     // calls and seeds row (removed 1211L), both at the owner's request: their
     // numbers live on Research, Scorecard, Results and Bracketology.
@@ -1288,7 +1295,7 @@ const SPOT_H1=`<h1 class="srOnly">Matchday Terminal: college football and basket
 function spotlightHTML(){
   // Not loaded yet: hold the banner's space so Home does not jump when it
   // arrives. Failed or empty: no banner at all, the week below leads.
-  if(SPOT_FEED===undefined)return SPOT_H1+`<section class="spot spotWaiting" aria-hidden="true"><div class="spotHero"></div></section>`;
+  if(SPOT_FEED===undefined)return SPOT_H1;
   const slides=spotlightSlides(SPOT_FEED);
   if(!slides.length)return SPOT_H1;
   const i=Math.min(SPOT_SLIDE,slides.length-1);
@@ -1354,7 +1361,7 @@ function spotlightHydrate(host){
   },8000);
 }
 function renderHome(){
-  const host=$('#view-home'),active=(DATA.matches||[]).filter(m=>!isCompleteOrPast(m)).sort(favoriteFixtureSort);
+  const host=$('#view-home'),active=(DATA.matches||[]).filter(isVisibleUpcoming).sort(favoriteFixtureSort);
   // The week's count strip (games, market gaps, graded picks) gave way to the
   // Spotlight in 1211C; those numbers live on Games and the Scorecard.
   host.innerHTML=spotlightHTML()
@@ -1830,7 +1837,7 @@ function homeYourTeamData(){
     const cards=next.map(p=>{
       const opp=homeSame(p.home,name)?p.away:p.home,mkt=homeNum(p.market_pct);
       const ours=mkt==null||!p.pick_name?null:homeSame(p.pick_name,name)?mkt:100-mkt;
-      return {p,label:Date.parse(p.kickoff)<=Date.now()?'In play':'Next game',why:ours!=null&&ours>0&&ours<100?`Market gives ${esc(short)} ${modelPctLabel(ours)}.`:(p.sides?.length||p.model_pct!=null?'No market price yet.':'No model read yet.'),
+      return {p,label:Date.parse(p.kickoff)<=Date.now()?'Awaiting result':'Next game',why:ours!=null&&ours>0&&ours<100?`Market gives ${esc(short)} ${modelPctLabel(ours)}.`:(p.sides?.length||p.model_pct!=null?'No market price yet.':'No model read yet.'),
         teams:[name,opp].map(n=>({name:n,pct:p.sides?.length||p.model_pct!=null?side(p,n):null,meta:meta(n)}))};
     });
     // Games to watch: one game of each kind that applies, so the board never
@@ -2233,24 +2240,32 @@ function gameFilterBarHTML(active){
   return `<div class="modelToolbar gameFilters" role="group" aria-label="Filter games">${chips}${select}</div>`;
 }
 let boardTipTimer;
-function renderMatches(){const M=DATA.matches||[];
+function scheduleBoardChange(matches){
   clearTimeout(boardTipTimer);
-  const basketball=currentSportKey()==='ncaam';
   const now=Date.now();
-  // One sport's full schedule, in kickoff order with favorites pinned. The
-  // horizon headings below (In play / Today / This week) do the work the old
-  // merged board needed a watchability ranking for: a long schedule stays
-  // readable because it is grouped by when it happens, not trimmed.
+  const next=matches.reduce((t,m)=>m.status==='UPCOMING'&&!kickoffTimeTbd(m)&&kickMs(m)>now?Math.min(t,kickMs(m)):t,Infinity);
+  if(Number.isFinite(next))boardTipTimer=setTimeout(()=>{
+    invalidateViewStamps();
+    if(VIEW==='matches'||VIEW==='pending')paintCurrentView();
+  },Math.min(2147483647,Math.max(1,next-now+1)));
+}
+function renderPending(){
+  const games=DATA.matches||[],now=Date.now();
+  scheduleBoardChange(games);
+  const waiting=games.filter(m=>hasTeams(m)&&awaitingResult(m,now)).sort((a,b)=>kickMs(b)-kickMs(a));
+  const rows=waiting.map(m=>{
+    const scheduled=kickMs(m)&&!kickoffTimeTbd(m)?new Date(m.kickoff).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+    const side=team=>`<span class="pendingTeam">${teamMarkHTML(team)}<strong>${esc(team.name)}</strong></span>`;
+    return `<li>${side(m.away)}<span class="pendingAt">at</span>${side(m.home)}${scheduled?`<small>Scheduled · ${esc(scheduled)}</small>`:''}</li>`;
+  }).join('');
+  $('#view-pending').innerHTML='<div class="vhead">In Play · Awaiting Results</div>'+
+    (rows?`<p class="hint">Scheduled start times have passed. Games move to Results when a final score is confirmed.</p><ul class="pendingList">${rows}</ul>`:'<p class="hint">No games are awaiting results.</p>');
+}
+function renderMatches(){const M=DATA.matches||[];
+  const now=Date.now();
   GAME_TEAM_CACHE=new Map();
-  // A game stays on the board from schedule to final. Basketball used to drop
-  // a game at tipoff, but Results takes it only once final or 2.5h past tip,
-  // so a game in progress was shown nowhere. It now sits under In play.
-  const all=M.filter(m=>!isCompleteOrPast(m)).sort(favoriteFixtureSort);
-  if(basketball){
-    const tips=all.filter(m=>!kickoffTimeTbd(m)&&kickMs(m)>now).map(kickMs);
-    // Re-render at the next tip so that game moves under In play.
-    if(tips.length)boardTipTimer=setTimeout(()=>{if(VIEW==='matches')renderMatches()},Math.min(2147483647,Math.max(1,Math.min(...tips)-Date.now())));
-  }
+  const all=M.filter(isVisibleUpcoming).sort(favoriteFixtureSort);
+  scheduleBoardChange(M);
   const filterBar=gameFilterBarHTML(all);
   const active=all.filter(m=>gameMatchesFilter(m,GAME_FILTER));
   const filtered=GAME_FILTER.kind!=='all'||!!GAME_FILTER.conf;
@@ -2260,11 +2275,11 @@ function renderMatches(){const M=DATA.matches||[];
   const todayKey=boardDayKey(now);
   const dueToday=m=>{const ms=kickMs(m);return m.status==='LIVE'||(ms>0&&(ms<=now||(kickoffTimeTbd(m)?easternDayKey(ms):boardDayKey(ms))<=todayKey))};
   const shown=active.filter((m,i)=>i<MATCH_VISIBLE||dueToday(m)),remaining=Math.max(0,active.length-shown.length);
-  const missing=DATA._missing?`<div class="banner" style="grid-column:1/-1"><b>No ${esc(DATA.competition||'this sport')} data yet.</b> Fetch it once its season is available — run the matching start file (e.g. start_ucl.bat) or keep an eye out when the season begins.</div>`:'';
+  const missing=DATA._missing?`<div class="banner" style="grid-column:1/-1"><b>No ${esc(DATA.competition||'this sport')} data yet.</b> Check back when the schedule is available.</div>`:'';
   const intro=`<div class="viewIntro gamesFixtureBoard"><div><div class="vhead">Games</div></div><span>${filtered?`${active.length} of ${all.length}`:active.length} to play</span></div>`;
   const empty=filtered&&all.length
     ?`<div class="empty" style="grid-column:1/-1">No upcoming games match these filters. <button type="button" class="actionbtn" onclick="setGameFilter({kind:'all',conf:''})">Clear filters</button></div>`
-    :`<div class="empty" style="grid-column:1/-1">No upcoming matches to analyze.</div>`;
+    :`<div class="empty" style="grid-column:1/-1">No upcoming games on the published schedule.</div>`;
   const html=missing+intro+(all.length?filterBar:'')+
     (shown.length?groupedBoardHTML(shown):empty)+
     (remaining?`<div class="fixturePager"><span>Showing ${shown.length} of ${active.length} fixtures</span><button class="actionbtn" onclick="MATCH_VISIBLE=${shown.length}+FIXTURE_PAGE_SIZE;renderMatches()">Load ${Math.min(FIXTURE_PAGE_SIZE,remaining)} more</button></div>`:'');
@@ -2326,21 +2341,15 @@ function seasonFinalMatches(M){
 }
 function renderResults(){const M=DATA.matches||[];
   // Strictly by date, newest first: favourites used to float to the top, out of order.
-  const past=M.filter(isCompleteOrPast).concat(seasonFinalMatches(M)).sort((a,b)=>(b.kickoff||'').localeCompare(a.kickoff||''));
-  // Finished games lead. A game past its kickoff with no final yet is not a
-  // result: sorted by date alone, the newest of those sat above every score on
-  // the page (Build 1111D), so they follow in their own short group.
-  // Team search: a school's name, short or full, filters both groups.
+  const past=M.filter(isCompleteOrPast).concat(seasonFinalMatches(M)).filter(m=>hasTeams(m)&&hasFinalScore(m)).sort((a,b)=>(b.kickoff||'').localeCompare(a.kickoff||''));
   const q=RESULT_QUERY.trim().toLowerCase(),hit=m=>!q||[m.home?.name,m.away?.name].some(n=>String(n||'').toLowerCase().includes(q));
-  const settled=m=>m.status==='FINISHED'||isLiveFinal(m);
-  const done=past.filter(m=>settled(m)&&hit(m)),waiting=past.filter(m=>!settled(m)&&hit(m));
+  const done=past.filter(hit);
   const shown=done.slice(0,RESULT_VISIBLE),remaining=Math.max(0,done.length-shown.length);
   const typing=document.activeElement?.id==='resultsSearch',caret=typing?document.activeElement.selectionStart:null;
   $('#view-results').innerHTML=`<div class="vhead">${t('Results')}</div>`+
     `<div class="teamsTools resultsTools" style="grid-column:1/-1"><label class="teamsSearch"><span class="srOnly">Find a team's results</span><input type="search" id="resultsSearch" placeholder="Find a team" value="${esc(RESULT_QUERY)}" oninput="RESULT_QUERY=this.value;RESULT_VISIBLE=FIXTURE_PAGE_SIZE;renderResults()" autocomplete="off"></label></div>`+
     (shown.length?shown.map(m=>cardHTML(m,{hidePick:true})).join(''):`<div class="empty" style="grid-column:1/-1">${q?'No results for that team.':'No completed matches yet.'}</div>`)+
-    (remaining?`<div class="fixturePager"><span>Showing ${shown.length} of ${done.length} results</span><button class="actionbtn" onclick="RESULT_VISIBLE+=FIXTURE_PAGE_SIZE;renderResults()">Load ${Math.min(FIXTURE_PAGE_SIZE,remaining)} more</button></div>`:'')+
-    (waiting.length?`<div class="seclbl" style="grid-column:1/-1">Awaiting final score · ${waiting.length}</div>`+waiting.map(m=>cardHTML(m,{hidePick:true})).join(''):'');enhanceMatchCards($('#view-results'));
+    (remaining?`<div class="fixturePager"><span>Showing ${shown.length} of ${done.length} results</span><button class="actionbtn" onclick="RESULT_VISIBLE+=FIXTURE_PAGE_SIZE;renderResults()">Load ${Math.min(FIXTURE_PAGE_SIZE,remaining)} more</button></div>`:'');enhanceMatchCards($('#view-results'));
   if(typing){const box=$('#resultsSearch');box?.focus();if(box&&caret!=null)box.setSelectionRange(caret,caret)}}
 function groupLetter(g){return String(g||'').replace(/^Group\s*/i,'').replace(/^GROUP_/i,'').trim()}
 function cleanGroup(g){g=String(g||'').trim();if(!g)return'';if(/^GROUP_/i.test(g))return g.replace('GROUP_','Group ').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());if(/^Group\s+/i.test(g))return 'Group '+groupLetter(g).toUpperCase();return g}
@@ -2605,7 +2614,7 @@ const LEADERBOARD_URL = "https://matchday-lake-omega.vercel.app/api/leaderboard"
 // shares one upstream read) and repaint just the score lines that changed.
 // Nothing polls when no game is in play or the tab is hidden; if the relay is
 // down the cards stay exactly as they were ("score after final").
-const LIVE_URL=''; // Live scores and box scores are paused.
+const LIVE_URL=''; // No scoreboard or box-score polling.
 const LIVE_POLL_MS=30000;
 function liveSportsNeeded(now=Date.now()){
   const need=new Set();
