@@ -60,7 +60,7 @@ class MobileNavigationTests(unittest.TestCase):
         shared = {}
         for sec, v in tabs:
             shared.setdefault(sec, []).append(v)
-        self.assertEqual(shared["matches"], ["matches", "results"])
+        self.assertEqual(shared["matches"], ["matches", "pending", "results"])
         # Standings has its own link in the top bar since 1211C.
         self.assertEqual(shared["groups"], ["groups"])
         self.assertEqual(shared["standings"], ["standings"])
@@ -70,7 +70,7 @@ class MobileNavigationTests(unittest.TestCase):
         # Pick 'Em, the players directory and profiles share a button (1211Q).
         self.assertEqual(shared["community"], ["community", "players", "profile"])
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
-        self.assertIn("const NAV_SECTIONS={home:['home','reactions'],matches:['matches','results'],"
+        self.assertIn("const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],"
                       "groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],"
                       "bracket:['bracket'],community:['community','players','profile']};", core)
         # the old public names still resolve, so bookmarks keep working
