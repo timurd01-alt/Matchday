@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1213C",
+  "tag": "Fix",
+  "title": "Final-score refresh checks",
+  "items": [
+   "The final-score check looks for the existing API quota record before requesting any results. If it is unavailable, games stay under In Play · Awaiting Results."
+  ]
+ },
+ {
   "date": "Build 1213B",
   "tag": "Update",
   "title": "A separate place for games awaiting results",
