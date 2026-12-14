@@ -1,9 +1,12 @@
-name: Publish Matchday from saved results
+name: Publish Matchday and check confirmed college finals
 on:
   push:
     branches: [main]
     paths:
-      - 'updates/1213A.json'
+      - 'updates/*.json'
+      - '.github/workflows/publish-snapshot.yml'
+  schedule:
+    - cron: '17 */3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -14,6 +17,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,14 +30,62 @@ jobs:
         run: python -m unittest discover -p "test_*.py"
       - name: Check the public release notes
         run: python pipeline/build_updates.py --check
-      - name: Preserve the last published college snapshots without contacting providers
+      - name: Restore final-score quota ledger
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: provider_quota_state.json
+          key: matchday-finals-${{ github.run_id }}
+          restore-keys: matchday-finals-
+      - name: Check for a prior final-score receipt
+        id: receipt
+        run: test ! -f provider_quota_state.json || echo "present=yes" >> "$GITHUB_OUTPUT"
+      - name: Recover only the existing quota ledger on first migration
+        if: steps.receipt.outputs.present != 'yes'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .ci_fetch_state.json
+            provider_quota_state.json
+            data.json
+            data_*.json
+            odds_open*.json
+            title_open*.json
+            *_cache.json
+            odds_market_cache_*.json
+            advanced_metrics_*.json
+            ncaaf_venue_coords.json
+            market_snapshot_ledger.jsonl
+            next_task.json
+            ui_audit_report.json
+            fetch_failure_*.json
+          key: matchday-fetch-state-${{ github.run_id }}
+          restore-keys: matchday-fetch-state-
+      - name: Discard historical cache payloads and preserve the quota receipt
+        if: steps.receipt.outputs.present != 'yes'
+        run: |
+          git restore -- market_snapshot_ledger.jsonl ncaaf_venue_coords.json
+          rm -f data.json data_ncaaf.json data_ncaam.json
+      - name: Validate the existing published snapshots
         run: |
           python - <<'PY'
           from pipeline.recover_published_data import recover
-          result = recover(keys=('ncaaf', 'ncaam'))
+          result = recover(keys=('ncaaf','ncaam'))
           if result['failed']:
               raise SystemExit(result['failed'])
           PY
+      - name: Check completed games only
+        env:
+          CFBD_KEY: ${{ secrets.CFBD_KEY }}
+          CBBD_KEY: ${{ secrets.CBBD_KEY }}
+        run: python pipeline/confirmed_finals.py
+      - name: Persist the private quota receipt
+        if: always() && hashFiles('provider_quota_state.json') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          key: matchday-finals-${{ github.run_id }}-${{ github.run_attempt }}
+          path: provider_quota_state.json
+      - name: Exclude incomplete scores and paused feeds
+        run: |
           python - <<'PY'
           import json, pathlib
           for sport in ('ncaaf','ncaam'):

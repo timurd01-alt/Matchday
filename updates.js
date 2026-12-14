@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1213B",
+  "tag": "Update",
+  "title": "A separate place for games awaiting results",
+  "items": [
+   "Games now has Upcoming, In Play · Awaiting Results, and Results. The scheduled start moves a matchup out of Upcoming. Results requires a confirmed final score.",
+   "Matchday checks CollegeFootballData and CollegeBasketballData for finals on published games. Live scores, box scores, news feeds and automatic forecast updates remain paused.",
+   "Game cards leave out unavailable markets and weather. The waiting list shows the teams and scheduled start without partial scores."
+  ]
+ },
+ {
   "date": "Build 1213A",
   "tag": "Update",
   "title": "Live coverage and automatic updates paused",
