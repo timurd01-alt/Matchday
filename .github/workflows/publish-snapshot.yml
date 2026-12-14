@@ -176,6 +176,7 @@ jobs:
 
       - name: Stamp asset URLs with this commit's SHA (cache-busting)
         run: |
+          sed -i "s|href=\"legal.html\"|href=\"legal.html?v=${GITHUB_SHA::8}\"|g" _site/index.html _site/qa.html _site/roadmap.html
           sed -i "s/__BUILD__/${GITHUB_SHA::8}/g" _site/index.html
 
       - name: Strip comments from the shipped stylesheets
@@ -206,10 +207,13 @@ jobs:
           origin = 'https://matchdayterminal.com/'
           for attempt in range(8):
               try:
-                  for path, needle in [('legal.html', 'Only confirmed final scores are refreshed.'), ('index.html','In Play · Awaiting Results')]:
-                      url = origin + path + '?release=${{ github.sha }}'
+                  for path, needle in [('legal.html', 'Final scores only'), ('index.html','In Play · Awaiting Results')]:
+                      version = '?v=' + '${{ github.sha }}'[:8]
+                      url = origin + path + version
                       with urllib.request.urlopen(url, timeout=15) as response:
                           body = response.read()
+                      if path == 'index.html' and 'legal.html' + version not in body.decode('utf-8'):
+                          raise ValueError('Outdated Legal link')
                       if needle not in body.decode('utf-8'):
                           raise ValueError('Old content at ' + path)
                       print(path, 'verified:', needle, hashlib.sha256(body).hexdigest())

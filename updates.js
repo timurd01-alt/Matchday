@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1213D",
+  "tag": "Update",
+  "title": "Current and historical data sources",
+  "items": [
+   "Legal & Data now identifies which services check for final scores, what the waiting list means, and which sources supplied earlier editions."
+  ]
+ },
+ {
   "date": "Build 1213C",
   "tag": "Fix",
   "title": "Final-score refresh checks",
