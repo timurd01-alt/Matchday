@@ -117,12 +117,12 @@ class AnalysisModeTests(unittest.TestCase):
         cards = (ROOT / "app-4-features.js").read_text(encoding="utf-8")
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         # Without a live feed the card still hides a partial score...
-        self.assertIn("if(m.status==='LIVE')return'<span class=\"pendingScore\"", core)
-        self.assertIn("pending||tipPassed||live?'IN PLAY'", cards)
+        self.assertIn("if(awaitingResult(m))return'<span class=\"pendingScore\"", core)
+        self.assertIn("pending?'AWAITING RESULT'", cards)
         self.assertIn("pending?'score after final'", cards)
         # ...and with one (api/live.js, live_ids.py) the live score comes first.
         self.assertIn("function scoreText(m){const L=liveScore(m);if(L)return", core)
-        self.assertIn("const timing=live?esc(live.label):", cards)
+        self.assertNotIn("const timing=live?esc(live.label):", cards)
         self.assertIn("grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)", css)
         self.assertIn("-webkit-line-clamp:2", css)
         self.assertNotIn("liveClock(m)</div>", cards)

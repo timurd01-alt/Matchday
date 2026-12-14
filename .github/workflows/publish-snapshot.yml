@@ -34,6 +34,21 @@ jobs:
           if result['failed']:
               raise SystemExit(result['failed'])
           PY
+          python - <<'PY'
+          import json, pathlib
+          for sport in ('ncaaf','ncaam'):
+              path = pathlib.Path(f'data_{sport}.json')
+              data = json.loads(path.read_text())
+              if not data['matches']:
+                  raise SystemExit(f'Empty snapshot for {sport}')
+              data['news'] = []
+              for game in data['matches']:
+                  for field in ('live_id','live_flip','minute','watch','boxscore','playerStats','weather'):
+                      game.pop(field, None)
+                  if game.get('status') != 'FINISHED':
+                      game['score'] = {'home': None, 'away': None}
+              path.write_text(json.dumps(data))
+          PY
           python pipeline/build_cfb_snapshot.py
       - name: Assemble public site (curated allowlist only)
         run: |
