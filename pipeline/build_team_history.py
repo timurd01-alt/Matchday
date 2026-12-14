@@ -107,8 +107,7 @@ def fetch() -> None:
     for key, title in PAGES.items():
         url = "https://en.wikipedia.org/api/rest_v1/page/html/" + urllib.parse.quote(title.replace(" ", "_"), safe="")
         req = urllib.request.Request(url, headers={"User-Agent": "matchday-history-builder/1.0"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            (SRC / f"{key}.html").write_bytes(r.read())
+        raise OSError("Automated third-party collection paused for permissions review")
         print("fetched", key)
 
 

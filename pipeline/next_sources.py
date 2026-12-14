@@ -82,8 +82,7 @@ def expand(name: str) -> str:
 
 def _ncaa_get(path: str) -> dict:
     request = urllib.request.Request(NCAA_API + path, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    raise OSError("Automated third-party collection paused for permissions review")
 
 
 def _legacyfeed_event(game: dict) -> dict:

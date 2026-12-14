@@ -37,8 +37,7 @@ def _download_ncaam_rankings() -> dict:
     import next_sources
     if next_sources.enabled():
         return next_sources.cached("ap-ncaam", lambda: next_sources.rankings("ncaam"))
-    with urllib.request.urlopen(NCAAM_RANKINGS, timeout=20) as response:
-        return json.load(response)
+    raise OSError("Automated third-party collection paused for permissions review")
 
 
 def poll_period(payload: dict) -> dict:
@@ -65,8 +64,7 @@ def _download_rankings() -> dict:
     import next_sources
     if next_sources.enabled():
         return next_sources.cached("ap-ncaaf", lambda: next_sources.rankings("ncaaf"))
-    with urllib.request.urlopen(RANKINGS, timeout=20) as response:
-        return json.load(response)
+    raise OSError("Automated third-party collection paused for permissions review")
 
 
 def _team_name(team: dict) -> str:
@@ -121,8 +119,7 @@ def _download(day: dt.date) -> dict:
     if next_sources.enabled():
         return {"events": []}   # no scoreboard reconstruction: the poll comes from /rankings
     query = urllib.parse.urlencode({"dates": day.strftime("%Y%m%d"), "groups": "80", "limit": "300"})
-    with urllib.request.urlopen(f"{SCOREBOARD}?{query}", timeout=15) as response:
-        return json.load(response)
+    raise OSError("Automated third-party collection paused for permissions review")
 
 
 def extract(payloads: list[dict]) -> list[dict]:
