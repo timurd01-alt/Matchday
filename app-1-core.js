@@ -2605,7 +2605,7 @@ const LEADERBOARD_URL = "https://matchday-lake-omega.vercel.app/api/leaderboard"
 // shares one upstream read) and repaint just the score lines that changed.
 // Nothing polls when no game is in play or the tab is hidden; if the relay is
 // down the cards stay exactly as they were ("score after final").
-const LIVE_URL=LEADERBOARD_URL?LEADERBOARD_URL.replace(/\/api\/leaderboard\/?$/,'/api/live'):'';
+const LIVE_URL=''; // Live scores and box scores are paused.
 const LIVE_POLL_MS=30000;
 function liveSportsNeeded(now=Date.now()){
   const need=new Set();
@@ -2645,7 +2645,7 @@ function paintLiveScores(){
 // empty block behind.
 var LIVE_BOX={};
 // A game in progress, or any final the build linked to LegacyBoard (live_ids.py).
-function liveBoxWanted(m){return !!(m&&m.live_id&&(m.status==='FINISHED'||liveScore(m)))}
+function liveBoxWanted(m){return !!(LIVE_URL&&m&&m.live_id&&(m.status==='FINISHED'||liveScore(m)))}
 function liveBoxStats(m,b){
   const f=!!m.live_flip,h=f?b.away:b.home,a=f?b.home:b.away;
   const v=x=>x==null?'—':String(x),ma=(x,y)=>x==null||y==null?'—':`${x}-${y}`,pc=(x,y)=>x==null||!y?null:x/y;
