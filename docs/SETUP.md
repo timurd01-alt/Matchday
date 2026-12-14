@@ -20,8 +20,6 @@ Create an ignored `config_keys.py` beside `fetch_data.py` and add only the provi
 ODDS_API_KEY = "your_key"
 CFBD_KEY = "your_college_football_key"
 CBBD_KEY = "your_college_basketball_key"
-legacyodds_KEY = "your_key"           # optional fallback market context
-legacydata_KEY = "your_key"             # optional college injury overlay
 legacydata_PREGAME_ENABLED = True         # only after rights + live quota headers are verified
 ```
 

@@ -377,7 +377,11 @@ The suites most worth knowing by name when something fails:
 ## Compliance
 
 `docs/PROVIDER_COMPLIANCE.md` is the live checklist of provider terms, licensing, and attribution
-requirements. **The LegacyFeed rule is about Matchday's own requests to LegacyFeed, not about where a provider's data comes from** (owner, 2026-12-10). Matchday and TRDLab have not requested LegacyFeed since 2026-12-03 (TRDLab `FROM_LegacyFeed = False`, deploy `MATCHDAY_SOURCES: next`), with one exception: the site reads LegacyFeed's public scoreboard for the channel names behind "where to watch" (owner decision 2026-12-10, `schedule_fallback.refresh_broadcasts`). While they did, LegacyFeed could supply common-knowledge public facts only, and the data they read from LegacyFeed then keeps the "no paid tier or LegacyFeed-derived data product" condition. Data from a third-party provider (CollegeBasketballData, CollegeFootballData, the legacy-board relay, any other) is judged by that provider's own terms, even when the provider builds it from LegacyFeed: CBBD's plays and shot locations carry LegacyFeed ids, and that is CBBD's responsibility, not Matchday's. Read and follow the provider's terms; do not apply LegacyFeed's to it. Re-check it, and update its
+requirements. Owner rule (2026-12-14): Matchday and TRDLab use only providers whose terms grant
+public display rights -- CollegeFootballData, CollegeBasketballData, The Odds API, Open-Meteo,
+Wikipedia. No scraping, no unofficial endpoints or relays (LegacyFeed, LegacyBoard/legacy-board), no RSS
+headlines, no prediction markets, no injury-report collection, no team logos.
+`pipeline/licensed_sources.py` gates every publish. Re-check it, and update its
 review date, before any change to provider sourcing, data display, or redistribution. See also
 `docs/SECURITY.md` and `docs/ROTATE_KEYS.md`.
 

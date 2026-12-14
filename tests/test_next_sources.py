@@ -1,4 +1,4 @@
-"""The post-LegacyFeed sources produce exactly what the LegacyFeed paths' parsers already read."""
+"""The CFBD/CBBD ranking reads produce exactly what the poll parsers read."""
 import datetime as dt
 import json
 import os
@@ -10,33 +10,6 @@ from unittest import mock
 import ap_poll
 import cfp_poll
 import next_sources as ns
-import score_fallback
-
-
-def _ncaa_board(state="final"):
-    return {"games": [{"game": {"gameID": "77", "gameState": state, "startTimeEpoch": "1796338800",
-                                "startTime": "6:00 PM ET",
-                                "home": {"score": "72", "names": {"short": "Indiana", "full": ""}},
-                                "away": {"score": "60", "names": {"short": "Western Ill.", "full": ""}}}}]}
-
-
-class Scoreboard(unittest.TestCase):
-    def test_legacyfeed_shape_for_the_fallback_parsers(self):
-        board = ns.scoreboard("https://site.api.legacyfeed.com/.../mens-college-basketball/scoreboard?dates=20261203&groups=50",
-                              fetch=lambda path: _ncaa_board())
-        finals = score_fallback._finals(board)
-        self.assertEqual(len(finals), 1)
-        self.assertIn("westernillinois", "".join(finals[0]["away"]).replace(" ", ""))
-        self.assertEqual((finals[0]["home_score"], finals[0]["away_score"]), (72, 60))
-
-    def test_games_in_progress_are_not_finals(self):
-        board = ns.scoreboard("https://x/basketball/scoreboard?dates=20261203", fetch=lambda path: _ncaa_board("live"))
-        self.assertEqual(score_fallback._finals(board), [])
-
-    def test_off_by_default(self):
-        with mock.patch.dict(os.environ, {"MATCHDAY_SOURCES": ""}):
-            self.assertFalse(ns.enabled())
-            self.assertEqual(score_fallback._label(), score_fallback.SOURCE_LABEL)
 
 
 class Polls(unittest.TestCase):
@@ -141,8 +114,8 @@ class Polls(unittest.TestCase):
                       dt.datetime(2026, 7, 2, 12, tzinfo=dt.timezone.utc), path)
             self.assertEqual(calls, [])
 
-    def test_cfp_module_uses_the_next_path_only_when_enabled(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"MATCHDAY_SOURCES": "next"}), \
+    def test_cfp_module_reads_cfbd(self):
+        with tempfile.TemporaryDirectory() as tmp, \
                 mock.patch.object(ns, "cached", return_value={"rankings": []}) as cached:
             cfp_poll.refresh(path=Path(tmp) / "cfp.json", today=dt.date(2026, 12, 3))
             self.assertTrue(cached.called)
@@ -160,91 +133,6 @@ class RefusedRead(unittest.TestCase):
             path.write_text(json.dumps({"ap-ncaaf": {"at": "2026-11-01T00:00:00+00:00", "data": stored}}))
             sunday = dt.datetime(2026, 12, 6, 18, tzinfo=dt.timezone.utc)   # inside the release window
             self.assertEqual(ns.cached("ap-ncaaf", refused, now=sunday, path=path), stored)
-
-
-class BoxFile(unittest.TestCase):
-    def test_cbbd_rows_keep_the_legacyfeed_scripts_shape(self):
-        import basketball_research as br
-        stats = lambda pts, fgm, fga, fta, orb, drb, tov: {
-            "points": {"total": pts}, "fieldGoals": {"made": fgm, "attempted": fga},
-            "threePointFieldGoals": {"made": 5}, "freeThrows": {"attempted": fta},
-            "rebounds": {"offensive": orb, "defensive": drb, "total": orb + drb}, "turnovers": {"total": tov}, "assists": 12}
-        rows = [{"gameId": 1, "teamId": 1, "team": "Duke", "gameMinutes": 40, "startDate": "2026-11-08T00:00:00.000Z",
-                 "teamStats": stats(84, 29, 59, 20, 14, 23, 13)},
-                {"gameId": 1, "teamId": 2, "team": "Army", "gameMinutes": 40, "startDate": "2026-11-08T00:00:00.000Z",
-                 "teamStats": stats(50, 18, 52, 10, 10, 18, 24)}]
-        teams = [{"id": 1, "displayName": "Duke Blue Devils", "school": "Duke", "shortDisplayName": "Duke"},
-                 {"id": 2, "displayName": "Army Black Knights", "school": "Army", "shortDisplayName": "Army"}]
-        get = lambda provider, path, params: teams if path == "/teams" else rows
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(br, "CACHE", Path(tmp) / "b.json"):
-            cache = br.refresh_cbbd(get=get, today=dt.date(2026, 11, 9))
-        minutes, sides = cache["games"]["cbbd-1"]
-        self.assertEqual(minutes, 40)
-        self.assertEqual(sides[0][:2], ["Duke Blue Devils", 84])
-        self.assertAlmostEqual(sides[0][2], 59 - 14 + 13 + .475 * 20)
-        self.assertEqual(sides[0][3], {"fgm": 29, "fga": 59, "threes": 5, "orb": 14, "drb": 23, "turnovers": 13})
-        self.assertEqual(cache["box_averages"]["cbbd-1"][0]["rebounds"], "37")
-
-    def test_a_box_cbbd_never_filled_comes_from_ncaa_com(self):
-        import basketball_research as br
-        teams = [{"id": 1, "displayName": "Penn State Nittany Lions", "school": "Penn State", "shortDisplayName": "Penn State"},
-                 {"id": 2, "displayName": "Mississippi State Bulldogs", "school": "Mississippi State", "shortDisplayName": "Mississippi St"},
-                 {"id": 3, "displayName": "Detroit Mercy Titans", "school": "Detroit Mercy", "shortDisplayName": "Detroit Mercy"}]
-        # CBBD: the game is final with its score, but /games/teams has no box for it.
-        games = [{"id": 77, "status": "final", "startDate": "2026-11-28T00:30:00.000Z", "homeTeamId": 1,
-                  "homeTeam": "Penn State", "homePoints": 68, "awayTeamId": 2, "awayTeam": "Mississippi State", "awayPoints": 63}]
-        board = {"games": [
-            {"game": {"gameID": "6667302", "gameState": "final", "finalMessage": "FINAL",
-                      "home": {"score": "63", "names": {"short": "Mississippi St."}},
-                      "away": {"score": "68", "names": {"short": "Penn St."}}}},
-            # An exhibition LegacyBoard lists and CBBD does not: never added.
-            {"game": {"gameID": "6653175", "gameState": "final", "finalMessage": "FINAL",
-                      "home": {"score": "75", "names": {"short": "Detroit Mercy"}},
-                      "away": {"score": "82", "names": {"short": "Wayne St. (MI)"}}}}]}
-        stats = lambda fgm, fga, fta, orb, trb, tov, pts, ast, threes: {
-            "fieldGoalsMade": str(fgm), "fieldGoalsAttempted": str(fga), "freeThrowsAttempted": str(fta),
-            "offensiveRebounds": str(orb), "totalRebounds": str(trb), "turnovers": str(tov), "points": str(pts),
-            "assists": str(ast), "threePointsMade": str(threes)}
-        box = {"teamBoxscore": [{"teamId": 1967, "teamStats": stats(21, 54, 21, 12, 47, 14, 68, 15, 11)},
-                                {"teamId": 807, "teamStats": stats(20, 61, 27, 13, 37, 5, 63, 12, 6)}]}
-        calls = []
-        def fetch(path):
-            calls.append(path)
-            return box if "boxscore" in path else (board if path.endswith("2026/11/27") else {})
-        get = lambda provider, path, params: {"/teams": teams, "/games": games}.get(path, [])
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(br, "CACHE", Path(tmp) / "b.json"):
-            cache = br.refresh_cbbd(get=get, today=dt.date(2026, 11, 29), ncaa_fetch=fetch)
-        self.assertEqual(list(cache["games"]), ["cbbd-77"])
-        minutes, sides = cache["games"]["cbbd-77"]
-        self.assertEqual((minutes, sides[0][:2], sides[1][:2]),
-                         (40, ["Penn State Nittany Lions", 68], ["Mississippi State Bulldogs", 63]))
-        self.assertAlmostEqual(sides[0][2], 65.975)            # LegacyFeed's possessions for this game, exactly
-        self.assertEqual(sides[0][3], {"fgm": 21, "fga": 54, "threes": 11, "orb": 12, "drb": 35, "turnovers": 14})
-        self.assertEqual(cache["box_averages"]["cbbd-77"][1]["rebounds"], "37")
-        self.assertEqual([c for c in calls if "boxscore" in c], ["/game/6667302/boxscore"])
-
-    def test_cbbd_box_reread_is_rationed_and_the_legacyfeed_path_starts_clean(self):
-        import basketball_research as br
-        calls = []
-        def get(provider, path, params):
-            calls.append(path)
-            return [{"id": 1, "displayName": "Duke Blue Devils"}] if path == "/teams" else []
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(br, "CACHE", Path(tmp) / "b.json"):
-            Path(tmp, "b.json").write_text(json.dumps({"season_start": "2026-11-01", "source": "cbbd",
-                                                       "games": {"cbbd-1": [40, []]}, "box_averages": {}}))
-            br.refresh_cbbd(get=get, today=dt.date(2026, 11, 9))
-            self.assertEqual(calls.count("/teams"), 1)
-            n = len(calls)
-            br.refresh_cbbd(get=get, today=dt.date(2026, 11, 9))   # same box day: no calls
-            self.assertEqual(len(calls), n)
-            self.assertEqual(br._box_day(dt.datetime(2026, 12, 4, 9, 59, tzinfo=dt.timezone.utc)), "2026-12-03")
-            self.assertEqual(br._box_day(dt.datetime(2026, 12, 4, 10, 0, tzinfo=dt.timezone.utc)), "2026-12-04")
-            self.assertNotIn("teams", json.loads(Path(tmp, "b.json").read_text()))
-            # Back on LegacyFeed, CBBD-keyed games are dropped, not mixed in.
-            with mock.patch.object(br, "get", return_value={"events": []}),                     mock.patch.object(br.dt, "datetime", wraps=dt.datetime) as clock:
-                clock.now.return_value = dt.datetime(2026, 11, 9, 12, tzinfo=dt.timezone.utc)
-                br.refresh()
-            self.assertNotIn("cbbd-1", json.loads(Path(tmp, "b.json").read_text())["games"])
 
 
 if __name__ == "__main__":

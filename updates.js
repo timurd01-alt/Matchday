@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1214A",
+  "tag": "Update",
+  "title": "Licensed data sources only",
+  "items": [
+   "Every score, schedule, ranking and price now comes from a provider whose terms allow it to be shown here: CollegeFootballData, CollegeBasketballData, The Odds API, Open-Meteo and Wikipedia.",
+   "Teams are shown by name and initials. School logos are no longer displayed.",
+   "Bowl games are listed from CollegeFootballData. A few recent basketball finals return to In Play · Awaiting Results until CollegeBasketballData confirms them.",
+   "Research opens on Learn. The News page and live score coverage are gone, and the Legal & Data page lists each source and its terms."
+  ]
+ },
+ {
   "date": "Build 1213D",
   "tag": "Update",
   "title": "Current and historical data sources",

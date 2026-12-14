@@ -64,19 +64,19 @@ class MobileNavigationTests(unittest.TestCase):
         # Standings has its own link in the top bar since 1211C.
         self.assertEqual(shared["groups"], ["groups"])
         self.assertEqual(shared["standings"], ["standings"])
-        self.assertEqual(shared["news"], ["news", "learn"])
+        self.assertEqual(shared["news"], ["learn"])
         for sec in ("teams", "score", "bracket"):
             self.assertEqual(shared[sec], [sec])
         # Pick 'Em, the players directory and profiles share a button (1211Q).
         self.assertEqual(shared["community"], ["community", "players", "profile"])
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         self.assertIn("const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],"
-                      "groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],"
+                      "groups:['groups'],standings:['standings'],teams:['teams'],news:['learn'],score:['score'],"
                       "bracket:['bracket'],community:['community','players','profile']};", core)
         # the old public names still resolve, so bookmarks keep working
         self.assertIn("games:'matches'", core)
         self.assertIn("rankings:'groups'", core)
-        self.assertIn("research:'news'", core)
+        self.assertIn("research:'learn',news:'learn'", core)
 
     def test_account_menu_keeps_your_teams_and_games(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")

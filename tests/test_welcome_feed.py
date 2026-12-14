@@ -10,13 +10,6 @@ import build_welcome_feed as feed  # noqa: E402
 
 
 class WelcomeFeedTests(unittest.TestCase):
-    def test_logos_resolve_like_the_site(self):
-        tables = feed._logo_tables()
-        self.assertEqual(feed.team_identity("Georgia Bulldogs", tables), ("Georgia", "georgia.png"))
-        # A longer school name is never given a shorter school's mark.
-        self.assertNotEqual(feed.team_identity("Georgia Tech Yellow Jackets", tables)[1], "georgia.png")
-        # A name with no served logo gets none, never a guessed file.
-        self.assertEqual(feed.team_identity("Nowhere Imaginary Flyers", tables)[1], "")
 
     def test_every_logo_it_names_is_served(self):
         available, _ = feed._logo_tables()

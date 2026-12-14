@@ -22,6 +22,7 @@ discard that work or have to reproduce it.
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import sys
@@ -291,13 +292,21 @@ def cfp_bracket(entry: dict) -> list[dict]:
     ]
 
 
+def _stored(path: pathlib.Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def build(path: pathlib.Path = SNAPSHOT) -> str:
     document = trdlab_handoff.load()
     if not document:
         raise SystemExit("no TRDLab handoff found; nothing regenerated")
 
-    boxes = pathlib.Path(__file__).resolve().parent.parent / "basketball_box_totals.json"
-    blocks = ["  const MATCHDAY_BASKETBALL_BOX_TOTALS=" + (boxes.read_text(encoding="utf8") if boxes.exists() else "{}") + ";"]
+    # No licensed source supplies basketball box totals (CBBD's box endpoint is
+    # unverified), so the constant stays empty rather than read from elsewhere.
+    blocks = ["  const MATCHDAY_BASKETBALL_BOX_TOTALS={};"]
     # The browser can distinguish a current TRDLab repair layer from the
     # older quota-limited fixture payload. Without this timestamp the header
     # permanently advertised "fallback snapshot" even immediately after a
@@ -320,14 +329,18 @@ def build(path: pathlib.Path = SNAPSHOT) -> str:
     # The official poll and the model power rating are deliberately separate.
     # Refresh the former from the published AP ranks; if the network response
     # is incomplete, ap_poll keeps the last complete 1-25 snapshot.
-    poll = ap_poll.refresh()
+    # MATCHDAY_POLL_READS=0 publishes the stored polls without a provider call:
+    # the three-hourly publish cannot keep next_sources' release-window cache,
+    # so reading there would spend the shared CFBD/CBBD month on every run.
+    reads = os.environ.get("MATCHDAY_POLL_READS", "1") != "0"
+    poll = ap_poll.refresh() if reads else ap_poll.load()
     poll_rows = poll.get("rankings") or []
     rating_entry = trdlab_handoff.rankings(document, "ncaaf")
     raw_rating_rows = rating_entry.get("rankings") or []
     rating_rows = _dedupe(_rows(rating_entry), rating_entry)
     by_name = {_team_key(r.get("name")): r for r in rating_rows}
     raw_by_name = {_team_key(r.get("team_name")): r for r in raw_rating_rows}
-    committee = cfp_poll.refresh()
+    committee = cfp_poll.refresh() if reads else _stored(cfp_poll.SNAPSHOT)
     selection_rows = committee.get("rankings") or poll_rows
     bracket_rows = []
     for item in selection_rows:
@@ -377,7 +390,7 @@ def build(path: pathlib.Path = SNAPSHOT) -> str:
     # poll") because out of season the latest poll belongs to last season.
     ncaam_poll = ap_poll.refresh(ap_poll.NCAAM_SNAPSHOT,
                                  fetch_rankings=ap_poll._download_ncaam_rankings,
-                                 sport="ncaam")
+                                 sport="ncaam") if reads else ap_poll.load(ap_poll.NCAAM_SNAPSHOT)
     print(f"basketball AP poll: {ncaam_poll.get('period')} published {ncaam_poll.get('published_on')}")
     ncaam_entry = trdlab_handoff.rankings(document, "ncaam")
     ncaam_by_name = {_team_key(r.get("name")): r

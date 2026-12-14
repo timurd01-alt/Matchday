@@ -1,10 +1,16 @@
-"""Refresh only confirmed finals for published fixtures through CFBD and CBBD."""
+"""Refresh only confirmed finals for published fixtures through CFBD and CBBD.
+
+The same `/games` read also re-identifies any fixture an earlier edition listed
+from an unlicensed source (licensed_sources.relink) and saves CFBD's postseason
+rows privately for the bowl slate (bowl_slate.py). Nothing is fetched from any
+other provider."""
 from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
 
 from provider_adapters import CollegeBasketballDataAdapter, CollegeFootballDataAdapter, normalized_score
+import licensed_sources
 import provider_quota
 
 UTC = timezone.utc
@@ -49,9 +55,26 @@ def merge_finals(games, rows, sport, now):
     return count
 
 
+POSTSEASON = Path("cfbd_postseason.json")
+
+
+def postseason_due(now, path=POSTSEASON):
+    """Bowl season (December-January) needs CFBD's postseason rows once a day."""
+    if now.month not in (12, 1):
+        return False
+    try:
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        read = datetime.fromisoformat(saved["read_at"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return True
+    return now - read > timedelta(hours=20)
+
+
 def refresh(sport, data, now):
     due = [m for m in data["matches"] if pending(m, now)]
-    if not due:
+    flagged = [m for m in data["matches"] if m.get("_unlicensed")]
+    bowls = sport == "ncaaf" and postseason_due(now)
+    if not due and not flagged and not bowls:
         return 0
     provider = "cfbd" if sport == "ncaaf" else "cbbd"
     key = os.getenv(provider.upper() + "_KEY")
@@ -78,7 +101,16 @@ def refresh(sport, data, now):
     rows = adapter._get("/games", params)
     if not isinstance(rows, list):
         raise ValueError("Unexpected games response")
-    return merge_finals(due, rows, sport, now)
+    source = "CollegeFootballData" if sport == "ncaaf" else "CollegeBasketballData"
+    linked = licensed_sources.relink(flagged, rows, "cfbd" if sport == "ncaaf" else "cbbd", source)
+    if linked:
+        print(f"{sport}: {linked} fixture(s) re-identified from {source}")
+    if sport == "ncaaf":
+        POSTSEASON.write_text(json.dumps({"season": year, "read_at": now.isoformat(),
+                                          "rows": [r for r in rows if r.get("seasonType") == "postseason"]}),
+                              encoding="utf-8")
+    due = [m for m in data["matches"] if pending(m, now)]
+    return merge_finals(due, rows, sport, now) + linked
 
 
 def main():
@@ -86,15 +118,21 @@ def main():
     for sport in ("ncaaf", "ncaam"):
         path = Path(f"data_{sport}.json")
         data = json.loads(path.read_text(encoding="utf-8"))
+        cleaned = licensed_sources.sanitize(data)
+        print(f"{sport}: licensed-sources pass {cleaned}")
         try:
             changed = refresh(sport, data, now)
         except Exception as exc:
             print(f"::warning::{sport}: {type(exc).__name__}, keeping existing results")
-            continue
+            changed = 0
         print(f"{sport}: {changed} confirmed finals added")
+        dropped = licensed_sources.drop_unlicensed(data)
+        if dropped:
+            print(f"{sport}: {dropped} fixture(s) no licensed provider lists were removed")
         if changed:
             data["results_updated"] = now.isoformat()
-            path.write_text(json.dumps(data), encoding="utf-8")
+        licensed_sources.assert_clean(data, f"data_{sport}.json")
+        path.write_text(json.dumps(data), encoding="utf-8")
 
 
 if __name__ == "__main__":

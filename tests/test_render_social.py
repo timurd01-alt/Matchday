@@ -38,12 +38,6 @@ class VendoredStudio(unittest.TestCase):
         deploy = Path(".github/workflows/deploy.yml").read_text(encoding="utf-8")
         self.assertNotIn("social/studio", deploy)
 
-    def test_every_studio_team_has_artwork(self):
-        names = json.loads((STUDIO / "logo-names.json").read_text(encoding="utf-8"))
-        _script, files = render_social.logos_js(
-            content_engine.LOGO_DIR, content_engine.LOGO_OVERRIDE_DIR, names)
-        self.assertEqual(sorted(set(names) - set(files)), [])
-
 
 class Staging(unittest.TestCase):
     def setUp(self):
@@ -65,14 +59,6 @@ class Staging(unittest.TestCase):
         table = json.loads(script.split("=", 1)[1].rstrip(";\n"))
         self.assertEqual(table["iowa"], {"name": "Iowa", "src": "logos/iowa.png"})
         self.assertEqual(table["ohio"]["name"], "ohio")
-
-    def test_stage_writes_a_servable_directory(self):
-        edition = {"version": 2, "mode": "rankings"}
-        path = render_social.stage(self.root, edition)
-        for name in render_social.STUDIO_FILES + ("logos.js",):
-            self.assertTrue((self.root / name).is_file(), name)
-        self.assertEqual(json.loads(path.read_text(encoding="utf-8")), edition)
-        self.assertTrue((self.root / "logos" / "iowa.png").is_file())
 
 
 class Modes(unittest.TestCase):
