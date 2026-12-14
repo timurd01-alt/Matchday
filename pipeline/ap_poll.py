@@ -1,7 +1,8 @@
-"""Small, fail-closed AP Top 25 refresh from LegacyFeed's public scoreboard.
+"""AP Top 25 refresh from CollegeFootballData / CollegeBasketballData (next_sources).
 
-Only the published rank and team name are retained.  The raw response is never
-written, and an incomplete poll never replaces the last complete snapshot.
+Only the published rank, team name, record and previous rank are retained. The
+raw response is never written, and an incomplete poll never replaces the last
+complete snapshot.
 """
 
 from __future__ import annotations
@@ -9,42 +10,24 @@ from __future__ import annotations
 import datetime as dt
 import json
 import pathlib
-import urllib.parse
-import urllib.request
 
 
 SNAPSHOT = pathlib.Path("ap_poll_snapshot.json")
-SCOREBOARD = "https://site.api.legacyfeed.com/apis/site/v2/sports/football/college-football/scoreboard"
-# The poll itself, rather than the poll inferred from which ranked teams happen
-# to be playing. The scoreboard route below cannot see a ranked team on a bye:
-# it then holds 24 of 25 ranks, fails closed and keeps the previous week's
-# poll forever. That is what froze this snapshot on 20 September 2026. This
-# endpoint also carries each team's record and its previous rank, both of
-# which the scoreboard route had to reconstruct or borrow from elsewhere.
-RANKINGS = "https://site.api.legacyfeed.com/apis/site/v2/sports/football/college-football/rankings"
-
-# Men's college basketball has its own AP poll, published by the same public
-# rankings route. It runs on a basketball calendar: a preseason poll in
-# October, weekly polls through Selection Sunday, and one final poll after the
-# national championship, so the season is named across two years ("2025-26").
-# There is no scoreboard fallback here: that reconstruction only exists for a
-# football bye week, and out of season there are no basketball games to read.
+# Men's college basketball has its own AP poll: a preseason poll in October,
+# weekly polls through Selection Sunday, and one final poll after the national
+# championship, so the season is named across two years ("2025-26").
 NCAAM_SNAPSHOT = pathlib.Path("ap_poll_ncaam_snapshot.json")
-NCAAM_RANKINGS = "https://site.api.legacyfeed.com/apis/site/v2/sports/basketball/mens-college-basketball/rankings"
 
 
 def _download_ncaam_rankings() -> dict:
     import next_sources
-    if next_sources.enabled():
-        return next_sources.cached("ap-ncaam", lambda: next_sources.rankings("ncaam"))
-    raise OSError("Automated third-party collection paused for permissions review")
+    return next_sources.cached("ap-ncaam", lambda: next_sources.rankings("ncaam"))
 
 
 def poll_period(payload: dict) -> dict:
     """Which basketball poll this is: its season and preseason/week/final.
 
-    LegacyFeed numbers the postseason poll "Week 3" of the postseason; the AP calls
-    it the final poll, and so does this page."""
+    The postseason poll is the AP's final poll, and this page calls it that."""
     polls = [r for r in (payload.get("rankings") or []) if r.get("type") == "ap"]
     if not polls:
         return {}
@@ -62,9 +45,7 @@ def poll_period(payload: dict) -> dict:
 
 def _download_rankings() -> dict:
     import next_sources
-    if next_sources.enabled():
-        return next_sources.cached("ap-ncaaf", lambda: next_sources.rankings("ncaaf"))
-    raise OSError("Automated third-party collection paused for permissions review")
+    return next_sources.cached("ap-ncaaf", lambda: next_sources.rankings("ncaaf"))
 
 
 def _team_name(team: dict) -> str:
@@ -114,43 +95,8 @@ def extract_poll(payload: dict) -> list[dict]:
     return rows
 
 
-def _download(day: dt.date) -> dict:
-    import next_sources
-    if next_sources.enabled():
-        return {"events": []}   # no scoreboard reconstruction: the poll comes from /rankings
-    query = urllib.parse.urlencode({"dates": day.strftime("%Y%m%d"), "groups": "80", "limit": "300"})
-    raise OSError("Automated third-party collection paused for permissions review")
-
-
-def extract(payloads: list[dict]) -> list[dict]:
-    by_rank: dict[int, str] = {}
-    conflicts: set[int] = set()
-    for payload in payloads:
-        for event in payload.get("events") or []:
-            for competition in event.get("competitions") or []:
-                for competitor in competition.get("competitors") or []:
-                    rank = (competitor.get("curatedRank") or {}).get("current")
-                    team = competitor.get("team") or {}
-                    name = str(team.get("displayName") or "").strip()
-                    try:
-                        rank = int(rank)
-                    except (TypeError, ValueError):
-                        continue
-                    if not 1 <= rank <= 25 or not name:
-                        continue
-                    if rank in by_rank and by_rank[rank] != name:
-                        conflicts.add(rank)
-                    by_rank[rank] = name
-    if conflicts or set(by_rank) != set(range(1, 26)):
-        return []
-    return [{"rank": rank, "name": by_rank[rank]} for rank in range(1, 26)]
-
-
 def _source_label(sport: str) -> str:
-    import next_sources
-    if next_sources.enabled():
-        return "CollegeBasketballData AP Top 25" if sport == "ncaam" else "CollegeFootballData AP Top 25"
-    return "LegacyFeed scoreboard published AP rank"
+    return "CollegeBasketballData AP Top 25" if sport == "ncaam" else "CollegeFootballData AP Top 25"
 
 
 def load(path: pathlib.Path = SNAPSHOT) -> dict:
@@ -163,13 +109,11 @@ def load(path: pathlib.Path = SNAPSHOT) -> dict:
 
 
 def refresh(path: pathlib.Path = SNAPSHOT, today: dt.date | None = None,
-            fetch=_download, fetch_rankings=_download_rankings,
+            fetch_rankings=_download_rankings,
             sport: str = "ncaaf") -> dict:
     today = today or dt.datetime.now(dt.timezone.utc).date()
     rows: list[dict] = []
     period: dict = {}
-    # Ask for the poll directly first; only reconstruct it from the scoreboard
-    # if that fails, because the reconstruction cannot see a bye week.
     try:
         payload = fetch_rankings()
         rows = extract_poll(payload)
@@ -177,16 +121,6 @@ def refresh(path: pathlib.Path = SNAPSHOT, today: dt.date | None = None,
             period = poll_period(payload)
     except (OSError, TimeoutError, ValueError, json.JSONDecodeError):
         rows = []
-    if not rows and sport == "ncaam":
-        return load(path)
-    if not rows:
-        payloads = []
-        try:
-            for offset in range(-3, 4):
-                payloads.append(fetch(today + dt.timedelta(days=offset)))
-        except (OSError, TimeoutError, ValueError, json.JSONDecodeError):
-            return load(path)
-        rows = extract(payloads)
     if not rows:
         return load(path)
     previous = load(path)
@@ -196,6 +130,11 @@ def refresh(path: pathlib.Path = SNAPSHOT, today: dt.date | None = None,
     # Re-fetching the same weekly poll must not erase the movement captured
     # when that poll first replaced its predecessor.
     if current_signature == previous_signature:
+        # The same poll confirmed by a different (licensed) source: keep the
+        # movement, but record where it now comes from.
+        if previous.get("source") != _source_label(sport):
+            previous["source"] = _source_label(sport)
+            path.write_text(json.dumps(previous, indent=2) + "\n", encoding="utf-8", newline="\n")
         return previous
     # The rankings endpoint publishes the previous rank itself, which is the
     # AP's own answer and survives a week where this file was never written.

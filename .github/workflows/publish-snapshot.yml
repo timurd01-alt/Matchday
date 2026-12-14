@@ -88,11 +88,26 @@ jobs:
           if result['failed']:
               raise SystemExit(result['failed'])
           PY
+      - name: Restore the private CFBD postseason rows
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: cfbd_postseason.json
+          key: matchday-postseason-${{ github.run_id }}
+          restore-keys: matchday-postseason-
+      # Also removes everything an unlicensed source supplied to the published
+      # payloads (pipeline/licensed_sources.py) and refuses to write one that
+      # still names such a source.
       - name: Check completed games only
         env:
           CFBD_KEY: ${{ secrets.CFBD_KEY }}
           CBBD_KEY: ${{ secrets.CBBD_KEY }}
         run: python pipeline/confirmed_finals.py
+      - name: Persist the private CFBD postseason rows
+        if: always() && hashFiles('cfbd_postseason.json') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          key: matchday-postseason-${{ github.run_id }}-${{ github.run_attempt }}
+          path: cfbd_postseason.json
       - name: Persist the private quota receipt
         if: always() && hashFiles('provider_quota_state.json') != ''
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -110,13 +125,13 @@ jobs:
                   raise SystemExit(f'Empty snapshot for {sport}')
               data['news'] = []
               for game in data['matches']:
-                  for field in ('live_id','live_flip','minute','watch','boxscore','playerStats','weather'):
+                  for field in ('live_id','live_flip','minute','watch','watch_source','boxscore','playerStats','weather'):
                       game.pop(field, None)
                   if game.get('status') != 'FINISHED':
                       game['score'] = {'home': None, 'away': None}
               path.write_text(json.dumps(data))
           PY
-          python pipeline/build_cfb_snapshot.py
+          MATCHDAY_POLL_READS=0 python pipeline/build_cfb_snapshot.py
       - name: Assemble public site (curated allowlist only)
         run: |
           rm -f config_keys.py
@@ -134,8 +149,6 @@ jobs:
           mkdir -p _site/assets/welcome _site/assets/fonts
           cp assets/welcome/college-athletes-illustrated.webp _site/assets/welcome/
           cp assets/fonts/oxanium-700.ttf assets/fonts/Oxanium-OFL.txt _site/assets/fonts/
-          mkdir -p _site/team-logos
-          cp social/logos-web/*.png _site/team-logos/
           for data_file in data_ncaaf.json data_ncaam.json; do
             comp="${data_file#data_}"
             comp="${comp%.json}"
@@ -169,10 +182,17 @@ jobs:
                   shutil.copy2(source, pathlib.Path("_site/posts") / source.name)
           EOF
           python pipeline/build_static_pages.py _site || echo "::warning::static pages were not built; the app itself is unaffected"
-          if curl --fail --silent --show-error --max-time 30 https://matchdayterminal.com/bowls_ncaaf.json -o "$RUNNER_TEMP/bowls.json" &&
-             python -c 'import json,sys; assert isinstance(json.load(open(sys.argv[1]))["games"], list)' "$RUNNER_TEMP/bowls.json"; then
-            cp "$RUNNER_TEMP/bowls.json" _site/bowls_ncaaf.json
-          fi
+          # Bowl season from CFBD's postseason rows (saved privately by
+          # confirmed_finals.py); without them the CFP tab omits the section.
+          if [ -f cfbd_postseason.json ]; then python pipeline/bowl_slate.py _site cfbd_postseason.json; fi
+          python - <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0, 'pipeline')
+          import licensed_sources
+          for path in sorted(pathlib.Path('_site').glob('*.json')):
+              licensed_sources.assert_clean(json.loads(path.read_text(encoding='utf-8')), str(path))
+          print('licensed-sources gate: every published JSON file is clean')
+          PY
 
       - name: Stamp asset URLs with this commit's SHA (cache-busting)
         run: |
@@ -207,7 +227,7 @@ jobs:
           origin = 'https://matchdayterminal.com/'
           for attempt in range(8):
               try:
-                  for path, needle in [('legal.html', 'Final scores only'), ('index.html','In Play · Awaiting Results')]:
+                  for path, needle in [('legal.html', 'Licensed sources only'), ('index.html','In Play · Awaiting Results')]:
                       version = '?v=' + '${{ github.sha }}'[:8]
                       url = origin + path + version
                       with urllib.request.urlopen(url, timeout=15) as response:

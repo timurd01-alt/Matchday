@@ -44,7 +44,25 @@ import json
 import pathlib
 from typing import Any
 
-from score_fallback import time_unknown
+
+def time_unknown(kickoff: dt.datetime | None) -> bool:
+    """True for the midnight-Eastern stamp a schedule carries before a time is set.
+
+    CFBD and CBBD both file a game whose kickoff is unannounced at 00:00
+    US Eastern on its date (05:00Z in winter, 04:00Z in summer). That is a
+    date, not a time: Alabama-Auburn on 2026-11-28 sat at 05:00Z while it was
+    played at 00:30Z the next day. Read as a time it put every such game more
+    as a time, the freshness alarm flagged each of them
+    eight hours after "kickoff" -- that morning, before it had started.
+    """
+    if kickoff is None:
+        return False
+    try:
+        from zoneinfo import ZoneInfo
+        local = kickoff.astimezone(ZoneInfo("America/New_York"))
+    except Exception:
+        return False
+    return (local.hour, local.minute, local.second) == (0, 0, 0)
 
 
 SCHEMA_VERSION = 1
@@ -303,7 +321,7 @@ def _unsettled(match: dict, now: datetime.datetime) -> bool:
     if kickoff is None:
         return False
     if time_unknown(kickoff):
-        # Only the date is known (see score_fallback.time_unknown). The game can
+        # Only the date is known (see time_unknown above). The game can
         # tip any time that day, so the grace runs from the day's end, not from
         # its first minute.
         kickoff += datetime.timedelta(days=1)

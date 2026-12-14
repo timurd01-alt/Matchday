@@ -3,8 +3,6 @@ matchday fetcher  (v5)
 ----------------------
   College data APIs  -> NCAAF/NCAAM schedules + tables (shared free key)
   The Odds API       -> pregame market odds           (required key)
-  LegacyData       -> dormant pregame overlay        (trial/licensed key)
-  LegacyOdds     -> fallback market context        (licensed key)
 
 College football and men's college basketball are the only competitions.
 
@@ -37,7 +35,7 @@ import refresh_ncaaf_venues
 from provider_adapters import (ProviderError,
                                CollegeBasketballDataAdapter,
                                CollegeFootballDataAdapter,
-                               LegacyDataAdapter, LegacyOddsAdapter, normalized_score,
+                               normalized_score,
                                season_form_from_matches, blend_season_history)
 
 # Windows terminals default to a legacy codec that crashes on characters like the
@@ -65,21 +63,6 @@ except Exception as _cfg_err:
         print("!! watch for config_keys.py.txt or config_keys(3).py) and that it sits")
         print("!! in the repository root, not in pipeline/.\n")
     ODDS_API_KEY = "PASTE_ODDS_API_KEY_IN_config_keys.py"
-try:
-    from config_keys import legacydata_KEY
-except Exception:
-    legacydata_KEY = os.environ.get("legacydata_KEY", "")
-try:
-    from config_keys import legacydata_PREGAME_ENABLED
-except Exception:
-    legacydata_PREGAME_ENABLED = os.environ.get("legacydata_PREGAME_ENABLED", "")
-legacydata_PREGAME_ENABLED = str(legacydata_PREGAME_ENABLED).lower() in {
-    "1", "true", "yes", "on"
-}
-try:
-    from config_keys import legacyodds_KEY
-except Exception:
-    legacyodds_KEY = os.environ.get("legacyodds_KEY", "")
 try:
     from config_keys import CFBD_KEY, CBBD_KEY
 except Exception:
@@ -147,9 +130,7 @@ def _competition_state(key):
         "ODDS_URL": (f"https://api.the-odds-api.com/v4/sports/{comp['odds']}/odds/"
                      "?regions=us&markets=h2h&oddsFormat=decimal"),
         "ODDS_CACHE_FILE": f"odds_market_cache_{low}.json",
-        "legacydata_PREGAME_CACHE_FILE": f"legacydata_pregame_{low}_cache.json",
         "PREGAME_CONTEXT_CACHE_FILE": f"pregame_{low}_cache.json",
-        "legacyodds_CACHE_FILE": f"legacyodds_{low}_cache.json",
         "OPEN_FILE": f"odds_open_{low}.json",          # first-seen ("opening") odds
         "_news_term": NEWS_TERMS.get(key, comp["label"]),
     }
@@ -190,27 +171,8 @@ def competition(key):
 
 ODDS_FREE_QUOTA_URL = "https://api.the-odds-api.com/v4/sports/?apiKey="
 PREGAME_ODDS_WINDOW_HOURS = 24
-UA = {"User-Agent": "Mozilla/5.0 (matchday-terminal)"}
+UA = {"User-Agent": "Matchday/1.0 (https://matchdayterminal.com)"}
 
-legacydata_PREGAME_CACHE_MIN = 15
-legacydata_PREGAME_STALE_MAX_HOURS = 6
-# The free plan is capped at 2,500 returned objects per month across seven
-# Matchday competitions. One request per competition per day, capped at eight
-# events, remains inside that budget; hourly odds polling would not.
-legacyodds_CACHE_MIN = 1440
-# Ceiling above is wall-clock only, and the cached rows are keyed by the
-# fixture ids that were inside the 36h window when it was written. That set
-# rolls forward continuously in a league that plays daily, so a fixture
-# entering the window after the write found no row and got no market for up
-# to a full day -- while the age check still reported the cache fresh and
-# suppressed the request that would have covered it. Measured live
-# 2026-08-20: zero markets on all 195 upcoming MLB fixtures with the
-# overlay reporting "local cache". This floor lets an uncovered near-term
-# fixture force one refresh, at most doubling a spend currently running at
-# 218 of 2,500 monthly objects.
-legacyodds_REFRESH_MIN = 720
-legacyodds_STALE_MAX_HOURS = 30
-legacyodds_WINDOW_HOURS = 36
 
 DIAG = []
 _ODDS_CACHE = {"t": 0.0, "data": {}}
@@ -271,60 +233,16 @@ def _news_relevant(item):
     return any(re.search(rf"\b{re.escape(term.replace('_', ' '))}\b", text) for term in terms.split())
 
 
-def _google_news_feed(source, site, term):
-    q = urllib.parse.quote_plus(f"site:{site} {term}")
-    return source, f"https://legacynews/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
-
-
 def _build_rss_feeds(key, comp, news_term):
-    """The news feed set for one competition.
-
-    Was inline module-level code, which meant it was built once for whatever
-    competition was active at import and never rebuilt -- the one piece of
-    competition-scoped state no caller reset when switching. set_competition()
-    calls this now, so a switch takes the news feeds with it.
-    """
-    feeds = []
-    # College competitions take LegacyFeed's public college feeds and nothing else.
-    # The soccer outlets and the cross-sport LegacyNews searches below covered
-    # sports this site no longer publishes, and their college coverage arrived
-    # as general sports headlines rather than college ones.
-    #
-    # Only the headline and the link are stored (see _rss_items): no article
-    # text, no images, no bulk redistribution. LegacyFeed is credited by name on every
-    # item. See the LegacyFeed sourcing rule in PROVIDER_COMPLIANCE.md.
-    # Three outlets per sport, so diverseNews() has something to round-robin
-    # across. One feed would have made "Latest from multiple sources" a label
-    # for a single source.
-    import next_sources
-    if key == "NCAAF":
-        feeds.extend([
-            next_sources.news_feeds("NCAAF")[0] if next_sources.enabled() else
-            ("LegacyFeed College Football", "https://www.legacyfeed.com/legacyfeed/rss/ncf/news"),
-            ("LegacyNews", "https://www.legacynews/rss/headlines/college-football/"),
-            ("LegacyNews", "https://sports.legacynews.com/college-football/rss.xml"),
-        ])
-        return feeds
-    if key == "NCAAM":
-        feeds.extend([
-            next_sources.news_feeds("NCAAM")[0] if next_sources.enabled() else
-            ("LegacyFeed College Basketball", "https://www.legacyfeed.com/legacyfeed/rss/ncb/news"),
-            ("LegacyNews", "https://www.legacynews/rss/headlines/college-basketball/"),
-            ("LegacyNews", "https://sports.legacynews.com/college-basketball/rss.xml"),
-        ])
-        return feeds
-
-    for source, site in (
-        ("Reuters", "reuters.com"), ("Associated Press", "apnews.com"),
-    ):
-        feeds.append(_google_news_feed(source, site, news_term))
-    return feeds
+    """No headline feeds. Owner rule 2026-12-14: only providers whose terms grant
+    display rights; no publisher RSS feed does, so the news section is empty."""
+    return []
 
 
 # ---- apply the competition resolved at the top of the module ----------------
 # Deferred to here rather than done beside the flag parsing because
 # _competition_state() reads NEWS_TERMS and _build_rss_feeds() needs
-# _google_news_feed, both defined above. Assigned name by name rather than
+# the definitions above. Assigned name by name rather than
 # through globals().update() so every constant stays statically visible at the
 # ~50 places in this module that read one.
 _STATE = _competition_state(normalize_competition(_COMP))
@@ -332,9 +250,7 @@ COMP_KEY = _STATE["COMP_KEY"]
 COMP = _STATE["COMP"]
 ODDS_URL = _STATE["ODDS_URL"]
 ODDS_CACHE_FILE = _STATE["ODDS_CACHE_FILE"]
-legacydata_PREGAME_CACHE_FILE = _STATE["legacydata_PREGAME_CACHE_FILE"]
 PREGAME_CONTEXT_CACHE_FILE = _STATE["PREGAME_CONTEXT_CACHE_FILE"]
-legacyodds_CACHE_FILE = _STATE["legacyodds_CACHE_FILE"]
 OPEN_FILE = _STATE["OPEN_FILE"]
 _news_term = _STATE["_news_term"]
 RSS_FEEDS = _build_rss_feeds(COMP_KEY, COMP, _news_term)
@@ -344,7 +260,7 @@ def _scrub(s):
     s = re.sub(r"((?:apiKey|api_token)=)[^&\s]+", r"\1***", s, flags=re.I)
     s = re.sub(r"(X-Auth-Token['\"]?\s*[:=]\s*['\"]?)[A-Za-z0-9]+", r"\1***", s)
     s = re.sub(r"(x-apisports-key['\"]?\s*[:=]\s*['\"]?)[A-Za-z0-9]+", r"\1***", s)
-    for k in (ODDS_API_KEY, legacydata_KEY, legacyodds_KEY, CFBD_KEY, CBBD_KEY):
+    for k in (ODDS_API_KEY, CFBD_KEY, CBBD_KEY):
         if k and len(str(k)) > 8:
             s = s.replace(str(k), "***")
     return s
@@ -641,11 +557,6 @@ def fetch_odds():
     _ODDS_CACHE["t"] = now; _ODDS_CACHE["data"] = out
     _save_odds_market_cache()
     return out
-
-
-
-
-
 
 
 # ---- weather (Open-Meteo, keyless) --------------------------------------
@@ -1188,7 +1099,7 @@ def save_pregame_snapshots(matches, path=None, now=None):
     return len(fixtures)
 
 
-# -------- LegacyFeed news + RSS feeds (keyless) : diverse updates --------------
+# -------- news helpers (no feeds are collected; see _build_rss_feeds) --------
 def _news_datetime(value):
     text = str(value or "").strip()
     if not text:
@@ -1353,73 +1264,9 @@ def _balanced_news(items, limit=48):
 
 
 def fetch_news():
-    now = time.time()
-    if now - _NEWS_CACHE["t"] < NEWS_CACHE_MIN * 60 and _NEWS_CACHE["data"]:
-        return _NEWS_CACHE["data"]
+    """Headlines are no longer collected (see _build_rss_feeds)."""
+    return []
 
-    items, seen = [], set()
-
-    def add_item(item):
-        if not item.get("headline") or not _news_is_fresh(item):
-            return False
-        item = dict(item)
-        if not _news_relevant(item):
-            return False
-        item["source"] = _source_label(item)
-        item.setdefault("competition", COMP_KEY)
-        item.setdefault("sport", COMP["sport"])
-        k = _news_key(item)
-        if k in seen:
-            return False
-        seen.add(k)
-        items.append(item)
-        return True
-
-    # RSS + LegacyNews backups. Failures are allowed; old diverse items are merged below.
-    for feed_name, url in RSS_FEEDS:
-        try:
-            root = ET.fromstring(_get_text(url, UA)); n = 0
-            entries = [el for el in root.iter() if _tag(el) in ("item", "entry")]
-            candidates = []
-            for it in entries:
-                title = _child_text(it, "title")
-                if not title:
-                    continue
-                src = _source_from_entry(it, feed_name)
-                desc = _child_text(it, "description", "summary", "content")
-                pub = _child_text(it, "pubDate", "published", "updated")
-                candidates.append({"headline": _clean(title),
-                                   "desc": _clean(desc)[:180],
-                                   "published": _rfc_iso(pub) or pub,
-                                   "link": _entry_link(it),
-                                   "source": src,
-                                   "feed": feed_name})
-            # Some search feeds return evergreen/archive pages ahead of recent
-            # reporting. Sort first, then apply the six-item publisher cap.
-            for candidate in sorted(candidates, key=_news_sort_key, reverse=True):
-                ok = add_item(candidate)
-                n += 1 if ok else 0
-                if n >= 6:
-                    break
-            DIAG.append(f"news {feed_name}: {n}")
-        except Exception as e:
-            DIAG.append(f"news {feed_name}: FAILED — {e}")
-
-    previous = _load_previous_news()
-    current_sources = {_source_label(x) for x in items if x.get("headline")}
-    previous_sources = {_source_label(x) for x in previous if x.get("headline")}
-
-    # Carry prior headlines only when the current refresh genuinely lacks
-    # source coverage. Fresh multi-source results must replace the old batch.
-    if len(current_sources) <= 1 and len(previous_sources) > 1:
-        DIAG.append("news: RSS returned one source; preserved previous diverse feed")
-        merged = _balanced_news(items + previous, limit=48)
-    else:
-        merged = _balanced_news(items, limit=48)
-
-    DIAG.append("news sources: " + ", ".join(sorted({_source_label(x) for x in merged})[:12]))
-    _NEWS_CACHE["t"] = now; _NEWS_CACHE["data"] = merged
-    return merged
 
 # -------------------------------------------------------------------------
 
@@ -1563,9 +1410,9 @@ def fetch_college_bundle():
             else:
                 # No bundle cache either: rebuild from the last published payload
                 # rather than raising, which froze data_ncaaf.json for ten days in
-                # September 2026 (see schedule_fallback.py).
-                import schedule_fallback
-                bundle = schedule_fallback.last_good_bundle(COMP_KEY) if COMP_KEY == "NCAAF" else None
+                # September 2026 (see last_good.py).
+                import last_good
+                bundle = last_good.last_good_bundle(COMP_KEY) if COMP_KEY == "NCAAF" else None
                 if bundle is None:
                     raise
                 DIAG.append(f"{provider_name}: provider unavailable and no bundle cache; "
@@ -1582,64 +1429,6 @@ def fetch_college_bundle():
             and str(m.get("kickoff"))[:10] in {"2026-11-04", "2026-11-05"})]
 
     normalize_match_results(all_matches)
-    # A cached bundle never learns a result, and CFBD's quota can be spent for
-    # weeks. Final scores only, for fixtures already on this schedule -- see
-    # score_fallback.py and the 2026-09-12 amendment in PROVIDER_COMPLIANCE.md.
-    if COMP_KEY in ("NCAAF", "NCAAM"):
-        try:
-            import score_fallback
-            filled = score_fallback.settle(all_matches, COMP_KEY)
-            DIAG.append(f"final-score fallback: settled {filled['settled']} of "
-                        f"{filled['candidates']} past fixture(s) across {filled['days']} day(s)"
-                        + (f"; {len(filled['errors'])} day(s) failed" if filled["errors"] else ""))
-        except Exception as exc:
-            DIAG.append(f"final-score fallback: skipped ({exc})")
-        # A stale schedule also keeps the kickoff times it had when it froze --
-        # often the placeholder used before a time is announced.
-        if COMP_KEY == "NCAAF" and bundle.get("_stale"):
-            try:
-                import schedule_fallback
-                moved = schedule_fallback.refresh_kickoffs(all_matches, COMP_KEY)
-                DIAG.append(f"kickoff-time fallback: updated {moved['updated']} of "
-                            f"{moved['candidates']} upcoming fixture(s) across {moved['days']} day(s)"
-                            + (f"; {len(moved['errors'])} day(s) failed" if moved["errors"] else ""))
-            except Exception as exc:
-                DIAG.append(f"kickoff-time fallback: skipped ({exc})")
-            # A frozen schedule also never learns games scheduled after it froze --
-            # the conference championships, set only once the regular season ends.
-            try:
-                import schedule_fallback
-                added = schedule_fallback.add_missing_fixtures(
-                    all_matches, COMP_KEY, extra=bundle.get("history") or [])
-                DIAG.append(f"missing-fixture fallback: added {added['added']} game(s) "
-                            f"LegacyFeed lists that the schedule lacks across {added['days']} day(s)"
-                            + (f"; {added['skipped']} unmatched" if added["skipped"] else "")
-                            + (f"; {len(added['errors'])} day(s) failed" if added["errors"] else ""))
-            except Exception as exc:
-                DIAG.append(f"missing-fixture fallback: skipped ({exc})")
-    if COMP_KEY in ("NCAAF", "NCAAM"):
-        # Which LegacyBoard game each near-kickoff fixture is, so the browser can
-        # show its live score (live_ids.py; api/live.js). No quota.
-        try:
-            import live_ids
-            id_cache = live_ids.load_cache()
-            linked = live_ids.stamp(all_matches, COMP_KEY, cache=id_cache)
-            live_ids.save_cache(id_cache)
-            DIAG.append(f"live-score ids: linked {linked['linked']} of {linked['candidates']} "
-                        f"near-kickoff fixture(s)"
-                        + (f"; {len(linked['errors'])} board(s) failed" if linked["errors"] else ""))
-        except Exception as exc:
-            DIAG.append(f"live-score ids: skipped ({exc})")
-        # Where to watch: the channel each upcoming or live game is on, from
-        # LegacyFeed's public scoreboard (schedule_fallback.refresh_broadcasts). No quota.
-        try:
-            import schedule_fallback
-            tv = schedule_fallback.refresh_broadcasts(all_matches, COMP_KEY)
-            DIAG.append(f"where-to-watch: stamped {tv['stamped']} of {tv['candidates']} "
-                        f"fixture(s) across {tv['days']} day(s)"
-                        + (f"; {len(tv['errors'])} day(s) failed" if tv["errors"] else ""))
-        except Exception as exc:
-            DIAG.append(f"where-to-watch: skipped ({exc})")
     # Retain the complete licensed season only in memory for local aggregate
     # model training; the public dashboard still receives the bounded window.
     adapter._model_history = all_matches + list(bundle.get("history") or [])
@@ -1895,310 +1684,6 @@ def fetch_college_leaders(adapter, provider_name):
     return leaders
 
 
-def _legacydata_cache_identity(match):
-    return {
-        "fixture_id": str(match.get("id") or ""),
-        "kickoff": match.get("kickoff"),
-        "home": {"name": (match.get("home") or {}).get("name"),
-                 "code": (match.get("home") or {}).get("code")},
-        "away": {"name": (match.get("away") or {}).get("name"),
-                 "code": (match.get("away") or {}).get("code")},
-    }
-
-
-def _merge_legacydata_cached_pregame(match, row, *, stale=False):
-    """Restore cached detail while failing confirmation closed.
-
-    Confirmation survives only a fresh cache row bound to the exact fixture,
-    with both lineup sides present and (for MLB) both starting pitchers
-    explicitly confirmed. Older cache shapes remain usable as unconfirmed
-    research detail but can never open a readiness gate.
-    """
-    if not isinstance(row, dict):
-        return
-    detached = _json_safe(row)
-    exact_fixture = detached.get("fixture_identity") == _legacydata_cache_identity(match)
-    lineups = detached.get("lineups") if isinstance(detached.get("lineups"), dict) else None
-    personnel = detached.get("personnel") if isinstance(detached.get("personnel"), dict) else {}
-    schedule_matches = bool(
-        lineups and _parse_kickoff(lineups.get("scheduled_at"))
-        and _parse_kickoff(lineups.get("scheduled_at")) == _parse_kickoff(match.get("kickoff")))
-    sides_confirmed = bool(lineups and all(
-        isinstance(lineups.get(side), dict)
-        and bool((lineups.get(side) or {}).get("xi"))
-        and (lineups.get(side) or {}).get("confirmed") is True
-        for side in ("home", "away")))
-    pitchers_confirmed = True
-    if str(COMP_KEY).upper() == "MLB":
-        pitchers = personnel.get("starting_pitchers") or {}
-        pitchers_confirmed = all(
-            isinstance(pitchers.get(side), dict)
-            and pitchers[side].get("confirmed") is True
-            for side in ("home", "away"))
-    confirmed = bool(not stale and exact_fixture and schedule_matches
-                     and sides_confirmed and pitchers_confirmed)
-    if lineups:
-        lineups["confirmed"] = confirmed
-        for side in ("home", "away"):
-            if isinstance(lineups.get(side), dict):
-                lineups[side]["confirmed"] = confirmed
-                if not confirmed:
-                    for player in lineups[side].get("xi") or []:
-                        if isinstance(player, dict):
-                            player["confirmed"] = False
-        match["lineups"] = lineups
-    if personnel:
-        for key in list(personnel):
-            if key.endswith("_confirmed"):
-                personnel[key] = bool(personnel[key] and confirmed)
-        for group in ("starting_pitchers", "starting_goalies"):
-            for item in (personnel.get(group) or {}).values():
-                if isinstance(item, dict) and not confirmed:
-                    item["confirmed"] = False
-        # Merge, do not replace. This overlay runs after the LegacyOdds
-        # overlay and the bullpen-rest proxy, so assigning the cached dict
-        # wholesale silently dropped starter_candidates, market_listed_hitters
-        # and bullpen from every fixture the licensed cache also covered.
-        match.setdefault("personnel", {}).update(personnel)
-    if detached.get("injuries_shadow"):
-        match["injuries_shadow"] = detached["injuries_shadow"]
-    provenance = list(detached.get("pregame_provenance") or [])
-    provenance.append({"input": "cached_pregame_confirmation", "source": "LegacyData",
-                       "confirmed": confirmed,
-                       "status": "stale_cache" if stale else
-                                 "exact_fixture_cache" if exact_fixture else "identity_unverified_cache"})
-    match["pregame_provenance"] = provenance
-
-
-def fetch_legacydata_pregame_overlay(matches):
-    """Add licensed late information without replacing each sport's fixture feed.
-
-    Only fixtures inside 72 hours are sent through the overlay.  A normalized
-    cache avoids repeatedly spending provider quota and is safe to restore in
-    CI because it contains derived fields, never the API key.
-    """
-    if COMP_KEY not in {"NFL", "NBA", "MLB", "NHL", "NCAAF", "NCAAM"}:
-        return {"injuries": 0, "lineups": 0}
-    if not legacydata_PREGAME_ENABLED:
-        DIAG.append("pregame overlay: disabled until a live redistribution tier is confirmed")
-        return {"injuries": 0, "lineups": 0}
-    if not legacydata_KEY or "PASTE_" in str(legacydata_KEY):
-        DIAG.append("pregame overlay: LegacyData key not configured")
-        return {"injuries": 0, "lineups": 0}
-    now = datetime.datetime.now(datetime.timezone.utc)
-    near = []
-    for match in matches:
-        kickoff = _parse_kickoff(match.get("kickoff"))
-        if match.get("status") == "UPCOMING" and kickoff:
-            hours = (kickoff - now).total_seconds() / 3600
-            if 0 <= hours <= 72:
-                near.append(match)
-    if not near:
-        DIAG.append("pregame overlay: no upcoming fixture inside 72h")
-        return {"injuries": 0, "lineups": 0}
-
-    cached = None
-    cached_is_stale = False
-    try:
-        if (os.path.exists(legacydata_PREGAME_CACHE_FILE) and
-                time.time() - os.path.getmtime(legacydata_PREGAME_CACHE_FILE) <
-                legacydata_PREGAME_CACHE_MIN * 60):
-            with open(legacydata_PREGAME_CACHE_FILE, encoding="utf-8") as handle:
-                cached = json.load(handle)
-    except Exception:
-        cached = None
-    if cached is None:
-        try:
-            result = LegacyDataAdapter(legacydata_KEY, COMP_KEY).attach_pregame(near)
-            cached = {str(match.get("id")): {
-                key: match.get(key) for key in
-                ("injuries_shadow", "lineups", "personnel", "pregame_provenance")
-            } | {"fixture_identity": _legacydata_cache_identity(match)} for match in near}
-            tmp = legacydata_PREGAME_CACHE_FILE + ".tmp"
-            with open(tmp, "w", encoding="utf-8") as handle:
-                json.dump(cached, handle, ensure_ascii=False)
-            os.replace(tmp, legacydata_PREGAME_CACHE_FILE)
-            DIAG.append(f"pregame overlay: {result['injuries']} availability rows, "
-                        f"{result['lineups']} lineups")
-            for error in result.get("errors") or []:
-                DIAG.append(f"pregame overlay {error.get('input')} unavailable"
-                            f"{f' for {error.get('date')}' if error.get('date') else ''}: "
-                            f"{_scrub(error.get('error'))}")
-            return result
-        except ProviderError as exc:
-            try:
-                age_seconds = time.time() - os.path.getmtime(legacydata_PREGAME_CACHE_FILE)
-                if age_seconds > legacydata_PREGAME_STALE_MAX_HOURS * 3600:
-                    raise OSError("pregame cache exceeds bounded stale window")
-                with open(legacydata_PREGAME_CACHE_FILE, encoding="utf-8") as handle:
-                    cached = json.load(handle)
-                cached_is_stale = True
-                DIAG.append(f"pregame overlay: stale cache after provider error — {_scrub(exc)}")
-            except Exception:
-                DIAG.append(f"pregame overlay unavailable on this plan — {_scrub(exc)}")
-                return {"injuries": 0, "lineups": 0}
-    else:
-        DIAG.append("pregame overlay: local cache")
-    for match in near:
-        row = cached.get(str(match.get("id"))) if isinstance(cached, dict) else None
-        if not isinstance(row, dict):
-            continue
-        _merge_legacydata_cached_pregame(match, row, stale=cached_is_stale)
-    return {"injuries": sum(_shadow_injury_count(match) for match in near),
-            "lineups": sum(bool(match.get("lineups")) for match in near)}
-
-
-def _merge_legacyodds_overlay(match, row):
-    """Restore only normalized, non-LegacyFeed fields from the quota-saving cache."""
-    if not isinstance(row, dict):
-        return {"markets": 0, "venues": 0, "starting_pitchers": 0, "lineups": 0,
-                "starter_candidates": 0}
-    markets = venues = pitchers = lineups = candidates = 0
-    incoming = (row.get("markets") or {}).get("1x2")
-    if incoming and not (match.get("markets") or {}).get("1x2"):
-        match.setdefault("markets", {})["1x2"] = incoming
-        markets = 1
-    if row.get("venue") and not match.get("venue"):
-        match["venue"] = row["venue"]
-        venues = 1
-    cached_personnel = row.get("personnel") or {}
-    personnel = match.setdefault("personnel", {})
-    # Schema-v2 caches mislabeled prop-derived names as canonical starters and
-    # lineups. Never restore those keys, even from a bounded stale cache.
-    if cached_personnel.get("starter_candidates") and not personnel.get("starter_candidates"):
-        personnel["starter_candidates"] = cached_personnel["starter_candidates"]
-        candidates += 1
-    if cached_personnel.get("market_listed_hitters") and not personnel.get("market_listed_hitters"):
-        personnel["market_listed_hitters"] = cached_personnel["market_listed_hitters"]
-    provenance = match.setdefault("pregame_provenance", [])
-    for item in row.get("pregame_provenance") or []:
-        if item not in provenance:
-            provenance.append(item)
-    return {"markets": markets, "venues": venues,
-            "starting_pitchers": pitchers, "lineups": lineups,
-            "starter_candidates": candidates}
-
-
-def fetch_legacyodds_overlay(matches):
-    """Fill market gaps and infer MLB personnel from the licensed odds feed.
-
-    LegacyOdds is a fallback, not another hourly poll. The primary Odds
-    API remains untouched when it returned a market. MLB player props arrive
-    inside the same paid event objects, so a 24-hour normalized cache can
-    retain carefully labelled starter/active-hitter inferences without extra
-    entity spend. They are never represented as confirmed team sheets.
-    """
-    if COMP_KEY not in LegacyOddsAdapter.LEAGUES:
-        return {"markets": 0, "venues": 0}
-    if not legacyodds_KEY or "PASTE_" in str(legacyodds_KEY):
-        DIAG.append("LegacyOdds overlay: key not configured")
-        return {"markets": 0, "venues": 0}
-    now = datetime.datetime.now(datetime.timezone.utc)
-    near = []
-    for match in matches:
-        kickoff = _parse_kickoff(match.get("kickoff"))
-        if match.get("status") == "UPCOMING" and kickoff:
-            hours = (kickoff - now).total_seconds() / 3600
-            if 0 <= hours <= legacyodds_WINDOW_HOURS:
-                near.append(match)
-    targets = near if COMP_KEY == "MLB" else [
-        match for match in near if not (match.get("markets") or {}).get("1x2")]
-    if not targets:
-        DIAG.append("LegacyOdds overlay: no missing near-term market")
-        result = {"markets": 0, "venues": 0}
-        if COMP_KEY == "MLB":
-            result.update({"starting_pitchers": 0, "lineups": 0,
-                           "starter_candidates": 0})
-        return result
-
-    cached = None
-    try:
-        with open(legacyodds_CACHE_FILE, encoding="utf-8") as handle:
-            candidate = json.load(handle)
-        age = time.time() - float(candidate.get("t") or 0)
-        schema_ok = COMP_KEY != "MLB" or candidate.get("schema_ver") == 3
-        if schema_ok and age < legacyodds_CACHE_MIN * 60:
-            cached = candidate
-            rows = candidate.get("matches") or {}
-            uncovered = [match for match in targets
-                         if str(match.get("id")) not in rows]
-            if uncovered and age >= legacyodds_REFRESH_MIN * 60:
-                # Serving this cache would silently return nothing for these
-                # fixtures until the ceiling expired. Spend one request.
-                cached = None
-                DIAG.append(f"LegacyOdds overlay: cache misses "
-                            f"{len(uncovered)} near-term fixture(s); refreshing")
-    except Exception:
-        cached = None
-
-    if cached is None:
-        observed_at = now.isoformat().replace("+00:00", "Z")
-        try:
-            adapter = LegacyOddsAdapter(legacyodds_KEY, COMP_KEY)
-            venue_was_missing = {str(match.get("id")): not bool(match.get("venue"))
-                                 for match in targets}
-            events = adapter.upcoming_events(
-                observed_at,
-                (now + datetime.timedelta(hours=legacyodds_WINDOW_HOURS))
-                .isoformat().replace("+00:00", "Z"),
-            )
-            result = adapter.attach_pregame(
-                targets, events, observed_at=observed_at,
-                has_draws=bool(COMP.get("has_draws")),
-            )
-            cached = {"schema_ver": 3, "t": time.time(), "observed_at": observed_at, "matches": {
-                str(match.get("id")): {
-                    "markets": {"1x2": (match.get("markets") or {}).get("1x2")}
-                               if ((match.get("markets") or {}).get("1x2") or {}).get("source")
-                               == "LegacyOdds consensus" else {},
-                    "venue": match.get("venue") if venue_was_missing.get(str(match.get("id"))) else None,
-                    "pregame_provenance": [item for item in match.get("pregame_provenance") or []
-                                             if item.get("source") == "LegacyOdds"],
-                    "personnel": {
-                        "starter_candidates": (match.get("personnel") or {})
-                            .get("starter_candidates"),
-                        "market_listed_hitters": (match.get("personnel") or {})
-                            .get("market_listed_hitters"),
-                    },
-                } for match in targets
-            }}
-            tmp = legacyodds_CACHE_FILE + ".tmp"
-            with open(tmp, "w", encoding="utf-8") as handle:
-                json.dump(cached, handle, ensure_ascii=False)
-            os.replace(tmp, legacyodds_CACHE_FILE)
-            DIAG.append(f"LegacyOdds overlay: {result['markets']} market(s), "
-                        f"{result['venues']} venue(s), "
-                        f"{result.get('starter_candidates', 0)} starter candidate(s), "
-                        f"{result.get('lineups', 0)} inferred lineup(s), {len(events)} object(s)")
-            return result
-        except ProviderError as exc:
-            try:
-                with open(legacyodds_CACHE_FILE, encoding="utf-8") as handle:
-                    candidate = json.load(handle)
-                age = time.time() - float(candidate.get("t") or 0)
-                if COMP_KEY == "MLB" and candidate.get("schema_ver") != 3:
-                    raise OSError("LegacyOdds MLB cache predates personnel schema")
-                if age > legacyodds_STALE_MAX_HOURS * 3600:
-                    raise OSError("LegacyOdds cache exceeds bounded stale window")
-                cached = candidate
-                DIAG.append(f"LegacyOdds overlay: bounded stale cache after provider error — {_scrub(exc)}")
-            except Exception:
-                DIAG.append(f"LegacyOdds overlay unavailable — {_scrub(exc)}")
-                return {"markets": 0, "venues": 0, "starting_pitchers": 0,
-                        "lineups": 0, "starter_candidates": 0}
-    else:
-        DIAG.append("LegacyOdds overlay: local cache")
-
-    totals = {"markets": 0, "venues": 0, "starting_pitchers": 0, "lineups": 0,
-              "starter_candidates": 0}
-    rows = cached.get("matches") if isinstance(cached, dict) else {}
-    for match in targets:
-        added = _merge_legacyodds_overlay(match, (rows or {}).get(str(match.get("id"))))
-        for key in totals:
-            totals[key] += added[key]
-    return totals
-
-
 def _shadow_injury_count(match):
     details = (match.get("personnel") or {}).get("injury_details") or {}
     return sum(len(details.get(side) or []) for side in ("home", "away"))
@@ -2262,7 +1747,6 @@ def record_market_snapshots(matches):
         except (OSError, ValueError) as exc:
             DIAG.append(f"market ledger ({source}): snapshot rejected — {_scrub(exc)}")
     return total
-
 
 
 def _due_for_odds(match, now_utc=None):
@@ -2376,12 +1860,8 @@ def build():
         if rec:
             m["markets"] = rec; merged += 1
             if how == "fuzzy": fuzzy += 1
-    print("Fetching fallback market context (LegacyOdds)…")
-    fetch_legacyodds_overlay(matches)
     record_market_snapshots(matches)
 
-    print("Fetching sport-specific personnel context (LegacyData)…")
-    fetch_legacydata_pregame_overlay(matches)
 
     venue_shadow = pregame_context.derive_venue_context(matches, training_matches, COMP["sport"])
     if venue_shadow.get("matches"):

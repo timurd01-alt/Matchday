@@ -8,40 +8,31 @@ import ap_poll
 
 
 def _no_rankings():
-    """The rankings endpoint being down, so the scoreboard path is exercised."""
     raise OSError("rankings endpoint unavailable")
 
 
+def _poll(names):
+    return {"rankings": [{"type": "ap", "ranks": [
+        {"current": rank, "team": {"displayName": name}} for rank, name in enumerate(names, start=1)]}]}
+
+
 class ApPollTests(unittest.TestCase):
-    @staticmethod
-    def payload(start=1, stop=26):
-        return {"events": [{"competitions": [{"competitors": [
-            {"curatedRank": {"current": rank}, "team": {"displayName": f"Team {rank}"}}
-            for rank in range(start, stop)
-        ]}]}]}
-
-    def test_extract_requires_one_complete_unambiguous_top_25(self):
-        rows = ap_poll.extract([self.payload()])
-        self.assertEqual([row["rank"] for row in rows], list(range(1, 26)))
-        self.assertEqual(rows[0]["name"], "Team 1")
-        self.assertEqual(ap_poll.extract([self.payload(1, 25)]), [])
-
     def test_refresh_keeps_last_good_when_fetch_fails(self):
         with tempfile.TemporaryDirectory() as folder:
             path = pathlib.Path(folder) / "poll.json"
             expected = {"poll_name": "AP Top 25", "rankings": [
                 {"rank": rank, "name": f"Old {rank}"} for rank in range(1, 26)]}
             path.write_text(json.dumps(expected), encoding="utf-8")
-            def broken(_day):
-                raise OSError("offline")
-            self.assertEqual(ap_poll.refresh(path, dt.date(2026, 9, 18), broken, fetch_rankings=_no_rankings), expected)
+            self.assertEqual(ap_poll.refresh(path, dt.date(2026, 9, 18), fetch_rankings=_no_rankings), expected)
 
     def test_refresh_stores_only_normalized_poll_fields(self):
         with tempfile.TemporaryDirectory() as folder:
             path = pathlib.Path(folder) / "poll.json"
-            result = ap_poll.refresh(path, dt.date(2026, 9, 18), lambda _day: self.payload(), fetch_rankings=_no_rankings)
+            result = ap_poll.refresh(path, dt.date(2026, 9, 18),
+                                     fetch_rankings=lambda: _poll([f"Team {r}" for r in range(1, 26)]))
             self.assertEqual(result["fetched_on"], "2026-09-18")
-            self.assertNotIn("events", path.read_text(encoding="utf-8"))
+            self.assertEqual(result["source"], "CollegeFootballData AP Top 25")
+            self.assertNotIn("ranks", path.read_text(encoding="utf-8"))
 
     def test_refresh_calculates_and_preserves_weekly_movement(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -49,15 +40,13 @@ class ApPollTests(unittest.TestCase):
             previous = {"poll_name": "AP Top 25", "rankings": [
                 {"rank": rank, "name": f"Team {rank}"} for rank in range(1, 26)]}
             path.write_text(json.dumps(previous), encoding="utf-8")
-            moved = self.payload()
-            competitors = moved["events"][0]["competitions"][0]["competitors"]
-            competitors[0]["team"]["displayName"] = "Team 2"
-            competitors[1]["team"]["displayName"] = "Team 1"
-            result = ap_poll.refresh(path, dt.date(2026, 9, 19), lambda _day: moved, fetch_rankings=_no_rankings)
+            names = [f"Team {r}" for r in range(1, 26)]
+            names[0], names[1] = names[1], names[0]
+            result = ap_poll.refresh(path, dt.date(2026, 9, 19), fetch_rankings=lambda: _poll(names))
             self.assertEqual(result["rankings"][0]["previous_rank"], 2)
             self.assertEqual(result["rankings"][0]["movement"], 1)
             self.assertEqual(result["rankings"][1]["movement"], -1)
-            repeated = ap_poll.refresh(path, dt.date(2026, 9, 20), lambda _day: moved, fetch_rankings=_no_rankings)
+            repeated = ap_poll.refresh(path, dt.date(2026, 9, 20), fetch_rankings=lambda: _poll(names))
             self.assertEqual(repeated, result)
 
 
@@ -119,14 +108,6 @@ class RankingsEndpointTests(unittest.TestCase):
         self.assertEqual(row["previous_rank"], 6)
         self.assertEqual(row["movement"], 1)
 
-    def test_the_scoreboard_is_used_only_when_the_poll_is_unavailable(self):
-        with tempfile.TemporaryDirectory() as folder:
-            path = pathlib.Path(folder) / "snap.json"
-            called = []
-            ap_poll.refresh(path, dt.date(2026, 9, 18),
-                            lambda day: called.append(day) or {"events": []},
-                            fetch_rankings=lambda: self._payload())
-            self.assertEqual(called, [], "scoreboard fetched despite a complete poll")
 
 
 class NcaamApPollTests(unittest.TestCase):
@@ -160,10 +141,8 @@ class NcaamApPollTests(unittest.TestCase):
             self.assertEqual(doc["period"], "Preseason")
             self.assertTrue(all(r["movement"] is None for r in doc["rankings"]))
 
-    def test_basketball_never_falls_back_to_the_football_scoreboard(self):
-        def football(_day):
-            raise AssertionError("football scoreboard must not be read")
+    def test_basketball_failure_keeps_nothing_invented(self):
         with tempfile.TemporaryDirectory() as folder:
             path = pathlib.Path(folder) / "poll.json"
-            self.assertEqual(ap_poll.refresh(path, dt.date(2026, 9, 25), football,
+            self.assertEqual(ap_poll.refresh(path, dt.date(2026, 9, 25),
                                              fetch_rankings=_no_rankings, sport="ncaam"), {})

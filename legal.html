@@ -85,7 +85,7 @@ code{font-size:.92em;color:var(--text)}
     <span class="tag">Privacy · Terms · Sources</span>
   </header>
 
-  <p class="coverageNote"><strong>Final scores only</strong> · Updated December 14, 2026<br>Live scores and box scores are paused. <a href="#sources">See how results are confirmed</a>.</p>
+  <p class="coverageNote"><strong>Licensed sources only</strong> · Updated December 14, 2026<br>Every number here comes from Matchday's own model or from a provider whose terms allow it to be shown. <a href="#sources">See the sources</a>.</p>
   <div class="facts" aria-label="At a glance">
     <div><b>Guest access</b><span>Browse without an account</span></div>
     <div><b>No ads or trackers</b><span>Nothing is sold</span></div>
@@ -146,7 +146,7 @@ code{font-size:.92em;color:var(--text)}
         <p>Published picks reflect the information available when they were made. A final score can appear before the scorecard is graded. Football games against FCS teams and basketball games against non-Division I teams are excluded from grading.</p>
 
         <h3 id="independent">Independent</h3>
-        <p>Matchday Terminal is a non-commercial hobby project. It makes no money and has no plans to: there are no ads, subscriptions, affiliate links, paid placements or sponsorships. It is not affiliated with, sponsored by or endorsed by the NCAA, any conference, school, athlete, sportsbook or data provider, and it takes no payment to shape what it shows. Team names and logos belong to their owners and appear only to identify teams.</p>
+        <p>Matchday Terminal is a non-commercial hobby project. It makes no money and has no plans to: there are no ads, subscriptions, affiliate links, paid placements or sponsorships. It is not affiliated with, sponsored by or endorsed by the NCAA, any conference, school, athlete, sportsbook or data provider, and it takes no payment to shape what it shows. Team names belong to their owners and appear only to identify teams; no school logos are shown.</p>
         <p>Downloadable ratings and pick records reflect the date of publication. Please credit Matchday Terminal when citing its analysis. Third-party data and team marks remain subject to their owners’ terms.</p>
 
         <h3>Availability</h3>
@@ -155,28 +155,22 @@ code{font-size:.92em;color:var(--text)}
 
       <section id="sources">
         <p class="label">Data sources</p>
-        <h2>Current data sources</h2>
-        <p><strong>Only confirmed final scores are refreshed.</strong> Matchday checks CollegeFootballData and CollegeBasketballData for results of published games, subject to availability and quota. Live scores, player box scores and news updates are paused. Forecasts and standings reflect their publication dates.</p>
-        <p>After the scheduled start, a matchup appears under <strong>In Play · Awaiting Results</strong>. A delay or postponement may mean the game has not started. Matchday schedules checks every three hours for published games, starting at least two hours after the listed start. Incomplete scores stay off the Results page.</p>
-        <h3>Historical sources and credits</h3>
-        <p>Earlier editions used the sources below. Archived material can remain visible while updates are paused. Team marks are credited separately from game data.</p>
+        <h2>Where the data comes from</h2>
+        <p>Matchday uses only providers whose published terms allow their data to be shown on a website like this one. It does not scrape websites, use unofficial feeds, or republish headlines, photos or broadcast listings.</p>
         <table class="sources">
-          <thead><tr><th scope="col">Source</th><th scope="col">Material used</th><th scope="col">Notes</th></tr></thead>
+          <thead><tr><th scope="col">Source</th><th scope="col">Material used</th><th scope="col">Terms</th></tr></thead>
           <tbody>
-            <tr><td>CollegeFootballData</td><td>College football schedules, results, play-by-play, teams, conferences and venues; the AP Top 25 and College Football Playoff rankings; the 247Sports Team Talent Composite; pregame lines</td><td>Only final scores are currently checked</td></tr>
-            <tr><td>CollegeBasketballData</td><td>Men's college basketball schedules, results, box scores, rosters and teams; the AP Top 25; pregame lines</td><td>Only final scores are currently checked</td></tr>
-            <tr><td>LegacyBoard via legacy-board</td><td>Scores, game times, box scores and bowl schedules</td><td>The live relay is paused.</td></tr>
-            <tr><td>The Odds API</td><td>Historical bookmaker prices</td><td>Informational only; never redistributed as a feed</td></tr>
-            <tr><td>LegacyOdds</td><td>Historical backup prices</td><td>Shown only inside the site's own analysis</td></tr>
-            <tr><td>News outlets</td><td>Headlines from LegacyBoard, LegacyNews and LegacyNews</td><td>Headline updates are paused</td></tr>
-            <tr><td>Wikipedia</td><td>Program history facts (titles, tournament and bowl records, award winners) and bowl names, stadiums and cities</td><td>Facts only, written up in Matchday's own words; <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a></td></tr>
-            <tr><td>Open-Meteo</td><td>Game-day temperature, wind and rain chance</td><td><a href="https://open-meteo.com/" rel="noopener" target="_blank">Weather data by Open-Meteo.com</a> (CC BY 4.0)</td></tr>
-            <tr><td>School logos</td><td>Team marks next to names</td><td>Owned by each school; shown only to identify teams</td></tr>
+            <tr><td>CollegeFootballData</td><td>College football schedules, final scores, teams, conferences and venues; bowl names; the AP Top 25 and College Football Playoff rankings; the 247Sports Team Talent Composite</td><td>Via its API under its <a href="https://collegefootballdata.com/terms" rel="noopener" target="_blank">terms</a>. Data provided by CollegeFootballData.com</td></tr>
+            <tr><td>CollegeBasketballData</td><td>Men's college basketball schedules, final scores and teams; the AP Top 25</td><td>Via its API under its <a href="https://collegebasketballdata.com/terms" rel="noopener" target="_blank">terms</a>. Data provided by CollegeBasketballData.com</td></tr>
+            <tr><td>The Odds API</td><td>Bookmaker prices, shown only as the market's chance beside the model's</td><td>Via its API under its <a href="https://the-odds-api.com/terms-and-conditions.html" rel="noopener" target="_blank">terms</a>; never offered as a feed</td></tr>
+            <tr><td>Open-Meteo</td><td>Game-day temperature, wind and rain chance</td><td><a href="https://open-meteo.com/" rel="noopener" target="_blank">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener" target="_blank">CC BY 4.0</a>)</td></tr>
+            <tr><td>Wikipedia</td><td>Program history facts: titles, tournament and bowl records, award winners</td><td>Facts only, written up in Matchday's own words; <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a></td></tr>
           </tbody>
         </table>
-        <p>Matchday’s model produces the predictions and ratings. Past forecasts may include market prices. Read about the method on the <a href="qa.html">Q&amp;A page</a>.</p>
+        <p>Final scores are checked every few hours. A game moves to <strong>In Play · Awaiting Results</strong> at its scheduled start and to Results once the provider confirms the final. A delay or postponement may mean the game has not started. Matchday does not show live scores or box scores.</p>
+        <p>Matchday's own model produces every pick, win probability and power rating. The AP Top 25 and the College Football Playoff rankings are shown beside them, labeled as the polls they are. Results recorded earlier in the season are kept as Matchday's own record of final scores. How the numbers are made is explained on the <a href="qa.html">Q&amp;A page</a>.</p>
+        <p>Teams are shown by name and initials. Matchday does not display school logos or other team marks, which belong to their owners.</p>
         <p>Brackets are projections until the real field is set, and are labeled that way. A rating published before a season starts is a preseason estimate, built from last season and roster changes, and is labeled as one.</p>
-        <p>Earlier editions used LegacyFeed for scores, schedules, rankings, news headlines and broadcast listings. Historical results remain in the record.</p>
         <p>What the site can't show yet, such as play-by-play and in-game win chances, and why, is on the <a href="roadmap.html">Roadmap &amp; limits page</a>.</p>
       </section>
 

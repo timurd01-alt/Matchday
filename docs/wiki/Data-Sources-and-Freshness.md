@@ -1,14 +1,13 @@
 # Data Sources and Freshness
 
-Matchday uses provider APIs and licensed or permissively licensed datasets. Coverage differs by sport and account tier.
+Matchday uses only providers whose terms allow public display of their data:
 
-Current provider families include:
-
-- CollegeFootballData and CollegeBasketballData for NCAA data
+- CollegeFootballData and CollegeBasketballData for schedules, final scores, teams and the polls
 - The Odds API for available pregame market information
-- LegacyOdds for fallback market context
+- Open-Meteo for game-day weather (CC BY 4.0)
+- Wikipedia for program history facts (CC BY-SA 4.0)
 
-Matchday does not use LegacyFeed as a data source.
+No scraping, unofficial endpoints, RSS headlines or team logos. See docs/PROVIDER_COMPLIANCE.md.
 
 ## Refresh model
 
@@ -19,10 +18,6 @@ The Odds API is queried only for upcoming fixtures close to kickoff—currently 
 Starting lineups, injuries, and other licensed details may not exist until close to kickoff and may be unavailable on a provider's current tier.
 
 For a completed competition, Matchday may show an organizer's published Team of the Season when it can be linked and attributed directly. That editorial selection is labeled as official-source content, not model output. If neither a complete attributed selection nor enough real lineup data exists, Matchday shows the measured attacking leaders and does not call the partial list an XI.
-
-## News freshness
-
-Public news items must have a usable publication date and be no more than seven days old when the dataset is built. Undated or stale feed entries are rejected rather than presented as current coverage.
 
 ## Reading timestamps
 

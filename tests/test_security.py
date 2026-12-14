@@ -250,8 +250,8 @@ class SourceSafetyTests(unittest.TestCase):
     def test_live_scores_render_only_numbers(self):
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8", errors="replace")
         self.assertIn("!Number.isFinite(x.h)||!Number.isFinite(x.a)", core)
-        relay = (ROOT / "api" / "live.js").read_text(encoding="utf-8")
-        self.assertNotIn("fetch(", relay)
+        # The live-score relay read an unlicensed source and was removed.
+        self.assertFalse((ROOT / "api" / "live.js").exists())
 
     def test_api_dependencies_are_locked_with_hashes(self):
         import json

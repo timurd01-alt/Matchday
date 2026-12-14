@@ -42,9 +42,7 @@ def _serves(hosts, domain):
 # the fragment of the competition key each one must contain once switched.
 DERIVED_PATHS = (
     "ODDS_CACHE_FILE",
-    "legacydata_PREGAME_CACHE_FILE",
     "PREGAME_CONTEXT_CACHE_FILE",
-    "legacyodds_CACHE_FILE",
     "OPEN_FILE",
 )
 
@@ -72,16 +70,6 @@ class DerivedStateTests(unittest.TestCase):
                 fetch_data.set_competition(comp)
                 self.assertIn("regions=us&", fetch_data.ODDS_URL)
 
-    def test_the_news_feed_set_follows_the_competition(self):
-        # The one piece of competition-scoped state no caller ever reset,
-        # because it was built by inline module-level code rather than by a
-        # function anything could call again.
-        fetch_data.set_competition("NCAAM")
-        basketball = list(fetch_data.RSS_FEEDS)
-        fetch_data.set_competition("NCAAF")
-        football = list(fetch_data.RSS_FEEDS)
-        self.assertNotEqual(basketball, football)
-        self.assertTrue(_serves(_feed_hosts(football), "legacyfeed.com"))
 
     def test_switching_clears_the_previous_competitions_load_caches(self):
         fetch_data.set_competition("NCAAF")

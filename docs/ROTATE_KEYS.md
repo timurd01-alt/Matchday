@@ -5,7 +5,8 @@ exposed. Rotation = generate new key, paste into config_keys.py, done. Nothing
 else in the app changes -- the code reads keys only from that file.
 
 Matchday covers college football and men's college basketball only. The
-football-data.org, API-Football, BALLDONTLIE, Sportmonks and Big Balls keys are
+football-data.org, API-Football, BALLDONTLIE, Sportmonks, Big Balls,
+LegacyOdds and LegacyData keys are
 no longer read by anything; revoke them at the provider rather than rotating.
 
 ## 1. The Odds API  (odds)
@@ -19,15 +20,6 @@ no longer read by anything; revoke them at the provider rather than rotating.
 - Request/regenerate at https://collegefootballdata.com/key.
 - Paste the same new key into config_keys.py as both CFBD_KEY and CBBD_KEY.
 
-## 3. LegacyOdds  (fallback market context)
-- Regenerate in the LegacyOdds dashboard.
-- Paste into config_keys.py as legacyodds_KEY.
-
-## 4. LegacyData  (dormant college injury overlay)
-- Log in at https://dashboard.sportsdata.io/
-- Account/API keys -> regenerate; contact support if your plan requires them
-  to reissue it manually.
-- Paste into config_keys.py as legacydata_KEY.
 
 ## Then
 - Run one fetch (python pipeline/fetch_data.py) and confirm the diagnostics show

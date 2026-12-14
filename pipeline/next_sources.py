@@ -1,22 +1,14 @@
-"""next_sources.py -- the post-LegacyFeed sources, behind MATCHDAY_SOURCES=next.
+"""next_sources.py -- AP Top 25 and CFP rankings from CollegeFootballData / CollegeBasketballData.
 
-From 2026-12-02 the owner's rule is that data comes from CollegeFootballData /
-CollegeBasketballData, with other sources only where those two have nothing.
-Every module here produces exactly what its LegacyFeed counterpart produced, in the
-same shape, so the site's own parsers and renderers stay untouched:
+Owner rule (2026-12-02, made the only path 2026-12-14): rankings come from the
+two licensed college APIs and nothing else.
 
-- `scoreboard(url)` answers the LegacyFeed scoreboard URLs `score_fallback` and
-  `schedule_fallback` ask for, from LegacyBoard's scoreboard through the free
-  hosted legacy-board service, in LegacyFeed's response shape.
-- `rankings(sport)` / `cfp_rankings()` build LegacyFeed's rankings payload from
-  CFBD/CBBD `/rankings`, with team names from their team lists, previous rank
-  from the poll's prior week, and records from Matchday's own game archive as
-  of the poll date.
-- `news_feeds(comp)` lists LegacyBoard's RSS feeds in place of LegacyFeed's.
-
-Nothing here runs unless MATCHDAY_SOURCES=next. The default stays LegacyFeed until
-the parity check shows every tab is a one-to-one copy; then the switch makes
-this the only path and the LegacyFeed code is deleted.
+- `rankings(sport)` / `cfp_rankings()` read CFBD/CBBD `/rankings`, with team
+  names from their team lists, previous rank from the poll's prior week, and
+  records from Matchday's own game archive as of the poll date, in the payload
+  shape `ap_poll.extract_poll` reads.
+- `cached()` rations those reads to each poll's release window, because CFBD
+  and CBBD share one monthly allowance.
 """
 from __future__ import annotations
 
@@ -36,103 +28,16 @@ import pathlib
 import re
 import unicodedata
 import urllib.parse
-import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-NCAA_API = "https://legacy-board"
-USER_AGENT = "MatchdayTerminalBot/1.0 (https://matchdayterminal.com) python-urllib"
-NEWS = {
-    "NCAAF": [("LegacyBoard College Football", "https://www.legacyboard/news/football/fbs/rss.xml")],
-    "NCAAM": [("LegacyBoard Men's Basketball", "https://www.legacyboard/news/basketball-men/d1/rss.xml")],
-}
-SCORE_LABEL = "LegacyBoard scoreboard via legacy-board (final score only)"
-SCHEDULE_LABEL = "LegacyBoard scoreboard via legacy-board (schedule facts only)"
-ABBREVIATIONS = {"St.": "State", "Ill.": "Illinois", "Ky.": "Kentucky", "Mich.": "Michigan", "Fla.": "Florida",
-                 "Ga.": "Georgia", "Ariz.": "Arizona", "Ala.": "Alabama", "Tenn.": "Tennessee",
-                 "Miss.": "Mississippi", "Colo.": "Colorado", "So.": "Southern", "Caro.": "Carolina",
-                 "Mo.": "Missouri", "Ark.": "Arkansas", "La.": "Louisiana", "Tex.": "Texas",
-                 "Wash.": "Washington", "Ind.": "Indiana", "Conn.": "Connecticut", "Va.": "Virginia",
-                 "N.C.": "North Carolina"}
-
-# LegacyBoard short names that are not Matchday's name for the school and that the
-# abbreviation table cannot reach (a parenthetical, an acronym). Exact names
-# only, each read off the 2026-12-05 boards: "Miami (FL)" left the Miami v Wake
-# Forest final unsettled and failed the freshness alarm. "Miami (OH)" is
-# deliberately absent -- it is Matchday's name too.
-OUR_NAMES = {"Miami (FL)": "Miami", "St. John's (NY)": "St. John's", "Saint Mary's (CA)": "Saint Mary's",
-             "St. Thomas (MN)": "St. Thomas-Minnesota", "Queens (NC)": "Queens University",
-             "Southern California": "USC", "FIU": "Florida International", "UTRGV": "UT Rio Grande Valley",
-             "UIW": "Incarnate Word", "Penn": "Pennsylvania", "UMES": "Maryland Eastern Shore",
-             "ETSU": "East Tennessee State", "NIU": "Northern Illinois", "FGCU": "Florida Gulf Coast",
-             "IU Indy": "IU Indianapolis"}
 
 
 def enabled() -> bool:
-    return os.environ.get("MATCHDAY_SOURCES", "").strip().lower() == "next"
+    """Always on: the licensed college APIs are the only ranking source."""
+    return True
 
 
-def expand(name: str) -> str:
-    name = str(name or "")
-    for short, full in ABBREVIATIONS.items():
-        name = name.replace(short, full)
-    return re.sub(r"\s+", " ", name).strip()
-
-
-# -- scoreboard: legacy-board in LegacyFeed's shape ---------------------------------------------
-
-def _ncaa_get(path: str) -> dict:
-    request = urllib.request.Request(NCAA_API + path, headers={"User-Agent": USER_AGENT})
-    raise OSError("Automated third-party collection paused for permissions review")
-
-
-def _legacyfeed_event(game: dict) -> dict:
-    state = {"final": "post", "live": "in"}.get(str(game.get("gameState") or "").lower(), "pre")
-    start = int(game.get("startTimeEpoch") or 0)
-    when = dt.datetime.fromtimestamp(start, dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ") if start else None
-
-    def side(key: str, home_away: str) -> dict:
-        team = game.get(key) or {}
-        names = team.get("names") or {}
-        full = expand(names.get("full") or names.get("short"))
-        short = names.get("short")
-        return {"homeAway": home_away, "score": str(team.get("score") or "") or None,
-                "team": {"location": OUR_NAMES.get(short) or expand(short), "displayName": full,
-                         "shortDisplayName": expand(names.get("short"))}}
-
-    return {"id": f"ncaa-{game.get('gameID')}", "date": when,
-            "competitions": [{"date": when, "timeValid": str(game.get("startTime") or "").upper() not in {"TBA", "TBD", ""},
-                              "status": {"type": {"state": state, "completed": state == "post"}},
-                              "competitors": [side("home", "home"), side("away", "away")],
-                              "notes": [], "venue": {}}]}
-
-
-def scoreboard(url: str, fetch=_ncaa_get) -> dict:
-    """An LegacyFeed scoreboard URL answered from LegacyBoard's scoreboard."""
-    query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
-    day = (query.get("dates") or [""])[0]
-    if "basketball" in url:
-        path = f"/scoreboard/basketball-men/d1/{day[:4]}/{day[4:6]}/{day[6:8]}" if len(day) == 8 \
-            else "/scoreboard/basketball-men/d1"
-    else:
-        # LegacyBoard's football board is by week; its current week covers the
-        # fallback's useful window (the games of the last few days).
-        path = "/scoreboard/football/fbs"
-    data = fetch(path)
-    events = [_legacyfeed_event(item["game"]) for item in data.get("games") or [] if item.get("game")]
-    if len(day) == 8:
-        events = [e for e in events if (e["date"] or "")[:10].replace("-", "") == day
-                  or _eastern(e["date"]) == day]
-    return {"events": events}
-
-
-def _eastern(when: str | None) -> str:
-    if not when:
-        return ""
-    moment = dt.datetime.fromisoformat(when.replace("Z", "+00:00")) - dt.timedelta(hours=5)
-    return moment.strftime("%Y%m%d")
-
-
-# -- rankings: CFBD / CBBD in LegacyFeed's shape -----------------------------------------------
+# -- rankings: CFBD / CBBD -----------------------------------------------
 
 def _provider_get(provider: str, path: str, params: dict, tier: int | None = None) -> object:
     import provider_adapters
@@ -199,7 +104,7 @@ def _record_for(display: str, school: str, records: dict) -> str | None:
         (r for name, r in records.items() if display.startswith(name + " ")), None)
 
 
-def _legacyfeed_poll(kind: str, ranks: list[dict], previous: dict, names: dict, records: dict, *,
+def _poll_payload(kind: str, ranks: list[dict], previous: dict, names: dict, records: dict, *,
                season: dict, occurrence: str | None, date: str | None) -> dict:
     rows = []
     for r in ranks:
@@ -214,7 +119,7 @@ def _legacyfeed_poll(kind: str, ranks: list[dict], previous: dict, names: dict, 
 
 
 def rankings(sport: str, today: dt.date | None = None, get=None) -> dict:
-    """The AP poll in LegacyFeed's rankings shape (what ap_poll.extract_poll reads)."""
+    """The AP poll in the rankings shape ap_poll.extract_poll reads."""
     today = today or dt.date.today()
     get = get or _poll_get
     if sport == "ncaam":
@@ -231,7 +136,7 @@ def rankings(sport: str, today: dt.date | None = None, get=None) -> dict:
         records = archive_records("NCAAM", f"{season - 1}-{str(season)[2:]}", date or None)
         final = latest[0]
         week = f"Week {latest[1]}" if latest[1] else "Preseason"
-        return _legacyfeed_poll("ap", current, prior, names, records,
+        return _poll_payload("ap", current, prior, names, records,
                           season={"displayName": f"{season - 1}-{str(season)[2:]}", "type": {"type": 3 if final else 2}},
                           occurrence=week, date=date)
     season = today.year if today.month >= 2 else today.year - 1
@@ -244,12 +149,12 @@ def rankings(sport: str, today: dt.date | None = None, get=None) -> dict:
     current, prior = polls[-1][2], (polls[-2][2] if len(polls) > 1 else {"ranks": []})
     names = _team_names("cfbd", season, get)
     records = archive_records("NCAAF", f"{season}-{str(season + 1)[2:]}")
-    return _legacyfeed_poll("ap", current["ranks"], {r["school"]: r["rank"] for r in prior["ranks"]}, names, records,
+    return _poll_payload("ap", current["ranks"], {r["school"]: r["rank"] for r in prior["ranks"]}, names, records,
                       season={"year": season}, occurrence=None, date=None)
 
 
 def cfp_rankings(today: dt.date | None = None, get=None) -> dict:
-    """The CFP committee ranking in LegacyFeed's shape (what cfp_poll reads)."""
+    """The CFP committee ranking in the shape cfp_poll reads."""
     today = today or dt.date.today()
     get = get or _provider_get
     season = today.year if today.month >= 7 else today.year - 1
@@ -265,7 +170,7 @@ def cfp_rankings(today: dt.date | None = None, get=None) -> dict:
     published = _cfp_release(get, season, latest)
     names = _team_names("cfbd", season, get)
     records = archive_records("NCAAF", f"{season}-{str(season + 1)[2:]}", published)
-    payload = _legacyfeed_poll("cfp", poll["ranks"], previous, names, records, season={"year": season},
+    payload = _poll_payload("cfp", poll["ranks"], previous, names, records, season={"year": season},
                          occurrence=None, date=published)
     return payload
 
@@ -281,12 +186,8 @@ def _cfp_release(get, season: int, week: dict) -> str | None:
     return (last + dt.timedelta(days=(1 - last.weekday()) % 7 or 7)).isoformat()
 
 
-def news_feeds(comp: str) -> list[tuple[str, str]]:
-    return NEWS.get(comp, [])
-
-
 # -- call cadence ------------------------------------------------------------------------
-# LegacyFeed's rankings were free to ask for every hour. CFBD and CBBD share one
+# CFBD and CBBD share one
 # 1,000-call month with the engine, and a poll only changes on its release day
 # (owner, 2026-12-03): AP football Sunday, AP basketball Monday, the CFP
 # Tuesday night (US Eastern). Inside that window it is re-read every two hours;

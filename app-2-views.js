@@ -1789,8 +1789,8 @@ function rsZoomDraw(c,key,W,H,PL,PR,PT,PB,cls){
   }if(dense)logos.forEach(q=>{q.x=clampX(q.x);q.y=clampY(q.y)})}
   pts.sort((a,b)=>rank(b.p)-rank(a.p)).forEach(q=>{
     const p=q.p,data=`data-team="${esc(p.name)}" data-rank="${esc(p.row?.rank??'')}" data-conf="${esc(p.row?.conference||'')}" ${p.data}`;
-    if(q.logo){
-      const cand=teamLogoCandidates(p.name);
+    const cand=q.logo?teamLogoCandidates(p.name):[];
+    if(cand.length){
       g+=`<image class="rsZLogo" href="team-logos/${esc(cand[0]||'')}" data-fb="${esc(cand.slice(1).join('|'))}" onerror="rsZoomLogoNext(this)" x="${(q.x-L/2).toFixed(1)}" y="${(q.y-L/2).toFixed(1)}" width="${L}" height="${L}"/>`
         +`<circle class="rsZHit" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${(L/2).toFixed(1)}" ${data}></circle>`;
     }else{

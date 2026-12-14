@@ -248,7 +248,8 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertIn("host.querySelector('.newsTools')?.remove()", panels)
         self.assertIn("host.querySelector('.empty')?.remove()", panels)
 
-    def test_featured_games_are_limited_to_the_next_week_and_show_team_marks(self):
+
+    def test_featured_games_are_limited_to_the_next_week(self):
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         summary = core[core.index("function gamesSummaryHTML("):
                        core.index("function renderHome(){")]
@@ -258,30 +259,6 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertIn("featuredMatchupRead(reads)", summary)
         self.assertIn("MATCHDAY_TRDLAB_GAME_OF_THE_WEEK", core)
         self.assertIn("teamMark(m.home?.name)", core)
-        self.assertIn("teamMark(m.away?.name)", core)
-        self.assertIn("return teamMark(team?.name,extra)", core)
-        for logo in ("florida.png", "mississippiState.png", "kentucky.png",
-                     "houston.png", "duke.png", "coastalCarolina.png", "liberty.png"):
-            self.assertIn(logo, core)
-            self.assertTrue((ROOT / "social" / "logos" / logo).is_file())
-        self.assertIn("'Coastal Carolina':'coastalCarolina.png'", core)
-        self.assertIn("Liberty:'liberty.png'", core)
-        self.assertIn("function teamLogoCandidates(name)", core)
-        self.assertIn("label.startsWith(school+' ')", core)
-        self.assertIn("'Michigan State Spartans':'michiganState.png'", core)
-        self.assertIn("function teamLogoFallback(img)", core)
-        self.assertIn("ranked.sort((a,b)=>(b[0]-a[0])||(a[1]-b[1]))", core)
-        self.assertNotIn("...inferred[0]", core)
-        self.assertIn("_safeLogoSuffix(words[end])", core)
-        self.assertIn("TCU:'TCU.png'", core)
-        self.assertIn("'Oklahoma State':'OklahomaState.png'", core)
-        self.assertIn('src="team-logos/${esc(file)}"', core)
-        styles = (ROOT / "styles.css").read_text(encoding="utf-8")
-        self.assertIn(".teamMark img[hidden],.teamMark .teamMonogramText[hidden]{display:none}", styles)
-        for logo in ("temple.png", "army.png", "rutgers.png", "howard.png", "uab.png",
-                     "california.png", "wakeForest.png", "charlotte.png", "auburn.png",
-                     "vanderbilt.png", "boiseState.png", "northwestern.png"):
-            self.assertTrue((ROOT / "social" / "logos" / logo).is_file(), logo)
 
     def test_logo_list_matches_the_served_logo_folder(self):
         # Candidates are filtered to TEAM_LOGO_AVAILABLE so no page requests a
@@ -291,6 +268,8 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         listed = json.loads(re.search(r"const TEAM_LOGO_AVAILABLE=new Set\((\[.*?\])\);", core).group(1))
         served = sorted(p.name for p in (ROOT / "social" / "logos-web").glob("*.png"))
         self.assertEqual(sorted(listed), served, "regenerate TEAM_LOGO_AVAILABLE from social/logos-web")
+        # No school marks are redistributed (owner rule 2026-12-14).
+        self.assertEqual(listed, [])
         self.assertIn("return candidates.filter(f=>TEAM_LOGO_AVAILABLE.has(f));", core)
 
     def test_home_populates_market_gaps_without_a_separate_upset_card(self):
@@ -450,9 +429,6 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         # Conference tables carry no rating caption; that belongs to Power Ratings.
         self.assertNotIn("Opponent-adjusted rating and strength of schedule", panels)
         self.assertIn("sosTag", panels)
-
-
-
 
 
 def _entry(rows):
