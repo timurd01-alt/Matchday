@@ -86,3 +86,7 @@ next_sources_cache.json
 welcome_feed.json
 team_colors_wikipedia_cache.lua
 automation/hourly_refresh.log
+
+# Private game archive (CFBD/CBBD terms: no public dataset). Lives in the
+# publisher's Actions cache and on the PC; see pipeline/private_archive.py.
+archive/
