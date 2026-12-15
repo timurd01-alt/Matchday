@@ -36,14 +36,15 @@ class StoreShapeTests(unittest.TestCase):
 
     def test_profile_stats_returns_the_kept_badges(self):
         stats = _function(PROFILES, "profileStats")
-        self.assertIn("await keepBadges(db, profile.public_id, badgesFor(stats))", stats)
+        self.assertIn("await keepBadges(db, profile.public_id, computed, sharpAs)", stats)
+        self.assertIn("stats.badges = kept.badges;", stats)
 
     def test_the_store_never_deletes_and_cannot_break_a_profile(self):
         keep = _function(PROFILES, "keepBadges")
         self.assertNotIn("DELETE", keep)
         self.assertIn("ON CONFLICT DO NOTHING", keep)
         self.assertIn("catch (error)", keep)
-        self.assertIn("return computed;", keep[keep.index("catch (error)"):])
+        self.assertIn("return fallback;", keep[keep.index("catch (error)"):])
 
     def test_the_backfill_only_picks_profiles_that_earn_something(self):
         sweep = _function(PROFILES, "storeMissingBadges")
@@ -91,7 +92,7 @@ class BehaviourTests(unittest.TestCase):
 import assert from 'node:assert/strict';
 const base='file://'+process.cwd().replace(/\\/g,'/')+'/';
 const p=await import(new URL('./api/_profiles.js', base).href);
-assert.deepEqual(p.BADGE_IDS,['rookie','ten','fifty','century','two-sport','hot-hand','sharp','bracket','founder','verified']);
+assert.equal(p.BADGE_IDS.length,17);
 // A fake table: inserts never overwrite, reads return everything stored.
 function fakeDb(rows=[]){
   const db={rows,query:async(sql,args)=>{
@@ -104,20 +105,25 @@ function fakeDb(rows=[]){
   }};
   return db;
 }
-// Earned earlier, no longer awarded by today's rules: still kept.
-const db=fakeDb([{public_id:'AbCdEfGhIj',badge:'hot-hand',earned_at:5},{public_id:'AbCdEfGhIj',badge:'retired-id',earned_at:1}]);
-const kept=await p.keepBadges(db,'AbCdEfGhIj',['founder','rookie']);
-assert.deepEqual(kept,['hot-hand','rookie','founder']);
-assert.equal(kept.at(-1),'founder');
+// Old-era rows still count, mapped to their new badges, oldest first; an id
+// that is no longer awarded is dropped from view, not from the table.
+const db=fakeDb([{public_id:'AbCdEfGhIj',badge:'hot-hand',earned_at:5},{public_id:'AbCdEfGhIj',badge:'century',earned_at:6},
+  {public_id:'AbCdEfGhIj',badge:'sharp',earned_at:7},{public_id:'AbCdEfGhIj',badge:'verified',earned_at:1},{public_id:'AbCdEfGhIj',badge:'retired-id',earned_at:1}]);
+let kept=await p.keepBadges(db,'AbCdEfGhIj',['number-one','under-center'],'above-the-rim');
+assert.deepEqual(kept.badges,['pick-six','move-the-chains','above-the-rim','under-center','number-one']);
+assert.deepEqual(kept.levels,{'move-the-chains':3});
+assert.ok(db.rows.some(r=>r.badge==='verified'));
 // Second view: nothing new, same list, no duplicates.
-assert.deepEqual(await p.keepBadges(db,'AbCdEfGhIj',['rookie','founder']),['hot-hand','rookie','founder']);
+kept=await p.keepBadges(db,'AbCdEfGhIj',['under-center','number-one'],'above-the-rim');
+assert.deepEqual(kept.badges,['pick-six','move-the-chains','above-the-rim','under-center','number-one']);
 // Another profile's rows never leak in.
-assert.deepEqual(await p.keepBadges(db,'ZzZzZzZzZz',['rookie']),['rookie']);
+assert.deepEqual((await p.keepBadges(db,'ZzZzZzZzZz',['under-center'],'split-the-posts')).badges,['under-center']);
 // A broken store falls back to today's list rather than failing the profile.
 const broken={query:async()=>{throw Object.assign(new Error('down'),{code:'XX000'});}};
-assert.deepEqual(await p.keepBadges(broken,'AbCdEfGhIj',['rookie']),['rookie']);
+assert.deepEqual((await p.keepBadges(broken,'AbCdEfGhIj',['under-center','move-the-chains','move-the-chains:2'],'x')).badges,['under-center','move-the-chains']);
+assert.deepEqual((await p.keepBadges(broken,'AbCdEfGhIj',['move-the-chains','move-the-chains:2'],'x')).levels,{'move-the-chains':2});
 // A bad public id never touches the store.
-assert.deepEqual(await p.keepBadges(broken,'not an id',['ten']),['ten']);
+assert.deepEqual((await p.keepBadges(broken,'not an id',['under-center'],'x')).badges,['under-center']);
 """
         path = ROOT / "tests" / "_badge_store_check.mjs"
         path.write_text(script, encoding="utf-8")

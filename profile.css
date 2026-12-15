@@ -37,7 +37,7 @@
 .profXp i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
 .profXp em{display:block;height:100%;background:var(--signal)}
 .profXpBadge{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--faint)}
-.profXpBadge svg{width:22px;height:22px;color:var(--signal);flex:none}
+.profXpBadge img{width:26px;height:26px;object-fit:contain;flex:none}
 .profXpBadge b{color:var(--text)}
 
 .profBtn{justify-self:start;min-height:40px;padding:8px 16px;border-radius:6px;border:1px solid var(--signal);background:rgba(180,214,44,.14);color:var(--text);font:var(--fw-bold) var(--fs-sm)/1 var(--mono);cursor:pointer}
@@ -123,26 +123,47 @@
 .profFormMeta{display:flex;justify-content:space-between;margin-top:10px;font-size:var(--fs-sm);color:var(--faint)}
 .profFormMeta b{color:var(--text);font-family:var(--mono)}
 
-/* Ten badges fill whole rows: fives where the column is wide, twos where it
-   is not. Measured on the column, not the window, because the sidebar
-   takes a share of the width until 1100px. */
-.profMain{container-type:inline-size}
-.profBadges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@container (min-width:820px){.profBadges{grid-template-columns:repeat(5,minmax(0,1fr))}}
-/* Mid widths: still five a row, as icon and name only. */
-@container (min-width:520px) and (max-width:819.98px){
-  .profBadges{grid-template-columns:repeat(5,minmax(0,1fr))}
-  .profBadge{grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:6px;text-align:center}
-  .profBadge svg{grid-row:auto}
-  .profBadge small{display:none}
-}
-.profBadge{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;align-items:center;padding:9px 10px;border-radius:6px;background:rgba(255,255,255,.03);color:var(--muted)}
-.profBadge svg{grid-row:span 2;width:30px;height:30px}
-.profBadge b{font-size:var(--fs-sm);color:var(--faint)}
-.profBadge small{font-size:var(--fs-2xs);color:var(--muted)}
-.profBadge.on{background:rgba(180,214,44,.08);color:var(--signal)}
+/* Badges (Build 1215F): up to twelve chosen, so sixes, fours or threes
+   always fill whole rows. Measured on the column, not the window, because
+   the sidebar takes a share of the width until 1100px. */
+.profMain,.profBadgePick{container-type:inline-size}
+.profBadges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@container (min-width:480px){.profBadges{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (min-width:760px){.profBadges{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.profBadge{position:relative;display:grid;justify-items:center;align-content:start;gap:3px;padding:12px 6px 10px;border-radius:6px;border:1px solid transparent;background:rgba(255,255,255,.03);text-align:center;color:var(--muted)}
+.profBadge img{width:56px;height:56px;object-fit:contain;margin-bottom:4px;filter:grayscale(1) brightness(.5);opacity:.55}
+.profBadge b{font-size:var(--fs-sm);color:var(--faint);line-height:1.2}
+.profBadge small{font-size:var(--fs-2xs);color:var(--muted);line-height:1.3}
+.profBadge.on{background:rgba(180,214,44,.06);border-color:rgba(180,214,44,.16)}
+.profBadge.on img{filter:none;opacity:1}
 .profBadge.on b{color:var(--text)}
 .profBadge.on small{color:var(--faint)}
+.profCase.badges .profCaseHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profCase.badges .profCaseHead h3{margin:0;font:inherit;color:inherit;letter-spacing:inherit}
+.profCase.badges .profCaseHead h3 b{margin-left:8px;color:var(--text)}
+.profCaseLink{padding:0;background:none;border:0;font:inherit;color:var(--signal);cursor:pointer;min-height:24px;white-space:nowrap}
+.profCase.badges .profCaseHead h3 b{white-space:nowrap}
+@container (max-width:479.98px){.profCase.badges .profCaseHead h3 b{display:block;margin:4px 0 0}}
+.profCaseLink:hover{text-decoration:underline}
+/* Picker in Edit profile: earned badges are ticked on or off. */
+.profBadgePick{padding:0 16px 16px}
+.profBadgeBar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:10px}
+.profBadgeCount{font-size:var(--fs-sm);color:var(--faint)}
+.profBadgeCount b{font-family:var(--mono);color:var(--signal)}
+.profSwitch{display:inline-flex;align-items:center;gap:10px;font-size:var(--fs-sm);cursor:pointer}
+.profField .profSwitch input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0}
+.profSwitch i{position:relative;width:36px;height:20px;border-radius:10px;background:var(--line2);flex:none}
+.profSwitch i::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--faint)}
+.profSwitch input:checked+i{background:var(--signal)}
+.profSwitch input:checked+i::after{left:19px;background:var(--bg)}
+.profSwitch input:focus-visible+i{outline:2px solid var(--signal);outline-offset:2px}
+button.profBadge{font:inherit;cursor:pointer}
+.profBadge.pick:not(.on){cursor:default}
+.profBadge.sel{border-color:var(--signal);box-shadow:inset 0 0 0 1px var(--signal)}
+.profBadgeTick{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:5px;border:1px solid var(--line2)}
+.profBadge.sel .profBadgeTick{background:var(--signal);border-color:var(--signal)}
+.profBadge.sel .profBadgeTick::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.profBadges.off{opacity:.45}
 
 .profBracket,.profSoon{display:flex;align-items:center;gap:14px}
 .profBracket div,.profSoon div{display:grid;gap:3px}
@@ -164,7 +185,7 @@
 .profSideBlock h3 b{margin-left:6px;font-family:var(--mono);color:var(--faint)}
 .profSideBadges{display:flex;flex-wrap:wrap;gap:8px}
 .profSideBadge{display:grid;place-items:center;width:44px;height:44px;border-radius:6px;background:rgba(180,214,44,.1);color:var(--signal)}
-.profSideBadge svg{width:26px;height:26px}
+.profSideBadge img{width:34px;height:34px;object-fit:contain}
 .profCounts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
 .profCounts div{padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.03)}
 .profCounts dt{font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}

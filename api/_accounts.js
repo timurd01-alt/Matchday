@@ -218,6 +218,10 @@ export async function ensureSchema(db) {
         request_count INT NOT NULL
       )`);
       await db.query("CREATE INDEX IF NOT EXISTS verified_picks_graded_idx ON verified_picks(graded_at)");
+      // The two teams, saved when the pick locks (Build 1215F), so the
+      // favourite-team badges can tell which games involved a player's team.
+      await db.query("ALTER TABLE verified_picks ADD COLUMN IF NOT EXISTS home VARCHAR(80)");
+      await db.query("ALTER TABLE verified_picks ADD COLUMN IF NOT EXISTS away VARCHAR(80)");
       // CFP bracket challenge: one bracket per owner per season, eleven seeds
       // in slot order (see _cfp_bracket.js). Scores are never stored; they are
       // worked out from published results on every read.

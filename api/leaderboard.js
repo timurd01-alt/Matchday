@@ -150,15 +150,51 @@ async function lockPick(db, body) {
   // A pick may be changed until kickoff; the window check above and the
   // kickoff guard on the update both refuse a change once the game is on.
   await db.query(
-    `INSERT INTO verified_picks(device_id,comp,match_id,handle,pick,kickoff,created_at)
-     VALUES($1,$2,$3,$4,$5,$6,$7)
+    `INSERT INTO verified_picks(device_id,comp,match_id,handle,pick,kickoff,created_at,home,away)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)
      ON CONFLICT(device_id,comp,match_id) DO UPDATE
-       SET pick=EXCLUDED.pick, handle=EXCLUDED.handle, created_at=EXCLUDED.created_at
+       SET pick=EXCLUDED.pick, handle=EXCLUDED.handle, created_at=EXCLUDED.created_at,
+           home=EXCLUDED.home, away=EXCLUDED.away
        WHERE verified_picks.result IS NULL AND verified_picks.kickoff > EXCLUDED.created_at + 30000`,
-    [owner.ownerId, comp, matchId, owner.handle, pick, kickoff, Date.now()]
+    [owner.ownerId, comp, matchId, owner.handle, pick, kickoff, Date.now(), teamName(match.home), teamName(match.away)]
   );
   await renameGuestRows(db, owner);
   return { status: 200, payload: { ok: true, handle: owner.handle, signedIn: !!owner.account, ...await profileFields(db, owner.ownerId, owner.handle) } };
+}
+
+const teamName = side => String(side?.name || "").slice(0, 80) || null;
+
+// Picks made before team names were saved (Build 1215F) get them from the
+// current slate or the season's published finals. A game in neither stays
+// without names and simply does not count toward the favourite-team badges.
+async function fillPickTeams(db, limit = 300) {
+  const missing = await db.query(
+    "SELECT DISTINCT comp, match_id FROM verified_picks WHERE home IS NULL LIMIT $1",
+    [limit]
+  );
+  if (!missing.rows.length) return 0;
+  const history = await publicJson("team-form-history.json");
+  const names = new Map();
+  for (const comp of new Set(missing.rows.map(row => row.comp))) {
+    const slate = await loadCompetition(comp);
+    for (const match of [...(history?.[comp] || []), ...(slate?.matches || [])]) {
+      const home = teamName(match.home), away = teamName(match.away);
+      if (!home || !away) continue;
+      names.set(`${comp}:${match.id}`, [home, away]);
+      names.set(`${comp}#${numericId(match.id)}`, [home, away]);
+    }
+  }
+  let filled = 0;
+  for (const row of missing.rows) {
+    const pair = names.get(`${row.comp}:${row.match_id}`) || names.get(`${row.comp}#${numericId(row.match_id)}`);
+    if (!pair) continue;
+    await db.query(
+      "UPDATE verified_picks SET home=$1, away=$2 WHERE comp=$3 AND match_id=$4 AND home IS NULL",
+      [pair[0], pair[1], row.comp, row.match_id]
+    );
+    filled += 1;
+  }
+  return filled;
 }
 
 // Grades pending rows (device_id, comp, match_id) from the published results.
@@ -297,7 +333,10 @@ async function leaderboard(db, period) {
   // Earned badges are put on record for profiles nobody has opened lately,
   // at most once every five minutes. Housekeeping: it never fails the board.
   try {
-    if (await consumeLimit(db, "badges:store", 300000, 1)) await storeMissingBadges(db, await loadCfpField());
+    if (await consumeLimit(db, "badges:store", 300000, 1)) {
+      await fillPickTeams(db);
+      await storeMissingBadges(db, await cfpForProfiles());
+    }
   } catch (error) { console.error("badge store sweep failed", error); }
   // Everyone with a graded pick is listed; only those past the minimum are
   // ranked. A Season board that hid everyone under ten graded picks showed
@@ -435,6 +474,15 @@ async function loadCfpField() {
   return { field, season, lockAt, seedOf };
 }
 
+// The playoff field plus, once the title game is final, its winner: profiles
+// need it for the Championship badge.
+async function cfpForProfiles() {
+  const cfp = await loadCfpField();
+  if (!cfp || Date.now() < cfp.lockAt) return cfp;
+  const { winners } = await cfpResults(cfp);
+  return { ...cfp, titleWinner: winners[10] || 0 };
+}
+
 async function cfpResults(cfp) {
   const board = await publicJson("bowls_ncaaf.json");
   const games = Number(board?.season) === cfp.season ? (board?.games || []).filter(game => game?.playoff_round) : [];
@@ -523,7 +571,7 @@ async function ownProfile(db, body) {
   const owner = await resolveOwner(db, body);
   if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
   const profile = await ensureProfile(db, owner.ownerId, owner.handle);
-  const stats = await profileStats(db, profile, await loadCfpField());
+  const stats = await profileStats(db, profile, await cfpForProfiles());
   // Only the owner learns whether a recovery code exists, and only when it
   // was made: the code itself is stored as a hash and cannot be shown again.
   const recoveryAt = await recoveryMadeAt(db, owner.ownerId);
@@ -622,7 +670,7 @@ async function editProfile(db, body) {
   }
   const saved = await saveProfile(db, owner.ownerId, parsed.fields);
   if (!saved.ok) return { status: 409, payload: saved };
-  const stats = await profileStats(db, saved.profile, await loadCfpField());
+  const stats = await profileStats(db, saved.profile, await cfpForProfiles());
   return { status: 200, payload: { ok: true, profile: publicProfile(saved.profile, owner.handle, stats) } };
 }
 
@@ -634,7 +682,7 @@ async function viewProfile(db, pid) {
     [pid]
   )).rows[0];
   if (!row) return { status: 404, payload: { ok: false, error: "profile not found" } };
-  const stats = await profileStats(db, row, await loadCfpField());
+  const stats = await profileStats(db, row, await cfpForProfiles());
   return { status: 200, payload: { ok: true, profile: publicProfile(row, collegeHandle(row.account_handle || row.handle), stats) } };
 }
 

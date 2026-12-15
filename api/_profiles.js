@@ -68,6 +68,11 @@ export async function ensureProfileSchema(db) {
     earned_at BIGINT NOT NULL,
     PRIMARY KEY(public_id, badge)
   )`);
+  // Which earned badges the profile shows (Build 1215F): up to twelve, in the
+  // player's order. NULL means never chosen (the latest twelve are shown);
+  // an empty list or badges_off hides the badge case.
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS badge_pins VARCHAR(400)");
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS badges_off BOOLEAN NOT NULL DEFAULT false");
   // Names are unique by their squashed key, so "Big Red" and "big_red" cannot
   // both exist. A race between two saves is settled by this index.
   await db.query("CREATE UNIQUE INDEX IF NOT EXISTS profiles_name_key_idx ON profiles(name_key) WHERE name_key IS NOT NULL");
@@ -158,6 +163,9 @@ export function parseProfileEdit(body) {
     backdrop: pickFrom(BACKDROPS, body?.backdrop, "terminal"),
     tagline: pickFrom(TAGLINES, body?.tagline, "none"),
     showcases: parseShowcases(body?.showcases),
+    // Left as they are when an older page saves without them.
+    badge_pins: Array.isArray(body?.badges) ? parseBadgePins(body.badges).join(",") : undefined,
+    badges_off: typeof body?.badgesOff === "boolean" ? body.badgesOff : undefined,
   };
   const team = isAcceptableTeam(body?.team);
   if (!team.ok) return { ok: false, field: "team", error: "Pick a team from the list." };
@@ -187,10 +195,13 @@ export async function saveProfile(db, ownerId, fields) {
   try {
     const row = await db.query(
       `UPDATE profiles SET display_name=$2, name_key=$3, avatar=$4, frame=$5, backdrop=$6,
-         tagline=$7, favorite_team=$8, showcases=$9, updated_at=$10
+         tagline=$7, favorite_team=$8, showcases=$9, updated_at=$10,
+         badge_pins=CASE WHEN $11::boolean THEN $12 ELSE badge_pins END,
+         badges_off=COALESCE($13::boolean, badges_off)
        WHERE owner_id=$1 RETURNING *`,
       [ownerId, fields.display_name, fields.name_key, fields.avatar, fields.frame, fields.backdrop,
-        fields.tagline, fields.favorite_team, fields.showcases.join(","), Date.now()]
+        fields.tagline, fields.favorite_team, fields.showcases.join(","), Date.now(),
+        fields.badge_pins !== undefined, fields.badge_pins ?? null, fields.badges_off ?? null]
     );
     return row.rows[0] ? { ok: true, profile: row.rows[0] } : { ok: false, error: "Profile not found." };
   } catch (error) {
@@ -217,79 +228,198 @@ export function longestRun(hitsInOrder) {
   return best;
 }
 
-export function badgesFor(stats) {
-  const graded = stats.graded || 0;
-  const list = [
-    ["rookie", stats.picks > 0],
-    ["ten", graded >= 10],
-    ["fifty", graded >= 50],
-    ["century", graded >= 100],
-    ["two-sport", (stats.bySport?.ncaaf?.graded || 0) > 0 && (stats.bySport?.ncaam?.graded || 0) > 0],
-    ["hot-hand", stats.bestRun >= 5],
-    ["sharp", graded >= 20 && stats.hits / graded >= 0.6],
-    ["bracket", !!stats.bracket],
-    ["founder", Number(stats.createdAt) > 0 && Number(stats.createdAt) < FOUNDER_BEFORE],
-    ["verified", !!stats.verified],
-  ];
-  return list.filter(([, earned]) => earned).map(([id]) => id);
+// The badge set (Build 1215F). Artwork and names are the owner's Codex
+// catalogue (badges 01-25); these are the seventeen the server's own rows can
+// award today. The other eight wait for features that do not exist yet.
+export const BADGE_IDS = [
+  "under-center", "move-the-chains", "pick-six", "full-court",
+  "split-the-posts", "above-the-rim",
+  "ground-game", "lace-up", "final-whistle",
+  "under-the-lights", "nothing-but-net", "number-one",
+  "school-pride", "home-turf", "flag-on-the-play",
+  "play-caller", "championship",
+];
+export const BADGE_SHOW_MAX = 12;
+
+// Badges stored before the 1215F set keep counting: each old id stands for
+// the new badge that replaced it. Fifty and Century carry Move the Chains'
+// higher levels. Sharp is resolved per player (the sport they played most);
+// Verified becomes an account mark, not a badge.
+export const LEGACY_BADGES = {
+  rookie: "under-center", ten: "move-the-chains", fifty: "move-the-chains:2", century: "move-the-chains:3",
+  "two-sport": "full-court", "hot-hand": "pick-six", bracket: "play-caller", founder: "number-one",
+};
+
+// Eastern-time calendar facts about a kickoff: the day, the hour, the
+// Monday-to-Sunday week and the season (a season starts in July).
+const ET_PARTS = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", hourCycle: "h23",
+});
+export function easternDay(ms) {
+  const parts = {};
+  for (const part of ET_PARTS.formatToParts(new Date(Number(ms)))) parts[part.type] = Number(part.value);
+  const days = Math.floor(Date.UTC(parts.year, parts.month - 1, parts.day) / 86400000);
+  return {
+    year: parts.year, month: parts.month, day: parts.day, hour: parts.hour % 24,
+    date: days, week: Math.floor((days - 4) / 7), season: parts.month >= 7 ? parts.year : parts.year - 1,
+  };
 }
 
-// Every badge id the server can award, in the order the badge case lists
-// them. A stored id that is no longer here is never shown.
-export const BADGE_IDS = badgesFor({
-  picks: 1, graded: 100, hits: 100, bestRun: 100, bracket: true, verified: true, createdAt: 1,
-  bySport: { ncaaf: { graded: 1 }, ncaam: { graded: 1 } },
-});
+// Bowls and the playoff (from Dec 14) and March's tournament (from Mar 15).
+function postseason(comp, et) {
+  if (comp === "ncaaf") return (et.month === 12 && et.day >= 14) || et.month === 1;
+  if (comp === "ncaam") return (et.month === 3 && et.day >= 15) || et.month === 4;
+  return false;
+}
 
-// Orders earned badges oldest first, so the last one is the latest earned;
-// badges earned together keep the badge-case order.
-export function orderBadges(rows) {
-  const rank = id => BADGE_IDS.indexOf(id);
-  return rows
-    .filter(row => rank(row.badge) >= 0)
-    .sort((a, b) => (Number(a.earned_at) - Number(b.earned_at)) || (rank(a.badge) - rank(b.badge)))
-    .map(row => row.badge)
-    .filter((id, i, all) => all.indexOf(id) === i);
+const teamKey = name => String(name || "").trim().toLowerCase();
+
+// What the badge rules need from a player's picks, oldest first. Only graded
+// picks count. A pick row is {comp, pick, result, kickoff, home, away}.
+export function pickFacts(rows, favoriteTeam) {
+  const fav = teamKey(favoriteTeam);
+  const weeks = { ncaaf: new Map(), ncaam: new Map() };
+  const hoopsDays = new Map();
+  const teamSeasons = new Map();
+  const facts = { nightHits: 0, perfectHoopsDay: false, footballWeeks: 0, hoopsWeeks: 0, postseason: false, teamGraded: 0, teamSeasonMost: 0, againstTeamHit: false };
+  for (const row of rows) {
+    if (!row.result || !weeks[row.comp]) continue;
+    const et = easternDay(row.kickoff), hit = row.result === row.pick;
+    const seasonWeeks = weeks[row.comp].get(et.season) || new Set();
+    seasonWeeks.add(et.week); weeks[row.comp].set(et.season, seasonWeeks);
+    if (hit && (et.hour >= 19 || et.hour < 4)) facts.nightHits += 1;
+    if (postseason(row.comp, et)) facts.postseason = true;
+    if (row.comp === "ncaam") {
+      const day = hoopsDays.get(et.date) || { graded: 0, hits: 0 };
+      day.graded += 1; if (hit) day.hits += 1; hoopsDays.set(et.date, day);
+    }
+    const home = teamKey(row.home), away = teamKey(row.away);
+    if (fav && (home === fav || away === fav)) {
+      facts.teamGraded += 1;
+      const key = `${row.comp}:${et.season}`;
+      teamSeasons.set(key, (teamSeasons.get(key) || 0) + 1);
+      const against = (home === fav && row.pick === "a") || (away === fav && row.pick === "h");
+      if (against && hit) facts.againstTeamHit = true;
+    }
+  }
+  const most = map => Math.max(0, ...[...map.values()].map(set => set.size));
+  facts.footballWeeks = most(weeks.ncaaf);
+  facts.hoopsWeeks = most(weeks.ncaam);
+  facts.perfectHoopsDay = [...hoopsDays.values()].some(day => day.graded >= 4 && day.hits === day.graded);
+  facts.teamSeasonMost = Math.max(0, ...teamSeasons.values());
+  return facts;
+}
+
+const sportSharp = sport => (sport?.graded || 0) >= 20 && sport.hits / sport.graded >= 0.6;
+
+export function badgesFor(stats) {
+  const graded = stats.graded || 0;
+  const f = stats.facts || {};
+  const list = [
+    ["under-center", stats.picks > 0],
+    ["move-the-chains", graded >= 10],
+    ["pick-six", stats.bestRun >= 6],
+    ["full-court", (stats.bySport?.ncaaf?.graded || 0) > 0 && (stats.bySport?.ncaam?.graded || 0) > 0],
+    ["split-the-posts", sportSharp(stats.bySport?.ncaaf)],
+    ["above-the-rim", sportSharp(stats.bySport?.ncaam)],
+    ["ground-game", f.footballWeeks >= 6],
+    ["lace-up", f.hoopsWeeks >= 6],
+    ["final-whistle", !!f.postseason],
+    ["under-the-lights", f.nightHits >= 5],
+    ["nothing-but-net", !!f.perfectHoopsDay],
+    ["number-one", Number(stats.createdAt) > 0 && Number(stats.createdAt) < FOUNDER_BEFORE],
+    ["school-pride", f.teamGraded >= 5],
+    ["home-turf", f.teamSeasonMost >= 10],
+    ["flag-on-the-play", !!f.againstTeamHit],
+    ["play-caller", !!stats.bracket],
+    ["championship", !!stats.calledChampion],
+  ];
+  const earned = list.filter(([, ok]) => ok).map(([id]) => id);
+  // Move the Chains has three levels: 10, 50 and 100 graded picks. A level is
+  // stored as its own row so it is kept like any badge.
+  if (graded >= 50) earned.push("move-the-chains:2");
+  if (graded >= 100) earned.push("move-the-chains:3");
+  return earned;
+}
+
+// Turns stored rows (any era) into the badge list, oldest first, plus the
+// highest level held of each levelled badge. Badges earned together keep the
+// badge-case order. An id that is no longer awarded is never shown.
+export function orderBadges(rows, sharpAs) {
+  const first = new Map(), levels = {};
+  for (const row of rows) {
+    let id = row.badge === "sharp" ? sharpAs : (LEGACY_BADGES[row.badge] || row.badge);
+    if (!id) continue;
+    const [base, level] = String(id).split(":");
+    if (!BADGE_IDS.includes(base)) continue;
+    if (level) levels[base] = Math.max(levels[base] || 1, Number(level) || 1);
+    const at = Number(row.earned_at);
+    if (!first.has(base) || at < first.get(base)) first.set(base, at);
+  }
+  const badges = [...first.keys()].sort((a, b) => (first.get(a) - first.get(b)) || (BADGE_IDS.indexOf(a) - BADGE_IDS.indexOf(b)));
+  for (const id of badges) if (id === "move-the-chains" && !levels[id]) levels[id] = 1;
+  return { badges, levels };
 }
 
 // Records what the rules award today and returns everything ever earned:
 // stored badges are never dropped. The store must never break a profile, so
 // any failure falls back to today's computed list.
-export async function keepBadges(db, publicId, computed) {
-  if (!PUBLIC_ID_RE.test(String(publicId || ""))) return computed;
+export async function keepBadges(db, publicId, computed, sharpAs) {
+  const now = Date.now();
+  const fallback = orderBadges(computed.map(badge => ({ badge, earned_at: now })), sharpAs);
+  if (!PUBLIC_ID_RE.test(String(publicId || ""))) return fallback;
   try {
     if (computed.length) {
       await db.query(
         `INSERT INTO profile_badges(public_id,badge,earned_at)
          SELECT $1, b, $3 FROM unnest($2::text[]) AS b
          ON CONFLICT DO NOTHING`,
-        [publicId, computed, Date.now()]
+        [publicId, computed, now]
       );
     }
     const stored = await db.query(
       "SELECT badge, earned_at FROM profile_badges WHERE public_id=$1",
       [publicId]
     );
-    const kept = orderBadges(stored.rows);
-    return kept.concat(computed.filter(id => !kept.includes(id)));
+    return orderBadges(stored.rows.concat(computed.map(badge => ({ badge, earned_at: now }))), sharpAs);
   } catch (error) {
     console.error("badge store skipped", error?.code || error);
-    return computed;
+    return fallback;
   }
 }
 
+export function parseBadgePins(raw) {
+  if (raw == null) return null;
+  const list = Array.isArray(raw) ? raw : String(raw).split(",");
+  const out = [];
+  for (const item of list) {
+    const id = String(item);
+    if (BADGE_IDS.includes(id) && !out.includes(id)) out.push(id);
+    if (out.length === BADGE_SHOW_MAX) break;
+  }
+  return out;
+}
+
+// What a visitor sees: nothing when the player switched badges off or chose
+// none; their chosen badges they actually hold, in their order; otherwise the
+// twelve most recently earned, newest first.
+export function shownBadges(profile, earned) {
+  if (profile?.badges_off) return [];
+  const pins = parseBadgePins(profile?.badge_pins);
+  if (pins) return pins.filter(id => earned.includes(id));
+  return earned.slice(-BADGE_SHOW_MAX).reverse();
+}
+
 // Stores badges for profiles that have never been viewed since the store
-// began, a few at a time, so every held badge is on record before the rules
-// change. Only profiles that certainly earn one are picked (every profile
-// made before 2027 is a founding fan; anyone with a pick or bracket has the
-// first-pick or bracket badge), so a profile with nothing to store is never
-// fetched again and again.
+// began, a few at a time. Only profiles that certainly earn one are picked
+// (every profile made before 2027 is a founding fan; anyone with a pick or
+// bracket has Under Center or Play Caller), so a profile with nothing to store
+// is never fetched again and again.
 export async function storeMissingBadges(db, cfp, limit = 25) {
   const rows = await db.query(
     `SELECT p.* FROM profiles p
      WHERE NOT EXISTS (SELECT 1 FROM profile_badges b WHERE b.public_id = p.public_id)
        AND (p.created_at < $1
-            OR p.owner_id LIKE 'acct-%'
             OR EXISTS (SELECT 1 FROM verified_picks v WHERE v.device_id = p.owner_id)
             OR EXISTS (SELECT 1 FROM cfp_brackets c WHERE c.device_id = p.owner_id))
      ORDER BY p.created_at ASC LIMIT $2`,
@@ -318,11 +448,11 @@ export async function profileStats(db, profile, cfp) {
     lastPick = Math.max(lastPick, Number(row.last_pick) || 0);
   }
   const ordered = await db.query(
-    `SELECT (result=pick) AS hit FROM verified_picks
+    `SELECT comp, pick, result, kickoff, home, away FROM verified_picks
      WHERE device_id=$1 AND result IS NOT NULL ORDER BY kickoff ASC, match_id ASC LIMIT 3000`,
     [owner]
   );
-  const results = ordered.rows.map(row => !!row.hit);
+  const results = ordered.rows.map(row => row.result === row.pick);
   const bracketRow = cfp
     ? (await db.query("SELECT picks FROM cfp_brackets WHERE device_id=$1 AND season=$2", [owner, cfp.season])).rows[0]
     : null;
@@ -338,7 +468,15 @@ export async function profileStats(db, profile, cfp) {
     bestRun: longestRun(results),
     bracket, verified, createdAt: Number(profile.created_at),
   };
-  stats.badges = await keepBadges(db, profile.public_id, badgesFor(stats));
+  // Facts and the champion call feed the rules only; they are not published.
+  const calledChampion = !!(bracketRow && cfp?.titleWinner && Date.now() >= cfp.lockAt
+    && Number(bracketRow.picks.split(",")[10]) === Number(cfp.titleWinner));
+  const computed = badgesFor({ ...stats, facts: pickFacts(ordered.rows, profile.favorite_team), calledChampion });
+  // A held Sharp becomes the sport-specific badge for the sport played most.
+  const sharpAs = (bySport.ncaam?.graded || 0) > (bySport.ncaaf?.graded || 0) ? "above-the-rim" : "split-the-posts";
+  const kept = await keepBadges(db, profile.public_id, computed, sharpAs);
+  stats.badges = kept.badges;
+  stats.badgeLevels = kept.levels;
   // Same formula as the Community list, which has no badges to hand.
   const xp = picks * 10 + hits * 20;
   stats.level = levelFor(xp);
@@ -367,8 +505,10 @@ export function publicProfile(profile, handle, stats) {
     tagline: profile.tagline,
     team: profile.favorite_team || null,
     showcases: parseShowcases(profile.showcases),
+    badgesOff: !!profile.badges_off,
+    badgesChosen: profile.badge_pins != null,
     memberSince: Number(profile.created_at),
     lastSeen: Number(profile.last_seen_at),
-    ...(stats ? { stats } : {}),
+    ...(stats ? { stats: { ...stats, badgesShown: shownBadges(profile, stats.badges || []) } } : {}),
   };
 }
