@@ -78,7 +78,7 @@ jobs:
       - name: Discard historical cache payloads and preserve the quota receipt
         if: steps.receipt.outputs.present != 'yes'
         run: |
-          git restore -- market_snapshot_ledger.jsonl ncaaf_venue_coords.json
+          git restore -- ncaaf_venue_coords.json
           rm -f data.json data_ncaaf.json data_ncaam.json
       - name: Validate the existing published snapshots
         run: |

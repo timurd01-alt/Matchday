@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1215E",
+  "tag": "Fix",
+  "title": "Market price record kept private",
+  "items": [
+   "Matchday's record of the market's prices is no longer published with the site's code; it is kept privately. Nothing on the site changes."
+  ]
+ },
+ {
   "date": "Build 1215D",
   "tag": "Change",
   "title": "Badges you earn are kept",

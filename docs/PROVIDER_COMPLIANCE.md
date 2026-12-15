@@ -48,6 +48,9 @@ because a season CSV of CFBD/CBBD games is the "standalone dataset ... or
 mirror" their terms forbid. It now lives in the publisher's private Actions
 cache, rebuilt from CFBD/CBBD by `pipeline/private_archive.py`; the site shows
 only per-team results on team pages, which is display of reasonable portions.
+The Odds API price ledger (`market_snapshot_ledger.jsonl`) was taken out of the
+repository and its history the same day for the same reason; it is kept
+privately on the owner's PC.
 
 ## How it is enforced
 
