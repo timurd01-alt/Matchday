@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1215F",
+  "tag": "New",
+  "title": "New profile badges, and you choose which to show",
+  "items": [
+   "Seventeen new badges with their own artwork, from your first locked pick to calling the national champion.",
+   "Pick up to 12 earned badges to show on your profile in Edit profile, or switch badges off. See all opens every badge, with the ones still to earn dimmed.",
+   "Badges you already held carry over to their new versions, so nobody loses one.",
+   "Favorite-team badges count the games your team plays, from the teams saved with each pick."
+  ]
+ },
+ {
   "date": "Build 1215E",
   "tag": "Fix",
   "title": "Market price record kept private",

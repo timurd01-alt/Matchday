@@ -31,18 +31,31 @@ const PROFILE_TAGLINES={none:'',chalk:'Chalk eater',upsets:'Upset hunter',vibes:
   ride:'Riding with the model',bracket:'Bracket brain',hoops:'Hoops head',saturday:'Saturday lifer',numbers:'Numbers first',
   homer:'Proud homer',lurker:'Lurking the board',rookie:'Rookie season',closer:'Late-week closer'};
 const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Badge case',bracket:'CFP bracket',team:'Favorite team'};
+// The badge set (Build 1215F): art from the owner's Codex catalogue, rules
+// on the server (badgesFor in api/_profiles.js). Order is the badge case's.
 const PROFILE_BADGES={
-  rookie:{name:'First pick',desc:'Made a pick',icon:'icon-star'},
-  ten:{name:'Ten graded',desc:'10 picks graded',icon:'icon-chart'},
-  fifty:{name:'Fifty graded',desc:'50 picks graded',icon:'icon-chart'},
-  century:{name:'Century',desc:'100 picks graded',icon:'icon-trophy'},
-  'two-sport':{name:'Two-sport',desc:'Graded picks in football and basketball',icon:'icon-whistle'},
-  'hot-hand':{name:'Hot hand',desc:'5 right in a row',icon:'icon-flame'},
-  sharp:{name:'Sharp',desc:'60% or better over 20+ graded',icon:'icon-crown'},
-  bracket:{name:'Bracket filed',desc:'Entered the CFP bracket challenge',icon:'icon-football'},
-  founder:{name:'Founding fan',desc:'Joined before the 2027 season',icon:'icon-megaphone'},
-  verified:{name:'Verified',desc:'Signed in to an account',icon:'icon-basketball'},
+  'under-center':{name:'Under Center',desc:'First locked pick'},
+  'move-the-chains':{name:'Move the Chains',desc:'10, 50 and 100 graded picks'},
+  'pick-six':{name:'Pick Six',desc:'6 right in a row'},
+  'full-court':{name:'Full Court',desc:'Graded picks in both sports'},
+  'split-the-posts':{name:'Split the Posts',desc:'Football: 60% or better over 20+ graded'},
+  'above-the-rim':{name:'Above the Rim',desc:'Basketball: 60% or better over 20+ graded'},
+  'ground-game':{name:'Ground Game',desc:'Football picks graded in 6 weeks of a season'},
+  'lace-up':{name:'Lace Up',desc:'Basketball picks graded in 6 weeks of a season'},
+  'final-whistle':{name:'Final Whistle',desc:'A graded pick on a bowl, playoff or March game'},
+  'under-the-lights':{name:'Under the Lights',desc:'5 right on 7 p.m. ET or later starts'},
+  'nothing-but-net':{name:'Nothing but Net',desc:'A perfect basketball day, 4 or more picks'},
+  'number-one':{name:'Number One',desc:'Joined in the founding season'},
+  'school-pride':{name:'School Pride',desc:'5 graded picks on your favorite team'},
+  'home-turf':{name:'Home Turf',desc:"10 of your team's games picked in a season"},
+  'flag-on-the-play':{name:'Flag on the Play',desc:'Right picking against your own team'},
+  'play-caller':{name:'Play Caller',desc:'Entered the CFP bracket challenge'},
+  'championship':{name:'Championship',desc:'Called the national champion'},
 };
+const PROFILE_BADGE_MAX=12;
+const LEVEL_MARKS=['','I','II','III'];
+function profileBadgeImg(id,alt=''){return `<img src="assets/badges/${esc(id)}.webp" alt="${esc(alt)}" width="128" height="128" loading="lazy" decoding="async">`}
+function profileBadgeName(id,st){const lvl=st?.badgeLevels?.[id];return PROFILE_BADGES[id].name+(lvl?` ${LEVEL_MARKS[lvl]||lvl}`:'')}
 const PROFILE_ICON_PATHS={
   'icon-football':'<ellipse cx="12" cy="12" rx="9" ry="5.6" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10.5 11.5l2 2M12 10l2 2M9 13l2 2"/>',
   'icon-basketball':'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>',
@@ -191,10 +204,21 @@ function caseForm(st){
     :`<p class="profEmpty">No graded picks yet.</p>`;
   return profileCase('Recent form',body);
 }
+let PROFILE_BADGES_ALL=false; // "See all" open on the badge case
+function profileBadgeTile(id,st,on){
+  const b=PROFILE_BADGES[id];
+  return `<div class="profBadge${on?' on':''}">${profileBadgeImg(id)}<b>${esc(on?profileBadgeName(id,st):b.name)}</b><small>${esc(b.desc)}</small></div>`;
+}
+// The player's chosen badges (up to twelve); "See all" opens every badge,
+// earned ones lit. A player who shows none has no badge case at all.
+// Before the server sends a chosen list (an older API), the latest twelve.
+function profileShownBadges(st){return (st.badgesShown||(st.badges||[]).slice(-PROFILE_BADGE_MAX).reverse()).filter(id=>PROFILE_BADGES[id])}
 function caseBadges(st){
-  const earned=new Set(st.badges||[]);
-  const tiles=Object.entries(PROFILE_BADGES).map(([id,b])=>`<div class="profBadge${earned.has(id)?' on':''}" title="${esc(b.desc)}">${profileIconSVG(b.icon)}<b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join('');
-  return profileCase(`Badge case · ${earned.size} of ${Object.keys(PROFILE_BADGES).length}`,`<div class="profBadges">${tiles}</div>`);
+  const shown=profileShownBadges(st),earned=new Set((st.badges||[]).filter(id=>PROFILE_BADGES[id]));
+  if(!shown.length)return '';
+  const ids=PROFILE_BADGES_ALL?[...Object.keys(PROFILE_BADGES).filter(id=>earned.has(id)),...Object.keys(PROFILE_BADGES).filter(id=>!earned.has(id))]:shown;
+  const toggle=`<button type="button" class="profCaseLink" aria-expanded="${PROFILE_BADGES_ALL}" onclick="PROFILE_BADGES_ALL=!PROFILE_BADGES_ALL;renderProfile(true)">${PROFILE_BADGES_ALL?'Show chosen':'See all'} <span aria-hidden="true">${PROFILE_BADGES_ALL?'←':'→'}</span></button>`;
+  return `<section class="profCase badges"><div class="profCaseHead"><h3>Badge case <b>${shown.length} shown · ${earned.size} earned</b></h3>${toggle}</div><div class="profCaseBody"><div class="profBadges">${ids.map(id=>profileBadgeTile(id,st,earned.has(id))).join('')}</div></div></section>`;
 }
 function caseBracket(st,mine){
   const b=st.bracket;let body;
@@ -244,7 +268,9 @@ function renderProfile(fromFetch){
   const p=profileDraftView(p0),st=p0.stats||{},lvl=st.level||{level:0,xp:0,floor:0,next:100};
   const tagline=PROFILE_TAGLINES[p.tagline]||'';
   const toNext=Math.max(0,lvl.next-lvl.xp),span=Math.max(1,lvl.next-lvl.floor),fill=Math.min(100,Math.round((lvl.xp-lvl.floor)/span*100));
-  const topBadge=(st.badges||[]).slice(-1)[0];
+  // The latest badge among those the player chose to show.
+  const shownSet=new Set(profileShownBadges(st));
+  const topBadge=(st.badges||[]).filter(id=>shownSet.has(id)&&PROFILE_BADGES[id]).slice(-1)[0];
   const editing=mine&&!!PROFILE_EDIT,recovering=mine&&!editing&&!!PROFILE_RECOVERY;
   let h=head+(mine&&PROFILE_FLASH?`<div class="commFlash" role="status">${esc(PROFILE_FLASH)}</div>`:'')+`<div class="prof bd-${esc(PROFILE_BACKDROPS[p.backdrop]?p.backdrop:'terminal')}"><div class="profShell">`;
   h+=`<header class="profHead">${profileAvatarHTML(p,'xl')}
@@ -253,7 +279,7 @@ function renderProfile(fromFetch){
       <p class="profMeta"><span>Member since ${esc(profileSince(p.memberSince))}</span></p></div>
     <div class="profLevelBox"><div class="profLevelLine"><span>Level</span>${profileLevelBadge(lvl.level,'lg')}</div>
       <div class="profXp"><div class="profXpTop"><b>${lvl.xp.toLocaleString()} XP</b><span>${toNext.toLocaleString()} to level ${lvl.level+1}</span></div><i><em style="width:${fill}%"></em></i>
-      ${topBadge&&PROFILE_BADGES[topBadge]?`<div class="profXpBadge">${profileIconSVG(PROFILE_BADGES[topBadge].icon)}<span>Latest badge · <b>${esc(PROFILE_BADGES[topBadge].name)}</b></span></div>`:''}</div>
+      ${topBadge?`<div class="profXpBadge">${profileBadgeImg(topBadge)}<span>Latest badge · <b>${esc(profileBadgeName(topBadge,st))}</b></span></div>`:''}</div>
       ${mine?(editing||recovering?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button></div>`):`<button type="button" class="profBtn ghost" onclick="setView('players')">All players</button>`}</div>
   </header>`;
   if(editing)h+=profileEditorHTML(p0);
@@ -262,12 +288,13 @@ function renderProfile(fromFetch){
     const shown=p.showcases&&p.showcases.length?p.showcases:['record','form','badges'];
     const cases=shown.map(k=>
       k==='record'?caseRecord(st):k==='form'?caseForm(st):k==='badges'?caseBadges(st):k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):'').join('');
-    const badgeIcons=(st.badges||[]).slice(0,8).map(id=>PROFILE_BADGES[id]?`<span class="profSideBadge" title="${esc(PROFILE_BADGES[id].name)}">${profileIconSVG(PROFILE_BADGES[id].icon)}</span>`:'').join('');
+    const sideShown=profileShownBadges(st);
+    const badgeIcons=sideShown.slice(0,8).map(id=>`<span class="profSideBadge" title="${esc(profileBadgeName(id,st))}">${profileBadgeImg(id,profileBadgeName(id,st))}</span>`).join('');
     const active=st.lastPick&&Date.now()-st.lastPick<86400000;
     h+=`<div class="profCols"><div class="profMain">${cases}${mine?caseModelsSoon():''}</div>
       <aside class="profSide">
         <p class="profStatus${active?' on':''}">${active?'Active today':esc(profileAgo(st.lastPick))}</p>
-        <div class="profSideBlock"><h3>Badges <b>${(st.badges||[]).length}</b></h3>${badgeIcons?`<div class="profSideBadges">${badgeIcons}</div>`:'<p class="profEmpty">None yet</p>'}</div>
+        ${p0.badgesOff||(p0.badgesChosen&&!sideShown.length)?'':`<div class="profSideBlock"><h3>Badges <b>${(st.badges||[]).filter(id=>PROFILE_BADGES[id]).length}</b></h3>${badgeIcons?`<div class="profSideBadges">${badgeIcons}</div>`:'<p class="profEmpty">None yet</p>'}</div>`}
         <dl class="profCounts">
           <div><dt>Picks</dt><dd>${st.picks||0}</dd></div>
           <div><dt>Right</dt><dd class="win">${st.hits||0}</dd></div>
@@ -410,10 +437,11 @@ let PROFILE_EDIT_FOCUS='';
 function startProfileEdit(){
   const p=PROFILE_ME||PROFILE_SHOWN;if(!p)return;
   PROFILE_RECOVERY=null;PROFILE_FLASH='';
-  PROFILE_EDIT={name:p.chosenName?p.name:'',avatar:p.avatar,frame:p.frame,backdrop:p.backdrop,tagline:p.tagline,team:p.team||'',showcases:[...(p.showcases||[])]};
+  PROFILE_EDIT={name:p.chosenName?p.name:'',avatar:p.avatar,frame:p.frame,backdrop:p.backdrop,tagline:p.tagline,team:p.team||'',showcases:[...(p.showcases||[])],
+    badges:profileShownBadges(p.stats||{}),badgesOff:!!p.badgesOff};
   PROFILE_EDIT_ERR=null;PROFILE_EDIT_FOCUS='#profNameInput';renderProfile(true);
 }
-function cancelProfileEdit(){PROFILE_EDIT=null;PROFILE_EDIT_ERR=null;renderProfile(true)}
+function cancelProfileEdit(){PROFILE_EDIT=null;PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';renderProfile(true)}
 function profileEditSet(key,value,focus){
   if(!PROFILE_EDIT)return;
   // Picking Neon again keeps its colour; a colour swatch rewrites the frame.
@@ -430,6 +458,35 @@ function profileEditShowcase(slot,value){
   // A showcase appears once; picking it in a second slot moves it there.
   PROFILE_EDIT.showcases=list.filter((v,i)=>v&&list.indexOf(v)===i).slice(0,3);
   renderProfile(true);
+}
+// Badge choice: tick up to twelve earned badges, in the order ticked.
+let PROFILE_BADGE_NOTE='';
+function profileEditBadge(id){
+  if(!PROFILE_EDIT)return;
+  const list=[...(PROFILE_EDIT.badges||[])],at=list.indexOf(id);
+  PROFILE_BADGE_NOTE='';
+  if(at>=0)list.splice(at,1);
+  else if(list.length>=PROFILE_BADGE_MAX)PROFILE_BADGE_NOTE=`Up to ${PROFILE_BADGE_MAX}. Untick one first.`;
+  else list.push(id);
+  PROFILE_EDIT.badges=list;PROFILE_EDIT_FOCUS=`[data-badge="${id}"]`;renderProfile(true);
+}
+function profileEditBadgesClear(){if(!PROFILE_EDIT)return;PROFILE_EDIT.badges=[];PROFILE_BADGE_NOTE='';PROFILE_EDIT_FOCUS='.profBadgeClear';renderProfile(true)}
+function profileEditBadgesOn(on){if(!PROFILE_EDIT)return;PROFILE_EDIT.badgesOff=!on;PROFILE_EDIT_FOCUS='#profBadgesOn';renderProfile(true)}
+function profileBadgePicker(base){
+  const e=PROFILE_EDIT,st=base.stats||{},earned=new Set(st.badges||[]),chosen=e.badges||[];
+  const ids=[...Object.keys(PROFILE_BADGES).filter(id=>earned.has(id)),...Object.keys(PROFILE_BADGES).filter(id=>!earned.has(id))];
+  const tiles=ids.map(id=>{
+    const b=PROFILE_BADGES[id];
+    if(!earned.has(id))return `<div class="profBadge pick">${profileBadgeImg(id)}<b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`;
+    const on=chosen.includes(id);
+    return `<button type="button" class="profBadge pick on${on?' sel':''}" data-badge="${esc(id)}" role="checkbox" aria-checked="${on}" onclick="profileEditBadge('${esc(id)}')"><span class="profBadgeTick" aria-hidden="true"></span>${profileBadgeImg(id)}<b>${esc(profileBadgeName(id,st))}</b><small>${esc(b.desc)}</small></button>`;
+  }).join('');
+  return `<div class="profField profBadgePick"><span>Badges</span>
+    <div class="profBadgeBar"><label class="profSwitch"><input id="profBadgesOn" type="checkbox"${e.badgesOff?'':' checked'} onchange="profileEditBadgesOn(this.checked)"><i aria-hidden="true"></i>Show badges on my profile</label>
+      <span class="profBadgeCount"><b>${chosen.length} / ${PROFILE_BADGE_MAX}</b> chosen</span>
+      <button type="button" class="profBadgeClear gamesTextLink" onclick="profileEditBadgesClear()">Clear all</button></div>
+    ${PROFILE_BADGE_NOTE?`<p class="profErr" role="alert">${esc(PROFILE_BADGE_NOTE)}</p>`:''}
+    <div class="profBadges${e.badgesOff?' off':''}">${tiles}</div></div>`;
 }
 // Same shape rule as the server, for an instant answer; the server's word
 // check is the one that counts.
@@ -511,6 +568,7 @@ function profileEditorHTML(base){
         <div class="profField"><span>Neon glow</span>${glows}</div>
       </div>
     </div>
+    ${profileBadgePicker(base)}
     ${err.error&&!['name','team'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
     <div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div>
   </section>`;
