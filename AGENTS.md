@@ -129,9 +129,12 @@ dark provider otherwise meant a dark sport (CFBD for three weeks).
 Two tables, because a final score cannot produce an adjusted-efficiency rating:
 `archive/games/` always, and `archive/box/` for team box detail wherever a
 source provides it — possessions (`FGA - ORB + TO + 0.475*FTA`) are what tempo
-and efficiency need. **`archive/box/` is currently empty**: no free source on
-hand carries basketball box detail, and CBBD's box endpoint is quota-limited
-with `MAPPING_VERIFIED = False`. Finding a free one is the open task.
+and efficiency need. **`archive/box/` stays empty in this repository**: the only
+licensed box source is CBBD, whose terms forbid a standalone dataset or mirror,
+and this repository is public. The engine (TRDLab) already pulls CBBD's
+`/games/teams` box scores each weekly run with a verified field mapping and
+computes possessions privately; publish only what is derived from them
+(ratings, tempo, efficiency). See `docs/research/2026-12-15-basketball-box-source.md`.
 Highlightly's free plan carries the full team box (checked 2026-12-05), but its
 terms bar publishing its rows as a dataset and this repository is public, so
 it cannot fill `archive/box/`. The owner dropped it on 2026-12-05 for that
