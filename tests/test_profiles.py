@@ -55,6 +55,26 @@ class SharedListsTests(unittest.TestCase):
             self.assertRegex(badges, rf"['\s{{]'?{re.escape(badge)}'?:\{{name:", badge)
 
 
+class TeamBannerTests(unittest.TestCase):
+    """Build 1215G: the team-banner profile."""
+
+    def test_pinned_pick_must_be_the_players_own(self):
+        save = PROFILES[PROFILES.index("export async function saveProfile"):]
+        save = save[:save.index("if (fields.name_key)")]
+        self.assertIn("FROM verified_picks WHERE device_id=$1 AND comp=$2 AND match_id=$3", save)
+        self.assertIn("[ownerId,", save)
+
+    def test_server_limits_match_the_page(self):
+        for server, client in (("SHOWCASE_MAX", "PROFILE_SHOWCASE_MAX"), ("TAGLINE_MAX", "PROFILE_TAGLINE_MAX"),
+                               ("TOP_TEAMS_MAX", "PROFILE_TOP_MAX")):
+            value = re.search(rf"export const {server} = (\d+);", PROFILES).group(1)
+            self.assertRegex(CLIENT, rf"{client}={value}\b", server)
+
+    def test_team_lists_are_drawn_escaped(self):
+        for snippet in ("${esc(n)}", "${esc(p.rival)}", "${esc(p.team)}"):
+            self.assertIn(snippet, CLIENT)
+
+
 class PrivacyTests(unittest.TestCase):
     def test_owner_ids_never_leave_the_server(self):
         public = PROFILES[PROFILES.index("export function publicProfile"):]
@@ -119,7 +139,7 @@ class PageTests(unittest.TestCase):
 
     def test_typed_and_stored_text_is_escaped(self):
         # Every player-supplied field passes through esc() before it is drawn.
-        for field in ("name", "team", "handle"):
+        for field in ("name", "team", "handle", "rival"):
             raw = re.findall(r"\$\{(?:p|me|base|preview)\.%s\}" % field, CLIENT)
             self.assertEqual(raw, [], field)
 
@@ -150,10 +170,40 @@ const edit=p.parseProfileEdit({name:'  Big   Red ',avatar:'nope',frame:'neon',sh
 assert.ok(edit.ok);
 assert.equal(edit.fields.display_name,'Big Red');
 assert.equal(edit.fields.avatar,'mono-lime');
-assert.deepEqual(edit.fields.showcases,['form','team','record']);
+assert.deepEqual(edit.fields.showcases,['form','team','record','badges']);
+// Build 1215G: fields an older page leaves out are left as they are.
+for (const k of ['taglines','rival_team','top_teams','potw']) assert.equal(edit.fields[k],undefined,k);
+const more=p.parseProfileEdit({team:'Texas',taglines:['saturday','upsets','none','upsets','x','numbers','homer'],
+  rival:'Texas A&M',topTeams:['Texas','Ohio State','texas','Oregon','Georgia','Notre Dame','Alabama'],potw:'ncaaf:401752812'});
+assert.ok(more.ok);
+assert.equal(more.fields.taglines,'saturday,upsets,numbers');
+assert.equal(more.fields.tagline,'saturday');
+assert.equal(more.fields.rival_team,'Texas A&M');
+assert.equal(more.fields.top_teams,'Texas|Ohio State|Oregon|Georgia|Notre Dame');
+assert.equal(more.fields.potw,'ncaaf:401752812');
+assert.equal(p.parseProfileEdit({team:'Texas',rival:'texas'}).field,'rival');
+assert.equal(p.parseProfileEdit({rival:'Nazi U'}).field,'rival');
+assert.equal(p.parseProfileEdit({topTeams:['Texas','<script>']}).field,'topTeams');
+assert.equal(p.parseProfileEdit({potw:'nfl:1'}).field,'potw');
+assert.equal(p.parseProfileEdit({potw:''}).fields.potw,null);
+assert.deepEqual(p.profileTaglines({tagline:'chalk',taglines:null}),['chalk']);
+assert.deepEqual(p.profileTaglines({tagline:'chalk',taglines:''}),[]);
+const rows=[{home:'Texas A&M',away:'Texas',pick:'a',result:'a'},{home:'Texas A&M',away:'LSU',pick:'h',result:'a'},
+  {home:'Texas A&M',away:'Auburn',pick:'h',result:null},{home:'Ohio State',away:'Michigan',pick:'h',result:'h'}];
+assert.deepEqual(p.rivalRecord(rows,'texas a&m'),{graded:2,hits:1});
+assert.equal(p.rivalRecord(rows,null),null);
+// A pinned pick shows its side only once the game has kicked off.
+const row={comp:'ncaaf',pick:'h',result:null,kickoff:2000,home:'Texas',away:'Texas A&M'};
+assert.deepEqual(p.pinnedPickView(row,1000),{comp:'ncaaf',home:'Texas',away:'Texas A&M',kickoff:2000,hidden:true});
+assert.equal(p.pinnedPickView(row,3000).pick,'h');
+assert.equal(p.pinnedPickView(null),null);
 assert.equal(p.parseProfileEdit({name:'n1gg3r'}).field,'name');
 assert.equal(p.parseProfileEdit({team:'Nazi U'}).field,'team');
-const pub=p.publicProfile({owner_id:'mdx-secret123456',public_id:'AbCdEfGhIj',display_name:null,avatar:'team',frame:'none',backdrop:'night',tagline:'none',favorite_team:null,showcases:'record',created_at:1,last_seen_at:2},'Bo Jackson #3');
+const pub=p.publicProfile({owner_id:'mdx-secret123456',public_id:'AbCdEfGhIj',display_name:null,avatar:'team',frame:'none',backdrop:'team',tagline:'none',taglines:'chalk,homer',favorite_team:'Texas',rival_team:'Texas A&M',top_teams:'Texas|Oregon',potw:'ncaaf:1',showcases:'record,top5,potw',created_at:1,last_seen_at:2},'Bo Jackson #3');
+assert.deepEqual(pub.taglines,['chalk','homer']);
+assert.equal(pub.rival,'Texas A&M');
+assert.deepEqual(pub.topTeams,['Texas','Oregon']);
+assert.deepEqual(pub.showcases,['record','top5','potw']);
 assert.ok(!JSON.stringify(pub).includes('mdx-secret'));
 assert.equal(pub.name,'Bo Jackson #3');
 """
