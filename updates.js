@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1214AB",
+  "tag": "Fix",
+  "title": "Basketball badge letters",
+  "items": [
+   "Basketball-only schools show a proper abbreviation on their badge (GONZ, CREI, LIU) instead of a single letter."
+  ]
+ },
+ {
   "date": "Build 1214AA",
   "tag": "Change",
   "title": "Basketball team colours",

@@ -87,6 +87,17 @@ def wikipedia_table(lua):
     return rows
 
 
+def letters(school):
+    """Badge letters where no provider gives an abbreviation: a one-word school
+    keeps up to four letters (GONZ, YALE), a longer name its initials (LIU)."""
+    words = [w for w in key(school).split() if w not in ("of", "the", "and", "at")]
+    if not words:
+        return None
+    if len(words) == 1:
+        return words[0][:4].upper()
+    return "".join(w[0] for w in words)[:4].upper()
+
+
 # The engine's name -> Wikipedia's, where the two spell a Division I team differently.
 WIKI_NAMES = {
     "Grand Canyon Lopes": "Grand Canyon Antelopes",
@@ -116,9 +127,9 @@ def wikipedia_entries(table, full_names, schools):
         if not row or not row[0]:
             missing.append(full)
             continue
-        value = [row[0], row[1], None]
-        out.setdefault(k, value)
         school = next((s for s in school_keys if k.startswith(s + " ")), None)
+        value = [row[0], row[1], letters(school or " ".join(k.split()[:-1]) or k)]
+        out.setdefault(k, value)
         if school:
             out.setdefault(school, value)
     for school, full in SCHEDULE_NAMES.items():

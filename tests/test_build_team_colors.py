@@ -21,10 +21,14 @@ class WikipediaColourTests(unittest.TestCase):
     def test_entries_key_full_name_and_the_schedules_school(self):
         out, missing = tc.wikipedia_entries(tc.wikipedia_table(LUA), ["Gonzaga Bulldogs", "Nowhere Owls"],
                                             ["Gonzaga", "Gonzaga State"])
-        self.assertEqual(out["gonzaga bulldogs"], ["#041e42", "#ffffff", None])
+        self.assertEqual(out["gonzaga bulldogs"], ["#041e42", "#ffffff", "GONZ"])
         self.assertEqual(out["gonzaga"], out["gonzaga bulldogs"])
         self.assertNotIn("gonzaga state", out)
         self.assertEqual(missing, ["Nowhere Owls"])
+
+    def test_letters(self):
+        self.assertEqual([tc.letters(n) for n in ("Yale", "Gonzaga", "Long Island University", "Saint Mary's")],
+                         ["YALE", "GONZ", "LIU", "SM"])
 
 
 if __name__ == "__main__":
