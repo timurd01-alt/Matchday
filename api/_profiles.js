@@ -27,12 +27,20 @@ export const FRAMES = ["none", "lime", "gold", "ice", "ember", "neon", "pixel"];
 // Stored in the frame column as "neon-<colour>" (fits its 16 characters).
 export const NEON_COLORS = ["sky", "coral", "violet", "gold", "mint", "rainbow"];
 const ALL_FRAMES = [...FRAMES, ...NEON_COLORS.map(c => `neon-${c}`)];
-export const BACKDROPS = ["terminal", "night", "dusk", "gridiron", "hardwood", "frost"];
+// "team" paints the profile in the favourite team's colours, with a banner
+// (Build 1215G); without a team it falls back to the terminal look.
+export const BACKDROPS = ["terminal", "night", "dusk", "gridiron", "hardwood", "frost", "team"];
 export const TAGLINES = [
   "none", "chalk", "upsets", "vibes", "fade", "ride", "bracket", "hoops", "saturday",
   "numbers", "homer", "lurker", "rookie", "closer",
 ];
-export const SHOWCASES = ["record", "form", "badges", "bracket", "team"];
+export const SHOWCASES = ["record", "form", "badges", "bracket", "team", "top5", "potw"];
+export const SHOWCASE_MAX = 5;
+// Up to three taglines, picked from TAGLINES (Build 1215G). The first is also
+// kept in the old single `tagline` column for older pages.
+export const TAGLINE_MAX = 3;
+export const TOP_TEAMS_MAX = 5;
+const POTW_RE = /^(ncaaf|ncaam):[A-Za-z0-9_.:-]{1,64}$/;
 export const DEFAULT_SHOWCASES = ["record", "form", "badges"];
 export const PUBLIC_ID_RE = /^[A-Za-z0-9_-]{10}$/;
 const TEAM_RE = /^[A-Za-z0-9 .&'()-]{2,60}$/;
@@ -73,6 +81,12 @@ export async function ensureProfileSchema(db) {
   // an empty list or badges_off hides the badge case.
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS badge_pins VARCHAR(400)");
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS badges_off BOOLEAN NOT NULL DEFAULT false");
+  // The team-banner profile (Build 1215G): more taglines, a rival, a top five
+  // and a pinned pick ("comp:matchId", always one of the player's own).
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS taglines VARCHAR(60)");
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS rival_team VARCHAR(60)");
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS top_teams VARCHAR(320)");
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS potw VARCHAR(80)");
   // Names are unique by their squashed key, so "Big Red" and "big_red" cannot
   // both exist. A race between two saves is settled by this index.
   await db.query("CREATE UNIQUE INDEX IF NOT EXISTS profiles_name_key_idx ON profiles(name_key) WHERE name_key IS NOT NULL");
@@ -150,9 +164,37 @@ export function parseShowcases(raw) {
   for (const item of list) {
     const v = String(item);
     if (SHOWCASES.includes(v) && !out.includes(v)) out.push(v);
-    if (out.length === 3) break;
+    if (out.length === SHOWCASE_MAX) break;
   }
   return out;
+}
+
+export function parseTaglines(raw) {
+  const list = Array.isArray(raw) ? raw : String(raw ?? "").split(",");
+  const out = [];
+  for (const item of list) {
+    const v = String(item);
+    if (v !== "none" && TAGLINES.includes(v) && !out.includes(v)) out.push(v);
+    if (out.length === TAGLINE_MAX) break;
+  }
+  return out;
+}
+// What a profile row shows: the list, else the old single tagline.
+export function profileTaglines(profile) {
+  if (profile?.taglines != null) return parseTaglines(profile.taglines);
+  return parseTaglines([profile?.tagline]);
+}
+
+// Stored "|"-separated: team names never contain one (TEAM_RE).
+export function parseTopTeams(raw) {
+  const list = Array.isArray(raw) ? raw : String(raw ?? "").split("|");
+  const out = [];
+  for (const item of list) {
+    const check = isAcceptableTeam(item);
+    if (!check.ok) return null;
+    if (check.team && !out.some(t => t.toLowerCase() === check.team.toLowerCase())) out.push(check.team);
+  }
+  return out.slice(0, TOP_TEAMS_MAX);
 }
 
 // Validates a save. Returns { ok, fields } or { ok: false, error, field }.
@@ -163,6 +205,8 @@ export function parseProfileEdit(body) {
     backdrop: pickFrom(BACKDROPS, body?.backdrop, "terminal"),
     tagline: pickFrom(TAGLINES, body?.tagline, "none"),
     showcases: parseShowcases(body?.showcases),
+    // The fields below are left as they are when an older page saves without them.
+    taglines: Array.isArray(body?.taglines) ? parseTaglines(body.taglines).join(",") : undefined,
     // Left as they are when an older page saves without them.
     badge_pins: Array.isArray(body?.badges) ? parseBadgePins(body.badges).join(",") : undefined,
     badges_off: typeof body?.badgesOff === "boolean" ? body.badgesOff : undefined,
@@ -170,6 +214,25 @@ export function parseProfileEdit(body) {
   const team = isAcceptableTeam(body?.team);
   if (!team.ok) return { ok: false, field: "team", error: "Pick a team from the list." };
   fields.favorite_team = team.team;
+  if (fields.taglines !== undefined) fields.tagline = fields.taglines.split(",")[0] || "none";
+  if (body?.rival !== undefined) {
+    const rival = isAcceptableTeam(body.rival);
+    if (!rival.ok) return { ok: false, field: "rival", error: "Pick a rival from the list." };
+    if (rival.team && team.team && rival.team.toLowerCase() === team.team.toLowerCase()) {
+      return { ok: false, field: "rival", error: "Your rival can't be your own team." };
+    }
+    fields.rival_team = rival.team;
+  }
+  if (Array.isArray(body?.topTeams)) {
+    const top = parseTopTeams(body.topTeams);
+    if (!top) return { ok: false, field: "topTeams", error: "Pick your top five from the list." };
+    fields.top_teams = top.join("|");
+  }
+  if (body?.potw !== undefined) {
+    const potw = String(body.potw ?? "").trim();
+    if (potw && !POTW_RE.test(potw)) return { ok: false, field: "potw", error: "Pick one of your own picks." };
+    fields.potw = potw || null;
+  }
   const rawName = String(body?.name ?? "").trim();
   if (rawName) {
     const check = checkName(rawName);
@@ -185,6 +248,15 @@ export function parseProfileEdit(body) {
 
 // Saves an edit. A name change is rate-limited by the caller.
 export async function saveProfile(db, ownerId, fields) {
+  // A pinned pick must be one of this player's own.
+  if (fields.potw) {
+    const at = fields.potw.indexOf(":");
+    const own = await db.query(
+      "SELECT 1 FROM verified_picks WHERE device_id=$1 AND comp=$2 AND match_id=$3",
+      [ownerId, fields.potw.slice(0, at), fields.potw.slice(at + 1)]
+    );
+    if (!own.rows[0]) return { ok: false, field: "potw", error: "Pick one of your own picks." };
+  }
   if (fields.name_key) {
     const taken = await db.query(
       "SELECT 1 FROM profiles WHERE name_key=$1 AND owner_id<>$2",
@@ -197,11 +269,19 @@ export async function saveProfile(db, ownerId, fields) {
       `UPDATE profiles SET display_name=$2, name_key=$3, avatar=$4, frame=$5, backdrop=$6,
          tagline=$7, favorite_team=$8, showcases=$9, updated_at=$10,
          badge_pins=CASE WHEN $11::boolean THEN $12 ELSE badge_pins END,
-         badges_off=COALESCE($13::boolean, badges_off)
+         badges_off=COALESCE($13::boolean, badges_off),
+         taglines=CASE WHEN $14::boolean THEN $15 ELSE taglines END,
+         rival_team=CASE WHEN $16::boolean THEN $17 ELSE rival_team END,
+         top_teams=CASE WHEN $18::boolean THEN $19 ELSE top_teams END,
+         potw=CASE WHEN $20::boolean THEN $21 ELSE potw END
        WHERE owner_id=$1 RETURNING *`,
       [ownerId, fields.display_name, fields.name_key, fields.avatar, fields.frame, fields.backdrop,
         fields.tagline, fields.favorite_team, fields.showcases.join(","), Date.now(),
-        fields.badge_pins !== undefined, fields.badge_pins ?? null, fields.badges_off ?? null]
+        fields.badge_pins !== undefined, fields.badge_pins ?? null, fields.badges_off ?? null,
+        fields.taglines !== undefined, fields.taglines ?? null,
+        fields.rival_team !== undefined, fields.rival_team ?? null,
+        fields.top_teams !== undefined, fields.top_teams ?? null,
+        fields.potw !== undefined, fields.potw ?? null]
     );
     return row.rows[0] ? { ok: true, profile: row.rows[0] } : { ok: false, error: "Profile not found." };
   } catch (error) {
@@ -429,6 +509,43 @@ export async function storeMissingBadges(db, cfp, limit = 25) {
   return rows.rows.length;
 }
 
+// The player's graded record on games their rival played in.
+export function rivalRecord(rows, rivalTeam) {
+  const key = teamKey(rivalTeam);
+  if (!key) return null;
+  let graded = 0, hits = 0;
+  for (const row of rows) {
+    if (!row.result || (teamKey(row.home) !== key && teamKey(row.away) !== key)) continue;
+    graded += 1; if (row.result === row.pick) hits += 1;
+  }
+  return { graded, hits };
+}
+
+// The pinned pick. Its side stays hidden until kickoff, as a bracket does
+// before its lock, so nobody copies a pick from a profile.
+export function pinnedPickView(row, now = Date.now()) {
+  if (!row) return null;
+  const kickoff = Number(row.kickoff) || 0;
+  const out = { comp: row.comp, home: row.home || null, away: row.away || null, kickoff };
+  if (kickoff > now) return { ...out, hidden: true };
+  return { ...out, pick: row.pick, result: row.result || null };
+}
+async function pinnedPick(db, owner, potw) {
+  const raw = String(potw || "");
+  const at = raw.indexOf(":");
+  if (at < 1) return null;
+  try {
+    const row = (await db.query(
+      "SELECT comp, match_id, pick, result, kickoff, home, away FROM verified_picks WHERE device_id=$1 AND comp=$2 AND match_id=$3",
+      [owner, raw.slice(0, at), raw.slice(at + 1)]
+    )).rows[0];
+    return pinnedPickView(row);
+  } catch (error) {
+    console.error("pinned pick skipped", error?.code || error);
+    return null;
+  }
+}
+
 // Everything the page shows about one player, from server-held rows only.
 export async function profileStats(db, profile, cfp) {
   const owner = profile.owner_id;
@@ -453,6 +570,8 @@ export async function profileStats(db, profile, cfp) {
     [owner]
   );
   const results = ordered.rows.map(row => row.result === row.pick);
+  const rival = rivalRecord(ordered.rows, profile.rival_team);
+  const pinned = await pinnedPick(db, owner, profile.potw);
   const bracketRow = cfp
     ? (await db.query("SELECT picks FROM cfp_brackets WHERE device_id=$1 AND season=$2", [owner, cfp.season])).rows[0]
     : null;
@@ -467,6 +586,7 @@ export async function profileStats(db, profile, cfp) {
     form: results.slice(-10).reverse(),
     bestRun: longestRun(results),
     bracket, verified, createdAt: Number(profile.created_at),
+    rival, potw: pinned,
   };
   // Facts and the champion call feed the rules only; they are not published.
   const calledChampion = !!(bracketRow && cfp?.titleWinner && Date.now() >= cfp.lockAt
@@ -503,7 +623,11 @@ export function publicProfile(profile, handle, stats) {
     frame: profile.frame,
     backdrop: profile.backdrop,
     tagline: profile.tagline,
+    taglines: profileTaglines(profile),
     team: profile.favorite_team || null,
+    rival: profile.rival_team || null,
+    topTeams: profile.top_teams ? parseTopTeams(profile.top_teams) || [] : [],
+    potw: profile.potw || null,
     showcases: parseShowcases(profile.showcases),
     badgesOff: !!profile.badges_off,
     badgesChosen: profile.badge_pins != null,

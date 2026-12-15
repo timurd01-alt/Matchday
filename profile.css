@@ -215,6 +215,9 @@ button.profBadge{font:inherit;cursor:pointer}
 .profErr{margin:-6px 0 0;color:var(--loss);font-size:var(--fs-sm)}
 .profHint{margin:-6px 0 0;color:var(--faint);font-size:var(--fs-sm)}
 .profSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.profSlots.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.profSlots.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.profEditWide{display:grid;gap:14px}
 .profChoices{display:grid;grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));gap:8px}
 .profChoice{display:grid;justify-items:center;gap:5px;padding:8px 4px;border-radius:6px;border:1px solid transparent;background:rgba(255,255,255,.03);color:var(--text);cursor:pointer}
 .profChoice small{font-size:var(--fs-2xs);color:var(--faint);text-align:center}
@@ -263,4 +266,45 @@ button.profBadge{font:inherit;cursor:pointer}
   .profChoices{grid-template-columns:repeat(var(--cols-sm,3),minmax(0,1fr))}
   .playersTop{grid-template-columns:minmax(0,1fr)}
   .prof{border-radius:0;margin:0 -12px}
+}
+
+/* Team-banner profile (Build 1215G): "Team colors" backdrop, banner strip,
+   tagline chips, featured badges, paired short showcases, top five, pinned
+   pick and rival. Colours come from team-colors.js through --tb / --tb-fg. */
+.bd-team{background:radial-gradient(circle at 15% 0,color-mix(in srgb,var(--tb,#2c381c) 55%,transparent),transparent 55%),linear-gradient(180deg,color-mix(in srgb,var(--tb,#2c381c) 38%,var(--bg)),var(--bg) 70%)}
+.profShell.hasBanner{padding-top:0;overflow:hidden}
+.profBanner{height:clamp(64px,8vw,104px);margin:0 calc(-1 * clamp(14px,1.8vw,24px));background:var(--tb);display:flex;align-items:flex-start;justify-content:flex-end;padding:10px clamp(14px,1.8vw,24px)}
+.profBanner span{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--tb-fg,#fff)}
+.profShell.hasBanner .profHead>.profAv{margin-top:calc(-1 * clamp(40px,4.5vw,58px))}
+.profNameRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.profFeatured{display:inline-flex;gap:6px}
+.profFeat{width:34px;height:34px;display:inline-flex}
+.profFeat img{width:100%;height:100%;object-fit:contain}
+.profTags{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.profTag{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--signal);background:rgba(180,214,44,.12);border-radius:5px;padding:5px 8px}
+.profPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.profPair>.profCase{min-width:0}
+.profCase.top5{container-type:inline-size}
+.profTop{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:top}
+.profTop li{counter-increment:top;display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;min-width:0}
+/* Wide: the five sit in one row, number and mark above the name. */
+@container (min-width:620px){
+  .profTop{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .profTop li{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:4px}
+  .profTopTeam{flex-direction:column;gap:6px;max-width:100%}
+  .profTopTeam b{max-width:100%}
+}
+.profTop li::before{content:counter(top);font:var(--fw-bold) var(--fs-sm)/1 var(--mono);color:var(--faint)}
+.profTopTeam{display:flex;align-items:center;gap:10px;min-width:0;background:none;border:0;padding:2px 0;color:inherit;cursor:pointer;text-align:left}
+.profTopTeam b{font-weight:var(--fw-semibold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profTopTeam:hover b,.profTopTeam:focus-visible b{color:var(--signal)}
+.profTopMark{width:26px;height:26px;flex:none}
+.profPotw{display:grid;gap:6px}
+.profPotw b{font-family:var(--display);font-size:var(--fs-2xl);font-weight:var(--fw-bold);line-height:1.1}
+.profPotw span{font:var(--fw-bold) var(--fs-2xs)/1.3 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.profPotw em{font-style:normal}.profPotw em.win{color:var(--win)}.profPotw em.loss{color:var(--loss)}
+.profSideTeam.rival em{font-style:normal;font-size:var(--fs-xs);color:var(--faint)}
+@media(max-width:760px){
+  .profPair{grid-template-columns:minmax(0,1fr)}
+  .profSlots.two,.profSlots.five{grid-template-columns:minmax(0,1fr)}
 }

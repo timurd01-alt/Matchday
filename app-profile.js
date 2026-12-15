@@ -26,11 +26,21 @@ function profileFrameParts(frame){
   if(m&&PROFILE_NEON_COLORS[m[1]]&&m[1]!=='lime')return {base:'neon',color:m[1]};
   return {base:PROFILE_FRAMES[frame]?frame:'none',color:'lime'};
 }
-const PROFILE_BACKDROPS={terminal:'Terminal',night:'Night game',dusk:'Dusk city',gridiron:'Gridiron',hardwood:'Hardwood',frost:'Frost bowl'};
+const PROFILE_BACKDROPS={terminal:'Terminal',night:'Night game',dusk:'Dusk city',gridiron:'Gridiron',hardwood:'Hardwood',frost:'Frost bowl',team:'Team colors'};
 const PROFILE_TAGLINES={none:'',chalk:'Chalk eater',upsets:'Upset hunter',vibes:'Here for the vibes',fade:'Fading the model',
   ride:'Riding with the model',bracket:'Bracket brain',hoops:'Hoops head',saturday:'Saturday lifer',numbers:'Numbers first',
   homer:'Proud homer',lurker:'Lurking the board',rookie:'Rookie season',closer:'Late-week closer'};
-const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Badge case',bracket:'CFP bracket',team:'Favorite team'};
+const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Badge case',bracket:'CFP bracket',team:'Favorite team',top5:'My top 5',potw:'Pick of the week'};
+// Build 1215G: up to five showcases, three taglines, a top five. Must match
+// SHOWCASE_MAX, TAGLINE_MAX and TOP_TEAMS_MAX in api/_profiles.js.
+const PROFILE_SHOWCASE_MAX=5,PROFILE_TAGLINE_MAX=3,PROFILE_TOP_MAX=5,PROFILE_FEATURED=3;
+// Short showcases sit two to a row, so the main column has no half-empty
+// cards. My top 5 is a full-width row of its own.
+const PROFILE_SMALL_CASES=new Set(['form','bracket','team','potw']);
+function profileTaglineList(p){
+  const list=Array.isArray(p?.taglines)?p.taglines:[p?.tagline];
+  return list.filter(id=>id&&id!=='none'&&PROFILE_TAGLINES[id]).slice(0,PROFILE_TAGLINE_MAX);
+}
 // The badge set (Build 1215F): art from the owner's Codex catalogue, rules
 // on the server (badgesFor in api/_profiles.js). Order is the badge case's.
 const PROFILE_BADGES={
@@ -237,6 +247,27 @@ function caseTeam(p,mine){
     :`<p class="profEmpty">${mine?'Pick a favorite team in Edit profile.':'No favorite team yet.'}</p>`;
   return profileCase('Favorite team',body);
 }
+function caseTop5(p,mine){
+  const list=(p.topTeams||[]).slice(0,PROFILE_TOP_MAX);
+  const body=list.length
+    ?`<ol class="profTop">${list.map(n=>`<li><button type="button" class="profTopTeam" onclick="openTeamPage(${esc(JSON.stringify(n))})">${teamMark(n,'profTopMark')}<b>${esc(n)}</b></button></li>`).join('')}</ol>`
+    :`<p class="profEmpty">${mine?'Rank your top five in Edit profile.':'No top five yet.'}</p>`;
+  return profileCase('My top 5',body,'top5');
+}
+function profilePickLine(x){
+  const side=x.pick==='h'?x.home:x.pick==='a'?x.away:'Draw',other=x.pick==='h'?x.away:x.home;
+  return x.pick==='d'?`${esc(x.home)} and ${esc(x.away)} draw`:`${esc(side)} over ${esc(other)}`;
+}
+function casePotw(st,mine){
+  const x=st.potw;let body;
+  if(!x||!x.home||!x.away)body=`<p class="profEmpty">${mine?'Pin one of your picks in Edit profile.':'No pick pinned yet.'}</p>`;
+  else if(x.hidden)body=`<div class="profPotw"><b>${esc(x.away)} at ${esc(x.home)}</b><span>Locked in · shown at kickoff</span></div>`;
+  else{
+    const status=!x.result?'Waiting on the final':x.result===x.pick?'<em class="win">Right</em>':'<em class="loss">Wrong</em>';
+    body=`<div class="profPotw"><b>${profilePickLine(x)}</b><span>${x.result?'Graded · ':''}${status}</span></div>`;
+  }
+  return profileCase('Pick of the week',body);
+}
 function caseModelsSoon(){
   return profileCase('Your models',`<div class="profSoon">${profileIconSVG('icon-chart','profSoonIcon')}<div><b>Coming soon</b><span>Share your own models and data on your profile.</span></div></div>`,'soon');
 }
@@ -266,17 +297,23 @@ function renderProfile(fromFetch){
     return;
   }
   const p=profileDraftView(p0),st=p0.stats||{},lvl=st.level||{level:0,xp:0,floor:0,next:100};
-  const tagline=PROFILE_TAGLINES[p.tagline]||'';
+  const taglines=profileTaglineList(p);
+  const teamTheme=p.backdrop==='team'&&p.team&&typeof teamColors==='function'?teamColors(p.team):null;
+  const featured=p0.badgesOff?[]:profileShownBadges(st).slice(0,PROFILE_FEATURED);
   const toNext=Math.max(0,lvl.next-lvl.xp),span=Math.max(1,lvl.next-lvl.floor),fill=Math.min(100,Math.round((lvl.xp-lvl.floor)/span*100));
   // The latest badge among those the player chose to show.
   const shownSet=new Set(profileShownBadges(st));
   const topBadge=(st.badges||[]).filter(id=>shownSet.has(id)&&PROFILE_BADGES[id]).slice(-1)[0];
   const editing=mine&&!!PROFILE_EDIT,recovering=mine&&!editing&&!!PROFILE_RECOVERY;
-  let h=head+(mine&&PROFILE_FLASH?`<div class="commFlash" role="status">${esc(PROFILE_FLASH)}</div>`:'')+`<div class="prof bd-${esc(PROFILE_BACKDROPS[p.backdrop]?p.backdrop:'terminal')}"><div class="profShell">`;
+  // "Team colors" needs a team whose colours are known; otherwise the terminal look.
+  const backdrop=p.backdrop==='team'?(teamTheme?'team':'terminal'):(PROFILE_BACKDROPS[p.backdrop]?p.backdrop:'terminal');
+  const themeVars=teamTheme?` style="--tb:${esc(teamTheme.bg)};--tb-fg:${esc(teamTheme.fg)}"`:'';
+  let h=head+(mine&&PROFILE_FLASH?`<div class="commFlash" role="status">${esc(PROFILE_FLASH)}</div>`:'')+`<div class="prof bd-${esc(backdrop)}"${themeVars}><div class="profShell${teamTheme?' hasBanner':''}">`;
+  if(teamTheme)h+=`<div class="profBanner" aria-hidden="true"><span>${esc(p.team)}</span></div>`;
   h+=`<header class="profHead">${profileAvatarHTML(p,'xl')}
-    <div class="profWho">${profileRoleTag(p)}<h2 class="profName">${esc(p.name)}</h2>
-      ${tagline?`<p class="profTagline">${esc(tagline)}</p>`:''}
-      <p class="profMeta"><span>Member since ${esc(profileSince(p.memberSince))}</span></p></div>
+    <div class="profWho">${profileRoleTag(p)}<div class="profNameRow"><h2 class="profName">${esc(p.name)}</h2>${featured.length?`<span class="profFeatured">${featured.map(id=>`<span class="profFeat" title="${esc(profileBadgeName(id,st))}">${profileBadgeImg(id,profileBadgeName(id,st))}</span>`).join('')}</span>`:''}</div>
+      ${taglines.length?`<p class="profTags">${taglines.map(id=>`<span class="profTag">${esc(PROFILE_TAGLINES[id])}</span>`).join('')}</p>`:''}
+      <p class="profMeta"><span>Member since ${esc(profileSince(p.memberSince))}</span>${p.rival?`<span>Rival · ${esc(p.rival)}</span>`:''}</p></div>
     <div class="profLevelBox"><div class="profLevelLine"><span>Level</span>${profileLevelBadge(lvl.level,'lg')}</div>
       <div class="profXp"><div class="profXpTop"><b>${lvl.xp.toLocaleString()} XP</b><span>${toNext.toLocaleString()} to level ${lvl.level+1}</span></div><i><em style="width:${fill}%"></em></i>
       ${topBadge?`<div class="profXpBadge">${profileBadgeImg(topBadge)}<span>Latest badge · <b>${esc(profileBadgeName(topBadge,st))}</b></span></div>`:''}</div>
@@ -286,8 +323,18 @@ function renderProfile(fromFetch){
   else if(recovering)h+=profileRecoveryHTML();
   else{
     const shown=p.showcases&&p.showcases.length?p.showcases:['record','form','badges'];
-    const cases=shown.map(k=>
-      k==='record'?caseRecord(st):k==='form'?caseForm(st):k==='badges'?caseBadges(st):k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):'').join('');
+    const caseHTML=k=>k==='record'?caseRecord(st):k==='form'?caseForm(st):k==='badges'?caseBadges(st):k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):k==='top5'?caseTop5(p,mine):k==='potw'?casePotw(st,mine):'';
+    // A short showcase pairs with the next short one, wherever it is; one
+    // left over spans the row.
+    const built=shown.map(k=>({k,html:caseHTML(k)})).filter(x=>x.html);
+    let cases='';
+    for(let i=0;i<built.length;i++){
+      const a=built[i];
+      if(a.used)continue;
+      const b=PROFILE_SMALL_CASES.has(a.k)?built.slice(i+1).find(x=>!x.used&&PROFILE_SMALL_CASES.has(x.k)):null;
+      if(b){b.used=true;cases+=`<div class="profPair">${a.html}${b.html}</div>`}
+      else cases+=a.html;
+    }
     const sideShown=profileShownBadges(st);
     const badgeIcons=sideShown.slice(0,8).map(id=>`<span class="profSideBadge" title="${esc(profileBadgeName(id,st))}">${profileBadgeImg(id,profileBadgeName(id,st))}</span>`).join('');
     const active=st.lastPick&&Date.now()-st.lastPick<86400000;
@@ -303,6 +350,7 @@ function renderProfile(fromFetch){
         </dl>
         <div class="profSideBlock"><h3>By sport</h3>${[['ncaaf','Football'],['ncaam','Basketball']].map(([k,label])=>{const x=st.bySport?.[k]||{};const pct=x.graded?Math.round(x.hits/x.graded*100):0;return `<div class="profSport"><span>${label}</span><b>${profileRecord(x)}</b><i><em style="width:${pct}%"></em></i></div>`}).join('')}</div>
         ${p.team&&!shown.includes('team')?`<button type="button" class="profSideTeam" onclick="openTeamPage(${esc(JSON.stringify(p.team))})">${teamMark(p.team,'profTeamMark')}<span><small>Favorite team</small><b>${esc(p.team)}</b></span></button>`:''}
+        ${p.rival?`<button type="button" class="profSideTeam rival" onclick="openTeamPage(${esc(JSON.stringify(p.rival))})">${teamMark(p.rival,'profTeamMark')}<span><small>Rival</small><b>${esc(p.rival)}</b><em>${st.rival?.graded?`${mine?'You':'Their picks'}: ${profileRecord(st.rival)} on their games`:'No graded picks on their games yet'}</em></span></button>`:''}
         <div class="profSideLinks">${mine?`<button type="button" class="profSideLink" onclick="setView('community')">Pick 'Em <span aria-hidden="true">→</span></button>`:''}
         <button type="button" class="profSideLink" onclick="setView('players')">Players <span aria-hidden="true">→</span></button></div>
       </aside></div>`;
@@ -438,7 +486,8 @@ function startProfileEdit(){
   const p=PROFILE_ME||PROFILE_SHOWN;if(!p)return;
   PROFILE_RECOVERY=null;PROFILE_FLASH='';
   PROFILE_EDIT={name:p.chosenName?p.name:'',avatar:p.avatar,frame:p.frame,backdrop:p.backdrop,tagline:p.tagline,team:p.team||'',showcases:[...(p.showcases||[])],
-    badges:profileShownBadges(p.stats||{}),badgesOff:!!p.badgesOff};
+    badges:profileShownBadges(p.stats||{}),badgesOff:!!p.badgesOff,
+    taglines:profileTaglineList(p),rival:p.rival||'',topTeams:[...(p.topTeams||[])],potw:p.potw||''};
   PROFILE_EDIT_ERR=null;PROFILE_EDIT_FOCUS='#profNameInput';renderProfile(true);
 }
 function cancelProfileEdit(){PROFILE_EDIT=null;PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';renderProfile(true)}
@@ -456,8 +505,31 @@ function profileEditShowcase(slot,value){
   const list=[...(PROFILE_EDIT.showcases||[])];
   list[slot]=value;
   // A showcase appears once; picking it in a second slot moves it there.
-  PROFILE_EDIT.showcases=list.filter((v,i)=>v&&list.indexOf(v)===i).slice(0,3);
+  PROFILE_EDIT.showcases=list.filter((v,i)=>v&&list.indexOf(v)===i).slice(0,PROFILE_SHOWCASE_MAX);
   renderProfile(true);
+}
+// Taglines and the top five are ordered slots: a value picked twice moves.
+function profileEditSlot(key,slot,value,max){
+  if(!PROFILE_EDIT)return;
+  const list=[...(PROFILE_EDIT[key]||[])];
+  list[slot]=value;
+  PROFILE_EDIT[key]=list.filter((v,i)=>v&&v!=='none'&&list.indexOf(v)===i).slice(0,max);
+  if(key==='taglines')PROFILE_EDIT.tagline=PROFILE_EDIT.taglines[0]||'none';
+  if(PROFILE_EDIT_ERR?.field===key)PROFILE_EDIT_ERR=null;
+  renderProfile(true);
+}
+// Pins come from this browser's own Pick 'Em picks; the server checks each one.
+function profilePinOptions(current){
+  let picks={};
+  try{picks=(typeof btmLoad==='function'?btmLoad().picks:null)||{}}catch(e){}
+  const out=[];
+  for(const [id,x] of Object.entries(picks)){
+    const comp=x?.comp||'';if(!/^ncaa[fm]$/.test(comp)||!x.home||!x.away)continue;
+    out.push({value:`${comp}:${id}`,label:`${x.away} at ${x.home}`,ts:Number(x.ts)||0});
+  }
+  out.sort((a,b)=>b.ts-a.ts);
+  if(current&&!out.some(o=>o.value===current))out.unshift({value:current,label:'Your pinned pick'});
+  return out.slice(0,40);
 }
 // Badge choice: tick up to twelve earned badges, in the order ticked.
 let PROFILE_BADGE_NOTE='';
@@ -486,6 +558,7 @@ function profileBadgePicker(base){
       <span class="profBadgeCount"><b>${chosen.length} / ${PROFILE_BADGE_MAX}</b> chosen</span>
       <button type="button" class="profBadgeClear gamesTextLink" onclick="profileEditBadgesClear()">Clear all</button></div>
     ${PROFILE_BADGE_NOTE?`<p class="profErr" role="alert">${esc(PROFILE_BADGE_NOTE)}</p>`:''}
+    <p class="profHint">The first ${PROFILE_FEATURED} you tick also sit beside your name.</p>
     <div class="profBadges${e.badgesOff?' off':''}">${tiles}</div></div>`;
 }
 // Same shape rule as the server, for an instant answer; the server's word
@@ -524,18 +597,20 @@ async function saveProfileEdit(){
   renderProfile(true);
 }
 // cols/phone set the row length so every grid fills whole rows (16 avatars in
-// eights or fours, 7 frames in one row, 6 backdrops in sixes or threes).
+// eights or fours, 7 frames and 7 backdrops in one row, or fours on a phone).
 function profileChoiceGrid(key,options,current,render,cols,phone){
   return `<div class="profChoices" role="radiogroup" style="--cols:${cols};--cols-sm:${phone}">${Object.keys(options).map(id=>{
     const on=id===current;
     return `<button type="button" class="profChoice${on?' on':''}" role="radio" aria-checked="${on}" title="${esc(render.label(id))}" onclick="profileEditSet(${esc(JSON.stringify(key))},${esc(JSON.stringify(id))})">${render.html(id)}<small>${esc(render.label(id))}</small></button>`;
   }).join('')}</div>`;
 }
-function profileTeamOptions(current){
+// Saved choices stay in the list even when today's ratings lack them, so
+// saving never quietly drops a team.
+function profileTeamOptions(...saved){
   let names=[];
   try{names=typeof acctRatedNames==='function'?acctRatedNames():[]}catch(e){}
   const follow=typeof favoriteTeams==='function'?favoriteTeams():[];
-  return [...new Set([...(current?[current]:[]),...follow,...names])].filter(Boolean);
+  return [...new Set([...saved.flat(),...follow,...names])].filter(Boolean);
 }
 function profileEditorHTML(base){
   const e=PROFILE_EDIT,err=PROFILE_EDIT_ERR||{};
@@ -548,8 +623,8 @@ function profileEditorHTML(base){
   // Always shown, so the two columns stay level; a colour picked while another
   // frame is on switches to the neon frame in that colour.
   const glows=profileChoiceGrid('neonColor',PROFILE_NEON_COLORS,fp.base==='neon'?fp.color:'',{label:id=>PROFILE_NEON_COLORS[id],html:id=>`<span class="profGlowDot nc-${esc(id)}"></span>`},7,4);
-  const backdrops=profileChoiceGrid('backdrop',PROFILE_BACKDROPS,e.backdrop,{label:id=>PROFILE_BACKDROPS[id],html:id=>`<span class="profSwatch bd-${esc(id)}"></span>`},6,3);
-  const teams=profileTeamOptions(e.team);
+  const backdrops=profileChoiceGrid('backdrop',PROFILE_BACKDROPS,e.backdrop,{label:id=>PROFILE_BACKDROPS[id],html:id=>`<span class="profSwatch bd-${esc(id)}"${id==='team'&&preview.team&&typeof teamColors==='function'&&teamColors(preview.team)?` style="--tb:${esc(teamColors(preview.team).bg)}"`:''}></span>`},7,4);
+  const teams=profileTeamOptions(e.team,e.rival,e.topTeams||[]);
   const slot=i=>`<label class="profField"><span>Showcase ${i+1}</span><select onchange="profileEditShowcase(${i},this.value)"><option value="">None</option>${Object.entries(PROFILE_SHOWCASES).map(([id,label])=>`<option value="${esc(id)}"${e.showcases?.[i]===id?' selected':''}>${esc(label)}</option>`).join('')}</select></label>`;
   return `<section class="profEditor" aria-labelledby="profEditTitle"><h3 id="profEditTitle" class="profCaseHead">Edit profile</h3>
     <div class="profEditGrid">
@@ -557,9 +632,11 @@ function profileEditorHTML(base){
         <label class="profField"><span>Name</span><input id="profNameInput" type="text" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(e.name)}" placeholder="${esc(base.handle||'Your name')}" oninput="profileNameInput(this)" onkeydown="if(event.key==='Enter')saveProfileEdit()"></label>
         <p id="profNameErr" class="profErr" role="alert"${shapeErr?'':' hidden'}>${esc(shapeErr)}</p>${err.field==='name'&&!shapeErr?fieldErr('name'):''}
         <p class="profHint">Leave empty to go by ${esc(base.handle||'your assigned name')}.</p>
-        <label class="profField"><span>Tagline</span><select onchange="profileEditSet('tagline',this.value)">${Object.entries(PROFILE_TAGLINES).map(([id,label])=>`<option value="${esc(id)}"${e.tagline===id?' selected':''}>${esc(label||'None')}</option>`).join('')}</select></label>
-        <label class="profField"><span>Favorite team</span><select onchange="profileEditSet('team',this.value)"><option value="">None</option>${teams.map(n=>`<option value="${esc(n)}"${e.team===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label>${fieldErr('team')}
-        <div class="profSlots">${[0,1,2].map(slot).join('')}</div>
+        <div class="profSlots three">${[0,1,2].map(i=>`<label class="profField"><span>Tagline ${i+1}</span><select onchange="profileEditSlot('taglines',${i},this.value,PROFILE_TAGLINE_MAX)"><option value="">None</option>${Object.entries(PROFILE_TAGLINES).filter(([id])=>id!=='none').map(([id,label])=>`<option value="${esc(id)}"${(e.taglines||[])[i]===id?' selected':''}>${esc(label)}</option>`).join('')}</select></label>`).join('')}</div>
+        <div class="profSlots two"><label class="profField"><span>Favorite team</span><select onchange="profileEditSet('team',this.value)"><option value="">None</option>${teams.map(n=>`<option value="${esc(n)}"${e.team===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+        <label class="profField"><span>Rival</span><select onchange="profileEditSet('rival',this.value)"><option value="">None</option>${teams.filter(n=>n!==e.team).map(n=>`<option value="${esc(n)}"${e.rival===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>${fieldErr('team')}${fieldErr('rival')}
+        <label class="profField"><span>Pick of the week</span><select onchange="profileEditSet('potw',this.value)"><option value="">None</option>${profilePinOptions(e.potw).map(o=>`<option value="${esc(o.value)}"${e.potw===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select></label>${fieldErr('potw')}
+        <p class="profHint">Your side stays hidden from others until kickoff.</p>
         <div class="profField"><span>Backdrop</span>${backdrops}</div>
       </div>
       <div class="profEditCol">
@@ -568,8 +645,12 @@ function profileEditorHTML(base){
         <div class="profField"><span>Neon glow</span>${glows}</div>
       </div>
     </div>
+    <div class="profEditWide">
+      <div class="profField"><span>My top 5</span><div class="profSlots five">${[0,1,2,3,4].map(i=>`<select aria-label="Top five, number ${i+1}" onchange="profileEditSlot('topTeams',${i},this.value,PROFILE_TOP_MAX)"><option value="">${i+1}. None</option>${teams.map(n=>`<option value="${esc(n)}"${(e.topTeams||[])[i]===n?' selected':''}>${i+1}. ${esc(n)}</option>`).join('')}</select>`).join('')}</div></div>${fieldErr('topTeams')}
+      <div class="profSlots five">${[0,1,2,3,4].map(slot).join('')}</div>
+    </div>
     ${profileBadgePicker(base)}
-    ${err.error&&!['name','team'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
+    ${err.error&&!['name','team','rival','topTeams','potw'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
     <div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div>
   </section>`;
 }
