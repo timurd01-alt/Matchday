@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1214AA",
+  "tag": "Change",
+  "title": "Basketball team colours",
+  "items": [
+   "Every Division I basketball school now has its own colours on its badge, not only schools that also play football.",
+   "Colours for basketball-only schools come from Wikipedia and are credited on the Legal page."
+  ]
+ },
+ {
   "date": "Build 1214Z",
   "tag": "Fix",
   "title": "Games appear with their predictions",
