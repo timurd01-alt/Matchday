@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1214Y",
+  "tag": "Fix",
+  "title": "Missing predictions and next week's schedule",
+  "items": [
+   "Basketball games against small schools now show their prediction even when the two schedules spell the opponent differently.",
+   "The schedule now refreshes the next eight days of games on every update, so later games in the week appear as soon as they are listed."
+  ]
+ },
+ {
   "date": "Build 1214X",
   "tag": "Change",
   "title": "Pick 'Em now lives under Community",

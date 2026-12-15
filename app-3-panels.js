@@ -2130,6 +2130,23 @@ function trdlabReadFor(m){
     &&days.includes(String(p.kickoff||'').slice(0,10))
     &&((bbNameMatches(p.home,homeName)&&bbNameMatches(p.away,awayName))
       ||(bbNameMatches(p.home,awayName)&&bbNameMatches(p.away,homeName))));
+  // The two schedules can name a small non-Division I opponent differently
+  // ("Bryan (TN)" against "Bryan Lions"). A team cannot play twice within 90
+  // minutes, so one matching team at the same tip-off is the game. The pick is
+  // renamed to the card's names so every later name check reads it the same way.
+  if(!candidates.length){
+    const t=Date.parse(m.kickoff);
+    for(const d of days)for(const i of index.get(d+'|'+_bbFirstLetter(awayName))||[])pool.add(i);
+    const near=[...pool].map(i=>list[i]).filter(p=>(!p.sport||!sport||String(p.sport).toLowerCase()===sport)
+      &&Math.abs(Date.parse(p.kickoff)-t)<=90*60000
+      &&(bbNameMatches(p.home,homeName)||bbNameMatches(p.away,awayName)||bbNameMatches(p.home,awayName)||bbNameMatches(p.away,homeName)));
+    if(near.length===1){
+      const p=near[0],same=bbNameMatches(p.home,homeName)||bbNameMatches(p.away,awayName);
+      const map={[p.home]:same?homeName:awayName,[p.away]:same?awayName:homeName},to=n=>map[n]??n;
+      candidates.push({...p,home:to(p.home),away:to(p.away),pick_name:to(p.pick_name),
+        sides:Array.isArray(p.sides)?p.sides.map(s=>({...s,selection:to(s.selection)})):p.sides});
+    }
+  }
   if(m.trdlab_pick)candidates.push(m.trdlab_pick);
   return basketballMarketPick(candidates.sort((a,b)=>(Date.parse(b.generated_at||'')||0)-(Date.parse(a.generated_at||'')||0))[0]||null,m);
 }
