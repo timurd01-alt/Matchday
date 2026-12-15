@@ -1,6 +1,6 @@
-"""Refresh only confirmed finals for published fixtures through CFBD and CBBD.
+"""Refresh confirmed finals and the next eight days of games through CFBD and CBBD.
 
-The same `/games` read also re-identifies any fixture an earlier edition listed
+The same `/games` read adds the provider's upcoming games (add_upcoming), and re-identifies any fixture an earlier edition listed
 from an unlicensed source (licensed_sources.relink) and saves CFBD's postseason
 rows privately for the bowl slate (bowl_slate.py). Nothing is fetched from any
 other provider."""
@@ -70,11 +70,76 @@ def postseason_due(now, path=POSTSEASON):
     return now - read > timedelta(hours=20)
 
 
+AHEAD = timedelta(days=8)
+
+
+def schedule_short(data, now):
+    """The published schedule ends less than six days out: next week's games are missing."""
+    times = [start(m) for m in data["matches"] if m.get("status") == "UPCOMING"]
+    times = [t for t in times if t is not None]
+    return not times or max(times) < now + timedelta(days=6)
+
+
+def _team(name, games):
+    """The newest published block for this team (record, conference), else just the name."""
+    for game in reversed(games):
+        for side in ("home", "away"):
+            block = game.get(side) or {}
+            if block.get("name") == name:
+                return {k: v for k, v in block.items() if k not in ("rest_days",)}
+    return {"name": name}
+
+
+def add_upcoming(data, rows, sport, now):
+    """Add the provider's own upcoming games for the next eight days.
+
+    The same /games read that confirms finals lists them, so this costs no
+    extra call. Ids and team names are the provider's, exactly as
+    merge_finals later requires to settle each one."""
+    prefix = "cfbd" if sport == "ncaaf" else "cbbd"
+    source = "CollegeFootballData" if sport == "ncaaf" else "CollegeBasketballData"
+    games = data["matches"]
+    have = {g.get("id") for g in games}
+    pairs = {(frozenset(((g.get("home") or {}).get("name"), (g.get("away") or {}).get("name"))), start(g))
+             for g in games}
+    added = 0
+    for row in rows or []:
+        if not isinstance(row, dict) or not row.get("id"):
+            continue
+        gid = f"{prefix}-{row['id']}"
+        home, away = row.get("homeTeam"), row.get("awayTeam")
+        try:
+            kick = datetime.fromisoformat(str(row.get("startDate")).replace("Z", "+00:00")).astimezone(UTC)
+        except ValueError:
+            continue
+        done = row.get("completed") is True if sport == "ncaaf" else str(row.get("status")).lower() == "final"
+        if gid in have or not home or not away or done or not (now < kick <= now + AHEAD):
+            continue
+        if any(names == frozenset((home, away)) and t and abs(t - kick) < timedelta(hours=36)
+               for names, t in pairs):
+            continue
+        games.append({
+            "id": gid, "provider_id": row["id"],
+            "stage": "Postseason" if row.get("seasonType") == "postseason" else "Regular",
+            "venue": row.get("venue"), "neutral": bool(row.get("neutralSite")),
+            "kickoff": kick.strftime("%Y-%m-%dT%H:%M:%SZ"), "status": "UPCOMING",
+            "score": {"home": None, "away": None},
+            "home": _team(home, games), "away": _team(away, games),
+            "markets": {}, "lineups": None, "h2h": [], "injuries": {"home": [], "away": []},
+            "data_source": source,
+        })
+        have.add(gid)
+        added += 1
+    if added:
+        games.sort(key=lambda g: g.get("kickoff") or "")
+    return added
+
+
 def refresh(sport, data, now):
     due = [m for m in data["matches"] if pending(m, now)]
     flagged = [m for m in data["matches"] if m.get("_unlicensed")]
     bowls = sport == "ncaaf" and postseason_due(now)
-    if not due and not flagged and not bowls:
+    if not due and not flagged and not bowls and not schedule_short(data, now):
         return 0
     provider = "cfbd" if sport == "ncaaf" else "cbbd"
     key = os.getenv(provider.upper() + "_KEY")
@@ -93,7 +158,7 @@ def refresh(sport, data, now):
         adapter = CollegeBasketballDataAdapter(key, today=now.date())
         params = {"season": adapter.season,
                   "startDateRange": (now - timedelta(days=11)).strftime("%Y-%m-%dT00:00:00Z"),
-                  "endDateRange": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
+                  "endDateRange": (now + AHEAD).strftime("%Y-%m-%dT%H:%M:%SZ")}
     else:
         adapter = CollegeFootballDataAdapter(key, today=now.date())
         year = now.year - int(now.month < 3)
@@ -110,7 +175,10 @@ def refresh(sport, data, now):
                                           "rows": [r for r in rows if r.get("seasonType") == "postseason"]}),
                               encoding="utf-8")
     due = [m for m in data["matches"] if pending(m, now)]
-    return merge_finals(due, rows, sport, now) + linked
+    added = add_upcoming(data, rows, sport, now)
+    if added:
+        print(f"{sport}: {added} upcoming game(s) added from {source}")
+    return merge_finals(due, rows, sport, now) + linked + added
 
 
 def main():

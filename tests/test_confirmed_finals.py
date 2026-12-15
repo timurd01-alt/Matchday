@@ -39,3 +39,21 @@ class FinalTests(unittest.TestCase):
             self.game["kickoff"] = "2026-12-14T22:00Z"
             self.assertFalse(finals.pending(self.game, self.now))
             get.assert_not_called()
+
+    def test_upcoming_games_are_added_once_from_the_same_read(self):
+        data = {"matches": [dict(self.game, home={"name": "A", "record": "5-2"})]}
+        rows = [dict(id=20, status="scheduled", homeTeam="A", awayTeam="C", startDate="2026-12-16T00:00:00.000Z",
+                     neutralSite=False, venue="Arena"),
+                dict(id=21, status="scheduled", homeTeam="D", awayTeam="E", startDate="2026-12-30T00:00:00Z"),
+                dict(id=12, status="final", homeTeam="A", awayTeam="B", startDate="2026-12-13T16:00Z")]
+        self.assertEqual(finals.add_upcoming(data, rows, "ncaam", self.now), 1)
+        new = data["matches"][-1]
+        self.assertEqual((new["id"], new["status"], new["kickoff"]), ("cbbd-20", "UPCOMING", "2026-12-16T00:00:00Z"))
+        self.assertEqual(new["home"]["record"], "5-2")
+        self.assertEqual(new["data_source"], "CollegeBasketballData")
+        self.assertEqual(finals.add_upcoming(data, rows, "ncaam", self.now), 0)
+
+    def test_short_schedule_is_detected(self):
+        self.assertTrue(finals.schedule_short({"matches": [self.game]}, self.now))
+        later = dict(self.game, kickoff="2026-12-20T00:00Z")
+        self.assertFalse(finals.schedule_short({"matches": [later]}, self.now))
