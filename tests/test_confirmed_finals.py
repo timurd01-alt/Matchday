@@ -46,14 +46,28 @@ class FinalTests(unittest.TestCase):
                      neutralSite=False, venue="Arena"),
                 dict(id=21, status="scheduled", homeTeam="D", awayTeam="E", startDate="2026-12-30T00:00:00Z"),
                 dict(id=12, status="final", homeTeam="A", awayTeam="B", startDate="2026-12-13T16:00Z")]
-        self.assertEqual(finals.add_upcoming(data, rows, "ncaam", self.now), 1)
+        monday = datetime(2026, 12, 14, 9, tzinfo=timezone.utc)
+        self.assertEqual(finals.add_upcoming(data, rows, "ncaam", monday), 1)
         new = data["matches"][-1]
         self.assertEqual((new["id"], new["status"], new["kickoff"]), ("cbbd-20", "UPCOMING", "2026-12-16T00:00:00Z"))
         self.assertEqual(new["home"]["record"], "5-2")
         self.assertEqual(new["data_source"], "CollegeBasketballData")
-        self.assertEqual(finals.add_upcoming(data, rows, "ncaam", self.now), 0)
+        self.assertEqual(finals.add_upcoming(data, rows, "ncaam", monday), 0)
 
     def test_short_schedule_is_detected(self):
-        self.assertTrue(finals.schedule_short({"matches": [self.game]}, self.now))
-        later = dict(self.game, kickoff="2026-12-20T00:00Z")
-        self.assertFalse(finals.schedule_short({"matches": [later]}, self.now))
+        monday = datetime(2026, 12, 14, 9, tzinfo=timezone.utc)
+        self.assertTrue(finals.schedule_short({"matches": [self.game]}, monday))
+        later = dict(self.game, kickoff="2026-12-20T20:00Z")
+        self.assertFalse(finals.schedule_short({"matches": [later]}, monday))
+        # Sunday night: the week is nearly over, nothing more to list yet.
+        self.assertFalse(finals.schedule_short({"matches": [self.game]}, self.now))
+
+    def test_basketball_stops_at_the_end_of_the_pick_week(self):
+        sunday = datetime(2026, 12, 13, 22, tzinfo=timezone.utc)
+        self.assertEqual(finals.horizon("ncaam", sunday), datetime(2026, 12, 14, 8, tzinfo=timezone.utc))
+        monday = datetime(2026, 12, 14, 9, tzinfo=timezone.utc)
+        self.assertEqual(finals.horizon("ncaam", monday), datetime(2026, 12, 21, 8, tzinfo=timezone.utc))
+        data = {"matches": [dict(self.game, kickoff="2026-12-15T00:00Z"), dict(self.game, id="x", status="FINISHED", kickoff="2026-12-30T00:00Z")]}
+        self.assertEqual(finals.trim_to_horizon(data, "ncaam", sunday), 1)
+        self.assertEqual(len(data["matches"]), 1)
+        self.assertEqual(finals.trim_to_horizon(data, "ncaaf", sunday), 0)

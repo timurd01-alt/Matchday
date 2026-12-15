@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1214Z",
+  "tag": "Fix",
+  "title": "Games appear with their predictions",
+  "items": [
+   "Basketball games are listed through the end of the current Monday-to-Sunday week, so every game on the board carries its prediction. Next week's games appear with the Monday update."
+  ]
+ },
+ {
   "date": "Build 1214Y",
   "tag": "Fix",
   "title": "Missing predictions and next week's schedule",

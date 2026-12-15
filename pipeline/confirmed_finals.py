@@ -73,11 +73,36 @@ def postseason_due(now, path=POSTSEASON):
 AHEAD = timedelta(days=8)
 
 
-def schedule_short(data, now):
-    """The published schedule ends less than six days out: next week's games are missing."""
+def horizon(sport, now):
+    """Last kickoff the published schedule lists.
+
+    Basketball picks are made once a week for the Monday-Sunday slate, so the
+    schedule stops at the end of that week (Monday 08:00 UTC, after the last
+    Pacific tip-off on Sunday): a later game would show with no prediction
+    until the next Monday run. Football's picks cover the bowls ahead."""
+    if sport != "ncaam":
+        return now + AHEAD
+    end = now.replace(hour=8, minute=0, second=0, microsecond=0) + timedelta(days=(7 - now.weekday()) % 7)
+    if end <= now:
+        end += timedelta(days=7)
+    return min(end, now + AHEAD)
+
+
+def trim_to_horizon(data, sport, now):
+    """Drop upcoming games past the horizon; they return with their picks."""
+    end = horizon(sport, now)
+    before = len(data["matches"])
+    data["matches"] = [m for m in data["matches"]
+                       if not (m.get("status") == "UPCOMING" and start(m) and start(m) > end)]
+    return before - len(data["matches"])
+
+
+def schedule_short(data, now, sport="ncaam"):
+    """The published schedule ends more than a day before its horizon."""
     times = [start(m) for m in data["matches"] if m.get("status") == "UPCOMING"]
     times = [t for t in times if t is not None]
-    return not times or max(times) < now + timedelta(days=6)
+    end = horizon(sport, now)
+    return end - now > timedelta(days=1) and (not times or max(times) < end - timedelta(days=1))
 
 
 def _team(name, games):
@@ -113,7 +138,7 @@ def add_upcoming(data, rows, sport, now):
         except ValueError:
             continue
         done = row.get("completed") is True if sport == "ncaaf" else str(row.get("status")).lower() == "final"
-        if gid in have or not home or not away or done or not (now < kick <= now + AHEAD):
+        if gid in have or not home or not away or done or not (now < kick <= horizon(sport, now)):
             continue
         if any(names == frozenset((home, away)) and t and abs(t - kick) < timedelta(hours=36)
                for names, t in pairs):
@@ -139,7 +164,7 @@ def refresh(sport, data, now):
     due = [m for m in data["matches"] if pending(m, now)]
     flagged = [m for m in data["matches"] if m.get("_unlicensed")]
     bowls = sport == "ncaaf" and postseason_due(now)
-    if not due and not flagged and not bowls and not schedule_short(data, now):
+    if not due and not flagged and not bowls and not schedule_short(data, now, sport):
         return 0
     provider = "cfbd" if sport == "ncaaf" else "cbbd"
     key = os.getenv(provider.upper() + "_KEY")
@@ -194,6 +219,9 @@ def main():
             print(f"::warning::{sport}: {type(exc).__name__}, keeping existing results")
             changed = 0
         print(f"{sport}: {changed} confirmed finals added")
+        trimmed = trim_to_horizon(data, sport, now)
+        if trimmed:
+            print(f"{sport}: {trimmed} game(s) past this week's slate held back until their picks")
         dropped = licensed_sources.drop_unlicensed(data)
         if dropped:
             print(f"{sport}: {dropped} fixture(s) no licensed provider lists were removed")
