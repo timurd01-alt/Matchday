@@ -37,7 +37,10 @@ Team badges instead (1214U): each school drawn as a disc in its primary colour
 with its abbreviation in its second colour. Colours and abbreviations are plain
 facts from CFBD/CBBD `/teams`, read once by `pipeline/build_team_colors.py`
 (raw responses stay in a gitignored cache; only the derived colour table ships
-in `team-colors.js`). The badge is a generic shape, not a copy of any mark.
+in `team-colors.js`). Basketball-only schools take their colours from
+Wikipedia's Module:College color/data (CC BY-SA 4.0; each entry cites the
+school's own brand guide), credited on the Legal page. The badge is a generic
+shape, not a copy of any mark.
 
 ## How it is enforced
 
