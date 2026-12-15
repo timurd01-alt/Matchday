@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1215A",
+  "tag": "Fix",
+  "title": "Weekly run fixes kept in one place",
+  "items": [
+   "The weekly run's handoff check finds the pipeline folder, and the hourly refresh trigger is now kept with the rest of the automation."
+  ]
+ },
+ {
   "date": "Build 1214AB",
   "tag": "Fix",
   "title": "Basketball badge letters",

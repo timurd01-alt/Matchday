@@ -85,3 +85,4 @@ next_sources_cache.json
 # Built at deploy by pipeline/build_welcome_feed.py
 welcome_feed.json
 team_colors_wikipedia_cache.lua
+automation/hourly_refresh.log
