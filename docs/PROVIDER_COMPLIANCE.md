@@ -1,6 +1,6 @@
 # Matchday provider compliance
 
-Reviewed: 2026-12-14. Owner rule: Matchday and the TRDLab engine use only
+Reviewed: 2026-12-15. Owner rule: Matchday and the TRDLab engine use only
 providers whose published terms grant the right to show their data on a public
 website. No scraping, no unofficial or reverse-engineered endpoints, no relays
 of someone else's site, no RSS headlines, no photos, no broadcast listings, no
@@ -41,6 +41,13 @@ in `team-colors.js`). Basketball-only schools take their colours from
 Wikipedia's Module:College color/data (CC BY-SA 4.0; each entry cites the
 school's own brand guide), credited on the Legal page. The badge is a generic
 shape, not a copy of any mark.
+
+No provider data is kept in this public repository as a dataset (2026-12-15).
+The game archive (`archive/`) was removed from the repository and its history,
+because a season CSV of CFBD/CBBD games is the "standalone dataset ... or
+mirror" their terms forbid. It now lives in the publisher's private Actions
+cache, rebuilt from CFBD/CBBD by `pipeline/private_archive.py`; the site shows
+only per-team results on team pages, which is display of reasonable portions.
 
 ## How it is enforced
 

@@ -40,7 +40,7 @@ python pipeline/build_cfb_snapshot.py
   real selection and championship results exist. A power rating published before a season starts
   describes the previous completed season, and says so in its own note.
 - **Nothing is rewritten.** A settled score is never revised; a graded pick is never
-  rescored. `archive/games/` is the raw record and refuses revisions.
+  rescored. `archive/games/` (private, never committed) is the raw record and refuses revisions.
 - **Only locked picks are graded.** The graded record comes from the engine's
   handoff (`trdlab_picks.json` → `scorecard`); a pick shown after its lock can
   never be graded as though it had been an official call.

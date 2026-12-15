@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1215C",
+  "tag": "Fix",
+  "title": "Game archive kept private",
+  "items": [
+   "Matchday's record of past games is no longer published as a download; it is rebuilt privately from the licensed providers. Team form and last-season results on team pages are unchanged."
+  ]
+ },
+ {
   "date": "Build 1215B",
   "tag": "Fix",
   "title": "Status board watches the live publisher",

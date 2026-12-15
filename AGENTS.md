@@ -114,7 +114,7 @@ the same lines. One file per build removes the shared line entirely.
 
 ## Generated files are bot-owned
 
-`market_snapshot_ledger.jsonl`, `archive/games/*/*.csv`, `posts.json` and the
+`market_snapshot_ledger.jsonl`, `posts.json` and the
 rendered `posts/*.html` are committed back to `main` by the hourly workflow. Do not hand-edit them on a
 feature branch; change the code that writes them. If a branch already carries
 such a change, resolve in favour of `main`'s copy.
@@ -122,7 +122,13 @@ such a change, resolve in favour of `main`'s copy.
 ## The game archive is the raw record; everything else is derived
 
 `archive/games/<comp>/<season>.csv` is Matchday's own copy of every finished
-game it has seen. It exists because nothing else here keeps one: `data_*.json`,
+game it has seen. **It is private** (2026-12-15): CFBD's and CBBD's terms forbid
+a standalone dataset or mirror and this repository is public, so `archive/` is
+gitignored. The publisher keeps it in its Actions cache and
+`pipeline/private_archive.py` rebuilds any season the cache lacks from the
+providers (a handful of quota-checked calls), then archives each run's finals
+from `data_<comp>.json` at no cost. The PC copy is in
+`Desktop\TRDLab\data\matchday-archive`. Never commit it back. It exists because nothing else here keeps one: `data_*.json`,
 every `*_cache.json` and the nflverse play-by-play are all gitignored, and a
 dark provider otherwise meant a dark sport (CFBD for three weeks).
 
@@ -191,8 +197,7 @@ Two rules the archive enforces, both learned the hard way:
   competitions under *their* ids — seeding a season from a bulk source instead
   would make the hourly hook re-add every game under a second id forever.
 
-These partitions are append-mostly and sorted by date, so a feature branch
-touching them does not conflict the way a regenerated blob does. Validate with `python pipeline/game_archive.py validate` before committing.
+Validate a local copy with `python pipeline/game_archive.py validate`.
 
 ## Line endings are pinned
 

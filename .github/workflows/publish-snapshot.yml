@@ -94,6 +94,15 @@ jobs:
           path: cfbd_postseason.json
           key: matchday-postseason-${{ github.run_id }}
           restore-keys: matchday-postseason-
+      # The game archive is private (CFBD/CBBD terms forbid a public dataset):
+      # it lives only in this cache. pipeline/private_archive.py rebuilds any
+      # season the cache lacks from the providers.
+      - name: Restore the private game archive
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: archive
+          key: matchday-private-archive-${{ github.run_id }}
+          restore-keys: matchday-private-archive-
       # Also removes everything an unlicensed source supplied to the published
       # payloads (pipeline/licensed_sources.py) and refuses to write one that
       # still names such a source.
@@ -102,6 +111,11 @@ jobs:
           CFBD_KEY: ${{ secrets.CFBD_KEY }}
           CBBD_KEY: ${{ secrets.CBBD_KEY }}
         run: python pipeline/confirmed_finals.py
+      - name: Keep the private game archive current
+        env:
+          CFBD_KEY: ${{ secrets.CFBD_KEY }}
+          CBBD_KEY: ${{ secrets.CBBD_KEY }}
+        run: python pipeline/private_archive.py || echo "::warning::archive not updated; team form keeps what the cache holds"
       - name: Persist the private CFBD postseason rows
         if: always() && hashFiles('cfbd_postseason.json') != ''
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -114,6 +128,12 @@ jobs:
         with:
           key: matchday-finals-${{ github.run_id }}-${{ github.run_attempt }}
           path: provider_quota_state.json
+      - name: Persist the private game archive
+        if: always() && hashFiles('archive/games/**') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          key: matchday-private-archive-${{ github.run_id }}-${{ github.run_attempt }}
+          path: archive
       - name: Exclude incomplete scores and paused feeds
         run: |
           python - <<'PY'
