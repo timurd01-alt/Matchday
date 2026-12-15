@@ -114,7 +114,7 @@ the same lines. One file per build removes the shared line entirely.
 
 ## Generated files are bot-owned
 
-`market_snapshot_ledger.jsonl`, `posts.json` and the
+`posts.json` and the
 rendered `posts/*.html` are committed back to `main` by the hourly workflow. Do not hand-edit them on a
 feature branch; change the code that writes them. If a branch already carries
 such a change, resolve in favour of `main`'s copy.
@@ -311,11 +311,13 @@ it; the letters are kept so older references still line up.)
 
 ## The market price ledger
 
-**`market_snapshot_ledger.jsonl` is irreplaceable.** It holds bookmaker prices,
-not picks. A closing price cannot be recovered after the kickoff it belonged
-to, so it is git-tracked and committed back hourly; never move it back behind
-`.gitignore`. It is the evidence any future closing-line comparison of Bet
-Better's picks would need.
+**`market_snapshot_ledger.jsonl` is irreplaceable and private.** It holds raw
+bookmaker prices from The Odds API, whose terms forbid redistributing them as a
+download, so since 2026-12-15 it is gitignored and was purged from this public
+repository's history. The kept copy is `Desktop\TRDLab\data\market_snapshot_ledger.jsonl`
+(backup in `Desktop\Projects\matchday-private-archive-2026-12-15`). A closing
+price cannot be recovered after its kickoff, so never delete it, and never
+commit it back.
 
 ## Static pages: what a search engine can read
 
