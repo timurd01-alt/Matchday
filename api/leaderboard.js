@@ -21,6 +21,7 @@ import crypto from "node:crypto";
 import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_bracket.js";
 import {
   PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, levelFor, roleFor,
+  storeMissingBadges,
 } from "./_profiles.js";
 
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
@@ -293,6 +294,11 @@ async function leaderboard(db, period) {
   const minimum = allowedPeriod === "all" ? 10 : 3;
   try { await gradeEveryone(db); }
   catch (error) { console.error("grading sweep failed", error); }
+  // Earned badges are put on record for profiles nobody has opened lately,
+  // at most once every five minutes. Housekeeping: it never fails the board.
+  try {
+    if (await consumeLimit(db, "badges:store", 300000, 1)) await storeMissingBadges(db, await loadCfpField());
+  } catch (error) { console.error("badge store sweep failed", error); }
   // Everyone with a graded pick is listed; only those past the minimum are
   // ranked. A Season board that hid everyone under ten graded picks showed
   // "No one has 10 graded picks yet" to a player with ten picks in, five of

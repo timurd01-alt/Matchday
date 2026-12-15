@@ -407,6 +407,10 @@ export async function deleteAccount(db, ownerKey) {
     await db.query("BEGIN");
     await db.query("DELETE FROM verified_picks WHERE device_id=$1", [ownerKey]);
     await db.query("DELETE FROM cfp_brackets WHERE device_id=$1", [ownerKey]);
+    await db.query(
+      "DELETE FROM profile_badges WHERE public_id IN (SELECT public_id FROM profiles WHERE owner_id=$1)",
+      [ownerKey]
+    );
     await db.query("DELETE FROM profiles WHERE owner_id=$1", [ownerKey]);
     await db.query("DELETE FROM recovery_codes WHERE owner_id=$1", [ownerKey]);
     await db.query("DELETE FROM sessions WHERE owner_key=$1", [ownerKey]);
@@ -454,6 +458,12 @@ export async function purgeDormantAccounts(db) {
   await db.query(
     "DELETE FROM profiles WHERE owner_id LIKE 'mdx-%' AND last_seen_at < $1",
     [cutoff]
+  );
+  // Badges go with their profile, however it went (this sweep, a deleted
+  // account, a guest profile dropped at sign-in).
+  await db.query(
+    `DELETE FROM profile_badges b
+     WHERE NOT EXISTS (SELECT 1 FROM profiles p WHERE p.public_id = b.public_id)`
   );
   // A guest's code goes with its profile: it would lead to nothing.
   await db.query(
@@ -505,6 +515,11 @@ async function moveOwnerRows(db, ownerKey, deviceId, handle) {
     `UPDATE profiles p SET owner_id=$1, handle=$2
      WHERE p.owner_id=$3 AND NOT EXISTS (SELECT 1 FROM profiles o WHERE o.owner_id=$1)`,
     [ownerKey, handle, deviceId]
+  );
+  // A guest profile that did not move is dropped, and its badges with it.
+  await db.query(
+    "DELETE FROM profile_badges WHERE public_id IN (SELECT public_id FROM profiles WHERE owner_id=$1)",
+    [deviceId]
   );
   await db.query("DELETE FROM profiles WHERE owner_id=$1", [deviceId]);
   // So does its recovery code, so the code still leads to this record.

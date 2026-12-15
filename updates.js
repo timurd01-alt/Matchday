@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1215D",
+  "tag": "Change",
+  "title": "Badges you earn are kept",
+  "items": [
+   "A badge is now saved the first time you earn it and stays on your profile, even if the rule that awarded it changes later.",
+   "Badges show oldest first, so the latest badge on your profile is the one you earned most recently.",
+   "Deleting an account removes its saved badges with it."
+  ]
+ },
+ {
   "date": "Build 1215C",
   "tag": "Fix",
   "title": "Game archive kept private",
