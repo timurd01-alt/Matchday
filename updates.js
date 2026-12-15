@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1215B",
+  "tag": "Fix",
+  "title": "Status board watches the live publisher",
+  "items": [
+   "The status board checks the publisher that actually updates the site, counts the publisher's own data updates as fresh data, and counts the weekly run as basketball grading."
+  ]
+ },
+ {
   "date": "Build 1215A",
   "tag": "Fix",
   "title": "Weekly run fixes kept in one place",

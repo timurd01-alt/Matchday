@@ -1,0 +1,1 @@
+{"rank": 785, "date": "Build 1215B", "tag": "Fix", "title": "Status board watches the live publisher", "items": ["The status board checks the publisher that actually updates the site, counts the publisher's own data updates as fresh data, and counts the weekly run as basketball grading."]}

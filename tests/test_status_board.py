@@ -83,5 +83,31 @@ class RenderTest(unittest.TestCase):
         self.assertIn("&lt;b&gt;boom", page)
 
 
+class PublishChecksTest(unittest.TestCase):
+    def _runs(self, runs):
+        import json
+        from unittest import mock
+        calls = []
+        def fake(cmd, timeout=40):
+            calls.append(cmd)
+            return json.dumps(runs)
+        with mock.patch.object(sb, "run", fake):
+            checks = sb.deploy_checks("owner/repo")
+        return checks, calls
+
+    def test_reads_the_live_publisher(self):
+        recent = (datetime.now(timezone.utc) - timedelta(minutes=30)).isoformat()
+        checks, calls = self._runs([
+            {"status": "completed", "conclusion": "success", "createdAt": recent, "event": "workflow_dispatch"}])
+        self.assertIn("publish-snapshot.yml", calls[0])
+        self.assertEqual([c.level for c in checks], ["ok", "ok"])
+
+    def test_failed_timed_refresh_is_bad(self):
+        recent = (datetime.now(timezone.utc) - timedelta(minutes=30)).isoformat()
+        checks, _ = self._runs([
+            {"status": "completed", "conclusion": "failure", "createdAt": recent, "event": "schedule"}])
+        self.assertEqual([c.level for c in checks], ["bad", "bad"])
+
+
 if __name__ == "__main__":
     unittest.main()
