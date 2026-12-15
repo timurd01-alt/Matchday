@@ -56,6 +56,18 @@ export async function ensureProfileSchema(db) {
     updated_at BIGINT NOT NULL,
     last_seen_at BIGINT NOT NULL
   )`);
+  // Earned badges (Build 1215D). A badge, once earned, is kept: the rules
+  // that award them are going to change (Pick Six, the sport-specific Sharp),
+  // and a player must not lose one they already hold. Keyed on the public id,
+  // not the owner, because signing in or restoring a code moves the profile
+  // row to a new owner and the public id is what survives the move. Holds
+  // nothing private: a public id and badge ids, both already on the profile.
+  await db.query(`CREATE TABLE IF NOT EXISTS profile_badges(
+    public_id CHAR(10) NOT NULL,
+    badge VARCHAR(24) NOT NULL,
+    earned_at BIGINT NOT NULL,
+    PRIMARY KEY(public_id, badge)
+  )`);
   // Names are unique by their squashed key, so "Big Red" and "big_red" cannot
   // both exist. A race between two saves is settled by this index.
   await db.query("CREATE UNIQUE INDEX IF NOT EXISTS profiles_name_key_idx ON profiles(name_key) WHERE name_key IS NOT NULL");
@@ -222,6 +234,71 @@ export function badgesFor(stats) {
   return list.filter(([, earned]) => earned).map(([id]) => id);
 }
 
+// Every badge id the server can award, in the order the badge case lists
+// them. A stored id that is no longer here is never shown.
+export const BADGE_IDS = badgesFor({
+  picks: 1, graded: 100, hits: 100, bestRun: 100, bracket: true, verified: true, createdAt: 1,
+  bySport: { ncaaf: { graded: 1 }, ncaam: { graded: 1 } },
+});
+
+// Orders earned badges oldest first, so the last one is the latest earned;
+// badges earned together keep the badge-case order.
+export function orderBadges(rows) {
+  const rank = id => BADGE_IDS.indexOf(id);
+  return rows
+    .filter(row => rank(row.badge) >= 0)
+    .sort((a, b) => (Number(a.earned_at) - Number(b.earned_at)) || (rank(a.badge) - rank(b.badge)))
+    .map(row => row.badge)
+    .filter((id, i, all) => all.indexOf(id) === i);
+}
+
+// Records what the rules award today and returns everything ever earned:
+// stored badges are never dropped. The store must never break a profile, so
+// any failure falls back to today's computed list.
+export async function keepBadges(db, publicId, computed) {
+  if (!PUBLIC_ID_RE.test(String(publicId || ""))) return computed;
+  try {
+    if (computed.length) {
+      await db.query(
+        `INSERT INTO profile_badges(public_id,badge,earned_at)
+         SELECT $1, b, $3 FROM unnest($2::text[]) AS b
+         ON CONFLICT DO NOTHING`,
+        [publicId, computed, Date.now()]
+      );
+    }
+    const stored = await db.query(
+      "SELECT badge, earned_at FROM profile_badges WHERE public_id=$1",
+      [publicId]
+    );
+    const kept = orderBadges(stored.rows);
+    return kept.concat(computed.filter(id => !kept.includes(id)));
+  } catch (error) {
+    console.error("badge store skipped", error?.code || error);
+    return computed;
+  }
+}
+
+// Stores badges for profiles that have never been viewed since the store
+// began, a few at a time, so every held badge is on record before the rules
+// change. Only profiles that certainly earn one are picked (every profile
+// made before 2027 is a founding fan; anyone with a pick or bracket has the
+// first-pick or bracket badge), so a profile with nothing to store is never
+// fetched again and again.
+export async function storeMissingBadges(db, cfp, limit = 25) {
+  const rows = await db.query(
+    `SELECT p.* FROM profiles p
+     WHERE NOT EXISTS (SELECT 1 FROM profile_badges b WHERE b.public_id = p.public_id)
+       AND (p.created_at < $1
+            OR p.owner_id LIKE 'acct-%'
+            OR EXISTS (SELECT 1 FROM verified_picks v WHERE v.device_id = p.owner_id)
+            OR EXISTS (SELECT 1 FROM cfp_brackets c WHERE c.device_id = p.owner_id))
+     ORDER BY p.created_at ASC LIMIT $2`,
+    [FOUNDER_BEFORE, limit]
+  );
+  for (const profile of rows.rows) await profileStats(db, profile, cfp);
+  return rows.rows.length;
+}
+
 // Everything the page shows about one player, from server-held rows only.
 export async function profileStats(db, profile, cfp) {
   const owner = profile.owner_id;
@@ -261,7 +338,7 @@ export async function profileStats(db, profile, cfp) {
     bestRun: longestRun(results),
     bracket, verified, createdAt: Number(profile.created_at),
   };
-  stats.badges = badgesFor(stats);
+  stats.badges = await keepBadges(db, profile.public_id, badgesFor(stats));
   // Same formula as the Community list, which has no badges to hand.
   const xp = picks * 10 + hits * 20;
   stats.level = levelFor(xp);
