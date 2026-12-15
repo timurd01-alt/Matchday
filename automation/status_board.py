@@ -132,10 +132,14 @@ def site_checks() -> list[Check]:
                                      headers={"User-Agent": "matchday-status-board"})
         with urllib.request.urlopen(req, timeout=25) as resp:
             payload = json.load(resp)
-        updated = parse_time(payload.get("updated"))
-        level = by_age(updated, 8, 24)
+        # The publisher adds finals and upcoming games without a full rebuild
+        # and stamps results_updated when it does, so take the newer stamp.
+        stamps = [t for t in (parse_time(payload.get("updated")),
+                              parse_time(payload.get("results_updated"))) if t]
+        updated = max(stamps) if stamps else None
+        level = by_age(updated, 30, 72) if in_season(sport, datetime.now()) else "info"
         checks.append(Check("Live site", f"{label} data", level,
-                            f"Site data rebuilt {ago(updated)}.", updated))
+                            f"Site data last changed {ago(updated)}.", updated))
         freshness = payload.get("source_freshness") or {}
         quota_blocked.update(freshness.get("quota_blocked_providers") or [])
     if quota_blocked:
@@ -157,8 +161,11 @@ def repo_slug() -> str:
 
 
 def deploy_checks(slug: str) -> list[Check]:
-    runs = json.loads(run(["gh", "run", "list", "-R", slug, "--workflow", "deploy.yml", "-L", "30",
-                           "--json", "status,conclusion,createdAt,event"]))
+    # publish-snapshot.yml is the live publisher (deploy.yml was retired
+    # 2026-12-14). It runs on push, every 3 hours, and when the hourly
+    # refresh task dispatches it.
+    runs = json.loads(run(["gh", "run", "list", "-R", slug, "--workflow", "publish-snapshot.yml",
+                           "-L", "30", "--json", "status,conclusion,createdAt,event"]))
     checks = []
     done = [r for r in runs if r.get("status") == "completed"]
     if done:
@@ -167,22 +174,21 @@ def deploy_checks(slug: str) -> list[Check]:
         failed = sum(1 for r in done[:10] if r.get("conclusion") not in ("success", "skipped", "cancelled"))
         if latest.get("conclusion") == "success":
             level = "ok" if failed == 0 else "warn"
-            text = "Last deploy succeeded." + (f" {failed} of the last 10 failed." if failed else "")
+            text = "Last publish succeeded." + (f" {failed} of the last 10 failed." if failed else "")
         else:
-            level, text = "bad", f"Last deploy ended: {latest.get('conclusion')}. Open GitHub Actions to see why."
-        checks.append(Check("Publishing", "Site deploy", level, text, when))
-    # The workflow asks for hourly, but GitHub has been firing the schedule
-    # every 8-13 hours, so alarm on what it actually does, not on the cron.
-    scheduled = [r for r in runs if r.get("event") == "schedule" and r.get("status") == "completed"]
-    when = parse_time(scheduled[0]["createdAt"]) if scheduled else None
-    level = by_age(when, 16, 30)
-    text = f"Last scheduled data refresh started {ago(when)}."
-    if scheduled and scheduled[0].get("conclusion") != "success":
-        level, text = "bad", text[:-1] + f" and ended: {scheduled[0].get('conclusion')}."
-    failed = sum(1 for r in scheduled[:10] if r.get("conclusion") == "failure")
+            level, text = "bad", f"Last publish ended: {latest.get('conclusion')}. Open GitHub Actions to see why."
+        checks.append(Check("Publishing", "Site publish", level, text, when))
+    # Timed runs: the 3-hour schedule plus the hourly task's dispatches.
+    timed = [r for r in done if r.get("event") in ("schedule", "workflow_dispatch")]
+    when = parse_time(timed[0]["createdAt"]) if timed else None
+    level = by_age(when, 4, 12)
+    text = f"Last timed data refresh started {ago(when)}."
+    if timed and timed[0].get("conclusion") != "success":
+        level, text = "bad", text[:-1] + f" and ended: {timed[0].get('conclusion')}."
+    failed = sum(1 for r in timed[:10] if r.get("conclusion") == "failure")
     if failed:
-        text += f" {failed} of the last {min(10, len(scheduled))} failed."
-    checks.append(Check("Publishing", "Scheduled data refresh", level, text, when))
+        text += f" {failed} of the last {min(10, len(timed))} failed."
+    checks.append(Check("Publishing", "Timed data refresh", level, text, when))
     return checks
 
 
@@ -198,9 +204,10 @@ def handoff_checks(slug: str, today: datetime) -> list[Check]:
     level = by_age(ship, 8 * 24, 15 * 24) if in_season("ncaaf", today) else "info"
     checks = [Check("Publishing", "Weekly ship (ratings, picks)", level,
                     f"Last weekly ship reached the site {ago(ship)}.", ship)]
-    card = found.get("Daily scorecard")
-    level = by_age(card, 30, 72) if in_season("ncaam", today) else "info"
-    checks.append(Check("Publishing", "Daily basketball scorecard", level,
+    # The weekly ship grades the week too, so either commit counts.
+    card = max((t for t in (found.get("Daily scorecard"), ship) if t), default=None)
+    level = by_age(card, 30, 8 * 24) if in_season("ncaam", today) else "info"
+    checks.append(Check("Publishing", "Basketball grading", level,
                         f"Graded basketball cards last published {ago(card)}.", card))
     return checks
 
