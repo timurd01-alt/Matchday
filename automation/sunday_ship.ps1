@@ -35,6 +35,7 @@ param(
 $TRDLab = Resolve-TRDLabRoot -Root $TRDLab
 if ($ScorecardOnly -and $Sport -eq 'both') { throw '-ScorecardOnly requires -Sport ncaam or ncaaf' }
 $ErrorActionPreference = 'Stop'
+$env:PYTHONIOENCODING = 'utf-8'
 $matchday = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $logDir = Join-Path $matchday 'automation\logs'
 New-Item -ItemType Directory -Force $logDir | Out-Null
@@ -207,7 +208,7 @@ try {
     $bk = Join-Path $TRDLab 'output\bracketology_ncaam.json'
     if (-not $ScorecardOnly -and $Sport -ne 'ncaaf' -and (Test-Path $bk)) { Copy-Item -Force $bk (Join-Path $tree 'bracketology_ncaam.json') }
 
-    Run 'validate handoff' $tree $PythonPath @('-c', "import trdlab_handoff as h, json, sys; d=json.load(open('trdlab_picks.json',encoding='utf-8')); v=d.get('handoff_version'); sys.exit(0 if v in h.SUPPORTED_VERSIONS else 'unsupported handoff_version %r' % v)")
+    Run 'validate handoff' $tree $PythonPath @('-c', "import sys; sys.path.insert(0, 'pipeline'); import trdlab_handoff as h, json, sys; d=json.load(open('trdlab_picks.json',encoding='utf-8')); v=d.get('handoff_version'); sys.exit(0 if v in h.SUPPORTED_VERSIONS else 'unsupported handoff_version %r' % v)")
     # Stop before publishing if this week's picks fell sharply against what is live.
     if (-not $ScorecardOnly) {
     Run 'check pick coverage' $tree $PythonPath @('pipeline/check_pick_coverage.py')
