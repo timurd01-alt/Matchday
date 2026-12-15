@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1214X",
+  "tag": "Change",
+  "title": "Pick 'Em now lives under Community",
+  "items": [
+   "The Pick 'Em button in the menu is now called Community.",
+   "Inside it: Players (every Matchday player), Pick 'Em and your Profile, as tabs.",
+   "Your picks, profile and record are unchanged."
+  ]
+ },
+ {
   "date": "Build 1214W",
   "tag": "Maintenance",
   "title": "Source checks now use an allowlist",

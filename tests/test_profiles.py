@@ -113,7 +113,7 @@ class PageTests(unittest.TestCase):
         # Owner, 2026-12-12: accounts are in beta testing, and say so.
         self.assertIn('class="betaTag" title="Accounts are in beta testing">Beta<', CLIENT)
         self.assertIn("'Your profile':'Profile'}${ACCOUNTS_BETA_TAG}", CLIENT)
-        self.assertIn("Community${ACCOUNTS_BETA_TAG}", CLIENT)
+        self.assertIn("Players${ACCOUNTS_BETA_TAG}", CLIENT)
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         self.assertIn("<b>Your profile <span class=\"betaTag\"", core)
 
