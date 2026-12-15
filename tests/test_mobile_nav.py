@@ -41,7 +41,7 @@ class MobileNavigationTests(unittest.TestCase):
         self.assertEqual(
             [(key, label) for _, key, label in rail],
             [("home", "Home"), ("matches", "Games"), ("groups", "Rankings"), ("standings", "Standings"), ("teams", "Teams"),
-             ("news", "Research"), ("score", "Scorecard"), ("bracket", "Bracket"), ("community", "Pick 'Em")],
+             ("news", "Research"), ("score", "Scorecard"), ("bracket", "Bracket"), ("community", "Community")],
         )
         phone = [key for attrs, key, _ in rail if "data-mobile-primary" in attrs]
         self.assertEqual(phone, ["home", "matches", "groups", "news"])
@@ -67,12 +67,13 @@ class MobileNavigationTests(unittest.TestCase):
         self.assertEqual(shared["news"], ["news", "learn"])
         for sec in ("teams", "score", "bracket"):
             self.assertEqual(shared[sec], [sec])
-        # Pick 'Em, the players directory and profiles share a button (1211Q).
-        self.assertEqual(shared["community"], ["community", "players", "profile"])
+        # One Community button (owner, 2026-12-14): the players directory
+        # first, then Pick 'Em and profiles as tabs (1211Q put them together).
+        self.assertEqual(shared["community"], ["players", "community", "profile"])
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         self.assertIn("const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],"
                       "groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],"
-                      "bracket:['bracket'],community:['community','players','profile']};", core)
+                      "bracket:['bracket'],community:['players','community','profile']};", core)
         # the old public names still resolve, so bookmarks keep working
         self.assertIn("games:'matches'", core)
         self.assertIn("rankings:'groups'", core)

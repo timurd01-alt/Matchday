@@ -194,7 +194,7 @@ function applySportNav(){syncSportChips();
 // Every other button is still one page, named for that page, so people can
 // tell them apart (owner, 2026-12-11, after a five-section rail hid them).
 // Every page keeps its own view key and URL, so bookmarks and links still land.
-const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],bracket:['bracket'],community:['community','players','profile']};
+const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],bracket:['bracket'],community:['players','community','profile']};
 const SECTION_LABELS={college:{bracket:'CFP Playoff'},college_basketball:{bracket:'Bracketology'}};
 const SECTION_LAST={};
 function sectionOf(v){for(const [k,views] of Object.entries(NAV_SECTIONS))if(views.includes(v))return k;return ''}
@@ -643,7 +643,7 @@ const TOUR_STEPS=[
   {target:'.navbtn[data-section="groups"]',title:'Rankings',body:'The power rating and the standings, side by side.'},
   {target:'.navbtn[data-section="score"]',title:'Scorecard',body:'Every locked pick, tracked in public. Nothing gets rewritten after the fact — good calls or bad ones.'},
   {target:'.navbtn[data-section="bracket"]',title:'Bracket',body:'Explore the playoff field and follow each team’s path through the bracket.'},
-  {target:'.navbtn[data-section="community"]',title:"Pick 'Em",body:'Make your own picks and see how you stack up against the model on the leaderboard.'},
+  {target:'.navbtn[data-section="community"]',title:'Community',body:"Every Matchday player, plus Pick 'Em against the model and your own profile."},
   {target:'#acctBtn',title:'You',body:"Follow your teams, play Pick 'Em against the model, and sign in to keep your record."}
 ];
 let TOUR_I=0;
@@ -2978,7 +2978,7 @@ function renderAccountMenu(){
   const err=SIGNIN_ERROR?`<p class="acctErr">${esc(SIGNIN_ERROR)}</p>`:'';
   panel.innerHTML=`<div class="acctHead"><span>You</span><button type="button" class="alertCenterClose" onclick="toggleAccountMenu(false)" aria-label="Close your account">&times;</button></div>`
     +`<div class="acctBody"><section class="acctSec">${who}${err}</section>`
-    +`<section class="acctSec"><button type="button" class="acctLink" onclick="acctGo(()=>openMyProfile())"><b>Your profile <span class="betaTag" title="Accounts are in beta testing">Beta</span></b><small>Name, avatar, badges and showcases</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>setView('players'))"><b>Community</b><small>Every Matchday player</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>openRecovery())"><b>Recovery code</b><small>Save your profile, or restore it here</small><span aria-hidden="true">→</span></button></section>`
+    +`<section class="acctSec"><button type="button" class="acctLink" onclick="acctGo(()=>openMyProfile())"><b>Your profile <span class="betaTag" title="Accounts are in beta testing">Beta</span></b><small>Name, avatar, badges and showcases</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>setView('players'))"><b>Players</b><small>Every Matchday player</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>openRecovery())"><b>Recovery code</b><small>Save your profile, or restore it here</small><span aria-hidden="true">→</span></button></section>`
     +`<section class="acctSec"><h3>Your teams</h3><div class="favChips">${chips}</div>${picker}</section>`
     +`<section class="acctSec"><h3>Play</h3>${play}</section></div>`;
 }

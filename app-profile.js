@@ -277,7 +277,7 @@ function renderProfile(fromFetch){
         <div class="profSideBlock"><h3>By sport</h3>${[['ncaaf','Football'],['ncaam','Basketball']].map(([k,label])=>{const x=st.bySport?.[k]||{};const pct=x.graded?Math.round(x.hits/x.graded*100):0;return `<div class="profSport"><span>${label}</span><b>${profileRecord(x)}</b><i><em style="width:${pct}%"></em></i></div>`}).join('')}</div>
         ${p.team&&!shown.includes('team')?`<button type="button" class="profSideTeam" onclick="openTeamPage(${esc(JSON.stringify(p.team))})">${teamMark(p.team,'profTeamMark')}<span><small>Favorite team</small><b>${esc(p.team)}</b></span></button>`:''}
         <div class="profSideLinks">${mine?`<button type="button" class="profSideLink" onclick="setView('community')">Pick 'Em <span aria-hidden="true">→</span></button>`:''}
-        <button type="button" class="profSideLink" onclick="setView('players')">Community <span aria-hidden="true">→</span></button></div>
+        <button type="button" class="profSideLink" onclick="setView('players')">Players <span aria-hidden="true">→</span></button></div>
       </aside></div>`;
   }
   h+=`</div></div>`;
@@ -547,7 +547,7 @@ function renderPlayers(fromFetch){
   if(!fromFetch)loadPlayers();
   if(!PROFILE_ME&&!PROFILE_LOADING)loadProfileQuietly();
   const me=PROFILE_ME,sortBtn=(id,label)=>`<button type="button" class="lbTab${PLAYERS_SORT===id?' on':''}" aria-pressed="${PLAYERS_SORT===id}" onclick="setPlayersSort('${id}')">${esc(label)}</button>`;
-  let h=`<div class="vhead">Community${ACCOUNTS_BETA_TAG}</div>`;
+  let h=`<div class="vhead">Players${ACCOUNTS_BETA_TAG}</div>`;
   h+=`<div class="playersTop">`;
   h+=me
     ?`<button type="button" class="playerMe" onclick="openMyProfile()">${profileAvatarHTML(me,'md')}<span class="playerWho"><small>You</small><b>${esc(me.name)}</b></span>${profileLevelBadge(me.stats?.level?.level||0)}<span class="playerMeGo">Your profile →</span></button>`
