@@ -2531,7 +2531,7 @@ body{font-variant-numeric:tabular-nums}
    rhythm, and panels sized by what they hold. */
 .rsRow{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch}
 .rsRow+.rsRow{margin-top:16px}
-.rsSpan4{grid-column:span 4}.rsSpan5{grid-column:span 5}.rsSpan7{grid-column:span 7}.rsSpan8{grid-column:span 8}
+.rsSpan4{grid-column:span 4}.rsSpan5{grid-column:span 5}.rsSpan6{grid-column:span 6}.rsSpan7{grid-column:span 7}.rsSpan8{grid-column:span 8}
 .rsPart{margin-top:40px}.rsPart:first-of-type{margin-top:20px}
 .rsPartHead{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .rsTop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
@@ -2564,7 +2564,7 @@ body{font-variant-numeric:tabular-nums}
 /* Conferences with bars */
 .rsConfHead,.rsConfRow{grid-template-columns:130px minmax(0,1fr) 84px 48px}
 
-@media(max-width:1100px){.rsSpan4,.rsSpan5,.rsSpan7,.rsSpan8{grid-column:span 12}}
+@media(max-width:1100px){.rsSpan4,.rsSpan5,.rsSpan6,.rsSpan7,.rsSpan8{grid-column:span 12}}
 @media(max-width:600px){.rsCompare b{font-size:var(--fs-2xl)}.rsCompare>div{padding:10px}.rsFeatSide b{font-size:var(--fs-xl)}.rsConfHead,.rsConfRow{grid-template-columns:minmax(0,1fr) 70px 36px}.rsConfHead span:nth-child(2),.rsConfRow .rsBar{display:none}.rsFoot{flex-wrap:wrap}}
 .rsSpan12{grid-column:span 12}
 .rsSplit{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px;align-items:start}
@@ -4595,3 +4595,9 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 #view-home .spotBigArt .spotPair{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;gap:clamp(8px,3vw,26px)}
 #view-home .spotBigArt .spotLogo{flex:0 1 130px;width:auto!important;height:auto!important;aspect-ratio:1;min-width:44px}
 @media(max-width:700px){#view-home .spotBigArt .spotLogo{flex-basis:84px}}
+/* Results vs reality: Quality wins has three record columns. */
+.rsSchedHead.rsTierCols,.rsSchedRow.rsTierCols{grid-template-columns:24px minmax(120px,1fr) 64px 64px 64px;min-width:400px}
+.rsSchedHead.rsTierCols span:nth-child(n+3){display:block;text-align:right}
+.rsPollGap :is(.rsConfHead,.rsConfRow){grid-template-columns:220px minmax(0,1fr) 84px 48px}
+@media(max-width:600px){.rsPollGap :is(.rsConfHead,.rsConfRow){grid-template-columns:minmax(0,1fr) 70px 40px;min-width:0}.rsScrollX.rsPollGap .rsConfRow .rsBar,.rsScrollX.rsPollGap .rsConfHead span:nth-child(2){display:none}}
+@media(max-width:600px){.rsSchedHead.rsTierCols,.rsSchedRow.rsTierCols{grid-template-columns:20px minmax(0,1fr) 44px 44px 44px;gap:6px;min-width:0}}

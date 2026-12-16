@@ -2040,6 +2040,132 @@ function rsSchedules(){
     +`<ol class="rsSched">${top.map(row).join('')}</ol>`
     +(top.length>shown?rsMoreBtn(top.length,'View all',hoops?'Toughest schedules · current season':'Toughest schedules · power rating top 40'):'')+`</section>`;
 }
+/* Results vs reality: five reads built only from this season's final scores
+   (team-form-history.js, CFBD/CBBD) and the power rating already on the page.
+   Nothing here is a forecast. A final's team names are the provider's short
+   school names; each is matched to the rating table by whole-word prefix
+   ("Texas" never claims "Texas Tech"), and a name two rated teams could both
+   claim is left unmatched rather than guessed. */
+const RS_RESUME_CACHE=new Map();
+function rsResumeData(){
+  const sport=currentSportKey();
+  const table=collegeRankingTable();
+  const R=(table?.rankings||[]).filter(r=>r?.name&&Number.isFinite(Number(r.rating)));
+  const finals=typeof MATCHDAY_TEAM_FORM==='undefined'?[]:MATCHDAY_TEAM_FORM[sport]||[];
+  if(R.length<20||finals.length<50)return null;
+  const key=`${sport}|${finals.length}|${R.length}|${table?.published_on||''}`;
+  if(RS_RESUME_CACHE.has(key))return RS_RESUME_CACHE.get(key);
+  const hoops=sport==='ncaam';
+  const norm=s=>String(s).toLowerCase().replace(/[.'’]/g,'').replace(/&/g,'and').replace(/\s+/g,' ').trim();
+  const shorts=[...new Set(finals.flatMap(g=>[g?.home?.name,g?.away?.name]).filter(Boolean))];
+  const cand=new Map();
+  for(const t of R){
+    const full=norm(t.name);let best=null,bestLen=0;
+    for(const s of shorts){const n=norm(s);if((full===n||full.startsWith(n+' '))&&n.length>bestLen){best=s;bestLen=n.length}}
+    if(best){if(!cand.has(best))cand.set(best,[]);cand.get(best).push(t)}
+  }
+  const words=t=>t.name.split(' ').length;
+  const map=new Map();
+  for(const [s,ts] of cand){ts.sort((a,b)=>words(a)-words(b));if(ts.length===1||words(ts[0])<words(ts[1]))map.set(s,ts[0])}
+  // Pythagorean exponents: ~11.5 for college basketball, ~2.37 for football.
+  // Close: one possession-ish in basketball, one score in football.
+  const K=hoops?11.5:2.37,CLOSE=hoops?5:8,HOME=hoops?3:2.5;
+  const tierOf=rk=>hoops?(rk<=25?0:rk<=50?1:rk<=100?2:-1):(rk<=10?0:rk<=25?1:rk<=50?2:-1);
+  const acc=new Map();
+  for(const g of finals){
+    const hs=Number(g?.score?.home),as=Number(g?.score?.away);
+    if(!Number.isFinite(hs)||!Number.isFinite(as)||hs===as)continue;
+    const h=map.get(g.home?.name),a=map.get(g.away?.name);
+    for(const [me,op,ms,os,home] of [[h,a,hs,as,true],[a,h,as,hs,false]]){
+      if(!me)continue;
+      let x=acc.get(me.name);
+      if(!x){x={team:me,g:0,w:0,pf:0,pa:0,cw:0,cl:0,res:[],tiers:[[0,0],[0,0],[0,0]]};acc.set(me.name,x)}
+      x.g++;x.pf+=ms;x.pa+=os;if(ms>os)x.w++;
+      if(ms-os<=CLOSE&&os-ms<=CLOSE){if(ms>os)x.cw++;else x.cl++}
+      if(op){
+        x.res.push((ms-os)-(Number(me.rating)-Number(op.rating)+(home?HOME:-HOME)));
+        const tr=tierOf(Number(op.rank));if(tr>=0)x.tiers[tr][ms>os?0:1]++;
+      }
+    }
+  }
+  const teams=[...acc.values()].filter(x=>x.g>=4).map(x=>{
+    const p=x.pf**K/(x.pf**K+x.pa**K);
+    const m=x.res.length?x.res.reduce((s,v)=>s+v,0)/x.res.length:0;
+    const swing=x.res.length>=4?Math.sqrt(x.res.reduce((s,v)=>s+(v-m)**2,0)/x.res.length):null;
+    return {name:x.team.name,rank:Number(x.team.rank),games:x.g,record:`${x.w}-${x.g-x.w}`,
+      luck:x.w-x.g*p,cw:x.cw,cl:x.cl,swing,tiers:x.tiers};
+  });
+  const poll=(sport==='ncaaf'
+    ?(typeof MATCHDAY_CFB_AP_POLL!=='undefined'?MATCHDAY_CFB_AP_POLL:null)
+    :(typeof MATCHDAY_NCAAM_AP_POLL!=='undefined'?MATCHDAY_NCAAM_AP_POLL:null))?.rankings||[];
+  const find=bbNameFinder(R,t=>t.name);
+  const gaps=poll.map(p=>{const t=find(p.name||p.team||p.school);return t?{name:t.name,ap:Number(p.rank),pr:Number(t.rank),gap:Number(t.rank)-Number(p.rank)}:null}).filter(Boolean);
+  const D={hoops,teams,gaps,tierLabels:hoops?['Top 25','26–50','51–100']:['Top 10','11–25','26–50'],close:CLOSE};
+  RS_RESUME_CACHE.clear();RS_RESUME_CACHE.set(key,D);
+  return D;
+}
+function rsResumePool(D){return D.teams.filter(t=>t.rank<=(D.hoops?100:200))}
+function rsResumeList(cls,head,rows,shown,more){
+  return `<div class="rsSchedHead${cls}">${head.map(h=>`<span${h[1]?` title="${esc(h[1])}"`:''}>${esc(h[0])}</span>`).join('')}</div>`
+    +`<ol class="rsSched">${rows.map((cells,i)=>`<li class="rsSchedRow${cls}${i>=shown?' rsExtra':''}"><span class="rsRank">${cells.rank??i+1}</span>`
+      +`<span class="rsSchedTeam">${typeof teamMark==='function'?teamMark(cells.name):''}<b>${esc(rsShortName(cells.name))}</b></span>`
+      +cells.nums.map(n=>`<span class="rsNum${n[1]?' rsMuted':''}"><b>${n[0]}</b></span>`).join('')+`</li>`).join('')}</ol>`
+    +(rows.length>shown?rsMoreBtn(rows.length,'View all',more):'');
+}
+const rsResumeSummary=pairs=>`<dl class="rsSummary">${pairs.filter(p=>p[1]).map(([dt,dd,title])=>`<div${title?` title="${esc(title)}"`:''}><dt>${esc(dt)}</dt><dd>${esc(rsShortName(dd))}</dd></div>`).join('')}</dl>`;
+function rsLuck(){
+  const D=rsResumeData();if(!D)return '';
+  const rows=rsResumePool(D).slice().sort((a,b)=>b.luck-a.luck);
+  if(rows.length<10)return '';
+  return `<section class="rsBlock rsExpandable rsSpan6">${rsTop('Luck','current',D.hoops?'Power top 100':'FBS')}`
+    +rsResumeSummary([['Luckiest',rows[0].name,`${rsSigned(rows[0].luck,1)} wins`],['Unluckiest',rows[rows.length-1].name,`${rsSigned(rows[rows.length-1].luck,1)} wins`]])
+    +rsResumeList('',[['',''],['Team',''],['Record',''],['Luck','Wins above or below what points scored and allowed would give']],
+      rows.map(r=>({name:r.name,nums:[[r.record,1],[rsSigned(r.luck,1)]]})),8,'Luck · wins vs points scored and allowed')+`</section>`;
+}
+function rsCloseGames(){
+  const D=rsResumeData();if(!D)return '';
+  const rows=rsResumePool(D).filter(r=>r.cw+r.cl>0).sort((a,b)=>(b.cw-b.cl)-(a.cw-a.cl)||b.cw-a.cw||a.rank-b.rank);
+  if(rows.length<10)return '';
+  const worst=rows.slice().sort((a,b)=>(a.cw-a.cl)-(b.cw-b.cl)||b.cl-a.cl)[0];
+  return `<section class="rsBlock rsExpandable rsSpan6">${rsTop('Close games','current',`Decided by ${D.close} or fewer`)}`
+    +rsResumeSummary([['Best finisher',rows[0].name,`${rows[0].cw}-${rows[0].cl}`],['Worst finisher',worst.name,`${worst.cw}-${worst.cl}`]])
+    +rsResumeList('',[['',''],['Team',''],['Record',''],['Close','']],
+      rows.map(r=>({name:r.name,nums:[[r.record,1],[`${r.cw}-${r.cl}`]]})),8,`Close games · decided by ${D.close} or fewer`)+`</section>`;
+}
+function rsQualityWins(){
+  const D=rsResumeData();if(!D)return '';
+  const rows=D.teams.filter(r=>r.rank<=25).sort((a,b)=>a.rank-b.rank);
+  if(rows.length<10)return '';
+  const top=rows.slice().sort((a,b)=>b.tiers[0][0]-a.tiers[0][0]||(b.tiers[0][0]+b.tiers[1][0])-(a.tiers[0][0]+a.tiers[1][0])||a.rank-b.rank)[0];
+  const L=D.tierLabels;
+  const head=[['PR',''],['Team','']].concat(L.map(l=>[l,`Record against the power rating's ${l}`]));
+  return `<section class="rsBlock rsExpandable rsSpan7">${rsTop('Quality wins','current','Power top 25')}`
+    +rsResumeSummary([[`Most ${L[0].toLowerCase()} wins`,top.name]])
+    +`<div class="rsScrollX">${rsResumeList(' rsTierCols',head,
+      rows.map(r=>({name:r.name,rank:r.rank,nums:r.tiers.map((t,i)=>[t[0]+t[1]?`${t[0]}-${t[1]}`:'–',i>0])})),8,'Quality wins · power top 25')}</div></section>`;
+}
+function rsConsistency(){
+  const D=rsResumeData();if(!D)return '';
+  const rows=D.teams.filter(r=>r.rank<=40&&r.swing!=null).sort((a,b)=>a.swing-b.swing);
+  if(rows.length<10)return '';
+  return `<section class="rsBlock rsExpandable rsSpan5">${rsTop('Consistency','current','Power top 40')}`
+    +rsResumeSummary([['Steadiest',rows[0].name],['Wildest',rows[rows.length-1].name]])
+    +rsResumeList('',[['',''],['Team',''],['PR',''],['Swing','Typical miss, in points, between a result and what the two ratings expected']],
+      rows.map(r=>({name:r.name,nums:[['#'+r.rank,1],['±'+r.swing.toFixed(1)]]})),8,'Consistency · power top 40')+`</section>`;
+}
+function rsPollGap(){
+  const D=rsResumeData();if(!D||D.gaps.length<10)return '';
+  const rows=D.gaps.slice().sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap)||a.ap-b.ap);
+  const hi=Math.max(...rows.map(r=>Math.abs(r.gap)),1);
+  const up=D.gaps.slice().sort((a,b)=>b.gap-a.gap)[0],down=D.gaps.slice().sort((a,b)=>a.gap-b.gap)[0];
+  return `<section class="rsBlock rsExpandable rsSpan12">${rsTop('Poll vs rating','blend','AP top 25')}`
+    +rsResumeSummary([['Voters rate higher',up.gap>0?up.name:''],['Voters rate lower',down.gap<0?down.name:'']])
+    +`<div class="rsScrollX rsPollGap"><div class="rsConfHead"><span>Team</span><span></span><span>AP · PR</span><span title="Power rank minus AP rank: positive means voters rank the team higher">Gap</span></div>`
+    +`<ul class="rsConf">${rows.map((r,i)=>`<li class="rsConfRow${i>=8?' rsExtra':''}"><span class="rsLogoName">${typeof teamMark==='function'?teamMark(r.name):''}<span>${esc(rsShortName(r.name))}</span></span>`
+      +`<i class="rsBar" aria-hidden="true"><b style="width:${Math.max(3,Math.round(Math.abs(r.gap)/hi*100))}%"></b></i>`
+      +`<span class="rsNum rsMuted"><b>${r.ap} · ${r.pr}</b></span><span class="rsNum"><b>${r.gap>0?'+':r.gap<0?'−':''}${Math.abs(r.gap)}</b></span></li>`).join('')}</ul></div>`
+    +(rows.length>8?rsMoreBtn(rows.length,'View all','Poll vs rating · AP top 25'):'')+`</section>`;
+}
 /* Team play-by-play profiles (MATCHDAY_TRDLAB_TEAM_PROFILES), FBS only:
    a team must be in the power rating table, which is FBS-only and supplies
    tier, conference and rank. Two games minimum so one result is not a
@@ -2216,6 +2342,7 @@ function collegeResearchModules(){
       +(football?grid(rsEfficiency(),rsEfficiencyNotes()):grid(rsContender(),rsContenderNotes())+grid(rsHeat(),rsHeatNotes())+grid(rsBasketballTempo()))],
     ['The bigger picture',grid(rsSchedules(),rsConferences())
       +(football?grid(rsDefence(),rsDefenceNotes()):grid(rsBasketballDefense()))],
+    ['Results vs reality',grid(rsLuck(),rsCloseGames())+grid(rsQualityWins(),rsConsistency())+grid(rsPollGap())],
   ].filter(([,body])=>body).map(([label,body],i)=>rsPart(String(i+1).padStart(2,'0'),label,body)).join('');
   if(!parts)return '';
   return `<section class="collegeResearch" aria-label="College research">`
