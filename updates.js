@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216M",
+  "tag": "New",
+  "title": "Welcome to Matchday",
+  "items": [
+   "Your Welcome shield is now in the badge case. Hover, focus or tap it to see the date you joined. You can pin or hide it like any other badge."
+  ]
+ },
+ {
   "date": "Build 1216L",
   "tag": "Improvement",
   "title": "Results vs reality: share cards and bars",

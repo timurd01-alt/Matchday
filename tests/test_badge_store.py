@@ -92,7 +92,7 @@ class BehaviourTests(unittest.TestCase):
 import assert from 'node:assert/strict';
 const base='file://'+process.cwd().replace(/\\/g,'/')+'/';
 const p=await import(new URL('./api/_profiles.js', base).href);
-assert.equal(p.BADGE_IDS.length,17);
+assert.equal(p.BADGE_IDS.length,18);
 // A fake table: inserts never overwrite, reads return everything stored.
 function fakeDb(rows=[]){
   const db={rows,query:async(sql,args)=>{

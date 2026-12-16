@@ -165,7 +165,7 @@ assert.equal(n.isOffensive('Texas A&M'), false);
 assert.deepEqual([0,99,100,299,300,600,2960].map(x=>p.levelFor(x).level),[0,0,1,1,2,3,7]);
 assert.equal(p.longestRun([true,true,false,true,true,true]),3);
 const st={picks:30,graded:25,hits:16,bySport:{ncaaf:{graded:20,hits:13},ncaam:{graded:5,hits:3}},bestRun:6,bracket:null,verified:false,createdAt:Date.parse('2026-12-01')};
-assert.deepEqual(p.badgesFor(st),['under-center','move-the-chains','pick-six','full-court','split-the-posts','number-one']);
+assert.deepEqual(p.badgesFor(st),['welcome','under-center','move-the-chains','pick-six','full-court','split-the-posts','number-one']);
 const edit=p.parseProfileEdit({name:'  Big   Red ',avatar:'nope',frame:'neon',showcases:['form','form','x','team','record','badges'],team:'Texas A&M'});
 assert.ok(edit.ok);
 assert.equal(edit.fields.display_name,'Big Red');

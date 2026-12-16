@@ -2,7 +2,7 @@
 
 The owner picked the Codex badge catalogue (2026-12-15) and asked that players
 choose which badges their profile shows, at most twelve, or show none. These
-tests hold the rules for the seventeen badges the server's own rows can award,
+tests hold the rules for the eighteen badges the server's own rows can award,
 the old-id mapping (nobody loses a badge), the choice limits, and that every
 badge has artwork that the publish step actually ships.
 """
@@ -32,8 +32,8 @@ def _client_ids():
 
 
 class CatalogueTests(unittest.TestCase):
-    def test_page_and_server_list_the_same_seventeen_badges_in_order(self):
-        self.assertEqual(len(_server_ids()), 17)
+    def test_page_and_server_list_the_same_eighteen_badges_in_order(self):
+        self.assertEqual(len(_server_ids()), 18)
         self.assertEqual(_client_ids(), _server_ids())
         awarded = re.findall(r'\["([a-z-]+)", ', PROFILES[PROFILES.index("export function badgesFor"):])
         self.assertEqual(awarded, _server_ids())
@@ -133,10 +133,12 @@ assert.equal(p.pickFacts([team[2]],'Texas').againstTeamHit,false); // wrong pick
 const st={picks:120,graded:110,hits:70,bestRun:6,bracket:{},createdAt:Date.parse('2027-02-01'),calledChampion:true,
   bySport:{ncaaf:{graded:60,hits:40},ncaam:{graded:50,hits:20}},
   facts:{footballWeeks:6,hoopsWeeks:5,postseason:true,nightHits:5,perfectHoopsDay:true,teamGraded:5,teamSeasonMost:10,againstTeamHit:true}};
-assert.deepEqual(p.badgesFor(st),['under-center','move-the-chains','pick-six','full-court','split-the-posts','ground-game','final-whistle',
+assert.deepEqual(p.badgesFor(st),['welcome','under-center','move-the-chains','pick-six','full-court','split-the-posts','ground-game','final-whistle',
   'under-the-lights','nothing-but-net','school-pride','home-turf','flag-on-the-play','play-caller','championship','move-the-chains:2','move-the-chains:3']);
 assert.deepEqual(p.badgesFor({picks:0,graded:0,hits:0,bestRun:5,bySport:{},createdAt:0}),[]);
 
+assert.deepEqual(p.badgesFor({createdAt:Date.parse('2027-02-01')}),['welcome']);
+assert.deepEqual(p.orderBadges([{badge:'welcome',earned_at:20},{badge:'pick-six',earned_at:10}]).badges,['welcome','pick-six']);
 // What visitors see.
 const earned=['under-center','number-one','pick-six'];
 assert.deepEqual(p.shownBadges({badge_pins:null},earned),['pick-six','number-one','under-center']);

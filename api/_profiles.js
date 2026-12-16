@@ -333,6 +333,7 @@ export function longestRun(hitsInOrder) {
 // catalogue (badges 01-25); these are the seventeen the server's own rows can
 // award today. The other eight wait for features that do not exist yet.
 export const BADGE_IDS = [
+  "welcome",
   "under-center", "move-the-chains", "pick-six", "full-court",
   "split-the-posts", "above-the-rim",
   "ground-game", "lace-up", "final-whistle",
@@ -417,6 +418,7 @@ export function badgesFor(stats) {
   const graded = stats.graded || 0;
   const f = stats.facts || {};
   const list = [
+    ["welcome", Number.isSafeInteger(Number(stats.createdAt)) && Number(stats.createdAt) > 0],
     ["under-center", stats.picks > 0],
     ["move-the-chains", graded >= 10],
     ["pick-six", stats.bestRun >= 6],
@@ -454,7 +456,8 @@ export function orderBadges(rows, sharpAs) {
     const [base, level] = String(id).split(":");
     if (!BADGE_IDS.includes(base)) continue;
     if (level) levels[base] = Math.max(levels[base] || 1, Number(level) || 1);
-    const at = Number(row.earned_at);
+    // Membership predates any achievements, even for existing players.
+    const at = base === "welcome" ? 0 : Number(row.earned_at);
     if (!first.has(base) || at < first.get(base)) first.set(base, at);
   }
   const badges = [...first.keys()].sort((a, b) => (first.get(a) - first.get(b)) || (BADGE_IDS.indexOf(a) - BADGE_IDS.indexOf(b)));
