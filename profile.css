@@ -208,7 +208,8 @@ button.profBadge{font:inherit;cursor:pointer}
 .profEditor{background:rgba(12,17,24,.92);border:1px solid rgba(180,214,44,.25);border-radius:6px;overflow:hidden}
 .profEditGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;padding:16px}
 .profEditCol{display:grid;gap:14px;align-content:start}
-.profField{display:grid;gap:6px}
+.profField{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+.profField input,.profField select{width:100%;min-width:0;text-overflow:ellipsis}
 .profField>span{font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
 .profField input,.profField select{min-height:42px;padding:8px 12px;border-radius:6px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font-family:var(--sans);font-size:var(--fs-md)}
 .profField input:focus-visible,.profField select:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
