@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216D",
+  "tag": "New",
+  "title": "Your level badge grows with you",
+  "items": [
+   "The level badge now changes shape and colour as you level up: ring, double ring, hexagon, double hexagon, shield, star, and a glowing star burst from level 30."
+  ]
+ },
+ {
   "date": "Build 1216C",
   "tag": "Fix",
   "title": "Edit profile boxes no longer overlap",
