@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216S",
+  "tag": "New",
+  "title": "Welcome badge is now an admission ticket",
+  "items": [
+   "The Welcome badge is now a turquoise admission ticket with a white star.",
+   "Hover, focus or tap it to see the date you joined, and pin or hide it like any other badge, as before."
+  ]
+ },
+ {
   "date": "Build 1216R",
   "tag": "New",
   "title": "Frame your profile picture",
