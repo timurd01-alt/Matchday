@@ -2109,6 +2109,7 @@ function rsResumeList(cls,head,rows,shown,more){
   return `<div class="rsSchedHead${cls}">${head.map(h=>`<span${h[1]?` title="${esc(h[1])}"`:''}>${esc(h[0])}</span>`).join('')}</div>`
     +`<ol class="rsSched">${rows.map((cells,i)=>`<li class="rsSchedRow${cls}${i>=shown?' rsExtra':''}"><span class="rsRank">${cells.rank??i+1}</span>`
       +`<span class="rsSchedTeam">${typeof teamMark==='function'?teamMark(cells.name):''}<b>${esc(rsShortName(cells.name))}</b></span>`
+      +(cells.bar?`<i class="rsBar${cells.bar.bad?' rsBarLoss':''}" aria-hidden="true"><b style="width:${Math.max(3,Math.round(cells.bar.frac*100))}%"></b></i>`:'')
       +cells.nums.map(n=>`<span class="rsNum${n[1]?' rsMuted':''}"><b>${n[0]}</b></span>`).join('')+`</li>`).join('')}</ol>`
     +(rows.length>shown?rsMoreBtn(rows.length,'View all',more):'');
 }
@@ -2117,20 +2118,21 @@ function rsLuck(){
   const D=rsResumeData();if(!D)return '';
   const rows=rsResumePool(D).slice().sort((a,b)=>b.luck-a.luck);
   if(rows.length<10)return '';
-  return `<section class="rsBlock rsExpandable rsSpan6">${rsTop('Luck','current',D.hoops?'Power top 100':'FBS')}`
+  const lmax=Math.max(...rows.map(r=>Math.abs(r.luck)),.1);
+  return `<section class="rsBlock rsExpandable rsSpan6">${rsTop('Luck','current',D.hoops?'Power top 100':'FBS','','luck')}`
     +rsResumeSummary([['Luckiest',rows[0].name,`${rsSigned(rows[0].luck,1)} wins`],['Unluckiest',rows[rows.length-1].name,`${rsSigned(rows[rows.length-1].luck,1)} wins`]])
-    +rsResumeList('',[['',''],['Team',''],['Record',''],['Luck','Wins above or below what points scored and allowed would give']],
-      rows.map(r=>({name:r.name,nums:[[r.record,1],[rsSigned(r.luck,1)]]})),8,'Luck · wins vs points scored and allowed')+`</section>`;
+    +rsResumeList(' rsResumeBars',[['',''],['Team',''],['',''],['Record',''],['Luck','Wins above or below what points scored and allowed would give']],
+      rows.map(r=>({name:r.name,bar:{frac:Math.abs(r.luck)/lmax,bad:r.luck<0},nums:[[r.record,1],[rsSigned(r.luck,1)]]})),8,'Luck · wins vs points scored and allowed')+`</section>`;
 }
 function rsCloseGames(){
   const D=rsResumeData();if(!D)return '';
   const rows=rsResumePool(D).filter(r=>r.cw+r.cl>0).sort((a,b)=>(b.cw-b.cl)-(a.cw-a.cl)||b.cw-a.cw||a.rank-b.rank);
   if(rows.length<10)return '';
   const worst=rows.slice().sort((a,b)=>(a.cw-a.cl)-(b.cw-b.cl)||b.cl-a.cl)[0];
-  return `<section class="rsBlock rsExpandable rsSpan6">${rsTop('Close games','current',`Decided by ${D.close} or fewer`)}`
+  return `<section class="rsBlock rsExpandable rsSpan6">${rsTop('Close games','current',`Decided by ${D.close} or fewer`,'','closeGames')}`
     +rsResumeSummary([['Best finisher',rows[0].name,`${rows[0].cw}-${rows[0].cl}`],['Worst finisher',worst.name,`${worst.cw}-${worst.cl}`]])
-    +rsResumeList('',[['',''],['Team',''],['Record',''],['Close','']],
-      rows.map(r=>({name:r.name,nums:[[r.record,1],[`${r.cw}-${r.cl}`]]})),8,`Close games · decided by ${D.close} or fewer`)+`</section>`;
+    +rsResumeList(' rsResumeBars',[['',''],['Team',''],['','Share of close games won'],['Record',''],['Close','']],
+      rows.map(r=>({name:r.name,bar:{frac:r.cw/(r.cw+r.cl),bad:r.cw<r.cl},nums:[[r.record,1],[`${r.cw}-${r.cl}`]]})),8,`Close games · decided by ${D.close} or fewer`)+`</section>`;
 }
 function rsQualityWins(){
   const D=rsResumeData();if(!D)return '';
@@ -2139,7 +2141,7 @@ function rsQualityWins(){
   const top=rows.slice().sort((a,b)=>b.tiers[0][0]-a.tiers[0][0]||(b.tiers[0][0]+b.tiers[1][0])-(a.tiers[0][0]+a.tiers[1][0])||a.rank-b.rank)[0];
   const L=D.tierLabels;
   const head=[['PR',''],['Team','']].concat(L.map(l=>[l,`Record against the power rating's ${l}`]));
-  return `<section class="rsBlock rsExpandable rsSpan7">${rsTop('Quality wins','current','Power top 25')}`
+  return `<section class="rsBlock rsExpandable rsSpan7">${rsTop('Quality wins','current','Power top 25','','qualityWins')}`
     +rsResumeSummary([[`Most ${L[0].toLowerCase()} wins`,top.name]])
     +`<div class="rsScrollX">${rsResumeList(' rsTierCols',head,
       rows.map(r=>({name:r.name,rank:r.rank,nums:r.tiers.map((t,i)=>[t[0]+t[1]?`${t[0]}-${t[1]}`:'–',i>0])})),8,'Quality wins · power top 25')}</div></section>`;
@@ -2148,21 +2150,22 @@ function rsConsistency(){
   const D=rsResumeData();if(!D)return '';
   const rows=D.teams.filter(r=>r.rank<=40&&r.swing!=null).sort((a,b)=>a.swing-b.swing);
   if(rows.length<10)return '';
-  return `<section class="rsBlock rsExpandable rsSpan5">${rsTop('Consistency','current','Power top 40')}`
+  const smax=Math.max(...rows.map(r=>r.swing));
+  return `<section class="rsBlock rsExpandable rsSpan5">${rsTop('Consistency','current','Power top 40','','consistency')}`
     +rsResumeSummary([['Steadiest',rows[0].name],['Wildest',rows[rows.length-1].name]])
-    +rsResumeList('',[['',''],['Team',''],['PR',''],['Swing','Typical miss, in points, between a result and what the two ratings expected']],
-      rows.map(r=>({name:r.name,nums:[['#'+r.rank,1],['±'+r.swing.toFixed(1)]]})),8,'Consistency · power top 40')+`</section>`;
+    +rsResumeList(' rsResumeBars',[['',''],['Team',''],['',''],['PR',''],['Swing','Typical miss, in points, between a result and what the two ratings expected']],
+      rows.map(r=>({name:r.name,bar:{frac:r.swing/smax},nums:[['#'+r.rank,1],['±'+r.swing.toFixed(1)]]})),8,'Consistency · power top 40')+`</section>`;
 }
 function rsPollGap(){
   const D=rsResumeData();if(!D||D.gaps.length<10)return '';
   const rows=D.gaps.slice().sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap)||a.ap-b.ap);
   const hi=Math.max(...rows.map(r=>Math.abs(r.gap)),1);
   const up=D.gaps.slice().sort((a,b)=>b.gap-a.gap)[0],down=D.gaps.slice().sort((a,b)=>a.gap-b.gap)[0];
-  return `<section class="rsBlock rsExpandable rsSpan12">${rsTop('Poll vs rating','blend','AP top 25')}`
+  return `<section class="rsBlock rsExpandable rsSpan12">${rsTop('Poll vs rating','blend','AP top 25','','pollGap')}`
     +rsResumeSummary([['Voters rate higher',up.gap>0?up.name:''],['Voters rate lower',down.gap<0?down.name:'']])
     +`<div class="rsScrollX rsPollGap"><div class="rsConfHead"><span>Team</span><span></span><span>AP · PR</span><span title="Power rank minus AP rank: positive means voters rank the team higher">Gap</span></div>`
     +`<ul class="rsConf">${rows.map((r,i)=>`<li class="rsConfRow${i>=8?' rsExtra':''}"><span class="rsLogoName">${typeof teamMark==='function'?teamMark(r.name):''}<span>${esc(rsShortName(r.name))}</span></span>`
-      +`<i class="rsBar" aria-hidden="true"><b style="width:${Math.max(3,Math.round(Math.abs(r.gap)/hi*100))}%"></b></i>`
+      +`<i class="rsBar${r.gap<0?' rsBarLoss':''}" aria-hidden="true"><b style="width:${Math.max(3,Math.round(Math.abs(r.gap)/hi*100))}%"></b></i>`
       +`<span class="rsNum rsMuted"><b>${r.ap} · ${r.pr}</b></span><span class="rsNum"><b>${r.gap>0?'+':r.gap<0?'−':''}${Math.abs(r.gap)}</b></span></li>`).join('')}</ul></div>`
     +(rows.length>8?rsMoreBtn(rows.length,'View all','Poll vs rating · AP top 25'):'')+`</section>`;
 }

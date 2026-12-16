@@ -33,6 +33,12 @@ const RS_SHARE_KINDS={
   schedules:{title:'Toughest schedules',chip:'blend',bars:()=>rsShareSchedulesBars()},
   conferences:{title:'Conference landscape',chip:'blend',bars:()=>rsShareConferenceBars()},
   netEff:{title:'Efficiency per 100 possessions',chip:'current',bars:()=>rsShareNetEffBars()},
+  // Results vs reality (1216K): drawn from rsResumeData(), the same numbers as the panels.
+  luck:{title:'Luck',chip:'current',bars:()=>rsShareResumeBars('luck')},
+  closeGames:{title:'Close games',chip:'current',bars:()=>rsShareResumeBars('close')},
+  qualityWins:{title:'Quality wins',chip:'current',bars:()=>rsShareResumeBars('quality')},
+  consistency:{title:'Consistency',chip:'current',bars:()=>rsShareResumeBars('consistency')},
+  pollGap:{title:'Poll vs rating',chip:'blend',bars:()=>rsShareResumeBars('poll')},
   // Beyond Research: the game window and the football playoff tab. Their data
   // functions live beside the views they belong to (app-3-panels.js, app-4-features.js).
   game:{title:'Game forecast',chip:'forecast',card:src=>typeof gameShareSpec==='function'?gameShareSpec(src.match):null},
@@ -329,6 +335,49 @@ function rsShareConferenceBars(){
   return {plain:true,sub:`Average team power rating · ${confs.length} conferences`,
     lists:rsShareHalves(rows,'Strongest'),
     legend:parity.length?[{text:`Most balanced: ${conf(parity[0].name)} · widest spread: ${conf(parity[parity.length-1].name)}`}]:[]};
+}
+function rsShareResumeBars(kind){
+  const D=typeof rsResumeData==='function'?rsResumeData():null;if(!D)return null;
+  const pool=rsResumePool(D),signed=(v,d)=>rsSigned(v,d);
+  if(kind==='luck'){
+    const s=pool.slice().sort((a,b)=>b.luck-a.luck),best=s.slice(0,5),worst=s.slice(-5).reverse();
+    if(s.length<10)return null;
+    const max=Math.max(...best.concat(worst).map(r=>Math.abs(r.luck)),.1);
+    const row=r=>({name:r.name,frac:Math.abs(r.luck)/max,good:r.luck>=0,value:signed(r.luck,1),meta:r.record});
+    return {sub:'Wins above or below what points scored and allowed would give',
+      lists:[{label:'Luckiest 5',rows:best.map(row)},{label:'Unluckiest 5',rows:worst.map(row)}],legend:[{text:`Record shown beside each team · ${D.hoops?'power top 100':'FBS'}`}]};
+  }
+  if(kind==='close'){
+    const s=pool.filter(r=>r.cw+r.cl>0),net=r=>r.cw-r.cl;if(s.length<10)return null;
+    const best=s.slice().sort((a,b)=>net(b)-net(a)||b.cw-a.cw).slice(0,5),worst=s.slice().sort((a,b)=>net(a)-net(b)||b.cl-a.cl).slice(0,5);
+    const row=r=>({name:r.name,frac:r.cw/(r.cw+r.cl),good:r.cw>=r.cl,value:`${r.cw}-${r.cl}`,meta:r.record});
+    return {sub:`Record in games decided by ${D.close} or fewer`,
+      lists:[{label:'Best finishers',rows:best.map(row)},{label:'Worst finishers',rows:worst.map(row)}],legend:[{text:'Overall record shown beside each team'}]};
+  }
+  if(kind==='quality'){
+    const L=D.tierLabels,s=D.teams.filter(r=>r.rank<=25).sort((a,b)=>b.tiers[0][0]-a.tiers[0][0]||(b.tiers[0][0]+b.tiers[1][0])-(a.tiers[0][0]+a.tiers[1][0])||a.rank-b.rank).slice(0,10);
+    if(s.length<4)return null;
+    const max=Math.max(...s.map(r=>r.tiers[0][0]+r.tiers[1][0]),1);
+    const rows=s.map((r,i)=>({name:r.name,rank:i+1,frac:(r.tiers[0][0]+r.tiers[1][0])/max,good:true,
+      value:`${r.tiers[0][0]}-${r.tiers[0][1]}`,meta:`${L[1]}: ${r.tiers[1][0]}-${r.tiers[1][1]}`}));
+    return {sub:`Record against the power rating's ${L[0].toLowerCase()} · power top 25`,lists:rsShareHalves(rows,`Most ${L[0].toLowerCase()} wins`),legend:[{text:`Value: record vs ${L[0].toLowerCase()} · right: vs ${L[1]}`}]};
+  }
+  if(kind==='consistency'){
+    const s=D.teams.filter(r=>r.rank<=40&&r.swing!=null).sort((a,b)=>a.swing-b.swing);if(s.length<10)return null;
+    const max=Math.max(...s.map(r=>r.swing));
+    const row=(r,good)=>({name:r.name,frac:r.swing/max,good,value:'±'+r.swing.toFixed(1),meta:`PR #${r.rank}`});
+    return {sub:'Typical miss, in points, between a result and what the ratings expected · power top 40',
+      lists:[{label:'Steadiest 5',rows:s.slice(0,5).map(r=>row(r,true))},{label:'Wildest 5',rows:s.slice(-5).reverse().map(r=>row(r,false))}]};
+  }
+  if(kind==='poll'){
+    const g=D.gaps;if(g.length<10)return null;
+    const hi=g.slice().sort((a,b)=>b.gap-a.gap).filter(r=>r.gap>0).slice(0,5),lo=g.slice().sort((a,b)=>a.gap-b.gap).filter(r=>r.gap<0).slice(0,5);
+    const max=Math.max(...g.map(r=>Math.abs(r.gap)),1);
+    const row=r=>({name:r.name,frac:Math.abs(r.gap)/max,good:r.gap>0,value:(r.gap>0?'+':'−')+Math.abs(r.gap),meta:`AP ${r.ap} · PR ${r.pr}`});
+    return {sub:'AP rank against power rating rank · AP top 25',
+      lists:[{label:'Voters rate higher',rows:hi.map(row)},{label:'Voters rate lower',rows:lo.map(row)}].filter(l=>l.rows.length)};
+  }
+  return null;
 }
 function rsShareNetEffBars(){
   const teams=typeof rsBasketballTeams==='function'?rsBasketballTeams():[];if(teams.length<10)return null;
