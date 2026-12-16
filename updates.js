@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216F",
+  "tag": "Fix",
+  "title": "Simpler rival card",
+  "items": [
+   "The rival card on profiles now shows just the team, without the record line under it."
+  ]
+ },
+ {
   "date": "Build 1216E",
   "tag": "Fix",
   "title": "Shorter profile header",

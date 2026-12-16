@@ -362,7 +362,7 @@ function renderProfile(fromFetch){
         </dl>
         <div class="profSideBlock"><h3>By sport</h3>${[['ncaaf','Football'],['ncaam','Basketball']].map(([k,label])=>{const x=st.bySport?.[k]||{};const pct=x.graded?Math.round(x.hits/x.graded*100):0;return `<div class="profSport"><span>${label}</span><b>${profileRecord(x)}</b><i><em style="width:${pct}%"></em></i></div>`}).join('')}</div>
         ${p.team&&!shown.includes('team')?`<button type="button" class="profSideTeam" onclick="openTeamPage(${esc(JSON.stringify(p.team))})">${teamMark(p.team,'profTeamMark')}<span><small>Favorite team</small><b>${esc(p.team)}</b></span></button>`:''}
-        ${p.rival?`<button type="button" class="profSideTeam rival" onclick="openTeamPage(${esc(JSON.stringify(p.rival))})">${teamMark(p.rival,'profTeamMark')}<span><small>Rival</small><b>${esc(p.rival)}</b><em>${st.rival?.graded?`${mine?'You':'Their picks'}: ${profileRecord(st.rival)} on their games`:'No graded picks on their games yet'}</em></span></button>`:''}
+        ${p.rival?`<button type="button" class="profSideTeam rival" onclick="openTeamPage(${esc(JSON.stringify(p.rival))})">${teamMark(p.rival,'profTeamMark')}<span><small>Rival</small><b>${esc(p.rival)}</b></span></button>`:''}
         <div class="profSideLinks">${mine?`<button type="button" class="profSideLink" onclick="setView('community')">Pick 'Em <span aria-hidden="true">→</span></button>`:''}
         <button type="button" class="profSideLink" onclick="setView('players')">Players <span aria-hidden="true">→</span></button></div>
       </aside></div>`;
