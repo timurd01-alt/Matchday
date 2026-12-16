@@ -47,6 +47,7 @@ function profileTaglineList(p){
 // The badge set (Build 1215F): art from the owner's Codex catalogue, rules
 // on the server (badgesFor in api/_profiles.js). Order is the badge case's.
 const PROFILE_BADGES={
+  'welcome':{name:'Welcome',desc:'Joined Matchday'},
   'under-center':{name:'Under Center',desc:'First locked pick'},
   'move-the-chains':{name:'Move the Chains',desc:'10, 50 and 100 graded picks'},
   'pick-six':{name:'Pick Six',desc:'6 right in a row'},
@@ -255,6 +256,7 @@ function caseForm(st){
 }
 let PROFILE_BADGES_ALL=false; // "See all" open on the badge case
 function profileBadgeTile(id,st,on){
+  if(on&&id==='welcome')return profileWelcomeBadge(st.createdAt,'profBadge on',profileBadgeImg(id)+'<b>Welcome</b>');
   const b=PROFILE_BADGES[id];
   return `<div class="profBadge${on?' on':''}">${profileBadgeImg(id)}<b>${esc(on?profileBadgeName(id,st):b.name)}</b><small>${esc(b.desc)}</small></div>`;
 }
@@ -354,7 +356,7 @@ function renderProfile(fromFetch){
       ${p.bio?`<p class="profBio">${esc(p.bio)}</p>`:''}</div>
     <div class="profLevelBox"><div class="profLevelLine"><span>Level</span>${profileLevelBadge(lvl.level,'lg')}</div>
       <div class="profXp"><div class="profXpTop"><b>${lvl.xp.toLocaleString()} XP</b><span>${toNext.toLocaleString()} to level ${lvl.level+1}</span></div><i><em style="width:${fill}%"></em></i>
-      ${topBadge?`<div class="profXpBadge">${profileBadgeImg(topBadge)}<span>Latest badge · <b>${esc(profileBadgeName(topBadge,st))}</b></span></div>`:''}</div>
+      ${topBadge?`<div class="profXpBadge">${topBadge==='welcome'?profileWelcomeBadge(p0.memberSince,'profWelcomeMini',profileBadgeImg(topBadge)):profileBadgeImg(topBadge)}<span>Latest badge · <b>${esc(profileBadgeName(topBadge,st))}</b></span></div>`:''}</div>
       ${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All players</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.bio?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear description</button>`:''}`:''}</div>`}</div>
   </header>`;
   if(editing)h+=profileEditorHTML(p0);
@@ -375,11 +377,10 @@ function renderProfile(fromFetch){
       else cases+=a.html;
     }
     const sideShown=profileShownBadges(st);
-    const badgeIcons=sideShown.slice(0,8).map(id=>`<span class="profSideBadge" title="${esc(profileBadgeName(id,st))}">${profileBadgeImg(id,profileBadgeName(id,st))}</span>`).join('');
+    const badgeIcons=sideShown.slice(0,8).map(id=>id==='welcome'?profileWelcomeBadge(p0.memberSince,'profSideBadge',profileBadgeImg(id,'Welcome')):`<span class="profSideBadge" title="${esc(profileBadgeName(id,st))}">${profileBadgeImg(id,profileBadgeName(id,st))}</span>`).join('');
     const active=st.lastPick&&Date.now()-st.lastPick<86400000;
     h+=`<div class="profCols"><div class="profMain">${cases}${mine?caseModelsSoon():''}</div>
       <aside class="profSide">
-        ${profileWelcomeBadge(p0)}
         <p class="profStatus${active?' on':''}">${active?'Active today':esc(profileAgo(st.lastPick))}</p>
         ${p0.badgesOff||(p0.badgesChosen&&!sideShown.length)?'':`<div class="profSideBlock"><h3>Badges <b>${(st.badges||[]).filter(id=>PROFILE_BADGES[id]).length}</b></h3>${badgeIcons?`<div class="profSideBadges">${badgeIcons}</div>`:'<p class="profEmpty">None yet</p>'}</div>`}
         <dl class="profCounts">
@@ -443,20 +444,16 @@ function openRecovery(){
   if(VIEW!=='profile'||PROFILE_PID){setProfileId('');setView('profile')}else renderProfile(true);
 }
 function closeRecovery(){PROFILE_RECOVERY=null;renderProfile(true)}
-function profileWelcomeBadge(p){
-  const ms=Number(p.memberSince);
-  if(p.badgesOff||!Number.isSafeInteger(ms)||ms<=0||ms>Date.now())return '';
+function profileWelcomeBadge(ms,cls,body){
+  ms=Number(ms);
+  if(!Number.isSafeInteger(ms)||ms<=0||ms>8640000000000000)return body;
   const date=new Date(ms);
   const label=date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-  return `<div class="profWelcome">
-    <svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44">
-      <path stroke="#142333" stroke-width="3" stroke-linecap="round" d="M9 5v38M5 43h12"/>
-      <path fill="#142333" d="M10 6L46 18 10 31Z"/>
-      <path fill="#ffb344" d="M12 9L39 18 12 28Z"/>
-      <path fill="#142333" d="M13 26V13h4l3 5 3-5h4v10l-4 1v-5l-3 4-3-4v6Z"/>
-    </svg>
-    <span><b>Welcome</b><span>Joined <time datetime="${date.toISOString().slice(0,10)}">${label}</time></span></span>
-  </div>`;
+  return `<button type="button" class="profWelcome ${cls}" aria-label="Welcome, joined ${label}"
+    onclick="this.focus({preventScroll:true});this.removeAttribute('data-dismissed')"
+    onkeydown="if(event.key==='Escape')this.dataset.dismissed=''"
+    onpointerleave="if(!this.matches(':focus'))this.removeAttribute('data-dismissed')"
+    onblur="this.removeAttribute('data-dismissed')">${body}<span class="profJoin" aria-hidden="true">Joined <time datetime="${date.toISOString().slice(0,10)}">${label}</time></span></button>`;
 }
 function profileDate(ms){try{return new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){return ''}}
 function profileRecoveryHTML(){
