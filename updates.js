@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216R",
+  "tag": "New",
+  "title": "Frame your profile picture",
+  "items": [
+   "After choosing a picture you can drag it and zoom until your face sits inside the circle, then save. Arrow keys and plus and minus work too.",
+   "Nothing is sent until you press Save picture.",
+   "The Change picture and Remove buttons now line up at the same size."
+  ]
+ },
+ {
   "date": "Build 1216Q",
   "tag": "New",
   "title": "Research: one team filter for every list and chart",

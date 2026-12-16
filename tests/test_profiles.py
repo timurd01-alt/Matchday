@@ -330,9 +330,30 @@ class PictureFilterTests(unittest.TestCase):
         self.assertIn("nsfwjs.load('assets/nsfw/model/model.json'", CLIENT)
         index = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("nsfwjs", index)
+        save = CLIENT[CLIENT.index("async function profileSaveAdjusted"):]
+        save = save[:save.index("\n}\n")]
+        self.assertLess(save.index("profilePictureFlagged(image)"), save.index("lbPost('picture-upload'"))
+
+
+class PictureAdjusterTests(unittest.TestCase):
+    """Build 1216R: players frame their picture (drag and zoom) before it is
+    sent; nothing leaves the device until Save, and the framed square is what
+    is cropped."""
+
+    def test_picking_opens_the_adjuster_and_only_save_uploads(self):
         pick = CLIENT[CLIENT.index("async function profilePickPicture"):]
         pick = pick[:pick.index("\n}\n")]
-        self.assertLess(pick.index("profilePictureFlagged(image)"), pick.index("lbPost('picture-upload'"))
+        self.assertNotIn("lbPost(", pick)
+        self.assertIn("PROFILE_PIC_ADJUST=a", pick)
+        save = CLIENT[CLIENT.index("async function profileSaveAdjusted"):]
+        save = save[:save.index("\n}\n")]
+        self.assertIn("profilePictureJpeg(a.file,crop)", save)
+        self.assertLess(save.index("profilePictureFlagged(image)"), save.index("lbPost('picture-upload'"))
+
+    def test_the_adjuster_works_without_a_mouse(self):
+        self.assertIn('onkeydown="profilePicKey(event)"', CLIENT)
+        self.assertIn('id="profPicZoom" type="range"', CLIENT)
+        self.assertIn("touch-action:none", (ROOT / "profile.css").read_text(encoding="utf-8"))
 
 if __name__ == "__main__":
     unittest.main()
