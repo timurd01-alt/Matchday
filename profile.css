@@ -36,9 +36,6 @@
 .profXpTop b{color:var(--text)}
 .profXp i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
 .profXp em{display:block;height:100%;background:var(--signal)}
-.profXpBadge{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--faint)}
-.profXpBadge img{width:26px;height:26px;object-fit:contain;flex:none}
-.profXpBadge b{color:var(--text)}
 
 .profBtn{justify-self:start;min-height:40px;padding:8px 16px;border-radius:6px;border:1px solid var(--signal);background:rgba(180,214,44,.14);color:var(--text);font:var(--fw-bold) var(--fs-sm)/1 var(--mono);cursor:pointer}
 .profBtn:hover,.profBtn:focus-visible{background:rgba(180,214,44,.26)}
@@ -97,15 +94,11 @@
 @media (prefers-reduced-motion:reduce){.pf-neon::before{animation:none}}
 
 /* ---- Showcases and sidebar --------------------------------------------------- */
-.profCols{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,330px);gap:18px;align-items:stretch}
 .profMain{align-content:start}
 .profMain{display:grid;gap:14px;min-width:0}
 .profCase{background:rgba(12,17,24,.88);border:1px solid rgba(255,255,255,.06);border-radius:6px;overflow:hidden}
 .profCaseHead{margin:0;padding:10px 14px;font:var(--fw-bold) var(--fs-xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--signal);background:linear-gradient(90deg,rgba(180,214,44,.18),rgba(180,214,44,.02) 70%)}
 .profCaseBody{padding:14px}
-.profSide .profCase.soon{margin:0 -4px}
-.profSide .profSoon{flex-direction:column;align-items:flex-start;gap:8px}
-.profCase.soon .profCaseHead{color:var(--faint);background:linear-gradient(90deg,rgba(255,255,255,.08),transparent 70%)}
 .profEmpty{margin:0 0 10px;color:var(--faint);font-size:var(--fs-sm)}
 
 .profStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -170,7 +163,6 @@ button.profBadge{font:inherit;cursor:pointer}
 .profBracket b,.profSoon b{font-family:var(--display);font-size:var(--fs-2xl)}
 .profBracket span,.profSoon span{color:var(--faint);font-size:var(--fs-sm)}
 .profBracketIcon,.profSoonIcon{width:46px;height:46px;color:var(--signal);flex:none}
-.profSoonIcon{color:var(--faint)}
 .profBracketMark,.profTeamMark{width:52px;height:52px;flex:none}
 .profBracketMark img,.profTeamMark img{width:100%;height:100%;object-fit:contain}
 .profTeam{display:flex;align-items:center;gap:14px;width:100%;padding:0;background:none;border:0;color:inherit;text-align:left;cursor:pointer}
@@ -178,31 +170,10 @@ button.profBadge{font:inherit;cursor:pointer}
 .profTeam b{font-family:var(--display);font-size:var(--fs-2xl)}
 .profTeam small{color:var(--signal);font-size:var(--fs-sm)}
 
-.profSide{display:flex;flex-direction:column;gap:16px;padding:16px;background:rgba(12,17,24,.88);border:1px solid rgba(255,255,255,.06);border-radius:6px}
-.profStatus{margin:0;font-family:var(--display);font-size:var(--fs-2xl);color:var(--faint)}
-.profStatus.on{color:var(--win)}
-.profSideBlock h3{margin:0 0 10px;font-family:var(--display);font-size:var(--fs-xl);font-weight:var(--fw-bold)}
-.profSideBlock h3 b{margin-left:6px;font-family:var(--mono);color:var(--faint)}
-.profSideBadges{display:flex;flex-wrap:wrap;gap:8px}
-.profSideBadge{display:grid;place-items:center;width:44px;height:44px;border-radius:6px;background:rgba(180,214,44,.1);color:var(--signal)}
-.profSideBadge img{width:34px;height:34px;object-fit:contain}
-.profCounts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
-.profCounts div{padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.03)}
-.profCounts dt{font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
-.profCounts dd{margin:3px 0 0;font:var(--fw-bold) var(--fs-xl)/1.1 var(--mono)}
-.profCounts dd.win{color:var(--win)}
 .profSideTeam{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:none;color:inherit;text-align:left;cursor:pointer}
 .profSideTeam .profTeamMark{width:38px;height:38px}
 .profSideTeam span{display:grid;gap:2px}
 .profSideTeam small{font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
-.profSideLink{display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font-family:var(--display);font-size:var(--fs-xl);cursor:pointer;text-align:left}
-.profSideLinks{margin-top:auto;display:grid;gap:10px}
-.profSport{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin-top:8px}
-.profSport span{font-size:var(--fs-sm);color:var(--faint)}
-.profSport b{font:var(--fw-bold) var(--fs-sm)/1 var(--mono)}
-.profSport i{grid-column:1/-1;display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
-.profSport em{display:block;height:100%;background:var(--win)}
-.profSideLink:hover,.profSideLink:focus-visible,.profSideTeam:hover b{color:var(--signal)}
 
 /* ---- Editor ------------------------------------------------------------------ */
 .profEditor{background:rgba(12,17,24,.92);border:1px solid rgba(180,214,44,.25);border-radius:6px;overflow:hidden}
@@ -251,9 +222,6 @@ button.profBadge{font:inherit;cursor:pointer}
 @media (max-width:1100px){
   .profHead{grid-template-columns:auto minmax(0,1fr)}
   .profLevelBox{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
-  .profCols{grid-template-columns:minmax(0,1fr)}
-  .profSide{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}
-  .profSideLinks{margin-top:0}
   .profEditGrid{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
@@ -274,12 +242,7 @@ button.profBadge{font:inherit;cursor:pointer}
 .bd-team{background:radial-gradient(circle at 15% 0,color-mix(in srgb,var(--tb,#2c381c) 55%,transparent),transparent 55%),linear-gradient(180deg,color-mix(in srgb,var(--tb,#2c381c) 38%,var(--bg)),var(--bg) 70%)}
 .profShell.hasBanner{padding-top:0;overflow:hidden}
 .profBanner{height:clamp(64px,8vw,104px);margin:0 calc(-1 * clamp(14px,1.8vw,24px));background:var(--tb);display:flex;align-items:flex-start;justify-content:flex-end;padding:10px clamp(14px,1.8vw,24px)}
-.profBanner span{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--tb-fg,#fff)}
 .profShell.hasBanner .profHead>.profAv{margin-top:calc(-1 * clamp(40px,4.5vw,58px))}
-.profNameRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
-.profFeatured{display:inline-flex;gap:6px}
-.profFeat{width:34px;height:34px;display:inline-flex}
-.profFeat img{width:100%;height:100%;object-fit:contain}
 .profTags{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
 .profTag{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--signal);background:rgba(180,214,44,.12);border-radius:5px;padding:5px 8px}
 .profPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
@@ -308,3 +271,16 @@ button.profBadge{font:inherit;cursor:pointer}
   .profPair{grid-template-columns:minmax(0,1fr)}
   .profSlots.two,.profSlots.five{grid-template-columns:minmax(0,1fr)}
 }
+
+/* 1216A: one place per thing. Team and rival sit under the name; the status
+   reads in the meta line; an empty half row offers another section. */
+.profMeta .profStatus.on{color:var(--win)}
+.profSideTeam:hover b,.profSideTeam:focus-visible b{color:var(--signal)}
+.profTeams{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+.profTeams .profSideTeam{flex:0 1 auto;min-width:0}
+.profAdd{display:grid;place-content:center;justify-items:center;gap:6px;min-height:100%;padding:18px;border:1px dashed rgba(180,214,44,.35);background:none;color:var(--faint);text-align:center;cursor:pointer;font:inherit}
+.profAdd>span{font:var(--fw-bold) var(--fs-2xl)/1 var(--mono);color:var(--signal)}
+.profAdd b{font-family:var(--display);font-size:var(--fs-lg);color:var(--text)}
+.profAdd small{font-size:var(--fs-xs)}
+.profAdd:hover,.profAdd:focus-visible{border-color:var(--signal)}
+.profAdd:hover b,.profAdd:focus-visible b{color:var(--signal)}

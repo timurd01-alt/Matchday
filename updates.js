@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216A",
+  "tag": "Fix",
+  "title": "Cleaner profiles: everything shows once",
+  "items": [
+   "Badges show only in the badge case: no more badges beside the name, in a side panel or under your level.",
+   "Your favorite team and rival now sit under your name, and the side panel is gone, so your chosen sections use the full width.",
+   "A profile shows only the sections its owner picked, nothing added on its behalf.",
+   "If a short section leaves half a row empty on your own profile, an Add a section card fills it; visitors see the section stretch across."
+  ]
+ },
+ {
   "date": "Build 1215G",
   "tag": "Fix",
   "title": "Weekly graphics run again without logos",
