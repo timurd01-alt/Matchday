@@ -297,7 +297,7 @@ assert.equal(p.parseProfileEdit({}).fields.bio,undefined);
 
 
 class PictureFilterTests(unittest.TestCase):
-    """Build 1216O: the automatic picture check (NSFWJS, MIT) the owner
+    """Build 1216P: the automatic picture check (NSFWJS, MIT) the owner
     approved downloading on 2026-12-16. It runs on the player's device, so it
     is a first pass only; the founder's approval stays the real gate."""
 
@@ -318,10 +318,12 @@ class PictureFilterTests(unittest.TestCase):
                 expected += count * sizes[dtype]
         self.assertEqual((self.NSFW / "model" / "group1-shard1of1.bin").stat().st_size, expected)
         self.assertIn("MIT License", (self.NSFW / "LICENSE.txt").read_text(encoding="utf-8"))
-        deploy = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
-        for name in ("assets/nsfw/nsfwjs.min.js", "assets/nsfw/LICENSE.txt",
-                     "assets/nsfw/model/model.json", "assets/nsfw/model/group1-shard1of1.bin"):
-            self.assertIn(name, deploy)
+        # Both workflows assemble and publish the site; each must ship the files.
+        for workflow in ("deploy.yml", "publish-snapshot.yml"):
+            text = (ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
+            for name in ("assets/nsfw/nsfwjs.min.js", "assets/nsfw/LICENSE.txt",
+                         "assets/nsfw/model/model.json", "assets/nsfw/model/group1-shard1of1.bin"):
+                self.assertIn(name, text, workflow)
 
     def test_filter_loads_from_the_site_only_when_a_picture_is_picked(self):
         self.assertIn("s.src='assets/nsfw/nsfwjs.min.js'", CLIENT)
