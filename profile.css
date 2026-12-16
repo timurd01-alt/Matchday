@@ -348,3 +348,17 @@ button.profBadge{font:inherit;cursor:pointer}
 .profReviewItem img{width:96px;height:96px;border-radius:6px;object-fit:cover;grid-row:span 2}
 .profReviewItem div:first-of-type{display:grid;gap:2px}
 .profReviewItem small{color:var(--faint);font-size:var(--fs-xs)}
+/* Build 1216R: the upload label sits beside a real button, so both take the
+   same box; and the picture adjuster. */
+.profPicActions .profBtn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:40px;margin:0;line-height:1;text-transform:none;letter-spacing:normal;vertical-align:top}
+.profPicAdjust{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px}
+.profPicCrop{position:relative;flex:none;width:220px;height:220px;overflow:hidden;border-radius:6px;background:#0c1118;cursor:grab;touch-action:none;user-select:none}
+.profPicCrop:active{cursor:grabbing}
+.profPicCrop:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.profPicCrop img{position:absolute;left:0;top:0;max-width:none;pointer-events:none;transform-origin:0 0}
+.profPicCrop::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 220px rgba(4,8,12,.45);border:1px solid rgba(255,255,255,.55);pointer-events:none}
+.profPicAdjustSide{display:grid;gap:10px;flex:1 1 180px;min-width:0}
+.profPicZoom{display:grid;gap:6px}
+.profPicZoom span{color:var(--faint);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);text-transform:uppercase}
+.profField .profPicZoom input{width:100%;min-height:0;height:24px;padding:0;border:0;background:none;accent-color:var(--signal)}
+

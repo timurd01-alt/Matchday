@@ -107,6 +107,10 @@ let PROFILE_RECOVERY=null,PROFILE_RECOVERY_AT=null,PROFILE_FLASH='';
 let PROFILE_PICTURES_WAITING=0;  // founder only: pictures waiting for review
 let PROFILE_REVIEW=null;          // founder only: {queue,busy,err} while reviewing
 let PROFILE_PICTURE_BUSY=false,PROFILE_PICTURE_ERR='';
+// The picture adjuster (Build 1216R): the picked file waits here while the
+// player drags and zooms it inside the square; nothing is sent until Save.
+let PROFILE_PIC_ADJUST=null;
+const PROFILE_PIC_VIEW=220;
 function myProfileId(){try{return localStorage.getItem('matchday.pid')||''}catch(e){return ''}}
 // The name the board knows you by: your chosen one, else the assigned handle.
 function myShownName(){try{return localStorage.getItem('matchday.chosenName')||myHandle()}catch(e){return myHandle()}}
@@ -730,6 +734,7 @@ function profilePictureField(base,e){
   const has=!!(base.pictureData||base.picture),on=e.avatar==='photo'&&has;
   const status=base.pictureStatus==='pending'?'Waiting for approval. Only you can see it until then.':'';
   const preview=has?profileAvatarHTML({...base,avatar:'photo',frame:'none'},'sm'):'<span class="profPicEmpty" aria-hidden="true">+</span>';
+  if(PROFILE_PIC_ADJUST)return profilePictureAdjustHTML();
   return `<div class="profField"><span>Your picture</span>
     <div class="profPicRow">
       <button type="button" class="profChoice${on?' on':''}" aria-pressed="${on}" ${has?`onclick="profileEditSet('avatar','photo')"`:'disabled'} title="Use your picture">${preview}<small>${has?'Use it':'None yet'}</small></button>
@@ -743,13 +748,17 @@ function profilePictureField(base,e){
 }
 // The page crops the picture square and shrinks it to 256x256 before sending
 // it, so the original (and its location data) never leaves the device.
-async function profilePictureJpeg(file){
+// crop is the square the player framed, in the file's own pixels; without one
+// the centre square is used.
+async function profilePictureJpeg(file,crop){
   const bmp=await createImageBitmap(file);
-  const side=Math.min(bmp.width,bmp.height);
-  if(side<64)throw new Error('small');
+  const min=Math.min(bmp.width,bmp.height);
+  if(min<64)throw new Error('small');
+  const side=crop?crop.side:min,sx=crop?crop.sx:(bmp.width-side)/2,sy=crop?crop.sy:(bmp.height-side)/2;
   const c=document.createElement('canvas');c.width=c.height=256;
   const g=c.getContext('2d');g.fillStyle='#0c1118';g.fillRect(0,0,256,256);
-  g.drawImage(bmp,(bmp.width-side)/2,(bmp.height-side)/2,side,side,0,0,256,256);
+  g.imageSmoothingQuality='high';
+  g.drawImage(bmp,sx,sy,side,side,0,0,256,256);
   if(bmp.close)bmp.close();
   let q=.86,data=c.toDataURL('image/jpeg',q);
   while(data.length>78000&&q>.4){q-=.12;data=c.toDataURL('image/jpeg',q)}
@@ -786,16 +795,100 @@ async function profilePickPicture(input){
   PROFILE_PICTURE_ERR='';
   if(!/^image\/(jpeg|png|webp)$/.test(file.type)){PROFILE_PICTURE_ERR='Use a JPEG, PNG or WebP picture.';renderProfile(true);return}
   if(file.size>15e6){PROFILE_PICTURE_ERR='That picture is too large. Try one under 15 MB.';renderProfile(true);return}
-  PROFILE_PICTURE_BUSY=true;renderProfile(true);
+  let size;
+  try{const bmp=await createImageBitmap(file);size={w:bmp.width,h:bmp.height};if(bmp.close)bmp.close()}
+  catch(e){PROFILE_PICTURE_ERR='That picture could not be read. Try another.';renderProfile(true);return}
+  if(Math.min(size.w,size.h)<64){PROFILE_PICTURE_ERR='That picture is too small. Try a bigger one.';renderProfile(true);return}
+  const a={file,url:URL.createObjectURL(file),w:size.w,h:size.h,zoom:1};
+  const s=profilePicScale(a);a.x=(PROFILE_PIC_VIEW-a.w*s)/2;a.y=(PROFILE_PIC_VIEW-a.h*s)/2;
+  PROFILE_PIC_ADJUST=a;renderProfile(true);
+  document.querySelector('.profPicCrop')?.focus();
+  profileNsfwModel().catch(()=>{});
+}
+function profilePicScale(a){return PROFILE_PIC_VIEW/Math.min(a.w,a.h)*a.zoom}
+function profilePicClamp(a){
+  const s=profilePicScale(a);
+  a.x=Math.min(0,Math.max(PROFILE_PIC_VIEW-a.w*s,a.x));
+  a.y=Math.min(0,Math.max(PROFILE_PIC_VIEW-a.h*s,a.y));
+}
+function profilePicPlace(){
+  const a=PROFILE_PIC_ADJUST,img=document.querySelector('.profPicCrop img');
+  if(!a||!img)return;
+  profilePicClamp(a);const s=profilePicScale(a);
+  img.style.width=a.w*s+'px';img.style.height=a.h*s+'px';
+  img.style.transform=`translate(${a.x}px,${a.y}px)`;
+  const z=document.getElementById('profPicZoom');if(z)z.value=a.zoom;
+}
+function profilePicZoom(value,cx,cy){
+  const a=PROFILE_PIC_ADJUST;if(!a)return;
+  const before=profilePicScale(a);
+  cx=cx??PROFILE_PIC_VIEW/2;cy=cy??PROFILE_PIC_VIEW/2;
+  a.zoom=Math.min(4,Math.max(1,+value||1));
+  const after=profilePicScale(a);
+  // Keep the point under the cursor (or the centre) where it is.
+  a.x=cx-(cx-a.x)*after/before;a.y=cy-(cy-a.y)*after/before;
+  profilePicPlace();
+}
+function profilePicDragStart(ev){
+  const a=PROFILE_PIC_ADJUST;if(!a)return;
+  ev.preventDefault();
+  const box=ev.currentTarget;box.setPointerCapture?.(ev.pointerId);
+  const start={px:ev.clientX,py:ev.clientY,x:a.x,y:a.y};
+  const move=e=>{a.x=start.x+e.clientX-start.px;a.y=start.y+e.clientY-start.py;profilePicPlace()};
+  const end=()=>{box.removeEventListener('pointermove',move);box.removeEventListener('pointerup',end);box.removeEventListener('pointercancel',end)};
+  box.addEventListener('pointermove',move);box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+}
+function profilePicWheel(ev){
+  const a=PROFILE_PIC_ADJUST;if(!a)return;
+  ev.preventDefault();
+  const r=ev.currentTarget.getBoundingClientRect();
+  profilePicZoom(a.zoom*(ev.deltaY<0?1.1:1/1.1),ev.clientX-r.left,ev.clientY-r.top);
+}
+function profilePicKey(ev){
+  const a=PROFILE_PIC_ADJUST;if(!a)return;
+  const step=ev.shiftKey?20:6,moves={ArrowLeft:[step,0],ArrowRight:[-step,0],ArrowUp:[0,step],ArrowDown:[0,-step]};
+  if(moves[ev.key]){ev.preventDefault();a.x+=moves[ev.key][0];a.y+=moves[ev.key][1];profilePicPlace()}
+  else if(ev.key==='+'||ev.key==='='){ev.preventDefault();profilePicZoom(a.zoom*1.1)}
+  else if(ev.key==='-'){ev.preventDefault();profilePicZoom(a.zoom/1.1)}
+}
+function profilePictureAdjustHTML(){
+  const a=PROFILE_PIC_ADJUST;profilePicClamp(a);const s=profilePicScale(a);
+  return `<div class="profField"><span>Your picture</span>
+    <div class="profPicAdjust">
+      <div class="profPicCrop" tabindex="0" role="img" aria-label="Your picture. Drag or use the arrow keys to move it, plus and minus to zoom." onpointerdown="profilePicDragStart(event)" onwheel="profilePicWheel(event)" onkeydown="profilePicKey(event)"><img src="${esc(a.url)}" alt="" draggable="false" style="width:${a.w*s}px;height:${a.h*s}px;transform:translate(${a.x}px,${a.y}px)"></div>
+      <div class="profPicAdjustSide">
+        <label class="profPicZoom"><span>Zoom</span><input id="profPicZoom" type="range" min="1" max="4" step="0.01" value="${a.zoom}" oninput="profilePicZoom(this.value)"${PROFILE_PICTURE_BUSY?' disabled':''}></label>
+        <p class="profHint">Drag the picture so your face sits inside the circle.</p>
+        <div class="profPicActions">
+          <button type="button" class="profBtn" onclick="profileSaveAdjusted()"${PROFILE_PICTURE_BUSY?' disabled':''}>${PROFILE_PICTURE_BUSY?'Checking…':'Save picture'}</button>
+          <button type="button" class="profBtn ghost" onclick="profileCancelAdjust()"${PROFILE_PICTURE_BUSY?' disabled':''}>Cancel</button>
+        </div>
+      </div>
+    </div>
+    ${PROFILE_PICTURE_ERR?`<p class="profErr" role="alert">${esc(PROFILE_PICTURE_ERR)}</p>`:''}
+  </div>`;
+}
+function profileCancelAdjust(){
+  if(PROFILE_PIC_ADJUST)URL.revokeObjectURL(PROFILE_PIC_ADJUST.url);
+  PROFILE_PIC_ADJUST=null;PROFILE_PICTURE_ERR='';renderProfile(true);
+}
+async function profileSaveAdjusted(){
+  const a=PROFILE_PIC_ADJUST;
+  if(!a||PROFILE_PICTURE_BUSY)return;
+  profilePicClamp(a);const s=profilePicScale(a);
+  const side=Math.min(a.w,a.h,PROFILE_PIC_VIEW/s);
+  const crop={side,sx:Math.min(a.w-side,Math.max(0,-a.x/s)),sy:Math.min(a.h-side,Math.max(0,-a.y/s))};
+  PROFILE_PICTURE_BUSY=true;PROFILE_PICTURE_ERR='';renderProfile(true);
   let d=null;
   try{
-    const image=await profilePictureJpeg(file);
+    const image=await profilePictureJpeg(a.file,crop);
     d=await profilePictureFlagged(image)
       ?{ok:false,error:'That picture is not allowed. Choose another.'}
       :await lbPost('picture-upload',{deviceId:deviceId(),handle:guestHandle(),image});
   }catch(e){d={ok:false,error:e?.message==='small'?'That picture is too small. Try a bigger one.':'That picture could not be read. Try another.'}}
   PROFILE_PICTURE_BUSY=false;
   if(d&&d.ok&&d.profile){
+    URL.revokeObjectURL(a.url);PROFILE_PIC_ADJUST=null;
     profileApplyOwn(d);
     if(PROFILE_EDIT)PROFILE_EDIT.avatar='photo';
   }else PROFILE_PICTURE_ERR=d?.error||'Could not upload. Try again.';
