@@ -188,6 +188,11 @@ button.profBadge{font:inherit;cursor:pointer}
 .profTeam small{color:var(--signal);font-size:var(--fs-sm)}
 
 .profSide{display:flex;flex-direction:column;gap:16px;padding:16px;background:rgba(12,17,24,.88);border:1px solid rgba(255,255,255,.06);border-radius:6px}
+.profWelcome{display:flex;align-items:center;gap:10px;padding:12px;background:#ffedc6;color:#142333;border-radius:5px;mask:radial-gradient(circle at 0 50%,transparent 4px,#000 5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 4px,#000 5px) right/51% 100% no-repeat}
+.profWelcome svg{flex:none;padding-right:8px;border-right:2px dashed #b49257;box-sizing:content-box}
+.profWelcome b{display:block;font:800 18px/1.2 var(--display,sans-serif);text-transform:uppercase;letter-spacing:.04em}
+.profWelcome span span{display:block;margin-top:3px;font:600 13px/1.4 system-ui,sans-serif}
+.profWelcome time{white-space:nowrap}
 .profStatus{margin:0;font-family:var(--display);font-size:var(--fs-2xl);color:var(--faint)}
 .profStatus.on{color:var(--win)}
 .profSideBlock h3{margin:0 0 10px;font-family:var(--display);font-size:var(--fs-xl);font-weight:var(--fw-bold)}

@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216H",
+  "tag": "New",
+  "title": "Welcome badge",
+  "items": [
+   "Your profile now shows the date you joined Matchday on a ticket beside your showcases. Turning off badges hides the ticket."
+  ]
+ },
+ {
   "date": "Build 1216G",
   "tag": "Fix",
   "title": "Level badge changes every 10 levels",
