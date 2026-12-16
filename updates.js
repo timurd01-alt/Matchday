@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216N",
+  "tag": "Fix",
+  "title": "Welcome badge details",
+  "items": [
+   "The join date fits compact badge previews and appears when you hover over Welcome in Edit profile."
+  ]
+ },
+ {
   "date": "Build 1216M",
   "tag": "New",
   "title": "Welcome to Matchday",
