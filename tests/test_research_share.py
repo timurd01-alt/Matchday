@@ -35,7 +35,9 @@ class ResearchShareTests(unittest.TestCase):
 
     def test_lists_stay_short(self):
         # One finding or a short list, never a whole table.
-        self.assertIn("best:sorted.slice(0,8)", self.views)
+        # Never more than eight a side; fewer when a team filter leaves fewer (1216Q).
+        self.assertIn("k=Math.min(8,Math.ceil(sorted.length/2))", self.views)
+        self.assertIn("best:sorted.slice(0,k)", self.views)
         self.assertIn("RS_HEAT={games:5,homeEdge:1.75,show:10", self.views)
 
     def test_every_card_kind_has_a_button_on_the_page(self):

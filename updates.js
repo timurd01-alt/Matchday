@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216Q",
+  "tag": "New",
+  "title": "Research: one team filter for every list and chart",
+  "items": [
+   "A Teams filter at the top of Research: All, Top 25, Top 50, Top 100 in basketball, Power Four and Group of Five in football, or one conference.",
+   "Every team list and chart follows it, and shared images name the filter. This week's games and Conference landscape always show everything."
+  ]
+ },
+ {
   "date": "Build 1216P",
   "tag": "New",
   "title": "Automatic check on profile pictures",

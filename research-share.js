@@ -581,6 +581,12 @@ async function rsSharePaintGame(ctx,box,spec){
   chance(box.x,y+L.pf*.85,box.w,L.pf,L.barH,L.metaF);
 }
 
+// Research cards name the page's team filter (1216P); game and playoff cards do not.
+const RS_SHARE_NOT_RESEARCH=new Set(['game','cfp','bracketology','matchup']);
+function rsShareFilterSub(kind,sub){
+  const f=!RS_SHARE_NOT_RESEARCH.has(kind)&&typeof rsTeamFilterLabel==='function'?rsTeamFilterLabel():'';
+  return f?(sub?`${sub} · ${f}`:f):sub;
+}
 async function rsShareRender(kind,block,shape,src){
   const K=RS_SHARE_KINDS[kind];if(!K)return null;
   const [W,H]=RS_SHARE_SIZES[shape]||RS_SHARE_SIZES.x;
@@ -590,7 +596,7 @@ async function rsShareRender(kind,block,shape,src){
   if(K.scatter){
     const spec=rsShareScatterSpec(kind,block);if(!spec)return null;
     const t=rsShareScatterText(kind,spec);
-    const box=rsShareFrame(ctx,W,H,{title:K.title,chip:K.chip,sub:t.sub,legend:t.legend});
+    const box=rsShareFrame(ctx,W,H,{title:K.title,chip:K.chip,sub:rsShareFilterSub(kind,t.sub),legend:t.legend});
     await rsSharePaintScatter(ctx,box,spec,block);
   }else if(K.card){
     const spec=K.card(src||{});if(!spec)return null;
@@ -598,7 +604,7 @@ async function rsShareRender(kind,block,shape,src){
     await rsSharePaintGame(ctx,box,spec);
   }else{
     const spec=K.bars();if(!spec)return null;
-    const box=rsShareFrame(ctx,W,H,{title:spec.title||K.title,chip:spec.chip||K.chip,sub:spec.sub,legend:spec.legend});
+    const box=rsShareFrame(ctx,W,H,{title:spec.title||K.title,chip:spec.chip||K.chip,sub:rsShareFilterSub(kind,spec.sub),legend:spec.legend});
     await rsSharePaintBars(ctx,box,spec);
   }
   return canvas;
