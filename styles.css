@@ -4596,8 +4596,12 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 #view-home .spotBigArt .spotLogo{flex:0 1 130px;width:auto!important;height:auto!important;aspect-ratio:1;min-width:44px}
 @media(max-width:700px){#view-home .spotBigArt .spotLogo{flex-basis:84px}}
 /* Results vs reality: Quality wins has three record columns. */
-.rsSchedHead.rsTierCols,.rsSchedRow.rsTierCols{grid-template-columns:24px minmax(120px,1fr) 64px 64px 64px;min-width:400px}
+.rsSchedHead.rsTierCols,.rsSchedRow.rsTierCols{grid-template-columns:24px minmax(140px,1.2fr) repeat(3,minmax(64px,.6fr));min-width:400px}
 .rsSchedHead.rsTierCols span:nth-child(n+3){display:block;text-align:right}
 .rsPollGap :is(.rsConfHead,.rsConfRow){grid-template-columns:220px minmax(0,1fr) 84px 48px}
 @media(max-width:600px){.rsPollGap :is(.rsConfHead,.rsConfRow){grid-template-columns:minmax(0,1fr) 70px 40px;min-width:0}.rsScrollX.rsPollGap .rsConfRow .rsBar,.rsScrollX.rsPollGap .rsConfHead span:nth-child(2){display:none}}
 @media(max-width:600px){.rsSchedHead.rsTierCols,.rsSchedRow.rsTierCols{grid-template-columns:20px minmax(0,1fr) 44px 44px 44px;gap:6px;min-width:0}}
+.rsBar.rsBarLoss b{background:var(--loss)}
+.rsSchedHead.rsResumeBars,.rsSchedRow.rsResumeBars{grid-template-columns:24px minmax(130px,1.1fr) minmax(60px,1fr) 64px 64px;gap:14px}
+.rsSchedHead.rsResumeBars span:nth-child(n+3){display:block;text-align:right}
+@media(max-width:600px){.rsSchedHead.rsResumeBars,.rsSchedRow.rsResumeBars{grid-template-columns:20px minmax(0,1fr) 56px 52px;gap:8px}.rsSchedHead.rsResumeBars span:nth-child(3),.rsSchedRow.rsResumeBars .rsBar{display:none}}

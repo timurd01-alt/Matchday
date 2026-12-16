@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216L",
+  "tag": "Improvement",
+  "title": "Results vs reality: share cards and bars",
+  "items": [
+   "Luck, Close games, Quality wins, Consistency, and Poll vs rating each have a Share button, like the rest of Research.",
+   "Luck, Close games, and Consistency rows now show a bar, filling the space between the team and its numbers. Quality wins columns are spread evenly."
+  ]
+ },
+ {
   "date": "Build 1216K",
   "tag": "New",
   "title": "Your own profile picture and description",
