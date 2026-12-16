@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216P",
+  "tag": "New",
+  "title": "Automatic check on profile pictures",
+  "items": [
+   "Pictures are now checked by an automatic filter on your own device before they are uploaded, and clearly explicit pictures are refused straight away.",
+   "The filter loads only when you choose a picture, so the rest of the site stays as fast as before.",
+   "Every picture still waits for approval before other players can see it."
+  ]
+ },
+ {
   "date": "Build 1216O",
   "tag": "New",
   "title": "Luck chart, and every team in Luck and Close games",
