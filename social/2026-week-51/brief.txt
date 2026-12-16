@@ -1,48 +1,48 @@
-COLLEGE MATCHDAY -- WEEK OF 2026-12-14
-Games from 2026-12-14T10:20Z to 2026-12-21T23:59Z (UTC).
-12 of 330 picks in the handoff fall in this window; the rest are later dates and are excluded.
-Ratings published 2026-12-06 -- Opponent-adjusted scoring margin.
+COLLEGE MATCHDAY -- WEEK OF 2026-12-16
+Games from 2026-12-16T06:18Z to 2026-12-21T23:59Z (UTC).
+245 of 328 picks in the handoff fall in this window; the rest are later dates and are excluded.
+Ratings published 2026-12-14 -- Opponent-adjusted scoring margin.
 
 == TOP 25 ==
 #    TEAM                           RATING   CONFERENCE           SoS
-1    Georgia Bulldogs               +45.4    SEC                  22.61
-2    Notre Dame Fighting Irish      +41.5    FBS Independents     18.98
-3    Ohio State Buckeyes            +38.5    Big Ten              23.94
-4    Wake Forest Demon Deacons      +38.1    ACC                  17.35
-5    Miami Hurricanes               +37.3    ACC                  20.53
-6    Texas Longhorns                +36.2    SEC                  27.6
-7    Indiana Hoosiers               +36.2    Big Ten              20.34
-8    Utah Utes                      +35.8    Big 12               21.02
-9    Alabama Crimson Tide           +35.7    SEC                  23.0
-10   Oregon Ducks                   +34.9    Big Ten              22.99
-11   Tennessee Volunteers           +34.4    SEC                  21.75
-12   Texas Tech Red Raiders         +33.2    Big 12               20.7
-13   Iowa Hawkeyes                  +33.1    Big Ten              19.85
-14   LSU Tigers                     +32.5    SEC                  23.66
-15   Ole Miss Rebels                +32.4    SEC                  23.1
-16   USC Trojans                    +31.3    Big Ten              24.07
-17   BYU Cougars                    +30.5    Big 12               20.74
-18   Louisville Cardinals           +29.7    ACC                  18.64
-19   Arizona Wildcats               +29.5    Big 12               19.76
-20   Oklahoma Sooners               +28.6    SEC                  25.2
-21   Nebraska Cornhuskers           +27.4    Big Ten              21.79
-22   Missouri Tigers                +27.3    SEC                  23.72
-23   Auburn Tigers                  +27.2    SEC                  23.07
-24   Florida Gators                 +27.1    SEC                  24.82
-25   Northwestern Wildcats          +27.0    Big Ten              21.81
+1    Georgia Bulldogs               +45.0    SEC                  22.37
+2    Notre Dame Fighting Irish      +41.2    FBS Independents     18.86
+3    Ohio State Buckeyes            +38.2    Big Ten              23.8
+4    Wake Forest Demon Deacons      +37.9    ACC                  17.22
+5    Miami Hurricanes               +37.1    ACC                  20.4
+6    Indiana Hoosiers               +36.0    Big Ten              20.21
+7    Texas Longhorns                +35.9    SEC                  27.36
+8    Utah Utes                      +35.6    Big 12               20.89
+9    Alabama Crimson Tide           +35.4    SEC                  22.73
+10   Oregon Ducks                   +34.6    Big Ten              22.86
+11   Tennessee Volunteers           +34.1    SEC                  21.49
+12   Texas Tech Red Raiders         +33.0    Big 12               20.56
+13   Iowa Hawkeyes                  +32.9    Big Ten              19.72
+14   LSU Tigers                     +32.2    SEC                  23.43
+15   Ole Miss Rebels                +32.1    SEC                  22.86
+16   USC Trojans                    +31.1    Big Ten              23.95
+17   BYU Cougars                    +30.3    Big 12               20.62
+18   Louisville Cardinals           +29.5    ACC                  18.48
+19   Arizona Wildcats               +29.4    Big 12               19.67
+20   Oklahoma Sooners               +28.4    SEC                  24.99
+21   Nebraska Cornhuskers           +27.2    Big Ten              21.65
+22   Missouri Tigers                +27.1    SEC                  23.52
+23   Auburn Tigers                  +26.9    SEC                  22.79
+24   Florida Gators                 +26.9    SEC                  24.59
+25   Northwestern Wildcats          +26.8    Big Ten              21.68
 
 == THIS WEEK'S GAMES ==
 DAY   HOME                             AWAY                             MODEL    MARKET   PICK
-Sun   #5 Miami Hurricanes              #12 Texas Tech Red Raiders       74.4%    --       Miami Hurricanes
-Sat   #11 Tennessee Volunteers         #13 Iowa Hawkeyes                61.7%    71.4%    Tennessee Volunteers
-Sat   #17 BYU Cougars                  #7 Indiana Hoosiers              51.2%    --       Indiana Hoosiers
-Fri   #9 Alabama Crimson Tide          Cincinnati Bearcats              90.4%    --       Alabama Crimson Tide
-Sun   #6 Texas Longhorns               Boise State Broncos              89.7%    90.6%    Texas Longhorns
-Tue   Tulsa Golden Hurricane           Kennesaw State Owls              79.1%    --       Tulsa Golden Hurricane
-Wed   Buffalo Bulls                    North Texas Mean Green           70.4%    --       North Texas Mean Green
-Thu   South Alabama Jaguars            Fresno State Bulldogs            51.8%    --       South Alabama Jaguars
-Fri   Florida Atlantic Owls            UConn Huskies                    59.5%    --       Florida Atlantic Owls
-Mon   Middle Tennessee Blue Raiders    App State Mountaineers           56.5%    --       Middle Tennessee Blue Raiders
+Sun   #5 Miami Hurricanes              #12 Texas Tech Red Raiders       68.5%    70.6%    Miami Hurricanes
+Sat   #11 Tennessee Volunteers         #13 Iowa Hawkeyes                62.7%    64.5%    Tennessee Volunteers
+Sat   #17 BYU Cougars                  #6 Indiana Hoosiers              50.9%    49.5%    Indiana Hoosiers
+Fri   #6 Indiana Hoosiers              #22 Missouri Tigers              66.1%    --       Indiana Hoosiers
+Sat   #3 Ohio State Buckeyes           Kansas Jayhawks                  78.9%    --       Kansas Jayhawks
+Sat   #4 Wake Forest Demon Deacons     West Virginia Mountaineers       73.5%    --       West Virginia Mountaineers
+Wed   #1 Georgia Bulldogs              West Georgia Wolves              98.8%    --       Georgia Bulldogs
+Sun   #1 Georgia Bulldogs              Gardner-Webb Runnin' Bulldogs    98.6%    --       Georgia Bulldogs
+Fri   #9 Alabama Crimson Tide          Cincinnati Bearcats              83.4%    81.6%    Alabama Crimson Tide
+Thu   #5 Miami Hurricanes              Alcorn State Braves              100.0%   --       Miami Hurricanes
 
 == UPSET WATCH ==
 No game this week has the model backing a side the market has as an underdog.
