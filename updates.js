@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216B",
+  "tag": "Fix",
+  "title": "Profile layout restored",
+  "items": [
+   "Profiles are back to the previous layout, with the side panel and sections as before.",
+   "The only change kept: no badges beside the name."
+  ]
+ },
+ {
   "date": "Build 1216A",
   "tag": "Fix",
   "title": "Cleaner profiles: everything shows once",

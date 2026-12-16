@@ -36,7 +36,7 @@ const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Badge c
 const PROFILE_SHOWCASE_MAX=5,PROFILE_TAGLINE_MAX=3,PROFILE_TOP_MAX=5;
 // Short showcases sit two to a row, so the main column has no half-empty
 // cards. My top 5 is a full-width row of its own.
-const PROFILE_SMALL_CASES=new Set(['form','bracket','team','potw','add']);
+const PROFILE_SMALL_CASES=new Set(['form','bracket','team','potw']);
 function profileTaglineList(p){
   const list=Array.isArray(p?.taglines)?p.taglines:[p?.tagline];
   return list.filter(id=>id&&id!=='none'&&PROFILE_TAGLINES[id]).slice(0,PROFILE_TAGLINE_MAX);
@@ -268,8 +268,8 @@ function casePotw(st,mine){
   }
   return profileCase('Pick of the week',body);
 }
-function caseAddSection(){
-  return `<button type="button" class="profCase profAdd" onclick="startProfileEdit()"><span aria-hidden="true">+</span><b>Add a section</b><small>Fill this space with your top 5, a pick of the week and more.</small></button>`;
+function caseModelsSoon(){
+  return profileCase('Your models',`<div class="profSoon">${profileIconSVG('icon-chart','profSoonIcon')}<div><b>Coming soon</b><span>Share your own models and data on your profile.</span></div></div>`,'soon');
 }
 
 // ---- Profile page ------------------------------------------------------------
@@ -300,41 +300,32 @@ function renderProfile(fromFetch){
   const taglines=profileTaglineList(p);
   const teamTheme=p.backdrop==='team'&&p.team&&typeof teamColors==='function'?teamColors(p.team):null;
   const toNext=Math.max(0,lvl.next-lvl.xp),span=Math.max(1,lvl.next-lvl.floor),fill=Math.min(100,Math.round((lvl.xp-lvl.floor)/span*100));
+  // The latest badge among those the player chose to show.
+  const shownSet=new Set(profileShownBadges(st));
+  const topBadge=(st.badges||[]).filter(id=>shownSet.has(id)&&PROFILE_BADGES[id]).slice(-1)[0];
   const editing=mine&&!!PROFILE_EDIT,recovering=mine&&!editing&&!!PROFILE_RECOVERY;
   // "Team colors" needs a team whose colours are known; otherwise the terminal look.
   const backdrop=p.backdrop==='team'?(teamTheme?'team':'terminal'):(PROFILE_BACKDROPS[p.backdrop]?p.backdrop:'terminal');
   const themeVars=teamTheme?` style="--tb:${esc(teamTheme.bg)};--tb-fg:${esc(teamTheme.fg)}"`:'';
   let h=head+(mine&&PROFILE_FLASH?`<div class="commFlash" role="status">${esc(PROFILE_FLASH)}</div>`:'')+`<div class="prof bd-${esc(backdrop)}"${themeVars}><div class="profShell${teamTheme?' hasBanner':''}">`;
-  if(teamTheme)h+=`<div class="profBanner" aria-hidden="true"></div>`;
-  // Each thing shows once (owner, 2026-12-16): badges only in the badge case,
-  // team and rival only as these cards, stats only in the sections chosen.
-  const shown=p.showcases&&p.showcases.length?p.showcases:['record','form','badges'];
-  const active=st.lastPick&&Date.now()-st.lastPick<86400000;
-  const teamCards=[
-    p.team&&!shown.includes('team')?`<button type="button" class="profSideTeam" onclick="openTeamPage(${esc(JSON.stringify(p.team))})">${teamMark(p.team,'profTeamMark')}<span><small>Favorite team</small><b>${esc(p.team)}</b></span></button>`:'',
-    p.rival?`<button type="button" class="profSideTeam rival" onclick="openTeamPage(${esc(JSON.stringify(p.rival))})">${teamMark(p.rival,'profTeamMark')}<span><small>Rival</small><b>${esc(p.rival)}</b><em>${st.rival?.graded?`${mine?'You':'Their picks'}: ${profileRecord(st.rival)} on their games`:'No graded picks on their games yet'}</em></span></button>`:''
-  ].join('');
+  if(teamTheme)h+=`<div class="profBanner" aria-hidden="true"><span>${esc(p.team)}</span></div>`;
   h+=`<header class="profHead">${profileAvatarHTML(p,'xl')}
     <div class="profWho">${profileRoleTag(p)}<h2 class="profName">${esc(p.name)}</h2>
       ${taglines.length?`<p class="profTags">${taglines.map(id=>`<span class="profTag">${esc(PROFILE_TAGLINES[id])}</span>`).join('')}</p>`:''}
-      <p class="profMeta"><span>Member since ${esc(profileSince(p.memberSince))}</span><span class="profStatus${active?' on':''}">${active?'Active today':esc(profileAgo(st.lastPick))}</span></p>
-      ${teamCards?`<div class="profTeams">${teamCards}</div>`:''}</div>
+      <p class="profMeta"><span>Member since ${esc(profileSince(p.memberSince))}</span>${p.rival?`<span>Rival · ${esc(p.rival)}</span>`:''}</p></div>
     <div class="profLevelBox"><div class="profLevelLine"><span>Level</span>${profileLevelBadge(lvl.level,'lg')}</div>
       <div class="profXp"><div class="profXpTop"><b>${lvl.xp.toLocaleString()} XP</b><span>${toNext.toLocaleString()} to level ${lvl.level+1}</span></div><i><em style="width:${fill}%"></em></i>
-</div>
+      ${topBadge?`<div class="profXpBadge">${profileBadgeImg(topBadge)}<span>Latest badge · <b>${esc(profileBadgeName(topBadge,st))}</b></span></div>`:''}</div>
       ${mine?(editing||recovering?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button></div>`):`<button type="button" class="profBtn ghost" onclick="setView('players')">All players</button>`}</div>
   </header>`;
   if(editing)h+=profileEditorHTML(p0);
   else if(recovering)h+=profileRecoveryHTML();
   else{
+    const shown=p.showcases&&p.showcases.length?p.showcases:['record','form','badges'];
     const caseHTML=k=>k==='record'?caseRecord(st):k==='form'?caseForm(st):k==='badges'?caseBadges(st):k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):k==='top5'?caseTop5(p,mine):k==='potw'?casePotw(st,mine):'';
     // A short showcase pairs with the next short one, wherever it is; one
     // left over spans the row.
     const built=shown.map(k=>({k,html:caseHTML(k)})).filter(x=>x.html);
-    // A short section left on its own would leave half a row empty: on your
-    // own profile that half offers another section, otherwise it spans.
-    const smalls=built.filter(x=>PROFILE_SMALL_CASES.has(x.k)).length;
-    if(mine&&smalls%2&&built.length<PROFILE_SHOWCASE_MAX)built.push({k:'add',html:caseAddSection()});
     let cases='';
     for(let i=0;i<built.length;i++){
       const a=built[i];
@@ -343,10 +334,29 @@ function renderProfile(fromFetch){
       if(b){b.used=true;cases+=`<div class="profPair">${a.html}${b.html}</div>`}
       else cases+=a.html;
     }
-    h+=`<div class="profMain">${cases}</div>`;
+    const sideShown=profileShownBadges(st);
+    const badgeIcons=sideShown.slice(0,8).map(id=>`<span class="profSideBadge" title="${esc(profileBadgeName(id,st))}">${profileBadgeImg(id,profileBadgeName(id,st))}</span>`).join('');
+    const active=st.lastPick&&Date.now()-st.lastPick<86400000;
+    h+=`<div class="profCols"><div class="profMain">${cases}${mine?caseModelsSoon():''}</div>
+      <aside class="profSide">
+        <p class="profStatus${active?' on':''}">${active?'Active today':esc(profileAgo(st.lastPick))}</p>
+        ${p0.badgesOff||(p0.badgesChosen&&!sideShown.length)?'':`<div class="profSideBlock"><h3>Badges <b>${(st.badges||[]).filter(id=>PROFILE_BADGES[id]).length}</b></h3>${badgeIcons?`<div class="profSideBadges">${badgeIcons}</div>`:'<p class="profEmpty">None yet</p>'}</div>`}
+        <dl class="profCounts">
+          <div><dt>Picks</dt><dd>${st.picks||0}</dd></div>
+          <div><dt>Right</dt><dd class="win">${st.hits||0}</dd></div>
+          <div><dt>Hit rate</dt><dd class="win">${profilePct(st.hits,st.graded)}</dd></div>
+          <div><dt>Best run</dt><dd>${st.bestRun||0}</dd></div>
+        </dl>
+        <div class="profSideBlock"><h3>By sport</h3>${[['ncaaf','Football'],['ncaam','Basketball']].map(([k,label])=>{const x=st.bySport?.[k]||{};const pct=x.graded?Math.round(x.hits/x.graded*100):0;return `<div class="profSport"><span>${label}</span><b>${profileRecord(x)}</b><i><em style="width:${pct}%"></em></i></div>`}).join('')}</div>
+        ${p.team&&!shown.includes('team')?`<button type="button" class="profSideTeam" onclick="openTeamPage(${esc(JSON.stringify(p.team))})">${teamMark(p.team,'profTeamMark')}<span><small>Favorite team</small><b>${esc(p.team)}</b></span></button>`:''}
+        ${p.rival?`<button type="button" class="profSideTeam rival" onclick="openTeamPage(${esc(JSON.stringify(p.rival))})">${teamMark(p.rival,'profTeamMark')}<span><small>Rival</small><b>${esc(p.rival)}</b><em>${st.rival?.graded?`${mine?'You':'Their picks'}: ${profileRecord(st.rival)} on their games`:'No graded picks on their games yet'}</em></span></button>`:''}
+        <div class="profSideLinks">${mine?`<button type="button" class="profSideLink" onclick="setView('community')">Pick 'Em <span aria-hidden="true">→</span></button>`:''}
+        <button type="button" class="profSideLink" onclick="setView('players')">Players <span aria-hidden="true">→</span></button></div>
+      </aside></div>`;
   }
   h+=`</div></div>`;
   host.innerHTML=h;
+  if(!editing)balanceProfileColumns(host,p,st,mine);
   if(VIEW==='profile'&&typeof tagPageHead==='function')tagPageHead();
   if(editing&&PROFILE_EDIT_FOCUS){const el=host.querySelector(PROFILE_EDIT_FOCUS);if(el){el.focus();if(el.setSelectionRange&&typeof el.value==='string')el.setSelectionRange(el.value.length,el.value.length)}PROFILE_EDIT_FOCUS=''}
 }
@@ -355,6 +365,33 @@ function renderProfile(fromFetch){
 // than a gap, the showcases the player did not pick fill it, most useful
 // first, until the two columns meet. Only on wide layouts, where they sit
 // side by side.
+function balanceProfileColumns(host,p,st,mine){
+  const main=host.querySelector('.profMain'),side=host.querySelector('.profSide');
+  if(!main||!side||getComputedStyle(host.querySelector('.profCols')).gridTemplateColumns.split(' ').length<2)return;
+  const chosen=new Set(p.showcases&&p.showcases.length?p.showcases:['record','form','badges']);
+  const html={record:()=>caseRecord(st),badges:()=>caseBadges(st),form:()=>caseForm(st),bracket:()=>caseBracket(st,mine)};
+  const sideContent=()=>[...side.children].reduce((sum,el)=>sum+el.getBoundingClientRect().height,0)+16*(side.children.length-1)+32;
+  const mainContent=()=>[...main.children].reduce((sum,el)=>sum+el.getBoundingClientRect().height,0)+14*(main.children.length-1);
+  // The other way round, the coming-soon card may move into the sidebar --
+  // kept there only if the columns end up closer than before.
+  const soon=main.querySelector('.profCase.soon');
+  if(soon&&mainContent()>sideContent()+60){
+    const gap=Math.abs(mainContent()-sideContent()),links=side.querySelector('.profSideLinks');
+    side.insertBefore(soon,links);
+    if(Math.abs(mainContent()-sideContent())<gap)return;
+    main.appendChild(soon);
+  }
+  const sideH=sideContent();
+  const before=soon;
+  // Not the team: the sidebar already shows it whenever it is not a showcase.
+  for(const key of ['record','badges','form','bracket']){
+    if(chosen.has(key))continue;
+    if(main.getBoundingClientRect().height+120>sideH)break;
+    const wrap=document.createElement('div');wrap.innerHTML=html[key]();
+    const el=wrap.firstElementChild;if(!el)continue;
+    main.insertBefore(el,before||null);
+  }
+}
 
 // ---- Recovery codes -------------------------------------------------------------
 // A code brings this profile back on another device or after clearing the
