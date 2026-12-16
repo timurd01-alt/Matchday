@@ -51,11 +51,20 @@
 .profRecovery #profRestoreInput{font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase}
 
 /* Level rings step colour every ten levels. */
-.profLevel{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 4px;border-radius:999px;border:2px solid currentColor;font:var(--fw-bold) var(--fs-sm)/1 var(--mono);color:var(--muted);flex:none}
-.profLevel.lg{min-width:46px;height:46px;font-size:var(--fs-xl)}
-.profLevel.l10{color:var(--signal)}.profLevel.l20{color:var(--home)}.profLevel.l30{color:var(--away)}
-.profLevel.l40{color:var(--warn)}.profLevel.l50{color:var(--live)}
-.profLevel{background:rgba(7,10,15,.6)}
+/* Level badge: shape and colour change by tier (1216D). */
+.profLevel{position:relative;display:inline-grid;place-items:center;width:32px;height:32px;flex:none;color:var(--muted);font:var(--fw-bold) var(--fs-sm)/1 var(--mono)}
+.profLevel.lg{width:50px;height:50px;font-size:var(--fs-xl)}
+.profLevel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.profLevel .lvShape{fill:rgba(7,10,15,.6);stroke:currentColor;stroke-width:2.5;stroke-linejoin:round}
+.profLevel .lvInner{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.55}
+.profLevel b{position:relative;color:var(--text)}
+.profLevel.t0 b{color:var(--muted)}
+.profLevel.t1,.profLevel.t2{color:var(--signal)}
+.profLevel.t2 .lvShape{fill:rgba(180,214,44,.1)}
+.profLevel.t3{color:var(--home)}.profLevel.t3 .lvShape{fill:rgba(76,194,255,.12)}
+.profLevel.t4{color:var(--away)}.profLevel.t4 .lvShape{fill:rgba(167,139,250,.14)}
+.profLevel.t5{color:var(--warn)}.profLevel.t5 .lvShape{fill:rgba(255,176,46,.16)}.profLevel.t5 svg{filter:drop-shadow(0 0 5px rgba(255,176,46,.55))}
+.profLevel.t6{color:var(--brand)}.profLevel.t6 .lvShape{fill:rgba(222,250,16,.16);stroke-width:3}.profLevel.t6 svg{filter:drop-shadow(0 0 7px rgba(222,250,16,.6))}
 
 /* ---- Avatars and frames ----------------------------------------------------- */
 .profAv{--av:152px;position:relative;display:inline-grid;width:var(--av);height:var(--av);padding:5px;border-radius:8px;flex:none;isolation:isolate}
