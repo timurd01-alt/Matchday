@@ -40,8 +40,9 @@ class ResearchShareTests(unittest.TestCase):
 
     def test_every_card_kind_has_a_button_on_the_page(self):
         kinds = re.findall(r"^\s{2}(\w+):\{title:", self.src, re.M)
-        self.assertEqual(sorted(kinds), ["bracketology", "cfp", "conferences", "contender", "defence", "efficiency", "game", "heat", "matchup", "movers", "netEff", "rating", "schedules"])
-        for kind in ("'contender'", "'heat'", "'defence'", "'schedules'", "'conferences'"):
+        self.assertEqual(sorted(kinds), ["bracketology", "cfp", "closeGames", "conferences", "consistency", "contender", "defence", "efficiency", "game", "heat", "luck", "matchup", "movers", "netEff", "pollGap", "qualityWins", "rating", "schedules"])
+        # Build 1216L: the five Results vs reality panels.
+        for kind in ("'contender'", "'heat'", "'defence'", "'schedules'", "'conferences'", "'luck'", "'closeGames'", "'qualityWins'", "'consistency'", "'pollGap'"):
             self.assertIn(f"'',{kind})", self.views)
         # Build 1206E: Risers & fallers (only when it has lists) and basketball
         # net efficiency, which comes through the tempo list helper.
