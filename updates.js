@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216C",
+  "tag": "Fix",
+  "title": "Toughest schedules back on basketball Research",
+  "items": [
+   "Basketball's Toughest Schedules panel is back beside Conference Landscape, now worked out from this season's CollegeBasketballData results."
+  ]
+ },
+ {
   "date": "Build 1216B",
   "tag": "Fix",
   "title": "Profile layout restored",
