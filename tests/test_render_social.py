@@ -157,5 +157,13 @@ class RealRender(unittest.TestCase):
             self.assertEqual(len(sizes), 4, "each mode must draw a different graphic")
 
 
+class LogoTableTest(unittest.TestCase):
+    def test_every_named_team_has_an_entry_without_artwork(self):
+        with tempfile.TemporaryDirectory() as empty:
+            script, files = render_social.logos_js(Path(empty), Path(empty), {"texas": "Texas"})
+        self.assertEqual(files, {})
+        self.assertIn('"texas": {"name": "Texas", "src": "data:image/png;base64,', script)
+
+
 if __name__ == "__main__":
     unittest.main()
