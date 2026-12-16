@@ -51,20 +51,22 @@
 .profRecovery #profRestoreInput{font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase}
 
 /* Level rings step colour every ten levels. */
-/* Level badge: shape and colour change by tier (1216D). */
-.profLevel{position:relative;display:inline-grid;place-items:center;width:32px;height:32px;flex:none;color:var(--muted);font:var(--fw-bold) var(--fs-sm)/1 var(--mono)}
+/* Level badge: shape every 10 levels, colour and glow every 100 (1216H). */
+.profLevel{position:relative;display:inline-grid;place-items:center;width:32px;height:32px;flex:none;color:var(--signal);font:var(--fw-bold) var(--fs-sm)/1 var(--mono)}
 .profLevel.lg{width:50px;height:50px;font-size:var(--fs-xl)}
 .profLevel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .profLevel .lvShape{fill:rgba(7,10,15,.6);stroke:currentColor;stroke-width:2.5;stroke-linejoin:round}
-.profLevel .lvInner{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.55}
-.profLevel b{position:relative;color:var(--text)}
-.profLevel.t0 b{color:var(--muted)}
-.profLevel.t1,.profLevel.t2{color:var(--signal)}
-.profLevel.t2 .lvShape{fill:rgba(180,214,44,.1)}
-.profLevel.t3{color:var(--home)}.profLevel.t3 .lvShape{fill:rgba(76,194,255,.12)}
-.profLevel.t4{color:var(--away)}.profLevel.t4 .lvShape{fill:rgba(167,139,250,.14)}
-.profLevel.t5{color:var(--warn)}.profLevel.t5 .lvShape{fill:rgba(255,176,46,.16)}.profLevel.t5 svg{filter:drop-shadow(0 0 5px rgba(255,176,46,.55))}
-.profLevel.t6{color:var(--brand)}.profLevel.t6 .lvShape{fill:rgba(222,250,16,.16);stroke-width:3}.profLevel.t6 svg{filter:drop-shadow(0 0 7px rgba(222,250,16,.6))}
+.profLevel .lvInner{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;opacity:.55}
+.profLevel .lvOrbit{fill:none;stroke:currentColor;stroke-width:1.2;stroke-dasharray:2 3;opacity:.7}
+.profLevel b{position:relative;color:var(--text);letter-spacing:-.03em}
+.profLevel:not(.lg) b{font-size:var(--fs-2xs)}
+.profLevel.start{color:var(--muted)}.profLevel.start b{color:var(--muted)}
+.profLevel.c0:not(.start) .lvShape{fill:rgba(180,214,44,.1)}
+.profLevel.c1{color:var(--home)}.profLevel.c1 .lvShape{fill:rgba(76,194,255,.14)}.profLevel.c1 svg{filter:drop-shadow(0 0 3px rgba(76,194,255,.45))}
+.profLevel.c2{color:var(--away)}.profLevel.c2 .lvShape{fill:rgba(167,139,250,.18)}.profLevel.c2 svg{filter:drop-shadow(0 0 4px rgba(167,139,250,.55))}
+.profLevel.c3{color:var(--warn)}.profLevel.c3 .lvShape{fill:rgba(255,176,46,.2);stroke-width:3}.profLevel.c3 svg{filter:drop-shadow(0 0 5px rgba(255,176,46,.6))}
+.profLevel.c4{color:#ff6a3d}.profLevel.c4 .lvShape{fill:rgba(255,106,61,.22);stroke-width:3}.profLevel.c4 svg{filter:drop-shadow(0 0 6px rgba(255,106,61,.65))}
+.profLevel.c5 .lvShape,.profLevel.c5 .lvOrbit,.profLevel.c5 .lvInner{stroke:url(#lvPrism)}.profLevel.c5 .lvShape{fill:rgba(255,255,255,.08);stroke-width:3.2}.profLevel.c5 svg{filter:drop-shadow(0 0 7px rgba(222,250,16,.6))}
 
 /* ---- Avatars and frames ----------------------------------------------------- */
 .profAv{--av:152px;position:relative;display:inline-grid;width:var(--av);height:var(--av);padding:5px;border-radius:8px;flex:none;isolation:isolate}
