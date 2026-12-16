@@ -5,15 +5,10 @@
 window.SYSTEM_UPDATES=[
  {
   "date": "Build 1215G",
-  "tag": "New",
-  "title": "Profiles: team colors, a rival, your top 5 and a pick of the week",
+  "tag": "Fix",
+  "title": "Weekly graphics run again without logos",
   "items": [
-   "New Team colors backdrop: your profile takes your favorite team's colors, with a team banner across the top.",
-   "Your first three chosen badges now sit beside your name.",
-   "Up to three taglines, shown as tags under your name.",
-   "Pick a rival team: it shows on your profile with your record on their games.",
-   "Two new sections: My top 5 (rank five teams) and Pick of the week (pin one of your picks; others see your side only once the game kicks off).",
-   "Profiles can now show up to five sections, and short ones sit side by side."
+   "The weekly graphics job no longer stalls now that school logos are gone: every team still loads, drawn without artwork."
   ]
  },
  {

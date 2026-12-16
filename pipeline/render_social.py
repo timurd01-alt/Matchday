@@ -71,6 +71,10 @@ def modes_for(edition: dict[str, Any]) -> list[str]:
     return modes
 
 
+BLANK_LOGO = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4"
+              "nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==")
+
+
 def logos_js(logo_dir: Path, override_dir: Path, names: dict[str, str]) -> tuple[str, dict[str, Path]]:
     """window.STUDIO_LOGOS for the studio's team pickers, and the files it references.
 
@@ -81,8 +85,12 @@ def logos_js(logo_dir: Path, override_dir: Path, names: dict[str, str]) -> tuple
     for directory in (logo_dir, override_dir):
         if directory.is_dir():
             files.update({p.stem: p for p in directory.glob("*.png")})
-    table = {key: {"name": names.get(key, key), "src": f"logos/{key}.png"}
-             for key in sorted(files)}
+    # School logos were removed under the licensed-sources rule (1214A), so a
+    # team with no artwork still gets an entry, drawn from a blank pixel:
+    # the studio looks every team up by key and stalls on a missing one.
+    table = {key: {"name": names.get(key, key),
+                   "src": f"logos/{key}.png" if key in files else BLANK_LOGO}
+             for key in sorted(set(files) | set(names))}
     return "window.STUDIO_LOGOS=" + json.dumps(table, ensure_ascii=False) + ";\n", files
 
 
