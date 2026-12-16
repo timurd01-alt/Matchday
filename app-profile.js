@@ -352,6 +352,7 @@ function renderProfile(fromFetch){
     const active=st.lastPick&&Date.now()-st.lastPick<86400000;
     h+=`<div class="profCols"><div class="profMain">${cases}${mine?caseModelsSoon():''}</div>
       <aside class="profSide">
+        ${profileWelcomeBadge(p0)}
         <p class="profStatus${active?' on':''}">${active?'Active today':esc(profileAgo(st.lastPick))}</p>
         ${p0.badgesOff||(p0.badgesChosen&&!sideShown.length)?'':`<div class="profSideBlock"><h3>Badges <b>${(st.badges||[]).filter(id=>PROFILE_BADGES[id]).length}</b></h3>${badgeIcons?`<div class="profSideBadges">${badgeIcons}</div>`:'<p class="profEmpty">None yet</p>'}</div>`}
         <dl class="profCounts">
@@ -415,6 +416,21 @@ function openRecovery(){
   if(VIEW!=='profile'||PROFILE_PID){setProfileId('');setView('profile')}else renderProfile(true);
 }
 function closeRecovery(){PROFILE_RECOVERY=null;renderProfile(true)}
+function profileWelcomeBadge(p){
+  const ms=Number(p.memberSince);
+  if(p.badgesOff||!Number.isSafeInteger(ms)||ms<=0||ms>Date.now())return '';
+  const date=new Date(ms);
+  const label=date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  return `<div class="profWelcome">
+    <svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44">
+      <path stroke="#142333" stroke-width="3" stroke-linecap="round" d="M9 5v38M5 43h12"/>
+      <path fill="#142333" d="M10 6L46 18 10 31Z"/>
+      <path fill="#ffb344" d="M12 9L39 18 12 28Z"/>
+      <path fill="#142333" d="M13 26V13h4l3 5 3-5h4v10l-4 1v-5l-3 4-3-4v6Z"/>
+    </svg>
+    <span><b>Welcome</b><span>Joined <time datetime="${date.toISOString().slice(0,10)}">${label}</time></span></span>
+  </div>`;
+}
 function profileDate(ms){try{return new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){return ''}}
 function profileRecoveryHTML(){
   const R=PROFILE_RECOVERY;
