@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216J",
+  "tag": "New",
+  "title": "Research: Results vs reality",
+  "items": [
+   "A new Research section for football and basketball: Luck, Close games, Quality wins, Consistency, and Poll vs rating.",
+   "Each is worked out from this season's final scores and the power rating already on the page."
+  ]
+ },
+ {
   "date": "Build 1216I",
   "tag": "New",
   "title": "500 levels of level badges",
