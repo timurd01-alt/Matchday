@@ -325,8 +325,7 @@ function renderProfile(fromFetch){
   if(teamTheme)h+=`<div class="profBanner" aria-hidden="true"><span>${esc(p.team)}</span></div>`;
   h+=`<header class="profHead">${profileAvatarHTML(p,'xl')}
     <div class="profWho">${profileRoleTag(p)}<h2 class="profName">${esc(p.name)}</h2>
-      ${taglines.length?`<p class="profTags">${taglines.map(id=>`<span class="profTag">${esc(PROFILE_TAGLINES[id])}</span>`).join('')}</p>`:''}
-      <p class="profMeta"><span>Member since ${esc(profileSince(p.memberSince))}</span>${p.rival?`<span>Rival · ${esc(p.rival)}</span>`:''}</p></div>
+      ${taglines.length?`<p class="profTags">${taglines.map(id=>`<span class="profTag">${esc(PROFILE_TAGLINES[id])}</span>`).join('')}</p>`:''}</div>
     <div class="profLevelBox"><div class="profLevelLine"><span>Level</span>${profileLevelBadge(lvl.level,'lg')}</div>
       <div class="profXp"><div class="profXpTop"><b>${lvl.xp.toLocaleString()} XP</b><span>${toNext.toLocaleString()} to level ${lvl.level+1}</span></div><i><em style="width:${fill}%"></em></i>
       ${topBadge?`<div class="profXpBadge">${profileBadgeImg(topBadge)}<span>Latest badge · <b>${esc(profileBadgeName(topBadge,st))}</b></span></div>`:''}</div>
