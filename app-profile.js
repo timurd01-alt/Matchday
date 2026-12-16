@@ -181,21 +181,35 @@ function profileAvatarHTML(p,size=''){
   const tone=kind==='mono'?avatar.slice(5):kind==='icon'?'icon':'team';
   return `<span class="profAv ${esc(size)} av-${esc(tone)} pf-${esc(frame)}" aria-hidden="true"><span class="profAvFace">${inner}</span></span>`;
 }
-// The level badge grows with the player (owner, 2026-12-16): a new shape and
-// colour every 10 levels.
-const PROFILE_LEVEL_TIERS=[
-  {min:60,id:'t6',name:'Star burst',path:'M24 2l4.6 8.4 9.2-2.6-2.6 9.2L44 24l-8.8 4.6 2.6 9.2-9.2-2.6L24 46l-4.6-8.8-9.2 2.6 2.6-9.2L4 24l8.8-4.6-2.6-9.2 9.2 2.6z'},
-  {min:50,id:'t5',name:'Star',path:'M24 3l6 8.6 10.3 2-2 10.4 2 10.3-10.3 2L24 45l-6-8.7-10.3-2 2-10.3-2-10.4 10.3-2z'},
-  {min:40,id:'t4',name:'Shield',path:'M24 3l18 6v13c0 11-7.6 19-18 23C13.6 41 6 33 6 22V9z'},
-  {min:30,id:'t3',name:'Double hexagon',path:'M24 3l18.2 10.5v21L24 45 5.8 34.5v-21z',inner:'M24 8.5l13.4 7.75v15.5L24 39.5 10.6 31.75v-15.5z'},
-  {min:20,id:'t2',name:'Hexagon',path:'M24 3l18.2 10.5v21L24 45 5.8 34.5v-21z'},
-  {min:10,id:'t1',name:'Double ring',path:'M24 3a21 21 0 1 1 0 42a21 21 0 1 1 0-42z',inner:'M24 8a16 16 0 1 1 0 32a16 16 0 1 1 0-32z'},
-  {min:0,id:'t0',name:'Ring',path:'M24 3a21 21 0 1 1 0 42a21 21 0 1 1 0-42z'}
+// The level badge grows with the player (owner, 2026-12-16): 500 levels, a
+// new look every 10. The shape changes every 10 levels through ten shapes; the
+// colour, and how much it glows, changes every 100. Level 500 is its own.
+const PROFILE_LEVEL_SHAPES=[
+  {name:'Ring',path:'M24 3a21 21 0 1 1 0 42a21 21 0 1 1 0-42z'},
+  {name:'Double ring',path:'M24 3a21 21 0 1 1 0 42a21 21 0 1 1 0-42z',inner:'M24 8a16 16 0 1 1 0 32a16 16 0 1 1 0-32z'},
+  {name:'Hexagon',path:'M24 3l18.2 10.5v21L24 45 5.8 34.5v-21z'},
+  {name:'Double hexagon',path:'M24 3l18.2 10.5v21L24 45 5.8 34.5v-21z',inner:'M24 8.5l13.4 7.75v15.5L24 39.5 10.6 31.75v-15.5z'},
+  {name:'Shield',path:'M24 3l18 6v13c0 11-7.6 19-18 23C13.6 41 6 33 6 22V9z'},
+  {name:'Diamond',path:'M24 2l22 22-22 22L2 24z',inner:'M24 9l15 15-15 15L9 24z'},
+  {name:'Octagon',path:'M16 3h16l13 13v16L32 45H16L3 32V16z'},
+  {name:'Star',path:'M24 3l6 8.6 10.3 2-2 10.4 2 10.3-10.3 2L24 45l-6-8.7-10.3-2 2-10.3-2-10.4 10.3-2z'},
+  {name:'Crest',path:'M24 3l18 6v13c0 11-7.6 19-18 23C13.6 41 6 33 6 22V9z',inner:'M12 13l12 7 12-7M12 20l12 7 12-7'},
+  {name:'Star burst',path:'M24 2l4.6 8.4 9.2-2.6-2.6 9.2L44 24l-8.8 4.6 2.6 9.2-9.2-2.6L24 46l-4.6-8.8-9.2 2.6 2.6-9.2L4 24l8.8-4.6-2.6-9.2 9.2 2.6z'}
 ];
-function profileLevelTier(level){const n=Number(level)||0;return PROFILE_LEVEL_TIERS.find(t=>n>=t.min)}
+const PROFILE_LEVEL_COLORS=['Lime','Sky','Violet','Gold','Ember','Prism'];
+const PROFILE_LEVEL_MAX=500;
+function profileLevelTier(level){
+  const n=Math.max(0,Math.min(PROFILE_LEVEL_MAX,Math.floor(Number(level)||0)));
+  if(n>=PROFILE_LEVEL_MAX)return {shape:PROFILE_LEVEL_SHAPES[9],century:5,cls:'c5 top',name:'Prism star burst'};
+  const shape=PROFILE_LEVEL_SHAPES[Math.floor(n/10)%10],century=Math.floor(n/100);
+  return {shape,century,cls:n<10?'c0 start':`c${century}`,name:`${PROFILE_LEVEL_COLORS[century]} ${shape.name.toLowerCase()}`};
+}
 function profileLevelBadge(level,cls=''){
-  const n=Number(level)||0,t=profileLevelTier(n);
-  return `<span class="profLevel ${t.id} ${esc(cls)}" title="Level ${n} · ${t.name}"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="lvShape" d="${t.path}"/>${t.inner?`<path class="lvInner" d="${t.inner}"/>`:''}</svg><b>${n}</b></span>`;
+  const n=Math.max(0,Math.floor(Number(level)||0)),t=profileLevelTier(n),s=t.shape;
+  // From level 400 an orbit ring circles the shape.
+  const orbit=t.century>=4?'<circle class="lvOrbit" cx="24" cy="24" r="23.5"/>':'';
+  const prism=t.century>=5?'<defs><linearGradient id="lvPrism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5d6c"/><stop offset=".25" stop-color="#ffb02e"/><stop offset=".5" stop-color="#b4d62c"/><stop offset=".75" stop-color="#4cc2ff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>':'';
+  return `<span class="profLevel ${t.cls} ${esc(cls)}" title="Level ${n} · ${esc(t.name)}"><svg viewBox="0 0 48 48" aria-hidden="true">${prism}${orbit}<path class="lvShape" d="${s.path}"/>${s.inner?`<path class="lvInner" d="${s.inner}"/>`:''}</svg><b>${n}</b></span>`;
 }
 function profileAgo(ms){
   if(!ms)return 'No picks yet';
