@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216K",
+  "tag": "New",
+  "title": "Your own profile picture and description",
+  "items": [
+   "Upload your own profile picture in Edit profile. It is cropped square and shrunk on your device, and location and camera details are removed before it is stored.",
+   "Every new picture is checked before other players can see it; until then only you see it, marked as waiting.",
+   "Write a short description of up to 160 characters. It passes the same filter as names, and links, emails, @handles and phone numbers are not allowed.",
+   "The legal page now covers pictures and descriptions: what is allowed, how to report one and that you must be 13 or older."
+  ]
+ },
+ {
   "date": "Build 1216J",
   "tag": "New",
   "title": "Research: Results vs reality",

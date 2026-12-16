@@ -148,3 +148,48 @@ export function checkName(raw) {
   }
   return { ok: true, name };
 }
+
+// ---- Descriptions (Build 1216H) ----------------------------------------------
+// A short line about yourself on your profile: the second typed thing, so it
+// meets the same lists as names, word by word. A whole sentence cannot be
+// squashed into one string the way a name is ("class hit" would read as a
+// slur), so each word is checked on its own, and runs of single letters
+// ("f u c k") are joined back into the word they spell. Links, emails,
+// @handles and phone numbers are refused outright: they are how spam and
+// strangers asking for contact get in.
+export const BIO_MAX = 160;
+const BIO_SHAPE_RE = /^[A-Za-z0-9 .,!?'"&()#:;\/+%-]*$/;
+const LINK_RE = /(https?:|www\.|\.(com|net|org|io|gg|co|me|tv|xyz|app|dev|ly|us|uk|info|biz|link|site|online|club|shop|live|fun|gl|to|cc)\b|discord|snapchat|onlyfans|telegram|whatsapp)/i;
+const PHONE_RE = /(\d[\s.()-]*){7,}/;
+
+export function tidyBio(raw) {
+  return String(raw ?? "").replace(/\s+/g, " ").trim();
+}
+
+function bioWords(bio) {
+  const tokens = bio.split(" ").filter(Boolean);
+  const out = [...tokens];
+  // Join runs of one-character tokens: "f u c k" -> "fuck".
+  let run = [];
+  for (const token of [...tokens, ""]) {
+    if (token.replace(/[^A-Za-z0-9@$!|+]/g, "").length === 1) { run.push(token); continue; }
+    if (run.length >= 2) out.push(run.join(""));
+    run = [];
+  }
+  return out;
+}
+
+// Returns { ok: true, bio } (bio "" clears it) or { ok: false, reason }.
+export function checkBio(raw) {
+  const bio = tidyBio(raw);
+  if (!bio) return { ok: true, bio: "" };
+  if (bio.length > BIO_MAX) return { ok: false, reason: `Descriptions are up to ${BIO_MAX} characters.` };
+  if (bio.includes("@") || LINK_RE.test(bio)) return { ok: false, reason: "Links, emails and @handles aren't allowed." };
+  if (!BIO_SHAPE_RE.test(bio)) return { ok: false, reason: "Use letters, numbers, spaces and simple punctuation only." };
+  if (PHONE_RE.test(bio)) return { ok: false, reason: "Phone numbers aren't allowed." };
+  if (bioWords(bio).some(word => hits(word, STRICT, WORD))) {
+    return { ok: false, reason: "That description isn't allowed. Try different words." };
+  }
+  if (hits(bio, [], WORD)) return { ok: false, reason: "That description isn't allowed. Try different words." };
+  return { ok: true, bio };
+}

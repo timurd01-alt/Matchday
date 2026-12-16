@@ -21,7 +21,7 @@ import crypto from "node:crypto";
 import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_bracket.js";
 import {
   PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, levelFor, roleFor,
-  storeMissingBadges,
+  storeMissingBadges, cleanJpeg, pictureRow,
 } from "./_profiles.js";
 
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
@@ -575,7 +575,134 @@ async function ownProfile(db, body) {
   // Only the owner learns whether a recovery code exists, and only when it
   // was made: the code itself is stored as a hash and cannot be shown again.
   const recoveryAt = await recoveryMadeAt(db, owner.ownerId);
-  return { status: 200, payload: { ok: true, profile: publicProfile(profile, owner.handle, stats), recoveryAt } };
+  return { status: 200, payload: { ok: true, ...await ownProfileView(db, profile, owner.handle, stats), recoveryAt } };
+}
+
+// The owner's own view: a picture still waiting for approval comes inline,
+// since the public picture address serves approved pictures only. The founder
+// also learns how many pictures wait for review.
+async function ownProfileView(db, profile, handle, stats) {
+  const picture = await pictureRow(db, profile.public_id);
+  const view = publicProfile(profile, handle, stats, picture, true);
+  if (picture && picture.status !== "approved") {
+    const bytes = (await db.query("SELECT jpeg FROM profile_pictures WHERE public_id=$1", [profile.public_id])).rows[0];
+    if (bytes) view.pictureData = `data:image/jpeg;base64,${Buffer.from(bytes.jpeg).toString("base64")}`;
+  }
+  const extra = {};
+  if (roleFor(profile.public_id) === "founder") {
+    extra.picturesWaiting = Number((await db.query(
+      "SELECT COUNT(*)::int AS n FROM profile_pictures WHERE status='pending'"
+    )).rows[0]?.n || 0);
+  }
+  return { profile: view, ...extra };
+}
+
+// ---- Pictures and moderation (Build 1216J) -----------------------------------
+const PICTURE_DATA_RE = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/;
+
+async function uploadPicture(db, body, req) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const profile = await ensureProfile(db, owner.ownerId, owner.handle);
+  if (!profile) return { status: 409, payload: { ok: false, error: "Profile not found." } };
+  if (profile.picture_blocked) {
+    return { status: 403, payload: { ok: false, field: "picture", error: "Picture uploads are off for this profile." } };
+  }
+  const match = PICTURE_DATA_RE.exec(String(body?.image || ""));
+  const jpeg = match ? cleanJpeg(Buffer.from(match[1], "base64")) : null;
+  if (!jpeg) return { status: 400, payload: { ok: false, field: "picture", error: "That picture couldn't be read. Try another." } };
+  if (!await consumeLimit(db, `picture:${opaqueKey(owner.ownerId)}`, 86400000, 3)
+      || !await consumeLimit(db, `picture-ip:${opaqueKey(requestIp(req))}`, 86400000, 8)) {
+    return { status: 429, payload: { ok: false, field: "picture", error: "That's a lot of pictures today. Try again tomorrow." } };
+  }
+  // The founder's own picture needs no approval; everyone else's waits.
+  const status = roleFor(profile.public_id) === "founder" ? "approved" : "pending";
+  const now = Date.now();
+  await db.query(
+    `INSERT INTO profile_pictures(public_id, jpeg, status, version, uploaded_at, reviewed_at)
+     VALUES($1,$2,$3,$4,$4,NULL)
+     ON CONFLICT(public_id) DO UPDATE SET jpeg=$2, status=$3, version=$4, uploaded_at=$4, reviewed_at=NULL`,
+    [profile.public_id, jpeg, status, now]
+  );
+  const saved = (await db.query("UPDATE profiles SET avatar='photo', updated_at=$2 WHERE owner_id=$1 RETURNING *", [owner.ownerId, now])).rows[0];
+  const stats = await profileStats(db, saved, await cfpForProfiles());
+  return { status: 200, payload: { ok: true, ...await ownProfileView(db, saved, owner.handle, stats) } };
+}
+
+async function dropPicture(db, publicId) {
+  await db.query("DELETE FROM profile_pictures WHERE public_id=$1", [publicId]);
+  await db.query("UPDATE profiles SET avatar='mono-lime' WHERE public_id=$1 AND avatar='photo'", [publicId]);
+}
+
+async function removeOwnPicture(db, body) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const profile = await ensureProfile(db, owner.ownerId, owner.handle);
+  if (!profile) return { status: 409, payload: { ok: false, error: "Profile not found." } };
+  await dropPicture(db, profile.public_id);
+  const saved = (await db.query("SELECT * FROM profiles WHERE owner_id=$1", [owner.ownerId])).rows[0];
+  const stats = await profileStats(db, saved, await cfpForProfiles());
+  return { status: 200, payload: { ok: true, ...await ownProfileView(db, saved, owner.handle, stats) } };
+}
+
+// Only the founder moderates, checked on the server against ROLES.
+async function founderOwner(db, body) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return null;
+  const profile = await ensureProfile(db, owner.ownerId, owner.handle);
+  return profile && roleFor(profile.public_id) === "founder" ? owner : null;
+}
+
+async function pictureQueue(db) {
+  const rows = await db.query(
+    `SELECT pp.public_id, pp.jpeg, pp.uploaded_at, p.display_name, p.handle
+     FROM profile_pictures pp JOIN profiles p ON p.public_id = pp.public_id
+     WHERE pp.status='pending' ORDER BY pp.uploaded_at ASC LIMIT 30`
+  );
+  return rows.rows.map(r => ({
+    pid: r.public_id, name: r.display_name || collegeHandle(r.handle), uploadedAt: Number(r.uploaded_at),
+    image: `data:image/jpeg;base64,${Buffer.from(r.jpeg).toString("base64")}`,
+  }));
+}
+
+async function moderate(db, body, listOnly) {
+  if (!await founderOwner(db, body)) return { status: 403, payload: { ok: false, error: "not allowed" } };
+  if (!listOnly) {
+    const pid = String(body?.pid || "");
+    if (!PUBLIC_ID_RE.test(pid)) return { status: 400, payload: { ok: false, error: "bad profile id" } };
+    const act = String(body?.act || "");
+    if (act === "approve") {
+      await db.query("UPDATE profile_pictures SET status='approved', reviewed_at=$2 WHERE public_id=$1", [pid, Date.now()]);
+    } else if (act === "remove") {
+      await dropPicture(db, pid);
+    } else if (act === "block") {
+      await dropPicture(db, pid);
+      await db.query("UPDATE profiles SET picture_blocked=true WHERE public_id=$1", [pid]);
+    } else if (act === "clear-bio") {
+      await db.query("UPDATE profiles SET bio=NULL WHERE public_id=$1", [pid]);
+    } else {
+      return { status: 400, payload: { ok: false, error: "unknown act" } };
+    }
+  }
+  return { status: 200, payload: { ok: true, queue: await pictureQueue(db) } };
+}
+
+// Approved pictures only, by public id; the version in the address changes
+// with every upload, so the picture can be cached for good.
+async function servePicture(db, req, res) {
+  if (!await consumeLimit(db, `ip:${opaqueKey(requestIp(req))}:pic`, 60000, 600)) {
+    return res.status(429).json({ ok: false, error: "slow down" });
+  }
+  const pid = String(req.query.id || "");
+  const row = PUBLIC_ID_RE.test(pid) ? (await db.query(
+    "SELECT jpeg, version FROM profile_pictures WHERE public_id=$1 AND status='approved'", [pid]
+  )).rows[0] : null;
+  if (!row) return res.status(404).json({ ok: false, error: "no picture" });
+  const versioned = String(req.query.v || "") === String(row.version);
+  res.setHeader("Content-Type", "image/jpeg");
+  res.setHeader("Cache-Control", versioned ? "public, max-age=31536000, immutable" : "public, max-age=300");
+  res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  return res.status(200).send(Buffer.from(row.jpeg));
 }
 
 // ---- Recovery codes (Build 1212B) -------------------------------------------
@@ -668,10 +795,14 @@ async function editProfile(db, body) {
       && !await consumeLimit(db, `rename:${opaqueKey(owner.ownerId)}`, 86400000, 5)) {
     return { status: 429, payload: { ok: false, field: "name", error: "That's a lot of new names today. Try again tomorrow." } };
   }
+  if (parsed.fields.bio !== undefined && (parsed.fields.bio || null) !== (current.bio || null)
+      && !await consumeLimit(db, `bio:${opaqueKey(owner.ownerId)}`, 86400000, 10)) {
+    return { status: 429, payload: { ok: false, field: "bio", error: "That's a lot of new descriptions today. Try again tomorrow." } };
+  }
   const saved = await saveProfile(db, owner.ownerId, parsed.fields);
   if (!saved.ok) return { status: 409, payload: saved };
   const stats = await profileStats(db, saved.profile, await cfpForProfiles());
-  return { status: 200, payload: { ok: true, profile: publicProfile(saved.profile, owner.handle, stats) } };
+  return { status: 200, payload: { ok: true, ...await ownProfileView(db, saved.profile, owner.handle, stats) } };
 }
 
 async function viewProfile(db, pid) {
@@ -683,17 +814,18 @@ async function viewProfile(db, pid) {
   )).rows[0];
   if (!row) return { status: 404, payload: { ok: false, error: "profile not found" } };
   const stats = await profileStats(db, row, await cfpForProfiles());
-  return { status: 200, payload: { ok: true, profile: publicProfile(row, collegeHandle(row.account_handle || row.handle), stats) } };
+  return { status: 200, payload: { ok: true, profile: publicProfile(row, collegeHandle(row.account_handle || row.handle), stats, await pictureRow(db, pid)) } };
 }
 
 // Community: everyone who has played or named themselves, busiest first.
 async function players(db) {
   const rows = await db.query(
-    `SELECT p.public_id, p.display_name, p.handle, a.handle AS account_handle, p.avatar, p.frame,
+    `SELECT p.public_id, p.display_name, p.handle, a.handle AS account_handle, p.avatar, p.frame, pp.version AS picture_version,
             p.tagline, p.favorite_team, p.created_at, p.last_seen_at,
             COALESCE(s.picks,0)::int AS picks, COALESCE(s.graded,0)::int AS graded, COALESCE(s.hits,0)::int AS hits
      FROM profiles p
      LEFT JOIN accounts a ON a.owner_key = p.owner_id
+     LEFT JOIN profile_pictures pp ON pp.public_id = p.public_id AND pp.status = 'approved'
      LEFT JOIN (
        SELECT device_id, COUNT(*) AS picks,
               COUNT(*) FILTER (WHERE result IS NOT NULL) AS graded,
@@ -711,7 +843,8 @@ async function players(db) {
       role: roleFor(row.public_id),
       name: row.display_name || collegeHandle(row.account_handle || row.handle),
       chosenName: !!row.display_name,
-      avatar: row.avatar, frame: row.frame, tagline: row.tagline, team: row.favorite_team || null,
+      avatar: row.avatar === "photo" && !row.picture_version ? "mono-lime" : row.avatar, frame: row.frame,
+      picture: row.picture_version ? Number(row.picture_version) : null, tagline: row.tagline, team: row.favorite_team || null,
       picks: row.picks, graded: row.graded, hits: row.hits,
       level: levelFor(row.picks * 10 + row.hits * 20).level,
       memberSince: Number(row.created_at), lastSeen: Number(row.last_seen_at),
@@ -723,7 +856,9 @@ export default async function handler(req, res) {
   setHeaders(req, res);
   if (req.method === "OPTIONS") return res.status(204).end();
   if (!["GET", "POST"].includes(req.method)) return res.status(405).json({ ok: false, error: "method not allowed" });
-  if (Number(req.headers["content-length"] || 0) > 4096) return res.status(413).json({ ok: false, error: "request too large" });
+  // A picture upload is the one larger request (a 256x256 JPEG as base64).
+  const bodyCap = String(req.query?.action || "") === "picture-upload" ? 90000 : 4096;
+  if (Number(req.headers["content-length"] || 0) > bodyCap) return res.status(413).json({ ok: false, error: "request too large" });
   if (req.method === "POST" && !String(req.headers["content-type"] || "").toLowerCase().startsWith("application/json")) {
     return res.status(415).json({ ok: false, error: "JSON required" });
   }
@@ -732,6 +867,8 @@ export default async function handler(req, res) {
   try {
     await db.connect();
     await ensureSchema(db);
+    // Pictures have their own allowance: a Players page loads many at once.
+    if (String(req.query.action || "") === "picture" && req.method === "GET") return await servePicture(db, req, res);
     // Reads and writes are counted separately. They used to share one bucket
     // with a lower ceiling for writes, so the page's own background reads
     // (consensus, activity and the leaderboard, every minute) used up the
@@ -819,6 +956,10 @@ export default async function handler(req, res) {
       : action === "profile-save" && req.method === "POST" ? await editProfile(db, body)
       : action === "recovery-create" && req.method === "POST" ? await makeRecoveryCode(db, body)
       : action === "recovery-redeem" && req.method === "POST" ? await redeemRecoveryCode(db, body, req)
+      : action === "picture-upload" && req.method === "POST" ? await uploadPicture(db, body, req)
+      : action === "picture-remove" && req.method === "POST" ? await removeOwnPicture(db, body)
+      : action === "picture-queue" && req.method === "POST" ? await moderate(db, body, true)
+      : action === "moderate" && req.method === "POST" ? await moderate(db, body, false)
       : { status: 404, payload: { ok: false, error: "unknown action" } };
     return res.status(result.status).json(result.payload);
   } catch (error) {

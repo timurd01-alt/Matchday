@@ -2,9 +2,9 @@
 // client's profile -- a chosen name, avatar, frame and backdrop, a level that
 // grows with play, earned badges and a few showcases the owner arranges.
 //
-// What a player can type is exactly one thing, the name, and it passes the
-// safeguard in _names.js. Everything else is picked from the lists below, so
-// no other free text and no upload ever reaches another visitor's screen.
+// What a player can type is their name and a short description, both checked
+// by _names.js. A picture they upload (Build 1216J) is shown to nobody else
+// until the owner approves it. Everything else is picked from the lists below.
 // The lists are kept in step with app-profile.js (tests/test_profiles.py).
 //
 // A profile belongs to whoever owns the pick rows: an anonymous device id or,
@@ -14,13 +14,14 @@
 // leaves the server.
 
 import crypto from "node:crypto";
-import { checkName, nameKey, isOffensive, NAME_MAX } from "./_names.js";
+import { checkName, nameKey, isOffensive, NAME_MAX, checkBio, BIO_MAX } from "./_names.js";
 
 export const AVATARS = [
   "mono-lime", "mono-sky", "mono-coral", "mono-violet", "mono-gold", "mono-mint",
   "team",
   "icon-football", "icon-basketball", "icon-trophy", "icon-flame", "icon-crown",
   "icon-star", "icon-whistle", "icon-megaphone", "icon-chart",
+  "photo",
 ];
 export const FRAMES = ["none", "lime", "gold", "ice", "ember", "neon", "pixel"];
 // The neon frame glows in a colour the player picks; lime is plain "neon".
@@ -87,6 +88,19 @@ export async function ensureProfileSchema(db) {
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS rival_team VARCHAR(60)");
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS top_teams VARCHAR(320)");
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS potw VARCHAR(80)");
+  // Descriptions and pictures (Build 1216J).
+  await db.query(`ALTER TABLE profiles ADD COLUMN IF NOT EXISTS bio VARCHAR(${BIO_MAX})`);
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS picture_blocked BOOLEAN NOT NULL DEFAULT false");
+  // One picture a profile: a 256x256 JPEG of ~15-40 KB. Keyed on the public id
+  // (it survives sign-in and restores) and deleted with the profile.
+  await db.query(`CREATE TABLE IF NOT EXISTS profile_pictures(
+    public_id CHAR(10) PRIMARY KEY REFERENCES profiles(public_id) ON DELETE CASCADE,
+    jpeg BYTEA NOT NULL,
+    status VARCHAR(10) NOT NULL DEFAULT 'pending',
+    version BIGINT NOT NULL,
+    uploaded_at BIGINT NOT NULL,
+    reviewed_at BIGINT
+  )`);
   // Names are unique by their squashed key, so "Big Red" and "big_red" cannot
   // both exist. A race between two saves is settled by this index.
   await db.query("CREATE UNIQUE INDEX IF NOT EXISTS profiles_name_key_idx ON profiles(name_key) WHERE name_key IS NOT NULL");
@@ -233,6 +247,11 @@ export function parseProfileEdit(body) {
     if (potw && !POTW_RE.test(potw)) return { ok: false, field: "potw", error: "Pick one of your own picks." };
     fields.potw = potw || null;
   }
+  if (body?.bio !== undefined) {
+    const bio = checkBio(body.bio);
+    if (!bio.ok) return { ok: false, field: "bio", error: bio.reason };
+    fields.bio = bio.bio || null;
+  }
   const rawName = String(body?.name ?? "").trim();
   if (rawName) {
     const check = checkName(rawName);
@@ -273,7 +292,8 @@ export async function saveProfile(db, ownerId, fields) {
          taglines=CASE WHEN $14::boolean THEN $15 ELSE taglines END,
          rival_team=CASE WHEN $16::boolean THEN $17 ELSE rival_team END,
          top_teams=CASE WHEN $18::boolean THEN $19 ELSE top_teams END,
-         potw=CASE WHEN $20::boolean THEN $21 ELSE potw END
+         potw=CASE WHEN $20::boolean THEN $21 ELSE potw END,
+         bio=CASE WHEN $22::boolean THEN $23 ELSE bio END
        WHERE owner_id=$1 RETURNING *`,
       [ownerId, fields.display_name, fields.name_key, fields.avatar, fields.frame, fields.backdrop,
         fields.tagline, fields.favorite_team, fields.showcases.join(","), Date.now(),
@@ -281,7 +301,8 @@ export async function saveProfile(db, ownerId, fields) {
         fields.taglines !== undefined, fields.taglines ?? null,
         fields.rival_team !== undefined, fields.rival_team ?? null,
         fields.top_teams !== undefined, fields.top_teams ?? null,
-        fields.potw !== undefined, fields.potw ?? null]
+        fields.potw !== undefined, fields.potw ?? null,
+        fields.bio !== undefined, fields.bio ?? null]
     );
     return row.rows[0] ? { ok: true, profile: row.rows[0] } : { ok: false, error: "Profile not found." };
   } catch (error) {
@@ -612,14 +633,17 @@ export async function profileStats(db, profile, cfp) {
 export const ROLES = { "2ecb38c76b": "founder" };
 export const roleFor = publicId => ROLES[String(publicId || "")] || null;
 
-export function publicProfile(profile, handle, stats) {
+// `picture` is the profile's picture row without its bytes, or null. Others
+// see an approved picture only; the owner (own=true) also sees one waiting.
+export function publicProfile(profile, handle, stats, picture = null, own = false) {
+  const showPicture = picture && (picture.status === "approved" || own);
   return {
     pid: profile.public_id,
     role: roleFor(profile.public_id),
     name: shownName(profile, handle),
     chosenName: !!profile.display_name,
     handle,
-    avatar: profile.avatar,
+    avatar: profile.avatar === "photo" && !showPicture ? "mono-lime" : profile.avatar,
     frame: profile.frame,
     backdrop: profile.backdrop,
     tagline: profile.tagline,
@@ -628,6 +652,9 @@ export function publicProfile(profile, handle, stats) {
     rival: profile.rival_team || null,
     topTeams: profile.top_teams ? parseTopTeams(profile.top_teams) || [] : [],
     potw: profile.potw || null,
+    bio: profile.bio || "",
+    picture: showPicture ? Number(picture.version) : null,
+    ...(own && picture ? { pictureStatus: picture.status } : {}),
     showcases: parseShowcases(profile.showcases),
     badgesOff: !!profile.badges_off,
     badgesChosen: profile.badge_pins != null,
@@ -635,4 +662,52 @@ export function publicProfile(profile, handle, stats) {
     lastSeen: Number(profile.last_seen_at),
     ...(stats ? { stats: { ...stats, badgesShown: shownBadges(profile, stats.badges || []) } } : {}),
   };
+}
+
+// ---- Pictures (Build 1216J) ---------------------------------------------------
+// The page crops and shrinks a picture to 256x256 and saves it as a JPEG; the
+// server trusts none of that. It walks the JPEG's segments, insists on a real
+// 256x256 baseline or progressive image, and drops every APPn and comment
+// segment, so camera location and other metadata never get stored. Nothing
+// here decodes pixels, so a crafted file is never rendered on the server.
+export const PICTURE_SIZE = 256;
+export const PICTURE_MAX_BYTES = 60000;
+
+export function cleanJpeg(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 200 || buf.length > PICTURE_MAX_BYTES) return null;
+  if (buf[0] !== 0xff || buf[1] !== 0xd8) return null;
+  if (buf[buf.length - 2] !== 0xff || buf[buf.length - 1] !== 0xd9) return null;
+  const out = [buf.subarray(0, 2)];
+  let i = 2, size = null;
+  while (i < buf.length) {
+    if (buf[i] !== 0xff) return null;
+    const marker = buf[i + 1];
+    if (marker === 0xff) { i += 1; continue; }
+    if (marker === 0xd9) return null; // the end before any image data
+    if (i + 4 > buf.length) return null;
+    const len = buf.readUInt16BE(i + 2);
+    if (len < 2 || i + 2 + len > buf.length) return null;
+    const seg = buf.subarray(i, i + 2 + len);
+    if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+      if (len < 8) return null;
+      size = { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+    } else if (marker >= 0xc3 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return null; // lossless, arithmetic or hierarchical: not what a browser saves
+    }
+    if (marker === 0xda) {
+      if (!size || size.w !== PICTURE_SIZE || size.h !== PICTURE_SIZE) return null;
+      out.push(buf.subarray(i)); // scan data runs to the end marker
+      return Buffer.concat(out);
+    }
+    const drop = (marker >= 0xe0 && marker <= 0xef) || marker === 0xfe;
+    if (!drop) out.push(seg);
+    i += 2 + len;
+  }
+  return null;
+}
+
+export async function pictureRow(db, publicId) {
+  return (await db.query(
+    "SELECT status, version, uploaded_at FROM profile_pictures WHERE public_id=$1", [publicId]
+  )).rows[0] || null;
 }

@@ -216,5 +216,84 @@ assert.equal(pub.name,'Bo Jackson #3');
         self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
 
 
+
+class PicturesAndDescriptionsTests(unittest.TestCase):
+    """Build 1216J: uploaded pictures and written descriptions.
+
+    The owner asked (2026-12-16) for players' own pictures with a filter and
+    descriptions checked like names. Nobody else sees a picture until the
+    founder approves it, and only the founder can approve, remove or block.
+    """
+
+    def test_only_approved_pictures_are_served_or_listed(self):
+        serve = BOARD[BOARD.index("async function servePicture"):]
+        serve = serve[:serve.index("\n}\n")]
+        self.assertIn("status='approved'", serve)
+        players = BOARD[BOARD.index("async function players(db)"):BOARD.index("export default async function handler")]
+        self.assertIn("pp.status = 'approved'", players)
+        public = PROFILES[PROFILES.index("export function publicProfile"):]
+        self.assertIn('picture.status === "approved" || own', public)
+
+    def test_moderation_is_founder_only_and_checked_on_the_server(self):
+        moderate = BOARD[BOARD.index("async function moderate("):]
+        self.assertIn("if (!await founderOwner(db, body))", moderate[:200])
+        founder = BOARD[BOARD.index("async function founderOwner"):]
+        self.assertIn('roleFor(profile.public_id) === "founder"', founder[:400])
+
+    def test_uploads_are_rationed_and_only_the_upload_may_be_large(self):
+        upload = BOARD[BOARD.index("async function uploadPicture"):BOARD.index("async function dropPicture")]
+        self.assertIn("picture_blocked", upload)
+        self.assertIn("`picture:${opaqueKey(owner.ownerId)}`", upload)
+        self.assertIn("picture-ip:", upload)
+        self.assertIn('=== "picture-upload" ? 90000 : 4096', BOARD)
+
+    def test_pictures_go_with_the_profile(self):
+        self.assertIn("REFERENCES profiles(public_id) ON DELETE CASCADE", PROFILES)
+
+    def test_the_page_draws_descriptions_escaped(self):
+        self.assertIn("${esc(p.bio)}", CLIENT)
+        self.assertIn("${esc(photo)}", CLIENT)
+        self.assertRegex(CLIENT, r"PROFILE_BIO_MAX=" + re.search(r"export const BIO_MAX = (\d+);", NAMES).group(1) + r"\b")
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_description_filter_and_picture_cleaning(self):
+        script = r"""
+import assert from 'node:assert/strict';
+const base='file://'+process.cwd().replace(/\\/g,'/')+'/';
+const n=await import(new URL('./api/_names.js', base).href);
+const p=await import(new URL('./api/_profiles.js', base).href);
+for (const s of ['Spartans til I die. Saturday is for football!','Big Ten homer, Hancock fan, class hit the books',
+  'Love analytics and therapist jokes, St.Louis born','Go Blue! 2026 champs #1','']) assert.ok(n.checkBio(s).ok, s);
+for (const s of ['f u c k michigan','sh1t team','what a d1ck','follow me at www.site.com','dm me @timur',
+  'call 555 123 4567','add me on discord','n.i.g.g.e.r','fagggot','emoji \u{1F3C8}','x'.repeat(161)]) assert.ok(!n.checkBio(s).ok, s);
+assert.match(n.checkBio('dm me @timur').reason, /@handles/);
+// A JPEG's segments: start, a camera block (APP1), a 256x256 frame header,
+// the scan and the end. Cleaning keeps the image and drops the camera block.
+const seg=(m,body)=>Buffer.concat([Buffer.from([0xff,m,(body.length+2)>>8,(body.length+2)&255]),body]);
+const frame=(w,h)=>seg(0xc0,Buffer.from([8,h>>8,h&255,w>>8,w&255,1,1,0x11,0]));
+const jpeg=(w,h)=>Buffer.concat([Buffer.from([0xff,0xd8]),seg(0xe1,Buffer.from('Exif\0\0GPS secret place')),
+  seg(0xfe,Buffer.from('a comment')),frame(w,h),seg(0xda,Buffer.from([1,1,0,0,63,0])),Buffer.alloc(300,7),Buffer.from([0xff,0xd9])]);
+const clean=p.cleanJpeg(jpeg(256,256));
+assert.ok(clean);
+assert.ok(!clean.includes('secret place') && !clean.includes('a comment'));
+assert.equal(p.cleanJpeg(jpeg(300,256)),null);
+assert.equal(p.cleanJpeg(Buffer.alloc(400,1)),null);
+const row={public_id:'AbCdEfGhIj',avatar:'photo',frame:'none',backdrop:'terminal',tagline:'none',showcases:'record',bio:'hi',created_at:1,last_seen_at:1};
+const waiting={status:'pending',version:5};
+assert.equal(p.publicProfile(row,'h',null,waiting).picture,null);
+assert.equal(p.publicProfile(row,'h',null,waiting).avatar,'mono-lime');
+assert.equal(p.publicProfile(row,'h',null,waiting,true).picture,5);
+assert.equal(p.publicProfile(row,'h',null,{status:'approved',version:7}).picture,7);
+assert.equal(p.parseProfileEdit({bio:'dm me @x'}).field,'bio');
+assert.equal(p.parseProfileEdit({}).fields.bio,undefined);
+"""
+        path = ROOT / "tests" / "_pictures_check.mjs"
+        path.write_text(script, encoding="utf-8")
+        try:
+            result = subprocess.run(["node", str(path)], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        finally:
+            path.unlink(missing_ok=True)
+        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+
 if __name__ == "__main__":
     unittest.main()
