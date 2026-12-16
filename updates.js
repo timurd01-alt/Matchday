@@ -6,9 +6,9 @@ window.SYSTEM_UPDATES=[
  {
   "date": "Build 1216C",
   "tag": "Fix",
-  "title": "Toughest schedules back on basketball Research",
+  "title": "Edit profile boxes no longer overlap",
   "items": [
-   "Basketball's Toughest Schedules panel is back beside Conference Landscape, now worked out from this season's CollegeBasketballData results."
+   "Tagline, favorite team and rival boxes in Edit profile each stay inside their own slot; a long team name is cut short instead of spilling over the next box."
   ]
  },
  {
