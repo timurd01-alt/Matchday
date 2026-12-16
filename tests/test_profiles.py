@@ -295,5 +295,42 @@ assert.equal(p.parseProfileEdit({}).fields.bio,undefined);
             path.unlink(missing_ok=True)
         self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
 
+
+class PictureFilterTests(unittest.TestCase):
+    """Build 1216O: the automatic picture check (NSFWJS, MIT) the owner
+    approved downloading on 2026-12-16. It runs on the player's device, so it
+    is a first pass only; the founder's approval stays the real gate."""
+
+    NSFW = ROOT / "assets" / "nsfw"
+
+    def test_files_are_complete_and_published(self):
+        import json
+        model = json.loads((self.NSFW / "model" / "model.json").read_text(encoding="utf-8"))
+        sizes = {"float32": 4, "int32": 4, "uint8": 1, "uint16": 2}
+        expected = 0
+        for group in model["weightsManifest"]:
+            self.assertEqual(group["paths"], ["group1-shard1of1.bin"])
+            for w in group["weights"]:
+                count = 1
+                for d in w["shape"]:
+                    count *= d
+                dtype = (w.get("quantization") or {}).get("dtype") or w["dtype"]
+                expected += count * sizes[dtype]
+        self.assertEqual((self.NSFW / "model" / "group1-shard1of1.bin").stat().st_size, expected)
+        self.assertIn("MIT License", (self.NSFW / "LICENSE.txt").read_text(encoding="utf-8"))
+        deploy = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+        for name in ("assets/nsfw/nsfwjs.min.js", "assets/nsfw/LICENSE.txt",
+                     "assets/nsfw/model/model.json", "assets/nsfw/model/group1-shard1of1.bin"):
+            self.assertIn(name, deploy)
+
+    def test_filter_loads_from_the_site_only_when_a_picture_is_picked(self):
+        self.assertIn("s.src='assets/nsfw/nsfwjs.min.js'", CLIENT)
+        self.assertIn("nsfwjs.load('assets/nsfw/model/model.json'", CLIENT)
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("nsfwjs", index)
+        pick = CLIENT[CLIENT.index("async function profilePickPicture"):]
+        pick = pick[:pick.index("\n}\n")]
+        self.assertLess(pick.index("profilePictureFlagged(image)"), pick.index("lbPost('picture-upload'"))
+
 if __name__ == "__main__":
     unittest.main()

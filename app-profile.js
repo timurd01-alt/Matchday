@@ -755,6 +755,31 @@ async function profilePictureJpeg(file){
   while(data.length>78000&&q>.4){q-=.12;data=c.toDataURL('image/jpeg',q)}
   return data;
 }
+// Automatic picture check (Build 1216P): NSFWJS (MIT) with its small
+// MobileNetV2 model, served from assets/nsfw and loaded only when a player
+// picks a picture. It runs on the player's device; clearly explicit pictures
+// are refused before upload. It can be bypassed, so every picture still waits
+// for the founder's approval on the server.
+const PROFILE_NSFW_BLOCK=.5;
+let PROFILE_NSFW=null;
+function profileNsfwModel(){
+  if(!PROFILE_NSFW)PROFILE_NSFW=new Promise((ok,no)=>{
+    if(window.nsfwjs)return ok();
+    const s=document.createElement('script');s.src='assets/nsfw/nsfwjs.min.js';s.async=true;
+    s.onload=ok;s.onerror=()=>no(new Error('nsfw script'));document.head.appendChild(s);
+  }).then(()=>window.nsfwjs.load('assets/nsfw/model/model.json',{size:224}))
+    .catch(e=>{PROFILE_NSFW=null;throw e});
+  return PROFILE_NSFW;
+}
+async function profilePictureFlagged(dataUrl){
+  let model;
+  try{model=await profileNsfwModel()}catch(e){return false}
+  const img=new Image();
+  await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=dataUrl});
+  const scores={};
+  for(const r of await model.classify(img,5))scores[r.className]=r.probability;
+  return (scores.Porn||0)+(scores.Hentai||0)>=PROFILE_NSFW_BLOCK;
+}
 async function profilePickPicture(input){
   const file=input.files&&input.files[0];input.value='';
   if(!file||PROFILE_PICTURE_BUSY)return;
@@ -765,7 +790,9 @@ async function profilePickPicture(input){
   let d=null;
   try{
     const image=await profilePictureJpeg(file);
-    d=await lbPost('picture-upload',{deviceId:deviceId(),handle:guestHandle(),image});
+    d=await profilePictureFlagged(image)
+      ?{ok:false,error:'That picture is not allowed. Choose another.'}
+      :await lbPost('picture-upload',{deviceId:deviceId(),handle:guestHandle(),image});
   }catch(e){d={ok:false,error:e?.message==='small'?'That picture is too small. Try a bigger one.':'That picture could not be read. Try another.'}}
   PROFILE_PICTURE_BUSY=false;
   if(d&&d.ok&&d.profile){
