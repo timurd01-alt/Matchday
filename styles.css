@@ -4611,3 +4611,8 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 @media(max-width:1300px){.rsSpan4 :is(.rsSchedHead,.rsSchedRow).rsResumeBars{grid-template-columns:24px minmax(0,1fr) 56px}.rsSpan4 .rsSchedHead.rsResumeBars span:nth-child(4),.rsSpan4 .rsSchedRow.rsResumeBars>:nth-child(4){display:none}}
 .rsTeamFilter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px}
 .rsTeamFilterLabel{font-family:var(--mono);font-size:var(--fs-2xs);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:var(--fw-bold);margin-right:4px}
+.ageGate p{margin:0 0 12px;line-height:1.55}
+.ageGate a{color:var(--signal)}
+.ageGateBtns{display:flex;gap:10px;margin-top:16px}
+.ageGateBtns .btmbtn{flex:0 0 auto;padding:10px 16px}
+.ageGateBtns .ageYes{border-color:var(--signal);color:var(--text)}

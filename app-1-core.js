@@ -2993,28 +2993,27 @@ function toggleAccountMenu(force){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#acctPanel')?.hidden){toggleAccountMenu(false);$('#acctBtn')?.focus()}});
 document.addEventListener('click',e=>{const p=$('#acctPanel');if(p&&!p.hidden&&!e.target.closest('#acctPanel,#acctBtn'))toggleAccountMenu(false)});
-// ---- Community identity: assigned real-player names, never free text ------
+// ---- Community identity: assigned names, never free text -----------------
 // A free-text handle on a shared public board is an open door for offensive
 // or trolling names. Rather than moderate input, there's no input at all --
-// everyone is assigned a real player's name (their favorite team's, when we
-// have live data for it; a curated pool otherwise), redrawn from the same pool
-// as often as they like ("new name").
-// Six names a sport meant "new name" kept landing on the same few
-// (2026-12-05). Keep in step with FOOTBALL_HANDLES / BASKETBALL_HANDLES in
+// everyone is assigned a made-up football or basketball name, redrawn from the
+// same pool as often as they like ("new name"). Never real people
+// (2026-12-16): a stranger's picks must not read as an athlete's own.
+// Keep in step with FOOTBALL_HANDLES / BASKETBALL_HANDLES in
 // api/_accounts.js: the server takes only names from its own list.
 const US_SPORT_NAME_POOL={
-  ncaaf:['Herschel Walker','Doug Flutie','Charlie Ward','Vince Young','Bo Jackson','Tim Tebow',
-    'Red Grange','Doak Walker','Archie Griffin','Roger Staubach','Tony Dorsett','Earl Campbell',
-    'Marcus Allen','Barry Sanders','Desmond Howard','Charles Woodson','Danny Wuerffel','Eddie George',
-    'Ron Dayne','Tommie Frazier','Dick Butkus','Gale Sayers','Joe Namath','Archie Manning',
-    'Peyton Manning','Jim Brown','Billy Sims','Mike Rozier','Andre Ware','Ty Detmer',
-    'Lee Roy Selmon','Bronko Nagurski'],
-  ncaam:['Pete Maravich','Christian Laettner','Danny Manning','Grant Hill','Tyler Hansbrough','Bill Bradley',
-    'Bill Walton','Oscar Robertson','Jerry West','Elgin Baylor','Jerry Lucas','Elvin Hayes',
-    'Larry Bird','Magic Johnson','Patrick Ewing','Ralph Sampson','David Robinson','Tim Duncan',
-    'Bill Russell','Wilt Chamberlain','George Mikan','Austin Carr','Calvin Murphy','Larry Johnson',
-    'Bobby Hurley','Shane Battier','Sean Elliott','Steve Alford','David Thompson','James Worthy',
-    'Glen Rice','Chris Mullin'],
+  ncaaf:['Blitz Hound','Red Zone Rover','Hail Mary','Fourth and Long','Two Minute Drill','Goal Line Stand',
+    'Option Pitch','Wishbone','Flea Flicker','Onside Kick','Coffin Corner','Fair Catch',
+    'Play Action','Quarterback Sneak','Hook and Ladder','Victory Formation','Wildcat Snap','Shotgun Snap',
+    'Pocket Passer','Chain Gang','Gridiron Ghost','Tailgate Captain','Fight Song','Saturday Lights',
+    'Homecoming King','Student Section','Marching Band','Stadium Echo','Crossbar Kick','Bowl Season',
+    'Rivalry Week','Trick Play'],
+  ncaam:['Press Break','Bank Shot','Buzzer Beater','Fast Break','Alley Oop','Sixth Man',
+    'Shot Clock','Bounce Pass','Box Out','Pick and Roll','Backdoor Cut','Zone Defense',
+    'Corner Three','Free Throw','Fadeaway','Floater','Jump Ball','Tip Off',
+    'Nothing But Net','Swish','Glass Cleaner','Pep Band','Bench Mob','Court Storm',
+    'Overtime','Half Court Heave','Triple Double','Post Up','Euro Step','Charge Taken',
+    'Rim Runner','Bracket Watcher'],
 };
 const GENERAL_NAME_POOL=[].concat(...Object.values(US_SPORT_NAME_POOL));
 function _handlePool(){
@@ -3056,7 +3055,7 @@ function ensureHandle(){
   try{
     const assigned=localStorage.getItem('matchday.handleAssigned')==='1';
     const collegeName=GENERAL_NAME_POOL.some(name=>myHandle().startsWith(name+' #'));
-    if(!myHandle()||!assigned||!collegeName)assignHandle(); // legacy pro-sport guest aliases are replaced without losing device picks
+    if(!myHandle()||!assigned||!collegeName)assignHandle(); // older names (pro or real college athletes) are replaced without losing device picks
     else{ // four-digit tags (#6669) become jersey numbers, same formula as the server
       const m=myHandle().match(/^(.*) #(\d+)$/);
       if(m&&Number(m[2])>99){const h=`${m[1]} #${1+(Number(m[2])%99)}`;localStorage.setItem('matchday.handle',h);}

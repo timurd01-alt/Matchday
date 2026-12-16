@@ -156,8 +156,29 @@ let COMM_SUBMITTING=false;
 // One pick at a time, and a pick only counts once the server has it. A pick
 // the server did not take goes back to the draft (and the local copy back to
 // what it was), so it can be submitted again rather than shown as locked.
+/* Pick 'Em and the bracket challenge are for fans 13 and older (legal.html
+   #community). Asked once per browser before the first pick or bracket is
+   sent; closing the window without answering sends nothing. */
+function ageConfirmed(){try{return localStorage.getItem('matchday.age13')==='1'}catch(e){return false}}
+function confirmAge13(){
+  if(ageConfirmed())return Promise.resolve(true);
+  return new Promise(resolve=>{
+    let settled=false;const done=ok=>{if(settled)return;settled=true;obs.disconnect();resolve(ok)};
+    const wrap=document.createElement('div');wrap.className='ageGate';
+    wrap.innerHTML=`<p>Pick 'Em is a free fan game for people <b>13 or older</b>. There is no entry fee and no prize.</p>`
+      +`<p>By continuing you confirm you are 13 or older and agree to the <a href="legal.html#community" target="_blank" rel="noopener">terms of use</a>.</p>`
+      +`<div class="ageGateBtns"><button type="button" class="btmbtn ageYes">I'm 13 or older</button><button type="button" class="btmbtn ageNo">Not now</button></div>`;
+    wrap.querySelector('.ageYes').onclick=()=>{try{localStorage.setItem('matchday.age13','1')}catch(e){}done(true);rsCloseAll()};
+    wrap.querySelector('.ageNo').onclick=()=>{done(false);rsCloseAll()};
+    rsShowDialog('Before your first pick',[wrap],document.activeElement);
+    const dlg=document.getElementById('rsAllDialog');
+    const obs=new MutationObserver(()=>{if(dlg.hidden)done(false)});
+    obs.observe(dlg,{attributes:true,attributeFilter:['hidden']});
+  });
+}
 async function submitDraft(){
   const d=btmDraft(),ids=Object.keys(d);if(!ids.length||COMM_SUBMITTING)return;
+  if(!await confirmAge13())return;
   if(!confirm(`Submit ${ids.length} pick${ids.length===1?'':'s'}? You can change a pick until kickoff; after that it is locked and graded.`))return;
   COMM_SUBMITTING=true;COMM_FLASH=`Submitting ${ids.length} pick${ids.length===1?'':'s'}…`;renderCommunity();
   let done=0,failed=0;const left={};

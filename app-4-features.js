@@ -991,6 +991,7 @@ async function cfpxSave(){
   const tb=Number(CFPX_STATE.tiebreak);
   if(cfpxFilled()<11){CFPX_MSG='Pick all 11 games first.';cfpxRerender('[data-cfpx="save"]');return}
   if(CFPX_STATE.tiebreak===''||!Number.isInteger(tb)||tb>200){CFPX_MSG='Add the title game’s total points (0–200).';cfpxRerender('#cfpxTb');return}
+  if(typeof confirmAge13==='function'&&!await confirmAge13())return;
   CFPX_BUSY=true;CFPX_MSG='';cfpxRerender('[data-cfpx="save"]');
   const d=await lbPost('bracket',{deviceId:deviceId(),handle:typeof guestHandle==='function'?guestHandle():undefined,picks:CFPX_STATE.picks,tiebreak:tb});
   CFPX_BUSY=false;

@@ -32,39 +32,38 @@ export function isTrustedOrigin(origin) {
 
 // Handles stay assigned, never free text: a public board with user-typed names
 // is an open door for offensive ones, and moderation is not a thing we staff.
-// College names only, to match what the site covers. These are retired college
-// greats rather than current players: a handle assigned at random to a stranger
-// should not read as a living student athlete's account, and a list of current
-// names would need rewriting every year as rosters turn over.
-// The original twelve, in this order. The digest fallbacks (a legacy alias, a
-// guest with no name of their own) index into this list, so it never changes:
-// growing it would rename everyone already on the board.
+// Made-up football and basketball terms, never real people (2026-12-16): a
+// stranger posting picks under a real athlete's name reads as that athlete,
+// and using a real person's name without permission is a legal risk the site
+// does not need. Avoid trademarks too (no "Final Four", "March Madness").
+// The fallback twelve. The digest fallbacks (an older alias, a guest with no
+// name of their own) index into this list. Changing it renames everyone on a
+// fallback name, as the 2026-12-16 move off athletes' names deliberately did.
 export const LEGACY_HANDLE_POOL = [
-  "Herschel Walker", "Doug Flutie", "Charlie Ward", "Vince Young",
-  "Bo Jackson", "Tim Tebow", "Pete Maravich", "Christian Laettner",
-  "Danny Manning", "Grant Hill", "Tyler Hansbrough", "Bill Bradley",
+  "Blitz Hound", "Red Zone Rover", "Hail Mary", "Fourth and Long", "Two Minute Drill", "Goal Line Stand",
+  "Press Break", "Bank Shot", "Buzzer Beater", "Fast Break", "Alley Oop", "Sixth Man",
 ];
-// Twelve names meant "new name" kept landing on the same few (2026-12-05).
 // Keep in step with the browser's pool in app-1-core.js.
 export const FOOTBALL_HANDLES = [
-  "Herschel Walker", "Doug Flutie", "Charlie Ward", "Vince Young", "Bo Jackson", "Tim Tebow",
-  "Red Grange", "Doak Walker", "Archie Griffin", "Roger Staubach", "Tony Dorsett", "Earl Campbell",
-  "Marcus Allen", "Barry Sanders", "Desmond Howard", "Charles Woodson", "Danny Wuerffel", "Eddie George",
-  "Ron Dayne", "Tommie Frazier", "Dick Butkus", "Gale Sayers", "Joe Namath", "Archie Manning",
-  "Peyton Manning", "Jim Brown", "Billy Sims", "Mike Rozier", "Andre Ware", "Ty Detmer",
-  "Lee Roy Selmon", "Bronko Nagurski",
+  "Blitz Hound", "Red Zone Rover", "Hail Mary", "Fourth and Long", "Two Minute Drill", "Goal Line Stand",
+  "Option Pitch", "Wishbone", "Flea Flicker", "Onside Kick", "Coffin Corner", "Fair Catch",
+  "Play Action", "Quarterback Sneak", "Hook and Ladder", "Victory Formation", "Wildcat Snap", "Shotgun Snap",
+  "Pocket Passer", "Chain Gang", "Gridiron Ghost", "Tailgate Captain", "Fight Song", "Saturday Lights",
+  "Homecoming King", "Student Section", "Marching Band", "Stadium Echo", "Crossbar Kick", "Bowl Season",
+  "Rivalry Week", "Trick Play",
 ];
 export const BASKETBALL_HANDLES = [
-  "Pete Maravich", "Christian Laettner", "Danny Manning", "Grant Hill", "Tyler Hansbrough", "Bill Bradley",
-  "Bill Walton", "Oscar Robertson", "Jerry West", "Elgin Baylor", "Jerry Lucas", "Elvin Hayes",
-  "Larry Bird", "Magic Johnson", "Patrick Ewing", "Ralph Sampson", "David Robinson", "Tim Duncan",
-  "Bill Russell", "Wilt Chamberlain", "George Mikan", "Austin Carr", "Calvin Murphy", "Larry Johnson",
-  "Bobby Hurley", "Shane Battier", "Sean Elliott", "Steve Alford", "David Thompson", "James Worthy",
-  "Glen Rice", "Chris Mullin",
+  "Press Break", "Bank Shot", "Buzzer Beater", "Fast Break", "Alley Oop", "Sixth Man",
+  "Shot Clock", "Bounce Pass", "Box Out", "Pick and Roll", "Backdoor Cut", "Zone Defense",
+  "Corner Three", "Free Throw", "Fadeaway", "Floater", "Jump Ball", "Tip Off",
+  "Nothing But Net", "Swish", "Glass Cleaner", "Pep Band", "Bench Mob", "Court Storm",
+  "Overtime", "Half Court Heave", "Triple Double", "Post Up", "Euro Step", "Charge Taken",
+  "Rim Runner", "Bracket Watcher",
 ];
 export const HANDLE_POOL = [...new Set([...LEGACY_HANDLE_POOL, ...FOOTBALL_HANDLES, ...BASKETBALL_HANDLES])];
-// Legacy accounts can retain an old pro-sport handle. Keep their owner key and
-// pick history untouched; only the public alias changes to a college name.
+// Accounts can hold an older handle (a pro player, or one of the college
+// athletes used until 2026-12-16). Their owner key and pick history stay
+// untouched; only the public alias changes to a name from the pool.
 // Names carry a jersey-style number, 1-99. Older four-digit tags (#6669) map
 // to one with the same formula the browser uses, so a name reads the same
 // everywhere and never changes again.
