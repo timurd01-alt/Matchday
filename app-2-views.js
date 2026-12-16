@@ -1553,6 +1553,19 @@ const RS_ZOOM_CHARTS={
       // Phone corners have half the width; the full name stays in the zoomed header.
       short:{e:'Efficient',s:'Bursts',t:'Chain movers',u:'Struggling'}};
   },
+  // Luck: how a team's points scored and allowed say it should win (x)
+  // against wins above or below that (y). The flat line is zero luck, not a median.
+  luckChart(){
+    const D=typeof rsResumeData==='function'?rsResumeData():null;if(!D)return null;
+    const pts=D.teams.map(t=>({name:t.name,row:t.row,x:t.expPct*100,y:t.luck,
+      data:`data-m1l="Luck" data-m1="${rsSigned(t.luck,1)} wins" data-m2l="Record" data-m2="${esc(t.record)}" data-m3l="Points-based win %" data-m3="${Math.round(t.expPct*100)}%" data-games="${t.games}"`}));
+    if(pts.length<12)return null;
+    return {pts,mx:rsMedian(pts.map(p=>p.x)),my:0,
+      fx:v=>Math.round(v)+'%',fy:v=>(v>0?'+':'')+v.toFixed(Math.abs(v)<10&&!Number.isInteger(v)?1:0),
+      xl:'points-based win % →',yl:'luck, in wins →',
+      groups:{e:'Good and lucky',s:'Lucky',t:'Good but unlucky',u:'Unlucky'},
+      short:{e:'Good, lucky',s:'Lucky',t:'Unlucky, good',u:'Unlucky'}};
+  },
   contender(){
     const D=rsContenderData();if(!D)return null;
     const pts=D.teams.map(t=>({name:t.name,row:t.row,x:t.road,y:t.rating,zone:t.zone,
@@ -2092,8 +2105,8 @@ function rsResumeData(){
     const p=x.pf**K/(x.pf**K+x.pa**K);
     const m=x.res.length?x.res.reduce((s,v)=>s+v,0)/x.res.length:0;
     const swing=x.res.length>=4?Math.sqrt(x.res.reduce((s,v)=>s+(v-m)**2,0)/x.res.length):null;
-    return {name:x.team.name,rank:Number(x.team.rank),games:x.g,record:`${x.w}-${x.g-x.w}`,
-      luck:x.w-x.g*p,cw:x.cw,cl:x.cl,swing,tiers:x.tiers};
+    return {name:x.team.name,row:x.team,rank:Number(x.team.rank),games:x.g,record:`${x.w}-${x.g-x.w}`,
+      expPct:p,pct:x.w/x.g,luck:x.w-x.g*p,cw:x.cw,cl:x.cl,swing,tiers:x.tiers};
   });
   const poll=(sport==='ncaaf'
     ?(typeof MATCHDAY_CFB_AP_POLL!=='undefined'?MATCHDAY_CFB_AP_POLL:null)
@@ -2104,7 +2117,8 @@ function rsResumeData(){
   RS_RESUME_CACHE.clear();RS_RESUME_CACHE.set(key,D);
   return D;
 }
-function rsResumePool(D){return D.teams.filter(t=>t.rank<=(D.hoops?100:200))}
+// Every rated team: all of Division I in basketball, all of FBS in football.
+function rsResumePool(D){return D.teams}
 function rsResumeList(cls,head,rows,shown,more){
   return `<div class="rsSchedHead${cls}">${head.map(h=>`<span${h[1]?` title="${esc(h[1])}"`:''}>${esc(h[0])}</span>`).join('')}</div>`
     +`<ol class="rsSched">${rows.map((cells,i)=>`<li class="rsSchedRow${cls}${i>=shown?' rsExtra':''}"><span class="rsRank">${cells.rank??i+1}</span>`
@@ -2114,12 +2128,16 @@ function rsResumeList(cls,head,rows,shown,more){
     +(rows.length>shown?rsMoreBtn(rows.length,'View all',more):'');
 }
 const rsResumeSummary=pairs=>`<dl class="rsSummary">${pairs.filter(p=>p[1]).map(([dt,dd,title])=>`<div${title?` title="${esc(title)}"`:''}><dt>${esc(dt)}</dt><dd>${esc(rsShortName(dd))}</dd></div>`).join('')}</dl>`;
+function rsLuckChart(){
+  const c=RS_ZOOM_CHARTS.luckChart();if(!c)return '';
+  return rsZoomBlock('luckChart',c,'Luck chart','current',`${c.pts.length} teams`);
+}
 function rsLuck(){
   const D=rsResumeData();if(!D)return '';
   const rows=rsResumePool(D).slice().sort((a,b)=>b.luck-a.luck);
   if(rows.length<10)return '';
   const lmax=Math.max(...rows.map(r=>Math.abs(r.luck)),.1);
-  return `<section class="rsBlock rsExpandable rsSpan6">${rsTop('Luck','current',D.hoops?'Power top 100':'FBS','','luck')}`
+  return `<section class="rsBlock rsExpandable rsSpan4">${rsTop('Luck','current',D.hoops?'All teams':'FBS','','luck')}`
     +rsResumeSummary([['Luckiest',rows[0].name,`${rsSigned(rows[0].luck,1)} wins`],['Unluckiest',rows[rows.length-1].name,`${rsSigned(rows[rows.length-1].luck,1)} wins`]])
     +rsResumeList(' rsResumeBars',[['',''],['Team',''],['',''],['Record',''],['Luck','Wins above or below what points scored and allowed would give']],
       rows.map(r=>({name:r.name,bar:{frac:Math.abs(r.luck)/lmax,bad:r.luck<0},nums:[[r.record,1],[rsSigned(r.luck,1)]]})),8,'Luck · wins vs points scored and allowed')+`</section>`;
@@ -2129,7 +2147,7 @@ function rsCloseGames(){
   const rows=rsResumePool(D).filter(r=>r.cw+r.cl>0).sort((a,b)=>(b.cw-b.cl)-(a.cw-a.cl)||b.cw-a.cw||a.rank-b.rank);
   if(rows.length<10)return '';
   const worst=rows.slice().sort((a,b)=>(a.cw-a.cl)-(b.cw-b.cl)||b.cl-a.cl)[0];
-  return `<section class="rsBlock rsExpandable rsSpan6">${rsTop('Close games','current',`Decided by ${D.close} or fewer`,'','closeGames')}`
+  return `<section class="rsBlock rsExpandable rsSpan5">${rsTop('Close games','current',`By ${D.close} or fewer`,'','closeGames')}`
     +rsResumeSummary([['Best finisher',rows[0].name,`${rows[0].cw}-${rows[0].cl}`],['Worst finisher',worst.name,`${worst.cw}-${worst.cl}`]])
     +rsResumeList(' rsResumeBars',[['',''],['Team',''],['','Share of close games won'],['Record',''],['Close','']],
       rows.map(r=>({name:r.name,bar:{frac:r.cw/(r.cw+r.cl),bad:r.cw<r.cl},nums:[[r.record,1],[`${r.cw}-${r.cl}`]]})),8,`Close games · decided by ${D.close} or fewer`)+`</section>`;
@@ -2161,7 +2179,7 @@ function rsPollGap(){
   const rows=D.gaps.slice().sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap)||a.ap-b.ap);
   const hi=Math.max(...rows.map(r=>Math.abs(r.gap)),1);
   const up=D.gaps.slice().sort((a,b)=>b.gap-a.gap)[0],down=D.gaps.slice().sort((a,b)=>a.gap-b.gap)[0];
-  return `<section class="rsBlock rsExpandable rsSpan12">${rsTop('Poll vs rating','blend','AP top 25','','pollGap')}`
+  return `<section class="rsBlock rsExpandable rsSpan7">${rsTop('Poll vs rating','blend','AP top 25','','pollGap')}`
     +rsResumeSummary([['Voters rate higher',up.gap>0?up.name:''],['Voters rate lower',down.gap<0?down.name:'']])
     +`<div class="rsScrollX rsPollGap"><div class="rsConfHead"><span>Team</span><span></span><span>AP · PR</span><span title="Power rank minus AP rank: positive means voters rank the team higher">Gap</span></div>`
     +`<ul class="rsConf">${rows.map((r,i)=>`<li class="rsConfRow${i>=8?' rsExtra':''}"><span class="rsLogoName">${typeof teamMark==='function'?teamMark(r.name):''}<span>${esc(rsShortName(r.name))}</span></span>`
@@ -2345,7 +2363,7 @@ function collegeResearchModules(){
       +(football?grid(rsEfficiency(),rsEfficiencyNotes()):grid(rsContender(),rsContenderNotes())+grid(rsHeat(),rsHeatNotes())+grid(rsBasketballTempo()))],
     ['The bigger picture',grid(rsSchedules(),rsConferences())
       +(football?grid(rsDefence(),rsDefenceNotes()):grid(rsBasketballDefense()))],
-    ['Results vs reality',grid(rsLuck(),rsCloseGames())+grid(rsQualityWins(),rsConsistency())+grid(rsPollGap())],
+    ['Results vs reality',grid(rsLuckChart(),rsLuck())+grid(rsCloseGames(),rsQualityWins())+grid(rsConsistency(),rsPollGap())],
   ].filter(([,body])=>body).map(([label,body],i)=>rsPart(String(i+1).padStart(2,'0'),label,body)).join('');
   if(!parts)return '';
   return `<section class="collegeResearch" aria-label="College research">`
