@@ -47,7 +47,8 @@ class PickEmRepairTests(unittest.TestCase):
 
     def test_existing_names_never_change(self):
         legacy = _js_list(self.accounts, "export const LEGACY_HANDLE_POOL")
-        self.assertEqual(legacy[:4], ["Herschel Walker", "Doug Flutie", "Charlie Ward", "Vince Young"])
+        # 2026-12-16: made-up names replaced real athletes' names, on purpose.
+        self.assertEqual(legacy[:4], ["Blitz Hound", "Red Zone Rover", "Hail Mary", "Fourth and Long"])
         self.assertEqual(len(legacy), 12)
         self.assertIn("LEGACY_HANDLE_POOL[digest[0] % LEGACY_HANDLE_POOL.length]", self.accounts)
         self.assertIn("LEGACY_HANDLE_POOL[digest[0] % LEGACY_HANDLE_POOL.length]", self.board)
@@ -75,3 +76,14 @@ class PickEmRepairTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NoRealPeopleTests(unittest.TestCase):
+    """2026-12-16: assigned names are made-up terms, never real athletes."""
+
+    def test_no_athlete_names_in_either_pool(self):
+        accounts = (ROOT / "api" / "_accounts.js").read_text(encoding="utf-8")
+        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
+        for retired in ("Roger Staubach", "Herschel Walker", "Tim Tebow", "Larry Bird", "Peyton Manning", "Grant Hill"):
+            self.assertNotIn(f'"{retired}"', accounts)
+            self.assertNotIn(f"'{retired}'", core)
