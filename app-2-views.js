@@ -1991,9 +1991,14 @@ function rsConferences(){
     +(confs.length>10?rsMoreBtn(confs.length,'View all','Conference landscape · mean power rating'):'')+`</section>`;
 }
 function basketballSeasonSchedules(){
-  const games=typeof MATCHDAY_BASKETBALL_BOX_TOTALS==='undefined'?{}:MATCHDAY_BASKETBALL_BOX_TOTALS.games||{};
+  // This season's CollegeBasketballData finals (team-form-history.js); the
+  // box-score file this once read was retired with the unlicensed sources.
+  const finals=typeof MATCHDAY_TEAM_FORM==='undefined'?[]:MATCHDAY_TEAM_FORM.ncaam||[];
   const teams=new Map();
-  for(const [,sides] of Object.values(games)){
+  for(const g of finals){
+    const h=Number(g?.score?.home),a=Number(g?.score?.away);
+    if(!g?.home?.name||!g?.away?.name||!Number.isFinite(h)||!Number.isFinite(a))continue;
+    const sides=[[g.home.name,h],[g.away.name,a]];
     sides.forEach(([name,points],i)=>{
       const t=teams.get(name)||{name,margin:0,opponents:[]};
       t.margin+=points-sides[1-i][1];t.opponents.push(sides[1-i][0]);teams.set(name,t);
