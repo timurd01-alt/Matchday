@@ -320,3 +320,23 @@ button.profBadge{font:inherit;cursor:pointer}
   .profPair{grid-template-columns:minmax(0,1fr)}
   .profSlots.two,.profSlots.five{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Descriptions, pictures and picture review (1216J). */
+.profBio{margin:10px 0 0;max-width:60ch;color:var(--muted);font-size:var(--fs-md);line-height:1.5;overflow-wrap:anywhere}
+.profField textarea{width:100%;min-width:0;min-height:62px;padding:8px 12px;border-radius:6px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font-family:var(--sans);font-size:var(--fs-md);resize:vertical}
+.profField textarea:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+.profField>span small{float:right;font-weight:var(--fw-regular);letter-spacing:0;color:var(--faint)}
+.profAvPhoto{display:block;width:100%;height:100%;object-fit:cover}
+.profPicRow{display:flex;align-items:center;gap:12px}
+.profPicRow>.profChoice{flex:none;width:92px}
+.profPicActions{display:flex;flex-wrap:wrap;gap:8px}
+.profPicUpload{position:relative;cursor:pointer}
+.profPicUpload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.profPicUpload.busy{opacity:.7;cursor:progress}
+.profPicUpload:focus-within{outline:2px solid var(--signal);outline-offset:2px}
+.profPicEmpty{display:grid;place-items:center;width:44px;height:44px;border-radius:6px;border:1px dashed var(--line2);color:var(--faint);font:var(--fw-bold) var(--fs-xl)/1 var(--mono)}
+.profReviewList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.profReviewItem{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:6px}
+.profReviewItem img{width:96px;height:96px;border-radius:6px;object-fit:cover;grid-row:span 2}
+.profReviewItem div:first-of-type{display:grid;gap:2px}
+.profReviewItem small{color:var(--faint);font-size:var(--fs-xs)}

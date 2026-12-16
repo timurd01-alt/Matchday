@@ -231,7 +231,9 @@ class SourceSafetyTests(unittest.TestCase):
         self.assertEqual(policy["connect-src"], ["'self'", "https://matchday-lake-omega.vercel.app"])
         self.assertEqual(policy["object-src"], ["'none'"])
         self.assertEqual(policy["frame-src"], ["'none'"])
-        self.assertNotIn("https:", policy["img-src"], "images come from the site itself")
+        # Images come from the site itself, plus approved profile pictures from
+        # the API (Build 1216J) -- never from any other host.
+        self.assertEqual(policy["img-src"], ["'self'", "data:", "blob:", "https://matchday-lake-omega.vercel.app"])
         self.assertFalse(re.search(r'<script[^>]+src="https?://', html), "no third-party script tags")
 
     def test_feed_links_must_be_web_addresses(self):
