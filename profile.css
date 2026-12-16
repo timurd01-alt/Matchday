@@ -309,7 +309,6 @@ button.profBadge{font:inherit;cursor:pointer}
 .profPotw b{font-family:var(--display);font-size:var(--fs-2xl);font-weight:var(--fw-bold);line-height:1.1}
 .profPotw span{font:var(--fw-bold) var(--fs-2xs)/1.3 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
 .profPotw em{font-style:normal}.profPotw em.win{color:var(--win)}.profPotw em.loss{color:var(--loss)}
-.profSideTeam.rival em{font-style:normal;font-size:var(--fs-xs);color:var(--faint)}
 @media(max-width:760px){
   .profPair{grid-template-columns:minmax(0,1fr)}
   .profSlots.two,.profSlots.five{grid-template-columns:minmax(0,1fr)}
