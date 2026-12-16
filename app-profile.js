@@ -182,14 +182,14 @@ function profileAvatarHTML(p,size=''){
   return `<span class="profAv ${esc(size)} av-${esc(tone)} pf-${esc(frame)}" aria-hidden="true"><span class="profAvFace">${inner}</span></span>`;
 }
 // The level badge grows with the player (owner, 2026-12-16): a new shape and
-// colour at each tier, changing often at the low levels where most players are.
+// colour every 10 levels.
 const PROFILE_LEVEL_TIERS=[
-  {min:30,id:'t6',name:'Star burst',path:'M24 2l4.6 8.4 9.2-2.6-2.6 9.2L44 24l-8.8 4.6 2.6 9.2-9.2-2.6L24 46l-4.6-8.8-9.2 2.6 2.6-9.2L4 24l8.8-4.6-2.6-9.2 9.2 2.6z'},
-  {min:20,id:'t5',name:'Star',path:'M24 3l6 8.6 10.3 2-2 10.4 2 10.3-10.3 2L24 45l-6-8.7-10.3-2 2-10.3-2-10.4 10.3-2z'},
-  {min:15,id:'t4',name:'Shield',path:'M24 3l18 6v13c0 11-7.6 19-18 23C13.6 41 6 33 6 22V9z'},
-  {min:10,id:'t3',name:'Double hexagon',path:'M24 3l18.2 10.5v21L24 45 5.8 34.5v-21z',inner:'M24 8.5l13.4 7.75v15.5L24 39.5 10.6 31.75v-15.5z'},
-  {min:6,id:'t2',name:'Hexagon',path:'M24 3l18.2 10.5v21L24 45 5.8 34.5v-21z'},
-  {min:3,id:'t1',name:'Double ring',path:'M24 3a21 21 0 1 1 0 42a21 21 0 1 1 0-42z',inner:'M24 8a16 16 0 1 1 0 32a16 16 0 1 1 0-32z'},
+  {min:60,id:'t6',name:'Star burst',path:'M24 2l4.6 8.4 9.2-2.6-2.6 9.2L44 24l-8.8 4.6 2.6 9.2-9.2-2.6L24 46l-4.6-8.8-9.2 2.6 2.6-9.2L4 24l8.8-4.6-2.6-9.2 9.2 2.6z'},
+  {min:50,id:'t5',name:'Star',path:'M24 3l6 8.6 10.3 2-2 10.4 2 10.3-10.3 2L24 45l-6-8.7-10.3-2 2-10.3-2-10.4 10.3-2z'},
+  {min:40,id:'t4',name:'Shield',path:'M24 3l18 6v13c0 11-7.6 19-18 23C13.6 41 6 33 6 22V9z'},
+  {min:30,id:'t3',name:'Double hexagon',path:'M24 3l18.2 10.5v21L24 45 5.8 34.5v-21z',inner:'M24 8.5l13.4 7.75v15.5L24 39.5 10.6 31.75v-15.5z'},
+  {min:20,id:'t2',name:'Hexagon',path:'M24 3l18.2 10.5v21L24 45 5.8 34.5v-21z'},
+  {min:10,id:'t1',name:'Double ring',path:'M24 3a21 21 0 1 1 0 42a21 21 0 1 1 0-42z',inner:'M24 8a16 16 0 1 1 0 32a16 16 0 1 1 0-32z'},
   {min:0,id:'t0',name:'Ring',path:'M24 3a21 21 0 1 1 0 42a21 21 0 1 1 0-42z'}
 ];
 function profileLevelTier(level){const n=Number(level)||0;return PROFILE_LEVEL_TIERS.find(t=>n>=t.min)}

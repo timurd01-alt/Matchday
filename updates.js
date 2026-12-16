@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216G",
+  "tag": "Fix",
+  "title": "Level badge changes every 10 levels",
+  "items": [
+   "The level badge now takes a new shape every 10 levels: ring, double ring at 10, hexagon at 20, double hexagon at 30, shield at 40, star at 50 and a glowing star burst from 60."
+  ]
+ },
+ {
   "date": "Build 1216F",
   "tag": "Fix",
   "title": "Simpler rival card",
