@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216O",
+  "tag": "New",
+  "title": "Luck chart, and every team in Luck and Close games",
+  "items": [
+   "A Luck chart: each team's points-based win rate against its wins above or below it. Corners zoom, and it can be shared like the other charts.",
+   "Basketball's Luck and Close games lists now cover every Division I team, not just the power top 100."
+  ]
+ },
+ {
   "date": "Build 1216N",
   "tag": "Fix",
   "title": "Welcome badge details",

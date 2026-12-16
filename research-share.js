@@ -26,6 +26,7 @@ const RS_SHARE_KINDS={
   rating:{title:'Rating vs schedule',chip:'blend',scatter:true},
   efficiency:{title:'Efficiency vs net points per success',chip:'current',scatter:true},
   contender:{title:'Contender zone',chip:'blend',scatter:true},
+  luckChart:{title:'Luck chart',chip:'current',scatter:true},
   defence:{title:'Defense against a real zero',chip:'current',bars:()=>rsShareDefenceBars()},
   heat:{title:'Heat index',chip:'current',bars:()=>rsShareHeatBars()},
   // Ranked lists from the rest of Research (1206E).
@@ -270,13 +271,14 @@ function rsShareScatterText(kind,spec){
   const zoomN=Z?Z.set.length:0,shown=Z?Z.shown.length:0;
   const base={rating:`${c.pts.length} teams · power rating against strength of schedule`,
     efficiency:`${c.pts.length} FBS offenses · opponent-adjusted`,
-    contender:`${c.pts.length} teams · rating against road form`}[kind];
+    contender:`${c.pts.length} teams · rating against road form`,
+    luckChart:`${c.pts.length} teams · wins above or below what points scored and allowed give`}[kind];
   const sub=key==='all'?base:shown<zoomN?`${c.groups[key]} · top ${shown} of ${zoomN} teams by power rating`:`${c.groups[key]} · ${zoomN} teams`;
   if(key!=='all')return {sub,legend:kind==='contender'?[{zone:true,text:'Top 5% in rating and road form'}]:[{text:'Zoomed into one corner of the chart'}]};
   const football=currentSportKey()!=='ncaam';
   const legend=kind==='contender'?[{zone:true,text:'Top 5% in rating and road form'},{text:c.allLogos?'Logos: every team':'Logos: zone and top 10'}]
     :[...(football?[{dot:rsShareCss('--muted'),text:'Power Four'},{dot:rsShareCss('--faint'),ring:true,text:'Group of Five'}]:[]),
-      {text:key==='all'?`${c.allLogos?'Logos: every team':'Logos: top 10'} · lines are medians`:'Zoomed into one corner of the chart'}];
+      {text:key==='all'?`${c.allLogos?'Logos: every team':'Logos: top 10'} · ${kind==='luckChart'?'flat line is zero luck':'lines are medians'}`:'Zoomed into one corner of the chart'}];
   return {sub,legend};
 }
 

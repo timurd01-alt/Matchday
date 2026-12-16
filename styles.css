@@ -4605,3 +4605,7 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 .rsSchedHead.rsResumeBars,.rsSchedRow.rsResumeBars{grid-template-columns:24px minmax(130px,1.1fr) minmax(60px,1fr) 64px 64px;gap:14px}
 .rsSchedHead.rsResumeBars span:nth-child(n+3){display:block;text-align:right}
 @media(max-width:600px){.rsSchedHead.rsResumeBars,.rsSchedRow.rsResumeBars{grid-template-columns:20px minmax(0,1fr) 56px 52px;gap:8px}.rsSchedHead.rsResumeBars span:nth-child(3),.rsSchedRow.rsResumeBars .rsBar{display:none}}
+/* Luck sits beside its chart at a third of the row: no room for a bar. */
+.rsSpan4 :is(.rsSchedHead,.rsSchedRow).rsResumeBars{grid-template-columns:24px minmax(0,1fr) 52px 56px}
+.rsSpan4 .rsSchedHead.rsResumeBars span:nth-child(3),.rsSpan4 .rsSchedRow.rsResumeBars .rsBar{display:none}
+@media(max-width:1300px){.rsSpan4 :is(.rsSchedHead,.rsSchedRow).rsResumeBars{grid-template-columns:24px minmax(0,1fr) 56px}.rsSpan4 .rsSchedHead.rsResumeBars span:nth-child(4),.rsSpan4 .rsSchedRow.rsResumeBars>:nth-child(4){display:none}}
