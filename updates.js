@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216E",
+  "tag": "Fix",
+  "title": "Shorter profile header",
+  "items": [
+   "Removed the Member since and Rival line under the name. Your rival still shows in its own card."
+  ]
+ },
+ {
   "date": "Build 1216D",
   "tag": "New",
   "title": "Your level badge grows with you",
