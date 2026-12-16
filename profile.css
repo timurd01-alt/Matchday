@@ -195,7 +195,8 @@ button.profBadge{font:inherit;cursor:pointer}
 .profWelcomeMini{background:none;display:flex}
 .profWelcome:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .profJoin{display:none;position:absolute;z-index:4;top:100%;left:0;padding:6px 9px;background:#fff1cb;color:#192337;border-radius:4px;font:var(--fw-semibold) var(--fs-xs)/1.35 var(--sans);box-shadow:0 3px 12px #0006;text-align:center;white-space:nowrap}
-.profBadge .profJoin time{display:block}
+.profWelcomeMini .profJoin{white-space:normal;width:96px}
+.profJoin time{display:block}
 .profBadge .profJoin{inset:auto 0 0;padding:4px 1px;white-space:normal}
 .profWelcome:not([data-dismissed]):is(:hover,:focus) .profJoin{display:block}
 .profSideBadge.profWelcome{overflow:visible}

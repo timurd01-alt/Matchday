@@ -444,11 +444,16 @@ function openRecovery(){
   if(VIEW!=='profile'||PROFILE_PID){setProfileId('');setView('profile')}else renderProfile(true);
 }
 function closeRecovery(){PROFILE_RECOVERY=null;renderProfile(true)}
-function profileWelcomeBadge(ms,cls,body){
+function profileJoinLabel(ms){
   ms=Number(ms);
-  if(!Number.isSafeInteger(ms)||ms<=0||ms>8640000000000000)return body;
+  if(!Number.isSafeInteger(ms)||ms<=0||ms>8640000000000000)return '';
   const date=new Date(ms);
-  const label=date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+  return date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+}
+function profileWelcomeBadge(ms,cls,body){
+  const label=profileJoinLabel(ms);
+  if(!label)return body;
+  const date=new Date(Number(ms));
   return `<button type="button" class="profWelcome ${cls}" aria-label="Welcome, joined ${label}"
     onclick="this.focus({preventScroll:true});this.removeAttribute('data-dismissed')"
     onkeydown="if(event.key==='Escape')this.dataset.dismissed=''"
@@ -604,7 +609,7 @@ function profileBadgePicker(base){
     const b=PROFILE_BADGES[id];
     if(!earned.has(id))return `<div class="profBadge pick">${profileBadgeImg(id)}<b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`;
     const on=chosen.includes(id);
-    return `<button type="button" class="profBadge pick on${on?' sel':''}" data-badge="${esc(id)}" role="checkbox" aria-checked="${on}" onclick="profileEditBadge('${esc(id)}')"><span class="profBadgeTick" aria-hidden="true"></span>${profileBadgeImg(id)}<b>${esc(profileBadgeName(id,st))}</b><small>${esc(b.desc)}</small></button>`;
+    return `<button type="button" class="profBadge pick on${on?' sel':''}" data-badge="${esc(id)}"${id==='welcome'&&profileJoinLabel(base.memberSince)?` title="Joined ${profileJoinLabel(base.memberSince)}"`:''} role="checkbox" aria-checked="${on}" onclick="profileEditBadge('${esc(id)}')"><span class="profBadgeTick" aria-hidden="true"></span>${profileBadgeImg(id)}<b>${esc(profileBadgeName(id,st))}</b><small>${esc(b.desc)}</small></button>`;
   }).join('');
   return `<div class="profField profBadgePick"><span>Badges</span>
     <div class="profBadgeBar"><label class="profSwitch"><input id="profBadgesOn" type="checkbox"${e.badgesOff?'':' checked'} onchange="profileEditBadgesOn(this.checked)"><i aria-hidden="true"></i>Show badges on my profile</label>
