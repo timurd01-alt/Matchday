@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217H",
+  "tag": "Feature",
+  "title": "Eight new profile backdrops",
+  "items": [
+   "New drawn backdrops for your profile: Fifty Yard, Center Court, The Diamond, Final Lap, Flow State, Net Ripple, Red Stitch and Topspin. All eight are free to use. On wide screens the profile panel thins in the middle so the artwork shows through."
+  ]
+ },
+ {
   "date": "Build 1217G",
   "tag": "Feature",
   "title": "Your team: a new scoreboard layout",

@@ -33,7 +33,9 @@ const ALL_FRAMES = [...FRAMES, ...NEON_COLORS.map(c => `neon-${c}`)];
 // "team" paints the profile in the favourite team's colours, with a banner
 // (Build 1215G); without a team it falls back to the terminal look.
 export const BACKDROPS = ["terminal", "night", "dusk", "gridiron", "hardwood", "frost",
-  "sunset", "playbook", "abovenet", "varsity", "alpine", "rafters", "midfield", "lastsecond", "team"];
+  "sunset", "playbook", "abovenet", "varsity", "alpine", "rafters", "midfield", "lastsecond",
+  // Volume 4 (2026-12-17).
+  "fiftyyard", "centercourt", "thediamond", "finallap", "flowstate", "netripple", "redstitch", "topspin", "team"];
 // Rewards (Build 1216ZO, owner 2026-12-16: "unlockable things ... reaching a
 // level, or being like 60% correct on picks"). A key is "frame:<id>",
 // "glow:<colour>" or "backdrop:<id>"; anything not listed is free. A rate

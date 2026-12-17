@@ -51,7 +51,7 @@ function profileFrameParts(frame){
   if(m&&PROFILE_NEON_COLORS[m[1]]&&m[1]!=='lime')return {base:'neon',color:m[1]};
   return {base:PROFILE_FRAMES[frame]?frame:'none',color:'lime'};
 }
-const PROFILE_BACKDROPS={terminal:'Terminal',night:'Night game',dusk:'Dusk city',gridiron:'Gridiron',hardwood:'Hardwood',frost:'Frost bowl',sunset:'Sunset Bowl',playbook:'Playbook',abovenet:'Above the Net',varsity:'Varsity',alpine:'Alpine Kickoff',rafters:'Rafters',midfield:'Midfield',lastsecond:'Last Second',team:'Team colors'};
+const PROFILE_BACKDROPS={terminal:'Terminal',night:'Night game',dusk:'Dusk city',gridiron:'Gridiron',hardwood:'Hardwood',frost:'Frost bowl',sunset:'Sunset Bowl',playbook:'Playbook',abovenet:'Above the Net',varsity:'Varsity',alpine:'Alpine Kickoff',rafters:'Rafters',midfield:'Midfield',lastsecond:'Last Second',fiftyyard:'Fifty Yard',centercourt:'Center Court',thediamond:'The Diamond',finallap:'Final Lap',flowstate:'Flow State',netripple:'Net Ripple',redstitch:'Red Stitch',topspin:'Topspin',team:'Team colors'};
 const PROFILE_TAGLINES={none:'',chalk:'Chalk eater',upsets:'Upset hunter',vibes:'Here for the vibes',fade:'Fading the model',
   ride:'Riding with the model',bracket:'Bracket brain',hoops:'Hoops head',saturday:'Saturday lifer',numbers:'Numbers first',
   homer:'Proud homer',lurker:'Lurking the board',rookie:'Rookie season',closer:'Late-week closer'};
