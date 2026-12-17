@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZJ",
+  "tag": "Fix",
+  "title": "One Methodology button on every tab",
+  "items": [
+   "The explanation buttons on Rankings, Research, Scorecard, team pages, the CFP odds, bowls and the bracket challenge are all called Methodology now, look the same, and open the same kind of panel."
+  ]
+ },
+ {
   "date": "Build 1216ZI",
   "tag": "Fix",
   "title": "Your name in bracket standings; an easier-to-read Your team",
