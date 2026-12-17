@@ -436,3 +436,8 @@ button.profBadge{font:inherit;cursor:pointer}
 .profSheetNote{margin:12px 20px 0;color:var(--faint);font-size:var(--fs-sm)}
 .profSheetBody{overflow:auto;padding:16px 20px 20px}
 @media (max-width:640px){.profSheetBack{padding:0;align-items:flex-end}.profSheet{max-height:92vh;border-radius:14px 14px 0 0}}
+/* The sheet preview: the drawn backdrop sits behind the avatar and name, never
+   over them (owner screenshot, 2026-12-16: the skyline covered the picture). */
+.profSheetPreview>.bdScene{position:absolute;inset:0;z-index:0;pointer-events:none}
+.profSheetPreview>:not(.bdScene){position:relative;z-index:2}
+.profSheetPreview b{text-shadow:0 1px 6px rgba(0,0,0,.8)}
