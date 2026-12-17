@@ -22,6 +22,7 @@ import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_b
 import {
   PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, levelFor, roleFor,
   storeMissingBadges, cleanJpeg, pictureRow,
+  lockedReason, unlockKeys,
 } from "./_profiles.js";
 
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
@@ -815,6 +816,17 @@ async function editProfile(db, body) {
   if (parsed.fields.bio !== undefined && (parsed.fields.bio || null) !== (current.bio || null)
       && !await consumeLimit(db, `bio:${opaqueKey(owner.ownerId)}`, 86400000, 10)) {
     return { status: 429, payload: { ok: false, field: "bio", error: "That's a lot of new descriptions today. Try again tomorrow." } };
+  }
+  // A locked reward cannot be chosen; one already worn stays (it was earned
+  // or chosen before the rule existed).
+  if (parsed.fields.frame !== undefined || parsed.fields.backdrop !== undefined) {
+    const now = await profileStats(db, current, await cfpForProfiles());
+    const had = unlockKeys(current.frame, current.backdrop);
+    const want = unlockKeys(parsed.fields.frame ?? current.frame, parsed.fields.backdrop ?? current.backdrop);
+    for (const [i, key] of want.entries()) {
+      const why = key !== had[i] && lockedReason(key, now);
+      if (why) return { status: 403, payload: { ok: false, field: i ? "backdrop" : "frame", error: why } };
+    }
   }
   const saved = await saveProfile(db, owner.ownerId, parsed.fields);
   if (!saved.ok) return { status: 409, payload: saved };

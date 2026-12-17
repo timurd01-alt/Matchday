@@ -405,3 +405,34 @@ button.profBadge{font:inherit;cursor:pointer}
 .profPickerMore{justify-self:start;margin-top:2px;padding:6px 0;min-height:32px;background:none;border:0;color:var(--signal);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .profPickerMore:hover{color:var(--text)}
 .profPickerMore:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+
+/* ---- More frames and glows, rewards, and the picker sheet (Build 1216ZO) ---- */
+.pf-silver{background:linear-gradient(135deg,#ffffff,#b9c2cc 40%,#5f6a75 60%,#e3e8ee)}
+.pf-bronze{background:linear-gradient(135deg,#ffd2a1,#b8733a 45%,#5a3115 62%,#e2a26a)}
+.pf-carbon{background:repeating-linear-gradient(45deg,#2a2f36 0 3px,#111418 3px 6px);box-shadow:inset 0 0 0 1px #4a525c}
+.pf-ruby{background:linear-gradient(135deg,#ffb3c1,#e0113c 45%,#6d0019);box-shadow:0 0 16px rgba(224,17,60,.45)}
+.pf-emerald{background:linear-gradient(135deg,#c6ffe1,#13b86a 45%,#06492a);box-shadow:0 0 16px rgba(19,184,106,.45)}
+.pf-holo{background:linear-gradient(120deg,#9ef5ff,#c7a6ff,#ffb0e6,#fff3a6,#9ef5ff);background-size:300% 300%;animation:profHolo 8s ease-in-out infinite;box-shadow:0 0 18px rgba(199,166,255,.45)}
+@keyframes profHolo{50%{background-position:100% 50%}}
+@media (prefers-reduced-motion:reduce){.pf-holo{animation:none}}
+.nc-orange{--glow:255,150,40;--dim:#4d2a08;--hi:#ff9628;--tip:#ffe3c2}
+.nc-pink{--glow:255,92,190;--dim:#4d1238;--hi:#ff5cbe;--tip:#ffd9f0}
+.nc-crimson{--glow:230,30,70;--dim:#4a0716;--hi:#e61e46;--tip:#ffc9d4}
+.nc-teal{--glow:30,200,200;--dim:#0a3d3d;--hi:#1ec8c8;--tip:#cdf7f7}
+.nc-white{--glow:240,244,255;--dim:#3a3f4a;--hi:#f0f4ff;--tip:#ffffff}
+.profChoice.locked{cursor:not-allowed;position:relative}
+.profChoice.locked>:not(.profLock){opacity:.32;filter:grayscale(.7)}
+.profLock{position:absolute;top:6px;right:6px;font:700 var(--fs-xs)/1 var(--mono);font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:var(--bg);background:var(--signal);border-radius:4px;padding:3px 5px}
+.profLock::before{content:"🔒 ";filter:grayscale(1) brightness(0)}
+.profChoices.full{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.profBadges.full{max-height:none}
+/* The sheet: every choice full size, over the page, with a live preview. */
+.profSheetBack{position:fixed;inset:0;z-index:60;background:rgba(4,7,10,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.profSheet{width:min(860px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.profSheet>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px}
+.profSheet>header h3{margin:0;font-size:var(--fs-lg)}
+.profSheetPreview{display:flex;align-items:center;gap:16px;margin:0 20px;padding:14px 20px;border-radius:10px;min-height:0;height:112px;overflow:hidden;position:relative}
+.profSheetPreview b{font-size:var(--fs-lg)}
+.profSheetNote{margin:12px 20px 0;color:var(--faint);font-size:var(--fs-sm)}
+.profSheetBody{overflow:auto;padding:16px 20px 20px}
+@media (max-width:640px){.profSheetBack{padding:0;align-items:flex-end}.profSheet{max-height:92vh;border-radius:14px 14px 0 0}}

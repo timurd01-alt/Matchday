@@ -23,15 +23,47 @@ export const AVATARS = [
   "icon-star", "icon-whistle", "icon-megaphone", "icon-chart",
   "photo",
 ];
-export const FRAMES = ["none", "lime", "gold", "ice", "ember", "neon", "pixel"];
+export const FRAMES = ["none", "lime", "gold", "ice", "ember", "neon", "pixel",
+  "silver", "bronze", "carbon", "ruby", "emerald", "holo"];
 // The neon frame glows in a colour the player picks; lime is plain "neon".
 // Stored in the frame column as "neon-<colour>" (fits its 16 characters).
-export const NEON_COLORS = ["sky", "coral", "violet", "gold", "mint", "rainbow"];
+export const NEON_COLORS = ["sky", "coral", "violet", "gold", "mint", "rainbow",
+  "orange", "pink", "crimson", "teal", "white"];
 const ALL_FRAMES = [...FRAMES, ...NEON_COLORS.map(c => `neon-${c}`)];
 // "team" paints the profile in the favourite team's colours, with a banner
 // (Build 1215G); without a team it falls back to the terminal look.
 export const BACKDROPS = ["terminal", "night", "dusk", "gridiron", "hardwood", "frost",
   "sunset", "playbook", "abovenet", "varsity", "alpine", "rafters", "midfield", "lastsecond", "team"];
+// Rewards (Build 1216ZO, owner 2026-12-16: "unlockable things ... reaching a
+// level, or being like 60% correct on picks"). A key is "frame:<id>",
+// "glow:<colour>" or "backdrop:<id>"; anything not listed is free. A rate
+// unlock needs at least RATE_MIN graded picks, so one lucky pick cannot earn
+// it. Keep in step with PROFILE_UNLOCKS in app-profile.js.
+export const RATE_MIN = 25;
+export const UNLOCKS = {
+  "frame:silver": { level: 2 }, "frame:bronze": { level: 3 }, "frame:carbon": { level: 5 },
+  "frame:ruby": { level: 8 }, "frame:emerald": { level: 10 }, "frame:holo": { rate: 60 },
+  "glow:orange": { level: 2 }, "glow:pink": { level: 3 }, "glow:crimson": { level: 5 },
+  "glow:teal": { level: 7 }, "glow:white": { rate: 60 },
+  "backdrop:varsity": { level: 3 }, "backdrop:alpine": { level: 4 }, "backdrop:rafters": { level: 6 },
+  "backdrop:abovenet": { level: 8 }, "backdrop:lastsecond": { rate: 60 },
+};
+export function unlockKeys(frame, backdrop) {
+  const f = String(frame || "none"), m = /^neon-([a-z]+)$/.exec(f);
+  return [m ? `glow:${m[1]}` : `frame:${f}`, `backdrop:${backdrop || "terminal"}`];
+}
+// The reason an item is still locked for these stats, or null when it is open.
+export function lockedReason(key, stats) {
+  const rule = UNLOCKS[key];
+  if (!rule) return null;
+  const level = Number(stats?.level?.level) || 0;
+  const graded = Number(stats?.graded) || 0, hits = Number(stats?.hits) || 0;
+  if (rule.level && level < rule.level) return `Reach level ${rule.level} to unlock this.`;
+  if (rule.rate && (graded < RATE_MIN || (hits * 100) / graded < rule.rate)) {
+    return `Get ${rule.rate}% of your picks right (at least ${RATE_MIN} graded) to unlock this.`;
+  }
+  return null;
+}
 export const TAGLINES = [
   "none", "chalk", "upsets", "vibes", "fade", "ride", "bracket", "hoops", "saturday",
   "numbers", "homer", "lurker", "rookie", "closer",

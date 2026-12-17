@@ -1,0 +1,13 @@
+{
+  "rank": 831,
+  "date": "Build 1216ZO",
+  "tag": "Feature",
+  "title": "Unlockable frames, glows and backdrops",
+  "items": [
+    "Six new frames (Silver, Bronze, Carbon, Ruby, Emerald, Holo) and five new neon glows (Orange, Pink, Crimson, Teal, White).",
+    "Rewards: some frames, glows and backdrops unlock as you level up (levels 2 to 10), and Holo, White and Last Second unlock at 60% of picks right with at least 25 graded. Anything you already wear stays yours.",
+    "Every picker in Edit profile now opens a full-size view with a live preview of your profile.",
+    "Hometown is now labelled Country.",
+    "The data refresh no longer stops when a provider's monthly allowance is paced: it keeps the last schedule and still updates market chances."
+  ]
+}
