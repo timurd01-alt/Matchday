@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216V",
+  "tag": "Site",
+  "title": "Roadmap: what we want to become, and new ideas",
+  "items": [
+   "The Roadmap opens with what Matchday Terminal wants to become: the place college sports fans settle arguments with data, free and not a business.",
+   "What's next now lists the new ideas by area: sign-in accounts, debates, a fan Top 25, more for profiles, written takes, downloading your data, pace and style of play, team history, more sports and a phone app.",
+   "Added what is not planned: betting tips, ads, paid tiers and private messages."
+  ]
+ },
+ {
   "date": "Build 1216U",
   "tag": "Fix",
   "title": "Contact moves to X: @MatchdayTRM",
