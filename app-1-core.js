@@ -2002,7 +2002,8 @@ function homeYourChangedHTML(y,edition){
   // strip, the week's story beneath. Returns the pieces; homeYourTeamHTML
   // places them.
   const strip=tiles.map(([label,value,note,tip])=>`<div${tip?` title="${tip}"`:''}><span>${label}</span><strong>${value}</strong>${note?`<small>${note}</small>`:''}</div>`).join('');
-  return {move,story:`<ul class="homeYourResults">${games}${quiet}</ul>`,strip:tiles.length?`<div class="homeYourStrip">${strip}</div>`:''};
+  return {move,story:`<ul class="homeYourResults">${games}${quiet}</ul>`,strip:tiles.length?`<div class="homeYourStrip">${strip}</div>`:'',
+    rank,m,form,f1,n,margin,offRank:homeRankAmong(rows,'adj_o',row.adj_o,true),defRank:homeRankAmong(rows,'adj_d',row.adj_d,false),powerOf,pct};
 }
 // One plain row per game that bears on the team: what kind of game, who,
 // when, and the chance that matters (the followed team's, or the favourite's).
@@ -2047,7 +2048,41 @@ function homeYourTeamHTML(){
       hero=match?`<button type="button" class="homeYourHero" onclick="openMatchModal('${esc(String(match.id))}')">${body}</button>`:`<div class="homeYourHero">${body}</div>`;
     }else hero=`<div class="homeYourHero"><span class="homeYourHeroText"><em>This week</em><b>${parts.move}</b></span></div>`;
     const rest=[...y.cards.slice(1),...y.watch];
-    const gameList=rest.length?`<ul class="homeYourGames">${rest.map(r=>homeYourGameRowHTML(r,y)).join('')}</ul>`:'';
+    // Layout A (owner, 2026-12-17: "A", the scoreboard): the matchup leads,
+    // three numbers under it, then everything else as one plain list.
+    {
+      const P=parts,row=y.row,f1=P.f1;
+      const side=(nm,sub,right)=>`<div class="ysSide${right?' r':''}">${right?'':teamMark(nm)}<div><b>${esc(homeShort(nm))}</b><small>${sub}</small></div>${right?teamMark(nm):''}</div>`;
+      let board;
+      if(first){
+        const p=first.p,match=homeFindMatch(p),mine=first.teams.find(t=>homeSame(t.name,y.name)),opp=first.teams.find(t=>t!==mine);
+        const pct=homeNum(mine?.pct),orank=P.powerOf(opp?.name||'');
+        const where=homeSame(p.home,y.name)?(p.neutral?'Neutral site':'Home'):'Away';
+        const inner=side(y.name,`${esc(row.record||'')}${row.record?' · ':''}Power #${esc(row.rank)}`,false)
+          +`<div class="ysMid"><em>${esc(first.label)} · ${esc(kickIn(p.kickoff))}</em><strong class="${pct!=null&&pct>=50?'win':''}">${pct!=null?modelPctLabel(pct):'–'}</strong><small>to win · ${where}</small></div>`
+          +side(opp?.name||'',orank!=null?`Power #${orank}`:'',true)
+          +`<i class="ysBar" aria-hidden="true"><b style="width:${pct!=null?Math.max(2,Math.min(98,pct)):50}%"></b></i>`;
+        board=match?`<button type="button" class="ysBoard" onclick="openMatchModal('${esc(String(match.id))}')">${inner}</button>`:`<div class="ysBoard">${inner}</div>`;
+      }else board=`<div class="ysBoard ysIdle">${side(y.name,`${esc(row.record||'')}${row.record?' · ':''}Power #${esc(row.rank)}`,false)}<div class="ysMid"><em>No game in the next 7 days</em></div></div>`;
+      const mv=P.m?`<span class="${P.m>0?'up':'down'}">${P.m>0?'▲':'▼'}${Math.abs(P.m)}</span> this week`:'unchanged this week';
+      const g=y.changed[0];
+      const last=g?`${g.won?'Beat':'Lost to'} ${esc(homeShort(g.opponent))} ${g.mine}–${g.theirs}`:(row.record?`${esc(row.record)} season`:'');
+      const tiles=[
+        ['Rating',f1(row.rating)??'–',`#${esc(P.rank??'–')} · ${mv}`],
+        ['Offense · Defense',`#${P.offRank??'–'} · #${P.defRank??'–'}`,[f1(row.adj_o)!=null?`${f1(row.adj_o)} scored`:'',f1(row.adj_d)!=null?`${f1(row.adj_d)} allowed`:''].filter(Boolean).join(' · ')],
+        [P.form.length?'Form':'Record',P.form.length?`<span class="homeYourForm">${P.form.map(c=>`<i class="${c==='W'?'w':'l'}">${c}</i>`).join('')}</span>`:esc(row.record||'–'),last],
+      ].map(([l,v,s2])=>`<div class="ysTile"><span>${l}</span><strong>${v}</strong><small>${s2}</small></div>`).join('');
+      const also=rest.map(r=>{
+        const p=r.p,match=homeFindMatch(p),mn=r.teams.find(t=>homeSame(t.name,y.name));
+        const fav=[...r.teams].sort((a,b)=>(homeNum(b.pct)??-1)-(homeNum(a.pct)??-1))[0],sd=mn||fav,pc=homeNum(sd?.pct);
+        const who=mn?`${esc(homeShort(y.name))} vs ${esc(homeShort(r.teams.find(t=>t!==mn)?.name||''))}`:`${esc(homeShort(p.away))} at ${esc(homeShort(p.home))}`;
+        const body=`${teamMark((mn?r.teams.find(t=>t!==mn):sd)?.name||'')}<span class="ysWho"><b>${who}</b><small>${esc(r.label)} · ${esc(kickIn(p.kickoff))}</small></span><span class="ysPct"><strong class="${pc!=null&&pc>=50&&mn?'win':''}">${pc!=null?modelPctLabel(pc):'–'}</strong><small>${mn?'to win':esc(homeShort(sd?.name||''))}</small></span>`;
+        return `<li>${match?`<button type="button" onclick="openMatchModal('${esc(String(match.id))}')">${body}</button>`:`<div>${body}</div>`}</li>`;
+      }).join('');
+      const list=also?`<div class="ysAlso"><span class="ysAlsoHead">Also this week</span><ul>${also}</ul></div>`:'';
+      const rootingA=currentSportKey()==='ncaam'?`<div class="homeRooting" data-home-rooting="${esc(y.name)}" hidden></div>`:'';
+      return `<section class="homeYourTeam ysA" aria-label="${esc(y.name)}">${board}<div class="ysTiles">${tiles}</div>${list}${rootingA}</section>`;
+    }
     // What changed spans the grid's first row, so the columns are sized for
     // the game cards below it.
     // Basketball: the rooting guide fills in once bracketology has loaded, and

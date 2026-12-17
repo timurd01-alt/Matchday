@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217G",
+  "tag": "Feature",
+  "title": "Your team: a new scoreboard layout",
+  "items": [
+   "Your team now opens on a scoreboard: your team and the opponent side by side, with your chance to win and a bar between them. Tap it to open the game.",
+   "Under it are three numbers: the rating and its move this week, offense and defense ranks, and recent form with the last result.",
+   "Every other game that matters to your team is in one list underneath, with the one number that counts."
+  ]
+ },
+ {
   "date": "Build 1217F",
   "tag": "Fix",
   "title": "Research filter works for every conference",
