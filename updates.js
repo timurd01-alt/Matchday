@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZA",
+  "tag": "Fix",
+  "title": "Research: a tidier header",
+  "items": [
+   "The colour key and the team filter no longer run into each other, and the gap before the first section is gone.",
+   "The Conference menu now matches the filter buttons beside it."
+  ]
+ },
+ {
   "date": "Build 1216Z",
   "tag": "Profiles",
   "title": "Profile sections you switch on, and best pick and worst miss",

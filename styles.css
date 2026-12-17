@@ -4616,3 +4616,11 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 .ageGateBtns{display:flex;gap:10px;margin-top:16px}
 .ageGateBtns .btmbtn{flex:0 0 auto;padding:10px 16px}
 .ageGateBtns .ageYes{border-color:var(--signal);color:var(--text)}
+/* Research header spacing (1216ZA, owner: "cluttered, poorly spaced"): the
+   filter row sat flush under the legend with a 58px hole below it, and the
+   Conference menu was a round Inter pill beside square mono chips. */
+.collegeResearch .rsLegend2{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.collegeResearch .rsTeamFilter{margin:16px 0 0;gap:6px}
+.collegeResearch .rsTeamFilterLabel{margin-right:8px}
+.collegeResearch .rsTeamFilter .rsFilterConf{height:30px;border-radius:2px;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.08em;padding:0 30px 0 12px;width:auto;min-width:150px}
+.collegeResearch .rsTeamFilter+.rsPart{margin-top:28px}
