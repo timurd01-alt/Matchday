@@ -3765,7 +3765,10 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .homeYourEmpty>p{flex:1 1 24em}
 .homeYourEmpty>select{flex:0 1 320px;min-height:44px}
 .homeYourEmpty p{margin:0;color:var(--muted);font-size:var(--fs-base);line-height:1.45}
-@media(max-width:1100px){.homeStakesGrid:not(.n1){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.homeStakesGrid:not(.n1){grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* An odd number of game cards under the full-width first row left an empty
+     half cell (owner, 2026-12-16): the last card takes the whole row. */
+  .homeStakesGrid:not(.n1)>.homeStakesGame:last-child:nth-child(even){grid-column:1/-1}}
 @media(max-width:640px){
   .homeWeekHead{flex-wrap:wrap;gap:0 12px}
   .homeWeekTabs{flex-wrap:nowrap;gap:18px;width:100%}
