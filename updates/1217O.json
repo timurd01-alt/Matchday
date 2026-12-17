@@ -1,0 +1,14 @@
+{
+  "rank": 857,
+  "date": "Build 1217O",
+  "tag": "Profiles",
+  "title": "Profiles: the whole page is the fan card",
+  "items": [
+    "The profile now follows the approved fan card all the way down: the card, Fan DNA across the page, then Your next game beside the season and the Trophy case, with your other sections below. The old stats sidebar is gone.",
+    "Your next game always shows a matchup: your team's, else your rival's or a top-five team's, else the next game on the slate, with the model's chance and your pick.",
+    "Fan DNA always shows its four reads; one with nothing to read yet says what fills it.",
+    "The season is one strip of week squares, green, amber or red by how the week went; tap a week to see its picks.",
+    "Even spacing throughout, one header height, and the backdrop fills the profile tab's width. Every backdrop and frame still works.",
+    "Your next game, Fan DNA and the season show from level 1; levels still open the extras."
+  ]
+}

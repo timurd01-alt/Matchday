@@ -498,7 +498,7 @@ button.profBadge{font:inherit;cursor:pointer}
    from team-colors.js) with the team's name as a watermark, flat stamps and a
    level plate whose shape and colour follow the class year. */
 .profCard{position:relative;overflow:hidden;border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:clamp(16px,2vw,26px);align-items:center;
-  background:linear-gradient(110deg,color-mix(in srgb,var(--card,#b4d62c) 50%,transparent),color-mix(in srgb,var(--card,#b4d62c) 12%,transparent) 45%,rgba(12,17,24,.9) 72%)}
+  background:linear-gradient(110deg,color-mix(in srgb,var(--card,#b4d62c) 95%,#fff 5%),color-mix(in srgb,var(--card,#b4d62c) 45%,transparent) 48%,rgba(12,17,24,.92) 74%)}
 .profCard::after{content:attr(data-mark);position:absolute;right:-8px;bottom:-22px;font:var(--fw-bold) clamp(4.5rem,9vw,8.5rem)/1 var(--display);text-transform:uppercase;color:rgba(255,255,255,.04);white-space:nowrap;pointer-events:none}
 .profCard>*{position:relative;z-index:1}
 .profCard .profWho{padding-top:0}
@@ -540,14 +540,7 @@ button.profBadge{font:inherit;cursor:pointer}
 .profLevel.cy-halloffame .lvShape{stroke:url(#lvPrism)}
 
 /* Your next game */
-.profNg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
-.profNgTeam{display:flex;align-items:center;gap:10px;min-width:0}
-.profNgTeam.r{flex-direction:row-reverse;text-align:right}
-.profNgTeam b{font:var(--fw-bold) var(--fs-2xl)/1.05 var(--display);overflow-wrap:anywhere}
 .profNgMark{width:40px;height:40px;flex:none}
-.profNgMid{text-align:center;display:grid;gap:3px}
-.profNgMid b{font:var(--fw-bold) var(--fs-sm)/1.2 var(--mono)}
-.profNgMid small{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);color:var(--faint);text-transform:uppercase}
 .profNgChance{margin-top:14px;display:grid;gap:6px}
 .profNgChance>div{display:flex;justify-content:space-between;gap:8px;font:var(--fs-xs)/1.2 var(--mono);color:var(--muted)}
 .profNgChance>div b{color:var(--signal)}
@@ -650,9 +643,6 @@ button.profBadge{font:inherit;cursor:pointer}
 }
 @media (max-width:640px){
   .profDna{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .profNg{grid-template-columns:1fr 1fr}
-  .profNgMid{grid-column:1/-1;order:-1}
-  .profNgTeam b{font-size:var(--fs-xl)}
   .profPlateYear{font-size:var(--fs-3xl)}
   .profCard .profLevelBox{grid-template-columns:minmax(0,1fr)}
 }
@@ -679,3 +669,134 @@ button.profBadge{font:inherit;cursor:pointer}
 /* Account actions above the fan card (1217M). */
 .profBar{display:flex;justify-content:flex-end}
 .profBar .profBtns{justify-content:flex-end}
+
+/* ---- The fan card layout (Build 1217O) --------------------------------------
+   Fan DNA across the page, then Your next game beside This season and the
+   Trophy case, then the extras. No sidebar. */
+.profBody{display:grid;gap:14px;min-width:0;container-type:inline-size}
+.profFanGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.profFanCol{display:grid;gap:14px;min-width:0;container-type:inline-size}
+.profCase.season .profCaseHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.profCase.season .profCaseHead h3{margin:0;font:inherit;color:inherit;letter-spacing:inherit}
+.profCase.season .profCaseHead span{color:var(--text);white-space:nowrap}
+.profCase.season .profCaseHead b.win{color:var(--win)}
+.profSeasonLbl{margin:16px 0 8px;font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+@container (max-width:430px){.profCase.season .profStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.profFanGrid{grid-template-columns:minmax(0,1fr)}}
+
+/* Diary squares keep their size however few weeks there are (1217O). */
+
+.profMore{margin-top:8px;padding:8px 0;min-height:32px;border:0;background:none;color:var(--signal);font:var(--fw-bold) var(--fs-xs)/1.2 var(--mono);cursor:pointer}
+.profMore:hover,.profMore:focus-visible{text-decoration:underline}
+
+/* The trophy case shows its trophies in one row when there are six or fewer,
+   so five never leave one alone on a second row (1217O). */
+.profCase.badges .profBadges.fit{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+@container (max-width:479.98px){.profCase.badges .profBadges.fit{grid-template-columns:repeat(min(var(--n,4),5),minmax(0,1fr))}}
+
+/* The fan card body as approved (1217O): four DNA tiles, the season as one
+   strip of week squares, a one-row trophy case. */
+.profDna{grid-template-columns:repeat(4,minmax(0,1fr))}
+@container (max-width:760px){.profDna{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.profDnaTile.none b{color:var(--faint)}
+.profCase.dna .profCaseHead,.profCase.season .profCaseHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profCase.dna .profCaseHead span{font:var(--fs-2xs)/1.2 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.profCase.season .profWeeks{grid-template-columns:repeat(var(--n,17),minmax(0,1fr));gap:3px}
+@container (max-width:420px){.profCase.season .profWeeks{grid-template-columns:repeat(var(--half,9),minmax(0,1fr))}}
+.profCase.season .profWk{min-height:0;aspect-ratio:1;padding:0;border-radius:3px;border:1px solid transparent}
+.profCase.season .profWk.g{background:rgba(43,179,102,.55)}
+.profCase.season .profWk.m{background:rgba(255,176,46,.45)}
+.profCase.season .profWk.b{background:rgba(255,93,108,.5)}
+.profCase.season .profWk.u{background:transparent;border:1px dashed var(--line2,rgba(255,255,255,.16));cursor:default}
+.profCase.season .profWk.on{border-color:var(--text);box-shadow:0 0 0 1px var(--text)}
+.profSeasonMeta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:10px;font:var(--fs-2xs)/1.4 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.profSeasonMeta b{color:var(--text)}
+.profCase.badges .profBadges.fit .profTrophy{aspect-ratio:auto;min-height:64px;padding:10px 6px}
+.profCase.badges .profBadges.fit .profTrophy img{width:40px;height:40px}
+/* Both columns end on one line: the last block in each stretches. */
+.profFanGrid{align-items:start}
+.profFanGrid.measuring{align-items:start}
+.profFanGrid.measuring .profFanCol>.profCase{flex:none}
+/* Section headers as on the approved fan card: a plain strip with a rule
+   under it, not a tinted bar (1217O). */
+.profCase>.profCaseHead{background:none;border-bottom:1px solid var(--line);font-size:var(--fs-2xs)}
+.profCase>.profCaseHead>span{font:var(--fs-2xs)/1.2 var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.profCase>.profCaseHead>span b{color:var(--win)}
+
+/* The frame as on the approved fan card (1217O): the backdrop is a thin frame
+   around the card, one 1180px column with no second panel inside it. */
+.prof{max-width:1180px;margin:0 auto;padding:clamp(10px,1.4vw,18px);border-radius:8px;min-height:0}
+.prof>.profShell{max-width:none}
+.prof.bd-dusk{padding-bottom:clamp(40px,5vw,64px)}
+.prof.bd-dusk::after{height:clamp(40px,5vw,64px)}
+.profBar{max-width:1180px;margin:0 auto 10px}
+
+/* Your next game, copied from the approved fan card (1217O). */
+.profCase.next .profCaseHead{display:flex;justify-content:space-between;align-items:center;gap:4px 10px}
+.profNgRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.profNgTm{display:flex;align-items:center;gap:10px;min-width:0}
+.profNgTm.r{flex-direction:row-reverse;text-align:right}
+.profNgMono{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font:var(--fw-bold) var(--fs-lg)/1 var(--display);flex:none;background:var(--panel2);color:var(--text)}
+.profNgNm{font-family:var(--display);font-weight:var(--fw-bold);font-size:var(--fs-2xl);line-height:1.05}
+.profNgSub{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
+.profNgMid{text-align:center}
+.profNgMid .k{font-family:var(--mono);font-size:var(--fs-sm);color:var(--text);font-weight:var(--fw-bold);white-space:nowrap}
+.profNgMid .w{font-family:var(--mono);font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;margin-top:2px}
+.profNgChance{margin-top:14px;display:grid;gap:6px}
+.profNgChance .row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
+.profNgChance .row b{color:var(--signal)}
+.profNgChance .split{display:flex;height:8px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.08)}
+.profNgChance .split i{display:block;background:var(--signal)}
+.profNgYou{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.profNgYou .q{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
+.profNgYou .q b{color:var(--text)}
+.profNgBtns{display:flex;gap:6px}
+.profNgBtns button{border:1px solid var(--line2);background:var(--bg2);border-radius:6px;padding:7px 12px;min-height:32px;font:var(--fw-bold) var(--fs-xs)/1 var(--mono);color:var(--text);cursor:pointer}
+.profNgBtns button.on{border-color:var(--signal);background:rgba(180,214,44,.18)}
+.profNgBtns button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.profTeamRun{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.profCase.next .profEmpty+.profTeamRun{margin-top:10px}
+.profTeamRunRow{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
+.profTeamRunRow b{color:var(--win)}
+.profTeamRunDots{display:flex;gap:4px;flex-wrap:wrap}
+.profTeamRunDots i{width:20px;height:20px;border-radius:4px;display:grid;place-items:center;font:var(--fw-bold) .62rem/1 var(--mono);font-style:normal}
+.profTeamRunDots i.W{background:rgba(43,179,102,.18);color:var(--win)}
+.profTeamRunDots i.L{background:rgba(255,93,108,.16);color:var(--loss)}
+@container (max-width:460px){
+  .profNgRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:10px}
+  .profNgMid{grid-column:1/-1;order:-1}
+  .profNgNm{font-size:var(--fs-xl)}
+  .profNgMono{width:34px;height:34px;font-size:var(--fs-md)}
+}
+
+/* Trophy tiles as on the approved card: the trophy with its name under it. */
+.profCase.badges .profBadges.fit .profTrophy{min-height:0;padding:12px 6px;display:grid;justify-items:center;align-content:center;gap:6px}
+.profCase.badges .profBadges.fit .profTrophy img{width:30px;height:30px}
+.profTroName{font:var(--fw-regular) .6rem/1.3 var(--mono);font-style:normal;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;text-align:center;overflow-wrap:anywhere}
+.profTrophy.on .profTroName{color:var(--muted)}
+
+/* Sizes read off the approved fan card at the same width (1217O). */
+.profCard{background:linear-gradient(110deg,color-mix(in srgb,var(--card,#b4d62c) 55%,transparent),color-mix(in srgb,var(--card,#b4d62c) 12%,transparent) 45%,rgba(12,17,24,.9) 70%)}
+.profCard .profAv{--av:112px;padding:4px;border-radius:10px}
+@media (max-width:760px){.profCard .profAv{--av:80px;padding:3px}}
+/* Team colors backdrop as on the approved card: a dark wash of the colour,
+   lit from the top right. */
+.prof.bd-team{background:radial-gradient(circle at 80% 0,color-mix(in srgb,var(--tb,#2c381c) 35%,transparent),transparent 55%),linear-gradient(180deg,color-mix(in srgb,var(--tb,#2c381c) 14%,#070a0f),var(--bg))}
+.profCase.next .profCaseHead{flex-wrap:wrap}
+/* Even spacing (1217O, owner: "spacing issues"): one 14px gap between every
+   block, every header the same height, DNA bars on one line, and the two
+   columns ending together when they are close. */
+.prof>.profShell{gap:14px}
+.profCase>.profCaseHead{min-height:34px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.profCase>.profCaseHead .profCaseLink{min-height:24px;padding:0;line-height:24px}
+.profDnaTile{grid-template-rows:auto auto 1fr auto}
+.profDnaTile small{align-self:start}
+.profFanGrid.even{align-items:stretch}
+.profFanGrid.even .profFanCol{display:flex;flex-direction:column}
+.profFanGrid.even .profFanCol>.profCase:last-child{flex:1 1 auto;display:flex;flex-direction:column}
+.profFanGrid.even .profFanCol>.profCase:last-child>.profCaseBody{flex:1;display:grid;align-content:center}
+/* The backdrop fills the profile tab's width, edge to edge with the page
+   title and the buttons above it (owner, 2026-12-17). */
+.prof{max-width:none;margin:0}
+.profBar{max-width:none;margin:0 0 10px}
+.profCase>.profCaseHead h3{margin:0;font:inherit;letter-spacing:inherit;color:inherit;text-transform:inherit;line-height:1.2}

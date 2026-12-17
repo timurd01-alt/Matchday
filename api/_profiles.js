@@ -111,7 +111,9 @@ export const SHOWCASES = ["record", "form", "badges", "bracket", "team", "top5",
 export const SHOWCASE_MAX = 16;
 // Showcases a player unlocks by level (owner, 2026-12-17). The sections that
 // existed before stay open to everyone. Keep in step with app-profile.js.
-export const SHOWCASE_LEVELS = { dna: 30, diary: 50, rivalry: 70, memories: 90, scout: 140, career: 160, ring: 330 };
+// Your next game, Fan DNA and the season are the profile itself and open
+// from level 1 (owner, 2026-12-17); levels open the extras.
+export const SHOWCASE_LEVELS = { rivalry: 70, memories: 90, scout: 140, career: 160, ring: 330 };
 // At this level the fan card gets a foil finish.
 export const FOIL_LEVEL = 260;
 export function showcaseOpen(id, level) { return (Number(level) || 0) >= (SHOWCASE_LEVELS[id] || 0); }

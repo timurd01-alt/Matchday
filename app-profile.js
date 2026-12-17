@@ -97,11 +97,13 @@ const PROFILE_SHOWCASE_MAX=16,PROFILE_TAGLINE_MAX=3,PROFILE_TOP_MAX=5,PROFILE_ME
 // The fan card (Build 1217J): showcases that open as a player climbs, and the
 // level at which the card turns foil. Same as SHOWCASE_LEVELS and FOIL_LEVEL
 // in api/_profiles.js, which decides what is shown.
-const PROFILE_SHOWCASE_LEVELS={dna:30,diary:50,rivalry:70,memories:90,scout:140,career:160,ring:330};
+const PROFILE_SHOWCASE_LEVELS={rivalry:70,memories:90,scout:140,career:160,ring:330};
 const PROFILE_FOIL_LEVEL=260,PROFILE_FAN_SINCE_MIN=1930;
 function profileShowcaseLock(id,level){const need=PROFILE_SHOWCASE_LEVELS[id]||0;return (Number(level)||0)>=need?0:need}
 // Short showcases sit two to a row, so the main column has no half-empty
 // cards. My top 5 is a full-width row of its own.
+// Fixed parts of the fan card layout; never in the extras list.
+const PROFILE_CORE_CASES=new Set(['next','dna','diary','record','form','badges']);
 const PROFILE_SMALL_CASES=new Set(['form','bracket','team','potw','rivalry','memories','scout','career']);
 function profileTaglineList(p){
   const list=Array.isArray(p?.taglines)?p.taglines:[p?.tagline];
@@ -332,20 +334,6 @@ function profileRecord(x){return `${x?.hits||0}–${Math.max(0,(x?.graded||0)-(x
 function profileCase(title,body,cls=''){
   return `<section class="profCase ${esc(cls)}"><h3 class="profCaseHead">${esc(title)}</h3><div class="profCaseBody">${body}</div></section>`;
 }
-function caseRecord(st){
-  const sport=(k,label)=>{const x=st.bySport?.[k]||{};return `<div class="profStat"><span>${esc(label)}</span><b>${profileRecord(x)}</b><em>${profilePct(x.hits,x.graded)}</em></div>`};
-  return profileCase('Pick record',`<div class="profStats">
-    <div class="profStat big"><span>Overall</span><b>${profileRecord(st)}</b><em>${profilePct(st.hits,st.graded)}</em></div>
-    ${sport('ncaaf','Football')}${sport('ncaam','Basketball')}
-    <div class="profStat"><span>Picks made</span><b>${st.picks||0}</b><em class="plain">${st.graded||0} graded</em></div></div>`,'record');
-}
-function caseForm(st){
-  const dots=(st.form||[]).map(hit=>`<i class="${hit?'w':'l'}" title="${hit?'Right':'Wrong'}">${hit?'W':'L'}</i>`).join('');
-  const body=dots
-    ?`<div class="profForm" aria-label="Last ${st.form.length} graded picks, newest first">${dots}</div><div class="profFormMeta"><span>Newest first</span><span>Best run <b>${st.bestRun||0}</b></span></div>`
-    :`<p class="profEmpty">No graded picks yet.</p>`;
-  return profileCase('Recent form',body,'form');
-}
 let PROFILE_BADGES_ALL=false; // "See all" open on the badge case
 // A trophy shows its picture only; the name, and what it took, appear over it
 // on hover or keyboard focus (owner, 2026-12-17: the label beside a lone
@@ -355,7 +343,7 @@ function profileBadgeTile(id,st,on){
   const name=on?profileBadgeName(id,st):b.name;
   const joined=id==='welcome'&&on?profileJoinLabel(st.createdAt):'';
   const desc=joined?`Joined ${joined}`:profileBadgeDesc(id,st,on);
-  return `<div class="profBadge profTrophy${on?' on':''}" tabindex="0" role="img" aria-label="${esc(name)}${on?'':', not earned'}: ${esc(desc)}">${profileBadgeImg(id)}<span class="profTip" aria-hidden="true"><b>${esc(name)}</b><small>${esc(desc)}</small></span></div>`;
+  return `<div class="profBadge profTrophy${on?' on':''}" tabindex="0" role="img" aria-label="${esc(name)}${on?'':', not earned'}: ${esc(desc)}">${profileBadgeImg(id)}<em class="profTroName" aria-hidden="true">${esc(name)}</em><span class="profTip" aria-hidden="true"><b>${esc(name)}</b><small>${esc(desc)}</small></span></div>`;
 }
 // The player's chosen badges (up to twelve); "See all" opens every badge,
 // earned ones lit. A player who shows none has no badge case at all.
@@ -366,7 +354,7 @@ function caseBadges(st){
   if(!shown.length)return '';
   const ids=PROFILE_BADGES_ALL?[...Object.keys(PROFILE_BADGES).filter(id=>earned.has(id)),...Object.keys(PROFILE_BADGES).filter(id=>!earned.has(id))]:shown;
   const toggle=`<button type="button" class="profCaseLink" aria-expanded="${PROFILE_BADGES_ALL}" onclick="PROFILE_BADGES_ALL=!PROFILE_BADGES_ALL;renderProfile(true)">${PROFILE_BADGES_ALL?'Show chosen':'See all'} <span aria-hidden="true">${PROFILE_BADGES_ALL?'←':'→'}</span></button>`;
-  return `<section class="profCase badges"><div class="profCaseHead"><h3>Trophy case <b>${shown.length} shown · ${earned.size} earned</b></h3>${toggle}</div><div class="profCaseBody"><div class="profBadges">${ids.map(id=>profileBadgeTile(id,st,earned.has(id))).join('')}</div></div></section>`;
+  return `<section class="profCase badges"><div class="profCaseHead"><h3>Trophy case <b>${shown.length} shown · ${earned.size} earned</b></h3>${toggle}</div><div class="profCaseBody"><div class="profBadges fit" style="--n:${Math.min(Math.max(ids.length,3),6)}">${ids.map(id=>profileBadgeTile(id,st,earned.has(id))).join('')}</div></div></section>`;
 }
 function caseBracket(st,mine){
   const b=st.bracket;let body;
@@ -420,12 +408,10 @@ function caseCalls(st,mine){
     :`<p class="profEmpty">${mine?'Shows once your picks are graded on games other players picked too.':'No graded picks against the crowd yet.'}</p>`;
   return profileCase('Best pick and worst miss',body,'calls');
 }
-function caseModelsSoon(){
-  return profileCase('Your models',`<div class="profSoon">${profileIconSVG('icon-chart','profSoonIcon')}<div><b>Coming soon</b><span>Share your own models and data on your profile.</span></div></div>`,'soon');
-}
 
 // ---- Fan card showcases (Build 1217J) -----------------------------------------
 const PROFILE_SPORT_NAMES={ncaaf:'Football',ncaam:'Basketball'};
+function profileWeekDay(ms){try{return new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})}catch(e){return ''}}
 function profileDay(ms){try{return new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'})}catch(e){return ''}}
 function profileSeasonLabel(comp,season){return comp==='ncaam'?`${season}–${String((Number(season)||0)+1).slice(-2)}`:String(season)}
 function profileResult(x){return x.result===x.pick?'<em class="profRes w">Right</em>':'<em class="profRes l">Wrong</em>'}
@@ -435,44 +421,54 @@ function profileSideName(x){return x.pick==='h'?x.home:x.pick==='a'?x.away:'Draw
 // so it is lime. Another player's pick is never shown before kickoff.
 function caseNext(p,st,mine){
   const team=p.team;
-  if(!team)return profileCase('Your next game',`<p class="profEmpty">${mine?'Pick a favorite team in Edit profile.':'No favorite team yet.'}</p>`,'next');
-  const g=typeof homeUpcomingFor==='function'?(homeUpcomingFor(team)||[])[0]:null;
+  const head=(right,body)=>`<section class="profCase next"><div class="profCaseHead"><h3>Your next game</h3>${right?`<span>${esc(right)}</span>`:''}</div><div class="profCaseBody">${body}</div></section>`;
+  if(!team)return head('',`<p class="profEmpty">${mine?'Pick a favorite team in Edit profile.':'No favorite team yet.'}</p>`);
   const sport=typeof currentSportKey==='function'?currentSportKey():'ncaaf';
-  const results=typeof MATCHDAY_TRDLAB_RESULTS!=='undefined'&&Array.isArray(MATCHDAY_TRDLAB_RESULTS)?MATCHDAY_TRDLAB_RESULTS:[];
   const same=(a,b)=>typeof homeSame==='function'?homeSame(a,b):String(a||'').toLowerCase()===String(b||'').toLowerCase();
-  const run=results.filter(r=>r.sport===sport&&(same(r.home,team)||same(r.away,team))).sort((a,b)=>String(a.played_on).localeCompare(String(b.played_on)))
-    .map(r=>{const home=same(r.home,team),us=Number(home?r.home_score:r.away_score),them=Number(home?r.away_score:r.home_score);return us>them?'W':'L'});
-  // The season record comes from the ratings table: the results window slides
-  // and starts weeks into the season, so counting it would undercount. The
-  // dots are the recent games it does hold, labelled as such.
+  const upcoming=n=>n&&typeof homeUpcomingFor==='function'?(homeUpcomingFor(n)||[])[0]||null:null;
+  // The card always shows a game, as approved (owner, 2026-12-17): the team's
+  // own, else the rival's or a top-five team's, else the next game on the slate.
+  let g=upcoming(team),focus=team,note='';
+  if(!g)for(const n of [p.rival,...(p.topTeams||[])]){const x=upcoming(n);if(x){g=x;focus=n;note=n===p.rival?'Your rival':'From your top 5';break}}
+  if(!g&&typeof homeStakesGames==='function'){const x=homeStakesGames().sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff))[0];
+    if(x){g=x;focus=x.home;note='Next on the slate'}}
+  if(note)note=`${homeShort(team)} is off · ${note.toLowerCase()}`;
   const table=typeof homeRankingTable==='function'?homeRankingTable():null;
-  const row=table?.rankings?.find(r=>same(r.name||r.team_name,team));
-  const record=row&&typeof teamRecordText==='function'?teamRecordText(row):'';
-  const recent=run.slice(-10);
+  const rowOf=n=>table?.rankings?.find(r=>same(r.name||r.team_name,n))||null;
+  const recordOf=n=>{const r=rowOf(n);return r&&typeof teamRecordText==='function'?String(teamRecordText(r)||'').replace('-','–'):''};
+  const subOf=n=>{const r=rowOf(n);return [recordOf(n),r&&r.rank&&r.rank<=25?`#${r.rank}`:''].filter(Boolean).join(' · ')};
+  const mono=n=>{const c=typeof teamColors==='function'?teamColors(n):null,l=typeof teamLetters==='function'?teamLetters(n):String(n||'').slice(0,3).toUpperCase();
+    return `<span class="profNgMono"${c?` style="background:${esc(c.bg)};color:${esc(c.fg)}"`:''}>${esc(l)}</span>`};
+  // The fan's team's season: the recent finals the results window holds.
+  const results=typeof MATCHDAY_TRDLAB_RESULTS!=='undefined'&&Array.isArray(MATCHDAY_TRDLAB_RESULTS)?MATCHDAY_TRDLAB_RESULTS:[];
+  const run=results.filter(r=>r.sport===sport&&(same(r.home,team)||same(r.away,team))).sort((a,b)=>String(a.played_on).localeCompare(String(b.played_on)))
+    .map(r=>{const home=same(r.home,team),us=Number(home?r.home_score:r.away_score),them=Number(home?r.away_score:r.home_score);return us>them?'W':'L'}).slice(-13);
   const backed=st.dna?.team;
-  const runHTML=record||recent.length?`<div class="profRun"><div class="profRunTop"><span>${esc(homeShort(team))}${record?` · ${esc(record.replace('-','–'))} this season`:''}${recent.length?` · last ${recent.length}`:''}</span>${backed&&backed.games?`<span>${mine?"You picked":"Picked"} them <b>${backed.backed} of ${backed.games}</b></span>`:''}</div>${recent.length?`<div class="profRunDots">${recent.map(x=>`<i class="${x==='W'?'w':'l'}">${x}</i>`).join('')}</div>`:''}</div>`:'';
-  if(!g)return profileCase('Your next game',`<p class="profEmpty">No ${esc(homeShort(team))} game on the schedule.</p>${runHTML}`,'next');
-  const opp=same(g.home,team)?g.away:g.home,homeGame=same(g.home,team);
-  const pct=typeof homeSidePct==='function'?homeSidePct(g,team):null;
+  const runHTML=`<div class="profTeamRun"><div class="profTeamRunRow"><span>${esc(homeShort(team))}'s season${recordOf(team)?` · ${esc(recordOf(team))}`:''}</span>${backed&&backed.games?`<span>${mine?'You picked':'Picked'} them <b>${backed.backed} of ${backed.games}</b></span>`:''}</div>${run.length?`<div class="profTeamRunDots">${run.map(x=>`<i class="${x}">${x}</i>`).join('')}</div>`:''}</div>`;
+  if(!g)return head('',`<p class="profEmpty">No games on the schedule this week.</p>${runHTML}`);
+  const left=same(g.away,focus)?g.away:g.home,right=same(left,g.home)?g.away:g.home;
+  const pct=typeof homeSidePct==='function'?homeSidePct(g,left):null;
   const kick=Date.parse(g.kickoff);
-  const when=Number.isFinite(kick)?new Date(kick).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
-  const side=(n,right)=>`<div class="profNgTeam${right?' r':''}">${teamMark(n,'profNgMark')}<b>${esc(homeShort(n))}</b></div>`;
+  const when=Number.isFinite(kick)?new Date(kick).toLocaleString('en-US',{month:'short',day:'numeric'})+' · '+new Date(kick).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+  const m=typeof homeFindMatch==='function'?homeFindMatch(g):null;
+  const where=(g.neutral||m?.neutral)?'Neutral site':same(left,g.home)?'Home':'Away';
+  const tm=(n,r)=>`<div class="profNgTm${r?' r':''}">${mono(n)}<div><div class="profNgNm">${esc(homeShort(n))}</div>${subOf(n)?`<div class="profNgSub">${esc(subOf(n))}</div>`:''}</div></div>`;
   let pickRow='';
   if(mine){
-    const m=typeof homeFindMatch==='function'?homeFindMatch(g):null;
     let mineSide='';try{mineSide=m?(btmLoad().picks||{})[m.id]?.pick||'':''}catch(e){}
     const open=m&&typeof isCommunityPickOpen==='function'&&isCommunityPickOpen(m);
     if(open){
-      const btn=(code,n)=>`<button type="button" class="profNgPick${mineSide===code?' on':''}" aria-pressed="${mineSide===code}" onclick="profileNextPick(${esc(JSON.stringify(String(m.id)))},'${code}')">${esc(homeShort(n))}</button>`;
-      pickRow=`<div class="profNgYou"><span>Your pick · <b>open until kickoff</b></span><span class="profNgPicks">${btn('a',m.away?.name||g.away)}${btn('h',m.home?.name||g.home)}</span></div>`;
+      const btn=(code,n)=>`<button type="button" class="${mineSide===code?'on':''}" aria-pressed="${mineSide===code}" onclick="profileNextPick(${esc(JSON.stringify(String(m.id)))},'${code}')">${esc(homeShort(n))}</button>`;
+      const codeOf=n=>same(n,m.home?.name||g.home)?'h':'a';
+      pickRow=`<div class="profNgYou"><span class="q">Your pick <b>· open until kickoff</b></span><span class="profNgBtns">${btn(codeOf(left),left)}${btn(codeOf(right),right)}</span></div>`;
     }else if(mineSide){
-      pickRow=`<div class="profNgYou"><span>Your pick · <b>${esc(homeShort(mineSide==='h'?(m.home?.name||g.home):(m.away?.name||g.away)))}</b></span><span>Locked in</span></div>`;
-    }else pickRow=`<div class="profNgYou"><span>Picks open in Pick 'Em closer to kickoff</span></div>`;
+      pickRow=`<div class="profNgYou"><span class="q">Your pick <b>· ${esc(homeShort(mineSide==='h'?(m.home?.name||g.home):(m.away?.name||g.away)))}</b></span><span class="q">Locked in</span></div>`;
+    }else pickRow=`<div class="profNgYou"><span class="q">Your pick <b>· opens in Pick 'Em before kickoff</b></span></div>`;
   }
-  const body=`<div class="profNg">${side(team,false)}<div class="profNgMid"><b>${esc(when)}</b><small>${homeGame?'Home':'Away'} vs ${esc(homeShort(opp))}</small></div>${side(opp,true)}</div>
-    ${pct!=null?`<div class="profNgChance"><div><span>Model's chance</span><span><b>${Math.round(pct)}%</b> ${esc(homeShort(team))}</span></div><i><em style="width:${Math.max(0,Math.min(100,pct))}%"></em></i></div>`:''}
+  const body=`<div class="profNgRow">${tm(left,false)}<div class="profNgMid"><div class="k">${esc(when)}</div><div class="w">${esc(where)}</div></div>${tm(right,true)}</div>
+    ${pct!=null?`<div class="profNgChance"><div class="row"><span>Model's chance</span><span><b>${Math.round(pct)}%</b> ${esc(homeShort(left))}</span></div><span class="split"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></span></div>`:''}
     ${pickRow}${runHTML}`;
-  return profileCase('Your next game',body,'next');
+  return head(note,body);
 }
 function profileNextPick(matchId,side){
   if(typeof submitPick!=='function')return;
@@ -481,33 +477,51 @@ function profileNextPick(matchId,side){
 }
 // What kind of fan: built from graded picks on the server (fanDna).
 function caseDna(p,st){
-  const d=st.dna||{},tiles=[];
+  const d=st.dna||{};
   const pct=(a,b)=>b?Math.round(a/b*100):0;
+  const team=p.team?homeShort(p.team):'',tiles=[];
+  // Four tiles always, as the fan card was approved (2026-12-17); one that
+  // has nothing to read yet says what fills it instead of disappearing.
   if(d.team&&d.team.games){const r=pct(d.team.backed,d.team.games);
-    tiles.push({v:r===100?'Ride or die':r>=70?'Loyal':'Head over heart',b:`${d.team.backed} / ${d.team.games}`,t:`Picked ${p.team||'their team'} in their games`,bar:r})}
-  if(d.crowd&&d.crowd.games>=5){const r=pct(d.crowd.against,d.crowd.games);
-    tiles.push({v:r>=30?'Goes own way':'Runs with the crowd',b:`${r}%`,t:`Picks against most players · ${d.crowd.hits} of ${d.crowd.against} right`,bar:r})}
-  if(d.best){const r=pct(d.best.hits,d.best.graded);
-    tiles.push({v:'Reads best',b:`${r}%`,win:true,t:`Right on ${d.best.team} games · ${profileRecord(d.best)}`,bar:r})}
+    tiles.push({v:r===100?'Ride or die':r>=70?'Loyal':'Head over heart',b:`${d.team.backed} / ${d.team.games}`,t:`Picked ${team} in their games`,bar:r})}
+  else tiles.push({v:'Ride or die',b:'–',t:team?`Pick a ${team} game to fill this`:'Choose your team to fill this',bar:0});
   if(d.home&&d.home.sided>=5){const r=pct(d.home.home,d.home.sided);
     tiles.push({v:r>=60?'Home cooking':r<=40?'Road warrior':'Even split',b:`${r}%`,t:'Of picks on the home side',bar:r})}
-  const body=tiles.length?`<div class="profDna" style="--n:${tiles.length}">${tiles.map(x=>`<div class="profDnaTile"><span>${esc(x.v)}</span><b${x.win?' class="win"':''}>${esc(x.b)}</b><small>${esc(x.t)}</small><i><em style="width:${x.bar}%"></em></i></div>`).join('')}</div>`
-    :'<p class="profEmpty">Shows once there are enough graded picks.</p>';
-  return profileCase('Fan DNA',body,'dna');
+  else tiles.push({v:'Home or road',b:'–',t:'Fills after five graded picks',bar:0});
+  if(d.best){const r=pct(d.best.hits,d.best.graded);
+    tiles.push({v:'Reads best',b:`${r}%`,win:true,t:`Right on ${d.best.team} games · ${profileRecord(d.best)}`,bar:r})}
+  else tiles.push({v:'Reads best',b:'–',t:'Fills after four graded games of one team',bar:0});
+  if(d.crowd&&d.crowd.games>=5){const r=pct(d.crowd.against,d.crowd.games);
+    tiles.push({v:r>=30?'Goes own way':'Runs with the crowd',b:`${r}%`,t:`Picks against most players · ${d.crowd.hits} of ${d.crowd.against} right`,bar:r})}
+  else tiles.push({v:'Goes own way',b:'–',t:'Fills on games other players picked too',bar:0});
+  const body=`<div class="profDna">${tiles.map(x=>`<div class="profDnaTile${x.b==='–'?' none':''}"><span>${esc(x.v)}</span><b${x.win?' class="win"':''}>${esc(x.b)}</b><small>${esc(x.t)}</small><i><em style="width:${x.bar}%"></em></i></div>`).join('')}</div>`;
+  const head=st.picks?`From ${st.picks} pick${st.picks===1?'':'s'} this season`:'';
+  return `<section class="profCase dna"><div class="profCaseHead"><h3>Fan DNA</h3>${head?`<span>${esc(head)}</span>`:''}</div><div class="profCaseBody">${body}</div></section>`;
 }
-let PROFILE_DIARY_WEEK=-1;
-function caseDiary(st){
+let PROFILE_DIARY_WEEK=-1,PROFILE_DIARY_ALL=false;
+// This season (Build 1217O, the fan card mockup): the record, the week-by-week
+// diary and recent form in one block, in place of three showcases and the
+// old stats sidebar.
+function caseSeason(st){
   const d=st.diary;
-  if(!d||!d.weeks?.length)return profileCase('Season diary','<p class="profEmpty">No graded picks this season yet.</p>','diary');
-  const i=PROFILE_DIARY_WEEK>=0&&PROFILE_DIARY_WEEK<d.weeks.length?PROFILE_DIARY_WEEK:d.weeks.length-1,w=d.weeks[i];
-  const tone=x=>{const r=x.graded?x.hits/x.graded:0;return r>=.6?'g':r>=.5?'m':'b'};
-  // One row for a season of up to 18 weeks, else two even rows; halved again on narrow screens.
-  const cols=d.weeks.length<=18?d.weeks.length:Math.ceil(d.weeks.length/2);
-  const squares=d.weeks.map((x,j)=>`<button type="button" class="profWk ${tone(x)}${j===i?' on':''}" aria-pressed="${j===i}" aria-label="Week of ${esc(profileDay(x.start))}: ${x.hits} of ${x.graded} right" onclick="PROFILE_DIARY_WEEK=${j};renderProfile(true)"><b>${x.graded?Math.round(x.hits/x.graded*100):0}</b><small>${esc(profileDay(x.start))}</small></button>`).join('');
-  const picks=(w.picks||[]).map(x=>`<li><span>${esc(x.away)} at ${esc(x.home)}<small>${esc(profileDay(x.kickoff))}</small></span><span class="profWkYou">${esc(profileSideName(x))}</span>${profileResult(x)}</li>`).join('');
-  return `<section class="profCase diary"><div class="profCaseHead"><h3>Season diary <b>${esc(PROFILE_SPORT_NAMES[d.comp]||'')} ${esc(profileSeasonLabel(d.comp,d.season))}</b></h3></div><div class="profCaseBody">
-    <div class="profWeeks" style="--n:${cols};--half:${Math.ceil(cols/2)}">${squares}</div>
-    <div class="profWkHead"><span>Week of ${esc(profileDay(w.start))}</span><b>${w.hits} of ${w.graded} right</b></div><ul class="profWkList">${picks}</ul></div></section>`;
+  const sport=(k,label)=>{const x=st.bySport?.[k]||{};return x.graded?`${label} <b>${profileRecord(x)}</b>`:''};
+  const meta=[sport('ncaaf','Football'),sport('ncaam','Basketball'),st.bestRun?`Best run <b>${st.bestRun}</b>`:''].filter(Boolean).join(' · ');
+  let strip='',week='';
+  if(d&&d.weeks?.length){
+    const tone=x=>{const r=x.graded?x.hits/x.graded:0;return r>=.6?'g':r>=.5?'m':'b'};
+    const open=PROFILE_DIARY_WEEK>=0&&PROFILE_DIARY_WEEK<d.weeks.length?PROFILE_DIARY_WEEK:-1;
+    // The season's weeks still to come show as open squares, so the strip
+    // reads as a whole season from its first week (the mockup's dashed square).
+    const total=Math.max(d.weeks.length+1,d.comp==='ncaam'?19:16);
+    const squares=d.weeks.map((x,j)=>`<button type="button" class="profWk ${tone(x)}${j===open?' on':''}" aria-pressed="${j===open}" title="Week of ${esc(profileWeekDay(x.start))}: ${x.hits} of ${x.graded} right" aria-label="Week of ${esc(profileWeekDay(x.start))}: ${x.hits} of ${x.graded} right" onclick="PROFILE_DIARY_WEEK=PROFILE_DIARY_WEEK===${j}?-1:${j};PROFILE_DIARY_ALL=false;renderProfile(true)"></button>`).join('')
+      +'<i class="profWk u" aria-hidden="true"></i>'.repeat(total-d.weeks.length);
+    strip=`<div class="profWeeks" style="--n:${total};--half:${Math.ceil(total/2)}">${squares}</div>`;
+    if(open>=0){const w=d.weeks[open],all=w.picks||[],cap=PROFILE_DIARY_ALL?all.length:6;
+      const picks=all.slice(0,cap).map(x=>`<li><span>${esc(x.away)} at ${esc(x.home)}<small>${esc(profileDay(x.kickoff))}</small></span><span class="profWkYou">${esc(profileSideName(x))}</span>${profileResult(x)}</li>`).join('');
+      week=`<div class="profWkHead"><span>Week of ${esc(profileWeekDay(w.start))}</span><b>${w.hits} of ${w.graded} right</b></div><ul class="profWkList">${picks}</ul>${all.length>6?`<button type="button" class="profMore" onclick="PROFILE_DIARY_ALL=!PROFILE_DIARY_ALL;renderProfile(true)">${PROFILE_DIARY_ALL?'Show fewer':`Show all ${all.length}`}</button>`:''}`;}
+  } else if(meta) strip=`<div class="profSeasonMeta"><span>${meta}</span></div>`;
+  const body=st.graded||st.picks?`${strip}${week}`:'<p class="profEmpty">No picks yet. Make some in Pick \'Em and your season shows here.</p>';
+  return `<section class="profCase season"><div class="profCaseHead"><h3>${esc(d&&d.weeks?.length?`${profileSeasonLabel(d.comp,d.season)} season`:'This season')}</h3><span>${profileRecord(st)} · <b class="win">${profilePct(st.hits,st.graded)}</b></span></div><div class="profCaseBody">${body}</div></section>`;
 }
 function caseRivalry(p,st,mine){
   if(!p.rival)return profileCase('Rivalry',`<p class="profEmpty">${mine?'Pick a rival in Edit profile.':'No rival yet.'}</p>`,'rivalry');
@@ -586,21 +600,22 @@ function renderProfile(fromFetch){
   // "Team colors" needs a team whose colours are known; otherwise the terminal look.
   const backdrop=p.backdrop==='team'?(teamTheme?'team':'terminal'):(PROFILE_BACKDROPS[p.backdrop]?p.backdrop:'terminal');
   const themeVars=teamTheme?` style="--tb:${esc(teamTheme.bg)};--tb-fg:${esc(teamTheme.fg)}"`:'';
-  let h=head+(mine&&PROFILE_FLASH?`<div class="commFlash" role="status">${esc(PROFILE_FLASH)}</div>`:'')+`<div class="prof bd-${esc(backdrop)}"${themeVars}><div class="profShell">`;
+  let h=head+(mine&&PROFILE_FLASH?`<div class="commFlash" role="status">${esc(PROFILE_FLASH)}</div>`:'')+'\u0000BAR\u0000'+`<div class="prof bd-${esc(backdrop)}"${themeVars}><div class="profShell">`;
   // The fan card (Build 1217J, owner 2026-12-17: the profile should show who
   // someone is as a fan). It takes the favourite team's colour and carries the
   // team's name as a watermark; the player's backdrop still frames the page.
   const cardColor=p.team&&typeof teamColors==='function'?teamColors(p.team):null;
   const stamps=profileTaglineList(p);
-  const sinceLine=p.team?`<b>${esc(p.team)} fan</b>${p.fanSince||hometown?` <span>${[p.fanSince?`since ${esc(String(p.fanSince))}`:'',hometown?esc(hometown):''].filter(Boolean).join(' · ')}</span>`:''}`
+  const sinceLine=p.team?`<b>${esc(homeShort(p.team))} fan</b>${p.fanSince||hometown?` <span>${[p.fanSince?`since ${esc(String(p.fanSince))}`:'',hometown?esc(hometown):''].filter(Boolean).join(' · ')}</span>`:''}`
     :[p.fanSince?`<b>Fan since ${esc(String(p.fanSince))}</b>`:'',hometown?`<span>${esc(hometown)}</span>`:''].filter(Boolean).join(' <span>·</span> ');
-  // Account actions sit in a bar above the card, not on it (owner, 2026-12-17).
+  // Account actions sit in a bar above the framed card (owner, 2026-12-17).
   const barInner=`${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All players</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.bio?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear description</button>`:''}`:''}</div>`}`;
-  if(barInner.trim())h+=`<div class="profBar">${barInner}</div>`;
+  // The bar sits above the framed card, outside it, as on the approved fan card.
+  h=h.replace('\u0000BAR\u0000',barInner.trim()?`<div class="profBar">${barInner}</div>`:'');
   h+=`<header class="profHead profCard${(lvl.level||0)>=PROFILE_FOIL_LEVEL?' foil':''}"${cardColor?` style="--card:${esc(cardColor.bg)}"`:''}${p.team?` data-mark="${esc(p.team)}"`:''}>${profileAvatarHTML(p,'xl')}
     <div class="profWho">${profileRoleTag(p)}<h2 class="profName">${esc(p.name)}</h2>
       ${sinceLine?`<p class="profSince">${sinceLine}</p>`:''}
-      ${stamps.length?`<p class="profStamps">${stamps.map((id,i)=>`<span class="profStamp${i===1?' lime':''}">${esc(PROFILE_TAGLINES[id])}</span>`).join('')}</p>`:''}
+      ${stamps.length||p.rival?`<p class="profStamps">${stamps.map((id,i)=>`<span class="profStamp${i===1?' lime':''}">${esc(PROFILE_TAGLINES[id])}</span>`).join('')}${p.rival?`<span class="profStamp">Rival: ${esc(homeShort(p.rival))}</span>`:''}</p>`:''}
       ${p.bio?`<p class="profBio">${esc(p.bio)}</p>`:''}</div>
     <div class="profLevelBox">${profilePlateHTML(lvl)}</div>
   </header>`;
@@ -610,11 +625,14 @@ function renderProfile(fromFetch){
   else{
     const shown=p.showcases&&p.showcases.length?p.showcases:['next','record','form','badges'];
     const lv=Number(lvl.level)||0;
-    const caseHTML=k=>profileShowcaseLock(k,lv)?'':k==='record'?caseRecord(st):k==='form'?caseForm(st):k==='badges'?caseBadges(st):k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):k==='top5'?caseTop5(p,mine):k==='potw'?casePotw(st,mine):k==='calls'?caseCalls(st,mine)
-      :k==='next'?caseNext(p,st,mine):k==='dna'?caseDna(p,st):k==='diary'?caseDiary(st):k==='rivalry'?caseRivalry(p,st,mine):k==='memories'?caseMemories(st,mine):k==='scout'?caseScout(st):k==='career'?caseCareer(st):k==='ring'?caseRing(p,st):'';
-    // A short showcase pairs with the next short one, wherever it is; one
-    // left over spans the row.
-    const built=shown.map(k=>({k,html:caseHTML(k)})).filter(x=>x.html);
+    // The fan card layout (Build 1217O, owner 2026-12-17: "do the fan card,
+    // the whole profile"): Fan DNA across, then Your next game beside This
+    // season and the Trophy case, then the extras the player chose. No
+    // sidebar -- the status rail was the most Steam-like part of the page.
+    const caseHTML=k=>profileShowcaseLock(k,lv)?'':k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):k==='top5'?caseTop5(p,mine):k==='potw'?casePotw(st,mine):k==='calls'?caseCalls(st,mine)
+      :k==='rivalry'?caseRivalry(p,st,mine):k==='memories'?caseMemories(st,mine):k==='scout'?caseScout(st):k==='career'?caseCareer(st):k==='ring'?caseRing(p,st):'';
+    const extras=shown.filter(k=>!PROFILE_CORE_CASES.has(k));
+    const built=extras.map(k=>({k,html:caseHTML(k)})).filter(x=>x.html);
     let cases='';
     for(let i=0;i<built.length;i++){
       const a=built[i];
@@ -623,89 +641,51 @@ function renderProfile(fromFetch){
       if(b){b.used=true;cases+=`<div class="profPair">${a.html}${b.html}</div>`}
       else cases+=a.html;
     }
-    const sideShown=profileShownBadges(st);
-    const badgeIcons=sideShown.slice(0,8).map(id=>id==='welcome'?profileWelcomeBadge(p0.memberSince,'profSideBadge',profileBadgeImg(id,'Welcome')):`<span class="profSideBadge" title="${esc(profileBadgeName(id,st))}">${profileBadgeImg(id,profileBadgeName(id,st))}</span>`).join('');
-    const active=st.lastPick&&Date.now()-st.lastPick<86400000;
-    h+=`<div class="profCols"><div class="profMain">${cases}${mine?caseModelsSoon():''}</div>
-      <aside class="profSide">
-        <div class="profRow stats"><h3 class="profRowHead">Pick stats</h3>
-        <p class="profStatus${active?' on':''}">${active?'Active today':esc(profileAgo(st.lastPick))}</p>
-        <dl class="profCounts">
-          <div><dt>Picks</dt><dd>${st.picks||0}</dd></div>
-          <div><dt>Right</dt><dd class="win">${st.hits||0}</dd></div>
-          <div><dt>Hit rate</dt><dd class="win">${profilePct(st.hits,st.graded)}</dd></div>
-          <div><dt>Best run</dt><dd>${st.bestRun||0}</dd></div>
-        </dl></div>
-        ${p0.badgesOff||(p0.badgesChosen&&!sideShown.length)?'':`<div class="profRow trophies"><div class="profSideBlock"><h3>Trophies <b>${(st.badges||[]).filter(id=>PROFILE_BADGES[id]).length}</b></h3>${badgeIcons?`<div class="profSideBadges">${badgeIcons}</div>`:'<p class="profEmpty">None yet</p>'}</div></div>`}
-        <div class="profRow"><div class="profSideBlock"><h3>By sport</h3>${[['ncaaf','Football'],['ncaam','Basketball']].map(([k,label])=>{const x=st.bySport?.[k]||{};const pct=x.graded?Math.round(x.hits/x.graded*100):0;return `<div class="profSport"><span>${label}</span><b>${profileRecord(x)}</b><i><em style="width:${pct}%"></em></i></div>`}).join('')}</div></div>
-        ${(p.team&&!shown.includes('team'))||p.rival?`<div class="profRow teams"><h3 class="profRowHead">Teams</h3>`:''}
-        ${p.team&&!shown.includes('team')?`<button type="button" class="profSideTeam" onclick="openTeamPage(${esc(JSON.stringify(p.team))})">${teamMark(p.team,'profTeamMark')}<span><small>Favorite team</small><b>${esc(p.team)}</b></span></button>`:''}
-        ${p.rival?`<button type="button" class="profSideTeam rival" onclick="openTeamPage(${esc(JSON.stringify(p.rival))})">${teamMark(p.rival,'profTeamMark')}<span><small>Rival</small><b>${esc(p.rival)}</b></span></button>`:''}
-        ${(p.team&&!shown.includes('team'))||p.rival?'</div>':''}
-        <div class="profSideLinks">${mine?`<button type="button" class="profSideLink" onclick="setView('community')">Pick 'Em <span aria-hidden="true">→</span></button>`:''}
-        <button type="button" class="profSideLink" onclick="setView('players')">Players <span aria-hidden="true">→</span></button></div>
-      </aside></div>`;
+    h+=`<div class="profBody">${caseDna(p,st)}
+      <div class="profFanGrid"><div class="profFanCol">${caseNext(p,st,mine)}</div><div class="profFanCol">${caseSeason(st)}${caseBadges(st)}</div></div>
+      ${cases}</div>`;
   }
   h+=`</div></div>`;
   host.innerHTML=h;
   profileMountBackdrops(host);
-  if(!editing)balanceProfileColumns(host,p,st,mine);
+  if(!editing)balanceFanGrid(host);
   if(VIEW==='profile'&&typeof tagPageHead==='function')tagPageHead();
   if(editing&&PROFILE_EDIT_FOCUS){const el=host.querySelector(PROFILE_EDIT_FOCUS);if(el){el.focus();if(el.setSelectionRange&&typeof el.value==='string')el.setSelectionRange(el.value.length,el.value.length)}PROFILE_EDIT_FOCUS=''}
 }
 
-// Three short showcases leave the main column well above the sidebar. Rather
-// than a gap, the showcases the player did not pick fill it, most useful
-// first, until the two columns meet. Only on wide layouts, where they sit
-// side by side.
-function balanceProfileColumns(host,p,st,mine){
-  const main=host.querySelector('.profMain'),side=host.querySelector('.profSide');
-  if(!main||!side||getComputedStyle(host.querySelector('.profCols')).gridTemplateColumns.split(' ').length<2)return;
-  const chosen=new Set(p.showcases&&p.showcases.length?p.showcases:['record','form','badges']);
-  const html={record:()=>caseRecord(st),badges:()=>caseBadges(st),form:()=>caseForm(st),bracket:()=>caseBracket(st,mine)};
-  // Measured from the sidebar's own edges: its rows use display:contents on
-  // wide screens, so their boxes have no height of their own.
-  const sideContent=()=>side.lastElementChild.getBoundingClientRect().bottom-side.getBoundingClientRect().top+16;
-  const mainContent=()=>[...main.children].reduce((sum,el)=>sum+el.getBoundingClientRect().height,0)+14*(main.children.length-1);
-  // The other way round, the coming-soon card may move into the sidebar --
-  // kept there only if the columns end up closer than before.
-  const soon=main.querySelector('.profCase.soon');
-  if(soon&&mainContent()>sideContent()+60){
-    const gap=Math.abs(mainContent()-sideContent()),links=side.querySelector('.profSideLinks');
-    side.insertBefore(soon,links);
-    if(Math.abs(mainContent()-sideContent())>=gap)main.appendChild(soon);
+// The Trophy case sits under whichever of the two columns is shorter, so
+// neither ends far above the other (no empty space, owner's rule).
+function balanceFanGrid(host){
+  const grid=host.querySelector('.profFanGrid');
+  if(!grid||getComputedStyle(grid).gridTemplateColumns.split(' ').length<2)return;
+  const [left,right]=grid.children;
+  const movers=[...grid.querySelectorAll('.profCase.badges')];
+  grid.classList.remove('even');
+  if(!movers.length)return;
+  // Measure natural heights: the stretch that lines the columns up would
+  // otherwise make them read as equal.
+  grid.classList.add('measuring');
+  const height=col=>[...col.children].reduce((sum,el)=>sum+el.getBoundingClientRect().height,0)+14*Math.max(0,col.children.length-1);
+  // Every placement of the movable cases (at most four); keep the closest.
+  let best=null;
+  for(let mask=0;mask<1<<movers.length;mask++){
+    movers.forEach((el,k)=>(mask>>k&1?left:right).appendChild(el));
+    const gap=Math.abs(height(left)-height(right));
+    if(!best||gap<best.gap)best={gap,mask};
   }
-  // Sections the player switched off stay off (1216Z): until then they were
-  // added back here to fill the column, so a switch looked broken.
-  // A long main column hands its short showcases to the sidebar, from the
-  // bottom, while that brings the columns closer (Build 1217J: with every
-  // section on, the main column ran twice the sidebar's height). A pair left
-  // with one case unwraps, so no case sits at half width beside a gap.
-  const links=side.querySelector('.profSideLinks');
-  const movable=()=>[...main.querySelectorAll('.profCase.rivalry,.profCase.scout,.profCase.career,.profCase.calls,.profCase.memories,.profCase.ring,.profCase.record,.profCase.form')].reverse();
-  for(const c of movable()){
-    const gap=mainContent()-sideContent();
-    if(gap<120)break;
-    const pair=c.parentElement.classList.contains('profPair')?c.parentElement:null;
-    const parent=c.parentElement,home=c.nextSibling;
-    let partner=null;
-    side.insertBefore(c,links);
-    if(pair&&pair.children.length===1){partner=pair.firstElementChild;pair.replaceWith(partner)}
-    if(Math.abs(mainContent()-sideContent())<gap)continue;
-    // Worse: put everything back as it was and stop.
-    if(partner){partner.replaceWith(pair);pair.appendChild(partner)}
-    parent.insertBefore(c,home&&home.parentElement===parent?home:null);
-    break;
-  }
+  movers.forEach((el,k)=>(best.mask>>k&1?left:right).appendChild(el));
+  grid.classList.remove('measuring');
+  // Close enough to end together: the shorter column's last block takes up
+  // the difference with its content centred, never a tall empty box.
+  grid.classList.toggle('even',Math.abs(height(left)-height(right))<=60);
 }
 
-// The column balance moves cases into the sidebar only while the columns sit
-// side by side. Crossing that width re-lays the page out, so a case moved at
-// desktop width never lands in the narrow layout's sidebar grid (1217L).
+// The trophy case moves between the two columns only while they sit side by
+// side. Crossing that width re-lays the page out (1217L, 1217O).
 (function(){
   if(typeof window==='undefined'||!window.matchMedia)return;
   const mq=window.matchMedia('(max-width:1100px)');
-  const relayout=()=>{if(typeof VIEW!=='undefined'&&VIEW==='profile'&&!PROFILE_EDIT&&document.querySelector('.profCols'))renderProfile(true)};
+  const relayout=()=>{if(typeof VIEW!=='undefined'&&VIEW==='profile'&&!PROFILE_EDIT&&document.querySelector('.profFanGrid'))renderProfile(true)};
   if(mq.addEventListener)mq.addEventListener('change',relayout);else if(mq.addListener)mq.addListener(relayout);
 })();
 
@@ -866,11 +846,13 @@ function profileEditSlot(key,slot,value,max){
 // top five until it was also picked as a showcase. Shown ones first, in order.
 function profileSectionsHTML(e){
   const level=Number(PROFILE_ME?.stats?.level?.level)||0;
-  const on=(e.showcases||[]).filter(id=>PROFILE_SHOWCASES[id]&&!profileShowcaseLock(id,level));
-  const off=Object.keys(PROFILE_SHOWCASES).filter(id=>!on.includes(id)&&!profileShowcaseLock(id,level));
+  // The fan card's fixed parts (next game, Fan DNA, This season, trophies)
+  // always show, so only the extras have switches.
+  const on=(e.showcases||[]).filter(id=>PROFILE_SHOWCASES[id]&&!PROFILE_CORE_CASES.has(id)&&!profileShowcaseLock(id,level));
+  const off=Object.keys(PROFILE_SHOWCASES).filter(id=>!on.includes(id)&&!PROFILE_CORE_CASES.has(id)&&!profileShowcaseLock(id,level));
   // Locked showcases show dimmed with the level that opens them, lowest first,
   // so players see what is coming as they climb.
-  const locked=Object.keys(PROFILE_SHOWCASES).filter(id=>profileShowcaseLock(id,level)).sort((a,b)=>PROFILE_SHOWCASE_LEVELS[a]-PROFILE_SHOWCASE_LEVELS[b]);
+  const locked=Object.keys(PROFILE_SHOWCASES).filter(id=>!PROFILE_CORE_CASES.has(id)&&profileShowcaseLock(id,level)).sort((a,b)=>PROFILE_SHOWCASE_LEVELS[a]-PROFILE_SHOWCASE_LEVELS[b]);
   const lockedRow=id=>`<li class="profSection locked"><span class="profSwitch"><input type="checkbox" disabled aria-label="${esc(PROFILE_SHOWCASES[id])}, opens at level ${PROFILE_SHOWCASE_LEVELS[id]}"><i aria-hidden="true"></i>${esc(PROFILE_SHOWCASES[id])}</span><span class="profSectionLvl">LVL ${PROFILE_SHOWCASE_LEVELS[id]}</span></li>`;
   const row=(id,i)=>{
     const shown=i>=0;
