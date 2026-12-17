@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZM",
+  "tag": "Fix",
+  "title": "A narrower game view",
+  "items": [
+   "The expanded game view is now at most 900 pixels wide, so the head-to-head rows no longer stretch across a wide screen."
+  ]
+ },
+ {
   "date": "Build 1216ZL",
   "tag": "Fix",
   "title": "Your team without the lines",

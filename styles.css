@@ -4655,3 +4655,6 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 #view-home .homeYourTeam .homeYourTile{box-shadow:none;padding:4px 0}
 #view-home .homeYourTeam .homeYourStory>p,#view-home .homeYourTeam .homeYourStory>ul>li{border-left:0}
 #view-home .homeYourTeam .homeRootRow{border:0;background:var(--bg2)}
+/* Expanded game view: 1,210px on a wide screen spread each row of the head to
+   head across the whole display (owner, 2026-12-16: "too wide"). */
+.matchModal .matchSheet.modernMatchSheet{width:min(900px,calc(100vw - 30px))!important;max-width:900px}
