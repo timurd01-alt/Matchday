@@ -882,6 +882,9 @@ async function players(db) {
   };
 }
 
+// POST actions that only read the caller's own data (see the rate limits).
+export const OWN_READS = new Set(["profile-mine", "session", "bracket-mine"]);
+
 export default async function handler(req, res) {
   setHeaders(req, res);
   if (req.method === "OPTIONS") return res.status(204).end();
@@ -903,11 +906,16 @@ export default async function handler(req, res) {
     // with a lower ceiling for writes, so the page's own background reads
     // (consensus, activity and the leaderboard, every minute) used up the
     // budget and every pick after that was refused with "daily limit reached".
-    const ipKey = `ip:${opaqueKey(requestIp(req))}:${req.method === "GET" ? "read" : "write"}`;
-    if (!await consumeLimit(db, ipKey, 60000, req.method === "GET" ? 120 : 30)) {
+    // Reading your own profile, session or bracket is a POST only because it
+    // carries the device id; it changes nothing, so it counts as a read. As a
+    // write it spent the connection's 500-a-day allowance and the owner's own
+    // profile showed "daily limit reached" (2026-12-17).
+    const reads = req.method === "GET" || OWN_READS.has(String(req.query.action || ""));
+    const ipKey = `ip:${opaqueKey(requestIp(req))}:${reads ? "read" : "write"}`;
+    if (!await consumeLimit(db, ipKey, 60000, reads ? 120 : 30)) {
       return res.status(429).json({ ok: false, error: "slow down" });
     }
-    if (!await consumeLimit(db, `${ipKey}:day`, 86400000, req.method === "GET" ? 5000 : 500)) {
+    if (!await consumeLimit(db, `${ipKey}:day`, 86400000, reads ? 5000 : 500)) {
       return res.status(429).json({ ok: false, error: "daily limit reached" });
     }
     // The retention sweep rides on the same durable counter the rate limiter
@@ -963,7 +971,7 @@ export default async function handler(req, res) {
     // Reading your own profile or session never spends the daily allowance:
     // a busy day of edits used it up and the owner's profile then refused to
     // load until the next day (2026-12-16). The per-minute guard above stays.
-    const readOnly = action === "profile-mine" || action === "session";
+    const readOnly = OWN_READS.has(action);
     if (DEVICE_RE.test(deviceId) && !readOnly && !await consumeLimit(db, `device:${opaqueKey(deviceId)}:day`, 86400000, 100)) {
       return res.status(429).json({ ok: false, error: "daily limit reached" });
     }

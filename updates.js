@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217N",
+  "tag": "Fix",
+  "title": "Your profile no longer hits the daily limit",
+  "items": [
+   "Opening your own profile counted against the daily allowance for changes, so after a busy day it showed \"daily limit reached\" instead of loading.",
+   "Opening your profile, checking your sign-in and loading your bracket now count as reading, which has a much larger allowance."
+  ]
+ },
+ {
   "date": "Build 1217M",
   "tag": "Fix",
   "title": "Cleaner profile layout",
