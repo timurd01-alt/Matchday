@@ -1915,7 +1915,7 @@ renderGroups=function(){
     // Thirteen columns cannot share a phone's width; phones scroll sideways.
     if(!table.parentElement.classList.contains('confScroll')){const w=document.createElement('div');w.className='confScroll';table.before(w);w.appendChild(table)}
   });
-  document.querySelectorAll('#view-groups .gtable:not(.officialPollTable) th:nth-child(2)').forEach(th=>{
+  document.querySelectorAll('#view-groups .gtable:not(.officialPollTable):not([data-rating-last]) th:nth-child(2)').forEach(th=>{
     th.textContent='Rating · SoS';
     th.title='Opponent-adjusted scoring margin, with the strength of schedule it was earned against.';
   });
@@ -1926,7 +1926,7 @@ renderGroups=function(){
   const bySos={};(table?.rankings||[]).forEach(r=>{if(Number.isFinite(Number(r.sos)))bySos[teamKey(r.name)]=Number(r.sos)});
   document.querySelectorAll('#view-groups .gtable:not(.officialPollTable) tbody tr').forEach(tr=>{
     const name=tr.querySelector('.gteam')?.dataset.team||'';
-    const cell=tr.children[1];
+    const cell=tr.closest('table')?.dataset.ratingLast?tr.querySelector('.ratingCol'):tr.children[1];
     // Standings rows carry the short school name ("Wake Forest"), the ratings
     // the full one, so an exact key alone left every SoS tag off.
     let sos=bySos[teamKey(name)];
@@ -1935,6 +1935,20 @@ renderGroups=function(){
       const tag=document.createElement('i');
       tag.className='sosTag';tag.textContent='SoS '+sos.toFixed(2);
       cell.appendChild(tag);
+    }
+  });
+  // Standings lead with the standings (owner, 2026-12-16: "this should be
+  // about standings"): the rating column moves to the end of each row, and a
+  // column with no value for any team (rebounds and assists before the
+  // provider fills them) is dropped instead of showing a row of dashes.
+  document.querySelectorAll('#view-groups .gtable:not(.officialPollTable):not([data-rating-last])').forEach(t=>{
+    t.dataset.ratingLast='1';
+    t.querySelectorAll('tr').forEach(tr=>{const c=tr.children[1];if(c){c.classList.add('ratingCol');tr.appendChild(c)}});
+    const rows=[...t.querySelectorAll('tbody tr')];if(!rows.length)return;
+    const heads=[...(t.querySelector('thead tr')?.children||[])];
+    for(let i=heads.length-1;i>0;i--){
+      const empty=rows.every(tr=>{const v=(tr.children[i]?.textContent||'').trim();return !v||v==='—'||v==='-'});
+      if(empty){heads[i].remove();rows.forEach(tr=>tr.children[i]?.remove())}
     }
   });
   // Order is fixed: the model's power rating first, the CFP committee

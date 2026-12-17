@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZG",
+  "tag": "Standings",
+  "title": "Standings lead with the standings",
+  "items": [
+   "Conference, non-conference and overall records now come first in every Standings table, with Rating and schedule strength moved to the last column.",
+   "Columns with nothing in them yet, like rebounds and assists per game, are left out instead of showing a row of dashes."
+  ]
+ },
+ {
   "date": "Build 1216ZF",
   "tag": "Fix",
   "title": "Your team: no empty half box",
