@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217B",
+  "tag": "Fix",
+  "title": "Your profile always loads; 50 recent results",
+  "items": [
+   "Opening your own profile no longer counts toward the daily request allowance, which a busy day of edits could use up and leave the profile refusing to load until the next day. If it ever fails, the page now says why.",
+   "Scorecard: Recent results now holds the latest 50 graded picks, eight shown first, with View all for the rest."
+  ]
+ },
+ {
   "date": "Build 1217A",
   "tag": "Fix",
   "title": "Bowl slate kept on every deploy",

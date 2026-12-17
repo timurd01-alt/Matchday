@@ -90,7 +90,7 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
         recent = panels[panels.index("function _scRecent(rows)"):panels.index("function renderScore()")]
         self.assertIn("['win','loss'].includes", recent)
-        self.assertIn("graded.slice(0,10)", recent)
+        self.assertIn("graded.slice(0,50)", recent)
 
     def test_ap_poll_is_separate_and_drives_the_cfp_projection(self):
         builder = (ROOT / "pipeline" / "build_cfb_snapshot.py").read_text(encoding="utf-8")
