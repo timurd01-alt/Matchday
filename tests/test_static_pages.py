@@ -326,7 +326,7 @@ class Wiring(unittest.TestCase):
         # sitemap, which build_static_pages.py extends at deploy.
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertNotIn('<footer class="siteFoot">', html)
-        want = ["roadmap.html", "qa.html", "legal.html", "https://www.tiktok.com/@matchdayterminal"]
+        want = ["roadmap.html", "qa.html", "legal.html", "https://x.com/MatchdayTRM"]
         for start in ('<nav class="utilLinks"', '<div class="navSite"'):
             block = html[html.index(start):]
             block = block[:block.index("</nav>" if start.startswith("<nav") else "</div>")]
