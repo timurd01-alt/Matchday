@@ -1,14 +1,24 @@
 {
-  "name": "Matchday Analysis",
+  "name": "Matchday Terminal",
   "short_name": "Matchday",
-  "description": "Free college football and basketball research for fans: ratings, win probabilities and a publicly graded pick record.",
+  "description": "A free fan community for college football and men's basketball: ratings, predictions, research, Pick 'Em and brackets.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#070a0f",
   "theme_color": "#3ad17a",
   "icons": [
-    { "src": "./icon-180.png?v=3", "sizes": "180x180", "type": "image/png", "purpose": "any maskable" },
-    { "src": "./icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "./icon-180.png?v=3",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }

@@ -1014,8 +1014,9 @@ def _sport_pages(site: Site, sport: Sport, generated: str) -> None:
     site.write(
         f"{sport.path}/",
         title=f"{label}: {season} power ratings, predictions and graded picks",
-        description=(f"Free {label.lower()} research: power ratings for {len(sport.teams)} teams, a win probability "
-                     f"for every upcoming game, and every locked pick graded in public."),
+        description=(f"Free {label.lower()} ratings, predictions and research for fans: power ratings for "
+                     f"{len(sport.teams)} teams, a win probability for every upcoming game, every locked pick "
+                     f"graded in public, and Pick 'Em against other fans."),
         crumbs=[(label, f"{sport.path}/")], heading=label, tag=f"{season} ratings · predictions",
         body=body, lastmod=generated[:10], changefreq="hourly", priority="0.9", app=sport.app,
     )

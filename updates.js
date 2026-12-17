@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZC",
+  "tag": "Site",
+  "title": "Search listings describe the whole site",
+  "items": [
+   "The site's title and description in search results and link previews now cover the community side, Pick 'Em, brackets and fan profiles, as well as ratings, predictions and research.",
+   "The football and basketball pages describe Pick 'Em too, and the installed app is now named Matchday Terminal."
+  ]
+ },
+ {
   "date": "Build 1216ZB",
   "tag": "Site",
   "title": "Legal is now Terms & Privacy, without sign-in",
