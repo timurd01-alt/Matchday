@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZU",
+  "tag": "Design",
+  "title": "My top 5 as ranked cards",
+  "items": [
+   "My top 5 on profiles shows each team as a card in its colours, with its rank and short name, filling the row however many teams are listed."
+  ]
+ },
+ {
   "date": "Build 1216ZT",
   "tag": "Design",
   "title": "Your team: the next game on top",
