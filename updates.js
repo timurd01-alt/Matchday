@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZP",
+  "tag": "Design",
+  "title": "Your team, rebuilt as one headline and two lists",
+  "items": [
+   "Your team on Home now opens with one headline: the rating move and the week's result.",
+   "Below it, two plain lists replace the boxes: the team's numbers, and the games that bear on it, each with its chance and why it matters. Tap a game to open it."
+  ]
+ },
+ {
   "date": "Build 1216ZO",
   "tag": "Feature",
   "title": "Unlockable frames, glows and backdrops",
