@@ -1322,7 +1322,7 @@ function spotlightSlideHTML(s,i,n){
   return `<div class="spotCopy"><p class="spotKicker">${s.kicker}</p><h2 class="spotTitle">${s.title}</h2><p class="spotLead">${s.lead}</p>
     <div class="spotActions">${s.actions.map(([label,view],k)=>`<button type="button" class="spotBtn${k?' ghost':''}" ${!k&&s.game?`${spotGameAttrs(s.game)} onclick="spotlightOpenGame(this.dataset)"`:`onclick="spotlightGo('${s.sport}','${view}')"`}>${esc(label)}${k?'':' <span aria-hidden="true">→</span>'}</button>`).join('')}</div></div>${s.panel}`;
 }
-const SPOT_H1=`<h1 class="srOnly">Matchday Terminal: college football and basketball predictions and research</h1>`;
+const SPOT_H1=`<h1 class="srOnly">Matchday Terminal, a free community for college football and basketball fans: predictions, research and Pick 'Em</h1>`;
 function spotlightHTML(){
   // Not loaded yet: hold the banner's space so Home does not jump when it
   // arrives. Failed or empty: no banner at all, the week below leads.
