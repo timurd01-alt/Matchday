@@ -343,12 +343,33 @@ jobs:
           fi
 
 
+      # Research's results panels and Pick 'Em grading read the season's finals
+      # from the private game archive (team-form-history.js). Only the finals
+      # job keeps that archive; without this read-only restore every hourly
+      # deploy published an empty file over it (2026-12-16). Never saved here.
+      - name: Restore the private game archive (read only)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: archive
+          key: matchday-private-archive-${{ github.run_id }}
+          restore-keys: matchday-private-archive-
+
       - name: Assemble public site (curated allowlist only)
         run: |
           rm -f config_keys.py
           mkdir -p _site
           # team-form-history.js supplies all archived current-season finals.
           python pipeline/build_team_form.py _site
+          # Never publish an empty finals file over a full one: keep the live copy.
+          python - <<'PY'
+          import json, pathlib, urllib.request
+          built = json.loads(pathlib.Path('_site/team-form-history.json').read_text(encoding='utf-8'))
+          if not any(built.values()):
+              for name in ('team-form-history.js', 'team-form-history.json'):
+                  body = urllib.request.urlopen('https://matchdayterminal.com/' + name, timeout=30).read()
+                  pathlib.Path('_site', name).write_bytes(body)
+              print('::warning::archive empty in this run; kept the published team form')
+          PY
           cp index.html styles.css bracketology.css profile.css research-signals.css article-links.js translations.js updates.js legal.html qa.html roadmap.html manifest.json _site/
           cp robots.txt sitemap.xml _site/
           cp cfp_field_ncaaf.json _site/

@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZZ",
+  "tag": "Fix",
+  "title": "Research results panels are back",
+  "items": [
+   "Luck, Close games, Quality wins, Consistency and Poll vs rating went missing after the hourly refresh restarted: it published the season's finals file empty. It now reads the same private game archive as the finals job, and never publishes an empty file over a full one."
+  ]
+ },
+ {
   "date": "Build 1216ZY",
   "tag": "Fix",
   "title": "Profiles load through a brief outage",
