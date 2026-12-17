@@ -182,7 +182,7 @@ async function loadProfile(){
   PROFILE_LOADING='';
   if(d&&d.ok&&d.profile){
     PROFILE_SHOWN=d.profile;
-    if(!PROFILE_PID){PROFILE_ME=d.profile;rememberProfileIdentity(d.profile);PROFILE_RECOVERY_AT=d.recoveryAt||null;PROFILE_PICTURES_WAITING=d.picturesWaiting||0}
+    if(!PROFILE_PID){PROFILE_ME=d.profile;PROFILE_PINNABLE=Array.isArray(d.pinnable)?d.pinnable:[];rememberProfileIdentity(d.profile);PROFILE_RECOVERY_AT=d.recoveryAt||null;PROFILE_PICTURES_WAITING=d.picturesWaiting||0}
   }else PROFILE_FAILED=key;
   // Never redraw under someone typing a name or a code; those redraw themselves.
   // (The recovery panel can be opened before the profile arrives: draw then.)
@@ -651,13 +651,19 @@ function profileEditAutoShow(id){
   if(PROFILE_EDIT&&!(PROFILE_EDIT.showcases||[]).includes(id))PROFILE_EDIT.showcases=[...(PROFILE_EDIT.showcases||[]),id].slice(0,PROFILE_SHOWCASE_MAX);
 }
 // Pins come from this browser's own Pick 'Em picks; the server checks each one.
+let PROFILE_PINNABLE=[];   // the owner's picks as the server holds them (1216ZE)
 function profilePinOptions(current){
   let picks={};
   try{picks=(typeof btmLoad==='function'?btmLoad().picks:null)||{}}catch(e){}
-  const out=[];
+  const out=[],seen=new Set();
+  for(const o of PROFILE_PINNABLE||[]){
+    if(!o||!o.value||seen.has(o.value))continue;seen.add(o.value);
+    out.push({value:o.value,label:o.label,ts:Number(o.kickoff)||0});
+  }
   for(const [id,x] of Object.entries(picks)){
     const comp=x?.comp||'';if(!/^ncaa[fm]$/.test(comp)||!x.home||!x.away)continue;
-    out.push({value:`${comp}:${id}`,label:`${x.away} at ${x.home}`,ts:Number(x.ts)||0});
+    const value=`${comp}:${id}`;if(seen.has(value))continue;seen.add(value);
+    out.push({value,label:`${x.away} at ${x.home}`,ts:Number(x.ts)||0});
   }
   out.sort((a,b)=>b.ts-a.ts);
   if(current&&!out.some(o=>o.value===current))out.unshift({value:current,label:'Your pinned pick'});

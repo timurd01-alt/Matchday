@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZE",
+  "tag": "Fix",
+  "title": "Pick of the week lists all your picks; more sports on the Roadmap",
+  "items": [
+   "The Pick of the week menu in Edit profile now lists every pick you've made, not only the ones saved in this browser, so picks from another device or brought back with a recovery code can be pinned.",
+   "The Roadmap now names women's college basketball as the next sport, and soccer among the sports after it."
+  ]
+ },
+ {
   "date": "Build 1216ZD",
   "tag": "Fix",
   "title": "Edit profile: room above every heading",

@@ -575,7 +575,24 @@ async function ownProfile(db, body) {
   // Only the owner learns whether a recovery code exists, and only when it
   // was made: the code itself is stored as a hash and cannot be shown again.
   const recoveryAt = await recoveryMadeAt(db, owner.ownerId);
-  return { status: 200, payload: { ok: true, ...await ownProfileView(db, profile, owner.handle, stats), recoveryAt } };
+  return { status: 200, payload: { ok: true, ...await ownProfileView(db, profile, owner.handle, stats), recoveryAt,
+    pinnable: await pinnablePicks(db, owner.ownerId) } };
+}
+
+// The owner's own picks, newest first, for the Pick of the week menu. Read
+// from the server so a pick made in another browser, or brought back with a
+// recovery code, can be pinned too (1216ZE: the menu read this browser only).
+async function pinnablePicks(db, ownerId) {
+  try {
+    const rows = (await db.query(
+      `SELECT comp, match_id, home, away, kickoff FROM verified_picks
+        WHERE device_id=$1 AND home IS NOT NULL AND away IS NOT NULL
+        ORDER BY kickoff DESC LIMIT 40`, [ownerId])).rows;
+    return rows.map((r) => ({ value: `${r.comp}:${r.match_id}`, label: `${r.away} at ${r.home}`, kickoff: Number(r.kickoff) || 0 }));
+  } catch (error) {
+    console.error("pinnable picks skipped", error?.code || error);
+    return [];
+  }
 }
 
 // The owner's own view: a picture still waiting for approval comes inline,

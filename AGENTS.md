@@ -5,7 +5,7 @@ basketball only. **Every pick, probability, power rating and scorecard comes fro
 the TRDLab engine** (Python package `trdlab`) through
 `trdlab_picks.json` (see below); Matchday
 itself no longer forecasts. Soccer, NFL, NBA, MLB and NHL were removed
-entirely on 2026-09-13; do not reintroduce them. Static JS/HTML/CSS
+entirely on 2026-09-13; do not reintroduce them (the owner listed women's basketball and soccer as future sports on the Roadmap on 2026-12-16: a new sport is the owner's call, built fresh). Static JS/HTML/CSS
 frontend on GitHub Pages, a small Vercel API (`api/`) for community picks, and
 provider data cached to JSON by the hourly workflow.
 
