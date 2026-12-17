@@ -378,3 +378,11 @@ button.profBadge{font:inherit;cursor:pointer}
 .profCall b{font-size:var(--fs-md)}
 .profCall em{font-style:normal;font-size:var(--fs-xs);color:var(--muted)}
 @media(max-width:640px){.profSections,.profCalls{grid-template-columns:minmax(0,1fr)}}
+/* Editor rhythm (owner, 2026-12-16: "the subheaders are too close"): every
+   field label gets the same room above it, and My top 5, Sections and Badges
+   line up with the fields above instead of sitting 16px further left. */
+.profEditCol{gap:22px}
+.profField{gap:8px}
+.profEditWide{gap:22px;padding:6px 16px 22px}
+.profEditor>.profBadgePick{padding-top:0}
+.profSlots.two:has(>.profField){row-gap:22px}

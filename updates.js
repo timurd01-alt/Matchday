@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZD",
+  "tag": "Fix",
+  "title": "Edit profile: room above every heading",
+  "items": [
+   "Every heading in Edit profile has the same space above it, including Badges, which sat right against the section switches.",
+   "My top 5 and Sections on your profile line up with the fields above them."
+  ]
+ },
+ {
   "date": "Build 1216ZC",
   "tag": "Site",
   "title": "Search listings describe the whole site",
