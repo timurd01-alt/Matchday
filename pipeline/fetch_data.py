@@ -188,14 +188,19 @@ _NEWS_CACHE = {"t": 0.0, "data": []}
 NEWS_CACHE_MIN = 20
 NEWS_MAX_AGE_DAYS = 7
 NEWS_FUTURE_TOLERANCE_HOURS = 24
-COLLEGE_CACHE_MIN = 480  # eight-hour cache keeps both college feeds within a shared free-key quota
+# Once a day (2026-12-16, owner): CFBD and CBBD share one 1,000-call month,
+# and with 295 calls left for the last 15 days of December the 8-hour cadence
+# (about 26 calls a day for the two sports) would have run it dry. Final scores
+# still arrive every 3 hours from confirmed_finals.py, and market prices from
+# The Odds API's separate quota, so a daily schedule refresh loses nothing.
+COLLEGE_CACHE_MIN = 1440
 # Season player-stats leaders pull the *whole* field in one request (no
 # per-team looping -- see CollegeFootballDataAdapter.leaders() /
 # CollegeBasketballDataAdapter.leaders()), so it's cheap in call count but
 # expensive in bytes (CFBD's is tens of MB). Player totals move slowly
 # within a season, so this rides a much longer cache than the schedule
 # bundle rather than refetching on the bundle's 8-hour cadence.
-COLLEGE_LEADERS_CACHE_MIN = 1440  # 24 hours
+COLLEGE_LEADERS_CACHE_MIN = 2880  # 48 hours
 NEWS_TERMS = {"NCAAF": "college football", "NCAAM": "men's college basketball"}
 NEWS_RELEVANCE = {
     "NCAAF": "college_football ncaa cfp bowl heisman alabama georgia ohio_state michigan notre_dame oregon texas usc lsu clemson penn_state florida_state tennessee oklahoma auburn hurricanes",
