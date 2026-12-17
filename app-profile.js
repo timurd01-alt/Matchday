@@ -595,12 +595,19 @@ function profileEditShowcase(slot,value){
   PROFILE_EDIT.showcases=list.filter((v,i)=>v&&list.indexOf(v)===i).slice(0,PROFILE_SHOWCASE_MAX);
   renderProfile(true);
 }
-// Taglines and the top five are ordered slots: a value picked twice moves.
+// Taglines and the top five are ordered slots. A slot keeps its place while
+// editing (picking #3 first leaves #1 and #2 open; the server closes the gaps
+// on save), and a value picked in a second slot moves there. Until 1216Y the
+// list closed up on every pick, so #3 jumped to #1 and the next pick there
+// replaced it.
 function profileEditSlot(key,slot,value,max){
   if(!PROFILE_EDIT)return;
-  const list=[...(PROFILE_EDIT[key]||[])];
-  list[slot]=value;
-  PROFILE_EDIT[key]=list.filter((v,i)=>v&&v!=='none'&&list.indexOf(v)===i).slice(0,max);
+  const v=value&&value!=='none'?value:'';
+  const list=Array.from({length:max},(_,i)=>(PROFILE_EDIT[key]||[])[i]||'');
+  if(v)for(let i=0;i<max;i++)if(list[i]===v)list[i]='';
+  list[slot]=v;
+  let end=list.length;while(end&&!list[end-1])end--;
+  PROFILE_EDIT[key]=list.slice(0,end);
   if(key==='taglines')PROFILE_EDIT.tagline=PROFILE_EDIT.taglines[0]||'none';
   if(PROFILE_EDIT_ERR?.field===key)PROFILE_EDIT_ERR=null;
   renderProfile(true);
