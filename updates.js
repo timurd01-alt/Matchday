@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZS",
+  "tag": "Fix",
+  "title": "Backdrop preview no longer covers your picture",
+  "items": [
+   "In the full-size picker, the drawn backdrop now sits behind your picture and name."
+  ]
+ },
+ {
   "date": "Build 1216ZR",
   "tag": "Fix",
   "title": "Bowl games stay listed",
