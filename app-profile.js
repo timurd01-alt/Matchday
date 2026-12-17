@@ -30,7 +30,8 @@ const PROFILE_NEON_COLORS={lime:'Lime',sky:'Sky',coral:'Coral',violet:'Violet',g
 // which is the one that counts. Anything not listed is free.
 const PROFILE_RATE_MIN=25;
 const PROFILE_UNLOCKS={'frame:silver':{level:2},'frame:bronze':{level:3},'frame:carbon':{level:5},'frame:ruby':{level:8},'frame:emerald':{level:10},'frame:holo':{rate:60},
-  'glow:orange':{level:2},'glow:pink':{level:3},'glow:crimson':{level:5},'glow:teal':{level:7},'glow:white':{rate:60},'glow:rainbow':{level:15,rate:60},
+  'glow:orange':{level:2},'glow:pink':{level:3},'glow:crimson':{level:5},'glow:teal':{level:7},'glow:white':{rate:60},'glow:rainbow':{level:20,rate:65,picks:100},
+  'frame:ember':{level:4},'frame:pixel':{level:6},'glow:violet':{level:4},'glow:gold':{level:6},'backdrop:dusk':{level:5},'backdrop:frost':{level:7},'backdrop:sunset':{rate:55},
   'backdrop:varsity':{level:3},'backdrop:alpine':{level:4},'backdrop:rafters':{level:6},'backdrop:abovenet':{level:8},'backdrop:lastsecond':{rate:60}};
 // Short label of what still has to happen, or '' when the item is open. What
 // the player already wears stays open.
@@ -40,10 +41,11 @@ function profileLock(key){
   if(worn)return '';
   const st=own.stats||{},level=Number(st.level?.level)||0,g=Number(st.graded)||0,h=Number(st.hits)||0;
   if(rule.level&&level<rule.level)return `Level ${rule.level}`;
+  if(rule.picks&&g<rule.picks)return `${rule.picks} picks`;
   if(rule.rate&&(g<PROFILE_RATE_MIN||h*100/g<rule.rate))return `${rule.rate}% right`;
   return '';
 }
-function profileLockTip(key){const r=PROFILE_UNLOCKS[key]||{};return [r.level?`reach level ${r.level}`:'',r.rate?`get ${r.rate}% of your picks right (at least ${PROFILE_RATE_MIN} graded)`:''].filter(Boolean).join(' and ').replace(/^./,c=>c.toUpperCase())+' to unlock'}
+function profileLockTip(key){const r=PROFILE_UNLOCKS[key]||{};return [r.level?`reach level ${r.level}`:'',r.picks?`have ${r.picks} graded picks`:'',r.rate?`get ${r.rate}% of your picks right (at least ${PROFILE_RATE_MIN} graded)`:''].filter(Boolean).join(' and ').replace(/^./,c=>c.toUpperCase())+' to unlock'}
 function profileFrameParts(frame){
   const m=/^neon-([a-z]+)$/.exec(String(frame||''));
   if(m&&PROFILE_NEON_COLORS[m[1]]&&m[1]!=='lime')return {base:'neon',color:m[1]};
@@ -845,7 +847,7 @@ function profileEditorHTML(base){
   const glR={label:id=>PROFILE_NEON_COLORS[id],html:id=>`<span class="profGlowDot nc-${esc(id)}"></span>`};
   const glows=profileChoiceGrid('neonColor',PROFILE_NEON_COLORS,fp.base==='neon'?fp.color:'',glR,7,4);
   const bdR={label:id=>PROFILE_BACKDROPS[id],html:id=>`<span class="profSwatch bd-${esc(id)}"${id==='team'&&preview.team&&typeof teamColors==='function'&&teamColors(preview.team)?` style="--tb:${esc(teamColors(preview.team).bg)}"`:''}></span>`};
-  const backdrops=profileChoiceGrid('backdrop',PROFILE_BACKDROPS,e.backdrop,bdR,5,3);
+  const backdrops=profileChoiceGrid('backdrop',PROFILE_BACKDROPS,e.backdrop,bdR,6,3);
   const sheet=profileSheetHTML(base,{
     avatar:()=>profileChoiceGrid('avatar',PROFILE_ART_AVATARS,e.avatar,avR,6,4,true),
     frame:()=>profileChoiceGrid('frame',PROFILE_FRAMES,fp.base,frR,7,4,true),
@@ -859,24 +861,24 @@ function profileEditorHTML(base){
         <label class="profField"><span>Name</span><input id="profNameInput" type="text" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(e.name)}" placeholder="${esc(base.handle||'Your name')}" oninput="profileNameInput(this)" onkeydown="if(event.key==='Enter')saveProfileEdit()"></label>
         <p id="profNameErr" class="profErr" role="alert"${shapeErr?'':' hidden'}>${esc(shapeErr)}</p>${err.field==='name'&&!shapeErr?fieldErr('name'):''}
         <p class="profHint">Leave empty to go by ${esc(base.handle||'your assigned name')}.</p>
-        <label class="profField"><span>Description <small id="profBioCount">${(e.bio||'').length}/${PROFILE_BIO_MAX}</small></span><textarea id="profBioInput" rows="2" maxlength="${PROFILE_BIO_MAX}" spellcheck="true" placeholder="A line about you as a fan" oninput="profileBioInput(this)">${esc(e.bio||'')}</textarea></label>${fieldErr('bio')}
+        <label class="profField"><span>Description <small id="profBioCount">${(e.bio||'').length}/${PROFILE_BIO_MAX}</small></span><textarea id="profBioInput" rows="4" maxlength="${PROFILE_BIO_MAX}" spellcheck="true" placeholder="A line about you as a fan" oninput="profileBioInput(this)">${esc(e.bio||'')}</textarea></label>${fieldErr('bio')}
         <div class="profSlots ${e.homeCountry==='US'?'two':'one'}"><label class="profField"><span>Country</span><select onchange="profileEditHome(this.value,'')"><option value="">None</option>${profileCountryOptions().map(([c,n])=>`<option value="${esc(c)}"${e.homeCountry===c?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
         ${e.homeCountry==='US'?`<label class="profField"><span>State</span><select onchange="profileEditHome('US',this.value)"><option value="">None</option>${Object.entries(PROFILE_US_STATES).map(([c,n])=>`<option value="${esc(c)}"${e.homeRegion===c?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}</div>${fieldErr('home')}
         <div class="profSlots two"><label class="profField"><span>Favorite team</span><select onchange="profileEditSet('team',this.value)"><option value="">None</option>${teams.map(n=>`<option value="${esc(n)}"${e.team===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
         <label class="profField"><span>Rival</span><select onchange="profileEditSet('rival',this.value)"><option value="">None</option>${teams.filter(n=>n!==e.team).map(n=>`<option value="${esc(n)}"${e.rival===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>${fieldErr('team')}${fieldErr('rival')}
         <label class="profField"><span>Pick of the week</span><select onchange="profileEditSet('potw',this.value)"><option value="">None</option>${profilePinOptions(e.potw).map(o=>`<option value="${esc(o.value)}"${e.potw===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select></label>${fieldErr('potw')}
         <p class="profHint">Your side stays hidden from others until kickoff.</p>
-        ${profilePickerField('Backdrop','backdrop',PROFILE_BACKDROPS,backdrops)}
+        <div class="profField"><span>My top 5</span><div class="profSlots five">${[0,1,2,3,4].map(i=>`<select aria-label="Top five, number ${i+1}" onchange="profileEditSlot('topTeams',${i},this.value,PROFILE_TOP_MAX)"><option value="">${i+1}. None</option>${teams.map(n=>`<option value="${esc(n)}"${(e.topTeams||[])[i]===n?' selected':''}>${i+1}. ${esc(n)}</option>`).join('')}</select>`).join('')}</div></div>${fieldErr('topTeams')}
       </div>
       <div class="profEditCol">
         ${profilePictureField(base,e)}
         ${profilePickerField('Avatar','avatar',PROFILE_ART_AVATARS,avatars)}
         ${profilePickerField('Frame','frame',PROFILE_FRAMES,frames)}
         ${profilePickerField('Neon glow','neonColor',PROFILE_NEON_COLORS,glows)}
+        ${profilePickerField('Backdrop','backdrop',PROFILE_BACKDROPS,backdrops)}
       </div>
     </div>
     <div class="profEditWide">
-      <div class="profField"><span>My top 5</span><div class="profSlots five">${[0,1,2,3,4].map(i=>`<select aria-label="Top five, number ${i+1}" onchange="profileEditSlot('topTeams',${i},this.value,PROFILE_TOP_MAX)"><option value="">${i+1}. None</option>${teams.map(n=>`<option value="${esc(n)}"${(e.topTeams||[])[i]===n?' selected':''}>${i+1}. ${esc(n)}</option>`).join('')}</select>`).join('')}</div></div>${fieldErr('topTeams')}
       ${profileSectionsHTML(e)}
     </div>
     ${profileBadgePicker(base)}

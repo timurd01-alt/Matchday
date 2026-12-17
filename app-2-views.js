@@ -1346,12 +1346,12 @@ function rsModelMarketWatch(){
       // against "Kansas State Wildcats"); the row names the game's team.
       const team=[p.home,p.away].find(n=>n&&bbNameMatches(n,sel))||sel;
       return {selection:team,home:p.home,away:p.away,kickoff:p.kickoff,model_pct:model,market_pct:market,disagreement_points:model-market};
-    }).filter(c=>c&&!have.has(teamKey(c.selection))&&!isFeatured(c))
+    }).filter(c=>c&&!have.has(teamKey(c.selection))&&!isFeatured(c)&&(rsTeamOK(c.home)||rsTeamOK(c.away)))
       .sort((a,b)=>b.disagreement_points-a.disagreement_points);
     calls.push(...extra);
   }
   if(currentSportKey()==='ncaam'&&(calls.length<WATCH||!mixed())){
-    const upcoming=bbSportRows(MATCHDAY_TRDLAB_PICKS).filter(p=>Date.parse(p.kickoff)>Date.now()&&p.model_pct!=null&&!isFeatured(p));
+    const upcoming=bbSportRows(MATCHDAY_TRDLAB_PICKS).filter(p=>Date.parse(p.kickoff)>Date.now()&&p.model_pct!=null&&!isFeatured(p)&&(rsTeamOK(p.home)||rsTeamOK(p.away)));
     const key=p=>[teamKey(p.home),teamKey(p.away)].sort().join('|')+'|'+String(p.kickoff).slice(0,10);
     const seen=new Set(calls.map(key));
     const candidates=upcoming.map(p=>{
@@ -1404,7 +1404,16 @@ function rsModelMarketWatch(){
   const rest=(()=>{const all=sc?.record,a=vm.agreed_with_market,d=vm.disagreed_with_market;if(!all||!a||!d)return null;
     const w=Number(all.wins)-Number(a.wins||0)-Number(d.wins||0),l=Number(all.losses)-Number(a.losses||0)-Number(d.losses||0);
     return w>=0&&l>=0&&w+l>0?{wins:w,losses:l,picks:w+l,hit_rate_pct:100*w/(w+l)}:null})();
-  const hist=[['Agreed with market',vm.agreed_with_market],['Disagreed with market',vm.disagreed_with_market],['No market to compare',rest],['All picks',sc?.record]]
+  // Under a Research filter the record is recounted from the graded games of
+  // the filtered teams only, so this side follows the filter too.
+  let filtered=null;
+  if(rsTeamFilterOn()&&sc){
+    const rec=(sc.recent||[]).filter(r=>['win','loss'].includes(r.result)&&String(r.event_name||'').split(' at ').some(n=>n&&rsTeamOK(n.trim())));
+    const tally=f=>{const g=rec.filter(f),w=g.filter(r=>r.result==='win').length;return {wins:w,losses:g.length-w,picks:g.length,hit_rate_pct:g.length?100*w/g.length:0}};
+    const mk=r=>r.market_probability_pct==null?NaN:Number(r.market_probability_pct);
+    filtered=[['Agreed with market',tally(r=>mk(r)>=50)],['Disagreed with market',tally(r=>mk(r)<50)],['No market to compare',tally(r=>!Number.isFinite(mk(r)))],['All picks',tally(()=>true)]];
+  }
+  const hist=(filtered||[['Agreed with market',vm.agreed_with_market],['Disagreed with market',vm.disagreed_with_market],['No market to compare',rest],['All picks',sc?.record]])
     .filter(([,b])=>b&&b.picks).map(([l,b])=>bar(l,b)).join('');
   return `<section class="rsBlock rsSpan12">${rsTop('<span title="To watch and grade, not recommended bets.">Model–market watch</span>','live',esc(rsSeasonWeek()))}`
     +`<div class="rsSplit"${hist?'':' style="grid-template-columns:1fr"'}><div class="rsSplitMain">`
@@ -1527,6 +1536,27 @@ function rsMoversData(){
    renders and on resize, whole rows of the remaining longshots are shown
    while the block still fits that neighbour's natural height. Never fewer
    than eight; a block alone in its row (phones) keeps eight. */
+/* A chart keeps its shape, so a list beside it that runs longer left a blank
+   band under the chart (owner, 2026-12-16). Trim the list's trailing rows into
+   its View all until the two panels end level. Wide screens only. */
+function rsFitChartRows(){
+  if(innerWidth<1100)return;
+  document.querySelectorAll('#view-news .rsRow').forEach(row=>{
+    const kids=[...row.children];const chart=kids.find(b=>b.querySelector(':scope > .rsPlot'));
+    const list=kids.find(b=>b!==chart&&b.querySelector(':scope > ul, :scope > ol, :scope > .rsScrollX'));
+    if(!chart||!list||!list.querySelector('.rsMoreBtn'))return;
+    list.querySelectorAll('[data-rs-fit]').forEach(x=>{x.classList.remove('rsExtra');x.removeAttribute('data-rs-fit')});
+    const svg=chart.querySelector('.rsPlot svg');if(!svg)return;
+    const need=()=>{const vb=svg.viewBox.baseVal,w=svg.getBoundingClientRect().width;return vb&&vb.width?w*vb.height/vb.width:0};
+    // Height the chart panel wants: everything but the plot, plus the drawn plot.
+    const plot=chart.querySelector(':scope > .rsPlot');
+    const want=chart.getBoundingClientRect().height-plot.getBoundingClientRect().height+need();
+    const rows=[...list.querySelectorAll('li:not(.rsExtra), tr:not(.rsExtra)')].filter(x=>!x.closest('thead')&&!/Head/.test(x.className));
+    let guard=rows.length-4;list.style.alignSelf='start';
+    while(guard-->0&&list.getBoundingClientRect().height>want+2){const r=rows.pop();r.classList.add('rsExtra');r.setAttribute('data-rs-fit','1')}
+    list.style.alignSelf='';
+  });
+}
 function rsFitLongshots(){
   const list=document.querySelector('#view-news .rsShots');if(!list)return;
   const block=list.closest('.rsBlock'),cards=[...list.children],grid=block.parentElement;
