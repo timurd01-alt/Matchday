@@ -1264,6 +1264,8 @@ function rsFeatured(){
   const fp=typeof featuredPick==='function'?featuredPick(currentSportKey()==='ncaam'):null;
   if(!fp)return '';
   const {m,p}=fp;
+  // Under a Research filter the featured game shows only if a team in it fits.
+  if(rsTeamFilterOn()&&![m.home?.name||m.home||p.home,m.away?.name||m.away||p.away].some(n=>n&&rsTeamOK(n)))return '';
   const model=Number(p.model_pct),market=p.market_pct==null?NaN:Number(p.market_pct),gap=!Number.isFinite(market)||p.edge_points==null?NaN:Number(p.edge_points);
   const home=m.home?.name||m.home||p.home||'',away=m.away?.name||m.away||p.away||'';
   const team=rsShortName(p.pick_name);
@@ -1319,7 +1321,7 @@ function rsModelMarketWatch(){
   const fp=typeof featuredPick==='function'?featuredPick(currentSportKey()==='ncaam'):null;
   const featured=fp?[fp.m?.home?.name||fp.p?.home,fp.m?.away?.name||fp.p?.away].filter(Boolean):[];
   const isFeatured=c=>featured.length===2&&featured.every(n=>bbNameMatches(n,c.home)||bbNameMatches(n,c.away));
-  const calls=(u&&u.available?bbSportRows((u.picks&&u.picks.length)?u.picks:[u.pick].filter(Boolean)):[]).filter(c=>!isFeatured(c)&&Date.parse(c.kickoff)>Date.now());
+  const calls=(u&&u.available?bbSportRows((u.picks&&u.picks.length)?u.picks:[u.pick].filter(Boolean)):[]).filter(c=>!isFeatured(c)&&Date.parse(c.kickoff)>Date.now()&&(rsTeamOK(c.home)||rsTeamOK(c.away)));
   // Always three: the engine's upset card can carry fewer, so the list is
   // filled from this week's picks with the same rule -- an underdog the model
   // rates above the market -- by the size of that gap.
@@ -1597,7 +1599,7 @@ const RS_ZOOM_CHARTS={
       });
     }
     const d1=rsBasketballD1();
-    const pts=[...totals].filter(([name,t])=>d1(name)&&t.fga>0&&t.poss>0&&t.drb+t.orb>0).map(([name,t])=>{
+    const pts=[...totals].filter(([name,t])=>d1(name)&&rsTeamOK(name)&&t.fga>0&&t.poss>0&&t.drb+t.orb>0).map(([name,t])=>{
       const x=100*(t.fgm+.5*t.threes)/t.fga,y=100*t.tov/t.poss,drb=100*t.drb/(t.drb+t.orb);
       return {name,row:{games:t.games,drb},x,y,
         data:`data-m1l="Opponent eFG%" data-m1="${x.toFixed(1)}%" data-m2l="Turnovers forced" data-m2="${y.toFixed(1)}%" data-m3l="Defensive rebound rate" data-m3="${drb.toFixed(1)}%" data-games="${t.games}"`};
@@ -2297,7 +2299,7 @@ function rsEfficiencyData(){
   // team that has played weak defences, the same way raw defence flattered
   // New Mexico. Falls back to the raw numbers for an older export.
   const sr=t=>t.success_rate_adj??t.success_rate,pp=t=>t.ppa_adj??t.ppa;
-  const rows=rsProfiles().filter(t=>Number.isFinite(Number(sr(t)))&&Number(sr(t))>=0.15&&Number.isFinite(Number(pp(t))))
+  const rows=rsProfiles().filter(t=>rsTeamOK(t.name)&&Number.isFinite(Number(sr(t)))&&Number(sr(t))>=0.15&&Number.isFinite(Number(pp(t))))
     .map(t=>({...t,x:Number(sr(t)),y:Number(pp(t))/Number(sr(t))}));
   if(rows.length<rsFilterMin(12))return null;
   const mx=rsMedian(rows.map(r=>r.x)),my=rsMedian(rows.map(r=>r.y));
@@ -2339,7 +2341,7 @@ function rsDefenceData(){
   // after facing Central Michigan, Mercyhurst, New Mexico State and UTEP;
   // adjusted, 47th.
   const pa=t=>t.def_ppa_allowed_adj??t.def_ppa_allowed,sa=t=>t.def_success_rate_allowed_adj??t.def_success_rate_allowed;
-  const rows=rsProfiles().filter(t=>Number.isFinite(Number(pa(t)))&&Number.isFinite(Number(sa(t))))
+  const rows=rsProfiles().filter(t=>rsTeamOK(t.name)&&Number.isFinite(Number(pa(t)))&&Number.isFinite(Number(sa(t))))
     .map(t=>({...t,v:Number(pa(t)),stop:1-Number(sa(t))}));
   if(rows.length<rsFilterMin(16))return null;
   const sorted=rows.slice().sort((a,b)=>a.v-b.v),k=Math.min(8,Math.ceil(sorted.length/2));
@@ -2405,7 +2407,7 @@ function rsBasketballTeams(){
     });
   }
   const d1=rsBasketballD1();
-  return [...totals.values()].filter(t=>d1(t.name));
+  return [...totals.values()].filter(t=>d1(t.name)&&rsTeamOK(t.name));
 }
 function rsBasketballTempo(){
   const teams=rsBasketballTeams().sort((a,b)=>b.poss/b.minutes-a.poss/a.minutes);
