@@ -278,11 +278,21 @@ button.profBadge{font:inherit;cursor:pointer}
   .profHead{grid-template-columns:auto minmax(0,1fr)}
   .profLevelBox{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
   .profCols{grid-template-columns:minmax(0,1fr)}
-  .profSide{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}
+  /* Under the main column the sidebar is three even columns (1217L): the
+     status line across the top, then badges / counts / by sport, then the
+     team, rival and links -- the auto-fit grid left the status alone in a
+     cell and gaps under the short items. */
+  .profSide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:16px 20px}
+  .profSide>.profStatus{grid-column:1/-1}
+  .profSide>.profCase{grid-column:1/-1}
   .profSideLinks{margin-top:0}
   .profEditGrid{grid-template-columns:minmax(0,1fr)}
 }
+@media (max-width:760px){
+  .profSide{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media (max-width:640px){
+  .profSide{grid-template-columns:minmax(0,1fr)}
   .profAv{--av:96px;padding:4px}
   .profName{font-size:var(--fs-3xl)}
   .profLevelBox{grid-template-columns:minmax(0,1fr)}
@@ -636,3 +646,13 @@ button.profBadge{font:inherit;cursor:pointer}
   .profTopCard{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:8px 10px;padding:12px 10px 12px 14px}
   .profTopCard b{grid-column:1/-1;overflow-wrap:anywhere}
 }
+
+/* Trophy case tiles: picture only, name on hover or focus (1217L). */
+.profTrophy{padding:10px 6px;cursor:default;min-height:80px;align-content:center}
+.profTrophy img{margin:0}
+.profTrophy:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.profTip{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:3px;padding:6px;border-radius:inherit;background:rgba(7,10,15,.92);opacity:0;transition:opacity .12s;pointer-events:none}
+.profTrophy:is(:hover,:focus-visible) .profTip{opacity:1}
+.profTip b{color:var(--text)!important;font-size:var(--fs-sm);line-height:1.2}
+.profTip small{color:var(--faint)!important;font-size:var(--fs-2xs);line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.profTip{transition:none}}

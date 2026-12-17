@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217L",
+  "tag": "Fix",
+  "title": "Trophy case and a tidier profile on smaller screens",
+  "items": [
+   "The badge case on profiles is now the Trophy case. Trophies show just their picture; hover one, or tab to it, to see its name and what it took.",
+   "On tablets and narrow windows the side panel lines up in even columns: status across the top, then badges, counts and sports, then your team, rival and links.",
+   "Making the window narrower no longer leaves showcases squeezed into the side panel."
+  ]
+ },
+ {
   "date": "Build 1217K",
   "tag": "Fix",
   "title": "My top 5 reads in full",

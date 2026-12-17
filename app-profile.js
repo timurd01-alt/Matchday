@@ -89,7 +89,7 @@ function profileEditHome(country,region){
   if(PROFILE_EDIT_ERR?.field==='home')PROFILE_EDIT_ERR=null;
   renderProfile(true);
 }
-const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Badge case',bracket:'CFP bracket',team:'Favorite team',top5:'My top 5',potw:'Pick of the week',calls:'Best pick and worst miss',
+const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Trophy case',bracket:'CFP bracket',team:'Favorite team',top5:'My top 5',potw:'Pick of the week',calls:'Best pick and worst miss',
   next:'Your next game',dna:'Fan DNA',diary:'Season diary',rivalry:'Rivalry',memories:"Games I'll never forget",scout:'Scouting report',career:'Career',ring:'Ring of Honor'};
 // Build 1215G: showcases (every one can be on since 1216Z), three taglines, a top five. Must match
 // SHOWCASE_MAX, TAGLINE_MAX and TOP_TEAMS_MAX in api/_profiles.js.
@@ -347,10 +347,15 @@ function caseForm(st){
   return profileCase('Recent form',body,'form');
 }
 let PROFILE_BADGES_ALL=false; // "See all" open on the badge case
+// A trophy shows its picture only; the name, and what it took, appear over it
+// on hover or keyboard focus (owner, 2026-12-17: the label beside a lone
+// trophy looked off).
 function profileBadgeTile(id,st,on){
-  if(on&&id==='welcome')return profileWelcomeBadge(st.createdAt,'profBadge on',profileBadgeImg(id)+'<b>Welcome</b>');
   const b=PROFILE_BADGES[id];
-  return `<div class="profBadge${on?' on':''}">${profileBadgeImg(id)}<b>${esc(on?profileBadgeName(id,st):b.name)}</b><small>${esc(profileBadgeDesc(id,st,on))}</small></div>`;
+  const name=on?profileBadgeName(id,st):b.name;
+  const joined=id==='welcome'&&on?profileJoinLabel(st.createdAt):'';
+  const desc=joined?`Joined ${joined}`:profileBadgeDesc(id,st,on);
+  return `<div class="profBadge profTrophy${on?' on':''}" tabindex="0" role="img" aria-label="${esc(name)}${on?'':', not earned'}: ${esc(desc)}">${profileBadgeImg(id)}<span class="profTip" aria-hidden="true"><b>${esc(name)}</b><small>${esc(desc)}</small></span></div>`;
 }
 // The player's chosen badges (up to twelve); "See all" opens every badge,
 // earned ones lit. A player who shows none has no badge case at all.
@@ -361,7 +366,7 @@ function caseBadges(st){
   if(!shown.length)return '';
   const ids=PROFILE_BADGES_ALL?[...Object.keys(PROFILE_BADGES).filter(id=>earned.has(id)),...Object.keys(PROFILE_BADGES).filter(id=>!earned.has(id))]:shown;
   const toggle=`<button type="button" class="profCaseLink" aria-expanded="${PROFILE_BADGES_ALL}" onclick="PROFILE_BADGES_ALL=!PROFILE_BADGES_ALL;renderProfile(true)">${PROFILE_BADGES_ALL?'Show chosen':'See all'} <span aria-hidden="true">${PROFILE_BADGES_ALL?'←':'→'}</span></button>`;
-  return `<section class="profCase badges"><div class="profCaseHead"><h3>Badge case <b>${shown.length} shown · ${earned.size} earned</b></h3>${toggle}</div><div class="profCaseBody"><div class="profBadges">${ids.map(id=>profileBadgeTile(id,st,earned.has(id))).join('')}</div></div></section>`;
+  return `<section class="profCase badges"><div class="profCaseHead"><h3>Trophy case <b>${shown.length} shown · ${earned.size} earned</b></h3>${toggle}</div><div class="profCaseBody"><div class="profBadges">${ids.map(id=>profileBadgeTile(id,st,earned.has(id))).join('')}</div></div></section>`;
 }
 function caseBracket(st,mine){
   const b=st.bracket;let body;
@@ -686,6 +691,16 @@ function balanceProfileColumns(host,p,st,mine){
     break;
   }
 }
+
+// The column balance moves cases into the sidebar only while the columns sit
+// side by side. Crossing that width re-lays the page out, so a case moved at
+// desktop width never lands in the narrow layout's sidebar grid (1217L).
+(function(){
+  if(typeof window==='undefined'||!window.matchMedia)return;
+  const mq=window.matchMedia('(max-width:1100px)');
+  const relayout=()=>{if(typeof VIEW!=='undefined'&&VIEW==='profile'&&!PROFILE_EDIT&&document.querySelector('.profCols'))renderProfile(true)};
+  if(mq.addEventListener)mq.addEventListener('change',relayout);else if(mq.addListener)mq.addListener(relayout);
+})();
 
 // ---- Recovery codes -------------------------------------------------------------
 // A code brings this profile back on another device or after clearing the
