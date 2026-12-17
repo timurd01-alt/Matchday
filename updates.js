@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217K",
+  "tag": "Fix",
+  "title": "My top 5 reads in full",
+  "items": [
+   "My top 5 stays at full width and never moves into the side column.",
+   "When the cards are narrow, the rank and team mark sit above the name, so every team's name shows in full."
+  ]
+ },
+ {
   "date": "Build 1217J",
   "tag": "Feature",
   "title": "Profiles become fan cards",
