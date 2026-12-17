@@ -133,7 +133,7 @@ class FanCardTests(unittest.TestCase):
             self.assertIn("result", body, name)
 
     def test_fan_card_text_is_escaped(self):
-        for snippet in ("${esc(p.team)} fan", "esc(String(p.fanSince))", "${esc(PROFILE_TAGLINES[id])}",
+        for snippet in ("${esc(homeShort(p.team))} fan", "esc(String(p.fanSince))", "${esc(PROFILE_TAGLINES[id])}",
                         'data-mark="${esc(p.team)}"', "${esc(x.away)} at ${esc(x.home)}"):
             self.assertIn(snippet, CLIENT)
 
@@ -148,7 +148,7 @@ class SectionsTests(unittest.TestCase):
         self.assertIn("if(key==='potw'&&value)profileEditAutoShow('potw');", CLIENT)
 
     def test_switched_off_sections_are_not_added_back(self):
-        balance = CLIENT[CLIENT.index("function balanceProfileColumns"):]
+        balance = CLIENT[CLIENT.index("function balanceFanGrid"):]
         balance = balance[:balance.index("\n}\n")]
         self.assertNotIn("insertBefore(el", balance)
 
@@ -174,7 +174,7 @@ class TeamBannerTests(unittest.TestCase):
             self.assertRegex(CLIENT, rf"{client}={value}\b", server)
 
     def test_team_lists_are_drawn_escaped(self):
-        for snippet in ("${esc(n)}", "${esc(p.rival)}", "${esc(p.team)}"):
+        for snippet in ("${esc(n)}", "${esc(homeShort(p.rival))}", "${esc(p.team)}"):
             self.assertIn(snippet, CLIENT)
 
 
@@ -346,9 +346,11 @@ assert.equal(p.parseProfileEdit({memories:['ncaaf:1','ncaam:2','ncaaf:1','ncaaf:
 assert.equal(p.parseProfileEdit({memories:['nfl:1']}).field,'memories');
 assert.equal(p.parseProfileEdit({memories:[]}).fields.memories,'');
 assert.ok(p.showcaseOpen('next',0));assert.ok(p.showcaseOpen('record',0));
-assert.ok(!p.showcaseOpen('dna',29));assert.ok(p.showcaseOpen('dna',30));
-const low=p.publicProfile({owner_id:'x',public_id:'AbCdEfGhIj',avatar:'team',frame:'none',backdrop:'team',tagline:'none',showcases:'record,dna,next,ring',fan_since:2003,memories:'ncaaf:1',created_at:1,last_seen_at:2},'Bo',{level:{level:40},badges:[]});
+assert.ok(p.showcaseOpen('dna',0));assert.ok(p.showcaseOpen('diary',0));
+assert.ok(!p.showcaseOpen('rivalry',69));assert.ok(p.showcaseOpen('rivalry',70));
+const low=p.publicProfile({owner_id:'x',public_id:'AbCdEfGhIj',avatar:'team',frame:'none',backdrop:'team',tagline:'none',showcases:'record,dna,next,rivalry,ring',fan_since:2003,memories:'ncaaf:1',created_at:1,last_seen_at:2},'Bo',{level:{level:40},badges:[]});
 assert.deepEqual(low.showcases,['record','dna','next']);
+assert.deepEqual(p.publicProfile({owner_id:'x',public_id:'AbCdEfGhIj',showcases:'rivalry',created_at:1,last_seen_at:2},'Bo',{level:{level:70},badges:[]}).showcases,['rivalry']);
 assert.deepEqual(p.publicProfile({...low,owner_id:'x',public_id:'AbCdEfGhIj',showcases:'record,form,badges',created_at:1,last_seen_at:2},'Bo').showcases,['next','record','form','badges']);
 assert.equal(low.fanSince,2003);assert.deepEqual(low.memories,['ncaaf:1']);
 const fr=(home,away,pick,result,kickoff)=>({comp:'ncaaf',home,away,pick,result,kickoff});
