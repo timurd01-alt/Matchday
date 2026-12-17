@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216Z",
+  "tag": "Profiles",
+  "title": "Profile sections you switch on, and best pick and worst miss",
+  "items": [
+   "Edit profile lists every section with a switch and up and down arrows, in place of five Showcase dropdowns. Every section can be on at once.",
+   "Filling in your top 5 or pinning a pick switches its section on, so what you add shows straight away. Sections you switch off stay off.",
+   "New section: Best pick and worst miss, judged against the crowd: the right pick the fewest players made, and the miss most players got right, on graded games with at least three players."
+  ]
+ },
+ {
   "date": "Build 1216Y",
   "tag": "Fix",
   "title": "Profiles: top 5 slots stay put, sidebar no longer stretches",

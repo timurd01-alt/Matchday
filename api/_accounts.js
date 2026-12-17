@@ -217,6 +217,9 @@ export async function ensureSchema(db) {
         request_count INT NOT NULL
       )`);
       await db.query("CREATE INDEX IF NOT EXISTS verified_picks_graded_idx ON verified_picks(graded_at)");
+      // Every player's pick on one game: the crowd split behind a profile's
+      // best pick and worst miss (Build 1216Z).
+      await db.query("CREATE INDEX IF NOT EXISTS verified_picks_match_idx ON verified_picks(comp, match_id)");
       // The two teams, saved when the pick locks (Build 1215F), so the
       // favourite-team badges can tell which games involved a player's team.
       await db.query("ALTER TABLE verified_picks ADD COLUMN IF NOT EXISTS home VARCHAR(80)");

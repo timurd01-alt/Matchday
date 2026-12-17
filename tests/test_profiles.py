@@ -69,6 +69,25 @@ class SharedListsTests(unittest.TestCase):
             self.assertRegex(badges, rf"['\s{{]'?{re.escape(badge)}'?:\{{name:", badge)
 
 
+class SectionsTests(unittest.TestCase):
+    """Build 1216Z: section switches replace the five Showcase dropdowns."""
+
+    def test_editor_uses_switches_and_filled_sections_turn_on(self):
+        self.assertIn("function profileSectionsHTML(e)", CLIENT)
+        self.assertNotIn("Showcase ${i+1}", CLIENT)
+        self.assertIn("if(key==='topTeams'&&v)profileEditAutoShow('top5');", CLIENT)
+        self.assertIn("if(key==='potw'&&value)profileEditAutoShow('potw');", CLIENT)
+
+    def test_switched_off_sections_are_not_added_back(self):
+        balance = CLIENT[CLIENT.index("function balanceProfileColumns"):]
+        balance = balance[:balance.index("\n}\n")]
+        self.assertNotIn("insertBefore(el", balance)
+
+    def test_crowd_calls_reach_the_profile(self):
+        self.assertIn("calls: crowdCalls(await crowdRows(db, owner)),", PROFILES)
+        self.assertIn("k==='calls'?caseCalls(st,mine)", CLIENT)
+
+
 class TeamBannerTests(unittest.TestCase):
     """Build 1215G: the team-banner profile."""
 
@@ -200,6 +219,15 @@ assert.equal(p.parseProfileEdit({rival:'Nazi U'}).field,'rival');
 assert.equal(p.parseProfileEdit({topTeams:['Texas','<script>']}).field,'topTeams');
 assert.equal(p.parseProfileEdit({potw:'nfl:1'}).field,'potw');
 assert.equal(p.parseProfileEdit({potw:''}).fields.potw,null);
+// Build 1216Z: every section can be on, and best pick / worst miss is
+// judged against the crowd on graded games with three or more players.
+assert.equal(p.parseShowcases(['record','form','badges','bracket','team','top5','potw','calls']).length,8);
+const g=(pick,result,pickers,same,kickoff=1)=>({comp:'ncaaf',home:'Texas',away:'Georgia',pick,result,kickoff,pickers,same});
+const calls=p.crowdCalls([g('h','h',10,8),g('a','a',10,2),g('h','a',10,3),g('a','h',10,1,2),g('a','a',2,1),g('h','h',10,1).result?g('h',null,10,1):null].filter(Boolean));
+assert.equal(calls.best.share,20);assert.equal(calls.best.pickers,10);
+assert.equal(calls.worst.share,10);assert.equal(calls.worst.kickoff,2);
+assert.equal(p.crowdCalls([g('a','a',2,1)]),null);
+assert.equal(p.crowdCalls([]),null);
 // Build 1216X: hometown is a listed country and, in the US only, a state.
 assert.equal(p.parseProfileEdit({}).fields.home_country,undefined);
 const home=p.parseProfileEdit({homeCountry:'us',homeRegion:'tx'});
