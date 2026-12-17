@@ -1,186 +1,186 @@
 {
   "poll_name": "AP Top 25",
   "source": "CollegeBasketballData AP Top 25",
-  "fetched_on": "2026-12-12",
+  "fetched_on": "2026-12-17",
   "season": "2026-27",
-  "period": "Week 6",
+  "period": "Week 7",
   "is_final": false,
-  "published_on": "2026-12-07",
+  "published_on": "2026-12-14",
   "rankings": [
     {
       "rank": 1,
-      "name": "Houston Cougars",
-      "previous_rank": 1,
-      "movement": 0,
-      "record": "10-0"
+      "name": "Illinois Fighting Illini",
+      "previous_rank": 2,
+      "movement": 1,
+      "record": "10-1"
     },
     {
       "rank": 2,
-      "name": "Illinois Fighting Illini",
-      "previous_rank": 4,
-      "movement": 2,
-      "record": "8-1"
+      "name": "Texas Longhorns",
+      "previous_rank": 3,
+      "movement": 1,
+      "record": "11-0"
     },
     {
       "rank": 3,
-      "name": "Texas Longhorns",
-      "previous_rank": 5,
-      "movement": 2,
-      "record": "9-0"
+      "name": "Houston Cougars",
+      "previous_rank": 1,
+      "movement": -2,
+      "record": "11-1"
     },
     {
       "rank": 4,
       "name": "Michigan State Spartans",
-      "previous_rank": 8,
-      "movement": 4,
-      "record": "8-1"
+      "previous_rank": 4,
+      "movement": 0,
+      "record": "10-1"
     },
     {
       "rank": 5,
-      "name": "Kansas Jayhawks",
-      "previous_rank": 10,
-      "movement": 5,
-      "record": "9-1"
+      "name": "LSU Tigers",
+      "previous_rank": 14,
+      "movement": 9,
+      "record": "11-0"
     },
     {
       "rank": 6,
       "name": "Duke Blue Devils",
-      "previous_rank": 13,
-      "movement": 7,
-      "record": "7-2"
+      "previous_rank": 6,
+      "movement": 0,
+      "record": "8-2"
     },
     {
       "rank": 7,
-      "name": "St. John's Red Storm",
-      "previous_rank": 15,
-      "movement": 8,
-      "record": "9-1"
-    },
-    {
-      "rank": 8,
-      "name": "Texas Tech Red Raiders",
-      "previous_rank": 9,
-      "movement": 1,
-      "record": "7-1"
-    },
-    {
-      "rank": 9,
       "name": "Florida Gators",
-      "previous_rank": 3,
-      "movement": -6,
-      "record": "8-2"
-    },
-    {
-      "rank": 10,
-      "name": "Vanderbilt Commodores",
-      "previous_rank": 12,
+      "previous_rank": 9,
       "movement": 2,
-      "record": "9-0"
-    },
-    {
-      "rank": 11,
-      "name": "Virginia Cavaliers",
-      "previous_rank": 2,
-      "movement": -9,
-      "record": "9-1"
-    },
-    {
-      "rank": 12,
-      "name": "UCLA Bruins",
-      "previous_rank": 14,
-      "movement": 2,
-      "record": "9-1"
-    },
-    {
-      "rank": 13,
-      "name": "Arizona Wildcats",
-      "previous_rank": 6,
-      "movement": -7,
-      "record": "8-2"
-    },
-    {
-      "rank": 14,
-      "name": "LSU Tigers",
-      "previous_rank": 17,
-      "movement": 3,
-      "record": "10-0"
-    },
-    {
-      "rank": 15,
-      "name": "Indiana Hoosiers",
-      "previous_rank": 19,
-      "movement": 4,
-      "record": "10-0"
-    },
-    {
-      "rank": 16,
-      "name": "Miami Hurricanes",
-      "previous_rank": 20,
-      "movement": 4,
       "record": "9-2"
     },
     {
-      "rank": 17,
-      "name": "Tennessee Volunteers",
-      "previous_rank": 11,
-      "movement": -6,
-      "record": "8-1"
-    },
-    {
-      "rank": 18,
-      "name": "Louisville Cardinals",
-      "previous_rank": 7,
-      "movement": -11,
-      "record": "7-3"
-    },
-    {
-      "rank": 19,
-      "name": "BYU Cougars",
-      "previous_rank": 21,
+      "rank": 8,
+      "name": "Vanderbilt Commodores",
+      "previous_rank": 10,
       "movement": 2,
-      "record": "8-1"
+      "record": "11-0"
     },
     {
-      "rank": 20,
-      "name": "UConn Huskies",
-      "previous_rank": 16,
-      "movement": -4,
-      "record": "5-3"
-    },
-    {
-      "rank": 21,
-      "name": "Ole Miss Rebels",
-      "previous_rank": 23,
-      "movement": 2,
-      "record": "7-1"
-    },
-    {
-      "rank": 22,
-      "name": "USC Trojans",
-      "previous_rank": 22,
-      "movement": 0,
+      "rank": 9,
+      "name": "UCLA Bruins",
+      "previous_rank": 12,
+      "movement": 3,
       "record": "9-1"
     },
     {
-      "rank": 23,
-      "name": "Pittsburgh Panthers",
-      "previous_rank": 25,
+      "rank": 10,
+      "name": "Virginia Cavaliers",
+      "previous_rank": 11,
+      "movement": 1,
+      "record": "11-1"
+    },
+    {
+      "rank": 11,
+      "name": "Arizona Wildcats",
+      "previous_rank": 13,
       "movement": 2,
-      "record": "10-0"
+      "record": "9-2"
+    },
+    {
+      "rank": 12,
+      "name": "Kansas Jayhawks",
+      "previous_rank": 5,
+      "movement": -7,
+      "record": "9-2"
+    },
+    {
+      "rank": 13,
+      "name": "Indiana Hoosiers",
+      "previous_rank": 15,
+      "movement": 2,
+      "record": "12-0"
+    },
+    {
+      "rank": 14,
+      "name": "St. John's Red Storm",
+      "previous_rank": 7,
+      "movement": -7,
+      "record": "10-2"
+    },
+    {
+      "rank": 15,
+      "name": "USC Trojans",
+      "previous_rank": 22,
+      "movement": 7,
+      "record": "11-1"
+    },
+    {
+      "rank": 16,
+      "name": "UConn Huskies",
+      "previous_rank": 20,
+      "movement": 4,
+      "record": "7-3"
+    },
+    {
+      "rank": 17,
+      "name": "Texas Tech Red Raiders",
+      "previous_rank": 8,
+      "movement": -9,
+      "record": "8-2"
+    },
+    {
+      "rank": 18,
+      "name": "Utah State Aggies",
+      "previous_rank": 25,
+      "movement": 7,
+      "record": "10-1"
+    },
+    {
+      "rank": 19,
+      "name": "Miami Hurricanes",
+      "previous_rank": 16,
+      "movement": -3,
+      "record": "9-3"
+    },
+    {
+      "rank": 20,
+      "name": "Ole Miss Rebels",
+      "previous_rank": 21,
+      "movement": 1,
+      "record": "9-1"
+    },
+    {
+      "rank": 21,
+      "name": "Nebraska Cornhuskers",
+      "previous_rank": 24,
+      "movement": 3,
+      "record": "10-1"
+    },
+    {
+      "rank": 22,
+      "name": "West Virginia Mountaineers",
+      "previous_rank": null,
+      "movement": null,
+      "record": "9-2"
+    },
+    {
+      "rank": 23,
+      "name": "Texas A&M Aggies",
+      "previous_rank": null,
+      "movement": null,
+      "record": "10-1"
     },
     {
       "rank": 24,
-      "name": "Nebraska Cornhuskers",
-      "previous_rank": 18,
-      "movement": -6,
-      "record": "8-1"
+      "name": "BYU Cougars",
+      "previous_rank": 19,
+      "movement": -5,
+      "record": "9-2"
     },
     {
       "rank": 25,
-      "name": "Utah State Aggies",
-      "previous_rank": null,
-      "movement": null,
-      "record": "8-1"
+      "name": "Tennessee Volunteers",
+      "previous_rank": 17,
+      "movement": -8,
+      "record": "8-3"
     }
   ]
 }
