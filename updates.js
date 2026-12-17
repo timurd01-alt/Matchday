@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217P",
+  "tag": "Profiles",
+  "title": "Profiles: easier to read, no wasted space",
+  "items": [
+   "Every label on the profile is a size or two larger and brighter: section headers, Fan DNA notes, the next game's records, kickoff and model's chance, your pick, your team's results, trophy names, stamps and your description.",
+   "\"Michigan State Fan\": Fan is capitalised.",
+   "On phones the trophy case shows three trophies a row so their names fit.",
+   "Edit profile and Recovery code sit in the title row instead of a row of their own.",
+   "Your backdrop fills the whole profile; each section keeps its own dark panel."
+  ]
+ },
+ {
   "date": "Build 1217O",
   "tag": "Profiles",
   "title": "Profiles: the whole page is the fan card",

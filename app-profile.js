@@ -606,12 +606,14 @@ function renderProfile(fromFetch){
   // team's name as a watermark; the player's backdrop still frames the page.
   const cardColor=p.team&&typeof teamColors==='function'?teamColors(p.team):null;
   const stamps=profileTaglineList(p);
-  const sinceLine=p.team?`<b>${esc(homeShort(p.team))} fan</b>${p.fanSince||hometown?` <span>${[p.fanSince?`since ${esc(String(p.fanSince))}`:'',hometown?esc(hometown):''].filter(Boolean).join(' · ')}</span>`:''}`
-    :[p.fanSince?`<b>Fan since ${esc(String(p.fanSince))}</b>`:'',hometown?`<span>${esc(hometown)}</span>`:''].filter(Boolean).join(' <span>·</span> ');
+  const sinceLine=p.team?`<b>${esc(homeShort(p.team))} Fan</b>${p.fanSince||hometown?` <span>${[p.fanSince?`since ${esc(String(p.fanSince))}`:'',hometown?esc(hometown):''].filter(Boolean).join(' · ')}</span>`:''}`
+    :[p.fanSince?`<b>Fan Since ${esc(String(p.fanSince))}</b>`:'',hometown?`<span>${esc(hometown)}</span>`:''].filter(Boolean).join(' <span>·</span> ');
   // Account actions sit in a bar above the framed card (owner, 2026-12-17).
   const barInner=`${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All players</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.bio?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear description</button>`:''}`:''}</div>`}`;
-  // The bar sits above the framed card, outside it, as on the approved fan card.
-  h=h.replace('\u0000BAR\u0000',barInner.trim()?`<div class="profBar">${barInner}</div>`:'');
+  // The buttons sit in the page title row, so they take no row of their own
+  // (owner, 2026-12-17: "wasted space").
+  h=h.replace('\u0000BAR\u0000','');
+  if(barInner.trim())h=h.replace(`${ACCOUNTS_BETA_TAG}</div>`,`${ACCOUNTS_BETA_TAG}<div class="profBar">${barInner}</div></div>`);
   h+=`<header class="profHead profCard${(lvl.level||0)>=PROFILE_FOIL_LEVEL?' foil':''}"${cardColor?` style="--card:${esc(cardColor.bg)}"`:''}${p.team?` data-mark="${esc(p.team)}"`:''}>${profileAvatarHTML(p,'xl')}
     <div class="profWho">${profileRoleTag(p)}<h2 class="profName">${esc(p.name)}</h2>
       ${sinceLine?`<p class="profSince">${sinceLine}</p>`:''}
