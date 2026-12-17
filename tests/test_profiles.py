@@ -33,6 +33,12 @@ def _client_keys(name):
     return re.findall(r"(?:^|[{,]\s*)'?([a-z][a-z0-9-]*)'?:", body)
 
 
+def _client_keys_upper(name):
+    body = CLIENT[CLIENT.index(f"const {name}={{"):]
+    body = body[:body.index("};")]
+    return re.findall(r"(?:^|[{,])([A-Z]{2}):", body)
+
+
 class SharedListsTests(unittest.TestCase):
     def test_browser_and_server_offer_the_same_choices(self):
         pairs = {
@@ -46,6 +52,14 @@ class SharedListsTests(unittest.TestCase):
         # Lime is the plain neon frame; every other glow colour is stored.
         self.assertEqual(_client_keys("PROFILE_NEON_COLORS"), ["lime"] + _server_list("NEON_COLORS"))
         self.assertIn('pickFrom(ALL_FRAMES, body?.frame, "none")', PROFILES)
+
+    def test_hometown_lists_match(self):
+        server = re.search(r'export const COUNTRIES = "([A-Z ]+)"', PROFILES).group(1)
+        client = re.search(r'const PROFILE_COUNTRIES="([A-Z ]+)"', CLIENT).group(1)
+        self.assertEqual(server, client)
+        states = re.search(r'export const US_STATES = "([A-Z ]+)"', PROFILES).group(1).split()
+        self.assertEqual(states, _client_keys_upper("PROFILE_US_STATES"))
+        self.assertEqual(len(states), 51)
 
     def test_every_badge_the_server_awards_has_a_name_in_the_page(self):
         awarded = re.findall(r'\["([a-z-]+)", ', PROFILES[PROFILES.index("export function badgesFor"):])
@@ -186,6 +200,15 @@ assert.equal(p.parseProfileEdit({rival:'Nazi U'}).field,'rival');
 assert.equal(p.parseProfileEdit({topTeams:['Texas','<script>']}).field,'topTeams');
 assert.equal(p.parseProfileEdit({potw:'nfl:1'}).field,'potw');
 assert.equal(p.parseProfileEdit({potw:''}).fields.potw,null);
+// Build 1216X: hometown is a listed country and, in the US only, a state.
+assert.equal(p.parseProfileEdit({}).fields.home_country,undefined);
+const home=p.parseProfileEdit({homeCountry:'us',homeRegion:'tx'});
+assert.equal(home.fields.home_country,'US');assert.equal(home.fields.home_region,'TX');
+assert.equal(p.parseProfileEdit({homeCountry:'CA'}).fields.home_region,null);
+assert.equal(p.parseProfileEdit({homeCountry:''}).fields.home_country,null);
+assert.equal(p.parseProfileEdit({homeCountry:'CA',homeRegion:'TX'}).field,'home');
+assert.equal(p.parseProfileEdit({homeCountry:'US',homeRegion:'Austin'}).field,'home');
+assert.equal(p.parseProfileEdit({homeCountry:'Texas'}).field,'home');
 assert.deepEqual(p.profileTaglines({tagline:'chalk',taglines:null}),['chalk']);
 assert.deepEqual(p.profileTaglines({tagline:'chalk',taglines:''}),[]);
 const rows=[{home:'Texas A&M',away:'Texas',pick:'a',result:'a'},{home:'Texas A&M',away:'LSU',pick:'h',result:'a'},

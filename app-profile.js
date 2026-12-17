@@ -33,6 +33,31 @@ const PROFILE_BACKDROPS={terminal:'Terminal',night:'Night game',dusk:'Dusk city'
 const PROFILE_TAGLINES={none:'',chalk:'Chalk eater',upsets:'Upset hunter',vibes:'Here for the vibes',fade:'Fading the model',
   ride:'Riding with the model',bracket:'Bracket brain',hoops:'Hoops head',saturday:'Saturday lifer',numbers:'Numbers first',
   homer:'Proud homer',lurker:'Lurking the board',rookie:'Rookie season',closer:'Late-week closer'};
+// Hometown (Build 1216X): a country and, in the US, a state, from lists only.
+// Keep in step with COUNTRIES / US_STATES in api/_profiles.js.
+const PROFILE_COUNTRIES="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
+const PROFILE_US_STATES={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+let PROFILE_REGION_NAMES=null;
+function profileCountryName(code){
+  if(!code)return '';
+  try{PROFILE_REGION_NAMES=PROFILE_REGION_NAMES||new Intl.DisplayNames(['en'],{type:'region'});return PROFILE_REGION_NAMES.of(code)||code}catch(e){return code}
+}
+function profileHometown(p){
+  const c=p?.homeCountry||'';if(!c)return '';
+  const state=c==='US'&&PROFILE_US_STATES[p.homeRegion]||'';
+  return state?`${state}, ${c==='US'?'USA':profileCountryName(c)}`:profileCountryName(c);
+}
+function profileCountryOptions(){
+  if(!profileCountryOptions.list)profileCountryOptions.list=PROFILE_COUNTRIES.map(c=>[c,profileCountryName(c)]).sort((a,b)=>a[1].localeCompare(b[1]));
+  return profileCountryOptions.list;
+}
+function profileEditHome(country,region){
+  if(!PROFILE_EDIT)return;
+  PROFILE_EDIT.homeCountry=country||'';
+  PROFILE_EDIT.homeRegion=country==='US'?(region||''):'';
+  if(PROFILE_EDIT_ERR?.field==='home')PROFILE_EDIT_ERR=null;
+  renderProfile(true);
+}
 const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Badge case',bracket:'CFP bracket',team:'Favorite team',top5:'My top 5',potw:'Pick of the week'};
 // Build 1215G: up to five showcases, three taglines, a top five. Must match
 // SHOWCASE_MAX, TAGLINE_MAX and TOP_TEAMS_MAX in api/_profiles.js.
@@ -342,7 +367,7 @@ function renderProfile(fromFetch){
     return;
   }
   const p=profileDraftView(p0),st=p0.stats||{},lvl=st.level||{level:0,xp:0,floor:0,next:100};
-  const taglines=profileTaglineList(p);
+  const hometown=profileHometown(p);
   const teamTheme=p.backdrop==='team'&&p.team&&typeof teamColors==='function'?teamColors(p.team):null;
   const toNext=Math.max(0,lvl.next-lvl.xp),span=Math.max(1,lvl.next-lvl.floor),fill=Math.min(100,Math.round((lvl.xp-lvl.floor)/span*100));
   // The latest badge among those the player chose to show.
@@ -356,7 +381,7 @@ function renderProfile(fromFetch){
   if(teamTheme)h+=`<div class="profBanner" aria-hidden="true"><span>${esc(p.team)}</span></div>`;
   h+=`<header class="profHead">${profileAvatarHTML(p,'xl')}
     <div class="profWho">${profileRoleTag(p)}<h2 class="profName">${esc(p.name)}</h2>
-      ${taglines.length?`<p class="profTags">${taglines.map(id=>`<span class="profTag">${esc(PROFILE_TAGLINES[id])}</span>`).join('')}</p>`:''}
+      ${hometown?`<p class="profTags"><span class="profTag profHome">${esc(hometown)}</span></p>`:''}
       ${p.bio?`<p class="profBio">${esc(p.bio)}</p>`:''}</div>
     <div class="profLevelBox"><div class="profLevelLine"><span>Level</span>${profileLevelBadge(lvl.level,'lg')}</div>
       <div class="profXp"><div class="profXpTop"><b>${lvl.xp.toLocaleString()} XP</b><span>${toNext.toLocaleString()} to level ${lvl.level+1}</span></div><i><em style="width:${fill}%"></em></i>
@@ -548,7 +573,7 @@ function startProfileEdit(){
   PROFILE_RECOVERY=null;PROFILE_FLASH='';
   PROFILE_EDIT={name:p.chosenName?p.name:'',avatar:p.avatar,frame:p.frame,backdrop:p.backdrop,tagline:p.tagline,team:p.team||'',showcases:[...(p.showcases||[])],
     badges:profileShownBadges(p.stats||{}),badgesOff:!!p.badgesOff,
-    taglines:profileTaglineList(p),rival:p.rival||'',topTeams:[...(p.topTeams||[])],potw:p.potw||'',bio:p.bio||''};
+    taglines:profileTaglineList(p),homeCountry:p.homeCountry||'',homeRegion:p.homeRegion||'',rival:p.rival||'',topTeams:[...(p.topTeams||[])],potw:p.potw||'',bio:p.bio||''};
   PROFILE_REVIEW=null;PROFILE_PICTURE_ERR='';
   PROFILE_EDIT_ERR=null;PROFILE_EDIT_FOCUS='#profNameInput';renderProfile(true);
 }
@@ -696,7 +721,8 @@ function profileEditorHTML(base){
         <p id="profNameErr" class="profErr" role="alert"${shapeErr?'':' hidden'}>${esc(shapeErr)}</p>${err.field==='name'&&!shapeErr?fieldErr('name'):''}
         <p class="profHint">Leave empty to go by ${esc(base.handle||'your assigned name')}.</p>
         <label class="profField"><span>Description <small id="profBioCount">${(e.bio||'').length}/${PROFILE_BIO_MAX}</small></span><textarea id="profBioInput" rows="2" maxlength="${PROFILE_BIO_MAX}" spellcheck="true" placeholder="A line about you as a fan" oninput="profileBioInput(this)">${esc(e.bio||'')}</textarea></label>${fieldErr('bio')}
-        <div class="profSlots three">${[0,1,2].map(i=>`<label class="profField"><span>Tagline ${i+1}</span><select onchange="profileEditSlot('taglines',${i},this.value,PROFILE_TAGLINE_MAX)"><option value="">None</option>${Object.entries(PROFILE_TAGLINES).filter(([id])=>id!=='none').map(([id,label])=>`<option value="${esc(id)}"${(e.taglines||[])[i]===id?' selected':''}>${esc(label)}</option>`).join('')}</select></label>`).join('')}</div>
+        <div class="profSlots ${e.homeCountry==='US'?'two':'one'}"><label class="profField"><span>Hometown</span><select onchange="profileEditHome(this.value,'')"><option value="">None</option>${profileCountryOptions().map(([c,n])=>`<option value="${esc(c)}"${e.homeCountry===c?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+        ${e.homeCountry==='US'?`<label class="profField"><span>State</span><select onchange="profileEditHome('US',this.value)"><option value="">None</option>${Object.entries(PROFILE_US_STATES).map(([c,n])=>`<option value="${esc(c)}"${e.homeRegion===c?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}</div>${fieldErr('home')}
         <div class="profSlots two"><label class="profField"><span>Favorite team</span><select onchange="profileEditSet('team',this.value)"><option value="">None</option>${teams.map(n=>`<option value="${esc(n)}"${e.team===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
         <label class="profField"><span>Rival</span><select onchange="profileEditSet('rival',this.value)"><option value="">None</option>${teams.filter(n=>n!==e.team).map(n=>`<option value="${esc(n)}"${e.rival===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>${fieldErr('team')}${fieldErr('rival')}
         <label class="profField"><span>Pick of the week</span><select onchange="profileEditSet('potw',this.value)"><option value="">None</option>${profilePinOptions(e.potw).map(o=>`<option value="${esc(o.value)}"${e.potw===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select></label>${fieldErr('potw')}
@@ -964,9 +990,8 @@ function playersFiltered(){
 }
 function playerCardHTML(p){
   const me=p.pid&&p.pid===myProfileId();
-  const tagline=PROFILE_TAGLINES[p.tagline]||'';
   return `<button type="button" class="playerCard${me?' me':''}" onclick="openProfile(${esc(JSON.stringify(p.pid))})">${profileAvatarHTML(p,'md')}
-    <span class="playerWho"><b>${esc(p.name)}</b><small>${profileRoleTag(p,'sm')}${esc(tagline||p.team||(PROFILE_ROLES[p.role]?'':'Matchday player'))}</small></span>
+    <span class="playerWho"><b>${esc(p.name)}</b><small>${profileRoleTag(p,'sm')}${esc(p.team||(PROFILE_ROLES[p.role]?'':'Matchday player'))}</small></span>
     ${profileLevelBadge(p.level)}
     <span class="playerNums"><span><b>${profileRecord(p)}</b> record</span><span><b class="win">${profilePct(p.hits,p.graded)}</b> hit rate</span></span></button>`;
 }

@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216X",
+  "tag": "Profiles",
+  "title": "Hometown replaces taglines",
+  "items": [
+   "Profiles show a hometown instead of taglines: pick your country and, in the US, your state. Both come from lists, and there is no city, to keep younger players' locations private.",
+   "Taglines no longer show on profiles or the Players list."
+  ]
+ },
+ {
   "date": "Build 1216W",
   "tag": "Site",
   "title": "How it works is now a guide to the site",

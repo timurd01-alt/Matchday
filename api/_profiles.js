@@ -41,6 +41,21 @@ export const SHOWCASE_MAX = 5;
 // kept in the old single `tagline` column for older pages.
 export const TAGLINE_MAX = 3;
 export const TOP_TEAMS_MAX = 5;
+// Hometown (Build 1216X), in place of taglines: a country and, in the US, a
+// state, both picked from lists. Never a city or anything typed: players can
+// be 13, and a town beside a name and a picture is too close to an address.
+// Keep in step with PROFILE_COUNTRIES / PROFILE_US_STATES in app-profile.js.
+export const COUNTRIES = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
+export const US_STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+export function parseHometown(country, region) {
+  const c = String(country ?? "").trim().toUpperCase();
+  const r = String(region ?? "").trim().toUpperCase();
+  if (!c) return { ok: true, country: null, region: null };
+  if (!COUNTRIES.includes(c)) return { ok: false };
+  if (!r) return { ok: true, country: c, region: null };
+  if (c !== "US" || !US_STATES.includes(r)) return { ok: false };
+  return { ok: true, country: c, region: r };
+}
 const POTW_RE = /^(ncaaf|ncaam):[A-Za-z0-9_.:-]{1,64}$/;
 export const DEFAULT_SHOWCASES = ["record", "form", "badges"];
 export const PUBLIC_ID_RE = /^[A-Za-z0-9_-]{10}$/;
@@ -91,6 +106,8 @@ export async function ensureProfileSchema(db) {
   // Descriptions and pictures (Build 1216J).
   await db.query(`ALTER TABLE profiles ADD COLUMN IF NOT EXISTS bio VARCHAR(${BIO_MAX})`);
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS picture_blocked BOOLEAN NOT NULL DEFAULT false");
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS home_country VARCHAR(2)");
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS home_region VARCHAR(2)");
   // One picture a profile: a 256x256 JPEG of ~15-40 KB. Keyed on the public id
   // (it survives sign-in and restores) and deleted with the profile.
   await db.query(`CREATE TABLE IF NOT EXISTS profile_pictures(
@@ -247,6 +264,12 @@ export function parseProfileEdit(body) {
     if (potw && !POTW_RE.test(potw)) return { ok: false, field: "potw", error: "Pick one of your own picks." };
     fields.potw = potw || null;
   }
+  if (body?.homeCountry !== undefined) {
+    const home = parseHometown(body.homeCountry, body.homeRegion);
+    if (!home.ok) return { ok: false, field: "home", error: "Pick your hometown from the list." };
+    fields.home_country = home.country;
+    fields.home_region = home.region;
+  }
   if (body?.bio !== undefined) {
     const bio = checkBio(body.bio);
     if (!bio.ok) return { ok: false, field: "bio", error: bio.reason };
@@ -293,7 +316,9 @@ export async function saveProfile(db, ownerId, fields) {
          rival_team=CASE WHEN $16::boolean THEN $17 ELSE rival_team END,
          top_teams=CASE WHEN $18::boolean THEN $19 ELSE top_teams END,
          potw=CASE WHEN $20::boolean THEN $21 ELSE potw END,
-         bio=CASE WHEN $22::boolean THEN $23 ELSE bio END
+         bio=CASE WHEN $22::boolean THEN $23 ELSE bio END,
+         home_country=CASE WHEN $24::boolean THEN $25 ELSE home_country END,
+         home_region=CASE WHEN $24::boolean THEN $26 ELSE home_region END
        WHERE owner_id=$1 RETURNING *`,
       [ownerId, fields.display_name, fields.name_key, fields.avatar, fields.frame, fields.backdrop,
         fields.tagline, fields.favorite_team, fields.showcases.join(","), Date.now(),
@@ -302,7 +327,8 @@ export async function saveProfile(db, ownerId, fields) {
         fields.rival_team !== undefined, fields.rival_team ?? null,
         fields.top_teams !== undefined, fields.top_teams ?? null,
         fields.potw !== undefined, fields.potw ?? null,
-        fields.bio !== undefined, fields.bio ?? null]
+        fields.bio !== undefined, fields.bio ?? null,
+        fields.home_country !== undefined, fields.home_country ?? null, fields.home_region ?? null]
     );
     return row.rows[0] ? { ok: true, profile: row.rows[0] } : { ok: false, error: "Profile not found." };
   } catch (error) {
@@ -656,6 +682,8 @@ export function publicProfile(profile, handle, stats, picture = null, own = fals
     topTeams: profile.top_teams ? parseTopTeams(profile.top_teams) || [] : [],
     potw: profile.potw || null,
     bio: profile.bio || "",
+    homeCountry: profile.home_country || null,
+    homeRegion: profile.home_region || null,
     picture: showPicture ? Number(picture.version) : null,
     ...(own && picture ? { pictureStatus: picture.status } : {}),
     showcases: parseShowcases(profile.showcases),
