@@ -4730,5 +4730,15 @@ button.homeYourHero:focus-visible{outline:2px solid var(--signal);outline-offset
 .rsLabelList li{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:10px;line-height:1.45}
 /* Against the price beside the taller Model record: its parts spread to the
    shared height instead of leaving a blank strip at the bottom. */
-.scPriceBlock{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
-.scPriceBlock .rsCompare b{font-size:var(--fs-4xl)}
+/* Model record and Against the price share a row: both read top-down with
+   the same 16px rhythm, and the record's context sits on the numbers' line so
+   neither panel carries a blank band (owner screenshot, 2026-12-16). */
+.scorecardPage .scHero{margin:8px 0 0}
+.scorecardPage .scHero+.rsPart{margin-top:28px}
+.scorecardPage .scRange{margin-top:16px}
+.scorecardPage .scRangeKey{margin-top:10px}
+.scorecardPage .rsSpan7:has(>.scLead){display:grid;grid-template-columns:auto 1fr;column-gap:40px;align-content:start}
+.scorecardPage .rsSpan7:has(>.scLead)>:not(.scLead):not(.scLeadCtx){grid-column:1/-1}
+.scorecardPage .scLeadCtx{align-self:end;justify-self:end;margin:0;padding:0;border:0}
+.scPriceBlock{display:flex;flex-direction:column;gap:16px}
+.scPriceBlock .scRange{margin-top:auto}

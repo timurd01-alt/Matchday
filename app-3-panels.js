@@ -1553,6 +1553,7 @@ renderNews=function(){
     ${collegeAnalysis}`);
   // Longshots that won fills its row once the page has laid out (1207A).
   if(collegeAnalysis&&typeof rsFitLongshots==='function'){requestAnimationFrame(rsFitLongshots);document.fonts?.ready?.then(rsFitLongshots)}
+  if(collegeAnalysis&&typeof rsFitChartRows==='function'){requestAnimationFrame(rsFitChartRows);document.fonts?.ready?.then(rsFitChartRows)}
 }
 
 

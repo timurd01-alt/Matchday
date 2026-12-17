@@ -45,9 +45,13 @@ export const UNLOCKS = {
   "frame:ruby": { level: 8 }, "frame:emerald": { level: 10 }, "frame:holo": { rate: 60 },
   "glow:orange": { level: 2 }, "glow:pink": { level: 3 }, "glow:crimson": { level: 5 },
   "glow:teal": { level: 7 }, "glow:white": { rate: 60 },
-  // Rainbow is the rarest (owner, 2026-12-16: "exclusive and hard to get"):
-  // level 15 and 60% right, both.
-  "glow:rainbow": { level: 15, rate: 60 },
+  // Rainbow is the rarest (owner, 2026-12-16: "exclusive and hard to get",
+  // then "make rainbow hard to attain"): level 20, 65% right and 100 graded.
+  "glow:rainbow": { level: 20, rate: 65, picks: 100 },
+  // More to earn (owner, 2026-12-16): a few of the original items too.
+  "frame:ember": { level: 4 }, "frame:pixel": { level: 6 },
+  "glow:violet": { level: 4 }, "glow:gold": { level: 6 },
+  "backdrop:dusk": { level: 5 }, "backdrop:frost": { level: 7 }, "backdrop:sunset": { rate: 55 },
   "backdrop:varsity": { level: 3 }, "backdrop:alpine": { level: 4 }, "backdrop:rafters": { level: 6 },
   "backdrop:abovenet": { level: 8 }, "backdrop:lastsecond": { rate: 60 },
 };
@@ -62,6 +66,7 @@ export function lockedReason(key, stats) {
   const level = Number(stats?.level?.level) || 0;
   const graded = Number(stats?.graded) || 0, hits = Number(stats?.hits) || 0;
   if (rule.level && level < rule.level) return `Reach level ${rule.level} to unlock this.`;
+  if (rule.picks && graded < rule.picks) return `Have ${rule.picks} graded picks to unlock this.`;
   if (rule.rate && (graded < RATE_MIN || (hits * 100) / graded < rule.rate)) {
     return `Get ${rule.rate}% of your picks right (at least ${RATE_MIN} graded) to unlock this.`;
   }
