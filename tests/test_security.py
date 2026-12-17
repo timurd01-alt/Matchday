@@ -194,10 +194,14 @@ class PrivacyPromiseTests(unittest.TestCase):
             self.assertNotIn("disabled in the current release", self.legal)
             self.assertIn("When you lock a pick, the site sends", self.legal)
 
-    def test_policy_distinguishes_guest_access_from_optional_identity_linking(self):
-        self.assertIn("make picks as a guest", self.legal)
-        self.assertIn("If a Google or GitHub sign-in button is available", self.legal)
-        self.assertIn("provider name and its account identifier", self.legal)
+    def test_policy_matches_browser_only_profiles(self):
+        # 2026-12-16 (owner): no sign-in is offered yet, so the policy must not
+        # describe one. When sign-in launches, the policy has to say again what
+        # it stores (the provider's name and account identifier, never email).
+        self.assertIn("There is no sign-in yet.", self.legal)
+        self.assertIn("never asks for your email address", self.legal)
+        for stale in ("sign-in button is available", "linked account", "If you are signed in"):
+            self.assertNotIn(stale, self.legal)
 
     def test_stated_retention_window_matches_the_purge(self):
         window = re.search(r"RETENTION_MS = (\d+) \* 86400000", self.accounts)

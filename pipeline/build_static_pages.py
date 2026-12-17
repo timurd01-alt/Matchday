@@ -334,7 +334,7 @@ class Site:
 </main>
 <footer class="pgFoot">
   <p>Free · No account · No ads. {_esc(NOT_ADVICE)}</p>
-  <nav aria-label="More"><a href="/qa.html">How it works</a><a href="/roadmap.html">Roadmap</a><a href="/legal.html">Legal &amp; data sources</a></nav>
+  <nav aria-label="More"><a href="/qa.html">How it works</a><a href="/roadmap.html">Roadmap</a><a href="/legal.html">Terms &amp; Privacy</a></nav>
 </footer>
 </body>
 </html>

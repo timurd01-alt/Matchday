@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZB",
+  "tag": "Site",
+  "title": "Legal is now Terms & Privacy, without sign-in",
+  "items": [
+   "The Legal link and page are now called Terms & Privacy.",
+   "The page no longer describes sign-in or linked accounts, since there are none yet: profiles live in your browser, and removal requests go to @MatchdayTRM on X."
+  ]
+ },
+ {
   "date": "Build 1216ZA",
   "tag": "Fix",
   "title": "Research: a tidier header",
