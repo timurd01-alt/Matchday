@@ -1188,10 +1188,25 @@ function rsCloseAll(){
 function rsHead(label,aside){
   return `<div class="rsHead"><h2 class="seclbl">${label}</h2>${aside?`<span class="rsAside">${aside}</span>`:''}</div>`;
 }
+// Word prefixes of every ranked team's full name: a name found here is
+// already a school name with no mascot ("Kansas City", "Oral Roberts",
+// "North Carolina Central"), so nothing is cut from it (2026-12-16: the
+// finals file's names read "Kansas", "Oral" and "North Carolina").
+const RS_SCHOOL_PREFIX={table:null,set:null,full:null};
+function rsIsSchoolName(s){
+  const table=typeof collegeRankingTable==='function'?collegeRankingTable():null;
+  if(RS_SCHOOL_PREFIX.table!==table){
+    RS_SCHOOL_PREFIX.table=table;const set=new Set(),full=new Set();
+    for(const r of table?.rankings||[]){const w=String(r.name||'').split(' ');full.add(r.name);for(let i=1;i<w.length;i++)set.add(w.slice(0,i).join(' '))}
+    RS_SCHOOL_PREFIX.set=set;RS_SCHOOL_PREFIX.full=full;
+  }
+  return RS_SCHOOL_PREFIX.set.has(s)&&!RS_SCHOOL_PREFIX.full.has(s);
+}
 function rsShortName(name){
   // "Texas A&M Aggies" -> "Texas A&M". Nicknames are the last word, or two
   // for the handful of two-word nicknames.
   const s=String(name||'');
+  if(s.includes(' ')&&rsIsSchoolName(s))return s;
   const two=/(Crimson Tide|Delta Devils|Blue Devils|Tar Heels|Yellow Jackets|Red Raiders|Horned Frogs|Golden Gophers|Nittany Lions|Fighting Irish|Sun Devils|Demon Deacons|Mean Green|Black Knights|Golden Hurricane|Scarlet Knights|Ragin' Cajuns|Ragin Cajuns|Red Wolves|Golden Eagles|Golden Flashes|Blue Raiders|Green Wave|Rainbow Warriors|Blue Hens|Thundering Herd|Red Storm|Fighting Illini|Fighting Hawks|Fighting Camels|Golden Bears|Golden Griffins|Mountain Hawks|Screaming Eagles|Blue Hose|Golden Lions|Purple Eagles|Big Green|Big Red|River Hawks|Red Flash|Blue Demons|Golden Grizzlies|Great Danes)$/;
   const m=s.match(two);
   if(m)return s.slice(0,-m[0].length).trim()||s;
@@ -1264,12 +1279,23 @@ function rsTeamRow(name){
   if(currentSportKey()==='ncaam')return [`PR #${t.rank}`,standing?.record].filter(Boolean).join(' · ');
   return `PR #${t.rank} · ${esc(standing?.record||t.record||`${t.wins}-${t.losses}`)}`;
 }
+// Under a Research filter the featured game is the next game of a filtered
+// team (the biggest Matchday-market gap first), never a game outside it.
+function rsFeaturedFiltered(){
+  const picks=typeof MATCHDAY_TRDLAB_PICKS!=='undefined'&&typeof bbSportRows==='function'?bbSportRows(MATCHDAY_TRDLAB_PICKS):[];
+  const now=Date.now(),week=now+7*86400000;
+  const cand=picks.filter(p=>{const t=Date.parse(p.kickoff);return t>now&&t<week&&p.model_pct!=null&&(rsTeamOK(p.home)||rsTeamOK(p.away))});
+  if(!cand.length)return null;
+  const gap=p=>p.edge_points==null?-1:Math.abs(Number(p.edge_points));
+  cand.sort((a,b)=>gap(b)-gap(a)||Date.parse(a.kickoff)-Date.parse(b.kickoff));
+  const p=cand[0];
+  const m=(DATA?.matches||[]).find(x=>typeof bbNameMatches==='function'&&bbNameMatches(x.home?.name,p.home)&&bbNameMatches(x.away?.name,p.away))||{home:{name:p.home},away:{name:p.away},kickoff:p.kickoff};
+  return {m,p};
+}
 function rsFeatured(){
-  const fp=typeof featuredPick==='function'?featuredPick(currentSportKey()==='ncaam'):null;
+  const fp=rsTeamFilterOn()?rsFeaturedFiltered():(typeof featuredPick==='function'?featuredPick(currentSportKey()==='ncaam'):null);
   if(!fp)return '';
   const {m,p}=fp;
-  // Under a Research filter the featured game shows only if a team in it fits.
-  if(rsTeamFilterOn()&&![m.home?.name||m.home||p.home,m.away?.name||m.away||p.away].some(n=>n&&rsTeamOK(n)))return '';
   const model=Number(p.model_pct),market=p.market_pct==null?NaN:Number(p.market_pct),gap=!Number.isFinite(market)||p.edge_points==null?NaN:Number(p.edge_points);
   const home=m.home?.name||m.home||p.home||'',away=m.away?.name||m.away||p.away||'';
   const team=rsShortName(p.pick_name);
@@ -1464,7 +1490,16 @@ function rsTeamRowFor(name){
     RS_TEAM_FILTER_CACHE.table=table;RS_TEAM_FILTER_CACHE.byName=new Map(rows.map(r=>[r.name,r]));
     RS_TEAM_FILTER_CACHE.find=bbNameFinder(rows,r=>r.name);
   }
-  return RS_TEAM_FILTER_CACHE.byName.get(name)||RS_TEAM_FILTER_CACHE.find(name);
+  const hit=RS_TEAM_FILTER_CACHE.byName.get(name);if(hit)return hit;
+  // Whole words first: "Jackson State" is Jackson State Tigers, never
+  // Jacksonville State, and "Southern" is Southern Jaguars, not Southern
+  // Illinois (the loose finder let both through the filter, 2026-12-16).
+  const norm=x=>String(x||'').toLowerCase().replace(/[.'’]/g,'').replace(/&/g,'and').replace(/\s+/g,' ').trim();
+  const n=norm(name);
+  if(n){const c=rows.filter(r=>{const f=norm(r.name);return f===n||f.startsWith(n+' ')});
+    if(c.length){c.sort((a,b)=>a.name.split(' ').length-b.name.split(' ').length);
+      if(c.length===1||c[0].name.split(' ').length<c[1].name.split(' ').length)return c[0];}}
+  return RS_TEAM_FILTER_CACHE.find(name);
 }
 function rsTeamOK(name){
   const v=rsTeamFilterValue();if(v==='all')return true;
@@ -2089,30 +2124,45 @@ document.addEventListener('pointermove',rsScatterPoint);
 document.addEventListener('pointerdown',rsScatterPoint);
 function rsConferencesData(){
   const table=collegeRankingTable();
-  const rows=(table?.rankings||[]).filter(r=>r.conference&&Number.isFinite(Number(r.rating)));
-  if(rows.length<20)return null;
+  // Under a Research filter the landscape is rebuilt from the filtered teams
+  // only (a conference with one filtered team counts).
+  const on=rsTeamFilterOn();
+  const rows=(table?.rankings||[]).filter(r=>r.conference&&Number.isFinite(Number(r.rating))&&(!on||rsTeamOK(r.name)));
+  if(rows.length<(on?1:20))return null;
   const by={};rows.forEach(r=>{(by[r.conference]||=[]).push(r)});
-  const confs=Object.entries(by).filter(([,v])=>v.length>=4).map(([name,v])=>{
+  if(on&&Object.keys(by).length===1)return {single:Object.keys(by)[0],teams:rows.slice().sort((a,b)=>Number(b.rating)-Number(a.rating))};
+  const confs=Object.entries(by).filter(([,v])=>v.length>=(on?1:4)).map(([name,v])=>{
     const mean=v.reduce((a,r)=>a+Number(r.rating),0)/v.length;
     const sd=Math.sqrt(v.reduce((a,r)=>a+(Number(r.rating)-mean)**2,0)/v.length);
     return {name,n:v.length,mean,sd};
   }).sort((a,b)=>b.mean-a.mean);
-  if(confs.length<3)return null;
+  if(confs.length<(on?2:3))return null;
   // Spread is the standard deviation of a conference's own ratings: how far
   // apart its teams are, not how good it is. Six-team minimum so a tiny
   // league cannot win "most balanced" by having no one in it.
-  const parity=confs.filter(c=>c.n>=6).slice().sort((a,b)=>a.sd-b.sd);
+  const parity=confs.filter(c=>c.n>=(on?3:6)).slice().sort((a,b)=>a.sd-b.sd);
   return {confs,parity};
 }
 function rsConferences(){
   const D=rsConferencesData();if(!D)return '';
+  // One conference chosen: its teams, strongest first, on the same bars.
+  if(D.single){
+    const T=D.teams,hi=Number(T[0].rating),lo=Math.min(...T.map(t=>Number(t.rating)));
+    const mean=T.reduce((a,t)=>a+Number(t.rating),0)/T.length;
+    const row=(t,i)=>`<li class="rsConfRow${i>=10?' rsExtra':''}"><span class="rsLogoName">${typeof teamMark==='function'?teamMark(t.name):''}${esc(rsShortName(t.name))}</span><i class="rsBar"><b style="width:${Math.max(3,Math.round((Number(t.rating)-lo)/((hi-lo)||1)*100))}%"></b></i><span class="rsNum"><b>${Number(t.rating).toFixed(1)}</b></span><span class="rsNum">#${esc(t.rank)}</span></li>`;
+    return `<section class="rsBlock rsExpandable rsSpan7">${rsTop(esc(D.single.replace(/ Conference$/,''))+' landscape','blend','Power rating','','conferences')}`
+      +`<dl class="rsSummary"><div><dt>Strongest</dt><dd>${esc(rsShortName(T[0].name))}</dd></div><div><dt>Average rating</dt><dd>${mean.toFixed(1)}</dd></div><div><dt>Teams</dt><dd>${T.length}</dd></div></dl>`
+      +`<div class="rsScrollX"><div class="rsConfHead"><span>Team</span><span></span><span>Rating</span><span>Power</span></div>`
+      +`<ul class="rsConf">${T.map(row).join('')}</ul></div>`
+      +(T.length>10?rsMoreBtn(T.length,'View all',D.single+' · power rating'):'')+`</section>`;
+  }
   const {confs,parity}=D;
   const hi=Math.max(...confs.map(c=>c.mean)),lo=Math.min(...confs.map(c=>c.mean));
   // Basketball has ~30 conferences; listing them all made this block 1,700px
   // tall and stretched Toughest schedules beside it. Ten shown (all of
   // football's), the rest behind View all.
   const row=(c,i)=>`<li class="rsConfRow${i>=10?' rsExtra':''}"><span>${esc(c.name)}</span><i class="rsBar"><b style="width:${Math.max(3,Math.round((c.mean-lo)/((hi-lo)||1)*100))}%"></b></i><span class="rsNum"><b>${c.mean.toFixed(1)}</b></span><span class="rsNum rsMuted"><b>${c.n}</b></span></li>`;
-  return `<section class="rsBlock rsExpandable rsSpan7">${rsTop('Conference landscape','blend',rsTeamFilterOn()?'Every conference':'Mean power rating','','conferences')}`
+  return `<section class="rsBlock rsExpandable rsSpan7">${rsTop('Conference landscape','blend',rsTeamFilterOn()?rsTeamFilterLabel():'Mean power rating','','conferences')}`
     +`<dl class="rsSummary"><div><dt>Strongest</dt><dd>${esc(confs[0].name)}</dd></div>`
     +(parity.length?`<div title="Smallest spread of team ratings"><dt>Most balanced</dt><dd>${esc(parity[0].name)}</dd></div><div title="Largest spread of team ratings"><dt>Widest spread</dt><dd>${esc(parity[parity.length-1].name)}</dd></div>`:'')+`</dl>`
     +`<div class="rsScrollX"><div class="rsConfHead"><span>Conference</span><span></span><span>Avg. rating</span><span>Teams</span></div>`

@@ -2100,18 +2100,76 @@ function homeRootingHTML(rows,teams,name){
   return `<span class="homeStakesHead"><em>Rooting guide</em><small title="Share of simulated seasons ${esc(homeShort(name))} makes the NCAA field, if each game goes the other way, then your way. Read off bracketology's simulations; shown only when the difference is well clear of simulation noise.">Tournament odds if it goes your way</small></span>`
     +`<div class="homeRootRow" style="--n:${cols};--last:${rest?cols-rest+1:1}">${tiles}</div>`;
 }
+/* Rooting guide 2 (owner, 2026-12-16: "bracketology and seeding implications,
+   wins from other teams we benefit from"). Everything is read from
+   bracketology's snapshot and the engine's picks; nothing is forecast here.
+   Left: where the team stands (in-field odds, likely seed, the seed spread).
+   Right: who to root for this week, in three kinds: games bracketology finds
+   move the team's odds, past opponents the team beat (their wins lift the
+   team's resume), and bubble teams (their losses free a spot), the last only
+   while the team is not already safely in. */
+function homeRooting2HTML(key,data,name){
+  const T=data.teams||{},me=T[key],odds=me?.odds||{};if(!me)return '';
+  const short=n=>esc(homeShort(n||''));
+  const pct=v=>v==null||!Number.isFinite(Number(v))?'–':(v>=0.995?'>99%':v<0.005&&v>0?'<1%':Math.round(v*100)+'%');
+  const day=d=>{const t=Date.parse(String(d||'').slice(0,10)+'T12:00:00Z');return Number.isFinite(t)?new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}):''};
+  const seeds=odds.seed||{},nums=Object.keys(seeds).filter(k=>k!=='out').map(Number).sort((a,b)=>a-b);
+  const mode=nums.reduce((b,n)=>seeds[n]>(seeds[b]||0)?n:b,nums[0]);
+  const maxP=Math.max(...nums.map(n=>seeds[n]),seeds.out||0,0.0001);
+  const move=me.movement?.make_field,mv=Number.isFinite(move)&&Math.abs(move)>=0.005?`<span class="${move>0?'up':'down'}">${move>0?'▲':'▼'} ${Math.abs(Math.round(move*100))} pts this week</span>`:'';
+  const bars=[...nums,'out'].map(n=>{const v=seeds[n]||0;return `<li class="${n===mode?'on':''}" title="${n==='out'?'Misses the field':n+' seed'}: ${pct(v)}"><i style="height:${Math.max(2,v/maxP*100)}%"></i><span>${n==='out'?'Out':n}</span></li>`}).join('');
+  const q1=me.quadrants?.Q1,facts=[me.record?`<b>${esc(me.record)}</b><span>Record</span>`:'',me.resume_rank?`<b>#${esc(me.resume_rank)}</b><span>Resume</span>`:'',q1?`<b>${q1[0]}–${q1[1]}</b><span>Quad 1</span>`:'',me.conference_record?`<b>${esc(me.conference_record)}</b><span>${esc(String(me.conference||'').replace(/ Conference$/,''))}</span>`:''].filter(Boolean).map(x=>`<div>${x}</div>`).join('');
+  const picture=`<div class="rgPicture"><div class="rgPicHead"><em>Tournament picture</em>${mv}</div>`
+    +`<div class="rgBig"><div><strong>${pct(odds.make_field)}</strong><small>in the field</small></div><div><strong>${mode?mode:'–'}</strong><small>likely seed</small></div><div><strong>${pct(odds.rounds?.S16)}</strong><small>Sweet 16</small></div></div>`
+    +`<ol class="rgSeeds" aria-label="Chance of each seed">${bars}</ol><div class="rgFacts">${facts}</div></div>`;
+  // Root for: three kinds of game, each row one plain sentence and a number.
+  const picks=typeof bbSportRows==='function'&&typeof MATCHDAY_TRDLAB_PICKS!=='undefined'?bbSportRows(MATCHDAY_TRDLAB_PICKS):[];
+  const now=Date.now(),soon=now+7*86400000,same=(a,b)=>typeof bbNameMatches==='function'?bbNameMatches(a,b):homeSame(a,b);
+  const upcoming=picks.filter(p=>{const t=Date.parse(p.kickoff);return t>now&&t<soon});
+  const chanceOf=(p,team)=>{const m=Number(p.model_pct);if(!Number.isFinite(m))return null;return same(p.pick_name,team)?m:100-m};
+  const rows=[];
+  for(const r of (data.rooting||{})[key]||[]){
+    if(!T[r.root_for]||!T[r.against])continue;
+    const root=T[r.root_for].team_name,vs=T[r.against].team_name;
+    rows.push({kind:'swing',mark:root,head:r.own_game?`Beat ${short(vs)}`:`${short(root)} over ${short(vs)}`,sub:day(r.date),
+      num:`${pct(r.if_root_loses)} → ${pct(r.if_root_wins)}`,why:'your odds of making the field'});
+  }
+  const seen=new Set(rows.map(r=>r.head));
+  for(const w of me.best_wins||[]){
+    const g=upcoming.find(p=>same(p.home,w.opponent)||same(p.away,w.opponent));if(!g)continue;
+    const opp=same(g.home,w.opponent)?g.away:g.home,c=chanceOf(g,w.opponent);
+    const head=`${short(w.opponent)} over ${short(opp)}`;if(seen.has(head))continue;seen.add(head);
+    rows.push({kind:'past',mark:w.opponent,head,sub:`${day(g.kickoff)} · you beat them ${day(w.date).replace(/^\w+, /,'')}`,num:c==null?'':modelPctLabel(c),why:'their win makes yours worth more'});
+    if(rows.filter(r=>r.kind==='past').length>=4)break;
+  }
+  if(!(odds.make_field>=0.9)){
+    const bub=data.bubble||{},label={last_four_in:'last four in',first_four_out:'first four out',next_four_out:'next four out',last_four_byes:'last four byes'};
+    for(const [grp,keys] of Object.entries(bub)){for(const k of keys||[]){
+      if(k===key||!T[k])continue;const nm=T[k].team_name;
+      const g=upcoming.find(p=>same(p.home,nm)||same(p.away,nm));if(!g)continue;
+      const opp=same(g.home,nm)?g.away:g.home,c=chanceOf(g,opp);
+      rows.push({kind:'bubble',mark:opp,head:`${short(opp)} over ${short(nm)}`,sub:`${day(g.kickoff)} · ${esc(homeShort(nm))} is ${label[grp]||'on the bubble'}`,num:c==null?'':modelPctLabel(c),why:'a bubble loss frees a spot'});
+      if(rows.filter(r=>r.kind==='bubble').length>=3)break;}
+      if(rows.filter(r=>r.kind==='bubble').length>=3)break;}
+  }
+  const groups=[['swing','This week','Odds in the field: if it goes the other way → your way'],['past','Teams you beat','Their chance to win'],['bubble','Bubble','Chance the bubble team loses']]
+    .map(([k,t,n])=>{const rs=rows.filter(r=>r.kind===k);if(!rs.length)return '';
+      return `<div class="rgGroup"><div class="rgGroupHead"><em>${t}</em><small>${n}</small></div><ul>${rs.map(r=>`<li><span class="rgMark">${teamMark(r.mark)}</span><span class="rgText"><b>${r.head}</b><small>${r.sub}</small></span><strong>${r.num}</strong></li>`).join('')}</ul></div>`}).join('');
+  const root=`<div class="rgRoot"><div class="rgPicHead"><em>Root for</em></div>${groups||`<p class="rgNone">No games this week change ${short(name)}'s picture.</p>`}</div>`;
+  return `<div class="rgPanel">${picture}${root}</div>`;
+}
 function homeRootingHydrate(){
   const hosts=[...document.querySelectorAll('[data-home-rooting]')];
   if(!hosts.length||!window.MatchdayBracketology?.snapshot)return;
   window.MatchdayBracketology.snapshot().then(data=>{
-    const teams=data?.teams||{},guide=data?.rooting||{};
+    const teams=data?.teams||{};
     hosts.forEach(host=>{
       if(!host.isConnected)return;
       const name=host.dataset.homeRooting;
       const key=Object.keys(teams).find(k=>homeSame(teams[k].team_name,name));
-      const rows=key&&Array.isArray(guide[key])?guide[key].filter(r=>teams[r.root_for]&&teams[r.against]):[];
-      if(!rows.length)return;
-      host.innerHTML=homeRootingHTML(rows,teams,teams[key].team_name);
+      const html=key?homeRooting2HTML(key,data,teams[key].team_name):'';
+      if(!html)return;
+      host.innerHTML=`<span class="homeStakesHead"><em>Rooting guide</em><small>From bracketology's simulated seasons</small></span>`+html;
       host.hidden=false;
     });
   }).catch(()=>{});
@@ -2127,8 +2185,11 @@ function setHomeWeekTab(tab){
   HOME_WEEK_TAB=HOME_WEEK_TABS.some(([key])=>key===tab)?tab:'recap';
   // Redrawn with Home: the tab changes the section's height, and the columns
   // below are re-balanced after every Home render.
+  // The page stays where it is (owner, 2026-12-16: pressing a tab "moves my screen").
+  const y=scrollY;
   renderHome();
-  document.getElementById('homeWeekTab-'+HOME_WEEK_TAB)?.focus();
+  document.getElementById('homeWeekTab-'+HOME_WEEK_TAB)?.focus({preventScroll:true});
+  scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));
 }
 function homeWeekTabKey(event){
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;

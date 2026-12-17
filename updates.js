@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217E",
+  "tag": "Feature",
+  "title": "New rooting guide; Research filter covers every panel",
+  "items": [
+   "Your team (basketball): a new rooting guide. Beside it is the tournament picture: chance of making the field, likely seed, the spread of seeds and the resume. Under Root for are this week's games that move your odds, the teams you beat (their wins make yours worth more) and, when you are not safely in, bubble teams whose losses free a spot. All of it is read from bracketology and the model.",
+   "Research filter: Featured read now shows a game of the filtered teams instead of disappearing, and Conference landscape is rebuilt from the filtered teams. With one conference chosen, it ranks that conference's teams.",
+   "Research filter: team matching uses whole words, so Jackson State is no longer read as Jacksonville State, nor Southern as Southern Illinois. School names such as Kansas City, Oral Roberts and North Carolina Central now show in full instead of being cut to Kansas, Oral and North Carolina.",
+   "Home: switching between Last week, Games that matter and Your team no longer moves the page.",
+   "The Move the Chains badge now shows its chain clearly."
+  ]
+ },
+ {
   "date": "Build 1217D",
   "tag": "Fix",
   "title": "Your team is easier to read",
