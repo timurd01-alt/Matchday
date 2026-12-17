@@ -4638,7 +4638,7 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 #view-home .homeYourTeam .homeYourTile small{font-size:var(--fs-sm);color:var(--faint)}
 #view-home .homeYourTeam .homeStakesGame li small{font-size:var(--fs-sm);color:var(--faint)}
 #view-home .homeYourTeam .homeStakesGame li strong{font-size:var(--fs-lg)}
-#view-home .homeYourTeam .homeStakesWhy{font-size:var(--fs-md);color:var(--body);line-height:1.5}
+#view-home .homeYourTeam .homeStakesWhy{font-size:var(--fs-md);color:#c3ccd7;line-height:1.5}
 
 /* Methodology, one control on every tab (owner, 2026-12-16: "not consistent"):
    it had five names and two type styles. Same label, type and open panel
@@ -4667,10 +4667,10 @@ button.homeYourHero:focus-visible{outline:2px solid var(--signal);outline-offset
 .homeYourHeroText{display:grid;gap:6px;min-width:0}
 .homeYourHeroText em{font:700 var(--fs-xs)/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
 .homeYourHeroText b{display:flex;align-items:center;gap:10px;font-size:var(--fs-2xl);font-weight:800;line-height:1.15;color:var(--text)}
-.homeYourHeroText small{font-size:var(--fs-sm);color:var(--body)}
+.homeYourHeroText small{font-size:var(--fs-sm);color:#c3ccd7}
 .homeYourHeroText small small{color:var(--faint)}
 .homeYourHeroText .homeWeekMove{font-size:inherit}
-.homeYourHeroPct{display:grid;justify-items:end;font:800 var(--fs-4xl)/1 var(--mono);color:var(--body)}
+.homeYourHeroPct{display:grid;justify-items:end;font:800 var(--fs-4xl)/1 var(--mono);color:#c3ccd7}
 .homeYourHeroPct.win{color:var(--green)}
 .homeYourHeroPct small{margin-top:4px;font:400 var(--fs-sm)/1 var(--sans);color:var(--faint)}
 .homeYourStrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:0 4px}
@@ -4692,9 +4692,9 @@ button.homeYourHero:focus-visible{outline:2px solid var(--signal);outline-offset
 .homeYourGameKind small{font-weight:400;color:var(--faint)}
 .homeYourGameWho{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;min-width:0}
 .homeYourGameWho b{font-size:var(--fs-md);color:var(--text)}
-.homeYourGameWho p{grid-column:1/-1;margin:6px 0 0;font-size:var(--fs-sm);line-height:1.4;color:var(--body)}
+.homeYourGameWho p{grid-column:1/-1;margin:6px 0 0;font-size:var(--fs-sm);line-height:1.4;color:#c3ccd7}
 .homeYourGamePct{text-align:right;align-self:start}
-.homeYourGamePct strong{display:block;font:700 var(--fs-xl)/1 var(--mono);color:var(--body)}
+.homeYourGamePct strong{display:block;font:700 var(--fs-xl)/1 var(--mono);color:#c3ccd7}
 .homeYourGamePct strong.win{color:var(--green)}
 .homeYourGamePct small{font-size:var(--fs-xs);color:var(--faint)}
 @media (max-width:900px){.homeYourStrip{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.homeYourHeroText b{font-size:var(--fs-xl)}.homeYourHeroPct{font-size:var(--fs-3xl)}.homeYourGames{grid-template-columns:1fr}}
@@ -4702,8 +4702,8 @@ button.homeYourHero:focus-visible{outline:2px solid var(--signal);outline-offset
    at a readable size, the power rank in body grey instead of faint mono, and
    the preseason path's labels brighter. Scoped; no token changes. */
 #view-news .rsMove .rsKicker{font-size:var(--fs-sm);color:var(--signal);letter-spacing:.08em}
-#view-news .rsMvRank{font-family:var(--sans);font-size:var(--fs-sm);color:var(--body)}
-#view-news .rsPath em{font-size:var(--fs-sm);color:var(--body)}
+#view-news .rsMvRank{font-family:var(--sans);font-size:var(--fs-sm);color:#c3ccd7}
+#view-news .rsPath em{font-size:var(--fs-sm);color:#c3ccd7}
 #view-news .rsMovers li{padding:9px 0}
 #view-news .rsMovers li+li{border-top:1px solid rgba(255,255,255,.05)}
 /* Scorecard redesign (Build 1216ZX): same panel, gap and type as Research --
@@ -4742,3 +4742,31 @@ button.homeYourHero:focus-visible{outline:2px solid var(--signal);outline-offset
 .scorecardPage .scLeadCtx{align-self:end;justify-self:end;margin:0;padding:0;border:0}
 .scPriceBlock{display:flex;flex-direction:column;gap:16px}
 .scPriceBlock .scRange{margin-top:auto}
+/* Your team readability (owner, 2026-12-16: "still incredibly hard to read").
+   Every small grey line moves up a size, off the mono face and up to body
+   contrast; labels stay green caps, values stay large. Scoped to Your team. */
+.homeYourA2{gap:18px}
+.homeYourHeroText em,.homeYourStrip span,.homeYourGameKind{font-size:var(--fs-sm)}
+.homeYourHeroText small,.homeYourHeroText small small{font-size:var(--fs-md);color:#c3ccd7}
+.homeYourHeroPct small{font-size:var(--fs-md);color:#c3ccd7}
+.homeYourStrip{row-gap:18px}
+.homeYourStrip>div{gap:6px}
+.homeYourStrip strong{font-size:var(--fs-2xl)}
+.homeYourStrip small{font:400 var(--fs-md)/1.3 var(--sans);color:#c3ccd7}
+.homeYourResults .homeYourResult b{font-size:var(--fs-lg)}
+.homeYourResults .homeYourResult i{font-size:var(--fs-sm);color:#c3ccd7}
+.homeYourResults small{font-size:var(--fs-md);color:#c3ccd7}
+.homeYourGameKind small{font-weight:600;color:#c3ccd7}
+.homeYourGameWho b{font-size:var(--fs-lg)}
+.homeYourGameWho p{font-size:var(--fs-md);line-height:1.5}
+.homeYourGamePct strong{font-size:var(--fs-2xl)}
+.homeYourGamePct small{font-size:var(--fs-sm);color:#c3ccd7}
+/* The root is 14px, so fs-md read as 12px: one more step for every line. */
+.homeYourHeroText em,.homeYourStrip span,.homeYourGameKind{font-size:var(--fs-md)}
+.homeYourHeroText b{font-size:var(--fs-3xl)}
+.homeYourHeroText small,.homeYourHeroText small small,.homeYourHeroPct small,.homeYourStrip small,.homeYourResults small,.homeYourGameWho p{font-size:var(--fs-lg)}
+.homeYourStrip strong{font-size:var(--fs-3xl)}
+.homeYourHeroPct{font-size:var(--fs-5xl)}
+.homeYourResults .homeYourResult b,.homeYourGameWho b{font-size:var(--fs-xl)}
+.homeYourResults .homeYourResult i,.homeYourGamePct small,.homeYourGameKind small{font-size:var(--fs-md)}
+.homeYourGamePct strong{font-size:var(--fs-3xl)}
