@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZI",
+  "tag": "Fix",
+  "title": "Your name in bracket standings; an easier-to-read Your team",
+  "items": [
+   "The CFP bracket standings now show the name you chose for your profile, linked to it, instead of the generated one.",
+   "Your team on Home is easier to read: larger labels and percentages, and lighter grey for the lines under each team and number."
+  ]
+ },
+ {
   "date": "Build 1216ZH",
   "tag": "Profiles",
   "title": "Eight new profile backdrops",
