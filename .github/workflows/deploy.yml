@@ -347,6 +347,15 @@ jobs:
       # from the private game archive (team-form-history.js). Only the finals
       # job keeps that archive; without this read-only restore every hourly
       # deploy published an empty file over it (2026-12-16). Never saved here.
+      # The bowl slate is built from CFBD's postseason rows, which only the
+      # finals job saves; without them every hourly deploy dropped Bowls.
+      - name: Restore the private CFBD postseason rows (read only)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: cfbd_postseason.json
+          key: matchday-postseason-${{ github.run_id }}
+          restore-keys: matchday-postseason-
+
       - name: Restore the private game archive (read only)
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:

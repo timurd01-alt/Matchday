@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217A",
+  "tag": "Fix",
+  "title": "Bowl slate kept on every deploy",
+  "items": [
+   "The hourly deploy now reads the same saved bowl schedule as the finals job, so the Bowls section on the CFP tab no longer disappears between runs."
+  ]
+ },
+ {
   "date": "Build 1216ZZ",
   "tag": "Fix",
   "title": "Research results panels are back",
