@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZW",
+  "tag": "Fix",
+  "title": "The Research filter applies everywhere",
+  "items": [
+   "The Teams filter (Top 25, Top 50, Top 100, Conference) now also narrows the featured game, the model and market watch, the defense chart and groups, the efficiency groups, basketball defense, and pace and efficiency."
+  ]
+ },
+ {
   "date": "Build 1216ZV",
   "tag": "Design",
   "title": "A tidier profile editor; Rainbow is the rarest glow",
