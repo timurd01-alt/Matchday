@@ -160,9 +160,22 @@ jobs:
           python - <<'PY'
           import json, pathlib, sys
           sys.path.insert(0, 'pipeline')
-          import licensed_sources
+          import licensed_sources, urllib.request, datetime
+          now = datetime.datetime.now(datetime.timezone.utc).isoformat()
           for path in sorted(pathlib.Path('.').glob('data_*.json')):
               data = json.loads(path.read_text(encoding='utf-8'))
+              # Keep upcoming games the 3-hourly finals job already published
+              # (bowl games come from CFBD's postseason read there, not from
+              # this fetch's schedule). Zero provider calls: it reads the site.
+              try:
+                  live = json.load(urllib.request.urlopen(f'https://matchdayterminal.com/{path.name}', timeout=30))
+                  have = {str(m.get('id')) for m in data.get('matches') or []}
+                  kept = [m for m in live.get('matches') or [] if m.get('status') != 'FINISHED'
+                          and str(m.get('kickoff') or '') >= now and str(m.get('id')) not in have]
+                  data.setdefault('matches', []).extend(kept)
+                  print(path.name, 'kept', len(kept), 'published upcoming game(s)')
+              except Exception as exc:
+                  print(path.name, 'could not read the published copy:', exc)
               print(path.name, licensed_sources.sanitize(data), 'dropped', licensed_sources.drop_unlicensed(data))
               licensed_sources.assert_clean(data, path.name)
               path.write_text(json.dumps(data), encoding='utf-8')

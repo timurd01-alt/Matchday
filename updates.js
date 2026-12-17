@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZR",
+  "tag": "Fix",
+  "title": "Bowl games stay listed",
+  "items": [
+   "The hourly data refresh no longer drops upcoming games, such as bowl games, that the finals check had already listed."
+  ]
+ },
+ {
   "date": "Build 1216ZQ",
   "tag": "Fix",
   "title": "Risers & Fallers, easier to read",
