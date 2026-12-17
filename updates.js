@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZT",
+  "tag": "Design",
+  "title": "Your team: the next game on top",
+  "items": [
+   "Your team now leads with the next game and your team's chance to win, with the rating move under it.",
+   "The numbers sit in one strip below, then the week's result, then the other games to watch as cards."
+  ]
+ },
+ {
   "date": "Build 1216ZS",
   "tag": "Fix",
   "title": "Backdrop preview no longer covers your picture",

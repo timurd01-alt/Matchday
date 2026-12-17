@@ -1998,9 +1998,11 @@ function homeYourChangedHTML(y,edition){
   ].filter(x=>x[1]!=null);
   // Direction A (owner, 2026-12-16): one headline, then plain rows you scan
   // down -- no boxes, no tiles, nothing to hunt for.
-  const rowsHTML=tiles.map(([label,value,note,tip])=>`<li${tip?` title="${tip}"`:''}><span>${label}</span><strong>${value}</strong><small>${note||''}</small></li>`).join('');
-  return `<div class="homeYourLead"><p class="homeYourHeadline">${move}</p><ul class="homeYourResults">${games}${quiet}</ul></div>`
-    +(tiles.length?`<div class="homeYourList"><h4>Numbers<small>${esc(edition||'')}</small></h4><ul class="homeYourRows">${rowsHTML}</ul></div>`:'');
+  // Direction A2 (owner, 2026-12-16): the next game on top, the numbers as one
+  // strip, the week's story beneath. Returns the pieces; homeYourTeamHTML
+  // places them.
+  const strip=tiles.map(([label,value,note,tip])=>`<div${tip?` title="${tip}"`:''}><span>${label}</span><strong>${value}</strong>${note?`<small>${note}</small>`:''}</div>`).join('');
+  return {move,story:`<ul class="homeYourResults">${games}${quiet}</ul>`,strip:tiles.length?`<div class="homeYourStrip">${strip}</div>`:''};
 }
 // One plain row per game that bears on the team: what kind of game, who,
 // when, and the chance that matters (the followed team's, or the favourite's).
@@ -2033,14 +2035,25 @@ function homeYourTeamHTML(){
     // No game ahead: say so in the header line instead of a near-empty box (1211D).
     const idle=!y.cards.length&&!y.watch.length;
     const head=`<div class="homeYourHead">${teamMark(y.name)}<b>${esc(y.name)}</b><small>Power #${y.row.rank}${y.cfp!=null?` · CFP #${y.cfp}`:''}${rec}${conf}${idle?' · No game scheduled':''}</small></div>`;
-    const games=[...y.cards,...y.watch];
-    const gameList=games.length?`<div class="homeYourList"><h4>Games to watch</h4><ul class="homeYourGames">${games.map(r=>homeYourGameRowHTML(r,y)).join('')}</ul></div>`:'';
+    const parts=homeYourChangedHTML(y,fmt),first=y.cards[0];
+    // The hero: the next game, big, with the team's chance. No game ahead:
+    // the rating move takes the hero instead.
+    let hero;
+    if(first){
+      const p=first.p,match=homeFindMatch(p),mine=first.teams.find(t=>homeSame(t.name,y.name)),opp=first.teams.find(t=>t!==mine);
+      const pct=homeNum(mine?.pct);
+      const body=`<span class="homeYourHeroText"><em>${esc(first.label)} · ${esc(kickIn(p.kickoff))}</em><b>${teamMark(opp?.name||'')}${esc(homeShort(y.name))} ${homeSame(p.home,y.name)?'vs':'at'} ${esc(homeShort(opp?.name||''))}</b><small>${parts.move}</small></span>`
+        +`<span class="homeYourHeroPct${pct!=null&&pct>=50?' win':''}">${pct!=null?modelPctLabel(pct):'–'}<small>to win</small></span>`;
+      hero=match?`<button type="button" class="homeYourHero" onclick="openMatchModal('${esc(String(match.id))}')">${body}</button>`:`<div class="homeYourHero">${body}</div>`;
+    }else hero=`<div class="homeYourHero"><span class="homeYourHeroText"><em>This week</em><b>${parts.move}</b></span></div>`;
+    const rest=[...y.cards.slice(1),...y.watch];
+    const gameList=rest.length?`<ul class="homeYourGames">${rest.map(r=>homeYourGameRowHTML(r,y)).join('')}</ul>`:'';
     // What changed spans the grid's first row, so the columns are sized for
     // the game cards below it.
     // Basketball: the rooting guide fills in once bracketology has loaded, and
     // stays hidden for a team with nothing that clears its noise floor.
     const rooting=currentSportKey()==='ncaam'?`<div class="homeRooting" data-home-rooting="${esc(y.name)}" hidden></div>`:'';
-    return `<section class="homeYourTeam" aria-label="${esc(y.name)}">${head}<div class="homeYourA">${homeYourChangedHTML(y,fmt)}${gameList}</div>${rooting}</section>`;
+    return `<section class="homeYourTeam" aria-label="${esc(y.name)}">${head}<div class="homeYourA2">${hero}${parts.strip}${parts.story}${gameList}</div>${rooting}</section>`;
   }).join('')+`</div>`;
 }
 function homeWeekHTML(){
