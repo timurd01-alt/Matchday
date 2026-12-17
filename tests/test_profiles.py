@@ -133,7 +133,7 @@ class FanCardTests(unittest.TestCase):
             self.assertIn("result", body, name)
 
     def test_fan_card_text_is_escaped(self):
-        for snippet in ("${esc(homeShort(p.team))} fan", "esc(String(p.fanSince))", "${esc(PROFILE_TAGLINES[id])}",
+        for snippet in ("${esc(homeShort(p.team))} Fan", "esc(String(p.fanSince))", "${esc(PROFILE_TAGLINES[id])}",
                         'data-mark="${esc(p.team)}"', "${esc(x.away)} at ${esc(x.home)}"):
             self.assertIn(snippet, CLIENT)
 

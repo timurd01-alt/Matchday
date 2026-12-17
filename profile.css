@@ -800,3 +800,44 @@ button.profBadge{font:inherit;cursor:pointer}
 .prof{max-width:none;margin:0}
 .profBar{max-width:none;margin:0 0 10px}
 .profCase>.profCaseHead h3{margin:0;font:inherit;letter-spacing:inherit;color:inherit;text-transform:inherit;line-height:1.2}
+/* Readable sizes (1217P, owner: "so hard to read"). Scoped to the profile;
+   the site's type scale is untouched. The root is 14px, so --fs-xs is only
+   10.5px: small print here starts at --fs-sm and is brightened to --faint. */
+.profCase>.profCaseHead{min-height:42px;font-size:var(--fs-md)}
+.profCase>.profCaseHead>span{font-size:var(--fs-sm);color:var(--faint)}
+.profCase.badges .profCaseHead h3 b{font-size:var(--fs-md)}
+.profCaseLink{font-size:var(--fs-sm)}
+.profDnaTile span{font-size:var(--fs-md)}
+.profDnaTile small{font-size:var(--fs-sm);color:var(--faint)}
+.profNgMono{width:46px;height:46px;font-size:var(--fs-xl)}
+.profNgSub{font-size:var(--fs-md);color:var(--faint)}
+.profNgMid .k{font-size:var(--fs-lg)}
+.profNgMid .w{font-size:var(--fs-sm)}
+.profNgChance .row,.profNgYou .q,.profTeamRunRow{font-size:var(--fs-md);color:var(--faint)}
+.profNgBtns button{font-size:var(--fs-md);padding:10px 14px}
+.profTeamRunDots i{width:28px;height:28px;font-size:var(--fs-sm)}
+.profCase.badges .profBadges.fit .profTrophy{padding:14px 8px;gap:8px}
+.profCase.badges .profBadges.fit .profTrophy img{width:44px;height:44px}
+.profTroName{font-size:var(--fs-sm);color:var(--text)}
+.profTrophy:not(.on) .profTroName{color:var(--faint)}
+.profStamp{font-size:var(--fs-md)}
+.profWkHead{font-size:var(--fs-sm)}
+.profWkList li{font-size:var(--fs-lg)}
+.profWkList small,.profWkYou{font-size:var(--fs-sm)}
+.profEmpty{font-size:var(--fs-lg)}
+.profBio{font-size:var(--fs-lg)}
+.profCase.dna .profCaseHead>span,.profCase.season .profCaseHead>span,.profCase.next .profCaseHead>span{font-size:var(--fs-sm);color:var(--faint)}
+.profCard .profStamp{font-size:var(--fs-lg);padding:7px 12px}
+.profCard .profBio{font-size:var(--fs-xl);color:var(--faint)}
+.profCard .roleTag{font-size:var(--fs-sm);padding:4px 9px}
+@container (max-width:479.98px){.profCase.badges .profBadges.fit{grid-template-columns:repeat(min(var(--n,4),3),minmax(0,1fr))}}
+
+/* Buttons in the title row, in place of the "Yours" tag (1217P). */
+.vhead:has(.profBar) .pageTag{display:none}
+.vhead .profBar{margin:0 0 0 auto;align-self:center;font:var(--fw-regular) var(--fs-md)/1.2 var(--sans);text-transform:none;letter-spacing:normal}
+.vhead.pageHead:has(.profBar) .betaTag{margin-right:0}
+/* The backdrop fills the whole profile: no dark panel inside it; each
+   section keeps its own dark panel so text stays readable (1217P). */
+.prof>.profShell{background:none;padding:0;border-radius:0}
+.prof{padding:clamp(14px,1.8vw,24px)}
+.vhead.pageHead:has(.profBar){justify-content:flex-start}
