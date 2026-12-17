@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217M",
+  "tag": "Fix",
+  "title": "Cleaner profile layout",
+  "items": [
+   "Edit profile and Recovery code now sit above your fan card instead of on it.",
+   "On tablets and narrow windows the side panel becomes separate rows like the showcases: Pick stats, Trophies, By sport, Teams, then the links.",
+   "The sidebar's Badges is now Trophies, matching the Trophy case."
+  ]
+ },
+ {
   "date": "Build 1217L",
   "tag": "Fix",
   "title": "Trophy case and a tidier profile on smaller screens",
