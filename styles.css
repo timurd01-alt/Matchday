@@ -4696,3 +4696,11 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 .homeYourGamePct small{font-size:var(--fs-xs);color:var(--faint)}
 @media (max-width:900px){.homeYourA{grid-template-columns:1fr}.homeYourGames li>button,.homeYourGames li>div{grid-template-columns:1fr auto}.homeYourGameKind{grid-column:1/-1}}
 .homeYourHeadline .homeWeekMove{font-size:inherit;margin-right:6px}
+/* Risers & fallers, easier to read (owner, 2026-12-16): green section labels
+   at a readable size, the power rank in body grey instead of faint mono, and
+   the preseason path's labels brighter. Scoped; no token changes. */
+#view-news .rsMove .rsKicker{font-size:var(--fs-sm);color:var(--signal);letter-spacing:.08em}
+#view-news .rsMvRank{font-family:var(--sans);font-size:var(--fs-sm);color:var(--body)}
+#view-news .rsPath em{font-size:var(--fs-sm);color:var(--body)}
+#view-news .rsMovers li{padding:9px 0}
+#view-news .rsMovers li+li{border-top:1px solid rgba(255,255,255,.05)}

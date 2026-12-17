@@ -1553,7 +1553,7 @@ function rsStat(){
   const M=rsMoversData();if(!M)return '';
   const {riser,path,played,field,period,hasPrevious}=M;
   const up=M.up(3),down=M.down(3);
-  const li=(r,cls,sign)=>`<li>${(typeof teamMark==='function'?teamMark(r.name):'')}<span class="rsMvName">${esc(rsShortName(r.name))}</span><small class="rsMvRank">PR #${r.rank}</small><b class="rsMvChg ${cls}">${sign}${Math.abs(Number(r[field]))}</b></li>`;
+  const li=(r,cls,sign)=>`<li>${(typeof teamMark==='function'?teamMark(r.name):'')}<span class="rsMvName">${esc(rsShortName(r.name))}</span><small class="rsMvRank">Power #${r.rank}</small><b class="rsMvChg ${cls}">${sign}${Math.abs(Number(r[field]))}</b></li>`;
   const lists=(up.length||down.length)
     ?`<div class="rsMovers"><div><span class="rsKicker">${period} · up</span><ul>${up.map(r=>li(r,'rsWin','↑')).join('')}</ul></div>`
       +`<div><span class="rsKicker">${period} · down</span><ul>${down.map(r=>li(r,'rsLoss','↓')).join('')}</ul></div></div>`:'';

@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZQ",
+  "tag": "Fix",
+  "title": "Risers & Fallers, easier to read",
+  "items": [
+   "Section labels are larger and green, each team's rank reads \"Power #\" in brighter text, and the rows are spaced apart."
+  ]
+ },
+ {
   "date": "Build 1216ZP",
   "tag": "Design",
   "title": "Your team, rebuilt as one headline and two lists",
