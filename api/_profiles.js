@@ -54,6 +54,13 @@ export const UNLOCKS = {
   "frame:ember": { level: 4 }, "frame:pixel": { level: 6 },
   "glow:violet": { level: 4 }, "glow:gold": { level: 6 },
   "backdrop:dusk": { level: 5 }, "backdrop:frost": { level: 7 }, "backdrop:sunset": { rate: 55 },
+  // Other ways to earn (owner, 2026-12-17: "not only pick rate and level"):
+  // picks in one sport, picks in both, a winning streak, badges, time as a
+  // member and a locked bracket.
+  "backdrop:fiftyyard": { sport: { ncaaf: 25 } }, "backdrop:centercourt": { sport: { ncaam: 25 } },
+  "backdrop:topspin": { both: 10 }, "backdrop:thediamond": { streak: 6 },
+  "backdrop:flowstate": { badges: 6 }, "backdrop:finallap": { days: 30 },
+  "backdrop:netripple": { bracket: true }, "backdrop:redstitch": { streak: 10 },
   "backdrop:varsity": { level: 3 }, "backdrop:alpine": { level: 4 }, "backdrop:rafters": { level: 6 },
   "backdrop:abovenet": { level: 8 }, "backdrop:lastsecond": { rate: 60 },
 };
@@ -69,6 +76,20 @@ export function lockedReason(key, stats) {
   const graded = Number(stats?.graded) || 0, hits = Number(stats?.hits) || 0;
   if (rule.level && level < rule.level) return `Reach level ${rule.level} to unlock this.`;
   if (rule.picks && graded < rule.picks) return `Have ${rule.picks} graded picks to unlock this.`;
+  const sportName = { ncaaf: "football", ncaam: "basketball" };
+  for (const [k, n] of Object.entries(rule.sport || {})) {
+    if ((Number(stats?.bySport?.[k]?.graded) || 0) < n) return `Have ${n} graded ${sportName[k] || k} picks to unlock this.`;
+  }
+  if (rule.both && ["ncaaf", "ncaam"].some(k => (Number(stats?.bySport?.[k]?.graded) || 0) < rule.both)) {
+    return `Have ${rule.both} graded picks in each sport to unlock this.`;
+  }
+  if (rule.streak && (Number(stats?.bestRun) || 0) < rule.streak) return `Get ${rule.streak} picks right in a row to unlock this.`;
+  if (rule.badges && (stats?.badges || []).length < rule.badges) return `Earn ${rule.badges} badges to unlock this.`;
+  if (rule.days) {
+    const since = Number(stats?.createdAt) || Date.now();
+    if (Date.now() - since < rule.days * 86400000) return `Be a member for ${rule.days} days to unlock this.`;
+  }
+  if (rule.bracket && !stats?.bracket?.locked) return "Lock in a bracket to unlock this.";
   if (rule.rate && (graded < RATE_MIN || (hits * 100) / graded < rule.rate)) {
     return `Get ${rule.rate}% of your picks right (at least ${RATE_MIN} graded) to unlock this.`;
   }

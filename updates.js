@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217I",
+  "tag": "Feature",
+  "title": "New ways to earn backdrops",
+  "items": [
+   "Backdrops can now be earned in more ways than level and pick rate:",
+   "Fifty Yard: 25 graded football picks. Center Court: 25 graded basketball picks. Topspin: 10 graded picks in each sport.",
+   "The Diamond: 6 picks right in a row. Red Stitch: 10 in a row. Flow State: earn 6 badges.",
+   "Final Lap: a member for 30 days. Net Ripple: lock in a bracket.",
+   "Hover a locked backdrop to see what it needs. Anything you already wear stays yours."
+  ]
+ },
+ {
   "date": "Build 1217H",
   "tag": "Feature",
   "title": "Eight new profile backdrops",

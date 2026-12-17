@@ -32,6 +32,8 @@ const PROFILE_RATE_MIN=25;
 const PROFILE_UNLOCKS={'frame:silver':{level:2},'frame:bronze':{level:3},'frame:carbon':{level:5},'frame:ruby':{level:8},'frame:emerald':{level:10},'frame:holo':{rate:60},
   'glow:orange':{level:2},'glow:pink':{level:3},'glow:crimson':{level:5},'glow:teal':{level:7},'glow:white':{rate:60},'glow:rainbow':{level:20,rate:65,picks:100},
   'frame:ember':{level:4},'frame:pixel':{level:6},'glow:violet':{level:4},'glow:gold':{level:6},'backdrop:dusk':{level:5},'backdrop:frost':{level:7},'backdrop:sunset':{rate:55},
+  'backdrop:fiftyyard':{sport:{ncaaf:25}},'backdrop:centercourt':{sport:{ncaam:25}},'backdrop:topspin':{both:10},'backdrop:thediamond':{streak:6},
+  'backdrop:flowstate':{badges:6},'backdrop:finallap':{days:30},'backdrop:netripple':{bracket:true},'backdrop:redstitch':{streak:10},
   'backdrop:varsity':{level:3},'backdrop:alpine':{level:4},'backdrop:rafters':{level:6},'backdrop:abovenet':{level:8},'backdrop:lastsecond':{rate:60}};
 // Short label of what still has to happen, or '' when the item is open. What
 // the player already wears stays open.
@@ -43,9 +45,16 @@ function profileLock(key){
   if(rule.level&&level<rule.level)return `Level ${rule.level}`;
   if(rule.picks&&g<rule.picks)return `${rule.picks} picks`;
   if(rule.rate&&(g<PROFILE_RATE_MIN||h*100/g<rule.rate))return `${rule.rate}% right`;
+  const sg=k=>Number(st.bySport?.[k]?.graded)||0,SN={ncaaf:'football',ncaam:'hoops'};
+  for(const [k,n] of Object.entries(rule.sport||{}))if(sg(k)<n)return `${n} ${SN[k]} picks`;
+  if(rule.both&&(sg('ncaaf')<rule.both||sg('ncaam')<rule.both))return `${rule.both} in each sport`;
+  if(rule.streak&&(Number(st.bestRun)||0)<rule.streak)return `${rule.streak} in a row`;
+  if(rule.badges&&(st.badges||[]).length<rule.badges)return `${rule.badges} badges`;
+  if(rule.days&&Date.now()-(Number(st.createdAt)||Date.now())<rule.days*86400000)return `${rule.days} days`;
+  if(rule.bracket&&!st.bracket?.locked)return 'Lock a bracket';
   return '';
 }
-function profileLockTip(key){const r=PROFILE_UNLOCKS[key]||{};return [r.level?`reach level ${r.level}`:'',r.picks?`have ${r.picks} graded picks`:'',r.rate?`get ${r.rate}% of your picks right (at least ${PROFILE_RATE_MIN} graded)`:''].filter(Boolean).join(' and ').replace(/^./,c=>c.toUpperCase())+' to unlock'}
+function profileLockTip(key){const r=PROFILE_UNLOCKS[key]||{};return [r.level?`reach level ${r.level}`:'',r.picks?`have ${r.picks} graded picks`:'',...Object.entries(r.sport||{}).map(([k,n])=>`have ${n} graded ${k==='ncaaf'?'football':'basketball'} picks`),r.both?`have ${r.both} graded picks in each sport`:'',r.streak?`get ${r.streak} picks right in a row`:'',r.badges?`earn ${r.badges} badges`:'',r.days?`be a member for ${r.days} days`:'',r.bracket?'lock in a bracket':'',r.rate?`get ${r.rate}% of your picks right (at least ${PROFILE_RATE_MIN} graded)`:''].filter(Boolean).join(' and ').replace(/^./,c=>c.toUpperCase())+' to unlock'}
 function profileFrameParts(frame){
   const m=/^neon-([a-z]+)$/.exec(String(frame||''));
   if(m&&PROFILE_NEON_COLORS[m[1]]&&m[1]!=='lime')return {base:'neon',color:m[1]};
