@@ -386,3 +386,15 @@ button.profBadge{font:inherit;cursor:pointer}
 .profEditWide{gap:22px;padding:6px 16px 22px}
 .profEditor>.profBadgePick{padding-top:0}
 .profSlots.two:has(>.profField){row-gap:22px}
+
+/* Drawn backdrops (1216ZH): profile-backdrops.js mounts .bdScene as the first
+   child; the shell already sits above it (z-index 1). */
+.bd-sunset{background:#171131}.bd-playbook{background:#0c4338}.bd-abovenet{background:#2a1753}.bd-varsity{background:#132531}
+.bd-alpine{background:#0c2339}.bd-rafters{background:#431329}.bd-midfield{background:#155744}.bd-lastsecond{background:#170d15}
+.bdScene{position:absolute;inset:0;z-index:0;isolation:isolate;overflow:hidden;pointer-events:none;background:var(--base)}
+.bdScene svg{display:block;width:100%;height:100%}
+.bdScene .bdPattern{position:absolute;inset:0;opacity:.75}
+.bdScene .bdSkyline{position:absolute;top:0;left:0;right:0;height:clamp(230px,23vw,310px);-webkit-mask-image:linear-gradient(#000 0 73%,transparent);mask-image:linear-gradient(#000 0 73%,transparent)}
+@media(max-width:700px){.bdScene .bdSkyline{height:245px}}
+.profSwatch{position:relative;overflow:hidden}
+.profSwatch>.bdScene .bdSkyline{height:100%;-webkit-mask-image:none;mask-image:none}
