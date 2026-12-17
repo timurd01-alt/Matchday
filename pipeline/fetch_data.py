@@ -1406,8 +1406,10 @@ def fetch_college_bundle():
             with open(tmp, "w", encoding="utf-8") as handle:
                 json.dump(bundle, handle, ensure_ascii=False)
             os.replace(tmp, cache_file)
-        except ProviderError:
+        except (ProviderError, provider_quota.QuotaExceededError):
             # Preserve the last successful launch payload through a quota or provider outage.
+            # The pacer's refusal is a QuotaExceededError, not a ProviderError: uncaught,
+            # it abandoned the whole sport, market prices included (2026-12-16).
             if os.path.exists(cache_file):
                 with open(cache_file, encoding="utf-8") as handle:
                     bundle = json.load(handle)
