@@ -4807,3 +4807,53 @@ button.homeYourHero:focus-visible{outline:2px solid var(--signal);outline-offset
 /* Both columns end level: the seed chart takes the picture column's spare height. */
 .rgPicture{display:flex;flex-direction:column}
 .rgPicture .rgSeeds{flex:1;height:auto;min-height:96px}
+/* Your team, layout A (1217G, owner's pick 2026-12-17): scoreboard, three
+   numbers, one list. */
+.ysA{display:grid;gap:14px}
+.ysBoard{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px 20px;padding:20px 24px 16px;background:var(--bg2);border-radius:12px}
+button.ysBoard{cursor:pointer}button.ysBoard:hover{background:color-mix(in srgb,var(--bg2) 88%,var(--signal))}
+button.ysBoard:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.ysIdle{grid-template-columns:minmax(0,1fr) auto}
+.ysSide{display:flex;align-items:center;gap:14px;min-width:0}
+.ysSide.r{justify-content:flex-end;text-align:right}
+.ysSide .teamMark{width:52px;height:52px;flex:none}
+.ysSide>div{display:grid;gap:4px;min-width:0}
+.ysSide b{font:700 var(--fs-3xl)/1.1 var(--display);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ysSide small{font-size:var(--fs-lg);color:#c3ccd7}
+.ysMid{display:grid;justify-items:center;gap:4px;text-align:center}
+.ysMid em{font:700 var(--fs-md)/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
+.ysMid strong{font:800 var(--fs-6xl)/1 var(--mono);color:var(--text)}
+.ysMid strong.win{color:var(--win)}
+.ysMid small{font-size:var(--fs-lg);color:#c3ccd7}
+.ysBar{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:#2a3340;overflow:hidden}
+.ysBar b{display:block;height:100%;background:var(--win)}
+.ysTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ysTile{display:grid;gap:6px;align-content:start;padding:16px 20px;background:var(--bg2);border-radius:12px}
+.ysTile span,.ysAlsoHead{font:700 var(--fs-md)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
+.ysTile strong{font:700 var(--fs-4xl)/1.1 var(--mono);color:var(--text)}
+.ysTile .homeYourForm{display:flex;gap:6px}.ysTile .homeYourForm i{flex:none;width:30px;height:30px;font-size:var(--fs-md)}
+.ysTile small{font-size:var(--fs-lg);color:#c3ccd7}
+.ysTile small .up{color:var(--win)}.ysTile small .down{color:var(--loss)}
+.ysAlso{display:grid;gap:10px;padding:16px 20px;background:var(--bg2);border-radius:12px}
+.ysAlso ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:4px 28px}
+.ysAlso li>button,.ysAlso li>div{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.ysAlso li>button{cursor:pointer}.ysAlso li>button:hover b{color:var(--signal)}
+.ysAlso li>button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.ysAlso .teamMark{width:40px;height:40px}
+.ysWho{display:grid;gap:3px;min-width:0}
+.ysWho b{font-size:var(--fs-xl);color:var(--text)}
+.ysWho small{font-size:var(--fs-md);color:#c3ccd7}
+.ysPct{display:grid;justify-items:end;gap:2px}
+.ysPct strong{font:700 var(--fs-2xl)/1 var(--mono);color:var(--text)}
+.ysPct strong.win{color:var(--win)}
+.ysPct small{font-size:var(--fs-md);color:#c3ccd7}
+.ysA .homeRooting{margin-top:0}
+@media(max-width:900px){
+  .ysBoard{grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}
+  .ysBoard .ysMid{grid-row:1;justify-items:start;text-align:left}
+  .ysBoard .ysSide.r{justify-content:flex-end;text-align:left;flex-direction:row-reverse}
+  .ysSide .teamMark{width:44px;height:44px}
+  .ysSide b{font-size:var(--fs-2xl)}.ysMid strong{font-size:var(--fs-4xl)}
+  .ysTiles{grid-template-columns:1fr}
+  .ysAlso ul{grid-template-columns:1fr}
+}
