@@ -441,3 +441,14 @@ button.profBadge{font:inherit;cursor:pointer}
 .profSheetPreview>.bdScene{position:absolute;inset:0;z-index:0;pointer-events:none}
 .profSheetPreview>:not(.bdScene){position:relative;z-index:2}
 .profSheetPreview b{text-shadow:0 1px 6px rgba(0,0,0,.8)}
+/* My top 5 as ranked cards (Build 1216ZU). */
+.profTopCards{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.profTopCard{--tc:var(--signal);position:relative;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:16px 16px 16px 18px;border:0;border-radius:10px;cursor:pointer;color:inherit;text-align:left;overflow:hidden;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--tc) 30%,transparent),rgba(255,255,255,.03) 70%)}
+.profTopCard::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--tc)}
+.profTopRank{position:absolute;right:10px;bottom:-14px;font:800 72px/1 var(--display,var(--mono));color:rgba(255,255,255,.07);pointer-events:none}
+.profTopCard .profTopMark{width:40px;height:40px;flex:none}
+.profTopCard b{font-size:var(--fs-md);font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.profTopCard:hover b,.profTopCard:focus-visible b{color:var(--signal)}
+.profTopCard:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+@media (max-width:700px){.profTopCards{grid-template-columns:1fr}}

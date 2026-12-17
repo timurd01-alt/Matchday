@@ -340,7 +340,10 @@ function caseTeam(p,mine){
 function caseTop5(p,mine){
   const list=(p.topTeams||[]).slice(0,PROFILE_TOP_MAX);
   const body=list.length
-    ?`<ol class="profTop">${list.map(n=>`<li><button type="button" class="profTopTeam" onclick="openTeamPage(${esc(JSON.stringify(n))})">${teamMark(n,'profTopMark')}<b>${esc(n)}</b></button></li>`).join('')}</ol>`
+    // Ranked cards in each team's colours (owner, 2026-12-16: the plain row
+    // "looks ugly"); as many columns as teams, so two never leave a gap.
+    ?`<ol class="profTopCards" style="--n:${list.length}">${list.map((n,i)=>{const c=typeof teamColors==='function'?teamColors(n):null;const short=typeof homeShort==='function'?homeShort(n):n;
+      return `<li><button type="button" class="profTopCard" style="${c?`--tc:${esc(c.bg)}`:''}" title="${esc(n)}" onclick="openTeamPage(${esc(JSON.stringify(n))})"><span class="profTopRank">${i+1}</span>${teamMark(n,'profTopMark')}<b>${esc(short)}</b></button></li>`}).join('')}</ol>`
     :`<p class="profEmpty">${mine?'Rank your top five in Edit profile.':'No top five yet.'}</p>`;
   return profileCase('My top 5',body,'top5');
 }
