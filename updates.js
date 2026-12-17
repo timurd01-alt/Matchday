@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZN",
+  "tag": "Data",
+  "title": "Market chances and new games are back",
+  "items": [
+   "The hourly data refresh is running again, so upcoming games get the market's chance beside the model's, and new games and forecasts appear again.",
+   "Schedules now refresh once a day to stay inside this month's free data allowance; final scores still arrive every few hours."
+  ]
+ },
+ {
   "date": "Build 1216ZM",
   "tag": "Fix",
   "title": "A narrower game view",

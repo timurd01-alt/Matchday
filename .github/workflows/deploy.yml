@@ -150,6 +150,24 @@ jobs:
             python pipeline/multi_fetch.py --once
           fi
 
+      # Licensed sources only (owner rule, 2026-12-14): the same pass
+      # confirmed_finals.py applies -- strip anything an unlicensed source
+      # supplied, drop fixtures no licensed provider lists, and refuse to
+      # write a payload that still names such a source.
+      - name: Apply the licensed-sources gate to the fetched data
+        if: github.event_name != 'push'
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0, 'pipeline')
+          import licensed_sources
+          for path in sorted(pathlib.Path('.').glob('data_*.json')):
+              data = json.loads(path.read_text(encoding='utf-8'))
+              print(path.name, licensed_sources.sanitize(data), 'dropped', licensed_sources.drop_unlicensed(data))
+              licensed_sources.assert_clean(data, path.name)
+              path.write_text(json.dumps(data), encoding='utf-8')
+          PY
+
       - name: Report degraded provider refresh without blocking site deployment
         if: github.event_name != 'push' && steps.adaptive-fetch.outcome == 'failure'
         run: |
@@ -412,6 +430,17 @@ jobs:
           # Bowl season for the CFP Playoff tab, from CFBD's postseason rows
           # when confirmed_finals.py has saved them. Writes _site/bowls_ncaaf.json.
           if [ -f cfbd_postseason.json ]; then python pipeline/bowl_slate.py _site cfbd_postseason.json; fi
+
+      - name: Refuse to publish data from an unlicensed source
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0, 'pipeline')
+          import licensed_sources
+          for path in sorted(pathlib.Path('_site').glob('*.json')):
+              licensed_sources.assert_clean(json.loads(path.read_text(encoding='utf-8')), str(path))
+          print('licensed-sources gate: every published JSON file is clean')
+          PY
 
       - name: Stamp asset URLs with this commit's SHA (cache-busting)
         run: |
