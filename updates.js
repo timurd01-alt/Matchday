@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZL",
+  "tag": "Fix",
+  "title": "Your team without the lines",
+  "items": [
+   "Your team on Home drops every divider and box line inside it. Each card is now a soft panel with space around it, and the numbers sit in plain columns."
+  ]
+ },
+ {
   "date": "Build 1216ZK",
   "tag": "Profiles",
   "title": "Edit profile: every picker opens when you want it",

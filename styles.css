@@ -4646,3 +4646,12 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 .scMethod>summary{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-family:var(--mono);font-size:var(--fs-sm);font-weight:var(--fw-bold);letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
 .scMethod>summary:hover{color:var(--text)}
 .scMethod>div{margin-top:8px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--muted);font-family:var(--sans);font-size:var(--fs-sm);line-height:1.55;letter-spacing:0;text-transform:none}
+/* Your team without the grid of lines (owner, 2026-12-16: "so many lines it
+   hurts my eyes"): no border or divider inside the block. Each card is a soft
+   panel separated by space, and the number tiles are plain columns. */
+#view-home .homeYourTeam .homeStakesGrid{border:0;gap:10px;overflow:visible}
+#view-home .homeYourTeam .homeStakesGame{box-shadow:none;background:var(--bg2);border-radius:var(--r)}
+#view-home .homeYourTeam .homeYourTiles{border:0;gap:10px 24px;overflow:visible}
+#view-home .homeYourTeam .homeYourTile{box-shadow:none;padding:4px 0}
+#view-home .homeYourTeam .homeYourStory>p,#view-home .homeYourTeam .homeYourStory>ul>li{border-left:0}
+#view-home .homeYourTeam .homeRootRow{border:0;background:var(--bg2)}
