@@ -197,13 +197,18 @@ async function loadProfile(){
   const key=PROFILE_PID||'me';
   if(PROFILE_LOADING===key)return;
   PROFILE_LOADING=key;PROFILE_FAILED='';
-  const d=PROFILE_PID?await profileGet(PROFILE_PID):await lbPost('profile-mine',{deviceId:deviceId(),handle:guestHandle()});
+  // A network blip or an API redeploy should not read as a broken profile
+  // (owner, 2026-12-16): two quiet retries before saying so.
+  const once=()=>PROFILE_PID?profileGet(PROFILE_PID):lbPost('profile-mine',{deviceId:deviceId(),handle:guestHandle()});
+  let d=await once();
+  for(const wait of [1200,3000]){if(d&&(d.ok||d.error))break;await new Promise(r=>setTimeout(r,wait));d=await once()}
   if((PROFILE_PID||'me')!==key){PROFILE_LOADING='';return}
   PROFILE_LOADING='';
   if(d&&d.ok&&d.profile){
     PROFILE_SHOWN=d.profile;
     if(!PROFILE_PID){PROFILE_ME=d.profile;PROFILE_PINNABLE=Array.isArray(d.pinnable)?d.pinnable:[];rememberProfileIdentity(d.profile);PROFILE_RECOVERY_AT=d.recoveryAt||null;PROFILE_PICTURES_WAITING=d.picturesWaiting||0}
-  }else PROFILE_FAILED=key;
+  }else if(!PROFILE_PID&&PROFILE_ME){PROFILE_SHOWN=PROFILE_ME}  // keep the last known profile
+  else PROFILE_FAILED=key;
   // Never redraw under someone typing a name or a code; those redraw themselves.
   // (The recovery panel can be opened before the profile arrives: draw then.)
   if(VIEW==='profile'&&!PROFILE_EDIT&&!(PROFILE_RECOVERY&&document.querySelector('#view-profile .profRecovery')))renderProfile(true);

@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZY",
+  "tag": "Fix",
+  "title": "Profiles load through a brief outage",
+  "items": [
+   "If your profile does not answer at once, the page now tries twice more on its own, and keeps showing the profile it already has, instead of saying it could not load."
+  ]
+ },
+ {
   "date": "Build 1216ZX",
   "tag": "Design",
   "title": "A new Scorecard",
