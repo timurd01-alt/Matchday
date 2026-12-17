@@ -35,8 +35,10 @@ export const TAGLINES = [
   "none", "chalk", "upsets", "vibes", "fade", "ride", "bracket", "hoops", "saturday",
   "numbers", "homer", "lurker", "rookie", "closer",
 ];
-export const SHOWCASES = ["record", "form", "badges", "bracket", "team", "top5", "potw"];
-export const SHOWCASE_MAX = 5;
+export const SHOWCASES = ["record", "form", "badges", "bracket", "team", "top5", "potw", "calls"];
+// Every section can be on at once (Build 1216Z): the editor is a list of
+// switches, not five slots.
+export const SHOWCASE_MAX = 8;
 // Up to three taglines, picked from TAGLINES (Build 1215G). The first is also
 // kept in the old single `tagline` column for older pages.
 export const TAGLINE_MAX = 3;
@@ -596,6 +598,43 @@ async function pinnedPick(db, owner, potw) {
   }
 }
 
+// Best pick and worst miss, judged against the crowd (owner, 2026-12-16):
+// the right pick the fewest players also made, and the miss the most players
+// got right. A game counts only with at least CROWD_MIN pickers, so one
+// other player cannot make a call look bold. Graded games only, so no side
+// is shown before kickoff.
+export const CROWD_MIN = 3;
+export function crowdCalls(rows, min = CROWD_MIN) {
+  let best = null, worst = null;
+  const better = (a, b) => !b || a.share < b.share || (a.share === b.share && (a.pickers > b.pickers
+    || (a.pickers === b.pickers && a.kickoff > b.kickoff)));
+  for (const row of rows) {
+    const pickers = Number(row.pickers) || 0, same = Number(row.same) || 0;
+    if (!row.result || pickers < min || !same) continue;
+    const call = { comp: row.comp, home: row.home || null, away: row.away || null, pick: row.pick,
+      result: row.result, kickoff: Number(row.kickoff) || 0, pickers, share: Math.round(same / pickers * 100) };
+    if (!call.home || !call.away) continue;
+    if (row.result === row.pick) { if (better(call, best)) best = call; }
+    else if (better(call, worst)) worst = call;
+  }
+  return best || worst ? { best, worst } : null;
+}
+async function crowdRows(db, owner) {
+  try {
+    return (await db.query(
+      `SELECT v.comp, v.pick, v.result, v.kickoff, v.home, v.away, s.pickers, s.same
+       FROM verified_picks v
+       JOIN LATERAL (SELECT COUNT(*)::int AS pickers, COUNT(*) FILTER (WHERE o.pick = v.pick)::int AS same
+                     FROM verified_picks o WHERE o.comp = v.comp AND o.match_id = v.match_id) s ON true
+       WHERE v.device_id=$1 AND v.result IS NOT NULL ORDER BY v.kickoff DESC LIMIT 1000`,
+      [owner]
+    )).rows;
+  } catch (error) {
+    console.error("crowd calls skipped", error?.code || error);
+    return [];
+  }
+}
+
 // Everything the page shows about one player, from server-held rows only.
 export async function profileStats(db, profile, cfp) {
   const owner = profile.owner_id;
@@ -637,6 +676,7 @@ export async function profileStats(db, profile, cfp) {
     bestRun: longestRun(results),
     bracket, verified, createdAt: Number(profile.created_at),
     rival, potw: pinned,
+    calls: crowdCalls(await crowdRows(db, owner)),
   };
   // Facts and the champion call feed the rules only; they are not published.
   const calledChampion = !!(bracketRow && cfp?.titleWinner && Date.now() >= cfp.lockAt

@@ -58,10 +58,10 @@ function profileEditHome(country,region){
   if(PROFILE_EDIT_ERR?.field==='home')PROFILE_EDIT_ERR=null;
   renderProfile(true);
 }
-const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Badge case',bracket:'CFP bracket',team:'Favorite team',top5:'My top 5',potw:'Pick of the week'};
-// Build 1215G: up to five showcases, three taglines, a top five. Must match
+const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Badge case',bracket:'CFP bracket',team:'Favorite team',top5:'My top 5',potw:'Pick of the week',calls:'Best pick and worst miss'};
+// Build 1215G: showcases (every one can be on since 1216Z), three taglines, a top five. Must match
 // SHOWCASE_MAX, TAGLINE_MAX and TOP_TEAMS_MAX in api/_profiles.js.
-const PROFILE_SHOWCASE_MAX=5,PROFILE_TAGLINE_MAX=3,PROFILE_TOP_MAX=5;
+const PROFILE_SHOWCASE_MAX=8,PROFILE_TAGLINE_MAX=3,PROFILE_TOP_MAX=5;
 // Short showcases sit two to a row, so the main column has no half-empty
 // cards. My top 5 is a full-width row of its own.
 const PROFILE_SMALL_CASES=new Set(['form','bracket','team','potw']);
@@ -338,6 +338,17 @@ function casePotw(st,mine){
   }
   return profileCase('Pick of the week',body);
 }
+// Best pick and worst miss against the crowd (Build 1216Z): the right pick
+// the fewest players made, and the miss most players got right. Graded games
+// only, each with at least three players on it (crowdCalls in api/_profiles.js).
+function caseCalls(st,mine){
+  const c=st.calls;
+  const tile=(label,x,good)=>x?`<div class="profCall ${good?'good':'bad'}"><span>${label}</span><b>${profilePickLine(x)}</b><em>${good?`Only ${x.share}% of ${x.pickers} players picked it`:`${100-x.share}% of ${x.pickers} players got it right`}</em></div>`
+    :`<div class="profCall"><span>${label}</span><p class="profEmpty">${good?'No right pick against the crowd yet.':'No miss against the crowd yet.'}</p></div>`;
+  const body=c?`<div class="profCalls">${tile('Best pick',c.best,true)}${tile('Worst miss',c.worst,false)}</div>`
+    :`<p class="profEmpty">${mine?'Shows once your picks are graded on games other players picked too.':'No graded picks against the crowd yet.'}</p>`;
+  return profileCase('Best pick and worst miss',body,'calls');
+}
 function caseModelsSoon(){
   return profileCase('Your models',`<div class="profSoon">${profileIconSVG('icon-chart','profSoonIcon')}<div><b>Coming soon</b><span>Share your own models and data on your profile.</span></div></div>`,'soon');
 }
@@ -393,7 +404,7 @@ function renderProfile(fromFetch){
   else if(reviewing)h+=profileReviewHTML();
   else{
     const shown=p.showcases&&p.showcases.length?p.showcases:['record','form','badges'];
-    const caseHTML=k=>k==='record'?caseRecord(st):k==='form'?caseForm(st):k==='badges'?caseBadges(st):k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):k==='top5'?caseTop5(p,mine):k==='potw'?casePotw(st,mine):'';
+    const caseHTML=k=>k==='record'?caseRecord(st):k==='form'?caseForm(st):k==='badges'?caseBadges(st):k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):k==='top5'?caseTop5(p,mine):k==='potw'?casePotw(st,mine):k==='calls'?caseCalls(st,mine):'';
     // A short showcase pairs with the next short one, wherever it is; one
     // left over spans the row.
     const built=shown.map(k=>({k,html:caseHTML(k)})).filter(x=>x.html);
@@ -452,16 +463,8 @@ function balanceProfileColumns(host,p,st,mine){
     if(Math.abs(mainContent()-sideContent())<gap)return;
     main.appendChild(soon);
   }
-  const sideH=sideContent();
-  const before=soon;
-  // Not the team: the sidebar already shows it whenever it is not a showcase.
-  for(const key of ['record','badges','form','bracket']){
-    if(chosen.has(key))continue;
-    if(main.getBoundingClientRect().height+120>sideH)break;
-    const wrap=document.createElement('div');wrap.innerHTML=html[key]();
-    const el=wrap.firstElementChild;if(!el)continue;
-    main.insertBefore(el,before||null);
-  }
+  // Sections the player switched off stay off (1216Z): until then they were
+  // added back here to fill the column, so a switch looked broken.
 }
 
 // ---- Recovery codes -------------------------------------------------------------
@@ -584,6 +587,7 @@ function profileEditSet(key,value,focus){
   if(key==='neonColor'){key='frame';value=value==='lime'?'neon':'neon-'+value}
   else if(key==='frame'&&value==='neon'&&profileFrameParts(PROFILE_EDIT.frame).base==='neon')value=PROFILE_EDIT.frame;
   PROFILE_EDIT[key]=value;
+  if(key==='potw'&&value)profileEditAutoShow('potw');
   if(PROFILE_EDIT_ERR?.field===key)PROFILE_EDIT_ERR=null;
   PROFILE_EDIT_FOCUS=focus||'';renderProfile(true);
 }
@@ -608,9 +612,43 @@ function profileEditSlot(key,slot,value,max){
   list[slot]=v;
   let end=list.length;while(end&&!list[end-1])end--;
   PROFILE_EDIT[key]=list.slice(0,end);
+  if(key==='topTeams'&&v)profileEditAutoShow('top5');
   if(key==='taglines')PROFILE_EDIT.tagline=PROFILE_EDIT.taglines[0]||'none';
   if(PROFILE_EDIT_ERR?.field===key)PROFILE_EDIT_ERR=null;
   renderProfile(true);
+}
+// Sections (Build 1216Z, owner's direction A): one row per section with a
+// switch and up/down, in place of five "Showcase" dropdowns that hid a filled
+// top five until it was also picked as a showcase. Shown ones first, in order.
+function profileSectionsHTML(e){
+  const on=(e.showcases||[]).filter(id=>PROFILE_SHOWCASES[id]);
+  const off=Object.keys(PROFILE_SHOWCASES).filter(id=>!on.includes(id));
+  const row=(id,i)=>{
+    const shown=i>=0;
+    return `<li class="profSection${shown?' on':''}"><label class="profSwitch"><input type="checkbox"${shown?' checked':''} onchange="profileEditSection('${esc(id)}',this.checked)"><i aria-hidden="true"></i>${esc(PROFILE_SHOWCASES[id])}</label>
+      ${shown?`<span class="profSectionMove"><button type="button" aria-label="Move ${esc(PROFILE_SHOWCASES[id])} up"${i===0?' disabled':''} onclick="profileEditSectionMove('${esc(id)}',-1)">↑</button><button type="button" aria-label="Move ${esc(PROFILE_SHOWCASES[id])} down"${i===on.length-1?' disabled':''} onclick="profileEditSectionMove('${esc(id)}',1)">↓</button></span>`:''}</li>`;
+  };
+  return `<div class="profField"><span>Sections on your profile</span><ul class="profSections">${on.map((id,i)=>row(id,i)).join('')}${off.map(id=>row(id,-1)).join('')}</ul></div>`;
+}
+function profileEditSection(id,show){
+  if(!PROFILE_EDIT||!PROFILE_SHOWCASES[id])return;
+  const list=(PROFILE_EDIT.showcases||[]).filter(x=>x!==id);
+  if(show)list.push(id);
+  PROFILE_EDIT.showcases=list.slice(0,PROFILE_SHOWCASE_MAX);
+  renderProfile(true);
+}
+function profileEditSectionMove(id,dir){
+  if(!PROFILE_EDIT)return;
+  const list=[...(PROFILE_EDIT.showcases||[])],i=list.indexOf(id),j=i+dir;
+  if(i<0||j<0||j>=list.length)return;
+  [list[i],list[j]]=[list[j],list[i]];
+  PROFILE_EDIT.showcases=list;
+  renderProfile(true);
+}
+// Filling in a top five or pinning a pick turns its section on, so what you
+// add is what you see.
+function profileEditAutoShow(id){
+  if(PROFILE_EDIT&&!(PROFILE_EDIT.showcases||[]).includes(id))PROFILE_EDIT.showcases=[...(PROFILE_EDIT.showcases||[]),id].slice(0,PROFILE_SHOWCASE_MAX);
 }
 // Pins come from this browser's own Pick 'Em picks; the server checks each one.
 function profilePinOptions(current){
@@ -720,7 +758,6 @@ function profileEditorHTML(base){
   const glows=profileChoiceGrid('neonColor',PROFILE_NEON_COLORS,fp.base==='neon'?fp.color:'',{label:id=>PROFILE_NEON_COLORS[id],html:id=>`<span class="profGlowDot nc-${esc(id)}"></span>`},7,4);
   const backdrops=profileChoiceGrid('backdrop',PROFILE_BACKDROPS,e.backdrop,{label:id=>PROFILE_BACKDROPS[id],html:id=>`<span class="profSwatch bd-${esc(id)}"${id==='team'&&preview.team&&typeof teamColors==='function'&&teamColors(preview.team)?` style="--tb:${esc(teamColors(preview.team).bg)}"`:''}></span>`},7,4);
   const teams=profileTeamOptions(e.team,e.rival,e.topTeams||[]);
-  const slot=i=>`<label class="profField"><span>Showcase ${i+1}</span><select onchange="profileEditShowcase(${i},this.value)"><option value="">None</option>${Object.entries(PROFILE_SHOWCASES).map(([id,label])=>`<option value="${esc(id)}"${e.showcases?.[i]===id?' selected':''}>${esc(label)}</option>`).join('')}</select></label>`;
   return `<section class="profEditor" aria-labelledby="profEditTitle"><h3 id="profEditTitle" class="profCaseHead">Edit profile</h3>
     <div class="profEditGrid">
       <div class="profEditCol">
@@ -745,7 +782,7 @@ function profileEditorHTML(base){
     </div>
     <div class="profEditWide">
       <div class="profField"><span>My top 5</span><div class="profSlots five">${[0,1,2,3,4].map(i=>`<select aria-label="Top five, number ${i+1}" onchange="profileEditSlot('topTeams',${i},this.value,PROFILE_TOP_MAX)"><option value="">${i+1}. None</option>${teams.map(n=>`<option value="${esc(n)}"${(e.topTeams||[])[i]===n?' selected':''}>${i+1}. ${esc(n)}</option>`).join('')}</select>`).join('')}</div></div>${fieldErr('topTeams')}
-      <div class="profSlots five">${[0,1,2,3,4].map(slot).join('')}</div>
+      ${profileSectionsHTML(e)}
     </div>
     ${profileBadgePicker(base)}
     ${err.error&&!['name','team','rival','topTeams','potw','bio'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
