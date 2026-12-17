@@ -4706,3 +4706,29 @@ button.homeYourHero:focus-visible{outline:2px solid var(--signal);outline-offset
 #view-news .rsPath em{font-size:var(--fs-sm);color:var(--body)}
 #view-news .rsMovers li{padding:9px 0}
 #view-news .rsMovers li+li{border-top:1px solid rgba(255,255,255,.05)}
+/* Scorecard redesign (Build 1216ZX): same panel, gap and type as Research --
+   16px gaps, 20/22 panel padding, --display headline numbers, mono labels. */
+.scHero{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px;margin:8px 0 6px}
+.scHeroCard{display:grid;align-content:start;gap:8px;padding:20px 22px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r)}
+.scHeroCard .rsKicker{color:var(--signal);font-size:var(--fs-xs)}
+.scHeroVal{font:var(--fw-bold) var(--fs-5xl)/1 var(--display);letter-spacing:.02em;color:var(--text)}
+.scHeroCard small{font-size:var(--fs-sm);line-height:1.4;color:var(--faint)}
+.scHeroCard small b{font-family:var(--mono)}
+.scWeeks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;align-items:end;height:190px;margin-top:6px}
+.scWeek{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:6px;height:100%}
+.scWeek>b{font:var(--fw-bold) var(--fs-sm)/1 var(--mono);color:var(--text)}
+.scWeekTrack{position:relative;width:100%;max-width:56px;height:100%;background:var(--bg2);border-radius:var(--r) var(--r) 0 0;overflow:hidden}
+.scWeekTrack i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(var(--win),color-mix(in srgb,var(--win) 45%,transparent))}
+.scWeekTrack em{position:absolute;left:0;right:0;height:2px;background:var(--text);opacity:.9}
+.scWeek small{font:var(--fs-xs)/1 var(--mono);color:var(--faint);white-space:nowrap}
+.scKeyFill{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--win)}
+.scMethodEnd{margin-top:16px}
+@media (max-width:900px){.scHero{grid-template-columns:repeat(2,minmax(0,1fr))}.scWeeks{height:150px;gap:6px}.scWeek small{font-size:var(--fs-3xs)}}
+.scGames.scGamesWide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+@media (max-width:900px){.scGames.scGamesWide{grid-template-columns:1fr}}
+.rsLabelList{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.rsLabelList li{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:10px;line-height:1.45}
+/* Against the price beside the taller Model record: its parts spread to the
+   shared height instead of leaving a blank strip at the bottom. */
+.scPriceBlock{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.scPriceBlock .rsCompare b{font-size:var(--fs-4xl)}

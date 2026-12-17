@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZX",
+  "tag": "Design",
+  "title": "A new Scorecard",
+  "items": [
+   "The Scorecard opens with four headline cards: the season record with what was expected, graded picks, the record when the model disagreed with the market, and close calls.",
+   "New: the season week by week, each week's share right beside what was expected, next to Calibration.",
+   "Model record, Against the price, Recent results and the market sections follow on the same panels and spacing as Research; Methodology closes the page.",
+   "Research: the section labels are now explained one per line."
+  ]
+ },
+ {
   "date": "Build 1216ZW",
   "tag": "Fix",
   "title": "The Research filter applies everywhere",
