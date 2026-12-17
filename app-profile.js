@@ -29,7 +29,7 @@ function profileFrameParts(frame){
   if(m&&PROFILE_NEON_COLORS[m[1]]&&m[1]!=='lime')return {base:'neon',color:m[1]};
   return {base:PROFILE_FRAMES[frame]?frame:'none',color:'lime'};
 }
-const PROFILE_BACKDROPS={terminal:'Terminal',night:'Night game',dusk:'Dusk city',gridiron:'Gridiron',hardwood:'Hardwood',frost:'Frost bowl',team:'Team colors'};
+const PROFILE_BACKDROPS={terminal:'Terminal',night:'Night game',dusk:'Dusk city',gridiron:'Gridiron',hardwood:'Hardwood',frost:'Frost bowl',sunset:'Sunset Bowl',playbook:'Playbook',abovenet:'Above the Net',varsity:'Varsity',alpine:'Alpine Kickoff',rafters:'Rafters',midfield:'Midfield',lastsecond:'Last Second',team:'Team colors'};
 const PROFILE_TAGLINES={none:'',chalk:'Chalk eater',upsets:'Upset hunter',vibes:'Here for the vibes',fade:'Fading the model',
   ride:'Riding with the model',bracket:'Bracket brain',hoops:'Hoops head',saturday:'Saturday lifer',numbers:'Numbers first',
   homer:'Proud homer',lurker:'Lurking the board',rookie:'Rookie season',closer:'Late-week closer'};
@@ -358,6 +358,15 @@ function profileDraftView(base){
   if(!PROFILE_EDIT)return base;
   return {...base,...PROFILE_EDIT,name:PROFILE_EDIT.name||base.handle||base.name};
 }
+// Drawn backdrops (1216ZH) are SVG scenes, not CSS: mount them behind the
+// profile and inside each picker swatch after every render.
+function profileMountBackdrops(host){
+  const B=window.MatchdayBackdrops;if(!B||!host)return;
+  host.querySelectorAll('.prof,.profSwatch').forEach(el=>{
+    const id=[...el.classList].find(c=>c.startsWith('bd-'))?.slice(3);
+    if(id&&B.ids.includes(id))B.mount(el,id);
+  });
+}
 function renderProfile(fromFetch){
   const host=$('#view-profile');if(!host)return;
   const mine=!PROFILE_PID;
@@ -438,6 +447,7 @@ function renderProfile(fromFetch){
   }
   h+=`</div></div>`;
   host.innerHTML=h;
+  profileMountBackdrops(host);
   if(!editing)balanceProfileColumns(host,p,st,mine);
   if(VIEW==='profile'&&typeof tagPageHead==='function')tagPageHead();
   if(editing&&PROFILE_EDIT_FOCUS){const el=host.querySelector(PROFILE_EDIT_FOCUS);if(el){el.focus();if(el.setSelectionRange&&typeof el.value==='string')el.setSelectionRange(el.value.length,el.value.length)}PROFILE_EDIT_FOCUS=''}
@@ -762,7 +772,7 @@ function profileEditorHTML(base){
   // Always shown, so the two columns stay level; a colour picked while another
   // frame is on switches to the neon frame in that colour.
   const glows=profileChoiceGrid('neonColor',PROFILE_NEON_COLORS,fp.base==='neon'?fp.color:'',{label:id=>PROFILE_NEON_COLORS[id],html:id=>`<span class="profGlowDot nc-${esc(id)}"></span>`},7,4);
-  const backdrops=profileChoiceGrid('backdrop',PROFILE_BACKDROPS,e.backdrop,{label:id=>PROFILE_BACKDROPS[id],html:id=>`<span class="profSwatch bd-${esc(id)}"${id==='team'&&preview.team&&typeof teamColors==='function'&&teamColors(preview.team)?` style="--tb:${esc(teamColors(preview.team).bg)}"`:''}></span>`},7,4);
+  const backdrops=profileChoiceGrid('backdrop',PROFILE_BACKDROPS,e.backdrop,{label:id=>PROFILE_BACKDROPS[id],html:id=>`<span class="profSwatch bd-${esc(id)}"${id==='team'&&preview.team&&typeof teamColors==='function'&&teamColors(preview.team)?` style="--tb:${esc(teamColors(preview.team).bg)}"`:''}></span>`},5,3);
   const teams=profileTeamOptions(e.team,e.rival,e.topTeams||[]);
   return `<section class="profEditor" aria-labelledby="profEditTitle"><h3 id="profEditTitle" class="profCaseHead">Edit profile</h3>
     <div class="profEditGrid">

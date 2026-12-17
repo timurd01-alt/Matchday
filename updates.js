@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZH",
+  "tag": "Profiles",
+  "title": "Eight new profile backdrops",
+  "items": [
+   "New backdrops for your profile: Sunset Bowl, Playbook, Above the Net, Varsity, Alpine Kickoff, Rafters, Midfield and Last Second.",
+   "Each is a drawn scene across the top of your profile with a matching pattern behind it, and the picker in Edit profile shows a small preview of each."
+  ]
+ },
+ {
   "date": "Build 1216ZG",
   "tag": "Standings",
   "title": "Standings lead with the standings",

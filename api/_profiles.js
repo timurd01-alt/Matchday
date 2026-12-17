@@ -30,7 +30,8 @@ export const NEON_COLORS = ["sky", "coral", "violet", "gold", "mint", "rainbow"]
 const ALL_FRAMES = [...FRAMES, ...NEON_COLORS.map(c => `neon-${c}`)];
 // "team" paints the profile in the favourite team's colours, with a banner
 // (Build 1215G); without a team it falls back to the terminal look.
-export const BACKDROPS = ["terminal", "night", "dusk", "gridiron", "hardwood", "frost", "team"];
+export const BACKDROPS = ["terminal", "night", "dusk", "gridiron", "hardwood", "frost",
+  "sunset", "playbook", "abovenet", "varsity", "alpine", "rafters", "midfield", "lastsecond", "team"];
 export const TAGLINES = [
   "none", "chalk", "upsets", "vibes", "fade", "ride", "bracket", "hoops", "saturday",
   "numbers", "homer", "lurker", "rookie", "closer",
