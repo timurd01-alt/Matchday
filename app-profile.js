@@ -670,7 +670,7 @@ function balanceProfileColumns(host,p,st,mine){
   // section on, the main column ran twice the sidebar's height). A pair left
   // with one case unwraps, so no case sits at half width beside a gap.
   const links=side.querySelector('.profSideLinks');
-  const movable=()=>[...main.querySelectorAll('.profCase.rivalry,.profCase.scout,.profCase.career,.profCase.calls,.profCase.memories,.profCase.ring,.profCase.top5,.profCase.record,.profCase.form')].reverse();
+  const movable=()=>[...main.querySelectorAll('.profCase.rivalry,.profCase.scout,.profCase.career,.profCase.calls,.profCase.memories,.profCase.ring,.profCase.record,.profCase.form')].reverse();
   for(const c of movable()){
     const gap=mainContent()-sideContent();
     if(gap<120)break;

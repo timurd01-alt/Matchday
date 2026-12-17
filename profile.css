@@ -630,3 +630,9 @@ button.profBadge{font:inherit;cursor:pointer}
 /* Short showcases moved into the sidebar by the column balance (1217J). */
 .profSide .profStats{grid-template-columns:repeat(2,minmax(0,1fr))}
 .profSide .profDna{grid-template-columns:minmax(0,1fr)}
+/* Top five in a narrow case: rank and mark sit above the name so five short
+   names fit without being cut off (1217J). */
+@container (max-width:900px){
+  .profTopCard{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:8px 10px;padding:12px 10px 12px 14px}
+  .profTopCard b{grid-column:1/-1;overflow-wrap:anywhere}
+}
