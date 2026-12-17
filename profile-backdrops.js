@@ -42,6 +42,36 @@ const fields=[
 ['#170d15','radial-gradient(#fb66502e 1.25px,transparent 1.6px) 0 0/7px 7px,linear-gradient(100deg,#600d1a,#170e18 26% 74%,#600d1a)']]
 
 const IDS=['sunset','playbook','abovenet','varsity','alpine','rafters','midfield','lastsecond'];
+// Volume 4 (owner approved all eight, 2026-12-16): Fifty Yard, Center Court,
+// The Diamond, Final Lap, Flow State, Net Ripple, Red Stitch and Topspin. Kept
+// in its own block so its helpers cannot collide with the first volume's. Its
+// midfield artwork is "fiftyyard" here: "midfield" was already taken.
+{
+const at=(x,y,s)=>g('translate('+x+' '+y+')',s)
+const mirror=s=>s+g('translate(1000 0) scale(-1 1)',s)
+const ring=(x,y,r,c,w)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'
+const ink='#fff1cb', mint='#b9ffdb',white='#fff'
+const field=sky('#078265','#064936')+at(500,0,rep(27,i=>at((i-13)*92,0,path('M0 0H92V240H0Z',i%2?'#001e261f':'#65ffad14')+line('M0 0V240','#ffffff99',2)+rep(5,k=>line('M'+(18.4*k)+' 33v11m0 116v11',white,2))))+line('M0 0V240',white,4)+g('translate(-62 68) skewX(-9)',path('M4 0H56V13H18V26H48L56 34V64L48 72H10L2 64V52H18V59H40V39H4Z M80 0H118L126 8V64L118 72H80L72 64V8Z M88 13V59H110V13Z',white,'fill-rule="evenodd"')))+line('M-1100 16H2100M-1100 190H2100',mint,4)
+const court=sky('#e09c50','#b95822')+rep(16,i=>at(-1100,i*16,rep(24,j=>at(j*149+rnd()*65,0,path('M0 0H148V15H0Z',rnd()<.5?'#fff79d33':'#672d131f')))))+mirror(path('M-1100 0H87V240H-1100Z','#6f2432')+path('M87 49H234V163H87Z','#8e2735')+line('M87 0V240M87 49H234V163H87M87 -66H169A180 180 0 0 1 169 278H87',ink,4)+ring(234,106,57,ink,3)+line('M116 78V134',white,5)+ring(130,106,10,white,3))+circ(500,106,84,'#69203a')+ring(500,106,84,ink,4)+ring(500,106,73,'#ed935a',3)+line('M500 0V240',ink,3)+g('translate(500 106) rotate(25)',circ(0,0,50,'#ff9428')+line('M-50 0H50M0 -50V50M-34 -36Q-4 0 -34 36M34 -36Q4 0 34 36','#69203a',5))
+const diamond=sky('#227746','#063832')+rep(23,i=>g('rotate('+(i*8-88)+' 500 211)',path('M500 211L463 -380H537Z',i%2?'#95d34240':'#12402921')))+path('M500 201L363 64Q500 -64 637 64Z','#da7840')+g('translate(500 108) rotate(45)',path('M-68 -68H68V68H-68Z','#d37d46')+path('M-53 -53H53V53H-53Z','#278352')+rep(4,i=>g('rotate('+90*i+')',path('M-72 -72H-59V-59H-72Z',white))))+circ(500,108,14,'#ed9452')+line('M494 108H506',white,4)+line('M240 -59L500 201 760 -59',white,3)+mirror(line('M-900 171Q-50 225 328 4','#ffca62',7))
+const track=sky('#621832','#241434')+rep(24,i=>at(0,32*i-323,path('M-1100 144H263C540 144 454 -129 772 -129H2100V-96H772C454 -96 540 177 263 177H-1100Z',['#9c2452','#cc3458','#ee504a','#ff8856','#febb71','#602056'][i%6])+line('M-1100 144H263C540 144 454 -129 772 -129H2100','#ffede2',2)))
+const flow=sky('#172166','#050e33')+rep(42,i=>line('M-1100 100Q-80 '+(i*21-380)+' 239 '+(i*10-96)+'C430 '+(i*11-225)+' 574 '+(420-i*10)+' 771 '+(i*8-77)+'S1220 '+(i*16-240)+' 2100 109',['#3ca6ff','#51dfff','#7c77ff','#ae6cff'][Math.floor(i/11)],3))
+const net=sky('#092144','#007e91')+rep(2,j=>g(j?'translate(1000 0) scale(-1 1)':'',rep(58,i=>line('M'+(i*40-650)+' -10q'+(180*Math.sin(i*.12))+' 105 102 270','#73ffe7',2))))+rep(9,i=>line('M-1100 '+(i*35)+'Q500 '+(i*35-55)+' 2100 '+(i*35),'#94ffff96',1.5))
+const seams=sky('#731438','#281239')+mirror(rep(13,i=>line('M'+(435-i*53)+' -15q-127 121 0 270',i===0?'#ffdfab':'#f04473',i===0?6:2))+rep(14,i=>{let t=i/14;return g('translate('+(435-254*t*(1-t))+' '+(-15+242*t+28*t*t)+') rotate('+(45-90*t)+')',line('M-22 -7L0 3 22 -7','#ffca99',6))}))
+const spin=sky('#10383c','#062126')+rep(30,i=>g('translate(500 104) rotate('+(i*6)+')', '<ellipse rx="'+(49+i*4)+'" ry="'+(40+i*1.6)+'" fill="none" stroke="'+(i%3?'#c7fa50':'#56edb9')+'" stroke-width="2.5"/>'))+mirror(rep(19,i=>ring(-106,117,50+i*16,'#7bffbd88',3)))
+const data4=[['Fifty Yard',field],['Center Court',court],['The Diamond',diamond],['Final Lap',track],['Flow State',flow],['Net Ripple',net],['Red Stitch',seams],['Topspin',spin]]
+const fields4=[
+['#062b22','repeating-linear-gradient(90deg,#107856 0 90px,#95e8b9 90px 92px,#116849 92px 182px,#95e8b9 182px 184px)'],
+['#491b25','repeating-linear-gradient(#ac4b2933 0 18px,#641b2255 18px 20px),linear-gradient(90deg,#842532 4%,#eca95f 4% 96%,#842532 96%)'],
+['#042e24','repeating-conic-gradient(from -4deg at 50% 0,#156338 0 8deg,#208143 8deg 16deg)'],
+['#51173c','repeating-linear-gradient(150deg,#a72449 0 30px,#ffdba7 30px 32px,#dc4659 32px 62px,#ffdba7 62px 64px)'],
+['#071035','repeating-radial-gradient(ellipse at center,#615cdc 0 2px,#192467 3px 12px)'],
+['#07334b','repeating-linear-gradient(60deg,#6bede780 0 2px,transparent 2px 40px),repeating-linear-gradient(-60deg,#6bede780 0 2px,transparent 2px 40px),linear-gradient(#026373,#021b43)'],
+['#260e24','repeating-radial-gradient(ellipse at center,#de3760 0 2px,#521032 3px 32px)'],
+['#102a26','repeating-radial-gradient(ellipse at 50% 0,#99ff95 0 2px,#0a3230 3px 18px)']]
+const IDS4=['fiftyyard','centercourt','thediamond','finallap','flowstate','netripple','redstitch','topspin']
+data.push(...data4);fields.push(...fields4);IDS.push(...IDS4);
+}
 let uid=0;
 const observers=new WeakMap();
 function sceneHTML(i){

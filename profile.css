@@ -391,6 +391,11 @@ button.profBadge{font:inherit;cursor:pointer}
    child; the shell already sits above it (z-index 1). */
 .bd-sunset{background:#171131}.bd-playbook{background:#0c4338}.bd-abovenet{background:#2a1753}.bd-varsity{background:#132531}
 .bd-alpine{background:#0c2339}.bd-rafters{background:#431329}.bd-midfield{background:#155744}.bd-lastsecond{background:#170d15}
+.bd-fiftyyard{background:#062b22}.bd-centercourt{background:#491b25}.bd-thediamond{background:#042e24}.bd-finallap{background:#51173c}.bd-flowstate{background:#071035}.bd-netripple{background:#07334b}.bd-redstitch{background:#260e24}.bd-topspin{background:#102a26}
+/* Volume 4 artwork sits in the middle of the scene: above 960px the shell
+   thins there so it shows (the designer's overlay, scoped to these eight). */
+:is(.prof.bd-fiftyyard,.prof.bd-centercourt,.prof.bd-thediamond,.prof.bd-finallap,.prof.bd-flowstate,.prof.bd-netripple,.prof.bd-redstitch,.prof.bd-topspin) .profShell{background:linear-gradient(#070a0f00 165px,#070a0fc9 270px),linear-gradient(90deg,#070a0fd9 26%,#070a0f61 41% 53%,#070a0fd9 67%)}
+@media(max-width:960px){:is(.prof.bd-fiftyyard,.prof.bd-centercourt,.prof.bd-thediamond,.prof.bd-finallap,.prof.bd-flowstate,.prof.bd-netripple,.prof.bd-redstitch,.prof.bd-topspin) .profShell{background:#070a0fc9}}
 .bdScene{position:absolute;inset:0;z-index:0;isolation:isolate;overflow:hidden;pointer-events:none;background:var(--base)}
 .bdScene svg{display:block;width:100%;height:100%}
 .bdScene .bdPattern{position:absolute;inset:0;opacity:.75}
