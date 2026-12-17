@@ -452,3 +452,10 @@ button.profBadge{font:inherit;cursor:pointer}
 .profTopCard:hover b,.profTopCard:focus-visible b{color:var(--signal)}
 .profTopCard:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 @media (max-width:700px){.profTopCards{grid-template-columns:1fr}}
+/* Picker blocks: label and "See all" on one line, one row of choices, the same
+   gap everywhere (owner, 2026-12-16: "looks all so messy"). */
+.profPickerField{gap:10px}
+.profPickerHead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}
+.profPickerHead .profPickerMore{margin:0;padding:0;min-height:24px;font-size:var(--fs-xs)}
+.profEditCol{gap:24px}
+.profChoices.shut{grid-template-rows:auto;grid-auto-rows:0;overflow:visible;padding:0;margin:0}

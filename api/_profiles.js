@@ -45,6 +45,9 @@ export const UNLOCKS = {
   "frame:ruby": { level: 8 }, "frame:emerald": { level: 10 }, "frame:holo": { rate: 60 },
   "glow:orange": { level: 2 }, "glow:pink": { level: 3 }, "glow:crimson": { level: 5 },
   "glow:teal": { level: 7 }, "glow:white": { rate: 60 },
+  // Rainbow is the rarest (owner, 2026-12-16: "exclusive and hard to get"):
+  // level 15 and 60% right, both.
+  "glow:rainbow": { level: 15, rate: 60 },
   "backdrop:varsity": { level: 3 }, "backdrop:alpine": { level: 4 }, "backdrop:rafters": { level: 6 },
   "backdrop:abovenet": { level: 8 }, "backdrop:lastsecond": { rate: 60 },
 };
