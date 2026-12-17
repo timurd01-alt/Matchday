@@ -1215,7 +1215,11 @@ function rsShortName(name){
 // default. It explains the displays, not how the model or ratings are built.
 function rsMethodology(football){
   const yr=String(collegeRankingTable()?.season||new Date().getFullYear());
-  const col1=`<p><b>Badges.</b> <b>Season</b> sections use this season's games. <b>Rating</b> sections use the power rating, which starts from last season and moves with every ${yr} result, so early in the season it still leans on last year. <b>Graded</b> means picks locked before kickoff and scored after the final.</p>`
+  // One line per label (owner, 2026-12-16: the run-on sentence "looks confusing").
+  const col1=`<p><b>The labels on each section</b></p><ul class="rsLabelList">`
+    +`<li>${rsChip('current')} Only this season's games.</li>`
+    +`<li>${rsChip('blend')} The power rating. It starts from last season and updates with every ${yr} game, so early on it still leans on last year.</li>`
+    +`<li>${rsChip('graded')} Picks locked before kickoff, scored after the final.</li></ul>`
     +`<p><b>Power rating.</b> Points better than an average team against an average opponent, adjusted for who each team played.</p>`
     +`<p><b>Strength of schedule.</b> The average rating of the opponents a team has faced.</p>`;
   const col2=`<p><b>Chart lines.</b> Each chart has two dashed lines at the median of each measure, so half the teams sit on each side of each line. The four groups beside a chart are the four corners those lines make.</p>`

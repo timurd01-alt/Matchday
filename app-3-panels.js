@@ -879,6 +879,42 @@ function _scMovement(m){
     +`<div class="rsSplitSide">${bars}${range}<div class="scRangeKey"><span><i class="scKeyDot"></i>Average move</span><span><i class="scKeyRef"></i>No movement</span>${ci?'<span><i class="scKeyBand"></i>95% range</span>':''}`
     +`<a class="scMoveLegal" href="legal.html#not-gambling-advice">Not betting advice</a></div></div></div></section>`;
 }
+/* Scorecard redesign (owner, 2026-12-16): four headline cards, the weeks as
+   bars, calibration beside them, then the latest picks and the market. Every
+   card that shows a hit rate shows what was expected beside it. */
+function _scHeroCard(label,value,sub,tone){
+  return `<div class="scHeroCard"><span class="rsKicker">${label}</span><strong class="scHeroVal${tone?' '+tone:''}">${value}</strong>${sub?`<small>${sub}</small>`:''}</div>`;
+}
+function _scHero(rec,vm,bands){
+  const dis=vm?.disagreed_with_market,close=(bands||[]).find(b=>Number(b.picks)>0);
+  const cards=[
+    _scHeroCard('Season record',`${esc(rec.wins??'—')}–${esc(rec.losses??'—')}`,`<b class="rsWin">${_scPct(rec.hit_rate_pct)}</b> right · expected ${_scPct(rec.expected_hit_rate_pct)}`),
+    _scHeroCard('Graded picks',esc(Number(rec.picks||0).toLocaleString(uiLocale())),'locked an hour before kickoff'),
+    dis&&Number(dis.picks)>0?_scHeroCard('When we disagreed',`${esc(dis.wins)}–${esc(dis.losses)}`,`with the market · ${_scPct(dis.hit_rate_pct)} right, ${_scPct(dis.expected_hit_rate_pct)} expected`):'',
+    close?_scHeroCard(`Close calls · ${esc(close.band)}`,_scPct(close.hit_rate_pct),`right of ${esc(close.picks)} picks · expected ${_scPct(close.expected_hit_rate_pct)}`):'',
+  ].filter(Boolean);
+  return `<div class="scHero" style="--n:${cards.length}">${cards.join('')}</div>`;
+}
+// Week by week from the graded picks the page holds (Monday-start weeks).
+function _scWeeks(rows){
+  const graded=(rows||[]).filter(r=>['win','loss'].includes(String(r.result||'').toLowerCase())&&r.starts_at);
+  const weeks=new Map();
+  for(const r of graded){
+    const d=new Date(String(r.starts_at).slice(0,10)+'T12:00:00Z');if(isNaN(d))continue;
+    d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));const k=d.toISOString().slice(0,10);
+    const w=weeks.get(k)||{n:0,won:0,exp:0};w.n++;w.exp+=Number(r.probability_pct)||0;if(String(r.result).toLowerCase()==='win')w.won++;weeks.set(k,w);
+  }
+  const list=[...weeks].sort((a,b)=>a[0]<b[0]?-1:1).filter(([,w])=>w.n>=3).slice(-8);
+  if(list.length<2)return '';
+  // Bars start at 40%, so week-to-week change reads (every week sits 70-90%).
+  const h=v=>Math.max(2,Math.min(100,(v-40)/60*100)).toFixed(1);
+  const bars=list.map(([k,w])=>{const hit=100*w.won/w.n,exp=w.exp/w.n;
+    const day=new Date(k+'T12:00:00Z').toLocaleDateString(uiLocale(),{month:'short',day:'numeric',timeZone:'UTC'});
+    return `<div class="scWeek" title="Week of ${esc(day)}: ${w.won}–${w.n-w.won}, ${hit.toFixed(1)}% right, ${exp.toFixed(1)}% expected">`
+      +`<b>${Math.round(hit)}%</b><span class="scWeekTrack"><i style="height:${h(hit)}%"></i><em style="bottom:${h(exp)}%"></em></span><small>${esc(day)}</small></div>`}).join('');
+  return `<section class="rsBlock rsSpan7">${rsTop('Week by week','graded',`last ${list.length} weeks`)}<div class="scWeeks">${bars}</div>`
+    +`<div class="scRangeKey"><span><i class="scKeyFill"></i>Right</span><span><i class="scKeyRef"></i>Expected</span><span>Scale starts at 40%</span></div></section>`;
+}
 function _scTeamLine(name,score,won,prefix){
   const short=typeof rsShortName==='function'?rsShortName(name):name;
   return `<div class="scTeam${won?' won':''}" title="${esc(name)}">${typeof teamMark==='function'?teamMark(name):''}`
@@ -888,7 +924,7 @@ function _scRecent(rows){
   const graded=(rows||[]).filter(r=>['win','loss'].includes(String(r.result||'').toLowerCase()));
   if(!graded.length)return '';
   const list=graded.slice(0,10);
-  return `<section class="rsBlock rsSpan7 rsExpandable">${rsTop('Recent results','graded','Newest first')}<ul class="scGames">`
+  return `<section class="rsBlock rsSpan12 rsExpandable">${rsTop('Recent results','graded','Newest first')}<ul class="scGames scGamesWide">`
     +list.map((r,i)=>{
       const won=String(r.result||'').toLowerCase()==='win';
       const p=Number(r.probability_pct);
@@ -947,7 +983,7 @@ function renderScore(){
     ? `<div class="banner" style="margin-bottom:14px"><b>Not yet a reportable record.</b> `
       +`Fewer than ${esc(sc.minimum_picks_to_read??'the minimum')} graded picks, so the rate below is not a measurement yet.</div>`
     : '';
-  const record=`<section class="rsBlock rsSpan7 rsFeatureTint">${rsTop('Model record','graded',`${esc(rec.picks??'—')} graded picks`)}`
+  const record=`<section class="rsBlock rsSpan7">${rsTop('Model record','graded',`${esc(rec.picks??'—')} graded picks`)}`
     +`<div class="scLead"><div><strong class="scBig">${esc(rec.wins??'—')}–${esc(rec.losses??'—')}</strong><span class="rsKicker">Wins–losses</span></div>`
     +`<div><strong class="scBig">${_scPct(rec.hit_rate_pct)}</strong><span class="rsKicker">Hit rate</span></div></div>`
     +`<dl class="rsSummary scLeadCtx"><div><dt>Expected</dt><dd>${_scPct(rec.expected_hit_rate_pct)}</dd></div>`
@@ -955,19 +991,22 @@ function renderScore(){
     +(ci?`<div><dt>95% CI</dt><dd>${_scNum(ci[0])}–${_scNum(ci[1])}%</dd></div>`:'')+`</dl>`
     +_scRange({value:rec.hit_rate_pct,ref:rec.expected_hit_rate_pct,lo:ci?.[0],hi:ci?.[1],min:50,max:100,refLabel:'Expected'})
     +`<div class="scRangeKey"><span><i class="scKeyDot"></i>Hit rate</span><span><i class="scKeyRef"></i>Expected</span>${ci?'<span><i class="scKeyBand"></i>95% range</span>':''}</div></section>`;
-  const price=`<section class="rsBlock rsSpan5">${rsTop('Against the price','graded',Number.isFinite(priced)?`${priced} priced selections`:'')}`
+  const price=`<section class="rsBlock rsSpan5 scPriceBlock">${rsTop('Against the price','graded',Number.isFinite(priced)?`${priced} priced selections`:'')}`
     +_scCompare([['Actual',_scPct(vm.beat_market_pct)],['Expected',bm?_scPct(bm.expected_hit_rate_pct):'50.0%'],['Difference',bm?_scGap(bm.calibration_gap_points):'—']])
     +_scRange({value:vm.beat_market_pct,ref:50,lo:bmCi?.[0],hi:bmCi?.[1],min:0,max:100,refLabel:'Coin flip',leftLabel:'← Market better',rightLabel:'Matchday better →'})
     +`<div class="scRangeKey"><span><i class="scKeyDot"></i>Beat the price</span><span><i class="scKeyRef"></i>Coin flip</span>${bmCi?'<span><i class="scKeyBand"></i>95% range</span>':''}</div>`
     +`</section>`;
   const grid=(...cells)=>{const c=cells.filter(Boolean);return c.length?`<div class="rsRow">${c.join('')}</div>`:''};
   const part=typeof rsPart==='function'?rsPart:(n,l,b)=>b;
-  host.innerHTML=`<div class="vhead">Scorecard</div>`
-    +`<div class="scIntro">${method}</div>`+reportable
+  // Redesign (owner, 2026-12-16): headline cards first, then the season's
+  // shape, then the record and the market; Methodology closes the page.
+  host.innerHTML=`<div class="vhead">Scorecard</div>`+reportable
     +`<section class="collegeResearch scorecardPage">`
-    +part('01','The record',grid(record,price))
-    +part('02','Against the market',grid(_scMarket(vm,sc.conviction,rec))+grid(_scMovement(lineMovement())))
-    +part('03','Calibration and results',grid(_scBands(sc.by_confidence),_scRecent(sc.recent||[])))
+    +_scHero(rec,vm,sc.by_confidence)
+    +part('01','The season',grid(_scWeeks(sc.recent||[]),_scBands(sc.by_confidence)))
+    +part('02','The record',grid(record,price)+grid(_scRecent(sc.recent||[])))
+    +part('03','Against the market',grid(_scMarket(vm,sc.conviction,rec))+grid(_scMovement(lineMovement())))
+    +`<div class="scIntro scMethodEnd">${method}</div>`
     +`</section>`;
 }
 function highlightFavoriteRows(){if(!favoriteTeam())return;document.querySelectorAll('.gtable .gteam').forEach(cell=>{if(teamKey(cell.dataset.team||cell.textContent).includes(teamKey(favoriteTeam())))cell.closest('tr')?.classList.add('favoriteTeamRow')})}
