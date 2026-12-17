@@ -30,7 +30,7 @@ const PROFILE_NEON_COLORS={lime:'Lime',sky:'Sky',coral:'Coral',violet:'Violet',g
 // which is the one that counts. Anything not listed is free.
 const PROFILE_RATE_MIN=25;
 const PROFILE_UNLOCKS={'frame:silver':{level:2},'frame:bronze':{level:3},'frame:carbon':{level:5},'frame:ruby':{level:8},'frame:emerald':{level:10},'frame:holo':{rate:60},
-  'glow:orange':{level:2},'glow:pink':{level:3},'glow:crimson':{level:5},'glow:teal':{level:7},'glow:white':{rate:60},
+  'glow:orange':{level:2},'glow:pink':{level:3},'glow:crimson':{level:5},'glow:teal':{level:7},'glow:white':{rate:60},'glow:rainbow':{level:15,rate:60},
   'backdrop:varsity':{level:3},'backdrop:alpine':{level:4},'backdrop:rafters':{level:6},'backdrop:abovenet':{level:8},'backdrop:lastsecond':{rate:60}};
 // Short label of what still has to happen, or '' when the item is open. What
 // the player already wears stays open.
@@ -43,7 +43,7 @@ function profileLock(key){
   if(rule.rate&&(g<PROFILE_RATE_MIN||h*100/g<rule.rate))return `${rule.rate}% right`;
   return '';
 }
-function profileLockTip(key){const r=PROFILE_UNLOCKS[key];return r?.level?`Reach level ${r.level} to unlock`:`Get ${r?.rate}% of your picks right, with at least ${PROFILE_RATE_MIN} graded, to unlock`}
+function profileLockTip(key){const r=PROFILE_UNLOCKS[key]||{};return [r.level?`reach level ${r.level}`:'',r.rate?`get ${r.rate}% of your picks right (at least ${PROFILE_RATE_MIN} graded)`:''].filter(Boolean).join(' and ').replace(/^./,c=>c.toUpperCase())+' to unlock'}
 function profileFrameParts(frame){
   const m=/^neon-([a-z]+)$/.exec(String(frame||''));
   if(m&&PROFILE_NEON_COLORS[m[1]]&&m[1]!=='lime')return {base:'neon',color:m[1]};
@@ -786,18 +786,26 @@ function profileSheetOpen(key){PROFILE_SHEET=key;PROFILE_EDIT_FOCUS='.profSheet 
 function profileSheetClose(){const k=PROFILE_SHEET;PROFILE_SHEET='';PROFILE_EDIT_FOCUS=`[data-sheet="${k}"]`;renderProfile(true)}
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&PROFILE_SHEET)profileSheetClose()});
 function profilePickerMore(key,count,label){
-  return `<button type="button" class="profPickerMore" data-sheet="${esc(key)}" onclick="profileSheetOpen(${esc(JSON.stringify(key))})">See all ${count} ${esc(label)}</button>`;
+  return `<button type="button" class="profPickerMore" data-sheet="${esc(key)}" onclick="profileSheetOpen(${esc(JSON.stringify(key))})">See all ${count}${label?' '+esc(label):''} →</button>`;
 }
 const PROFILE_LOCK_KIND={frame:'frame',neonColor:'glow',backdrop:'backdrop'};
 function profileChoiceGrid(key,options,current,render,cols,phone,full){
   let ids=Object.keys(options);
   if(!full&&ids.includes(current))ids=[current,...ids.filter(id=>id!==current)];
+  // Collapsed: exactly one row, so nothing peeks out under it.
+  if(!full)ids=ids.slice(0,cols);
   const grid=`<div class="profChoices${full?' full':' shut'}" role="radiogroup" style="--cols:${cols};--cols-sm:${phone}">${ids.map(id=>{
     const on=id===current,lockKey=PROFILE_LOCK_KIND[key]?`${PROFILE_LOCK_KIND[key]}:${id}`:'',lock=lockKey?profileLock(lockKey):'';
     if(lock)return `<button type="button" class="profChoice locked" aria-disabled="true" title="${esc(render.label(id)+' · '+profileLockTip(lockKey))}">${render.html(id)}<small>${esc(render.label(id))}</small><em class="profLock">${esc(lock)}</em></button>`;
     return `<button type="button" class="profChoice${on?' on':''}" role="radio" aria-checked="${on}" title="${esc(render.label(id))}" onclick="profileEditSet(${esc(JSON.stringify(key))},${esc(JSON.stringify(id))})">${render.html(id)}<small>${esc(render.label(id))}</small></button>`;
   }).join('')}</div>`;
-  return full||ids.length<=phone?grid:grid+profilePickerMore(key,ids.length,'choices');
+  return grid;
+}
+// A picker's label row carries its "See all" link, so every block is label,
+// one row of choices, and nothing under it.
+function profilePickerField(label,key,options,grid){
+  const n=Object.keys(options).length;
+  return `<div class="profField profPickerField"><span class="profPickerHead">${label}${profilePickerMore(key,n,'')}</span>${grid}</div>`;
 }
 function profileSheetHTML(base,grids){
   if(!PROFILE_SHEET||!grids[PROFILE_SHEET])return '';
@@ -852,13 +860,13 @@ function profileEditorHTML(base){
         <label class="profField"><span>Rival</span><select onchange="profileEditSet('rival',this.value)"><option value="">None</option>${teams.filter(n=>n!==e.team).map(n=>`<option value="${esc(n)}"${e.rival===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>${fieldErr('team')}${fieldErr('rival')}
         <label class="profField"><span>Pick of the week</span><select onchange="profileEditSet('potw',this.value)"><option value="">None</option>${profilePinOptions(e.potw).map(o=>`<option value="${esc(o.value)}"${e.potw===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select></label>${fieldErr('potw')}
         <p class="profHint">Your side stays hidden from others until kickoff.</p>
-        <div class="profField"><span>Backdrop</span>${backdrops}</div>
+        ${profilePickerField('Backdrop','backdrop',PROFILE_BACKDROPS,backdrops)}
       </div>
       <div class="profEditCol">
         ${profilePictureField(base,e)}
-        <div class="profField"><span>Avatar</span>${avatars}</div>
-        <div class="profField"><span>Frame</span>${frames}</div>
-        <div class="profField"><span>Neon glow</span>${glows}</div>
+        ${profilePickerField('Avatar','avatar',PROFILE_ART_AVATARS,avatars)}
+        ${profilePickerField('Frame','frame',PROFILE_FRAMES,frames)}
+        ${profilePickerField('Neon glow','neonColor',PROFILE_NEON_COLORS,glows)}
       </div>
     </div>
     <div class="profEditWide">

@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZV",
+  "tag": "Design",
+  "title": "A tidier profile editor; Rainbow is the rarest glow",
+  "items": [
+   "Each picker in Edit profile is now its label with \"See all\" beside it and one clean row of choices.",
+   "The Rainbow neon glow now unlocks only at level 15 with 60% of picks right. Anyone already wearing it keeps it."
+  ]
+ },
+ {
   "date": "Build 1216ZU",
   "tag": "Design",
   "title": "My top 5 as ranked cards",
