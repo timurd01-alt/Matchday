@@ -550,7 +550,7 @@ function teamExplainHTML(name,row,total){
     currentSportKey()==='ncaam'?`The scouting read is written from these numbers. Matchday has no play-type data, so it describes how the team wins and loses possessions, not its schemes.`
       :teamsProfile(name)?.style?`Play style counts the model's own play-by-play, leaving out garbage time (a lead of 28 or more in the 1st quarter, 24 in the 2nd, 21 in the 3rd, 16 in the 4th). Early downs are 1st and 2nd. Short yardage is 3rd or 4th and 2 or less. Going for it on 4th is a run or pass, against a punt or field-goal try. An explosive play is a run of 10 or more yards or a pass of 20 or more. The feed files quarterback scrambles as runs. EPA per run and per pass are adjusted for the opponents faced, like the efficiency numbers. Ranks are among FBS teams with at least four games.`:'',
   ].filter(Boolean);
-  return `<details class="scMethod teamExplain"><summary>What these numbers mean <span aria-hidden="true">ⓘ</span></summary><div class="teamExplainBody">${paras.map(p=>`<p>${p}</p>`).join('')}</div></details>`;
+  return `<details class="scMethod teamExplain"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div class="teamExplainBody">${paras.map(p=>`<p>${p}</p>`).join('')}</div></details>`;
 }
 function teamPageHTML(row,table){
   const name=row.name,total=(table.rankings||[]).length,ex=teamsExtras(),data=ex?.teams?.[name]||{},ranks=data.ranks||{};
