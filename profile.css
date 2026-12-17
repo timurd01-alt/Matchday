@@ -241,6 +241,7 @@ button.profBadge{font:inherit;cursor:pointer}
 .profHint{margin:-6px 0 0;color:var(--faint);font-size:var(--fs-sm)}
 .profSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .profSlots.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.profSlots.one{grid-template-columns:minmax(0,1fr)}
 .profSlots.five{grid-template-columns:repeat(5,minmax(0,1fr))}
 .profEditWide{display:grid;gap:14px}
 .profChoices{display:grid;grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));gap:8px}
