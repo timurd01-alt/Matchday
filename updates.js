@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217F",
+  "tag": "Fix",
+  "title": "Research filter works for every conference",
+  "items": [
+   "Every Research panel now fills for every filter option in both sports, including small conferences and the FBS Independents.",
+   "Zone record and Does heat last? open on a Filtered teams tab that lists every team in the filter with where it stands.",
+   "Poll vs rating: when the filter has no AP top-25 teams, it lists them by power rank, each marked ranked or unranked.",
+   "Badges: Move the Chains now says what your level took and what the next needs (for example, 50 graded picks, next at 100)."
+  ]
+ },
+ {
   "date": "Build 1217E",
   "tag": "Feature",
   "title": "New rooting guide; Research filter covers every panel",

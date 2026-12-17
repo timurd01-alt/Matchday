@@ -1483,7 +1483,9 @@ let RS_TEAM_FILTER={sport:'',v:'all'};
 const RS_TEAM_FILTER_CACHE={table:null,byName:null,find:null};
 function rsTeamFilterValue(){return RS_TEAM_FILTER.sport===currentSportKey()?RS_TEAM_FILTER.v:'all'}
 function rsTeamFilterOn(){return rsTeamFilterValue()!=='all'}
-function rsFilterMin(n){return rsTeamFilterOn()?Math.min(n,4):n}
+// Under a filter any panel with at least one team shows it (FBS Independents
+// has three teams; owner, 2026-12-17: "fix across all conferences").
+function rsFilterMin(n){return rsTeamFilterOn()?Math.min(n,1):n}
 function rsTeamRowFor(name){
   const table=collegeRankingTable(),rows=table?.rankings||[];
   if(RS_TEAM_FILTER_CACHE.table!==table){
@@ -1851,6 +1853,7 @@ function rsHeatNotes(){
     {label:'Hot · +10 or more',what:'Ten or more points per 100 above their rating.',rows:D.teams.filter(t=>t.heat>=10).map(shape)},
     {label:'Cold · −10 or less',what:'Ten or more points per 100 below their rating.',rows:D.teams.filter(t=>t.heat<=-10).reverse().map(shape)},
   ];
+  if(rsTeamFilterOn())groups.unshift({label:'Filtered teams',what:'Every team in this filter, hottest first.',rows:D.teams.map(shape)});
   const stat=(v,l)=>`<div class="rsBigStat"><b>${v}</b><span>${l}</span></div>`;
   return `<section class="rsBlock rsSpan4 rsHeatNotes">${rsTop('Does heat last?','',`tested ${R.years}`)}`
     +`<span class="rsKicker">Next two weeks, beyond the rating</span>`
@@ -1877,6 +1880,9 @@ function rsContenderNotes(){
     {label:'Rating only',what:'Top 5% in rating, road form below the cut.',rows:byRating(D.teams.filter(t=>!t.zone&&t.rating>=D.cutRating))},
     {label:'Road only',what:'Top 5% in road form, rating below the cut.',rows:byRating(D.teams.filter(t=>!t.zone&&t.road>=D.cutRoad))},
   ];
+  // Under a filter few teams reach these groups, so the filtered teams come
+  // first, all of them, with where each stands (owner, 2026-12-16).
+  if(rsTeamFilterOn())groups.unshift({label:'Filtered teams',what:'Every team in this filter, by rating, with its road-form rank.',rows:byRating(D.teams)});
   const stat=(v,l)=>`<div class="rsBigStat"><b>${v[0]}/${v[1]}</b><span>${l}</span></div>`;
   return `<section class="rsBlock rsSpan4 rsContenderNotes">${rsTop('Zone record','',`tested ${R.seasons}`)}`
     +`<span class="rsKicker">Inside the zone on Selection Sunday, ${R.seasons}</span>`
@@ -2348,7 +2354,23 @@ function rsConsistency(){
       rows.map(r=>({name:r.name,bar:{frac:r.swing/smax},nums:[['#'+r.rank,1],['±'+r.swing.toFixed(1)]]})),8,'Consistency · power top 40')+`</section>`;
 }
 function rsPollGap(){
-  const D=rsResumeData();if(!D||D.gaps.length<rsFilterMin(10))return '';
+  const D=rsResumeData();
+  // A filter with too few AP teams: its teams by power rank, each marked
+  // unranked or ranked, so the panel still says where they stand.
+  if(rsTeamFilterOn()&&(!D||D.gaps.length<rsFilterMin(10))){
+    const ap=new Map((D?.gaps||[]).map(g=>[g.name,g.ap]));
+    const T=(collegeRankingTable()?.rankings||[]).filter(r=>rsTeamOK(r.name)).sort((a,b)=>Number(a.rank)-Number(b.rank));
+    if(!T.length)return '';
+    const total=(collegeRankingTable()?.rankings||[]).length||1;
+    return `<section class="rsBlock rsExpandable rsSpan7">${rsTop('Poll vs rating','blend',rsTeamFilterLabel(),'','pollGap')}`
+      +rsResumeSummary([['In the AP top 25',String(T.filter(t=>ap.has(t.name)).length)],['Closest to the poll',T[0].name]])
+      +`<div class="rsScrollX rsPollGap"><div class="rsConfHead"><span>Team</span><span></span><span>AP · PR</span><span>Poll</span></div>`
+      +`<ul class="rsConf">${T.map((t,i)=>`<li class="rsConfRow${i>=8?' rsExtra':''}"><span class="rsLogoName">${typeof teamMark==='function'?teamMark(t.name):''}<span>${esc(rsShortName(t.name))}</span></span>`
+        +`<i class="rsBar" aria-hidden="true"><b style="width:${Math.max(3,Math.round((1-(Number(t.rank)-1)/total)*100))}%"></b></i>`
+        +`<span class="rsNum rsMuted"><b>${ap.has(t.name)?ap.get(t.name):'–'} · ${esc(t.rank)}</b></span><span class="rsNum"><b>${ap.has(t.name)?'Ranked':'Unranked'}</b></span></li>`).join('')}</ul></div>`
+      +(T.length>8?rsMoreBtn(T.length,'View all','Poll vs rating · '+rsTeamFilterLabel()):'')+`</section>`;
+  }
+  if(!D||D.gaps.length<rsFilterMin(10))return '';
   const rows=D.gaps.slice().sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap)||a.ap-b.ap);
   const hi=Math.max(...rows.map(r=>Math.abs(r.gap)),1);
   const up=D.gaps.slice().sort((a,b)=>b.gap-a.gap)[0],down=D.gaps.slice().sort((a,b)=>a.gap-b.gap)[0];
@@ -2531,7 +2553,7 @@ function collegeResearchModules(){
   // are football-only rather than showing football teams on the NCAAM page.
   const football=String(DATA?.comp_key||'').toUpperCase()==='NCAAF';
   // Under a filter, a panel left without enough teams keeps its place.
-  const F=(html,title,chip,span)=>html||(rsTeamFilterOn()?rsWaiting(title,chip,span,'Not enough teams in this filter.'):'');
+  const F=(html,title,chip,span)=>html||(rsTeamFilterOn()?rsWaiting(title,chip,span,'None of these teams has anything here yet.'):'');
   const parts=[
     ['This week',grid(rsFeatured(),rsModelMarketWatch())],
     ['What the model is finding',grid(F(rsStat(),'Risers & fallers','blend',4),F(rsLongshots(),'Longshots that won','current',8))+grid(F(rsScatter(),'Rating vs schedule','blend',8),F(rsScatterNotes(),'Schedule groups','blend',4))

@@ -96,7 +96,7 @@ function profileTaglineList(p){
 const PROFILE_BADGES={
   'welcome':{name:'Welcome',desc:'Joined Matchday'},
   'under-center':{name:'Under Center',desc:'First locked pick'},
-  'move-the-chains':{name:'Move the Chains',desc:'10, 50 and 100 graded picks'},
+  'move-the-chains':{name:'Move the Chains',desc:'10 graded picks',steps:[10,50,100],unit:'graded picks'},
   'pick-six':{name:'Pick Six',desc:'6 right in a row'},
   'full-court':{name:'Full Court',desc:'Graded picks in both sports'},
   'split-the-posts':{name:'Split the Posts',desc:'Football: 60% or better over 20+ graded'},
@@ -116,6 +116,15 @@ const PROFILE_BADGES={
 const PROFILE_BADGE_MAX=12;
 const LEVEL_MARKS=['','I','II','III'];
 function profileBadgeImg(id,alt=''){return `<img src="assets/badges/${esc(id)}.webp" alt="${esc(alt)}" width="128" height="128" loading="lazy" decoding="async">`}
+// A levelled badge says what its earned level took and what the next one
+// needs: "10, 50 and 100 graded picks" read as if 100 were required (owner,
+// 2026-12-16).
+function profileBadgeDesc(id,st,on){
+  const b=PROFILE_BADGES[id];if(!b?.steps)return b?.desc||'';
+  const lvl=on?(st?.badgeLevels?.[id]||1):0,got=b.steps[lvl-1],next=b.steps[lvl];
+  if(!on)return `${b.steps[0]} ${b.unit}`;
+  return `${got} ${b.unit}`+(next?` · next at ${next}`:' · top level');
+}
 function profileBadgeName(id,st){const lvl=st?.badgeLevels?.[id];return PROFILE_BADGES[id].name+(lvl?` ${LEVEL_MARKS[lvl]||lvl}`:'')}
 const PROFILE_ICON_PATHS={
   'icon-football':'<ellipse cx="12" cy="12" rx="9" ry="5.6" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10.5 11.5l2 2M12 10l2 2M9 13l2 2"/>',
@@ -315,7 +324,7 @@ let PROFILE_BADGES_ALL=false; // "See all" open on the badge case
 function profileBadgeTile(id,st,on){
   if(on&&id==='welcome')return profileWelcomeBadge(st.createdAt,'profBadge on',profileBadgeImg(id)+'<b>Welcome</b>');
   const b=PROFILE_BADGES[id];
-  return `<div class="profBadge${on?' on':''}">${profileBadgeImg(id)}<b>${esc(on?profileBadgeName(id,st):b.name)}</b><small>${esc(b.desc)}</small></div>`;
+  return `<div class="profBadge${on?' on':''}">${profileBadgeImg(id)}<b>${esc(on?profileBadgeName(id,st):b.name)}</b><small>${esc(profileBadgeDesc(id,st,on))}</small></div>`;
 }
 // The player's chosen badges (up to twelve); "See all" opens every badge,
 // earned ones lit. A player who shows none has no badge case at all.
@@ -728,9 +737,9 @@ function profileBadgeTiles(base,full){
   const ids=[...Object.keys(PROFILE_BADGES).filter(id=>earned.has(id)),...Object.keys(PROFILE_BADGES).filter(id=>!earned.has(id))];
   const tiles=ids.map(id=>{
     const b=PROFILE_BADGES[id];
-    if(!earned.has(id))return `<div class="profBadge pick">${profileBadgeImg(id)}<b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`;
+    if(!earned.has(id))return `<div class="profBadge pick">${profileBadgeImg(id)}<b>${esc(b.name)}</b><small>${esc(profileBadgeDesc(id,st,false))}</small></div>`;
     const on=chosen.includes(id);
-    return `<button type="button" class="profBadge pick on${on?' sel':''}" data-badge="${esc(id)}"${id==='welcome'&&profileJoinLabel(base.memberSince)?` title="Joined ${profileJoinLabel(base.memberSince)}"`:''} role="checkbox" aria-checked="${on}" onclick="profileEditBadge('${esc(id)}')"><span class="profBadgeTick" aria-hidden="true"></span>${profileBadgeImg(id)}<b>${esc(profileBadgeName(id,st))}</b><small>${esc(b.desc)}</small></button>`;
+    return `<button type="button" class="profBadge pick on${on?' sel':''}" data-badge="${esc(id)}"${id==='welcome'&&profileJoinLabel(base.memberSince)?` title="Joined ${profileJoinLabel(base.memberSince)}"`:''} role="checkbox" aria-checked="${on}" onclick="profileEditBadge('${esc(id)}')"><span class="profBadgeTick" aria-hidden="true"></span>${profileBadgeImg(id)}<b>${esc(profileBadgeName(id,st))}</b><small>${esc(profileBadgeDesc(id,st,true))}</small></button>`;
   }).join('');
   return `<div class="profBadges${e.badgesOff?' off':''}${full?' full':' shut'}">${tiles}</div>`;
 }
