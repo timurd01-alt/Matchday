@@ -1996,14 +1996,24 @@ function homeYourChangedHTML(y,edition){
     ['Margin',margin==null?null:(margin>0?'+':margin<0?'−':'')+Math.abs(margin).toFixed(1),margin==null?'':'Per game'],
     [`Last ${form.length}`,form.length?`<span class="homeYourForm">${form.map(c=>`<i class="${c==='W'?'w':'l'}">${c}</i>`).join('')}</span>`:null,row.record?`${esc(row.record)} season`:''],
   ].filter(x=>x[1]!=null);
-  const tileHTML=tiles.map(([label,value,note,tip])=>`<div class="homeYourTile"${tip?` title="${tip}"`:''}><span>${label}</span><strong>${value}</strong>${note?`<small>${note}</small>`:''}</div>`).join('');
-  return `<div class="homeStakesGame homeYourChanged"><span class="homeStakesHead"><em>What changed</em><small>${esc(edition||'')}</small></span>`
-    +`<div class="homeYourStory"><p>${move}</p><ul>${games}${quiet}</ul></div>`
-    // One game or none leaves a short story: one row of tiles matches its
-    // height. Two or more games take the 3 x 2 block (owner rule: no half-empty
-    // columns).
-    +(tiles.length?`<div class="homeYourTiles${y.changed.length<2?' one':''}" style="--t:${tiles.length}">${tileHTML}</div>`:'')
-    +`</div>`;
+  // Direction A (owner, 2026-12-16): one headline, then plain rows you scan
+  // down -- no boxes, no tiles, nothing to hunt for.
+  const rowsHTML=tiles.map(([label,value,note,tip])=>`<li${tip?` title="${tip}"`:''}><span>${label}</span><strong>${value}</strong><small>${note||''}</small></li>`).join('');
+  return `<div class="homeYourLead"><p class="homeYourHeadline">${move}</p><ul class="homeYourResults">${games}${quiet}</ul></div>`
+    +(tiles.length?`<div class="homeYourList"><h4>Numbers<small>${esc(edition||'')}</small></h4><ul class="homeYourRows">${rowsHTML}</ul></div>`:'');
+}
+// One plain row per game that bears on the team: what kind of game, who,
+// when, and the chance that matters (the followed team's, or the favourite's).
+function homeYourGameRowHTML(r,y){
+  const p=r.p,match=homeFindMatch(p);
+  const mine=r.teams.find(t=>homeSame(t.name,y.name));
+  const fav=[...r.teams].sort((a,b)=>(homeNum(b.pct)??-1)-(homeNum(a.pct)??-1))[0];
+  const side=mine||fav,pct=homeNum(side?.pct);
+  const who=mine?`vs ${esc(homeShort(r.teams.find(t=>t!==mine)?.name||''))}`:`${esc(homeShort(p.away))} at ${esc(homeShort(p.home))}`;
+  const chance=pct!=null?`<strong class="${pct>=50?'win':''}">${modelPctLabel(pct)}</strong><small>${mine?'to win':esc(homeShort(side.name))}</small>`:'<strong>–</strong><small></small>';
+  const why=r.why?`<p>${r.why}</p>`:'';
+  const body=`<span class="homeYourGameKind">${esc(r.label)}<small>${esc(kickIn(p.kickoff))}</small></span><span class="homeYourGameWho">${teamMark((mine?r.teams.find(t=>t!==mine):side)?.name||'')}<b>${who}</b>${why}</span><span class="homeYourGamePct">${chance}</span>`;
+  return match?`<li><button type="button" onclick="openMatchModal('${esc(String(match.id))}')">${body}</button></li>`:`<li><div>${body}</div></li>`;
 }
 function homeYourTeamHTML(){
   const d=homeYourTeamData(),sport=currentSportKey()==='ncaam'?'college basketball':'college football';
@@ -2023,14 +2033,14 @@ function homeYourTeamHTML(){
     // No game ahead: say so in the header line instead of a near-empty box (1211D).
     const idle=!y.cards.length&&!y.watch.length;
     const head=`<div class="homeYourHead">${teamMark(y.name)}<b>${esc(y.name)}</b><small>Power #${y.row.rank}${y.cfp!=null?` · CFP #${y.cfp}`:''}${rec}${conf}${idle?' · No game scheduled':''}</small></div>`;
-    const next=y.cards.length?y.cards.map(homeStakesCardHTML).join(''):`<div class="homeStakesGame"><span class="homeStakesHead"><em>Next game</em></span><small class="homeStakesWhy">No game on the schedule.</small></div>`;
-    const cells=[homeYourChangedHTML(y,fmt),...(idle?[]:y.cards.length?y.cards.map(r=>homeStakesCardHTML(r)):[next]),...y.watch.map(r=>homeStakesCardHTML(r))];
+    const games=[...y.cards,...y.watch];
+    const gameList=games.length?`<div class="homeYourList"><h4>Games to watch</h4><ul class="homeYourGames">${games.map(r=>homeYourGameRowHTML(r,y)).join('')}</ul></div>`:'';
     // What changed spans the grid's first row, so the columns are sized for
     // the game cards below it.
     // Basketball: the rooting guide fills in once bracketology has loaded, and
     // stays hidden for a team with nothing that clears its noise floor.
     const rooting=currentSportKey()==='ncaam'?`<div class="homeRooting" data-home-rooting="${esc(y.name)}" hidden></div>`:'';
-    return `<section class="homeYourTeam" aria-label="${esc(y.name)}">${head}${homeStakesGridOpen(Math.max(1,cells.length-1))}${cells.join('')}</div>${rooting}</section>`;
+    return `<section class="homeYourTeam" aria-label="${esc(y.name)}">${head}<div class="homeYourA">${homeYourChangedHTML(y,fmt)}${gameList}</div>${rooting}</section>`;
   }).join('')+`</div>`;
 }
 function homeWeekHTML(){
