@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZK",
+  "tag": "Profiles",
+  "title": "Edit profile: every picker opens when you want it",
+  "items": [
+   "Backdrops, avatars, frames, glows and badges each show one row in Edit profile, with your current choice first. See all opens the full list, and Show less closes it again."
+  ]
+ },
+ {
   "date": "Build 1216ZJ",
   "tag": "Fix",
   "title": "One Methodology button on every tab",

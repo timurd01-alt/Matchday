@@ -706,7 +706,7 @@ function profileBadgePicker(base){
       <span class="profBadgeCount"><b>${chosen.length} / ${PROFILE_BADGE_MAX}</b> chosen</span>
       <button type="button" class="profBadgeClear gamesTextLink" onclick="profileEditBadgesClear()">Clear all</button></div>
     ${PROFILE_BADGE_NOTE?`<p class="profErr" role="alert">${esc(PROFILE_BADGE_NOTE)}</p>`:''}
-    <div class="profBadges${e.badgesOff?' off':''}">${tiles}</div></div>`;
+    <div class="profBadges${e.badgesOff?' off':''}${PROFILE_OPEN_PICKERS.has('badges')?'':' shut'}">${tiles}</div>${profilePickerMore('badges',Object.keys(PROFILE_BADGES||{}).length||'','badges')}</div>`;
 }
 // Same shape rule as the server, for an instant answer; the server's word
 // check is the one that counts.
@@ -747,11 +747,24 @@ async function saveProfileEdit(){
 }
 // cols/phone set the row length so every grid fills whole rows (16 avatars in
 // eights or fours, 7 frames and 7 backdrops in one row, or fours on a phone).
+// Every picker in Edit profile shows one row until it is opened (owner,
+// 2026-12-16: once backdrops and the rest stack up it gets too messy). Closed,
+// the current choice leads the row so it is always visible.
+const PROFILE_OPEN_PICKERS=new Set();
+function profilePickerToggle(key){PROFILE_OPEN_PICKERS.has(key)?PROFILE_OPEN_PICKERS.delete(key):PROFILE_OPEN_PICKERS.add(key);renderProfile()}
+function profilePickerMore(key,count,label){
+  const open=PROFILE_OPEN_PICKERS.has(key);
+  return `<button type="button" class="profPickerMore" aria-expanded="${open}" onclick="profilePickerToggle(${esc(JSON.stringify(key))})">${open?'Show less':`See all ${count} ${esc(label)}`}</button>`;
+}
 function profileChoiceGrid(key,options,current,render,cols,phone){
-  return `<div class="profChoices" role="radiogroup" style="--cols:${cols};--cols-sm:${phone}">${Object.keys(options).map(id=>{
+  const open=PROFILE_OPEN_PICKERS.has(key);
+  let ids=Object.keys(options);
+  if(!open&&ids.includes(current))ids=[current,...ids.filter(id=>id!==current)];
+  const grid=`<div class="profChoices${open?'':' shut'}" role="radiogroup" style="--cols:${cols};--cols-sm:${phone}">${ids.map(id=>{
     const on=id===current;
     return `<button type="button" class="profChoice${on?' on':''}" role="radio" aria-checked="${on}" title="${esc(render.label(id))}" onclick="profileEditSet(${esc(JSON.stringify(key))},${esc(JSON.stringify(id))})">${render.html(id)}<small>${esc(render.label(id))}</small></button>`;
   }).join('')}</div>`;
+  return ids.length>phone?grid+profilePickerMore(key,ids.length,'choices'):grid;
 }
 // Saved choices stay in the list even when today's ratings lack them, so
 // saving never quietly drops a team.
