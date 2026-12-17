@@ -3,21 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Q&amp;A · How the Model Works · Matchday Terminal</title>
-<meta name="description" content="How to read Matchday Terminal power ratings, matchup probabilities, projected scores, market gaps, rankings and performance comparisons.">
+<title>How it works · Matchday Terminal</title>
+<meta name="description" content="A guide to Matchday Terminal: what each tab does, how a pick is made, locked and graded, when things update, and how Pick &#x27;Em, profiles and Research work.">
 <link rel="canonical" href="https://matchdayterminal.com/qa.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Matchday Terminal">
 <meta property="og:url" content="https://matchdayterminal.com/qa.html">
-<meta property="og:title" content="Q&amp;A · How the Model Works · Matchday Terminal">
-<meta property="og:description" content="How to read Matchday Terminal power ratings, matchup probabilities, projected scores, market gaps, rankings and performance comparisons.">
+<meta property="og:title" content="How it works · Matchday Terminal">
+<meta property="og:description" content="A guide to Matchday Terminal: what each tab does, how a pick is made, locked and graded, when things update, and how Pick &#x27;Em, profiles and Research work.">
 <meta property="og:image" content="https://matchdayterminal.com/icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="Matchday Terminal logo">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Q&amp;A · How the Model Works · Matchday Terminal">
-<meta name="twitter:description" content="How to read Matchday Terminal power ratings, matchup probabilities, projected scores, market gaps, rankings and performance comparisons.">
+<meta name="twitter:title" content="How it works · Matchday Terminal">
+<meta name="twitter:description" content="A guide to Matchday Terminal: what each tab does, how a pick is made, locked and graded, when things update, and how Pick &#x27;Em, profiles and Research work.">
 <meta name="twitter:image" content="https://matchdayterminal.com/icon-512.png">
 <meta name="twitter:image:alt" content="Matchday Terminal logo">
 <meta name="theme-color" content="#070a0f">
@@ -83,74 +83,50 @@ strong{color:var(--text);font-weight:var(--fw-semibold)}
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "What goes into a matchup forecast?",
+      "name": "Can a pick change after it is made?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Team performance, opponent strength and game context inform the matchup estimate. Where available, market information also informs the published forecast. Model-only and market probabilities are identified separately where shown."
+        "text": "Until an hour before kickoff, yes: the forecast keeps moving with new information. Then it locks, together with the market's chance at that moment. Locked picks are graded once the game is final and never rewritten, misses included."
       }
     },
     {
       "@type": "Question",
-      "name": "What is a power rating?",
+      "name": "Why is a final score there but the pick not graded yet?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A power rating is how many points better a team is than an average opponent on a neutral field. Every result is adjusted for the opposition faced, rather than ranking teams by wins alone. Offense, defense and schedule strength provide additional context where available. A rating describes strength; a résumé describes what a team has earned."
+        "text": "Scores and grading update on different runs, so a final can appear a little before the Scorecard counts it. Football games against FCS teams and basketball games against non-Division I teams are not graded."
       }
     },
     {
       "@type": "Question",
-      "name": "How does the model rate teams before they've played?",
+      "name": "Where do I learn what the numbers mean?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Preseason estimates use prior performance and available roster information. As current-season evidence grows, the model updates its view. Football and basketball use sport-specific approaches."
+        "text": "Power ratings, win chances, projected scores and the market are explained with worked examples in Learn."
       }
     },
     {
       "@type": "Question",
-      "name": "What does a win probability mean?",
+      "name": "Why can a sport pause?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "It is an estimated chance of winning, not a certainty or an accuracy score. A team given a 60% chance can still lose: across many comparable games, that estimate implies roughly four losses in ten. Whether the estimates match actual results must be checked against the graded sample, with its dates and size."
+        "text": "The data sources are free and limit how many requests the site can make each month. If one runs out, that sport holds at its last published numbers until the budget resets, rather than guessing. More on the Roadmap."
       }
     },
     {
       "@type": "Question",
-      "name": "How is the projected score made?",
+      "name": "How does Pick 'Em work?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The model estimates an expected scoring margin and total. In football, thousands of games are simulated around that estimate and the typical final is shown, rounded to scores teams actually finish on; in basketball, the margin and total are split into two scores. It is a typical outcome, not a call on the exact score."
+        "text": "Pick the winner of any game in the coming week; football bowls and playoff games open as soon as they are scheduled. You can change a pick until kickoff, then it locks and is graded like the model's. Weekly and season leaderboards rank everyone, and the model's record is shown beside yours. It is free, with no entry fee and no prize, for players 13 or older."
       }
     },
     {
       "@type": "Question",
-      "name": "Why does the model sometimes disagree with the market?",
+      "name": "Where is my profile kept?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The model and the market use different information and can respond at different times. The displayed gap compares the model's probability with the market-implied probability for the same outcome. A larger gap does not establish an advantage: check the disagreement record and its sample rather than assuming the market is wrong."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How should I read the performance record?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Read the sample size, time period and caveats alongside the hit rate. The record measures who wins; it does not measure returns or spread performance. Results on games where the model disagrees with the market help distinguish its contribution from simply backing the favorite."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What are the Upsets of the week?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "A weekly selection of market underdogs the model considers more competitive than their prices suggest. The list can be short or empty when there are no qualifying games. An underdog watch is not a guarantee or an automatic official pick. Judge the results against the market's expected win rate, not against the expectation that most underdogs should win."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What is the difference between the Top 25s?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "The power rating Top 25 orders teams by the model's estimate of strength. The AP Top 25 is the national media poll. The Matchday Terminal Poll is one person's weekly ranking, not the model's, and ranks teams on their résumés: what they have earned through their results. They answer different questions, so their orders can differ."
+        "text": "In your browser for now, while accounts are tested. Make a recovery code from your account to bring it to another device or back after clearing your browser. Sign-in is on the Roadmap."
       }
     }
   ]
@@ -161,65 +137,108 @@ strong{color:var(--text);font-weight:var(--fw-semibold)}
 <main class="wrap">
   <a class="back" href="index.html">← Back to Matchday Terminal</a>
   <header class="head">
-    <h1>Q&amp;A &amp; methodology</h1>
-    <span class="tag">Ratings · Forecasts · Interpretation</span>
+    <h1>How it works</h1>
+    <span class="tag">The site · Picks · Pick 'Em · Research</span>
   </header>
+
   <div class="layout">
     <nav class="toc" aria-label="On this page">
       <p>On this page</p>
-      <a href="#model">The model</a>
-      <a href="#record">Reading the record</a>
-      <a href="#rankings">Rankings</a>
-      <div class="updated">Updated December 4, 2026</div>
-      <p style="margin-top:24px">Elsewhere</p>
-      <a href="legal.html#privacy">Privacy</a>
-      <a href="legal.html#terms">Terms &amp; pick-lock rules</a>
-      <a href="legal.html#sources">Data sources</a>
-      <a href="roadmap.html#limits">Limits &amp; update schedule</a>
-      <a href="roadmap.html#next">What's next</a>
-      <a href="index.html?view=learn">Learn: worked examples</a>
+      <a href="#about">What it is</a>
+      <a href="#tour">A tour of the site</a>
+      <a href="#picks">A pick's life</a>
+      <a href="#updates">When things update</a>
+      <a href="#community">Pick 'Em and profiles</a>
+      <a href="#tools">Research tools</a>
+      <a href="#contact">Who runs it</a>
+      <div class="updated">Updated December 16, 2026</div>
     </nav>
+
     <div>
-      <section id="model">
-        <p class="label">The model</p>
-        <h2>How to read the numbers</h2>
-        <p>A high-level guide to the numbers shown on Matchday Terminal. Exact formulas, weights and tuning settings remain private. The <a href="index.html?view=learn">Learn tab</a> works through each idea with the site's current numbers.</p>
-        <h3>What goes into a matchup forecast?</h3>
-        <p>Team performance, opponent strength and game context inform the matchup estimate. Where available, market information also informs the published forecast. Model-only and market probabilities are identified separately where shown.</p>
-        <h3>What is a power rating?</h3>
-        <p>A power rating is how many points better a team is than an average opponent on a neutral field. Every result is adjusted for the opposition faced, rather than ranking teams by wins alone. Offense, defense and schedule strength provide additional context where available. A rating describes strength; a résumé describes what a team has earned.</p>
-        <h3>How does the model rate teams before they&#x27;ve played?</h3>
-        <p>Preseason estimates use prior performance and available roster information. As current-season evidence grows, the model updates its view. Football and basketball use sport-specific approaches.</p>
-        <h3>What is left out?</h3>
-        <p>Other sites' power ratings, such as SP+, FPI and KenPom. They answer the same question, so feeding them in would copy someone else's answer; they are used only for comparison. The ratings are solved from the games themselves: scores, plus play-by-play efficiency in football and possessions in basketball. Public facts about rosters, such as returning production, transfers and recruiting, shape a team's preseason starting point, and results take over as the season goes on.</p>
-        <h3>What does a win probability mean?</h3>
-        <p>It is an estimated chance of winning, not a certainty or an accuracy score. A team given a 60% chance can still lose: across many comparable games, that estimate implies roughly four losses in ten. Whether the estimates match actual results must be checked against the graded sample, with its dates and size.</p>
-        <h3>How is the projected score made?</h3>
-        <p>The model estimates an expected scoring margin and total. In football, thousands of games are simulated around that estimate and the typical final is shown, rounded to scores teams actually finish on; in basketball, the margin and total are split into two scores. It is a typical outcome, not a call on the exact score.</p>
-        <h3>Why does the model sometimes disagree with the market?</h3>
-        <p>The model and the market use different information and can respond at different times. The displayed gap compares the model&#x27;s probability with the market-implied probability for the same outcome. A larger gap does not establish an advantage: check the disagreement record and its sample rather than assuming the market is wrong.</p>
+      <section id="about">
+        <p class="label">What it is</p>
+        <h2>A free site for college sports fans</h2>
+        <p>Matchday Terminal covers college football and men's college basketball. Its own model rates every team and picks every game, and every pick is graded in public, misses included, so you can see how good it really is.</p>
+        <p>It is a free fan community, not a business: there are no ads, no subscriptions and no betting tips. Pick 'Em and profiles are for bragging rights. Where the site wants to go next is on the <a href="roadmap.html">Roadmap</a>.</p>
       </section>
-      <section id="record">
-        <p class="label">Reading the record</p>
-        <h2>What the results tell you</h2>
-        <h3>How should I read the performance record?</h3>
-        <p>Read the sample size, time period and caveats alongside the hit rate. The record measures who wins; it does not measure returns or spread performance. Results on games where the model disagrees with the market help distinguish its contribution from simply backing the favorite.</p>
+
+      <section id="tour">
+        <p class="label">A tour of the site</p>
+        <h2>What each tab is for</h2>
+        <h3>Home</h3>
+        <p>The week at a glance: how the model did last week, the games that matter this week, and your team's next game once you follow one.</p>
+        <h3>Games</h3>
+        <p>Every upcoming game with the model's chance for each side and the market's chance beside it. Open a game for the full read. Games move to Awaiting Results at their start time and to Results once the final score is confirmed.</p>
+        <h3>Rankings</h3>
+        <p>Three Top 25s side by side: the model's power rating, the AP poll, and the Matchday Terminal Poll, a weekly ranking by one person on what teams have earned. Select a team to see the games behind its latest move.</p>
+        <h3>Standings and Teams</h3>
+        <p>Standings shows every conference. Teams has a page for each team with its rating, schedule and results.</p>
+        <h3>Research</h3>
+        <p>Charts and lists built from the season's results: who has been lucky, who wins close games, the toughest schedules, the biggest risers and fallers, and more. Learn sits beside it with short lessons on how to read each number.</p>
+        <h3>Scorecard</h3>
+        <p>Every graded pick with its date, the hit rate beside the rate the model expected, and how it did when it disagreed with the market.</p>
+        <h3>CFP Playoff and Bracketology</h3>
+        <p>In football, the playoff bracket and a bracket challenge. In basketball, a projected tournament field until the real one is set.</p>
+        <h3>Community</h3>
+        <p>Players, Pick 'Em and your Profile. See below.</p>
+        <p>The top bar switches between football and basketball, searches for a team, and opens your account and alerts. On a phone, the less-used tabs are under More.</p>
+      </section>
+
+      <section id="picks">
+        <p class="label">A pick's life</p>
+        <h2>From forecast to graded result</h2>
         <h3>Can a pick change after it is made?</h3>
-        <p>Until an hour before kickoff, yes: the forecast keeps moving with new information. Then it locks, together with the market price at that moment. Locked picks are graded once the game is final and never rewritten, misses included. The Scorecard lists every one with its date.</p>
-        <h3>What are the Upsets of the week?</h3>
-        <p>A weekly selection of market underdogs the model considers more competitive than their prices suggest. The list can be short or empty when there are no qualifying games. An underdog watch is not a guarantee or an automatic official pick. Judge the results against the market&#x27;s expected win rate, not against the expectation that most underdogs should win.</p>
+        <p>Until an hour before kickoff, yes: the forecast keeps moving with new information. Then it locks, together with the market's chance at that moment. Locked picks are graded once the game is final and never rewritten, misses included.</p>
+        <h3>Why is a final score there but the pick not graded yet?</h3>
+        <p>Scores and grading update on different runs, so a final can appear a little before the Scorecard counts it. Football games against FCS teams and basketball games against non-Division I teams are not graded.</p>
+        <h3>Where do I learn what the numbers mean?</h3>
+        <p>Power ratings, win chances, projected scores and the market are explained with worked examples in <a href="index.html?view=learn">Learn</a>.</p>
       </section>
-      <section id="rankings">
-        <p class="label">Rankings</p>
-        <h2>Why the Top 25s differ</h2>
-        <h3>What is the difference between the Top 25s?</h3>
-        <p>The power rating Top 25 orders teams by the model's estimate of strength. The AP Top 25 is the national media poll. The Matchday Terminal Poll is one person's weekly ranking, not the model's, and ranks teams on their résumés: what they have earned through their results. They answer different questions, so their orders can differ.</p>
-        <h3>Why can a team with a worse record rate higher?</h3>
-        <p>Because the power rating measures how good a team is now, not what it has earned. A close loss to a top team can say more about strength than a blowout of a weak one, and every margin is adjusted for the opponent. Select a team on the Rankings tab to see the games behind its latest move, with the chance the model gave it before each kickoff.</p>
+
+      <section id="updates">
+        <p class="label">When things update</p>
+        <h2>How fresh each part is</h2>
+        <h3>Scores</h3>
+        <p>The site checks for confirmed finals every few hours while games are waiting. It shows final scores only, not live ones.</p>
+        <h3>Ratings and the week's picks</h3>
+        <p>Refreshed once a week: football after the weekend's games, basketball at the start of each week, which runs Monday to Sunday. The AP poll appears once it is released.</p>
+        <h3>Why can a sport pause?</h3>
+        <p>The data sources are free and limit how many requests the site can make each month. If one runs out, that sport holds at its last published numbers until the budget resets, rather than guessing. More on the <a href="roadmap.html#limits">Roadmap</a>.</p>
+      </section>
+
+      <section id="community">
+        <p class="label">Pick 'Em and profiles</p>
+        <h2>Play along with the model</h2>
+        <h3>How does Pick 'Em work?</h3>
+        <p>Pick the winner of any game in the coming week; football bowls and playoff games open as soon as they are scheduled. You can change a pick until kickoff, then it locks and is graded like the model's. Weekly and season leaderboards rank everyone, and the model's record is shown beside yours. It is free, with no entry fee and no prize, for players 13 or older.</p>
+        <h3>Names, levels and badges</h3>
+        <p>Everyone starts with a made-up name, and you can choose your own. Each pick earns 10 XP and each correct one 20 more, and every level asks a little more than the last. Badges are earned for milestones, and you choose which ones your profile shows.</p>
+        <h3>Your profile</h3>
+        <p>Add a picture, a short description, your favourite team and rival, a top 5 and a pick of the week. Pictures are reviewed before anyone else sees them.</p>
+        <h3>Where is my profile kept?</h3>
+        <p>In your browser for now, while accounts are tested. Make a recovery code from your account to bring it to another device or back after clearing your browser. Sign-in is on the <a href="roadmap.html#next">Roadmap</a>.</p>
+      </section>
+
+      <section id="tools">
+        <p class="label">Research tools</p>
+        <h2>Filter, expand and share</h2>
+        <h3>Filter</h3>
+        <p>The bar at the top of Research narrows every panel at once: all teams, a Top 25 or Top 50, a group of conferences, or a single conference.</p>
+        <h3>View all</h3>
+        <p>Lists show the top few. View all opens the full list.</p>
+        <h3>Share</h3>
+        <p>Most panels have a share button that makes an image in three shapes: wide for X, portrait for Instagram, and tall for TikTok and Stories. The image names the filter you used.</p>
+      </section>
+
+      <section id="contact">
+        <p class="label">Who runs it</p>
+        <h2>One person, and you</h2>
+        <p>Matchday Terminal is run by one person. If something looks wrong or you have an idea, send a message on X at <a href="https://x.com/MatchdayTRM">@MatchdayTRM</a>. Terms, privacy and data sources are on the <a href="legal.html">Legal page</a>.</p>
       </section>
     </div>
   </div>
-  <p class="foot">© 2026 Matchday Terminal · <a href="legal.html">Legal &amp; data</a> · <a href="roadmap.html">Roadmap &amp; limits</a></p>
+
+  <p class="foot">© 2026 Matchday Terminal · <a href="legal.html">Legal</a> · <a href="roadmap.html">Roadmap</a></p>
 </main>
 </body>
 </html>
