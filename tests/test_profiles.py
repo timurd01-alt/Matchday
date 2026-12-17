@@ -69,6 +69,21 @@ class SharedListsTests(unittest.TestCase):
             self.assertRegex(badges, rf"['\s{{]'?{re.escape(badge)}'?:\{{name:", badge)
 
 
+class OwnReadLimitTests(unittest.TestCase):
+    """2026-12-17: the owner's profile showed "daily limit reached".
+
+    Loading your own profile is a POST (it carries the device id), so it spent
+    the connection's 500-a-day write allowance. Own reads count as reads.
+    """
+
+    def test_own_reads_use_the_read_allowance(self):
+        api = (ROOT / "api" / "leaderboard.js").read_text(encoding="utf-8")
+        self.assertIn('export const OWN_READS = new Set(["profile-mine", "session", "bracket-mine"]);', api)
+        self.assertIn('const reads = req.method === "GET" || OWN_READS.has(String(req.query.action || ""));', api)
+        self.assertIn('${reads ? "read" : "write"}', api)
+        self.assertIn("const readOnly = OWN_READS.has(action);", api)
+
+
 class FanCardTests(unittest.TestCase):
     """Build 1217J: the fan card, class years and showcases that open by level.
 
