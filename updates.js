@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216ZF",
+  "tag": "Fix",
+  "title": "Your team: no empty half box",
+  "items": [
+   "On narrower screens, when Your team has an odd number of game cards, the last one now takes the full width instead of leaving an empty space beside it."
+  ]
+ },
+ {
   "date": "Build 1216ZE",
   "tag": "Fix",
   "title": "Pick of the week lists all your picks; more sports on the Roadmap",
