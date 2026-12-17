@@ -136,7 +136,7 @@ let PROFILE_PID='';            // the profile being viewed; '' means your own
 let PROFILE_ME=null;           // your own profile, once loaded
 let PROFILE_SHOWN=null;        // the profile on screen
 let PROFILE_LOADING='';        // pid (or 'me') of a fetch in flight
-let PROFILE_FAILED='';
+let PROFILE_FAILED='',PROFILE_FAIL_REASON='';
 let PROFILE_EDIT=null;         // a draft while editing
 let PROFILE_EDIT_ERR=null;     // {field,error}
 let PROFILE_SAVING=false;
@@ -202,6 +202,7 @@ async function loadProfile(){
   const once=()=>PROFILE_PID?profileGet(PROFILE_PID):lbPost('profile-mine',{deviceId:deviceId(),handle:guestHandle()});
   let d=await once();
   for(const wait of [1200,3000]){if(d&&(d.ok||d.error))break;await new Promise(r=>setTimeout(r,wait));d=await once()}
+  PROFILE_FAIL_REASON=d&&d.error?String(d.error):d?'':'no answer from the server';
   if((PROFILE_PID||'me')!==key){PROFILE_LOADING='';return}
   PROFILE_LOADING='';
   if(d&&d.ok&&d.profile){
@@ -410,7 +411,7 @@ function renderProfile(fromFetch){
   if(!LEADERBOARD_URL){host.innerHTML=head+'<div class="empty">Profiles are unavailable right now.</div>';return}
   if(!p0){
     host.innerHTML=head+(PROFILE_FAILED===(PROFILE_PID||'me')
-      ?`<div class="empty">${mine?'Your profile could not load.':'That profile could not be found.'}<br><button type="button" class="gamesTextLink" onclick="loadProfile()">Try again</button></div>`
+      ?`<div class="empty">${mine?'Your profile could not load.':'That profile could not be found.'}${PROFILE_FAIL_REASON?`<br><small>Reason: ${esc(PROFILE_FAIL_REASON)}</small>`:''}<br><button type="button" class="gamesTextLink" onclick="loadProfile()">Try again</button></div>`
       :'<div class="empty">Loading…</div>');
     return;
   }

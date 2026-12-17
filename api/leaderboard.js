@@ -959,14 +959,18 @@ export default async function handler(req, res) {
     if (DEVICE_RE.test(deviceId) && !await consumeLimit(db, `device:${opaqueKey(deviceId)}`, 60000, 10)) {
       return res.status(429).json({ ok: false, error: "slow down" });
     }
-    if (DEVICE_RE.test(deviceId) && !await consumeLimit(db, `device:${opaqueKey(deviceId)}:day`, 86400000, 100)) {
+    // Reading your own profile or session never spends the daily allowance:
+    // a busy day of edits used it up and the owner's profile then refused to
+    // load until the next day (2026-12-16). The per-minute guard above stays.
+    const readOnly = action === "profile-mine" || action === "session";
+    if (DEVICE_RE.test(deviceId) && !readOnly && !await consumeLimit(db, `device:${opaqueKey(deviceId)}:day`, 86400000, 100)) {
       return res.status(429).json({ ok: false, error: "daily limit reached" });
     }
     const token = String(body.token || "");
     if (token && !await consumeLimit(db, `session:${opaqueKey(token)}`, 60000, 20)) {
       return res.status(429).json({ ok: false, error: "slow down" });
     }
-    if (token && !await consumeLimit(db, `session:${opaqueKey(token)}:day`, 86400000, 200)) {
+    if (token && !readOnly && !await consumeLimit(db, `session:${opaqueKey(token)}:day`, 86400000, 200)) {
       return res.status(429).json({ ok: false, error: "daily limit reached" });
     }
     if (action === "signout" && req.method === "POST") {

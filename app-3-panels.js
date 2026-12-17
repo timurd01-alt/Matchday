@@ -923,7 +923,8 @@ function _scTeamLine(name,score,won,prefix){
 function _scRecent(rows){
   const graded=(rows||[]).filter(r=>['win','loss'].includes(String(r.result||'').toLowerCase()));
   if(!graded.length)return '';
-  const list=graded.slice(0,10);
+  // The latest 50, eight shown first (owner, 2026-12-16: "the recent 50").
+  const list=graded.slice(0,50);
   return `<section class="rsBlock rsSpan12 rsExpandable">${rsTop('Recent results','graded','Newest first')}<ul class="scGames scGamesWide">`
     +list.map((r,i)=>{
       const won=String(r.result||'').toLowerCase()==='win';
@@ -935,11 +936,11 @@ function _scRecent(rows){
       const teams=home
         ? _scTeamLine(away,as,an>hn)+_scTeamLine(home,hs,hn>an,'at')
         : `<div class="scTeam"><span>${esc(r.event_name||'')}</span><b>${esc(r.score||'')}</b></div>`;
-      return `<li class="scGame ${won?'hit':'miss'}${i>=4?' rsExtra':''}">${teams}`
+      return `<li class="scGame ${won?'hit':'miss'}${i>=8?' rsExtra':''}">${teams}`
         +`<div class="scGamePick"><span>Pick · ${esc(typeof rsShortName==='function'?rsShortName(r.selection):(r.selection||''))}${Number.isFinite(p)?` ${modelPctLabel(p)}`:''}</span>`
         +`<b>${won?'✓ Won':'✗ Lost'}</b></div></li>`;
     }).join('')+`</ul>`
-    +(list.length>4?rsMoreBtn(list.length,'View all','Recent results'):'')+`</section>`;
+    +(list.length>8?rsMoreBtn(list.length,'View all','Recent results'):'')+`</section>`;
 }
 function renderScore(){
   const host=$('#view-score'),sc=trdlabScorecard();
