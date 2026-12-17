@@ -29,12 +29,12 @@ const PROFILE_NEON_COLORS={lime:'Lime',sky:'Sky',coral:'Coral',violet:'Violet',g
 // Rewards (Build 1216ZO): same table and rule as UNLOCKS in api/_profiles.js,
 // which is the one that counts. Anything not listed is free.
 const PROFILE_RATE_MIN=25;
-const PROFILE_UNLOCKS={'frame:silver':{level:2},'frame:bronze':{level:3},'frame:carbon':{level:5},'frame:ruby':{level:8},'frame:emerald':{level:10},'frame:holo':{rate:60},
-  'glow:orange':{level:2},'glow:pink':{level:3},'glow:crimson':{level:5},'glow:teal':{level:7},'glow:white':{rate:60},'glow:rainbow':{level:20,rate:65,picks:100},
-  'frame:ember':{level:4},'frame:pixel':{level:6},'glow:violet':{level:4},'glow:gold':{level:6},'backdrop:dusk':{level:5},'backdrop:frost':{level:7},'backdrop:sunset':{rate:55},
+const PROFILE_UNLOCKS={'frame:silver':{level:1},'frame:bronze':{level:2},'frame:carbon':{level:5},'frame:ruby':{level:12},'frame:emerald':{level:19},'frame:holo':{rate:60},
+  'glow:orange':{level:1},'glow:pink':{level:2},'glow:crimson':{level:5},'glow:teal':{level:10},'glow:white':{rate:60},'glow:rainbow':{level:70,rate:65,picks:100},
+  'frame:ember':{level:4},'frame:pixel':{level:7},'glow:violet':{level:4},'glow:gold':{level:7},'backdrop:dusk':{level:5},'backdrop:frost':{level:10},'backdrop:sunset':{rate:55},
   'backdrop:fiftyyard':{sport:{ncaaf:25}},'backdrop:centercourt':{sport:{ncaam:25}},'backdrop:topspin':{both:10},'backdrop:thediamond':{streak:6},
   'backdrop:flowstate':{badges:6},'backdrop:finallap':{days:30},'backdrop:netripple':{bracket:true},'backdrop:redstitch':{streak:10},
-  'backdrop:varsity':{level:3},'backdrop:alpine':{level:4},'backdrop:rafters':{level:6},'backdrop:abovenet':{level:8},'backdrop:lastsecond':{rate:60}};
+  'backdrop:varsity':{level:2},'backdrop:alpine':{level:4},'backdrop:rafters':{level:7},'backdrop:abovenet':{level:12},'backdrop:lastsecond':{rate:60}};
 // Short label of what still has to happen, or '' when the item is open. What
 // the player already wears stays open.
 function profileLock(key){
@@ -89,13 +89,20 @@ function profileEditHome(country,region){
   if(PROFILE_EDIT_ERR?.field==='home')PROFILE_EDIT_ERR=null;
   renderProfile(true);
 }
-const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Badge case',bracket:'CFP bracket',team:'Favorite team',top5:'My top 5',potw:'Pick of the week',calls:'Best pick and worst miss'};
+const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Badge case',bracket:'CFP bracket',team:'Favorite team',top5:'My top 5',potw:'Pick of the week',calls:'Best pick and worst miss',
+  next:'Your next game',dna:'Fan DNA',diary:'Season diary',rivalry:'Rivalry',memories:"Games I'll never forget",scout:'Scouting report',career:'Career',ring:'Ring of Honor'};
 // Build 1215G: showcases (every one can be on since 1216Z), three taglines, a top five. Must match
 // SHOWCASE_MAX, TAGLINE_MAX and TOP_TEAMS_MAX in api/_profiles.js.
-const PROFILE_SHOWCASE_MAX=8,PROFILE_TAGLINE_MAX=3,PROFILE_TOP_MAX=5;
+const PROFILE_SHOWCASE_MAX=16,PROFILE_TAGLINE_MAX=3,PROFILE_TOP_MAX=5,PROFILE_MEMORIES_MAX=3;
+// The fan card (Build 1217J): showcases that open as a player climbs, and the
+// level at which the card turns foil. Same as SHOWCASE_LEVELS and FOIL_LEVEL
+// in api/_profiles.js, which decides what is shown.
+const PROFILE_SHOWCASE_LEVELS={dna:30,diary:50,rivalry:70,memories:90,scout:140,career:160,ring:330};
+const PROFILE_FOIL_LEVEL=260,PROFILE_FAN_SINCE_MIN=1930;
+function profileShowcaseLock(id,level){const need=PROFILE_SHOWCASE_LEVELS[id]||0;return (Number(level)||0)>=need?0:need}
 // Short showcases sit two to a row, so the main column has no half-empty
 // cards. My top 5 is a full-width row of its own.
-const PROFILE_SMALL_CASES=new Set(['form','bracket','team','potw']);
+const PROFILE_SMALL_CASES=new Set(['form','bracket','team','potw','rivalry','memories','scout','career']);
 function profileTaglineList(p){
   const list=Array.isArray(p?.taglines)?p.taglines:[p?.tagline];
   return list.filter(id=>id&&id!=='none'&&PROFILE_TAGLINES[id]).slice(0,PROFILE_TAGLINE_MAX);
@@ -268,35 +275,45 @@ function profileAvatarHTML(p,size=''){
   const tone=kind==='mono'?avatar.slice(5):kind==='icon'?'icon':kind==='photo'?'photo':'team';
   return `<span class="profAv ${esc(size)} av-${esc(tone)} pf-${esc(frame)}" aria-hidden="true"><span class="profAvFace">${inner}</span></span>`;
 }
-// The level badge grows with the player (owner, 2026-12-16): 500 levels, a
-// new look every 10. The shape changes every 10 levels through ten shapes; the
-// colour, and how much it glows, changes every 100. Level 500 is its own.
-const PROFILE_LEVEL_SHAPES=[
-  {name:'Ring',path:'M24 3a21 21 0 1 1 0 42a21 21 0 1 1 0-42z'},
-  {name:'Double ring',path:'M24 3a21 21 0 1 1 0 42a21 21 0 1 1 0-42z',inner:'M24 8a16 16 0 1 1 0 32a16 16 0 1 1 0-32z'},
-  {name:'Hexagon',path:'M24 3l18.2 10.5v21L24 45 5.8 34.5v-21z'},
-  {name:'Double hexagon',path:'M24 3l18.2 10.5v21L24 45 5.8 34.5v-21z',inner:'M24 8.5l13.4 7.75v15.5L24 39.5 10.6 31.75v-15.5z'},
-  {name:'Shield',path:'M24 3l18 6v13c0 11-7.6 19-18 23C13.6 41 6 33 6 22V9z'},
-  {name:'Diamond',path:'M24 2l22 22-22 22L2 24z',inner:'M24 9l15 15-15 15L9 24z'},
-  {name:'Octagon',path:'M16 3h16l13 13v16L32 45H16L3 32V16z'},
-  {name:'Star',path:'M24 3l6 8.6 10.3 2-2 10.4 2 10.3-10.3 2L24 45l-6-8.7-10.3-2 2-10.3-2-10.4 10.3-2z'},
-  {name:'Crest',path:'M24 3l18 6v13c0 11-7.6 19-18 23C13.6 41 6 33 6 22V9z',inner:'M12 13l12 7 12-7M12 20l12 7 12-7'},
-  {name:'Star burst',path:'M24 2l4.6 8.4 9.2-2.6-2.6 9.2L44 24l-8.8 4.6 2.6 9.2-9.2-2.6L24 46l-4.6-8.8-9.2 2.6 2.6-9.2L4 24l8.8-4.6-2.6-9.2 9.2 2.6z'}
+// Class years (Build 1217J, owner 2026-12-17): every level costs the same
+// 300 XP and the levels group into class years 30 to 70 wide. The site never
+// lists the ladder; players find each one as they climb. The level mark takes
+// the class year's shape and colour. Same bands as CLASS_YEARS in
+// api/_profiles.js.
+function profileStarPath(n,inner){const pts=[];for(let i=0;i<n*2;i++){const r=i%2?inner:22,a=Math.PI*i/n-Math.PI/2;pts.push(`${(24+r*Math.cos(a)).toFixed(1)} ${(24+r*Math.sin(a)).toFixed(1)}`)}return 'M'+pts.join('L')+'z'}
+function profileStarClip(n,inner){const pts=[];for(let i=0;i<n*2;i++){const r=i%2?inner:50,a=Math.PI*i/n-Math.PI/2;pts.push(`${(50+r*Math.cos(a)).toFixed(1)}% ${(50+r*Math.sin(a)).toFixed(1)}%`)}return `polygon(${pts.join(',')})`}
+const PROFILE_CLASS_YEARS=[
+  {id:'walkon',name:'Walk-on',from:0,stars:0,path:'M24 2a22 22 0 1 1 0 44a22 22 0 1 1 0-44z',clip:'circle(50%)'},
+  {id:'freshman',name:'Freshman',from:30,stars:1,path:'M12 2h24a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H12A10 10 0 0 1 2 36V12A10 10 0 0 1 12 2z',clip:'inset(0 round 22%)'},
+  {id:'sophomore',name:'Sophomore',from:70,stars:1,path:'M13 3h22l11 21-11 21H13L2 24z',clip:'polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)'},
+  {id:'junior',name:'Junior',from:110,stars:2,path:'M24 2l22 6v20c0 9-9 15-22 18C11 43 2 37 2 28V8z',clip:'polygon(50% 0,100% 13%,100% 60%,50% 100%,0 60%,0 13%)'},
+  {id:'senior',name:'Senior',from:160,stars:3,path:'M16 2h16l14 14v16L32 46H16L2 32V16z',clip:'polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)'},
+  {id:'captain',name:'Captain',from:210,stars:3,path:'M24 1l23 23-23 23L1 24z',clip:'polygon(50% 0,100% 50%,50% 100%,0 50%)'},
+  {id:'allamerican',name:'All-American',from:260,stars:4,path:profileStarPath(8,18),clip:profileStarClip(8,41)},
+  {id:'halloffame',name:'Hall of Fame',from:330,stars:5,path:profileStarPath(12,19.4),clip:profileStarClip(12,44)},
 ];
-const PROFILE_LEVEL_COLORS=['Lime','Sky','Violet','Gold','Ember','Prism'];
-const PROFILE_LEVEL_MAX=500;
-function profileLevelTier(level){
-  const n=Math.max(0,Math.min(PROFILE_LEVEL_MAX,Math.floor(Number(level)||0)));
-  if(n>=PROFILE_LEVEL_MAX)return {shape:PROFILE_LEVEL_SHAPES[9],century:5,cls:'c5 top',name:'Prism star burst'};
-  const shape=PROFILE_LEVEL_SHAPES[Math.floor(n/10)%10],century=Math.floor(n/100);
-  return {shape,century,cls:n<10?'c0 start':`c${century}`,name:`${PROFILE_LEVEL_COLORS[century]} ${shape.name.toLowerCase()}`};
+function profileClassYear(level){
+  const n=Math.max(0,Math.floor(Number(level)||0));
+  let cy=PROFILE_CLASS_YEARS[0];for(const c of PROFILE_CLASS_YEARS)if(n>=c.from)cy=c;
+  return cy;
 }
 function profileLevelBadge(level,cls=''){
-  const n=Math.max(0,Math.floor(Number(level)||0)),t=profileLevelTier(n),s=t.shape;
-  // From level 400 an orbit ring circles the shape.
-  const orbit=t.century>=4?'<circle class="lvOrbit" cx="24" cy="24" r="23.5"/>':'';
-  const prism=t.century>=5?'<defs><linearGradient id="lvPrism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5d6c"/><stop offset=".25" stop-color="#ffb02e"/><stop offset=".5" stop-color="#b4d62c"/><stop offset=".75" stop-color="#4cc2ff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>':'';
-  return `<span class="profLevel ${t.cls} ${esc(cls)}" title="Level ${n} · ${esc(t.name)}"><svg viewBox="0 0 48 48" aria-hidden="true">${prism}${orbit}<path class="lvShape" d="${s.path}"/>${s.inner?`<path class="lvInner" d="${s.inner}"/>`:''}</svg><b>${n}</b></span>`;
+  const n=Math.max(0,Math.floor(Number(level)||0)),cy=profileClassYear(n);
+  const prism=cy.id==='halloffame'?'<defs><linearGradient id="lvPrism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#defa10"/><stop offset=".35" stop-color="#ffffff"/><stop offset=".65" stop-color="#7cf7ff"/><stop offset="1" stop-color="#ffd76a"/></linearGradient></defs>':'';
+  return `<span class="profLevel cy-${cy.id} ${esc(cls)}" title="Level ${n} · ${esc(cy.name)}"><svg viewBox="0 0 48 48" aria-hidden="true">${prism}<path class="lvShape" d="${cy.path}"/></svg><b>${n}</b></span>`;
+}
+// The fan card's level plate: the class year's shape with a ring that fills
+// toward the next level, the class year in its own colour, and stars that
+// grow with it. No sub-lines (owner, 2026-12-17: the old box was "way too
+// chill to be at lvl 124"); the XP to go is in its title for anyone who asks.
+function profilePlateHTML(lvl){
+  const n=Math.max(0,Math.floor(Number(lvl?.level)||0)),cy=profileClassYear(n);
+  const span=Math.max(1,(lvl?.next||300)-(lvl?.floor||0)),into=Math.max(0,(lvl?.xp||0)-(lvl?.floor||0)),fill=Math.min(100,Math.round(into/span*100));
+  const tip=`Level ${n} · ${cy.name} · ${Math.max(0,span-into).toLocaleString()} XP to level ${n+1}`;
+  const stars=Array.from({length:5},(_,i)=>`<i class="${i<cy.stars?'on':''}"></i>`).join('');
+  return `<div class="profPlate cy-${cy.id}" role="img" aria-label="${esc(tip)}" title="${esc(tip)}"><div class="profPlateIn">
+    <span class="profPlateMark" style="clip-path:${cy.clip};--fill:${fill}%"><span class="profPlateHole"><b${String(n).length>2&&cy.id==='captain'?' class="tight"':''}>${n}</b></span></span>
+    <span class="profPlateText"><b class="profPlateYear">${esc(cy.name)}</b><span class="profPlateStars" aria-hidden="true">${stars}</span></span></div></div>`;
 }
 function profileAgo(ms){
   if(!ms)return 'No picks yet';
@@ -320,14 +337,14 @@ function caseRecord(st){
   return profileCase('Pick record',`<div class="profStats">
     <div class="profStat big"><span>Overall</span><b>${profileRecord(st)}</b><em>${profilePct(st.hits,st.graded)}</em></div>
     ${sport('ncaaf','Football')}${sport('ncaam','Basketball')}
-    <div class="profStat"><span>Picks made</span><b>${st.picks||0}</b><em class="plain">${st.graded||0} graded</em></div></div>`);
+    <div class="profStat"><span>Picks made</span><b>${st.picks||0}</b><em class="plain">${st.graded||0} graded</em></div></div>`,'record');
 }
 function caseForm(st){
   const dots=(st.form||[]).map(hit=>`<i class="${hit?'w':'l'}" title="${hit?'Right':'Wrong'}">${hit?'W':'L'}</i>`).join('');
   const body=dots
     ?`<div class="profForm" aria-label="Last ${st.form.length} graded picks, newest first">${dots}</div><div class="profFormMeta"><span>Newest first</span><span>Best run <b>${st.bestRun||0}</b></span></div>`
     :`<p class="profEmpty">No graded picks yet.</p>`;
-  return profileCase('Recent form',body);
+  return profileCase('Recent form',body,'form');
 }
 let PROFILE_BADGES_ALL=false; // "See all" open on the badge case
 function profileBadgeTile(id,st,on){
@@ -402,6 +419,128 @@ function caseModelsSoon(){
   return profileCase('Your models',`<div class="profSoon">${profileIconSVG('icon-chart','profSoonIcon')}<div><b>Coming soon</b><span>Share your own models and data on your profile.</span></div></div>`,'soon');
 }
 
+// ---- Fan card showcases (Build 1217J) -----------------------------------------
+const PROFILE_SPORT_NAMES={ncaaf:'Football',ncaam:'Basketball'};
+function profileDay(ms){try{return new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'})}catch(e){return ''}}
+function profileSeasonLabel(comp,season){return comp==='ncaam'?`${season}–${String((Number(season)||0)+1).slice(-2)}`:String(season)}
+function profileResult(x){return x.result===x.pick?'<em class="profRes w">Right</em>':'<em class="profRes l">Wrong</em>'}
+function profileSideName(x){return x.pick==='h'?x.home:x.pick==='a'?x.away:'Draw'}
+// The team's next game and, on your own profile, your pick on it. Read from
+// the same snapshot as Home's Your team; the model's chance is a model read,
+// so it is lime. Another player's pick is never shown before kickoff.
+function caseNext(p,st,mine){
+  const team=p.team;
+  if(!team)return profileCase('Your next game',`<p class="profEmpty">${mine?'Pick a favorite team in Edit profile.':'No favorite team yet.'}</p>`,'next');
+  const g=typeof homeUpcomingFor==='function'?(homeUpcomingFor(team)||[])[0]:null;
+  const sport=typeof currentSportKey==='function'?currentSportKey():'ncaaf';
+  const results=typeof MATCHDAY_TRDLAB_RESULTS!=='undefined'&&Array.isArray(MATCHDAY_TRDLAB_RESULTS)?MATCHDAY_TRDLAB_RESULTS:[];
+  const same=(a,b)=>typeof homeSame==='function'?homeSame(a,b):String(a||'').toLowerCase()===String(b||'').toLowerCase();
+  const run=results.filter(r=>r.sport===sport&&(same(r.home,team)||same(r.away,team))).sort((a,b)=>String(a.played_on).localeCompare(String(b.played_on)))
+    .map(r=>{const home=same(r.home,team),us=Number(home?r.home_score:r.away_score),them=Number(home?r.away_score:r.home_score);return us>them?'W':'L'});
+  // The season record comes from the ratings table: the results window slides
+  // and starts weeks into the season, so counting it would undercount. The
+  // dots are the recent games it does hold, labelled as such.
+  const table=typeof homeRankingTable==='function'?homeRankingTable():null;
+  const row=table?.rankings?.find(r=>same(r.name||r.team_name,team));
+  const record=row&&typeof teamRecordText==='function'?teamRecordText(row):'';
+  const recent=run.slice(-10);
+  const backed=st.dna?.team;
+  const runHTML=record||recent.length?`<div class="profRun"><div class="profRunTop"><span>${esc(homeShort(team))}${record?` · ${esc(record.replace('-','–'))} this season`:''}${recent.length?` · last ${recent.length}`:''}</span>${backed&&backed.games?`<span>${mine?"You picked":"Picked"} them <b>${backed.backed} of ${backed.games}</b></span>`:''}</div>${recent.length?`<div class="profRunDots">${recent.map(x=>`<i class="${x==='W'?'w':'l'}">${x}</i>`).join('')}</div>`:''}</div>`:'';
+  if(!g)return profileCase('Your next game',`<p class="profEmpty">No ${esc(homeShort(team))} game on the schedule.</p>${runHTML}`,'next');
+  const opp=same(g.home,team)?g.away:g.home,homeGame=same(g.home,team);
+  const pct=typeof homeSidePct==='function'?homeSidePct(g,team):null;
+  const kick=Date.parse(g.kickoff);
+  const when=Number.isFinite(kick)?new Date(kick).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  const side=(n,right)=>`<div class="profNgTeam${right?' r':''}">${teamMark(n,'profNgMark')}<b>${esc(homeShort(n))}</b></div>`;
+  let pickRow='';
+  if(mine){
+    const m=typeof homeFindMatch==='function'?homeFindMatch(g):null;
+    let mineSide='';try{mineSide=m?(btmLoad().picks||{})[m.id]?.pick||'':''}catch(e){}
+    const open=m&&typeof isCommunityPickOpen==='function'&&isCommunityPickOpen(m);
+    if(open){
+      const btn=(code,n)=>`<button type="button" class="profNgPick${mineSide===code?' on':''}" aria-pressed="${mineSide===code}" onclick="profileNextPick(${esc(JSON.stringify(String(m.id)))},'${code}')">${esc(homeShort(n))}</button>`;
+      pickRow=`<div class="profNgYou"><span>Your pick · <b>open until kickoff</b></span><span class="profNgPicks">${btn('a',m.away?.name||g.away)}${btn('h',m.home?.name||g.home)}</span></div>`;
+    }else if(mineSide){
+      pickRow=`<div class="profNgYou"><span>Your pick · <b>${esc(homeShort(mineSide==='h'?(m.home?.name||g.home):(m.away?.name||g.away)))}</b></span><span>Locked in</span></div>`;
+    }else pickRow=`<div class="profNgYou"><span>Picks open in Pick 'Em closer to kickoff</span></div>`;
+  }
+  const body=`<div class="profNg">${side(team,false)}<div class="profNgMid"><b>${esc(when)}</b><small>${homeGame?'Home':'Away'} vs ${esc(homeShort(opp))}</small></div>${side(opp,true)}</div>
+    ${pct!=null?`<div class="profNgChance"><div><span>Model's chance</span><span><b>${Math.round(pct)}%</b> ${esc(homeShort(team))}</span></div><i><em style="width:${Math.max(0,Math.min(100,pct))}%"></em></i></div>`:''}
+    ${pickRow}${runHTML}`;
+  return profileCase('Your next game',body,'next');
+}
+function profileNextPick(matchId,side){
+  if(typeof submitPick!=='function')return;
+  submitPick(matchId,side,false);
+  renderProfile(true);
+}
+// What kind of fan: built from graded picks on the server (fanDna).
+function caseDna(p,st){
+  const d=st.dna||{},tiles=[];
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  if(d.team&&d.team.games){const r=pct(d.team.backed,d.team.games);
+    tiles.push({v:r===100?'Ride or die':r>=70?'Loyal':'Head over heart',b:`${d.team.backed} / ${d.team.games}`,t:`Picked ${p.team||'their team'} in their games`,bar:r})}
+  if(d.crowd&&d.crowd.games>=5){const r=pct(d.crowd.against,d.crowd.games);
+    tiles.push({v:r>=30?'Goes own way':'Runs with the crowd',b:`${r}%`,t:`Picks against most players · ${d.crowd.hits} of ${d.crowd.against} right`,bar:r})}
+  if(d.best){const r=pct(d.best.hits,d.best.graded);
+    tiles.push({v:'Reads best',b:`${r}%`,win:true,t:`Right on ${d.best.team} games · ${profileRecord(d.best)}`,bar:r})}
+  if(d.home&&d.home.sided>=5){const r=pct(d.home.home,d.home.sided);
+    tiles.push({v:r>=60?'Home cooking':r<=40?'Road warrior':'Even split',b:`${r}%`,t:'Of picks on the home side',bar:r})}
+  const body=tiles.length?`<div class="profDna" style="--n:${tiles.length}">${tiles.map(x=>`<div class="profDnaTile"><span>${esc(x.v)}</span><b${x.win?' class="win"':''}>${esc(x.b)}</b><small>${esc(x.t)}</small><i><em style="width:${x.bar}%"></em></i></div>`).join('')}</div>`
+    :'<p class="profEmpty">Shows once there are enough graded picks.</p>';
+  return profileCase('Fan DNA',body,'dna');
+}
+let PROFILE_DIARY_WEEK=-1;
+function caseDiary(st){
+  const d=st.diary;
+  if(!d||!d.weeks?.length)return profileCase('Season diary','<p class="profEmpty">No graded picks this season yet.</p>','diary');
+  const i=PROFILE_DIARY_WEEK>=0&&PROFILE_DIARY_WEEK<d.weeks.length?PROFILE_DIARY_WEEK:d.weeks.length-1,w=d.weeks[i];
+  const tone=x=>{const r=x.graded?x.hits/x.graded:0;return r>=.6?'g':r>=.5?'m':'b'};
+  // One row for a season of up to 18 weeks, else two even rows; halved again on narrow screens.
+  const cols=d.weeks.length<=18?d.weeks.length:Math.ceil(d.weeks.length/2);
+  const squares=d.weeks.map((x,j)=>`<button type="button" class="profWk ${tone(x)}${j===i?' on':''}" aria-pressed="${j===i}" aria-label="Week of ${esc(profileDay(x.start))}: ${x.hits} of ${x.graded} right" onclick="PROFILE_DIARY_WEEK=${j};renderProfile(true)"><b>${x.graded?Math.round(x.hits/x.graded*100):0}</b><small>${esc(profileDay(x.start))}</small></button>`).join('');
+  const picks=(w.picks||[]).map(x=>`<li><span>${esc(x.away)} at ${esc(x.home)}<small>${esc(profileDay(x.kickoff))}</small></span><span class="profWkYou">${esc(profileSideName(x))}</span>${profileResult(x)}</li>`).join('');
+  return `<section class="profCase diary"><div class="profCaseHead"><h3>Season diary <b>${esc(PROFILE_SPORT_NAMES[d.comp]||'')} ${esc(profileSeasonLabel(d.comp,d.season))}</b></h3></div><div class="profCaseBody">
+    <div class="profWeeks" style="--n:${cols};--half:${Math.ceil(cols/2)}">${squares}</div>
+    <div class="profWkHead"><span>Week of ${esc(profileDay(w.start))}</span><b>${w.hits} of ${w.graded} right</b></div><ul class="profWkList">${picks}</ul></div></section>`;
+}
+function caseRivalry(p,st,mine){
+  if(!p.rival)return profileCase('Rivalry',`<p class="profEmpty">${mine?'Pick a rival in Edit profile.':'No rival yet.'}</p>`,'rivalry');
+  const r=st.rival||{graded:0,hits:0},g=st.rivalGame;
+  const body=`<div class="profRiv">${p.team?`<div>${teamMark(p.team,'profRivMark')}<b>${esc(homeShort(p.team))}</b></div><span>vs</span>`:''}<div>${teamMark(p.rival,'profRivMark')}<b>${esc(homeShort(p.rival))}</b></div></div>
+    <div class="profRivMeta"><span>On ${esc(homeShort(p.rival))} games</span><b class="win">${profileRecord(r)}</b></div>
+    ${g?`<div class="profRivMeta"><span>Last: ${esc(g.away)} at ${esc(g.home)}</span>${profileResult(g)}</div>`:''}`;
+  return profileCase('Rivalry',body,'rivalry');
+}
+function caseMemories(st,mine){
+  const list=st.memories||[];
+  const body=list.length?`<ul class="profMem">${list.map(x=>`<li><b>${esc(x.away)} at ${esc(x.home)}</b><span>${esc(profileDay(x.kickoff))} · Took ${esc(profileSideName(x))}</span>${profileResult(x)}</li>`).join('')}</ul>`
+    :`<p class="profEmpty">${mine?'Choose up to three of your graded picks in Edit profile.':'None chosen yet.'}</p>`;
+  return profileCase("Games I'll never forget",body,'memories');
+}
+function caseScout(st){
+  const s=st.scout;
+  if(!s)return profileCase('Scouting report','<p class="profEmpty">Shows after three graded picks on a team.</p>','scout');
+  const row=(t,label,good)=>`<li>${teamMark(t.team,'profScoutMark')}<span>${label}: <b>${esc(homeShort(t.team))}</b></span><em class="${good?'win':'loss'}">${profileRecord(t)}</em></li>`;
+  return profileCase('Scouting report',`<ul class="profScout">${s.best.map((t,i)=>row(t,i?'Reads well':'Reads best',true)).join('')}${s.worst?row(s.worst,'Blind spot',false):''}</ul>`,'scout');
+}
+function caseCareer(st){
+  const list=st.career||[];
+  if(!list.length)return profileCase('Career','<p class="profEmpty">No graded seasons yet.</p>','career');
+  return profileCase('Career',`<table class="profCareer"><thead><tr><th>Season</th><th>Picks</th><th>Right</th></tr></thead><tbody>${list.slice(0,6).map(x=>`<tr><td>${esc(profileSeasonLabel(x.comp,x.season))} ${esc(PROFILE_SPORT_NAMES[x.comp]||'')}</td><td>${profileRecord(x)}</td><td class="win">${profilePct(x.hits,x.graded)}</td></tr>`).join('')}</tbody></table>`,'career');
+}
+// Banners for a player's best: best season, longest run, their team, class year.
+function caseRing(p,st){
+  const banners=[],seasons=(st.career||[]).filter(x=>x.graded>=10);
+  const best=seasons.sort((a,b)=>b.hits/b.graded-a.hits/a.graded)[0];
+  if(best)banners.push({b:profileSeasonLabel(best.comp,best.season),s:`${profilePct(best.hits,best.graded)} · best season`,gold:true});
+  if(st.bestRun)banners.push({b:`W${st.bestRun}`,s:'Longest run'});
+  if(st.dna?.team?.games)banners.push({b:`${st.dna.team.hits}–${st.dna.team.games-st.dna.team.hits}`,s:`${homeShort(p.team||'')} games`});
+  banners.push({b:`${st.level?.level||0}`,s:profileClassYear(st.level?.level).name,gold:true});
+  const c=p.team&&typeof teamColors==='function'?teamColors(p.team):null;
+  return profileCase('Ring of Honor',`<div class="profRing"${c?` style="--rb:${esc(c.bg)};--rf:${esc(c.fg)}"`:''}>${banners.map(x=>`<div class="profBanner2${x.gold?' gold':''}"><b>${esc(x.b)}</b><span>${esc(x.s)}</span></div>`).join('')}</div>`,'ring');
+}
+
 // ---- Profile page ------------------------------------------------------------
 function profileDraftView(base){
   if(!PROFILE_EDIT)return base;
@@ -438,31 +577,34 @@ function renderProfile(fromFetch){
   const p=profileDraftView(p0),st=p0.stats||{},lvl=st.level||{level:0,xp:0,floor:0,next:100};
   const hometown=profileHometown(p);
   const teamTheme=p.backdrop==='team'&&p.team&&typeof teamColors==='function'?teamColors(p.team):null;
-  const toNext=Math.max(0,lvl.next-lvl.xp),span=Math.max(1,lvl.next-lvl.floor),fill=Math.min(100,Math.round((lvl.xp-lvl.floor)/span*100));
-  // The latest badge among those the player chose to show.
-  const shownSet=new Set(profileShownBadges(st));
-  const topBadge=(st.badges||[]).filter(id=>shownSet.has(id)&&PROFILE_BADGES[id]).slice(-1)[0];
   const editing=mine&&!!PROFILE_EDIT,recovering=mine&&!editing&&!!PROFILE_RECOVERY,reviewing=mine&&!editing&&!recovering&&!!PROFILE_REVIEW;
   // "Team colors" needs a team whose colours are known; otherwise the terminal look.
   const backdrop=p.backdrop==='team'?(teamTheme?'team':'terminal'):(PROFILE_BACKDROPS[p.backdrop]?p.backdrop:'terminal');
   const themeVars=teamTheme?` style="--tb:${esc(teamTheme.bg)};--tb-fg:${esc(teamTheme.fg)}"`:'';
-  let h=head+(mine&&PROFILE_FLASH?`<div class="commFlash" role="status">${esc(PROFILE_FLASH)}</div>`:'')+`<div class="prof bd-${esc(backdrop)}"${themeVars}><div class="profShell${teamTheme?' hasBanner':''}">`;
-  if(teamTheme)h+=`<div class="profBanner" aria-hidden="true"><span>${esc(p.team)}</span></div>`;
-  h+=`<header class="profHead">${profileAvatarHTML(p,'xl')}
+  let h=head+(mine&&PROFILE_FLASH?`<div class="commFlash" role="status">${esc(PROFILE_FLASH)}</div>`:'')+`<div class="prof bd-${esc(backdrop)}"${themeVars}><div class="profShell">`;
+  // The fan card (Build 1217J, owner 2026-12-17: the profile should show who
+  // someone is as a fan). It takes the favourite team's colour and carries the
+  // team's name as a watermark; the player's backdrop still frames the page.
+  const cardColor=p.team&&typeof teamColors==='function'?teamColors(p.team):null;
+  const stamps=profileTaglineList(p);
+  const sinceLine=p.team?`<b>${esc(p.team)} fan</b>${p.fanSince||hometown?` <span>${[p.fanSince?`since ${esc(String(p.fanSince))}`:'',hometown?esc(hometown):''].filter(Boolean).join(' · ')}</span>`:''}`
+    :[p.fanSince?`<b>Fan since ${esc(String(p.fanSince))}</b>`:'',hometown?`<span>${esc(hometown)}</span>`:''].filter(Boolean).join(' <span>·</span> ');
+  h+=`<header class="profHead profCard${(lvl.level||0)>=PROFILE_FOIL_LEVEL?' foil':''}"${cardColor?` style="--card:${esc(cardColor.bg)}"`:''}${p.team?` data-mark="${esc(p.team)}"`:''}>${profileAvatarHTML(p,'xl')}
     <div class="profWho">${profileRoleTag(p)}<h2 class="profName">${esc(p.name)}</h2>
-      ${hometown?`<p class="profTags"><span class="profTag profHome">${esc(hometown)}</span></p>`:''}
+      ${sinceLine?`<p class="profSince">${sinceLine}</p>`:''}
+      ${stamps.length?`<p class="profStamps">${stamps.map((id,i)=>`<span class="profStamp${i===1?' lime':''}">${esc(PROFILE_TAGLINES[id])}</span>`).join('')}</p>`:''}
       ${p.bio?`<p class="profBio">${esc(p.bio)}</p>`:''}</div>
-    <div class="profLevelBox"><div class="profLevelLine"><span>Level</span>${profileLevelBadge(lvl.level,'lg')}</div>
-      <div class="profXp"><div class="profXpTop"><b>${lvl.xp.toLocaleString()} XP</b><span>${toNext.toLocaleString()} to level ${lvl.level+1}</span></div><i><em style="width:${fill}%"></em></i>
-      ${topBadge?`<div class="profXpBadge">${topBadge==='welcome'?profileWelcomeBadge(p0.memberSince,'profWelcomeMini',profileBadgeImg(topBadge)):profileBadgeImg(topBadge)}<span>Latest badge · <b>${esc(profileBadgeName(topBadge,st))}</b></span></div>`:''}</div>
+    <div class="profLevelBox">${profilePlateHTML(lvl)}
       ${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All players</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.bio?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear description</button>`:''}`:''}</div>`}</div>
   </header>`;
   if(editing)h+=profileEditorHTML(p0);
   else if(recovering)h+=profileRecoveryHTML();
   else if(reviewing)h+=profileReviewHTML();
   else{
-    const shown=p.showcases&&p.showcases.length?p.showcases:['record','form','badges'];
-    const caseHTML=k=>k==='record'?caseRecord(st):k==='form'?caseForm(st):k==='badges'?caseBadges(st):k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):k==='top5'?caseTop5(p,mine):k==='potw'?casePotw(st,mine):k==='calls'?caseCalls(st,mine):'';
+    const shown=p.showcases&&p.showcases.length?p.showcases:['next','record','form','badges'];
+    const lv=Number(lvl.level)||0;
+    const caseHTML=k=>profileShowcaseLock(k,lv)?'':k==='record'?caseRecord(st):k==='form'?caseForm(st):k==='badges'?caseBadges(st):k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):k==='top5'?caseTop5(p,mine):k==='potw'?casePotw(st,mine):k==='calls'?caseCalls(st,mine)
+      :k==='next'?caseNext(p,st,mine):k==='dna'?caseDna(p,st):k==='diary'?caseDiary(st):k==='rivalry'?caseRivalry(p,st,mine):k==='memories'?caseMemories(st,mine):k==='scout'?caseScout(st):k==='career'?caseCareer(st):k==='ring'?caseRing(p,st):'';
     // A short showcase pairs with the next short one, wherever it is; one
     // left over spans the row.
     const built=shown.map(k=>({k,html:caseHTML(k)})).filter(x=>x.html);
@@ -519,11 +661,30 @@ function balanceProfileColumns(host,p,st,mine){
   if(soon&&mainContent()>sideContent()+60){
     const gap=Math.abs(mainContent()-sideContent()),links=side.querySelector('.profSideLinks');
     side.insertBefore(soon,links);
-    if(Math.abs(mainContent()-sideContent())<gap)return;
-    main.appendChild(soon);
+    if(Math.abs(mainContent()-sideContent())>=gap)main.appendChild(soon);
   }
   // Sections the player switched off stay off (1216Z): until then they were
   // added back here to fill the column, so a switch looked broken.
+  // A long main column hands its short showcases to the sidebar, from the
+  // bottom, while that brings the columns closer (Build 1217J: with every
+  // section on, the main column ran twice the sidebar's height). A pair left
+  // with one case unwraps, so no case sits at half width beside a gap.
+  const links=side.querySelector('.profSideLinks');
+  const movable=()=>[...main.querySelectorAll('.profCase.rivalry,.profCase.scout,.profCase.career,.profCase.calls,.profCase.memories,.profCase.ring,.profCase.top5,.profCase.record,.profCase.form')].reverse();
+  for(const c of movable()){
+    const gap=mainContent()-sideContent();
+    if(gap<120)break;
+    const pair=c.parentElement.classList.contains('profPair')?c.parentElement:null;
+    const parent=c.parentElement,home=c.nextSibling;
+    let partner=null;
+    side.insertBefore(c,links);
+    if(pair&&pair.children.length===1){partner=pair.firstElementChild;pair.replaceWith(partner)}
+    if(Math.abs(mainContent()-sideContent())<gap)continue;
+    // Worse: put everything back as it was and stop.
+    if(partner){partner.replaceWith(pair);pair.appendChild(partner)}
+    parent.insertBefore(c,home&&home.parentElement===parent?home:null);
+    break;
+  }
 }
 
 // ---- Recovery codes -------------------------------------------------------------
@@ -635,7 +796,8 @@ function startProfileEdit(){
   PROFILE_RECOVERY=null;PROFILE_FLASH='';
   PROFILE_EDIT={name:p.chosenName?p.name:'',avatar:p.avatar,frame:p.frame,backdrop:p.backdrop,tagline:p.tagline,team:p.team||'',showcases:[...(p.showcases||[])],
     badges:profileShownBadges(p.stats||{}),badgesOff:!!p.badgesOff,
-    taglines:profileTaglineList(p),homeCountry:p.homeCountry||'',homeRegion:p.homeRegion||'',rival:p.rival||'',topTeams:[...(p.topTeams||[])],potw:p.potw||'',bio:p.bio||''};
+    taglines:profileTaglineList(p),homeCountry:p.homeCountry||'',homeRegion:p.homeRegion||'',rival:p.rival||'',topTeams:[...(p.topTeams||[])],potw:p.potw||'',bio:p.bio||'',
+    fanSince:p.fanSince?String(p.fanSince):'',memories:[...(p.memories||[])]};
   PROFILE_REVIEW=null;PROFILE_PICTURE_ERR='';
   PROFILE_EDIT_ERR=null;PROFILE_EDIT_FOCUS='#profNameInput';renderProfile(true);
 }
@@ -672,6 +834,7 @@ function profileEditSlot(key,slot,value,max){
   let end=list.length;while(end&&!list[end-1])end--;
   PROFILE_EDIT[key]=list.slice(0,end);
   if(key==='topTeams'&&v)profileEditAutoShow('top5');
+  if(key==='memories'&&v&&!profileShowcaseLock('memories',PROFILE_ME?.stats?.level?.level))profileEditAutoShow('memories');
   if(key==='taglines')PROFILE_EDIT.tagline=PROFILE_EDIT.taglines[0]||'none';
   if(PROFILE_EDIT_ERR?.field===key)PROFILE_EDIT_ERR=null;
   renderProfile(true);
@@ -680,17 +843,22 @@ function profileEditSlot(key,slot,value,max){
 // switch and up/down, in place of five "Showcase" dropdowns that hid a filled
 // top five until it was also picked as a showcase. Shown ones first, in order.
 function profileSectionsHTML(e){
-  const on=(e.showcases||[]).filter(id=>PROFILE_SHOWCASES[id]);
-  const off=Object.keys(PROFILE_SHOWCASES).filter(id=>!on.includes(id));
+  const level=Number(PROFILE_ME?.stats?.level?.level)||0;
+  const on=(e.showcases||[]).filter(id=>PROFILE_SHOWCASES[id]&&!profileShowcaseLock(id,level));
+  const off=Object.keys(PROFILE_SHOWCASES).filter(id=>!on.includes(id)&&!profileShowcaseLock(id,level));
+  // Locked showcases show dimmed with the level that opens them, lowest first,
+  // so players see what is coming as they climb.
+  const locked=Object.keys(PROFILE_SHOWCASES).filter(id=>profileShowcaseLock(id,level)).sort((a,b)=>PROFILE_SHOWCASE_LEVELS[a]-PROFILE_SHOWCASE_LEVELS[b]);
+  const lockedRow=id=>`<li class="profSection locked"><span class="profSwitch"><input type="checkbox" disabled aria-label="${esc(PROFILE_SHOWCASES[id])}, opens at level ${PROFILE_SHOWCASE_LEVELS[id]}"><i aria-hidden="true"></i>${esc(PROFILE_SHOWCASES[id])}</span><span class="profSectionLvl">LVL ${PROFILE_SHOWCASE_LEVELS[id]}</span></li>`;
   const row=(id,i)=>{
     const shown=i>=0;
     return `<li class="profSection${shown?' on':''}"><label class="profSwitch"><input type="checkbox"${shown?' checked':''} onchange="profileEditSection('${esc(id)}',this.checked)"><i aria-hidden="true"></i>${esc(PROFILE_SHOWCASES[id])}</label>
       ${shown?`<span class="profSectionMove"><button type="button" aria-label="Move ${esc(PROFILE_SHOWCASES[id])} up"${i===0?' disabled':''} onclick="profileEditSectionMove('${esc(id)}',-1)">↑</button><button type="button" aria-label="Move ${esc(PROFILE_SHOWCASES[id])} down"${i===on.length-1?' disabled':''} onclick="profileEditSectionMove('${esc(id)}',1)">↓</button></span>`:''}</li>`;
   };
-  return `<div class="profField"><span>Sections on your profile</span><ul class="profSections">${on.map((id,i)=>row(id,i)).join('')}${off.map(id=>row(id,-1)).join('')}</ul></div>`;
+  return `<div class="profField"><span>Sections on your profile</span><ul class="profSections">${on.map((id,i)=>row(id,i)).join('')}${off.map(id=>row(id,-1)).join('')}${locked.map(lockedRow).join('')}</ul></div>`;
 }
 function profileEditSection(id,show){
-  if(!PROFILE_EDIT||!PROFILE_SHOWCASES[id])return;
+  if(!PROFILE_EDIT||!PROFILE_SHOWCASES[id]||profileShowcaseLock(id,PROFILE_ME?.stats?.level?.level))return;
   const list=(PROFILE_EDIT.showcases||[]).filter(x=>x!==id);
   if(show)list.push(id);
   PROFILE_EDIT.showcases=list.slice(0,PROFILE_SHOWCASE_MAX);
@@ -711,6 +879,13 @@ function profileEditAutoShow(id){
 }
 // Pins come from this browser's own Pick 'Em picks; the server checks each one.
 let PROFILE_PINNABLE=[];   // the owner's picks as the server holds them (1216ZE)
+function profileFanSinceYears(){const out=[];for(let y=new Date().getFullYear();y>=PROFILE_FAN_SINCE_MIN;y--)out.push(y);return out}
+// Games to remember: the owner's graded picks, as the server holds them.
+function profileMemoryOptions(current){
+  const out=(PROFILE_PINNABLE||[]).filter(o=>o&&o.value&&o.graded).map(o=>({value:o.value,label:o.label}));
+  if(current&&!out.some(o=>o.value===current))out.unshift({value:current,label:'Your chosen game'});
+  return out;
+}
 function profilePinOptions(current){
   let picks={};
   try{picks=(typeof btmLoad==='function'?btmLoad().picks:null)||{}}catch(e){}
@@ -884,6 +1059,9 @@ function profileEditorHTML(base){
         ${e.homeCountry==='US'?`<label class="profField"><span>State</span><select onchange="profileEditHome('US',this.value)"><option value="">None</option>${Object.entries(PROFILE_US_STATES).map(([c,n])=>`<option value="${esc(c)}"${e.homeRegion===c?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}</div>${fieldErr('home')}
         <div class="profSlots two"><label class="profField"><span>Favorite team</span><select onchange="profileEditSet('team',this.value)"><option value="">None</option>${teams.map(n=>`<option value="${esc(n)}"${e.team===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
         <label class="profField"><span>Rival</span><select onchange="profileEditSet('rival',this.value)"><option value="">None</option>${teams.filter(n=>n!==e.team).map(n=>`<option value="${esc(n)}"${e.rival===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>${fieldErr('team')}${fieldErr('rival')}
+        <label class="profField"><span>Fan of your team since</span><select onchange="profileEditSet('fanSince',this.value)"><option value="">Not shown</option>${profileFanSinceYears().map(y=>`<option value="${y}"${String(e.fanSince)===String(y)?' selected':''}>${y}</option>`).join('')}</select></label>${fieldErr('fanSince')}
+        <div class="profField"><span>Stamps on your card</span><div class="profSlots">${[0,1,2].map(i=>`<select aria-label="Stamp ${i+1}" onchange="profileEditSlot('taglines',${i},this.value,PROFILE_TAGLINE_MAX)"><option value="">None</option>${Object.entries(PROFILE_TAGLINES).filter(([id])=>id!=='none').map(([id,label])=>`<option value="${esc(id)}"${(e.taglines||[])[i]===id?' selected':''}>${esc(label)}</option>`).join('')}</select>`).join('')}</div></div>
+        ${profileShowcaseLock('memories',PROFILE_ME?.stats?.level?.level)?'':`<div class="profField"><span>Games I'll never forget</span><div class="profSlots">${[0,1,2].map(i=>`<select aria-label="Game to remember ${i+1}" onchange="profileEditSlot('memories',${i},this.value,PROFILE_MEMORIES_MAX)"><option value="">None</option>${profileMemoryOptions((e.memories||[])[i]).map(o=>`<option value="${esc(o.value)}"${(e.memories||[])[i]===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select>`).join('')}</div></div>${fieldErr('memories')}`}
         <label class="profField"><span>Pick of the week</span><select onchange="profileEditSet('potw',this.value)"><option value="">None</option>${profilePinOptions(e.potw).map(o=>`<option value="${esc(o.value)}"${e.potw===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select></label>${fieldErr('potw')}
         <p class="profHint">Your side stays hidden from others until kickoff.</p>
         <div class="profField"><span>My top 5</span><div class="profSlots five">${[0,1,2,3,4].map(i=>`<select aria-label="Top five, number ${i+1}" onchange="profileEditSlot('topTeams',${i},this.value,PROFILE_TOP_MAX)"><option value="">${i+1}. None</option>${teams.map(n=>`<option value="${esc(n)}"${(e.topTeams||[])[i]===n?' selected':''}>${i+1}. ${esc(n)}</option>`).join('')}</select>`).join('')}</div></div>${fieldErr('topTeams')}
@@ -900,7 +1078,7 @@ function profileEditorHTML(base){
       ${profileSectionsHTML(e)}
     </div>
     ${profileBadgePicker(base)}
-    ${err.error&&!['name','team','rival','topTeams','potw','bio'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
+    ${err.error&&!['name','team','rival','topTeams','potw','bio','fanSince','memories'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
     ${sheet}<div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div>
   </section>`;
 }
