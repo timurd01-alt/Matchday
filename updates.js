@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1216Y",
+  "tag": "Fix",
+  "title": "Profiles: top 5 slots stay put, sidebar no longer stretches",
+  "items": [
+   "My top 5: a team picked in slot 3 stays in slot 3. Before, it jumped to slot 1 and the next pick there replaced it.",
+   "The profile sidebar is only as tall as what is in it, so Pick 'Em and Players no longer sit far below the rest."
+  ]
+ },
+ {
   "date": "Build 1216X",
   "tag": "Profiles",
   "title": "Hometown replaces taglines",

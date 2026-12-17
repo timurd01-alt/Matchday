@@ -108,7 +108,7 @@
 @media (prefers-reduced-motion:reduce){.pf-neon::before{animation:none}}
 
 /* ---- Showcases and sidebar --------------------------------------------------- */
-.profCols{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,330px);gap:18px;align-items:stretch}
+.profCols{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,330px);gap:18px;align-items:start}
 .profMain{align-content:start}
 .profMain{display:grid;gap:14px;min-width:0}
 .profCase{background:rgba(12,17,24,.88);border:1px solid rgba(255,255,255,.06);border-radius:6px;overflow:hidden}
