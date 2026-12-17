@@ -4770,3 +4770,40 @@ button.homeYourHero:focus-visible{outline:2px solid var(--signal);outline-offset
 .homeYourResults .homeYourResult b,.homeYourGameWho b{font-size:var(--fs-xl)}
 .homeYourResults .homeYourResult i,.homeYourGamePct small,.homeYourGameKind small{font-size:var(--fs-md)}
 .homeYourGamePct strong{font-size:var(--fs-3xl)}
+/* Rooting guide 2 (1217E): tournament picture beside who to root for. */
+.rgPanel{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px}
+.rgPicture,.rgRoot{display:grid;align-content:start;gap:16px;padding:18px 20px;background:var(--bg2);border-radius:12px}
+.rgPicHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.rgPicHead em,.rgGroupHead em{font:700 var(--fs-md)/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
+.rgPicHead .up{color:var(--win);font:600 var(--fs-md)/1 var(--mono)}.rgPicHead .down{color:var(--loss);font:600 var(--fs-md)/1 var(--mono)}
+.rgBig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rgBig div{display:grid;gap:4px}
+.rgBig strong{font:800 var(--fs-5xl)/1 var(--mono);color:var(--text)}
+.rgBig div:first-child strong{color:var(--win)}
+.rgBig small{font-size:var(--fs-lg);color:#c3ccd7}
+.rgSeeds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:4px;height:96px;align-items:end}
+.rgSeeds li{display:grid;grid-template-rows:1fr auto;height:100%;gap:4px;text-align:center}
+.rgSeeds i{align-self:end;display:block;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--signal) 35%,transparent)}
+.rgSeeds li.on i{background:var(--signal)}
+.rgSeeds span{font:600 var(--fs-sm)/1 var(--mono);color:#c3ccd7}
+.rgSeeds li.on span{color:var(--signal)}
+.rgFacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+.rgFacts div{display:grid;gap:4px}
+.rgFacts b{font:700 var(--fs-2xl)/1 var(--mono);color:var(--text)}
+.rgFacts span{font-size:var(--fs-md);color:#c3ccd7}
+.rgGroup{display:grid;gap:8px}
+.rgGroup+.rgGroup{padding-top:14px;border-top:1px solid var(--line)}
+.rgGroupHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.rgGroupHead small{font-size:var(--fs-md);color:#c3ccd7;text-align:right}
+.rgGroup ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rgGroup li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.rgMark .teamMark,.rgMark img{width:36px;height:36px}
+.rgText{display:grid;gap:3px;min-width:0}
+.rgText b{font-size:var(--fs-xl);color:var(--text)}
+.rgText small{font-size:var(--fs-md);color:#c3ccd7}
+.rgGroup strong{font:700 var(--fs-2xl)/1 var(--mono);color:var(--win);white-space:nowrap}
+.rgNone{margin:0;font-size:var(--fs-lg);color:#c3ccd7}
+@media(max-width:900px){.rgPanel{grid-template-columns:1fr}.rgFacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Both columns end level: the seed chart takes the picture column's spare height. */
+.rgPicture{display:flex;flex-direction:column}
+.rgPicture .rgSeeds{flex:1;height:auto;min-height:96px}
