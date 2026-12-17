@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217D",
+  "tag": "Fix",
+  "title": "Your team is easier to read",
+  "items": [
+   "Every small grey line in Your team is now larger and brighter: the rating strip, the result line, the game cards and the next-game details. The layout is unchanged."
+  ]
+ },
+ {
   "date": "Build 1217C",
   "tag": "Fix",
   "title": "Research filter reaches Model–Market Watch; tidier spacing; more to earn",
