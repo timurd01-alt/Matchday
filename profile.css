@@ -469,3 +469,164 @@ button.profBadge{font:inherit;cursor:pointer}
 .profEditGrid>.profEditCol:first-child{display:flex;flex-direction:column}
 .profEditGrid>.profEditCol:first-child>.profField:has(#profBioInput){flex:1;display:flex;flex-direction:column}
 #profBioInput{flex:1;min-height:64px;resize:none}
+
+/* ---- The fan card (Build 1217J) ---------------------------------------------
+   Owner, 2026-12-17: the profile felt like Steam; it should show who someone
+   is as a fan. The header is a card in the favourite team's colour (--card,
+   from team-colors.js) with the team's name as a watermark, flat stamps and a
+   level plate whose shape and colour follow the class year. */
+.profCard{position:relative;overflow:hidden;border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:clamp(16px,2vw,26px);align-items:center;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--card,#b4d62c) 50%,transparent),color-mix(in srgb,var(--card,#b4d62c) 12%,transparent) 45%,rgba(12,17,24,.9) 72%)}
+.profCard::after{content:attr(data-mark);position:absolute;right:-8px;bottom:-22px;font:var(--fw-bold) clamp(4.5rem,9vw,8.5rem)/1 var(--display);text-transform:uppercase;color:rgba(255,255,255,.04);white-space:nowrap;pointer-events:none}
+.profCard>*{position:relative;z-index:1}
+.profCard .profWho{padding-top:0}
+.profSince{margin:6px 0 0;font:var(--fw-bold) var(--fs-2xl)/1.15 var(--display);letter-spacing:.01em}
+.profSince span{color:var(--muted);font-weight:600}
+.profStamps{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.profStamp{font:var(--fw-bold) var(--fs-xs)/1 var(--display);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border:1.5px solid rgba(255,255,255,.7);border-radius:4px;color:var(--text)}
+.profStamp.lime{border-color:var(--signal);color:var(--signal)}
+/* Foil from level 260. */
+.profCard.foil::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.22) 42%,rgba(124,247,255,.16) 50%,rgba(222,250,16,.16) 58%,transparent 75%)}
+
+/* Class-year colours: shared by the plate and the small level marks. */
+.cy-walkon{--c1:#9aa6b6;--c2:#5b6677;--glow:transparent}
+.cy-freshman{--c1:#e0a066;--c2:#8a5428;--glow:rgba(224,160,102,.25)}
+.cy-sophomore{--c1:#e6edf5;--c2:#7c8796;--glow:rgba(220,230,245,.3)}
+.cy-junior{--c1:#ffd76a;--c2:#b07a12;--glow:rgba(255,200,80,.45)}
+.cy-senior{--c1:#5ff0ad;--c2:#13804f;--glow:rgba(60,230,150,.45)}
+.cy-captain{--c1:#ff7a92;--c2:#9b1230;--glow:rgba(255,90,120,.5)}
+.cy-allamerican{--c1:#c3b0ff;--c2:#3f86d6;--glow:rgba(150,140,255,.55)}
+.cy-halloffame{--c1:#f4ff9a;--c2:#9fbf10;--glow:rgba(222,250,16,.7)}
+
+.profPlate{border-radius:10px;padding:3px;background:linear-gradient(135deg,var(--c1),var(--c2) 45%,var(--c1) 70%,var(--c2));box-shadow:0 0 30px var(--glow)}
+.profPlateIn{border-radius:8px;background:linear-gradient(160deg,#141b26,#06090e);padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.profPlateMark{width:74px;height:74px;display:grid;place-items:center;background:conic-gradient(var(--c1) 0 var(--fill,0%),rgba(255,255,255,.12) 0);filter:drop-shadow(0 0 8px var(--glow))}
+.profPlateHole{width:60px;height:60px;clip-path:inherit;background:#06090e;display:grid;place-items:center}
+.profPlateHole b{font:var(--fw-bold) var(--fs-4xl)/1 var(--display);color:var(--text)}
+.profPlateHole b.tight{font-size:var(--fs-2xl)}
+.profPlateYear{display:block;font:var(--fw-bold) var(--fs-4xl)/1 var(--display);text-transform:uppercase;letter-spacing:.05em;color:var(--c1);overflow-wrap:anywhere}
+.profPlateStars{display:flex;gap:4px;margin-top:7px}
+.profPlateStars i{width:14px;height:14px;background:rgba(255,255,255,.12);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.profPlateStars i.on{background:var(--c1)}
+.cy-halloffame .profPlateMark{background:conic-gradient(#defa10 0,#fff calc(var(--fill,0%) * .4),#7cf7ff calc(var(--fill,0%) * .7),#ffd76a var(--fill,0%),rgba(255,255,255,.12) 0)}
+
+/* Small level marks (Community, player cards) in the class year's look. */
+.profLevel[class*="cy-"]{color:var(--c1)}
+.profLevel[class*="cy-"] .lvShape{fill:color-mix(in srgb,var(--c1) 14%,rgba(7,10,15,.7))}
+.profLevel[class*="cy-"] svg{filter:drop-shadow(0 0 4px var(--glow))}
+.profLevel.cy-halloffame .lvShape{stroke:url(#lvPrism)}
+
+/* Your next game */
+.profNg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.profNgTeam{display:flex;align-items:center;gap:10px;min-width:0}
+.profNgTeam.r{flex-direction:row-reverse;text-align:right}
+.profNgTeam b{font:var(--fw-bold) var(--fs-2xl)/1.05 var(--display);overflow-wrap:anywhere}
+.profNgMark{width:40px;height:40px;flex:none}
+.profNgMid{text-align:center;display:grid;gap:3px}
+.profNgMid b{font:var(--fw-bold) var(--fs-sm)/1.2 var(--mono)}
+.profNgMid small{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);color:var(--faint);text-transform:uppercase}
+.profNgChance{margin-top:14px;display:grid;gap:6px}
+.profNgChance>div{display:flex;justify-content:space-between;gap:8px;font:var(--fs-xs)/1.2 var(--mono);color:var(--muted)}
+.profNgChance>div b{color:var(--signal)}
+.profNgChance i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.profNgChance em{display:block;height:100%;background:var(--signal)}
+.profNgYou{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font:var(--fs-xs)/1.3 var(--mono);color:var(--muted)}
+.profNgYou b{color:var(--text)}
+.profNgPicks{display:flex;gap:6px}
+.profNgPick{min-height:40px;padding:8px 12px;border-radius:6px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);cursor:pointer}
+.profNgPick.on{border-color:var(--signal);background:rgba(180,214,44,.18)}
+.profNgPick:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.profRun{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.profRunTop{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:var(--fs-xs)/1.2 var(--mono);color:var(--muted)}
+.profRunTop b{color:var(--win)}
+.profRunDots{display:flex;flex-wrap:wrap;gap:4px}
+.profRunDots i{width:22px;height:22px;border-radius:4px;display:grid;place-items:center;font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);font-style:normal}
+.profRunDots i.w{background:rgba(43,179,102,.18);color:var(--win)}
+.profRunDots i.l{background:rgba(255,93,108,.16);color:var(--loss)}
+
+/* Fan DNA */
+.profDna{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:10px}
+.profDnaTile{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;gap:8px;align-content:start}
+.profDnaTile span{font:var(--fw-bold) var(--fs-xs)/1 var(--mono);color:var(--signal);text-transform:uppercase;letter-spacing:.06em}
+.profDnaTile b{font:var(--fw-bold) var(--fs-4xl)/1 var(--display)}
+.profDnaTile b.win{color:var(--win)}
+.profDnaTile small{font:var(--fs-2xs)/1.4 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.profDnaTile i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.profDnaTile em{display:block;height:100%;background:var(--win)}
+
+/* Season diary */
+.profCase.diary .profCaseHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profCase.diary .profCaseHead h3{margin:0;font:inherit;color:inherit;letter-spacing:inherit}
+.profCase.diary .profCaseHead h3 b{margin-left:8px;color:var(--text)}
+.profWeeks{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:4px}
+@container (max-width:760px){.profWeeks{grid-template-columns:repeat(var(--half,8),minmax(0,1fr))}}
+.profWk{min-height:52px;border-radius:5px;border:1px solid transparent;background:rgba(255,255,255,.05);color:var(--text);display:grid;align-content:center;justify-items:center;gap:4px;padding:4px 2px;cursor:pointer}
+.profWk b{font:var(--fw-bold) var(--fs-xs)/1 var(--mono)}
+.profWk small{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);color:var(--faint)}
+.profWk.g{background:rgba(43,179,102,.22)}.profWk.g b{color:var(--win)}
+.profWk.m{background:rgba(255,176,46,.14)}.profWk.m b{color:var(--warn)}
+.profWk.b{background:rgba(255,93,108,.16)}.profWk.b b{color:var(--loss)}
+.profWk.on{border-color:var(--signal)}
+.profWk:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+.profWkHead{display:flex;justify-content:space-between;gap:8px;margin:12px 0 4px;padding-top:10px;border-top:1px solid var(--line);font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--signal)}
+.profWkHead b{color:var(--text)}
+.profWkList,.profMem,.profScout{list-style:none;margin:0;padding:0}
+.profWkList li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
+.profWkList li:last-child{border-bottom:0}
+.profWkList small{display:block;font:var(--fs-2xs)/1.3 var(--mono);color:var(--faint)}
+.profWkYou{font:var(--fs-xs)/1 var(--mono);color:var(--muted)}
+.profRes{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);font-style:normal;text-transform:uppercase;padding:4px 7px;border-radius:4px;white-space:nowrap}
+.profRes.w{color:var(--win);background:rgba(43,179,102,.15)}
+.profRes.l{color:var(--loss);background:rgba(255,93,108,.14)}
+
+/* Rivalry, games to remember, scouting report, career */
+.profRiv{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center}
+.profRiv>div{display:grid;justify-items:center;gap:6px}
+.profRiv b{font:var(--fw-bold) var(--fs-xl)/1 var(--display)}
+.profRiv>span{font:var(--fw-bold) var(--fs-xs)/1 var(--mono);color:var(--faint);text-transform:uppercase}
+.profRivMark{width:44px;height:44px}
+.profRivMeta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font:var(--fs-xs)/1.3 var(--mono);color:var(--muted)}
+.profRivMeta b{font-size:var(--fs-lg)}
+.profMem li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0 8px 12px;border-left:3px solid var(--signal);margin-bottom:6px;background:rgba(255,255,255,.03);border-radius:0 6px 6px 0}
+.profMem b{font:var(--fw-bold) var(--fs-lg)/1.15 var(--display)}
+.profMem span{grid-column:1;font:var(--fs-2xs)/1.3 var(--mono);color:var(--muted);text-transform:uppercase}
+.profMem .profRes{grid-column:2;grid-row:1/3;margin-right:10px}
+.profScout li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
+.profScout li:last-child{border-bottom:0}
+.profScoutMark{width:28px;height:28px}
+.profScout em{font:var(--fw-bold) var(--fs-xs)/1 var(--mono);font-style:normal}
+.profScout em.win{color:var(--win)}.profScout em.loss{color:var(--loss)}
+.profCareer{width:100%;border-collapse:collapse;font:var(--fs-xs)/1.2 var(--mono)}
+.profCareer th,.profCareer td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+.profCareer th{color:var(--faint);font-size:var(--fs-2xs);text-transform:uppercase}
+.profCareer th:first-child,.profCareer td:first-child{text-align:left;font-family:var(--sans);font-weight:var(--fw-semibold)}
+.profCareer td.win{color:var(--win);font-weight:var(--fw-bold)}
+.profCareer tr:last-child td{border-bottom:0}
+
+/* Ring of Honor */
+.profRing{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding-top:6px;border-top:3px solid #3a4250}
+.profBanner2{width:84px;padding:12px 6px 22px;text-align:center;background:linear-gradient(180deg,var(--rb,#2c381c),color-mix(in srgb,var(--rb,#2c381c) 60%,#000));color:var(--rf,#fff);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
+.profBanner2.gold{background:linear-gradient(180deg,#ffd76a,#b07a12);color:#1a1200}
+.profBanner2 b{display:block;font:var(--fw-bold) var(--fs-xl)/1 var(--display)}
+.profBanner2 span{display:block;margin-top:6px;font:var(--fw-bold) var(--fs-2xs)/1.3 var(--mono);text-transform:uppercase}
+
+/* Locked showcases in Edit profile: dimmed, with the level that opens them. */
+.profSection.locked{opacity:.55}
+.profSection.locked .profSwitch{cursor:not-allowed}
+.profSectionLvl{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.06em;color:var(--bg);background:var(--signal);border-radius:3px;padding:3px 6px}
+
+@media (max-width:1100px){
+  .profCard .profLevelBox{grid-template-columns:minmax(0,1fr) auto}
+}
+@media (max-width:640px){
+  .profDna{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profNg{grid-template-columns:1fr 1fr}
+  .profNgMid{grid-column:1/-1;order:-1}
+  .profNgTeam b{font-size:var(--fs-xl)}
+  .profPlateYear{font-size:var(--fs-3xl)}
+  .profCard .profLevelBox{grid-template-columns:minmax(0,1fr)}
+}
+/* Short showcases moved into the sidebar by the column balance (1217J). */
+.profSide .profStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.profSide .profDna{grid-template-columns:minmax(0,1fr)}

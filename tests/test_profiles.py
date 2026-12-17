@@ -69,6 +69,60 @@ class SharedListsTests(unittest.TestCase):
             self.assertRegex(badges, rf"['\s{{]'?{re.escape(badge)}'?:\{{name:", badge)
 
 
+class FanCardTests(unittest.TestCase):
+    """Build 1217J: the fan card, class years and showcases that open by level.
+
+    Owner, 2026-12-17: the profile felt like Steam; it should show who someone
+    is as a fan, keep a level number beside a class year, make class years
+    30-50 levels wide and open more showcases as players climb.
+    """
+
+    def test_unlock_tables_match(self):
+        server = PROFILES[PROFILES.index("export const UNLOCKS = {"):]
+        server = server[:server.index("\n};")]
+        client = CLIENT[CLIENT.index("const PROFILE_UNLOCKS={"):]
+        client = client[:client.index("};")]
+        rule = r"""["']([a-z]+:[a-z]+)["']: ?\{ ?([^}]*?) ?\}"""
+        norm = lambda body: {k: re.sub(r"[\s\"']", "", v) for k, v in re.findall(rule, body)}
+        self.assertEqual(norm(client), norm(server))
+        self.assertGreaterEqual(len(norm(server)), 25)
+
+    def test_showcase_levels_and_class_years_match(self):
+        server = re.search(r"export const SHOWCASE_LEVELS = \{([^}]*)\}", PROFILES).group(1)
+        client = re.search(r"const PROFILE_SHOWCASE_LEVELS=\{([^}]*)\}", CLIENT).group(1)
+        pairs = lambda body: dict((k, int(v)) for k, v in re.findall(r"(\w+): ?(\d+)", body))
+        self.assertEqual(pairs(client), pairs(server))
+        years = re.findall(r'\["(\w+)", (\d+)\]', PROFILES[PROFILES.index("export const CLASS_YEARS"):])[:8]
+        page = re.findall(r"\{id:'(\w+)',name:'[^']+',from:(\d+)", CLIENT)
+        self.assertEqual(page, years)
+        self.assertEqual([int(f) for _, f in years], [0, 30, 70, 110, 160, 210, 260, 330])
+        self.assertRegex(CLIENT, r"PROFILE_FOIL_LEVEL=" + re.search(r"export const FOIL_LEVEL = (\d+);", PROFILES).group(1) + r"\b")
+
+    def test_locked_showcases_never_show(self):
+        public = PROFILES[PROFILES.index("export function publicProfile"):]
+        self.assertIn("showcaseOpen(id, stats.level?.level)", public)
+        self.assertIn("profileShowcaseLock(k,lv)?''", CLIENT)
+        self.assertIn("profileShowcaseLock(id,PROFILE_ME?.stats?.level?.level))return;", CLIENT)
+
+    def test_memories_must_be_the_players_own_graded_picks(self):
+        save = PROFILES[PROFILES.index("export async function saveProfile"):]
+        save = save[:save.index("if (fields.name_key)")]
+        self.assertIn("AND result IS NOT NULL", save)
+
+    def test_another_players_pick_is_never_shown_before_kickoff(self):
+        nxt = CLIENT[CLIENT.index("function caseNext("):CLIENT.index("function profileNextPick(")]
+        self.assertIn("if(mine){", nxt)
+        for name in ("fanDna", "scoutingReport", "careerSeasons", "seasonDiary", "rivalLastGame"):
+            body = PROFILES[PROFILES.index(f"export function {name}("):]
+            body = body[:body.index("\n}\n")]
+            self.assertIn("result", body, name)
+
+    def test_fan_card_text_is_escaped(self):
+        for snippet in ("${esc(p.team)} fan", "esc(String(p.fanSince))", "${esc(PROFILE_TAGLINES[id])}",
+                        'data-mark="${esc(p.team)}"', "${esc(x.away)} at ${esc(x.home)}"):
+            self.assertIn(snippet, CLIENT)
+
+
 class SectionsTests(unittest.TestCase):
     """Build 1216Z: section switches replace the five Showcase dropdowns."""
 
@@ -84,7 +138,8 @@ class SectionsTests(unittest.TestCase):
         self.assertNotIn("insertBefore(el", balance)
 
     def test_crowd_calls_reach_the_profile(self):
-        self.assertIn("calls: crowdCalls(await crowdRows(db, owner)),", PROFILES)
+        self.assertIn("stats.calls = crowdCalls(crowd);", PROFILES)
+        self.assertIn("const crowd = await crowdRows(db, owner);", PROFILES)
         self.assertIn("k==='calls'?caseCalls(st,mine)", CLIENT)
 
 
@@ -195,7 +250,15 @@ for (const s of ['n1gg3r','N.I.G.G.E.R','niiigger','f4ggot','fagggot','Fag','sh1
   'hi\u{1F600}','Bo__b']) assert.ok(!ok(s), s);
 assert.equal(n.nameKey('Big Red'), n.nameKey('big_red'));
 assert.equal(n.isOffensive('Texas A&M'), false);
-assert.deepEqual([0,99,100,299,300,600,2960].map(x=>p.levelFor(x).level),[0,0,1,1,2,3,7]);
+// Build 1217J: every level costs 300 XP, grouped into class years.
+assert.deepEqual([0,99,100,299,300,600,2960].map(x=>p.levelFor(x).level),[0,0,0,0,1,2,9]);
+assert.deepEqual(p.levelFor(37350),{level:124,xp:37350,floor:37200,next:37500});
+assert.deepEqual([0,29,30,69,70,110,160,210,260,330,999].map(p.classYear),
+  ['walkon','walkon','freshman','freshman','sophomore','junior','senior','captain','allamerican','halloffame','halloffame']);
+// Unlock levels kept the XP they asked for under the old curve.
+assert.equal(p.UNLOCKS['glow:rainbow'].level*300>=21000,true);
+assert.equal(p.lockedReason('frame:emerald',{level:{level:18}}),'Reach level 19 to unlock this.');
+assert.equal(p.lockedReason('frame:emerald',{level:{level:19}}),null);
 assert.equal(p.longestRun([true,true,false,true,true,true]),3);
 const st={picks:30,graded:25,hits:16,bySport:{ncaaf:{graded:20,hits:13},ncaam:{graded:5,hits:3}},bestRun:6,bracket:null,verified:false,createdAt:Date.parse('2026-12-01')};
 assert.deepEqual(p.badgesFor(st),['welcome','under-center','move-the-chains','pick-six','full-court','split-the-posts','number-one']);
@@ -257,6 +320,44 @@ assert.deepEqual(pub.topTeams,['Texas','Oregon']);
 assert.deepEqual(pub.showcases,['record','top5','potw']);
 assert.ok(!JSON.stringify(pub).includes('mdx-secret'));
 assert.equal(pub.name,'Bo Jackson #3');
+// The fan card (Build 1217J).
+assert.equal(p.parseProfileEdit({fanSince:'2003'}).fields.fan_since,2003);
+assert.equal(p.parseProfileEdit({fanSince:''}).fields.fan_since,null);
+assert.equal(p.parseProfileEdit({fanSince:1800}).field,'fanSince');
+assert.equal(p.parseProfileEdit({fanSince:'20x3'}).field,'fanSince');
+assert.equal(p.parseProfileEdit({fanSince:new Date().getUTCFullYear()+1}).field,'fanSince');
+assert.equal(p.parseProfileEdit({}).fields.fan_since,undefined);
+assert.equal(p.parseProfileEdit({memories:['ncaaf:1','ncaam:2','ncaaf:1','ncaaf:3','ncaaf:4']}).fields.memories,'ncaaf:1|ncaam:2|ncaaf:3');
+assert.equal(p.parseProfileEdit({memories:['nfl:1']}).field,'memories');
+assert.equal(p.parseProfileEdit({memories:[]}).fields.memories,'');
+assert.ok(p.showcaseOpen('next',0));assert.ok(p.showcaseOpen('record',0));
+assert.ok(!p.showcaseOpen('dna',29));assert.ok(p.showcaseOpen('dna',30));
+const low=p.publicProfile({owner_id:'x',public_id:'AbCdEfGhIj',avatar:'team',frame:'none',backdrop:'team',tagline:'none',showcases:'record,dna,next,ring',fan_since:2003,memories:'ncaaf:1',created_at:1,last_seen_at:2},'Bo',{level:{level:40},badges:[]});
+assert.deepEqual(low.showcases,['record','dna','next']);
+assert.deepEqual(p.publicProfile({...low,owner_id:'x',public_id:'AbCdEfGhIj',showcases:'record,form,badges',created_at:1,last_seen_at:2},'Bo').showcases,['next','record','form','badges']);
+assert.equal(low.fanSince,2003);assert.deepEqual(low.memories,['ncaaf:1']);
+const fr=(home,away,pick,result,kickoff)=>({comp:'ncaaf',home,away,pick,result,kickoff});
+const day=Date.parse('2026-10-03T19:00:00Z'),wk=7*86400000;
+const games=[fr('Ohio State','Penn State','h','h',day),fr('Michigan','Ohio State','a','a',day+wk),fr('Ohio State','Oregon','a','h',day+2*wk),
+  fr('Ohio State','Indiana','h','h',day+3*wk),fr('Texas','Georgia','a','a',day+3*wk),fr('Texas','LSU','h','a',day+4*wk),fr('Texas','Iowa','h','a',day+5*wk),fr('Texas','Utah','h','a',day+5*wk+3600000),fr('Texas','Utah','h',null,day+6*wk)];
+const dna=p.fanDna(games,'ohio state',[{pick:'h',result:'h',pickers:10,same:3},{pick:'a',result:'h',pickers:10,same:2},{pick:'h',result:'h',pickers:10,same:9},{pick:'h',result:'h',pickers:2,same:1}]);
+assert.deepEqual(dna.team,{games:4,backed:3,hits:3});
+assert.deepEqual(dna.crowd,{games:3,against:2,hits:1});
+assert.equal(dna.best.team,'Ohio State');assert.equal(dna.best.graded,4);
+assert.deepEqual(dna.home,{sided:8,home:5});
+assert.equal(p.fanDna([],null).team,null);
+const sc=p.scoutingReport(games);
+assert.equal(sc.best[0].team,'Ohio State');assert.equal(sc.worst.team,'Texas');
+assert.equal(p.scoutingReport([]),null);
+assert.deepEqual(p.careerSeasons(games),[{comp:'ncaaf',season:2026,graded:8,hits:4}]);
+const diary=p.seasonDiary(games);
+assert.equal(diary.comp,'ncaaf');assert.equal(diary.season,2026);
+assert.deepEqual(diary.weeks.map(w=>[w.graded,w.hits]),[[1,1],[1,1],[1,0],[2,2],[1,0],[2,0]]);
+assert.ok(diary.weeks.every((w,i,a)=>!i||w.start-a[i-1].start===wk));
+assert.equal(p.seasonDiary([]),null);
+assert.equal(p.rivalLastGame(games,'Michigan').pick,'a');
+assert.equal(p.rivalLastGame(games,'Utah').kickoff,day+5*wk+3600000);
+assert.equal(p.rivalLastGame(games,null),null);
 """
         path = ROOT / "tests" / "_profiles_check.mjs"
         path.write_text(script, encoding="utf-8")

@@ -42,18 +42,21 @@ export const BACKDROPS = ["terminal", "night", "dusk", "gridiron", "hardwood", "
 // unlock needs at least RATE_MIN graded picks, so one lucky pick cannot earn
 // it. Keep in step with PROFILE_UNLOCKS in app-profile.js.
 export const RATE_MIN = 25;
+// Levels here were re-set in Build 1217J, when every level started costing
+// the same 300 XP: each item asks for the XP it asked for before (old level
+// L needed 50*L*(L+1) XP), so nothing got easier or harder to earn.
 export const UNLOCKS = {
-  "frame:silver": { level: 2 }, "frame:bronze": { level: 3 }, "frame:carbon": { level: 5 },
-  "frame:ruby": { level: 8 }, "frame:emerald": { level: 10 }, "frame:holo": { rate: 60 },
-  "glow:orange": { level: 2 }, "glow:pink": { level: 3 }, "glow:crimson": { level: 5 },
-  "glow:teal": { level: 7 }, "glow:white": { rate: 60 },
+  "frame:silver": { level: 1 }, "frame:bronze": { level: 2 }, "frame:carbon": { level: 5 },
+  "frame:ruby": { level: 12 }, "frame:emerald": { level: 19 }, "frame:holo": { rate: 60 },
+  "glow:orange": { level: 1 }, "glow:pink": { level: 2 }, "glow:crimson": { level: 5 },
+  "glow:teal": { level: 10 }, "glow:white": { rate: 60 },
   // Rainbow is the rarest (owner, 2026-12-16: "exclusive and hard to get",
-  // then "make rainbow hard to attain"): level 20, 65% right and 100 graded.
-  "glow:rainbow": { level: 20, rate: 65, picks: 100 },
+  // then "make rainbow hard to attain"): 21,000 XP, 65% right and 100 graded.
+  "glow:rainbow": { level: 70, rate: 65, picks: 100 },
   // More to earn (owner, 2026-12-16): a few of the original items too.
-  "frame:ember": { level: 4 }, "frame:pixel": { level: 6 },
-  "glow:violet": { level: 4 }, "glow:gold": { level: 6 },
-  "backdrop:dusk": { level: 5 }, "backdrop:frost": { level: 7 }, "backdrop:sunset": { rate: 55 },
+  "frame:ember": { level: 4 }, "frame:pixel": { level: 7 },
+  "glow:violet": { level: 4 }, "glow:gold": { level: 7 },
+  "backdrop:dusk": { level: 5 }, "backdrop:frost": { level: 10 }, "backdrop:sunset": { rate: 55 },
   // Other ways to earn (owner, 2026-12-17: "not only pick rate and level"):
   // picks in one sport, picks in both, a winning streak, badges, time as a
   // member and a locked bracket.
@@ -61,8 +64,8 @@ export const UNLOCKS = {
   "backdrop:topspin": { both: 10 }, "backdrop:thediamond": { streak: 6 },
   "backdrop:flowstate": { badges: 6 }, "backdrop:finallap": { days: 30 },
   "backdrop:netripple": { bracket: true }, "backdrop:redstitch": { streak: 10 },
-  "backdrop:varsity": { level: 3 }, "backdrop:alpine": { level: 4 }, "backdrop:rafters": { level: 6 },
-  "backdrop:abovenet": { level: 8 }, "backdrop:lastsecond": { rate: 60 },
+  "backdrop:varsity": { level: 2 }, "backdrop:alpine": { level: 4 }, "backdrop:rafters": { level: 7 },
+  "backdrop:abovenet": { level: 12 }, "backdrop:lastsecond": { rate: 60 },
 };
 export function unlockKeys(frame, backdrop) {
   const f = String(frame || "none"), m = /^neon-([a-z]+)$/.exec(f);
@@ -99,10 +102,29 @@ export const TAGLINES = [
   "none", "chalk", "upsets", "vibes", "fade", "ride", "bracket", "hoops", "saturday",
   "numbers", "homer", "lurker", "rookie", "closer",
 ];
-export const SHOWCASES = ["record", "form", "badges", "bracket", "team", "top5", "potw", "calls"];
+export const SHOWCASES = ["record", "form", "badges", "bracket", "team", "top5", "potw", "calls",
+  // The fan card (Build 1217J): Your next game is open to everyone, the rest
+  // open as a player climbs (SHOWCASE_LEVELS).
+  "next", "dna", "diary", "rivalry", "memories", "scout", "career", "ring"];
 // Every section can be on at once (Build 1216Z): the editor is a list of
 // switches, not five slots.
-export const SHOWCASE_MAX = 8;
+export const SHOWCASE_MAX = 16;
+// Showcases a player unlocks by level (owner, 2026-12-17). The sections that
+// existed before stay open to everyone. Keep in step with app-profile.js.
+export const SHOWCASE_LEVELS = { dna: 30, diary: 50, rivalry: 70, memories: 90, scout: 140, career: 160, ring: 330 };
+// At this level the fan card gets a foil finish.
+export const FOIL_LEVEL = 260;
+export function showcaseOpen(id, level) { return (Number(level) || 0) >= (SHOWCASE_LEVELS[id] || 0); }
+// "Fan since": a year from a list, never typed.
+export const FAN_SINCE_MIN = 1930;
+export function parseFanSince(raw, now = Date.now()) {
+  if (raw === null || raw === "" || raw === undefined) return { ok: true, year: null };
+  const year = Number(raw), max = new Date(now).getUTCFullYear();
+  if (!Number.isInteger(year) || year < FAN_SINCE_MIN || year > max) return { ok: false };
+  return { ok: true, year };
+}
+// Games I'll never forget: up to three of the player's own graded picks.
+export const MEMORIES_MAX = 3;
 // Up to three taglines, picked from TAGLINES (Build 1215G). The first is also
 // kept in the old single `tagline` column for older pages.
 export const TAGLINE_MAX = 3;
@@ -124,6 +146,8 @@ export function parseHometown(country, region) {
 }
 const POTW_RE = /^(ncaaf|ncaam):[A-Za-z0-9_.:-]{1,64}$/;
 export const DEFAULT_SHOWCASES = ["record", "form", "badges"];
+// What a profile that never chose its sections shows (Build 1217J).
+export const NEVER_CHOSEN_SHOWCASES = ["next", "record", "form", "badges"];
 export const PUBLIC_ID_RE = /^[A-Za-z0-9_-]{10}$/;
 const TEAM_RE = /^[A-Za-z0-9 .&'()-]{2,60}$/;
 // Profiles made before the 2027 season starts carry a founder badge.
@@ -174,6 +198,9 @@ export async function ensureProfileSchema(db) {
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS picture_blocked BOOLEAN NOT NULL DEFAULT false");
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS home_country VARCHAR(2)");
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS home_region VARCHAR(2)");
+  // The fan card (Build 1217J).
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS fan_since SMALLINT");
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS memories VARCHAR(260)");
   // One picture a profile: a 256x256 JPEG of ~15-40 KB. Keyed on the public id
   // (it survives sign-in and restores) and deleted with the profile.
   await db.query(`CREATE TABLE IF NOT EXISTS profile_pictures(
@@ -266,6 +293,19 @@ export function parseShowcases(raw) {
   return out;
 }
 
+// "comp:matchId" ids, "|"-separated; null when one is malformed.
+export function parseMemories(raw) {
+  const list = Array.isArray(raw) ? raw : String(raw ?? "").split("|");
+  const out = [];
+  for (const item of list) {
+    const v = String(item ?? "").trim();
+    if (!v) continue;
+    if (!POTW_RE.test(v)) return null;
+    if (!out.includes(v)) out.push(v);
+  }
+  return out.slice(0, MEMORIES_MAX);
+}
+
 export function parseTaglines(raw) {
   const list = Array.isArray(raw) ? raw : String(raw ?? "").split(",");
   const out = [];
@@ -330,6 +370,16 @@ export function parseProfileEdit(body) {
     if (potw && !POTW_RE.test(potw)) return { ok: false, field: "potw", error: "Pick one of your own picks." };
     fields.potw = potw || null;
   }
+  if (body?.fanSince !== undefined) {
+    const since = parseFanSince(body.fanSince);
+    if (!since.ok) return { ok: false, field: "fanSince", error: "Pick a year from the list." };
+    fields.fan_since = since.year;
+  }
+  if (body?.memories !== undefined) {
+    const memories = parseMemories(body.memories);
+    if (!memories) return { ok: false, field: "memories", error: "Pick games from your own graded picks." };
+    fields.memories = memories.join("|");
+  }
   if (body?.homeCountry !== undefined) {
     const home = parseHometown(body.homeCountry, body.homeRegion);
     if (!home.ok) return { ok: false, field: "home", error: "Pick your hometown from the list." };
@@ -365,6 +415,17 @@ export async function saveProfile(db, ownerId, fields) {
     );
     if (!own.rows[0]) return { ok: false, field: "potw", error: "Pick one of your own picks." };
   }
+  // Games to remember must be this player's own graded picks.
+  if (fields.memories) {
+    for (const id of fields.memories.split("|")) {
+      const at = id.indexOf(":");
+      const own = await db.query(
+        "SELECT 1 FROM verified_picks WHERE device_id=$1 AND comp=$2 AND match_id=$3 AND result IS NOT NULL",
+        [ownerId, id.slice(0, at), id.slice(at + 1)]
+      );
+      if (!own.rows[0]) return { ok: false, field: "memories", error: "Pick games from your own graded picks." };
+    }
+  }
   if (fields.name_key) {
     const taken = await db.query(
       "SELECT 1 FROM profiles WHERE name_key=$1 AND owner_id<>$2",
@@ -384,7 +445,9 @@ export async function saveProfile(db, ownerId, fields) {
          potw=CASE WHEN $20::boolean THEN $21 ELSE potw END,
          bio=CASE WHEN $22::boolean THEN $23 ELSE bio END,
          home_country=CASE WHEN $24::boolean THEN $25 ELSE home_country END,
-         home_region=CASE WHEN $24::boolean THEN $26 ELSE home_region END
+         home_region=CASE WHEN $24::boolean THEN $26 ELSE home_region END,
+         fan_since=CASE WHEN $27::boolean THEN $28::smallint ELSE fan_since END,
+         memories=CASE WHEN $29::boolean THEN $30 ELSE memories END
        WHERE owner_id=$1 RETURNING *`,
       [ownerId, fields.display_name, fields.name_key, fields.avatar, fields.frame, fields.backdrop,
         fields.tagline, fields.favorite_team, fields.showcases.join(","), Date.now(),
@@ -394,7 +457,9 @@ export async function saveProfile(db, ownerId, fields) {
         fields.top_teams !== undefined, fields.top_teams ?? null,
         fields.potw !== undefined, fields.potw ?? null,
         fields.bio !== undefined, fields.bio ?? null,
-        fields.home_country !== undefined, fields.home_country ?? null, fields.home_region ?? null]
+        fields.home_country !== undefined, fields.home_country ?? null, fields.home_region ?? null,
+        fields.fan_since !== undefined, fields.fan_since ?? null,
+        fields.memories !== undefined, fields.memories || null]
     );
     return row.rows[0] ? { ok: true, profile: row.rows[0] } : { ok: false, error: "Profile not found." };
   } catch (error) {
@@ -405,14 +470,26 @@ export async function saveProfile(db, ownerId, fields) {
 
 // ---- Level, XP and badges --------------------------------------------------
 // XP rewards playing (10 a pick) and being right (20 more a correct one).
-// Levels are triangular: level L needs 100*L(L+1)/2,
-// so each level asks 100 XP more than the one before -- quick early levels,
-// a long road to the high ones.
+// Every level costs the same 300 XP (Build 1217J; it was triangular before,
+// which made level 30 cost about 2,100 picks). The levels group into class
+// years 30 to 70 levels wide (owner, 2026-12-17: "harder to achieve"); the
+// site never spells the ladder out, players find it as they climb.
+export const XP_PER_LEVEL = 300;
 export function levelFor(xp) {
-  const level = Math.floor((Math.sqrt(1 + (8 * Math.max(0, xp)) / 100) - 1) / 2);
-  const floor = (100 * level * (level + 1)) / 2;
-  const next = (100 * (level + 1) * (level + 2)) / 2;
-  return { level, xp, floor, next };
+  const points = Math.max(0, Number(xp) || 0);
+  const level = Math.floor(points / XP_PER_LEVEL);
+  return { level, xp: points, floor: level * XP_PER_LEVEL, next: (level + 1) * XP_PER_LEVEL };
+}
+// Keep in step with PROFILE_CLASS_YEARS in app-profile.js.
+export const CLASS_YEARS = [
+  ["walkon", 0], ["freshman", 30], ["sophomore", 70], ["junior", 110],
+  ["senior", 160], ["captain", 210], ["allamerican", 260], ["halloffame", 330],
+];
+export function classYear(level) {
+  const n = Number(level) || 0;
+  let id = CLASS_YEARS[0][0];
+  for (const [key, from] of CLASS_YEARS) if (n >= from) id = key;
+  return id;
 }
 
 export function longestRun(hitsInOrder) {
@@ -699,6 +776,139 @@ async function crowdRows(db, owner) {
   }
 }
 
+// ---- Fan card facts (Build 1217J) ---------------------------------------------
+// Each is built from graded pick rows only, so no side shows before kickoff.
+const pickedTeam = row => (row.pick === "h" ? row.home : row.pick === "a" ? row.away : null);
+const MONDAY_MS = ms => {
+  const et = easternDay(ms);
+  // easternDay's week counts Mondays from the epoch; turn it back into a date.
+  return (et.week * 7 + 4) * 86400000;
+};
+
+// What kind of fan: their team, the crowd, the team they read best, home or road.
+export function fanDna(rows, favoriteTeam, crowd = []) {
+  const fav = teamKey(favoriteTeam);
+  const team = { games: 0, backed: 0, hits: 0 };
+  const byTeam = new Map();
+  let home = 0, sided = 0;
+  for (const row of rows) {
+    if (!row.result) continue;
+    const hit = row.result === row.pick;
+    if (row.pick === "h" || row.pick === "a") { sided += 1; if (row.pick === "h") home += 1; }
+    for (const name of [row.home, row.away]) {
+      const key = teamKey(name);
+      if (!key) continue;
+      const t = byTeam.get(key) || { team: name, graded: 0, hits: 0 };
+      t.graded += 1; if (hit) t.hits += 1; byTeam.set(key, t);
+    }
+    if (fav && (teamKey(row.home) === fav || teamKey(row.away) === fav)) {
+      team.games += 1;
+      if (teamKey(pickedTeam(row)) === fav) team.backed += 1;
+      if (hit) team.hits += 1;
+    }
+  }
+  let against = 0, againstHits = 0, crowdGames = 0;
+  for (const row of crowd) {
+    const pickers = Number(row.pickers) || 0, same = Number(row.same) || 0;
+    if (!row.result || pickers < CROWD_MIN) continue;
+    crowdGames += 1;
+    if (same * 2 < pickers) { against += 1; if (row.result === row.pick) againstHits += 1; }
+  }
+  const read = [...byTeam.values()].filter(t => t.graded >= 4)
+    .sort((a, b) => b.hits / b.graded - a.hits / a.graded || b.graded - a.graded)[0] || null;
+  return {
+    team: fav ? team : null,
+    crowd: { games: crowdGames, against, hits: againstHits },
+    best: read,
+    home: { sided, home },
+  };
+}
+
+// The teams a player reads best and worst (three graded games or more).
+export function scoutingReport(rows) {
+  const byTeam = new Map();
+  for (const row of rows) {
+    if (!row.result) continue;
+    const hit = row.result === row.pick;
+    for (const name of [row.home, row.away]) {
+      const key = teamKey(name);
+      if (!key) continue;
+      const t = byTeam.get(key) || { team: name, graded: 0, hits: 0 };
+      t.graded += 1; if (hit) t.hits += 1; byTeam.set(key, t);
+    }
+  }
+  const list = [...byTeam.values()].filter(t => t.graded >= 3);
+  const rate = t => t.hits / t.graded;
+  // A team is read well at half right or better; a blind spot is below half.
+  const best = list.filter(t => rate(t) >= 0.5).sort((a, b) => rate(b) - rate(a) || b.graded - a.graded).slice(0, 2);
+  const worst = [...list].sort((a, b) => rate(a) - rate(b) || b.graded - a.graded)
+    .find(t => rate(t) < 0.5) || null;
+  return best.length || worst ? { best, worst } : null;
+}
+
+// Every season, each sport, newest first.
+export function careerSeasons(rows) {
+  const map = new Map();
+  for (const row of rows) {
+    if (!row.result || !/^ncaa[fm]$/.test(row.comp)) continue;
+    const season = easternDay(row.kickoff).season, key = `${row.comp}:${season}`;
+    const s = map.get(key) || { comp: row.comp, season, graded: 0, hits: 0 };
+    s.graded += 1; if (row.result === row.pick) s.hits += 1; map.set(key, s);
+  }
+  return [...map.values()].sort((a, b) => b.season - a.season || a.comp.localeCompare(b.comp));
+}
+
+// The season diary: the latest season of the sport picked most recently, a
+// week a row (Monday to Sunday), with that week's graded picks.
+export function seasonDiary(rows) {
+  const graded = rows.filter(r => r.result && /^ncaa[fm]$/.test(r.comp));
+  if (!graded.length) return null;
+  const last = graded.reduce((a, b) => (Number(b.kickoff) > Number(a.kickoff) ? b : a));
+  const season = easternDay(last.kickoff).season;
+  const weeks = new Map();
+  for (const row of graded) {
+    if (row.comp !== last.comp || easternDay(row.kickoff).season !== season) continue;
+    const start = MONDAY_MS(row.kickoff);
+    const w = weeks.get(start) || { start, graded: 0, hits: 0, picks: [] };
+    w.graded += 1; if (row.result === row.pick) w.hits += 1;
+    w.picks.push({ home: row.home || null, away: row.away || null, pick: row.pick, result: row.result, kickoff: Number(row.kickoff) || 0 });
+    weeks.set(start, w);
+  }
+  const list = [...weeks.values()].sort((a, b) => a.start - b.start).slice(-30);
+  for (const w of list) w.picks = w.picks.sort((a, b) => a.kickoff - b.kickoff).slice(0, 12);
+  return { comp: last.comp, season, weeks: list };
+}
+
+// The latest graded pick on a game the rival played.
+export function rivalLastGame(rows, rivalTeam) {
+  const key = teamKey(rivalTeam);
+  if (!key) return null;
+  let last = null;
+  for (const row of rows) {
+    if (!row.result || (teamKey(row.home) !== key && teamKey(row.away) !== key)) continue;
+    if (!last || Number(row.kickoff) > Number(last.kickoff)) last = row;
+  }
+  return last ? { home: last.home, away: last.away, pick: last.pick, result: last.result, kickoff: Number(last.kickoff) || 0 } : null;
+}
+
+async function memoryRows(db, owner, memories) {
+  const ids = parseMemories(memories) || [];
+  const out = [];
+  for (const id of ids) {
+    const at = id.indexOf(":");
+    try {
+      const row = (await db.query(
+        "SELECT comp, pick, result, kickoff, home, away FROM verified_picks WHERE device_id=$1 AND comp=$2 AND match_id=$3 AND result IS NOT NULL",
+        [owner, id.slice(0, at), id.slice(at + 1)]
+      )).rows[0];
+      if (row) out.push({ id, comp: row.comp, home: row.home, away: row.away, pick: row.pick, result: row.result, kickoff: Number(row.kickoff) || 0 });
+    } catch (error) {
+      console.error("memory skipped", error?.code || error);
+    }
+  }
+  return out;
+}
+
 // Everything the page shows about one player, from server-held rows only.
 export async function profileStats(db, profile, cfp) {
   const owner = profile.owner_id;
@@ -740,8 +950,15 @@ export async function profileStats(db, profile, cfp) {
     bestRun: longestRun(results),
     bracket, verified, createdAt: Number(profile.created_at),
     rival, potw: pinned,
-    calls: crowdCalls(await crowdRows(db, owner)),
   };
+  const crowd = await crowdRows(db, owner);
+  stats.calls = crowdCalls(crowd);
+  stats.dna = fanDna(ordered.rows, profile.favorite_team, crowd);
+  stats.diary = seasonDiary(ordered.rows);
+  stats.scout = scoutingReport(ordered.rows);
+  stats.career = careerSeasons(ordered.rows);
+  stats.rivalGame = rivalLastGame(ordered.rows, profile.rival_team);
+  stats.memories = await memoryRows(db, owner, profile.memories);
   // Facts and the champion call feed the rules only; they are not published.
   const calledChampion = !!(bracketRow && cfp?.titleWinner && Date.now() >= cfp.lockAt
     && Number(bracketRow.picks.split(",")[10]) === Number(cfp.titleWinner));
@@ -754,6 +971,7 @@ export async function profileStats(db, profile, cfp) {
   // Same formula as the Community list, which has no badges to hand.
   const xp = picks * 10 + hits * 20;
   stats.level = levelFor(xp);
+  stats.classYear = classYear(stats.level.level);
   return stats;
 }
 
@@ -790,7 +1008,15 @@ export function publicProfile(profile, handle, stats, picture = null, own = fals
     homeRegion: profile.home_region || null,
     picture: showPicture ? Number(picture.version) : null,
     ...(own && picture ? { pictureStatus: picture.status } : {}),
-    showcases: parseShowcases(profile.showcases),
+    // A showcase still locked at this level is not shown (a stored one stays
+    // stored and shows once the player reaches it).
+    // A profile still on the column default never chose its sections; it gets
+    // Your next game first (Build 1217J).
+    showcases: (String(profile.showcases ?? "record,form,badges") === "record,form,badges"
+      ? NEVER_CHOSEN_SHOWCASES : parseShowcases(profile.showcases))
+      .filter(id => !stats || showcaseOpen(id, stats.level?.level)),
+    fanSince: profile.fan_since == null ? null : Number(profile.fan_since),
+    memories: parseMemories(profile.memories) || [],
     badgesOff: !!profile.badges_off,
     badgesChosen: profile.badge_pins != null,
     memberSince: Number(profile.created_at),

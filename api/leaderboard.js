@@ -586,10 +586,11 @@ async function ownProfile(db, body) {
 async function pinnablePicks(db, ownerId) {
   try {
     const rows = (await db.query(
-      `SELECT comp, match_id, home, away, kickoff FROM verified_picks
+      `SELECT comp, match_id, home, away, kickoff, result FROM verified_picks
         WHERE device_id=$1 AND home IS NOT NULL AND away IS NOT NULL
         ORDER BY kickoff DESC LIMIT 40`, [ownerId])).rows;
-    return rows.map((r) => ({ value: `${r.comp}:${r.match_id}`, label: `${r.away} at ${r.home}`, kickoff: Number(r.kickoff) || 0 }));
+    // `graded` lets Games I'll never forget offer finished picks only.
+    return rows.map((r) => ({ value: `${r.comp}:${r.match_id}`, label: `${r.away} at ${r.home}`, kickoff: Number(r.kickoff) || 0, graded: r.result != null }));
   } catch (error) {
     console.error("pinnable picks skipped", error?.code || error);
     return [];

@@ -4,6 +4,19 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217J",
+  "tag": "Feature",
+  "title": "Profiles become fan cards",
+  "items": [
+   "Your profile now opens with a fan card in your team's colors: your name, \"<team> fan since <year>\", where you're from, up to three stamps and your description.",
+   "Your level sits on a plate that changes shape and color as you climb. The small level marks around Community change with it.",
+   "Levels are now 300 XP each, so a level means the same at 5 as at 150. Every frame, glow and backdrop you already earned stays yours.",
+   "New showcases: Your next game (with your pick, before kickoff), Fan DNA and a Season diary, week by week.",
+   "More showcases open as you level up. Edit profile shows each locked one with the level that opens it.",
+   "Edit profile adds \"Fan of your team since\", stamps for your card and, once it opens, three graded games you'll never forget."
+  ]
+ },
+ {
   "date": "Build 1217I",
   "tag": "Feature",
   "title": "New ways to earn backdrops",
