@@ -1074,7 +1074,7 @@ function cfpxBoardHTML(r){
   rows.sort((x,y)=>y.points-x.points||y.max-x.max||(x.kind==='model')-(y.kind==='model'));
   let rank=0;
   const list=rows.slice(0,12).map(e=>{if(e.kind!=='model')rank++;
-    return `<li class="cfpxRow${e.kind?' is'+e.kind[0].toUpperCase()+e.kind.slice(1):''}"><span class="cfpxRank">${e.kind==='model'?'—':rank}</span><span class="cfpxWho">${esc(e.handle)}${e.kind==='me'?' <em>You</em>':''}</span><span class="cfpxChampPick" title="${esc(cfpxName(e.champion))}">${teamMark(cfpxName(e.champion),'cfpxLogo')}</span><b class="cfpxNum">${e.points}</b><span class="cfpxNum isMax">${e.max}</span></li>`}).join('');
+    return `<li class="cfpxRow${e.kind?' is'+e.kind[0].toUpperCase()+e.kind.slice(1):''}"><span class="cfpxRank">${e.kind==='model'?'—':rank}</span><span class="cfpxWho">${e.kind!=='model'&&typeof profileNameLink==='function'?profileNameLink(e.name||e.handle,e.pid):esc(e.name||e.handle)}${e.kind==='me'?' <em>You</em>':''}</span><span class="cfpxChampPick" title="${esc(cfpxName(e.champion))}">${teamMark(cfpxName(e.champion),'cfpxLogo')}</span><b class="cfpxNum">${e.points}</b><span class="cfpxNum isMax">${e.max}</span></li>`}).join('');
   const count=b?.count||0,champs=b?.champions||{},total=Object.values(champs).reduce((x,y)=>x+y,0);
   const champList=Object.entries(champs).map(([s,n])=>[Number(s),n]).sort((x,y)=>y[1]-x[1]||x[0]-y[0]).slice(0,6);
   const top=champList.length?champList[0][1]:1;

@@ -4631,3 +4631,11 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 .collegeConferenceTable .ratingCol{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .confScroll .collegeConferenceTable th.ratingCol,.confScroll .collegeConferenceTable td.ratingCol{width:11%}
 .collegeConferenceTable th:nth-child(2),.collegeConferenceTable td:nth-child(2){width:auto}
+/* Your team readability (owner, 2026-12-16: "hard to read"): its labels,
+   percentages and secondary lines were 9.7-11px in the dim grey. Scoped to
+   this block; the type scale itself is unchanged. */
+#view-home .homeYourTeam .homeStakesHead em,#view-home .homeYourTeam .homeStakesHead small,#view-home .homeYourTeam .homeYourTile span{font-size:var(--fs-xs)}
+#view-home .homeYourTeam .homeYourTile small{font-size:var(--fs-sm);color:var(--faint)}
+#view-home .homeYourTeam .homeStakesGame li small{font-size:var(--fs-sm);color:var(--faint)}
+#view-home .homeYourTeam .homeStakesGame li strong{font-size:var(--fs-lg)}
+#view-home .homeYourTeam .homeStakesWhy{font-size:var(--fs-md);color:var(--body);line-height:1.5}
