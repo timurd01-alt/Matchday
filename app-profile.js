@@ -594,13 +594,15 @@ function renderProfile(fromFetch){
   const stamps=profileTaglineList(p);
   const sinceLine=p.team?`<b>${esc(p.team)} fan</b>${p.fanSince||hometown?` <span>${[p.fanSince?`since ${esc(String(p.fanSince))}`:'',hometown?esc(hometown):''].filter(Boolean).join(' · ')}</span>`:''}`
     :[p.fanSince?`<b>Fan since ${esc(String(p.fanSince))}</b>`:'',hometown?`<span>${esc(hometown)}</span>`:''].filter(Boolean).join(' <span>·</span> ');
+  // Account actions sit in a bar above the card, not on it (owner, 2026-12-17).
+  const barInner=`${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All players</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.bio?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear description</button>`:''}`:''}</div>`}`;
+  if(barInner.trim())h+=`<div class="profBar">${barInner}</div>`;
   h+=`<header class="profHead profCard${(lvl.level||0)>=PROFILE_FOIL_LEVEL?' foil':''}"${cardColor?` style="--card:${esc(cardColor.bg)}"`:''}${p.team?` data-mark="${esc(p.team)}"`:''}>${profileAvatarHTML(p,'xl')}
     <div class="profWho">${profileRoleTag(p)}<h2 class="profName">${esc(p.name)}</h2>
       ${sinceLine?`<p class="profSince">${sinceLine}</p>`:''}
       ${stamps.length?`<p class="profStamps">${stamps.map((id,i)=>`<span class="profStamp${i===1?' lime':''}">${esc(PROFILE_TAGLINES[id])}</span>`).join('')}</p>`:''}
       ${p.bio?`<p class="profBio">${esc(p.bio)}</p>`:''}</div>
-    <div class="profLevelBox">${profilePlateHTML(lvl)}
-      ${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All players</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.bio?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear description</button>`:''}`:''}</div>`}</div>
+    <div class="profLevelBox">${profilePlateHTML(lvl)}</div>
   </header>`;
   if(editing)h+=profileEditorHTML(p0);
   else if(recovering)h+=profileRecoveryHTML();
@@ -626,17 +628,20 @@ function renderProfile(fromFetch){
     const active=st.lastPick&&Date.now()-st.lastPick<86400000;
     h+=`<div class="profCols"><div class="profMain">${cases}${mine?caseModelsSoon():''}</div>
       <aside class="profSide">
+        <div class="profRow stats"><h3 class="profRowHead">Pick stats</h3>
         <p class="profStatus${active?' on':''}">${active?'Active today':esc(profileAgo(st.lastPick))}</p>
-        ${p0.badgesOff||(p0.badgesChosen&&!sideShown.length)?'':`<div class="profSideBlock"><h3>Badges <b>${(st.badges||[]).filter(id=>PROFILE_BADGES[id]).length}</b></h3>${badgeIcons?`<div class="profSideBadges">${badgeIcons}</div>`:'<p class="profEmpty">None yet</p>'}</div>`}
         <dl class="profCounts">
           <div><dt>Picks</dt><dd>${st.picks||0}</dd></div>
           <div><dt>Right</dt><dd class="win">${st.hits||0}</dd></div>
           <div><dt>Hit rate</dt><dd class="win">${profilePct(st.hits,st.graded)}</dd></div>
           <div><dt>Best run</dt><dd>${st.bestRun||0}</dd></div>
-        </dl>
-        <div class="profSideBlock"><h3>By sport</h3>${[['ncaaf','Football'],['ncaam','Basketball']].map(([k,label])=>{const x=st.bySport?.[k]||{};const pct=x.graded?Math.round(x.hits/x.graded*100):0;return `<div class="profSport"><span>${label}</span><b>${profileRecord(x)}</b><i><em style="width:${pct}%"></em></i></div>`}).join('')}</div>
+        </dl></div>
+        ${p0.badgesOff||(p0.badgesChosen&&!sideShown.length)?'':`<div class="profRow trophies"><div class="profSideBlock"><h3>Trophies <b>${(st.badges||[]).filter(id=>PROFILE_BADGES[id]).length}</b></h3>${badgeIcons?`<div class="profSideBadges">${badgeIcons}</div>`:'<p class="profEmpty">None yet</p>'}</div></div>`}
+        <div class="profRow"><div class="profSideBlock"><h3>By sport</h3>${[['ncaaf','Football'],['ncaam','Basketball']].map(([k,label])=>{const x=st.bySport?.[k]||{};const pct=x.graded?Math.round(x.hits/x.graded*100):0;return `<div class="profSport"><span>${label}</span><b>${profileRecord(x)}</b><i><em style="width:${pct}%"></em></i></div>`}).join('')}</div></div>
+        ${(p.team&&!shown.includes('team'))||p.rival?`<div class="profRow teams"><h3 class="profRowHead">Teams</h3>`:''}
         ${p.team&&!shown.includes('team')?`<button type="button" class="profSideTeam" onclick="openTeamPage(${esc(JSON.stringify(p.team))})">${teamMark(p.team,'profTeamMark')}<span><small>Favorite team</small><b>${esc(p.team)}</b></span></button>`:''}
         ${p.rival?`<button type="button" class="profSideTeam rival" onclick="openTeamPage(${esc(JSON.stringify(p.rival))})">${teamMark(p.rival,'profTeamMark')}<span><small>Rival</small><b>${esc(p.rival)}</b></span></button>`:''}
+        ${(p.team&&!shown.includes('team'))||p.rival?'</div>':''}
         <div class="profSideLinks">${mine?`<button type="button" class="profSideLink" onclick="setView('community')">Pick 'Em <span aria-hidden="true">→</span></button>`:''}
         <button type="button" class="profSideLink" onclick="setView('players')">Players <span aria-hidden="true">→</span></button></div>
       </aside></div>`;
@@ -658,7 +663,9 @@ function balanceProfileColumns(host,p,st,mine){
   if(!main||!side||getComputedStyle(host.querySelector('.profCols')).gridTemplateColumns.split(' ').length<2)return;
   const chosen=new Set(p.showcases&&p.showcases.length?p.showcases:['record','form','badges']);
   const html={record:()=>caseRecord(st),badges:()=>caseBadges(st),form:()=>caseForm(st),bracket:()=>caseBracket(st,mine)};
-  const sideContent=()=>[...side.children].reduce((sum,el)=>sum+el.getBoundingClientRect().height,0)+16*(side.children.length-1)+32;
+  // Measured from the sidebar's own edges: its rows use display:contents on
+  // wide screens, so their boxes have no height of their own.
+  const sideContent=()=>side.lastElementChild.getBoundingClientRect().bottom-side.getBoundingClientRect().top+16;
   const mainContent=()=>[...main.children].reduce((sum,el)=>sum+el.getBoundingClientRect().height,0)+14*(main.children.length-1);
   // The other way round, the coming-soon card may move into the sidebar --
   // kept there only if the columns end up closer than before.
@@ -944,7 +951,7 @@ function profileBadgeTiles(base,full){
 }
 function profileBadgePicker(base){
   const e=PROFILE_EDIT,chosen=e.badges||[];
-  return `<div class="profField profBadgePick"><span>Badges</span>
+  return `<div class="profField profBadgePick"><span>Trophies</span>
     <div class="profBadgeBar"><label class="profSwitch"><input id="profBadgesOn" type="checkbox"${e.badgesOff?'':' checked'} onchange="profileEditBadgesOn(this.checked)"><i aria-hidden="true"></i>Show badges on my profile</label>
       <span class="profBadgeCount"><b>${chosen.length} / ${PROFILE_BADGE_MAX}</b> chosen</span>
       <button type="button" class="profBadgeClear gamesTextLink" onclick="profileEditBadgesClear()">Clear all</button></div>

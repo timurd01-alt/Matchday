@@ -221,6 +221,10 @@ button.profBadge{font:inherit;cursor:pointer}
 .profSideTeam small{font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
 .profSideLink{display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font-family:var(--display);font-size:var(--fs-xl);cursor:pointer;text-align:left}
 .profSideLinks{margin-top:auto;display:grid;gap:10px}
+/* Sidebar rows (1217M): one box each under the main column; on wide screens
+   they add nothing, so the sidebar reads as before. */
+.profRow{display:contents}
+.profRowHead{display:none}
 .profSport{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin-top:8px}
 .profSport span{font-size:var(--fs-sm);color:var(--faint)}
 .profSport b{font:var(--fw-bold) var(--fs-sm)/1 var(--mono)}
@@ -278,21 +282,29 @@ button.profBadge{font:inherit;cursor:pointer}
   .profHead{grid-template-columns:auto minmax(0,1fr)}
   .profLevelBox{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
   .profCols{grid-template-columns:minmax(0,1fr)}
-  /* Under the main column the sidebar is three even columns (1217L): the
-     status line across the top, then badges / counts / by sport, then the
-     team, rival and links -- the auto-fit grid left the status alone in a
-     cell and gaps under the short items. */
-  .profSide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:16px 20px}
-  .profSide>.profStatus{grid-column:1/-1}
-  .profSide>.profCase{grid-column:1/-1}
-  .profSideLinks{margin-top:0}
+  /* Under the main column the sidebar becomes separate rows, each a panel
+     like a showcase (owner, 2026-12-17: "individual rows of showcase, not
+     all in one"): pick stats, trophies, by sport, teams, then the links. */
+  .profSide{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0;background:none;border:0}
+  .profRow{display:block;background:rgba(12,17,24,.88);border:1px solid rgba(255,255,255,.06);border-radius:6px;overflow:hidden;padding:0 14px 14px}
+  .profRowHead,.profRow .profSideBlock h3{display:flex;align-items:center;margin:0 -14px 12px;padding:10px 14px;font:var(--fw-bold) var(--fs-xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--signal);background:linear-gradient(90deg,rgba(180,214,44,.18),rgba(180,214,44,.02) 70%)}
+  .profRow .profSideBlock h3 b{font-size:inherit;color:var(--text)}
+  /* The Trophy case showcase already sits above: no second trophy row. */
+  .profCols:has(.profMain .profCase.badges) .profRow.trophies{display:none}
+  .profRow.stats{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .profRow.stats .profRowHead{margin-bottom:0}
+  .profRow .profStatus{font-size:var(--fs-xl)}
+  .profRow .profCounts{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .profRow .profSport:first-of-type{margin-top:0}
+  .profRow.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .profRow.teams .profRowHead{grid-column:1/-1;margin-bottom:2px}
+  .profSideLinks{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .profSideLink{padding:12px 14px;border:1px solid rgba(255,255,255,.06);border-radius:6px;background:rgba(12,17,24,.88)}
   .profEditGrid{grid-template-columns:minmax(0,1fr)}
 }
-@media (max-width:760px){
-  .profSide{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 @media (max-width:640px){
-  .profSide{grid-template-columns:minmax(0,1fr)}
+  .profRow .profCounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profRow.teams,.profSideLinks{grid-template-columns:minmax(0,1fr)}
   .profAv{--av:96px;padding:4px}
   .profName{font-size:var(--fs-3xl)}
   .profLevelBox{grid-template-columns:minmax(0,1fr)}
@@ -627,7 +639,14 @@ button.profBadge{font:inherit;cursor:pointer}
 .profSectionLvl{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.06em;color:var(--bg);background:var(--signal);border-radius:3px;padding:3px 6px}
 
 @media (max-width:1100px){
-  .profCard .profLevelBox{grid-template-columns:minmax(0,1fr) auto}
+  /* The plate stays on the card's right while there is room (1217M): with
+     the buttons gone from the card it would otherwise stretch, empty. */
+  .profCard{grid-template-columns:auto minmax(0,1fr) auto}
+  .profCard .profLevelBox{grid-column:auto;grid-template-columns:auto}
+}
+@media (max-width:760px){
+  .profCard{grid-template-columns:auto minmax(0,1fr)}
+  .profCard .profLevelBox{grid-column:1/-1}
 }
 @media (max-width:640px){
   .profDna{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -656,3 +675,7 @@ button.profBadge{font:inherit;cursor:pointer}
 .profTip b{color:var(--text)!important;font-size:var(--fs-sm);line-height:1.2}
 .profTip small{color:var(--faint)!important;font-size:var(--fs-2xs);line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.profTip{transition:none}}
+
+/* Account actions above the fan card (1217M). */
+.profBar{display:flex;justify-content:flex-end}
+.profBar .profBtns{justify-content:flex-end}
