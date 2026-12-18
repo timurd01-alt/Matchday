@@ -409,7 +409,8 @@ function renderTalk(fromFetch){
       if(TALK_SORT==='open')shown=shown.filter(t=>t.kind==='open'||mine?.stances?.[t.id]==null);
       if(TALK_SORT==='fans')shown=shown.filter(t=>t.starter);
       shown=shown.slice().sort(TALK_SORT==='new'?(a,b)=>b.createdAt-a.createdAt:(a,b)=>b.activityAt-a.activityAt);
-      if(tags.length>1)h+=`<div class="talkChips talkTags">${[['','All tags'],...tags.map(x=>[x,x])].map(([k,l])=>`<button type="button" class="talkChip${TALK_TAG===k?' on':''}" aria-pressed="${TALK_TAG===k}" data-t="${esc(k)}" onclick="TALK_TAG=this.dataset.t;talkRedraw()">${esc(l)}</button>`).join('')}</div>`;
+      // Tags filter within a category; under Everything they would be a wall of chips.
+      if(tags.length>1&&TALK_BOARD!=='all'&&TALK_BOARD!=='saved')h+=`<div class="talkChips talkTags">${[['','All tags'],...tags.map(x=>[x,x])].map(([k,l])=>`<button type="button" class="talkChip${TALK_TAG===k?' on':''}" aria-pressed="${TALK_TAG===k}" data-t="${esc(k)}" onclick="TALK_TAG=this.dataset.t;talkRedraw()">${esc(l)}</button>`).join('')}</div>`;
       h+=shown.length?`<div class="talkList">${shown.map(talkTopicRow).join('')}</div>`:`<div class="empty">${TALK_SORT==='open'?"You've answered everything here.":TALK_SORT==='fans'?'No fan topics here yet. Be the first.':'Nothing here yet. Start a topic.'}</div>`;
     }
   }

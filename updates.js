@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217S",
+  "tag": "Community",
+  "title": "Talk: tags show inside a category",
+  "items": [
+   "Talk's tag filters now appear once you pick a category, instead of every tag filling the top of Everything."
+  ]
+ },
+ {
   "date": "Build 1217R",
   "tag": "Community",
   "title": "Talk: debate anything in college sports, one tap at a time",
