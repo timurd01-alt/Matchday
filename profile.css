@@ -849,3 +849,11 @@ button.profBadge{font:inherit;cursor:pointer}
 .profCase.pinned .profNgYou .profRes{font-size:var(--fs-md);padding:6px 12px}
 .profPinEmpty{display:grid;justify-items:start;gap:12px}
 .profPinEmpty .profEmpty{margin:0}
+
+/* Smooth scrolling (1217R). The backdrop is painted once into its own layer
+   and the spinning frame turns on its own layer, so scrolling never repaints
+   the stars or the glow; animations pause while the card is off screen. */
+.prof:not(:has(.profSheetBack)){contain:paint;transform:translateZ(0)}
+.pf-neon{isolation:isolate}
+.pf-neon::before{will-change:transform}
+.prof.offscreen .pf-neon::before,.prof.offscreen .pf-holo{animation-play-state:paused}

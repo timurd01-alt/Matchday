@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217V",
+  "tag": "Profiles",
+  "title": "Profiles: smoother scrolling",
+  "items": [
+   "The profile scrolls more smoothly: the backdrop is drawn once instead of being redrawn as you scroll.",
+   "Animated frames and plates pause while your card is off screen and pick up again when you scroll back."
+  ]
+ },
+ {
   "date": "Build 1217U",
   "tag": "Community",
   "title": "Talk: Popular topics",
