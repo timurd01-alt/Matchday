@@ -5035,8 +5035,11 @@ button.ysBoard:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 /* Talk topic cards: the open link was a boxed button heavier than the
    question itself. It is a plain link now, level with Save and the count. */
 .talkTopic .talkTopicFoot .gamesTextLink{min-height:44px;padding:0 2px!important;background:none!important;border:0!important;border-radius:0!important;font:var(--fw-bold) var(--fs-sm)/1 var(--mono)!important}
-.talkTopic .talkTopicFoot .gamesTextLink::after{content:"\2192";margin-left:6px}
 .talkTopic .talkTopicFoot .gamesTextLink:hover{background:none!important;color:var(--text)!important}
 .talkTopic .talkQ{margin:8px 0 0}
 .talkTopic .talkTopicFoot{margin-top:6px}
-.talkTopic.compact>.talkMeta,.talkTopic>.talkMeta{margin-top:4px;color:var(--faint)}
+.talkTopic>.talkMeta{margin-top:4px;color:var(--faint)}
+/* One row on wide screens: the hint and the foot share the same top margin and
+   line height, so their centres line up (1218D). */
+.talkTopic.compact>.talkMeta,.talkTopic.compact>.talkTopicFoot{margin-top:6px}
+.talkTopic.compact>.talkMeta{line-height:1.3}

@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1218D",
+  "tag": "Fix",
+  "title": "Talk cards: the bottom row lines up",
+  "items": [
+   "On wide screens the hint under a Talk question now sits level with the takes count, Save and Takes, instead of a couple of pixels higher.",
+   "The arrow after Takes is gone: it sat below the text line."
+  ]
+ },
+ {
   "date": "Build 1218C",
   "tag": "Design",
   "title": "Phones: a smaller More menu, a cleaner top bar and Talk cards",
