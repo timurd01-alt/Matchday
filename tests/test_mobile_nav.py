@@ -67,13 +67,14 @@ class MobileNavigationTests(unittest.TestCase):
         self.assertEqual(shared["news"], ["news", "learn"])
         for sec in ("teams", "score", "bracket"):
             self.assertEqual(shared[sec], [sec])
-        # One Community button (owner, 2026-12-14): the players directory
-        # first, then Pick 'Em and profiles as tabs (1211Q put them together).
-        self.assertEqual(shared["community"], ["players", "community", "profile"])
+        # One Community button (owner, 2026-12-14). Since 1217Q it opens on
+        # Talk (debates and what's happening, one page, owner's pick of
+        # 2026-12-17), then Pick 'Em, Players and profiles.
+        self.assertEqual(shared["community"], ["talk", "community", "players", "profile"])
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         self.assertIn("const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],"
                       "groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],"
-                      "bracket:['bracket'],community:['players','community','profile']};", core)
+                      "bracket:['bracket'],community:['talk','community','players','profile']};", core)
         # the old public names still resolve, so bookmarks keep working
         self.assertIn("games:'matches'", core)
         self.assertIn("rankings:'groups'", core)

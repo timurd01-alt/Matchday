@@ -15,6 +15,7 @@
 
 import crypto from "node:crypto";
 import { checkName, nameKey, isOffensive, NAME_MAX, checkBio, BIO_MAX } from "./_names.js";
+import { debateRecordFor } from "./_debates.js";
 
 export const AVATARS = [
   "mono-lime", "mono-sky", "mono-coral", "mono-violet", "mono-gold", "mono-mint",
@@ -105,10 +106,12 @@ export const TAGLINES = [
 export const SHOWCASES = ["record", "form", "badges", "bracket", "team", "top5", "potw", "calls",
   // The fan card (Build 1217J): Your next game is open to everyone, the rest
   // open as a player climbs (SHOWCASE_LEVELS).
-  "next", "dna", "diary", "rivalry", "memories", "scout", "career", "ring"];
+  "next", "dna", "diary", "rivalry", "memories", "scout", "career", "ring",
+  // Debate record (Build 1217Q), open to everyone.
+  "debates"];
 // Every section can be on at once (Build 1216Z): the editor is a list of
 // switches, not five slots.
-export const SHOWCASE_MAX = 16;
+export const SHOWCASE_MAX = 17;
 // Showcases a player unlocks by level (owner, 2026-12-17). The sections that
 // existed before stay open to everyone. Keep in step with app-profile.js.
 // Your next game, Fan DNA and the season are the profile itself and open
@@ -961,6 +964,7 @@ export async function profileStats(db, profile, cfp) {
   stats.career = careerSeasons(ordered.rows);
   stats.rivalGame = rivalLastGame(ordered.rows, profile.rival_team);
   stats.memories = await memoryRows(db, owner, profile.memories);
+  stats.debate = await debateRecordFor(db, owner);
   // Facts and the champion call feed the rules only; they are not published.
   const calledChampion = !!(bracketRow && cfp?.titleWinner && Date.now() >= cfp.lockAt
     && Number(bracketRow.picks.split(",")[10]) === Number(cfp.titleWinner));

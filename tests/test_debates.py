@@ -1,0 +1,211 @@
+"""Talk (Build 1217Q): community debates answered in one tap.
+
+The owner's direction of 2026-12-17 (docs/research/2026-12-17-matchday-debates.md):
+topics, not game calls; a fan can take part without typing; every answer
+produces something (the split, the split by fanbase); no DMs. These tests pin
+the rules a refactor could quietly break: an answer is only ever shown inside a
+count, a fanbase group needs ten fans, every typed word is checked, and a
+fan's rows leave with them.
+"""
+import json
+import pathlib
+import re
+import shutil
+import subprocess
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DEBATES = (ROOT / "api" / "_debates.js").read_text(encoding="utf-8")
+BOARD = (ROOT / "api" / "leaderboard.js").read_text(encoding="utf-8")
+ACCOUNTS = (ROOT / "api" / "_accounts.js").read_text(encoding="utf-8")
+PROFILES = (ROOT / "api" / "_profiles.js").read_text(encoding="utf-8")
+CLIENT = (ROOT / "app-debates.js").read_text(encoding="utf-8")
+INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
+
+
+def section(text, start, end):
+    return text[text.index(start):text.index(end, text.index(start))]
+
+
+def js_object(name, text):
+    """The string-array object literal `name` as a Python dict."""
+    body = section(text, name, "};")
+    return {key: re.findall(r'"([^"]*)"|\'([^\']*)\'', value)
+            for key, value in re.findall(r"(\w+):\s*\[([^\]]*)\]", body)}
+
+
+class FormatTests(unittest.TestCase):
+    def test_preset_answers_read_the_same_on_server_and_page(self):
+        formats = section(DEBATES, "export const FORMATS", "};")
+        server = {k: re.findall(r'"([^"]+)"', v) for k, v in re.findall(r"(\w+): \{ kind: \"sides\", sides: \[([^\]]*)\]", formats)}
+        client = {k: [a or b for a, b in v] for k, v in js_object("const TALK_PRESETS", CLIENT).items()}
+        self.assertTrue(client)
+        self.assertEqual(server, client)
+
+    def test_every_format_has_a_label_on_the_page(self):
+        formats = set(re.findall(r"^  (\w+): \{ kind:", DEBATES, re.M))
+        labels = set(re.findall(r"(\w+):'", section(CLIENT, "const TALK_FORMATS", "};")))
+        self.assertEqual(formats, labels)
+
+    def test_categories_match_the_page(self):
+        boards = set(re.findall(r'"(\w+)"', section(DEBATES, "export const BOARDS", ";")))
+        labels = set(re.findall(r"(\w+):'", section(CLIENT, "const TALK_BOARD_LABELS", "};")))
+        self.assertEqual(boards, labels)
+
+    def test_seeds_use_known_formats_categories_and_tags(self):
+        formats = set(re.findall(r"^  (\w+): \{ kind:", DEBATES, re.M))
+        boards = set(re.findall(r'"(\w+)"', section(DEBATES, "export const BOARDS", ";")))
+        common = js_object("const COMMON_TAGS", DEBATES)
+        sport = js_object("const SPORT_TAGS", DEBATES)
+        seeds = section(DEBATES, "const SEEDS = [", "\n];")
+        rows = re.findall(r'\["(ncaa[fm])", "(\w+)", "(\w+)", "([^"]+)", (null|\[[^\]]*\]), \[([^\]]*)\]\]', seeds)
+        self.assertGreaterEqual(len(rows), 30)
+        questions = set()
+        for comp, board, fmt, question, sides, tags in rows:
+            with self.subTest(question=question):
+                self.assertIn(board, boards)
+                self.assertIn(fmt, formats)
+                self.assertNotIn((comp, question), questions)
+                questions.add((comp, question))
+                allowed = [a or b for a, b in (sport[comp] if board == "sport" else common[board])]
+                for tag in json.loads(f"[{tags}]"):
+                    self.assertIn(tag, allowed)
+                if fmt == "poll":
+                    self.assertTrue(2 <= len(json.loads(sides)) <= 4)
+                self.assertLessEqual(len(question), 120)
+
+    def test_a_discussion_takes_no_vote(self):
+        self.assertIn('if (topic.kind === "open") return null;', DEBATES)
+        self.assertIn('if (topic.kind === "open") return { status: 409, payload: { ok: false, error: "A discussion has no vote." } };', BOARD)
+
+
+class PrivacyTests(unittest.TestCase):
+    def test_the_split_stays_hidden_until_you_answer(self):
+        view = section(BOARD, "async function topicView", "async function startTopic")
+        self.assertIn("split: mine || founder ? split : (split ? { n: split.n } : null),", view)
+
+    def test_the_topic_list_carries_counts_only(self):
+        topics = section(BOARD, "async function debateTopics", "async function debateMine")
+        self.assertNotIn("SELECT s.side", topics)
+        self.assertIn("COUNT(*) FROM debate_stances", topics)
+
+    def test_the_feed_never_lists_answers(self):
+        feed = section(BOARD, "async function debateFeed", "\n}\n")
+        self.assertNotIn("debate_stances", feed)
+
+    def test_a_fanbase_shows_only_with_ten_fans(self):
+        self.assertIn("export const FANBASE_MIN = 10;", DEBATES)
+        self.assertIn(".filter(g => g.n >= FANBASE_MIN)", DEBATES)
+        self.assertIn("TALK_FANBASE_MIN=10", CLIENT)
+
+    def test_fanbases_come_after_an_answer(self):
+        counts = section(BOARD, "async function topicCounts", "\n}\n")
+        self.assertIn('const fanbases = mine && topic.kind === "sides" ?', counts)
+
+    def test_no_owner_id_reaches_the_page(self):
+        for name in ("debateTopics", "debateMine", "topicView", "debateFeed", "debateQueue"):
+            body = section(BOARD, f"async function {name}", "\n}\n")
+            self.assertNotRegex(body, r"\bowner_id:\s", name)
+            self.assertNotIn("ownerId:", body.replace("ownerId: owner", ""), name)
+
+
+class TypedTextTests(unittest.TestCase):
+    def test_every_typed_field_is_checked(self):
+        parse = section(DEBATES, "export function parseTopic", "\n}\n")
+        self.assertIn("checkText(body?.question", parse)
+        self.assertIn("checkText(side, { min: 1, max: SIDE_MAX", parse)
+        take = section(BOARD, "async function postTake", "\n}\n")
+        self.assertIn("checkText(body?.body", take)
+
+    def test_teams_and_tags_come_from_lists(self):
+        self.assertIn("allowed.includes(tag)", DEBATES)
+        self.assertIn("isOffensive(team)", DEBATES)
+
+    def test_writing_can_be_switched_off_per_profile(self):
+        self.assertIn("ADD COLUMN IF NOT EXISTS debate_blocked", DEBATES)
+        self.assertEqual(BOARD.count("profile?.debate_blocked"), 2)
+
+    def test_reports_hide_a_take(self):
+        self.assertIn("export const TRUSTED_AFTER = 3, REPORTS_TO_HIDE = 3;", DEBATES)
+        self.assertIn("if (reports >= REPORTS_TO_HIDE || await isFounder(db, owner))", BOARD)
+
+    def test_any_fan_can_start_a_topic(self):
+        # Fans start most topics (owner, 2026-12-17): no Pick 'Em requirement.
+        start = section(BOARD, "async function startTopic", "\n}\n")
+        self.assertNotIn("verified_picks", start)
+        self.assertIn("86400000, 3)", start)
+
+    def test_new_starters_are_reviewed(self):
+        self.assertIn('const status = founder || approved >= TRUSTED_AFTER ? "live" : "pending";', BOARD)
+
+    def test_text_checks_refuse_links_and_phones(self):
+        names = (ROOT / "api" / "_names.js").read_text(encoding="utf-8")
+        check = section(names, "export function checkText", "\n}\n")
+        self.assertIn('text.includes("@") || LINK_RE.test(text)', check)
+        self.assertIn("TEXT_PHONE_RE.test(text)", check)
+
+
+class OwnershipTests(unittest.TestCase):
+    def test_debates_leave_with_a_deleted_account(self):
+        self.assertIn("await eraseDebateOwner(db, ownerKey);", ACCOUNTS)
+        erase = section(DEBATES, "export async function eraseDebateOwner", "\n}\n")
+        for table in ("debate_marks", "debate_takes", "debate_stances", "debate_saves"):
+            self.assertIn(f"DELETE FROM {table}", erase)
+        self.assertIn("UPDATE debate_topics SET owner_id=NULL", erase)
+
+    def test_a_dormant_guests_debates_go_too(self):
+        self.assertIn("UNION SELECT owner_id FROM debate_marks UNION SELECT owner_id FROM debate_saves) d", ACCOUNTS)
+
+    def test_debates_follow_a_sign_in_or_a_restore(self):
+        self.assertIn("await moveDebateOwner(db, ownerKey, deviceId);", ACCOUNTS)
+
+    def test_the_schema_is_created_with_the_rest(self):
+        self.assertIn("await ensureDebateSchema(db);", ACCOUNTS)
+
+    def test_reading_your_own_answers_spends_no_write_allowance(self):
+        own = BOARD[BOARD.index("export const OWN_READS"):][:200]
+        for action in ("debate-mine", "debate-topic", "debate-queue"):
+            self.assertIn(f'"{action}"', own)
+
+
+class PageTests(unittest.TestCase):
+    def test_the_bundle_is_loaded_and_published(self):
+        self.assertIn("'app-debates.js'", INDEX)
+        for workflow in ("deploy.yml", "publish-snapshot.yml"):
+            text = (ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
+            self.assertIn("app-debates.js", text, workflow)
+
+    def test_talk_is_one_page_with_a_renderer(self):
+        self.assertIn('<div class="view" id="view-talk"></div>', INDEX)
+        self.assertNotIn('id="view-feed"', INDEX)
+        self.assertNotIn('id="view-debates"', INDEX)
+        panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8", errors="replace")
+        self.assertIn("talk:()=>window.renderTalk?.(),", panels)
+
+    def test_the_profile_offers_talk(self):
+        self.assertIn('"debates"];', PROFILES)
+        self.assertIn("stats.debate = await debateRecordFor(db, owner);", PROFILES)
+        profile = (ROOT / "app-profile.js").read_text(encoding="utf-8")
+        self.assertIn("k==='debates'?caseDebates(st,mine)", profile)
+
+    def test_no_betting_words(self):
+        for word in ("wager", "stake", "odds", "spread", "bet ", "price", "parlay"):
+            self.assertNotIn(word, CLIENT.lower(), word)
+
+
+class ServerSyntaxTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_api_modules_parse(self):
+        for path in sorted((ROOT / "api").glob("*.js")):
+            with self.subTest(module=path.name):
+                result = subprocess.run(["node", "--check", str(path)], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_the_page_script_parses(self):
+        result = subprocess.run(["node", "--check", str(ROOT / "app-debates.js")], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
