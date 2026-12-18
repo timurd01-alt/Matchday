@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1218B",
+  "tag": "Profiles",
+  "title": "Profiles: make yours private",
+  "items": [
+   "Edit profile has a Private profile switch at the bottom.",
+   "When it's on, you're left off the Players list, and anyone who opens your profile sees only your name and picture: no team, description, picks, level or trophies.",
+   "Your own profile shows a Private tag so you know it's on. Your name still appears where you play, such as the Pick 'Em board and Talk."
+  ]
+ },
+ {
   "date": "Build 1218A",
   "tag": "Community",
   "title": "Talk: a stop covers the device too",

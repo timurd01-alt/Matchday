@@ -20,7 +20,7 @@ import {
 import crypto from "node:crypto";
 import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_bracket.js";
 import {
-  PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, levelFor, roleFor,
+  PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, privateProfile, levelFor, roleFor,
   storeMissingBadges, cleanJpeg, pictureRow,
   lockedReason, unlockKeys,
 } from "./_profiles.js";
@@ -1301,6 +1301,7 @@ async function viewProfile(db, pid) {
     [pid]
   )).rows[0];
   if (!row) return { status: 404, payload: { ok: false, error: "profile not found" } };
+  if (row.is_private) return { status: 200, payload: { ok: true, profile: privateProfile(row, collegeHandle(row.account_handle || row.handle), await pictureRow(db, pid)) } };
   const stats = await profileStats(db, row, await cfpForProfiles());
   return { status: 200, payload: { ok: true, profile: publicProfile(row, collegeHandle(row.account_handle || row.handle), stats, await pictureRow(db, pid)) } };
 }
@@ -1320,7 +1321,7 @@ async function players(db) {
               COUNT(*) FILTER (WHERE result=pick) AS hits
        FROM verified_picks WHERE comp IN ('ncaaf','ncaam') GROUP BY device_id
      ) s ON s.device_id = p.owner_id
-     WHERE COALESCE(s.picks,0) > 0 OR p.display_name IS NOT NULL
+     WHERE (COALESCE(s.picks,0) > 0 OR p.display_name IS NOT NULL) AND NOT p.is_private
      ORDER BY COALESCE(s.picks,0)*10 + COALESCE(s.hits,0)*20 DESC, p.created_at ASC
      LIMIT 200`
   );

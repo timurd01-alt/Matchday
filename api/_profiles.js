@@ -192,6 +192,9 @@ export async function ensureProfileSchema(db) {
   // an empty list or badges_off hides the badge case.
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS badge_pins VARCHAR(400)");
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS badges_off BOOLEAN NOT NULL DEFAULT false");
+  // A private profile (Build 1218B): hidden from Players and shown to others
+  // as a name and avatar only.
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_private BOOLEAN NOT NULL DEFAULT false");
   // The team-banner profile (Build 1215G): more taglines, a rival, a top five
   // and a pinned pick ("comp:matchId", always one of the player's own).
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS taglines VARCHAR(60)");
@@ -352,6 +355,7 @@ export function parseProfileEdit(body) {
     // Left as they are when an older page saves without them.
     badge_pins: Array.isArray(body?.badges) ? parseBadgePins(body.badges).join(",") : undefined,
     badges_off: typeof body?.badgesOff === "boolean" ? body.badgesOff : undefined,
+    is_private: typeof body?.private === "boolean" ? body.private : undefined,
   };
   const team = isAcceptableTeam(body?.team);
   if (!team.ok) return { ok: false, field: "team", error: "Pick a team from the list." };
@@ -452,7 +456,8 @@ export async function saveProfile(db, ownerId, fields) {
          home_country=CASE WHEN $24::boolean THEN $25 ELSE home_country END,
          home_region=CASE WHEN $24::boolean THEN $26 ELSE home_region END,
          fan_since=CASE WHEN $27::boolean THEN $28::smallint ELSE fan_since END,
-         memories=CASE WHEN $29::boolean THEN $30 ELSE memories END
+         memories=CASE WHEN $29::boolean THEN $30 ELSE memories END,
+         is_private=COALESCE($31::boolean, is_private)
        WHERE owner_id=$1 RETURNING *`,
       [ownerId, fields.display_name, fields.name_key, fields.avatar, fields.frame, fields.backdrop,
         fields.tagline, fields.favorite_team, fields.showcases.join(","), Date.now(),
@@ -464,7 +469,8 @@ export async function saveProfile(db, ownerId, fields) {
         fields.bio !== undefined, fields.bio ?? null,
         fields.home_country !== undefined, fields.home_country ?? null, fields.home_region ?? null,
         fields.fan_since !== undefined, fields.fan_since ?? null,
-        fields.memories !== undefined, fields.memories || null]
+        fields.memories !== undefined, fields.memories || null,
+        fields.is_private ?? null]
     );
     return row.rows[0] ? { ok: true, profile: row.rows[0] } : { ok: false, error: "Profile not found." };
   } catch (error) {
@@ -1024,10 +1030,28 @@ export function publicProfile(profile, handle, stats, picture = null, own = fals
     fanSince: profile.fan_since == null ? null : Number(profile.fan_since),
     memories: parseMemories(profile.memories) || [],
     badgesOff: !!profile.badges_off,
+    private: !!profile.is_private,
     badgesChosen: profile.badge_pins != null,
     memberSince: Number(profile.created_at),
     lastSeen: Number(profile.last_seen_at),
     ...(stats ? { stats: { ...stats, badgesShown: shownBadges(profile, stats.badges || []) } } : {}),
+  };
+}
+
+// What another player sees of a private profile: who it is, nothing more.
+// No team, description, picks, level or badges (Build 1218B).
+export function privateProfile(profile, handle, picture = null) {
+  const showPicture = picture && picture.status === "approved";
+  return {
+    pid: profile.public_id,
+    role: roleFor(profile.public_id),
+    name: shownName(profile, handle),
+    chosenName: !!profile.display_name,
+    handle,
+    avatar: profile.avatar === "photo" && !showPicture ? "mono-lime" : profile.avatar,
+    frame: profile.frame,
+    picture: showPicture ? Number(picture.version) : null,
+    private: true,
   };
 }
 

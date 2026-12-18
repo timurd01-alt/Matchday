@@ -549,6 +549,7 @@ function profileMountBackdrops(host){
     if(id&&B.ids.includes(id))B.mount(el,id);
   });
 }
+function tagPageHeadSafe(){if(typeof tagPageHead==='function')tagPageHead()}
 function renderProfile(fromFetch){
   const host=$('#view-profile');if(!host)return;
   const mine=!PROFILE_PID;
@@ -568,6 +569,13 @@ function renderProfile(fromFetch){
       ?`<div class="empty">${mine?'Your profile could not load.':'That profile could not be found.'}${PROFILE_FAIL_REASON?`<br><small>Reason: ${esc(PROFILE_FAIL_REASON)}</small>`:''}<br><button type="button" class="gamesTextLink" onclick="loadProfile()">Try again</button></div>`
       :'<div class="empty">Loading…</div>');
     return;
+  }
+  // Someone else's private profile (Build 1218B): the server sends only who it
+  // is, so that is all that is drawn.
+  if(!mine&&p0.private){
+    host.innerHTML=head+`<div class="prof bd-terminal profPrivate"><div class="profShell"><header class="profHead profCard">${profileAvatarHTML(p0,'xl')}
+      <div class="profWho">${profileRoleTag(p0)}<h2 class="profName">${esc(p0.name)}</h2><p class="profBio">This profile is private.</p></div></header></div></div>`;
+    tagPageHeadSafe();return;
   }
   const p=profileDraftView(p0),st=p0.stats||{},lvl=st.level||{level:0,xp:0,floor:0,next:100};
   const hometown=profileHometown(p);
@@ -591,7 +599,7 @@ function renderProfile(fromFetch){
   h=h.replace('\u0000BAR\u0000','');
   if(barInner.trim())h=h.replace(`${ACCOUNTS_BETA_TAG}</div>`,`${ACCOUNTS_BETA_TAG}<div class="profBar">${barInner}</div></div>`);
   h+=`<header class="profHead profCard${(lvl.level||0)>=PROFILE_FOIL_LEVEL?' foil':''}"${cardColor?` style="--card:${esc(cardColor.bg)}"`:''}${p.team?` data-mark="${esc(p.team)}"`:''}>${profileAvatarHTML(p,'xl')}
-    <div class="profWho">${profileRoleTag(p)}<h2 class="profName">${esc(p.name)}</h2>
+    <div class="profWho">${profileRoleTag(p)}${mine&&p0.private?'<span class="profPrivTag">Private</span>':''}<h2 class="profName">${esc(p.name)}</h2>
       ${sinceLine?`<p class="profSince">${sinceLine}</p>`:''}
       ${stamps.length||p.rival?`<p class="profStamps">${stamps.map((id,i)=>`<span class="profStamp${i===1?' lime':''}">${esc(PROFILE_TAGLINES[id])}</span>`).join('')}${p.rival?`<span class="profStamp">Rival: ${esc(homeShort(p.rival))}</span>`:''}</p>`:''}
       ${p.bio?`<p class="profBio">${esc(p.bio)}</p>`:''}</div>
@@ -791,7 +799,7 @@ function startProfileEdit(){
   PROFILE_EDIT={name:p.chosenName?p.name:'',avatar:p.avatar,frame:p.frame,backdrop:p.backdrop,tagline:p.tagline,team:p.team||'',showcases:[...(p.showcases||[])],
     badges:profileShownBadges(p.stats||{}),badgesOff:!!p.badgesOff,
     taglines:profileTaglineList(p),homeCountry:p.homeCountry||'',homeRegion:p.homeRegion||'',rival:p.rival||'',topTeams:[...(p.topTeams||[])],potw:p.potw||'',bio:p.bio||'',
-    fanSince:p.fanSince?String(p.fanSince):'',memories:[...(p.memories||[])]};
+    fanSince:p.fanSince?String(p.fanSince):'',memories:[...(p.memories||[])],private:!!p.private};
   PROFILE_REVIEW=null;PROFILE_PICTURE_ERR='';
   PROFILE_EDIT_ERR=null;PROFILE_EDIT_FOCUS='#profNameInput';renderProfile(true);
 }
@@ -1074,7 +1082,7 @@ function profileEditorHTML(base){
     </div>
     ${profileBadgePicker(base)}
     ${err.error&&!['name','team','rival','topTeams','potw','bio','fanSince','memories'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
-    ${sheet}<div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div>
+    ${sheet}<div class="profEditBar"><label class="profSwitch profPrivacy"><input id="profPrivateOn" type="checkbox"${e.private?' checked':''} onchange="PROFILE_EDIT.private=this.checked"><i aria-hidden="true"></i><span><b>Private profile</b> Other players see only your name and picture, and you're left off Players.</span></label><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div>
   </section>`;
 }
 

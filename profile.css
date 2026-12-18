@@ -857,3 +857,12 @@ button.profBadge{font:inherit;cursor:pointer}
 .pf-neon{isolation:isolate}
 .pf-neon::before{will-change:transform}
 .prof.offscreen .pf-neon::before,.prof.offscreen .pf-holo{animation-play-state:paused}
+/* Private profile (1218B): the switch sits on the left of the save bar. */
+.profEditBar{align-items:center}
+.profEditBar .profPrivacy{margin-right:auto;font-size:var(--fs-md);color:var(--faint);line-height:1.35}
+.profEditBar .profPrivacy b{color:var(--text);margin-right:6px}
+.profPrivTag{display:inline-block;margin:0 0 8px 8px;padding:3px 8px;border:1px solid var(--line);border-radius:4px;color:var(--text);font:var(--fw-bold) var(--fs-sm)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;vertical-align:top}
+.profPrivate .profCard{grid-template-columns:auto minmax(0,1fr)}
+.profPrivate .profBio{color:var(--faint)}
+@container (max-width:640px){.profEditBar{flex-wrap:wrap}.profEditBar .profPrivacy{flex:1 1 100%}}
+.profEditBar .profPrivacy{position:relative}.profEditBar .profPrivacy input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;margin:0}
