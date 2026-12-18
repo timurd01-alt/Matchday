@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217T",
+  "tag": "Community",
+  "title": "Talk: start a topic in its own window, simpler filters",
+  "items": [
+   "Start a topic opens in a large window in three steps: your question, how fans answer, and where it goes. A preview beside it shows the topic as fans will see it.",
+   "Each way to answer is a card showing what fans will tap, such as Agree · Disagree or A to F.",
+   "Tags are one dropdown above the topics instead of rows of buttons.",
+   "Happening now shows Talk only; Pick 'Em activity stays on Pick 'Em.",
+   "One Start a topic button, at the top of the list."
+  ]
+ },
+ {
   "date": "Build 1217S",
   "tag": "Community",
   "title": "Talk: tags show inside a category",
