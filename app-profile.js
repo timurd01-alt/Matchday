@@ -89,7 +89,7 @@ function profileEditHome(country,region){
   if(PROFILE_EDIT_ERR?.field==='home')PROFILE_EDIT_ERR=null;
   renderProfile(true);
 }
-const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Trophy case',bracket:'CFP bracket',team:'Favorite team',top5:'My top 5',potw:'Pick of the week',calls:'Best pick and worst miss',
+const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Trophy case',bracket:'CFP bracket',team:'Favorite team',top5:'My top 5',potw:'Pinned pick',calls:'Best pick and worst miss',
   next:'Your next game',dna:'Fan DNA',diary:'Season diary',rivalry:'Rivalry',memories:"Games I'll never forget",scout:'Scouting report',career:'Career',ring:'Ring of Honor'};
 // Build 1215G: showcases (every one can be on since 1216Z), three taglines, a top five. Must match
 // SHOWCASE_MAX, TAGLINE_MAX and TOP_TEAMS_MAX in api/_profiles.js.
@@ -103,7 +103,7 @@ function profileShowcaseLock(id,level){const need=PROFILE_SHOWCASE_LEVELS[id]||0
 // Short showcases sit two to a row, so the main column has no half-empty
 // cards. My top 5 is a full-width row of its own.
 // Fixed parts of the fan card layout; never in the extras list.
-const PROFILE_CORE_CASES=new Set(['next','dna','diary','record','form','badges']);
+const PROFILE_CORE_CASES=new Set(['next','potw','dna','diary','record','form','badges']);
 const PROFILE_SMALL_CASES=new Set(['form','bracket','team','potw','rivalry','memories','scout','career']);
 function profileTaglineList(p){
   const list=Array.isArray(p?.taglines)?p.taglines:[p?.tagline];
@@ -387,16 +387,6 @@ function profilePickLine(x){
   const side=x.pick==='h'?x.home:x.pick==='a'?x.away:'Draw',other=x.pick==='h'?x.away:x.home;
   return x.pick==='d'?`${esc(x.home)} and ${esc(x.away)} draw`:`${esc(side)} over ${esc(other)}`;
 }
-function casePotw(st,mine){
-  const x=st.potw;let body;
-  if(!x||!x.home||!x.away)body=`<p class="profEmpty">${mine?'Pin one of your picks in Edit profile.':'No pick pinned yet.'}</p>`;
-  else if(x.hidden)body=`<div class="profPotw"><b>${esc(x.away)} at ${esc(x.home)}</b><span>Locked in · shown at kickoff</span></div>`;
-  else{
-    const status=!x.result?'Waiting on the final':x.result===x.pick?'<em class="win">Right</em>':'<em class="loss">Wrong</em>';
-    body=`<div class="profPotw"><b>${profilePickLine(x)}</b><span>${x.result?'Graded · ':''}${status}</span></div>`;
-  }
-  return profileCase('Pick of the week',body);
-}
 // Best pick and worst miss against the crowd (Build 1216Z): the right pick
 // the fewest players made, and the miss most players got right. Graded games
 // only, each with at least three players on it (crowdCalls in api/_profiles.js).
@@ -416,64 +406,33 @@ function profileDay(ms){try{return new Date(ms).toLocaleDateString('en-US',{mont
 function profileSeasonLabel(comp,season){return comp==='ncaam'?`${season}–${String((Number(season)||0)+1).slice(-2)}`:String(season)}
 function profileResult(x){return x.result===x.pick?'<em class="profRes w">Right</em>':'<em class="profRes l">Wrong</em>'}
 function profileSideName(x){return x.pick==='h'?x.home:x.pick==='a'?x.away:'Draw'}
-// The team's next game and, on your own profile, your pick on it. Read from
-// the same snapshot as Home's Your team; the model's chance is a model read,
-// so it is lime. Another player's pick is never shown before kickoff.
-function caseNext(p,st,mine){
-  const team=p.team;
-  const head=(right,body)=>`<section class="profCase next"><div class="profCaseHead"><h3>Your next game</h3>${right?`<span>${esc(right)}</span>`:''}</div><div class="profCaseBody">${body}</div></section>`;
-  if(!team)return head('',`<p class="profEmpty">${mine?'Pick a favorite team in Edit profile.':'No favorite team yet.'}</p>`);
-  const sport=typeof currentSportKey==='function'?currentSportKey():'ncaaf';
-  const same=(a,b)=>typeof homeSame==='function'?homeSame(a,b):String(a||'').toLowerCase()===String(b||'').toLowerCase();
-  const upcoming=n=>n&&typeof homeUpcomingFor==='function'?(homeUpcomingFor(n)||[])[0]||null:null;
-  // The card always shows a game, as approved (owner, 2026-12-17): the team's
-  // own, else the rival's or a top-five team's, else the next game on the slate.
-  let g=upcoming(team),focus=team,note='';
-  if(!g)for(const n of [p.rival,...(p.topTeams||[])]){const x=upcoming(n);if(x){g=x;focus=n;note=n===p.rival?'Your rival':'From your top 5';break}}
-  if(!g&&typeof homeStakesGames==='function'){const x=homeStakesGames().sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff))[0];
-    if(x){g=x;focus=x.home;note='Next on the slate'}}
-  if(note)note=`${homeShort(team)} is off · ${note.toLowerCase()}`;
-  const table=typeof homeRankingTable==='function'?homeRankingTable():null;
-  const rowOf=n=>table?.rankings?.find(r=>same(r.name||r.team_name,n))||null;
-  const recordOf=n=>{const r=rowOf(n);return r&&typeof teamRecordText==='function'?String(teamRecordText(r)||'').replace('-','–'):''};
-  const subOf=n=>{const r=rowOf(n);return [recordOf(n),r&&r.rank&&r.rank<=25?`#${r.rank}`:''].filter(Boolean).join(' · ')};
+// The pick the fan pinned (Build 1217Q). It replaced "Your next game", which
+// the site chose and which followed the sport switch, so it changed as the
+// visitor moved around (owner, 2026-12-17: "a random billboard and for
+// what?"). This shows one game the fan chose, whatever sport the site is on.
+// Another player's side stays hidden until kickoff (pinnedPickView).
+function casePinned(p,st,mine){
+  const x=st.potw;
+  const head=(right,body,link)=>`<section class="profCase next pinned"><div class="profCaseHead"><h3>Pinned pick</h3>${link||(right?`<span>${esc(right)}</span>`:'')}</div><div class="profCaseBody">${body}</div></section>`;
+  const change=mine?`<button type="button" class="profCaseLink" onclick="startProfileEdit()">Change <span aria-hidden="true">→</span></button>`:'';
+  if(!x||!x.home||!x.away)return head('',`<div class="profPinEmpty"><p class="profEmpty">${mine?'Pin one of your picks to show it here: a call you are proud of, or one you are sweating.':'No pick pinned yet.'}</p>${mine?`<button type="button" class="profBtn" onclick="startProfileEdit()">Pin a pick</button>`:''}</div>`);
+  const sport=PROFILE_SPORT_NAMES[x.comp]||'';
+  const kick=Number(x.kickoff)||0;
+  const when=kick?new Date(kick).toLocaleString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'})+' · '+new Date(kick).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}):'';
   const mono=n=>{const c=typeof teamColors==='function'?teamColors(n):null,l=typeof teamLetters==='function'?teamLetters(n):String(n||'').slice(0,3).toUpperCase();
     return `<span class="profNgMono"${c?` style="background:${esc(c.bg)};color:${esc(c.fg)}"`:''}>${esc(l)}</span>`};
-  // The fan's team's season: the recent finals the results window holds.
-  const results=typeof MATCHDAY_TRDLAB_RESULTS!=='undefined'&&Array.isArray(MATCHDAY_TRDLAB_RESULTS)?MATCHDAY_TRDLAB_RESULTS:[];
-  const run=results.filter(r=>r.sport===sport&&(same(r.home,team)||same(r.away,team))).sort((a,b)=>String(a.played_on).localeCompare(String(b.played_on)))
-    .map(r=>{const home=same(r.home,team),us=Number(home?r.home_score:r.away_score),them=Number(home?r.away_score:r.home_score);return us>them?'W':'L'}).slice(-13);
-  const backed=st.dna?.team;
-  const runHTML=`<div class="profTeamRun"><div class="profTeamRunRow"><span>${esc(homeShort(team))}'s season${recordOf(team)?` · ${esc(recordOf(team))}`:''}</span>${backed&&backed.games?`<span>${mine?'You picked':'Picked'} them <b>${backed.backed} of ${backed.games}</b></span>`:''}</div>${run.length?`<div class="profTeamRunDots">${run.map(x=>`<i class="${x}">${x}</i>`).join('')}</div>`:''}</div>`;
-  if(!g)return head('',`<p class="profEmpty">No games on the schedule this week.</p>${runHTML}`);
-  const left=same(g.away,focus)?g.away:g.home,right=same(left,g.home)?g.away:g.home;
-  const pct=typeof homeSidePct==='function'?homeSidePct(g,left):null;
-  const kick=Date.parse(g.kickoff);
-  const when=Number.isFinite(kick)?new Date(kick).toLocaleString('en-US',{month:'short',day:'numeric'})+' · '+new Date(kick).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
-  const m=typeof homeFindMatch==='function'?homeFindMatch(g):null;
-  const where=(g.neutral||m?.neutral)?'Neutral site':same(left,g.home)?'Home':'Away';
-  const tm=(n,r)=>`<div class="profNgTm${r?' r':''}">${mono(n)}<div><div class="profNgNm">${esc(homeShort(n))}</div>${subOf(n)?`<div class="profNgSub">${esc(subOf(n))}</div>`:''}</div></div>`;
-  let pickRow='';
-  if(mine){
-    let mineSide='';try{mineSide=m?(btmLoad().picks||{})[m.id]?.pick||'':''}catch(e){}
-    const open=m&&typeof isCommunityPickOpen==='function'&&isCommunityPickOpen(m);
-    if(open){
-      const btn=(code,n)=>`<button type="button" class="${mineSide===code?'on':''}" aria-pressed="${mineSide===code}" onclick="profileNextPick(${esc(JSON.stringify(String(m.id)))},'${code}')">${esc(homeShort(n))}</button>`;
-      const codeOf=n=>same(n,m.home?.name||g.home)?'h':'a';
-      pickRow=`<div class="profNgYou"><span class="q">Your pick <b>· open until kickoff</b></span><span class="profNgBtns">${btn(codeOf(left),left)}${btn(codeOf(right),right)}</span></div>`;
-    }else if(mineSide){
-      pickRow=`<div class="profNgYou"><span class="q">Your pick <b>· ${esc(homeShort(mineSide==='h'?(m.home?.name||g.home):(m.away?.name||g.away)))}</b></span><span class="q">Locked in</span></div>`;
-    }else pickRow=`<div class="profNgYou"><span class="q">Your pick <b>· opens in Pick 'Em before kickoff</b></span></div>`;
-  }
-  const body=`<div class="profNgRow">${tm(left,false)}<div class="profNgMid"><div class="k">${esc(when)}</div><div class="w">${esc(where)}</div></div>${tm(right,true)}</div>
-    ${pct!=null?`<div class="profNgChance"><div class="row"><span>Model's chance</span><span><b>${Math.round(pct)}%</b> ${esc(homeShort(left))}</span></div><span class="split"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></span></div>`:''}
-    ${pickRow}${runHTML}`;
-  return head(note,body);
-}
-function profileNextPick(matchId,side){
-  if(typeof submitPick!=='function')return;
-  submitPick(matchId,side,false);
-  renderProfile(true);
+  const short=n=>typeof homeShort==='function'?homeShort(n):n;
+  // Your own side before kickoff comes from this browser's own picks; the
+  // server never sends it before kickoff, to anyone.
+  let side=x.pick||'';
+  if(!side&&mine&&p.potw){try{side=(btmLoad().picks||{})[String(p.potw).slice(String(p.potw).indexOf(':')+1)]?.pick||''}catch(e){}}
+  const backed=side==='h'?x.home:side==='a'?x.away:'';
+  const tm=(n,r)=>`<div class="profNgTm${r?' r':''}${backed&&n===backed?' on':''}">${mono(n)}<div><div class="profNgNm">${esc(short(n))}</div><div class="profNgSub">${n===x.home?'Home':'Away'}</div></div></div>`;
+  const status=x.hidden?'Locked in · shown at kickoff':!x.result?'Waiting on the final':x.result===x.pick?'<em class="profRes w">Right</em>':'<em class="profRes l">Wrong</em>';
+  const call=backed?`<b>${esc(short(backed))}</b>`:side==='d'?'<b>Draw</b>':x.hidden&&!mine?'<b>Hidden until kickoff</b>':'';
+  const body=`<div class="profNgRow">${tm(x.away,false)}<div class="profNgMid"><div class="k">${esc(when)}</div><div class="w">${esc(sport)}</div></div>${tm(x.home,true)}</div>
+    <div class="profNgYou"><span class="q">${mine?'Your call':'Their call'}${call?` · ${call}`:''}</span><span class="q">${status}</span></div>`;
+  return head(sport,body,change);
 }
 // What kind of fan: built from graded picks on the server (fanDna).
 function caseDna(p,st){
@@ -628,10 +587,11 @@ function renderProfile(fromFetch){
     const shown=p.showcases&&p.showcases.length?p.showcases:['next','record','form','badges'];
     const lv=Number(lvl.level)||0;
     // The fan card layout (Build 1217O, owner 2026-12-17: "do the fan card,
-    // the whole profile"): Fan DNA across, then Your next game beside This
+    // the whole profile"): Fan DNA across, then the pinned pick beside the Trophy case and the season strip
+    // across (1217Q); before that, Your next game beside This
     // season and the Trophy case, then the extras the player chose. No
     // sidebar -- the status rail was the most Steam-like part of the page.
-    const caseHTML=k=>profileShowcaseLock(k,lv)?'':k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):k==='top5'?caseTop5(p,mine):k==='potw'?casePotw(st,mine):k==='calls'?caseCalls(st,mine)
+    const caseHTML=k=>profileShowcaseLock(k,lv)?'':k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):k==='top5'?caseTop5(p,mine):k==='calls'?caseCalls(st,mine)
       :k==='rivalry'?caseRivalry(p,st,mine):k==='memories'?caseMemories(st,mine):k==='scout'?caseScout(st):k==='career'?caseCareer(st):k==='ring'?caseRing(p,st):'';
     const extras=shown.filter(k=>!PROFILE_CORE_CASES.has(k));
     const built=extras.map(k=>({k,html:caseHTML(k)})).filter(x=>x.html);
@@ -644,7 +604,8 @@ function renderProfile(fromFetch){
       else cases+=a.html;
     }
     h+=`<div class="profBody">${caseDna(p,st)}
-      <div class="profFanGrid"><div class="profFanCol">${caseNext(p,st,mine)}</div><div class="profFanCol">${caseSeason(st)}${caseBadges(st)}</div></div>
+      <div class="profFanGrid"><div class="profFanCol">${casePinned(p,st,mine)}</div><div class="profFanCol">${caseBadges(st)}</div></div>
+      ${caseSeason(st)}
       ${cases}</div>`;
   }
   h+=`</div></div>`;
@@ -812,7 +773,6 @@ function profileEditSet(key,value,focus){
   if(key==='neonColor'){key='frame';value=value==='lime'?'neon':'neon-'+value}
   else if(key==='frame'&&value==='neon'&&profileFrameParts(PROFILE_EDIT.frame).base==='neon')value=PROFILE_EDIT.frame;
   PROFILE_EDIT[key]=value;
-  if(key==='potw'&&value)profileEditAutoShow('potw');
   if(PROFILE_EDIT_ERR?.field===key)PROFILE_EDIT_ERR=null;
   PROFILE_EDIT_FOCUS=focus||'';renderProfile(true);
 }
@@ -1068,7 +1028,7 @@ function profileEditorHTML(base){
         <label class="profField"><span>Fan of your team since</span><select onchange="profileEditSet('fanSince',this.value)"><option value="">Not shown</option>${profileFanSinceYears().map(y=>`<option value="${y}"${String(e.fanSince)===String(y)?' selected':''}>${y}</option>`).join('')}</select></label>${fieldErr('fanSince')}
         <div class="profField"><span>Stamps on your card</span><div class="profSlots">${[0,1,2].map(i=>`<select aria-label="Stamp ${i+1}" onchange="profileEditSlot('taglines',${i},this.value,PROFILE_TAGLINE_MAX)"><option value="">None</option>${Object.entries(PROFILE_TAGLINES).filter(([id])=>id!=='none').map(([id,label])=>`<option value="${esc(id)}"${(e.taglines||[])[i]===id?' selected':''}>${esc(label)}</option>`).join('')}</select>`).join('')}</div></div>
         ${profileShowcaseLock('memories',PROFILE_ME?.stats?.level?.level)?'':`<div class="profField"><span>Games I'll never forget</span><div class="profSlots">${[0,1,2].map(i=>`<select aria-label="Game to remember ${i+1}" onchange="profileEditSlot('memories',${i},this.value,PROFILE_MEMORIES_MAX)"><option value="">None</option>${profileMemoryOptions((e.memories||[])[i]).map(o=>`<option value="${esc(o.value)}"${(e.memories||[])[i]===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select>`).join('')}</div></div>${fieldErr('memories')}`}
-        <label class="profField"><span>Pick of the week</span><select onchange="profileEditSet('potw',this.value)"><option value="">None</option>${profilePinOptions(e.potw).map(o=>`<option value="${esc(o.value)}"${e.potw===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select></label>${fieldErr('potw')}
+        <label class="profField"><span>Pinned pick</span><select onchange="profileEditSet('potw',this.value)"><option value="">None</option>${profilePinOptions(e.potw).map(o=>`<option value="${esc(o.value)}"${e.potw===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select></label>${fieldErr('potw')}
         <p class="profHint">Your side stays hidden from others until kickoff.</p>
         <div class="profField"><span>My top 5</span><div class="profSlots five">${[0,1,2,3,4].map(i=>`<select aria-label="Top five, number ${i+1}" onchange="profileEditSlot('topTeams',${i},this.value,PROFILE_TOP_MAX)"><option value="">${i+1}. None</option>${teams.map(n=>`<option value="${esc(n)}"${(e.topTeams||[])[i]===n?' selected':''}>${i+1}. ${esc(n)}</option>`).join('')}</select>`).join('')}</div></div>${fieldErr('topTeams')}
       </div>
