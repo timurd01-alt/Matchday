@@ -621,12 +621,24 @@ function renderProfile(fromFetch){
   host.innerHTML=h;
   profileMountBackdrops(host);
   if(!editing)balanceFanGrid(host);
+  profilePauseOffscreen(host);
   if(VIEW==='profile'&&typeof tagPageHead==='function')tagPageHead();
   if(editing&&PROFILE_EDIT_FOCUS){const el=host.querySelector(PROFILE_EDIT_FOCUS);if(el){el.focus();if(el.setSelectionRange&&typeof el.value==='string')el.setSelectionRange(el.value.length,el.value.length)}PROFILE_EDIT_FOCUS=''}
 }
 
 // The Trophy case sits under whichever of the two columns is shorter, so
 // neither ends far above the other (no empty space, owner's rule).
+// Scrolling stays smooth (1217R, owner: "scrolling is a bit laggy"): the
+// spinning frame and the holo plate stop while the card is off screen, so
+// nothing repaints behind the page as it scrolls.
+let PROFILE_CARD_OBSERVER=null;
+function profilePauseOffscreen(host){
+  const card=host.querySelector('.profCard');
+  if(!card||typeof IntersectionObserver!=='function')return;
+  PROFILE_CARD_OBSERVER?.disconnect();
+  PROFILE_CARD_OBSERVER=new IntersectionObserver(es=>{for(const e of es)host.querySelector('.prof')?.classList.toggle('offscreen',!e.isIntersecting)});
+  PROFILE_CARD_OBSERVER.observe(card);
+}
 function balanceFanGrid(host){
   const grid=host.querySelector('.profFanGrid');
   if(!grid||getComputedStyle(grid).gridTemplateColumns.split(' ').length<2)return;
