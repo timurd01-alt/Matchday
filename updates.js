@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1218C",
+  "tag": "Design",
+  "title": "Phones: a smaller More menu, a cleaner top bar and Talk cards",
+  "items": [
+   "More on a phone opens one row above the bottom bar instead of a panel over a third of the screen: the other pages in a row, the site links in a slim strip above them.",
+   "The top bar on phones drops the next game, which never fit and was always cut off. The Games tab lists it.",
+   "Talk topic cards open with a plain Takes link beside Save instead of a boxed button, so the question leads the card."
+  ]
+ },
+ {
   "date": "Build 1218B",
   "tag": "Profiles",
   "title": "Profiles: make yours private",
