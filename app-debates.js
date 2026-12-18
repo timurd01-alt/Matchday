@@ -8,7 +8,7 @@ const TALK_BOARD_LABELS={general:'General',sport:'',games:'Games',rankings:'Rank
 const TALK_FORMATS={poll:'Pick your side',h2h:'Head to head',agree:'Agree or disagree',grade:'Grade it',bhs:'Buy, hold or sell',rated:'Overrated or underrated',contender:'Contender or pretender',fact:'Fact or fiction',expect:'Expectation check',keep:'Keep or change',pick:'Name your pick',open:'Discussion'};
 const TALK_PRESETS={agree:['Agree','Disagree'],grade:['A','B','C','D','F'],bhs:['Buy','Hold','Sell'],rated:['Overrated','About right','Underrated'],contender:['Contender','Pretender'],fact:['Fact','Fiction'],expect:['Above','Meeting','Below'],keep:['Keep','Change']};
 const TALK_TAKE_MAX=600,TALK_REPLY_MAX=300,TALK_QUESTION_MAX=120,TALK_SIDE_MAX=40,TALK_FANBASE_MIN=10;
-let TALK_TOPICS={},TALK_TOPICS_AT={},TALK_BOARDS={},TALK_FEED={},TALK_FEED_AT={},TALK_ACT={};
+let TALK_TOPICS={},TALK_TOPICS_AT={},TALK_BOARDS={},TALK_FEED={},TALK_FEED_AT={};
 let TALK_MINE={},TALK_MINE_AT={},TALK_SPLITS={},TALK_FANS={};
 let TALK_BOARD='all',TALK_TAG='',TALK_SORT='active',TALK_TOPIC='',TALK_T=null,TALK_LOADING='',TALK_ERR='',TALK_FLASH='',TALK_BUSY=false,TALK_VOTING='';
 let TALK_TAKE_SORT='best',TALK_TAKE_SIDE='all',TALK_REPLY='',TALK_STARTING=false,TALK_QUEUE=null,TALK_QUICK=null,TALK_MORE=false;
@@ -43,8 +43,9 @@ function talkLoad(force){
   }
   if(force||!TALK_FEED_AT[comp]||now-TALK_FEED_AT[comp]>60000){
     TALK_FEED_AT[comp]=now;
-    Promise.all([commFetch('debate-feed',comp,!!force),commFetch('activity',comp,!!force)]).then(([f,a])=>{
-      TALK_FEED[comp]=f?f.items||[]:false;TALK_ACT[comp]=a?.items||[];talkStamp();if(!TALK_TOPIC)talkRedraw();
+    // Talk only: Pick 'Em activity has its own page (owner, 2026-12-17).
+    commFetch('debate-feed',comp,!!force).then(f=>{
+      TALK_FEED[comp]=f?f.items||[]:false;talkStamp();if(!TALK_TOPIC)talkRedraw();
     });
   }
   if(force||!TALK_MINE_AT[comp]||now-TALK_MINE_AT[comp]>60000){
@@ -146,7 +147,9 @@ async function talkStart(){
   if(d&&d.ok){TALK_STARTING=false;TALK_DRAFT.start={board:'history',format:'agree',question:'',sides:['',''],tags:[]}}
   talkAfter(d,true);
 }
-function talkStartOpen(on){TALK_STARTING=on;TALK_ERR='';TALK_TOPIC='';TALK_T=null;TALK_QUICK=null;if(VIEW!=='talk')setView('talk');else renderTalk(true)}
+let TALK_START_FOCUS=false;
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&TALK_STARTING&&VIEW==='talk')talkStartOpen(false)});
+function talkStartOpen(on){TALK_START_FOCUS=!!on&&!TALK_STARTING;if(!on&&TALK_STARTING)setTimeout(()=>document.querySelector('.talkStartBar .talkBtn')?.focus(),0);TALK_STARTING=on;TALK_ERR='';TALK_TOPIC='';TALK_T=null;TALK_QUICK=null;if(VIEW!=='talk')setView('talk');else renderTalk(true)}
 function talkInput(path,value,counter,max){
   const parts=path.split('.');let o=TALK_DRAFT;for(let i=0;i<parts.length-1;i++)o=o[parts[i]];o[parts.at(-1)]=value;
   if(counter){const el=document.getElementById(counter);if(el)el.textContent=`${String(value).length} / ${max}`}
@@ -325,27 +328,38 @@ function talkTopicHTML(){
   h+=takes.length?`<div class="talkTakes">${takes.map(talkTakeHTML).join('')}</div>`:`<div class="empty">No takes yet. Make the first case.</div>`;
   return h+`</section>`;
 }
+// Start a topic opens as its own large window (owner, 2026-12-17): the form on
+// the left, the topic as fans will see it on the right.
+const TALK_FORMAT_HINTS={pick:'Fans name a team and a season',open:'No vote, fans write takes',poll:'Two to four answers you write',h2h:'Two teams, fans pick one'};
+function talkStartPreview(){
+  const f=TALK_DRAFT.start,kind=f.format==='pick'?'pick':f.format==='open'?'open':'sides';
+  const sides=f.format==='poll'||f.format==='h2h'?f.sides.map((v,i)=>v.trim()||(f.format==='h2h'?`Team ${i+1}`:`Answer ${i+1}`)):TALK_PRESETS[f.format]||null;
+  const t={id:'preview',board:f.board,format:f.format,kind,question:f.question.trim()||'Your question shows here',sides,tags:f.tags,fans:0,takes:0,starter:{name:'You'},activityAt:Date.now()};
+  return `<div class="talkPreviewCard" inert>${talkTopicRow(t)}</div>`;
+}
+function talkStartRefresh(){const el=document.getElementById('talkStartPreview');if(el)el.innerHTML=talkStartPreview()}
 function talkStartHTML(){
   const f=TALK_DRAFT.start,b=TALK_BUSY?' disabled':'',comp=talkComp();
   const boards=(TALK_BOARDS[comp]||[]).length?TALK_BOARDS[comp]:Object.keys(TALK_BOARD_LABELS).map(board=>({board,tags:[]}));
   const tagsHere=(boards.find(x=>x.board===f.board)?.tags)||[];
-  const fmt=(k)=>`<button type="button" class="talkChip${f.format===k?' on':''}" aria-pressed="${f.format===k}" onclick="talkStartFormat('${k}')">${esc(TALK_FORMATS[k])}</button>`;
+  const hint=k=>TALK_PRESETS[k]?TALK_PRESETS[k].join(' · '):TALK_FORMAT_HINTS[k]||'';
+  const fmt=k=>`<button type="button" class="talkFmtCard${f.format===k?' on':''}" aria-pressed="${f.format===k}" data-focus="fmt-${k}" onclick="talkStartFormat('${k}')"><b>${esc(TALK_FORMATS[k])}</b><small>${esc(hint(k))}</small></button>`;
   let answers='';
   if(f.format==='poll'){
-    answers=`<fieldset class="talkField"><legend>Answers, two to four</legend><div class="talkAttachRow">${f.sides.map((v,i)=>`<input class="talkInput" maxlength="${TALK_SIDE_MAX}" value="${esc(v)}" placeholder="Answer ${i+1}" aria-label="Answer ${i+1}" oninput="talkInput('start.sides.${i}',this.value)">`).join('')}</div>${f.sides.length<4?`<button type="button" class="gamesTextLink" onclick="TALK_DRAFT.start.sides.push('');talkRedraw()">Add an answer</button>`:''}${f.sides.length>2?` <button type="button" class="gamesTextLink" onclick="TALK_DRAFT.start.sides.pop();talkRedraw()">Remove the last answer</button>`:''}</fieldset>`;
+    answers=`<div class="talkAttachRow">${f.sides.map((v,i)=>`<input class="talkInput" maxlength="${TALK_SIDE_MAX}" value="${esc(v)}" placeholder="Answer ${i+1}" aria-label="Answer ${i+1}" oninput="talkInput('start.sides.${i}',this.value);talkStartRefresh()">`).join('')}</div><div class="talkStartMore">${f.sides.length<4?`<button type="button" class="gamesTextLink" data-focus="add" onclick="TALK_DRAFT.start.sides.push('');talkRedraw()">Add an answer</button>`:''}${f.sides.length>2?`<button type="button" class="gamesTextLink" data-focus="drop" onclick="TALK_DRAFT.start.sides.pop();talkRedraw()">Remove the last answer</button>`:''}</div>`;
   }else if(f.format==='h2h'){
-    answers=`<fieldset class="talkField"><legend>The two teams</legend><div class="talkAttachRow">${[0,1].map(i=>`<input class="talkInput" list="talkTeams" value="${esc(f.sides[i]||'')}" placeholder="Team ${i+1}" aria-label="Team ${i+1}" oninput="talkInput('start.sides.${i}',this.value)">`).join('')}</div>${talkTeamList()}</fieldset>`;
-  }else if(TALK_PRESETS[f.format]){
-    answers=`<p class="talkMeta">Fans answer: ${TALK_PRESETS[f.format].map(esc).join(' · ')}</p>`;
-  }else if(f.format==='pick')answers=`<p class="talkMeta">Fans answer with a team, and a season if they like.</p>`;
-  else answers=`<p class="talkMeta">No vote: fans just write takes.</p>`;
-  return `<section class="talkStart" aria-labelledby="talkStartTitle"><div class="commHead"><h2 id="talkStartTitle">Start a topic</h2><button type="button" class="gamesTextLink" onclick="talkStartOpen(false)">Cancel</button></div>
-    <label class="talkField"><span>Question or statement</span><input class="talkInput" maxlength="${TALK_QUESTION_MAX}" value="${esc(f.question)}" placeholder="The SEC gets preferential treatment in the playoff rankings." oninput="talkInput('start.question',this.value,'talkQCount',${TALK_QUESTION_MAX})"><small id="talkQCount">${f.question.length} / ${TALK_QUESTION_MAX}</small></label>
-    <div class="talkField"><span>How fans answer</span><div class="talkChips">${Object.keys(TALK_FORMATS).map(fmt).join('')}</div></div>${answers}
-    <label class="talkField"><span>Category</span><select class="talkInput" onchange="talkStartBoard(this.value)">${boards.map(x=>`<option value="${x.board}"${f.board===x.board?' selected':''}>${esc(talkBoardLabel(x.board))}</option>`).join('')}</select></label>
-    ${tagsHere.length?`<div class="talkField"><span>Tags, up to three</span><div class="talkChips">${tagsHere.map(tag=>`<button type="button" class="talkChip${f.tags.includes(tag)?' on':''}" aria-pressed="${f.tags.includes(tag)}" data-t="${esc(tag)}" onclick="talkStartTag(this.dataset.t)">${esc(tag)}</button>`).join('')}</div></div>`:''}
-    ${TALK_ERR?`<p class="talkErr" role="alert">${esc(TALK_ERR)}</p>`:''}
-    <div class="talkComposeBar"><span>Your first three topics are reviewed before they go up.</span><button type="button" class="talkBtn"${b} onclick="talkStart()">${TALK_BUSY?'Sending…':'Start the topic'}</button></div></section>`;
+    answers=`<div class="talkAttachRow">${[0,1].map(i=>`<input class="talkInput" list="talkTeams" value="${esc(f.sides[i]||'')}" placeholder="Team ${i+1}" aria-label="Team ${i+1}" oninput="talkInput('start.sides.${i}',this.value);talkStartRefresh()">`).join('')}</div>${talkTeamList()}`;
+  }
+  const step=(n,title,body)=>`<section class="talkStep"><h3><span>${n}</span>${title}</h3>${body}</section>`;
+  return `<div class="talkModalBack" onclick="if(event.target===this)talkStartOpen(false)"><section class="talkModal" role="dialog" aria-modal="true" aria-labelledby="talkStartTitle">
+    <header class="talkModalHead"><h2 id="talkStartTitle">Start a topic</h2><button type="button" class="talkModalClose" aria-label="Close" onclick="talkStartOpen(false)">&times;</button></header>
+    <div class="talkModalBody"><div class="talkModalForm">
+      ${step(1,'Your question or statement',`<input id="talkStartQ" class="talkInput" maxlength="${TALK_QUESTION_MAX}" value="${esc(f.question)}" placeholder="The SEC gets preferential treatment in the playoff rankings." aria-label="Your question or statement" oninput="talkInput('start.question',this.value,'talkQCount',${TALK_QUESTION_MAX});talkStartRefresh()"><small id="talkQCount" class="talkCount">${f.question.length} / ${TALK_QUESTION_MAX}</small>`)}
+      ${step(2,'How fans answer',`<div class="talkFmtGrid">${Object.keys(TALK_FORMATS).map(fmt).join('')}</div>${answers}`)}
+      ${step(3,'Where it goes',`<select class="talkInput" aria-label="Category" onchange="talkStartBoard(this.value)">${boards.map(x=>`<option value="${x.board}"${f.board===x.board?' selected':''}>${esc(talkBoardLabel(x.board))}</option>`).join('')}</select>${tagsHere.length?`<p class="talkStepSub">Tags, up to three</p><div class="talkChips">${tagsHere.map(tag=>`<button type="button" class="talkChip${f.tags.includes(tag)?' on':''}" aria-pressed="${f.tags.includes(tag)}" data-t="${esc(tag)}" data-focus="tag-${esc(tag)}" onclick="talkStartTag(this.dataset.t)">${esc(tag)}</button>`).join('')}</div>`:''}`)}
+    </div><aside class="talkModalPreview"><h3>How fans will see it</h3><div id="talkStartPreview">${talkStartPreview()}</div></aside></div>
+    <footer class="talkModalFoot">${TALK_ERR?`<p class="talkErr" role="alert">${esc(TALK_ERR)}</p>`:'<span>Your first three topics are reviewed before they go up.</span>'}<span class="talkActs"><button type="button" class="talkAct quiet" onclick="talkStartOpen(false)">Cancel</button><button type="button" class="talkBtn"${b} onclick="talkStart()">${TALK_BUSY?'Sending…':'Start the topic'}</button></span></footer>
+  </section></div>`;
 }
 function talkQueueHTML(){
   if(!talkIsFounder()||!TALK_QUEUE)return '';
@@ -355,9 +369,8 @@ function talkQueueHTML(){
   return `<section class="commBox"><div class="commHead"><h2>Review</h2></div>${topics||takes?`<ul class="talkQueue">${topics}${takes}</ul>`:'<div class="empty">Nothing waiting.</div>'}</section>`;
 }
 function talkNowHTML(){
-  const comp=talkComp(),feed=TALK_FEED[comp],act=TALK_ACT[comp];
+  const comp=talkComp(),feed=TALK_FEED[comp];
   if(feed===undefined)return `<div class="empty">Loading…</div>`;
-  const byId=new Map((DATA?.matches||[]).map(m=>[String(m.id),m]));
   const items=[
     ...(feed||[]).map(it=>{
       const open=`<button type="button" class="gamesTextLink" onclick="talkOpen('${esc(it.topicId)}')">${esc(it.question)}</button>`;
@@ -365,12 +378,6 @@ function talkNowHTML(){
       if(it.kind==='changed')return {at:it.at,html:`<li><span>${talkWho(it)} changed their mind on ${open} after a take by ${talkWho(it.by)}</span><small>${talkAgo(it.at)}</small></li>`};
       const side=talkSideLabel({kind:it.topicKind,sides:it.sides},it.side);
       return {at:it.at,html:`<li><span>${talkWho(it)} ${it.kind==='reply'?'replied in':side?`argued for <b>${esc(side)}</b> in`:'weighed in on'} ${open}<q>${esc(it.excerpt)}</q></span><small>${talkAgo(it.at)}</small></li>`};
-    }),
-    ...(act||[]).map(it=>{
-      if(it.kind==='day')return {at:it.at,html:`<li><span>${talkWho({name:it.name||it.handle,pid:it.pid})} went ${it.wins}–${it.losses} in Pick 'Em yesterday</span><small>${talkAgo(it.at)}</small></li>`};
-      const m=byId.get(String(it.matchId)),home=m?.home?.name||it.home,away=m?.away?.name||it.away;if(!home||!away)return null;
-      const team=it.pick==='h'?home:away,other=it.pick==='h'?away:home;
-      return {at:it.at,html:`<li><span>${talkWho({name:it.name||it.handle,pid:it.pid})} picked <b>${esc(team)}</b> over ${esc(other)} in Pick 'Em</span><small>${talkAgo(it.at)}</small></li>`};
     }),
   ].filter(Boolean).sort((a,b)=>b.at-a.at);
   const shown=items.slice(0,TALK_MORE?30:10);
@@ -395,9 +402,8 @@ function renderTalk(fromFetch){
   else if(TALK_TOPIC)h+=talkTopicHTML();
   else if(TALK_QUICK)h+=talkQuickHTML();
   else{
-    if(TALK_STARTING)h+=talkStartHTML();
     const tab=(k,l)=>`<button type="button" class="lbTab${TALK_SORT===k?' on':''}" aria-pressed="${TALK_SORT===k}" onclick="TALK_SORT='${k}';talkRedraw()">${l}</button>`;
-    if(!TALK_STARTING)h+=`<div class="talkStartBar"><span>Got a debate? Start it. Most topics here come from fans.</span><button type="button" class="talkBtn" onclick="talkStartOpen(true)">Start a topic</button></div>`;
+    h+=`<div class="talkStartBar"><span>Got a debate? Start it. Most topics here come from fans.</span><button type="button" class="talkBtn" onclick="talkStartOpen(true)">Start a topic</button></div>`;
     h+=`<div class="commHead"><h2>Topics</h2><div class="lbTabs">${tab('active','Active')}${tab('new','New')}${tab('fans','From fans')}${tab('open','Unanswered')}</div></div>`;
     if(TALK_ERR&&!TALK_STARTING)h+=`<p class="talkErr" role="alert">${esc(TALK_ERR)}</p>`;
     if(list===undefined||list===null)h+=`<div class="empty">Loading…</div>`;
@@ -409,8 +415,8 @@ function renderTalk(fromFetch){
       if(TALK_SORT==='open')shown=shown.filter(t=>t.kind==='open'||mine?.stances?.[t.id]==null);
       if(TALK_SORT==='fans')shown=shown.filter(t=>t.starter);
       shown=shown.slice().sort(TALK_SORT==='new'?(a,b)=>b.createdAt-a.createdAt:(a,b)=>b.activityAt-a.activityAt);
-      // Tags filter within a category; under Everything they would be a wall of chips.
-      if(tags.length>1&&TALK_BOARD!=='all'&&TALK_BOARD!=='saved')h+=`<div class="talkChips talkTags">${[['','All tags'],...tags.map(x=>[x,x])].map(([k,l])=>`<button type="button" class="talkChip${TALK_TAG===k?' on':''}" aria-pressed="${TALK_TAG===k}" data-t="${esc(k)}" onclick="TALK_TAG=this.dataset.t;talkRedraw()">${esc(l)}</button>`).join('')}</div>`;
+      // One dropdown instead of a wall of tag chips (owner, 2026-12-17).
+      if(tags.length>1)h+=`<label class="talkTagPick"><span>Tag</span><select class="talkInput" onchange="TALK_TAG=this.value;talkRedraw()"><option value="">All tags</option>${tags.map(x=>`<option value="${esc(x)}"${TALK_TAG===x?' selected':''}>${esc(x)}</option>`).join('')}</select>${TALK_TAG?`<button type="button" class="gamesTextLink" onclick="TALK_TAG='';talkRedraw()">Clear</button>`:''}</label>`;
       h+=shown.length?`<div class="talkList">${shown.map(talkTopicRow).join('')}</div>`:`<div class="empty">${TALK_SORT==='open'?"You've answered everything here.":TALK_SORT==='fans'?'No fan topics here yet. Be the first.':'Nothing here yet. Start a topic.'}</div>`;
     }
   }
@@ -418,10 +424,18 @@ function renderTalk(fromFetch){
   const left=(list||[]).filter(t=>t.kind==='sides'&&mine?.stances?.[t.id]==null).length;
   h+=`<section class="commBox"><div class="commHead"><h2>Quick fire</h2>${list?`<span>${left} to answer</span>`:''}</div><p class="talkSideText">Ten debates, one tap each. See how the room and every fanbase answered.</p><button type="button" class="talkBtn wide"${left?'':' disabled'} onclick="talkQuickStart()">Ten in two minutes</button></section>`;
   h+=`<section class="commBox"><div class="commHead"><h2>Happening now</h2><span>This week</span></div>${talkNowHTML()}</section>`;
-  h+=`<section class="commBox"><div class="commHead"><h2>Your voice</h2></div><p class="talkSideText">Start a topic on anything in the sport: the best team, the best run, history, the playoff, a coach.</p>${TALK_STARTING?'':`<button type="button" class="talkBtn wide" onclick="talkStartOpen(true)">Start a topic</button>`}${talkFanCodeHTML()}</section>`;
+  h+=`<section class="commBox"><div class="commHead"><h2>Your voice</h2></div><p class="talkSideText">Start a topic on anything in the sport: the best team, the best run, history, the playoff, a coach.</p>${talkFanCodeHTML()}</section>`;
   h+=talkQueueHTML();
   h+=`</aside></div>`;
+  if(TALK_STARTING&&LEADERBOARD_URL)h+=talkStartHTML();
+  // A redraw inside the window keeps its scroll and the control in use.
+  const keep=host.querySelector('.talkModalBody')?.scrollTop||0,act=document.activeElement?.dataset?.focus||'';
   host.innerHTML=h;
+  if(TALK_STARTING){
+    const body=host.querySelector('.talkModalBody');if(body)body.scrollTop=keep;
+    const el=(act&&[...host.querySelectorAll('.talkModal [data-focus]')].find(x=>x.dataset.focus===act))||(TALK_START_FOCUS?host.querySelector('#talkStartQ'):null);
+    TALK_START_FOCUS=false;el?.focus({preventScroll:true});
+  }
   if(VIEW==='talk'&&typeof tagPageHead==='function')tagPageHead();
 }
 // This bundle loads after the first view is painted (like Learn), so a visit
