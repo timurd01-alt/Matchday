@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1218G",
+  "tag": "Profiles",
+  "title": "Profiles: pick difficulty",
+  "items": [
+   "Fan DNA now shows how hard your picks were: the model's average chance for the sides you took, with how many you got right beside how many those chances say you should have.",
+   "A label sums it up: Chalk eater (mostly heavy favorites), Picks it straight, or Upset hunter (mostly underdogs). Backing only easy games no longer looks like skill.",
+   "The chance is recorded on our side when you make a pick. Older picks are filled in from the graded scorecard where the game is on it.",
+   "It takes the place of the home-or-road tile."
+  ]
+ },
+ {
   "date": "Build 1218F",
   "tag": "Search",
   "title": "Search: the site is registered with Google Search Console",

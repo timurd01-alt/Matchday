@@ -232,6 +232,50 @@ class PrivateProfileTests(unittest.TestCase):
         self.assertIn("private:!!p.private};", CLIENT)
 
 
+class PickDifficultyTests(unittest.TestCase):
+    """Pick difficulty (Build 1218G): the model's chance on each pick, from the server's own data."""
+
+    def test_chance_is_read_on_the_server_never_sent_by_the_page(self):
+        lock = BOARD[BOARD.index("async function lockPick("):BOARD.index("const teamName =")]
+        self.assertIn("pickChance(match, pick)", lock)
+        self.assertNotIn("body?.chance", lock)
+        self.assertNotIn("body.chance", lock)
+
+    def test_backfill_runs_with_the_housekeeping_sweep(self):
+        self.assertIn("await fillPickChances(db);", BOARD)
+        self.assertIn("pick_chance IS NULL AND result IS NOT NULL", BOARD)
+
+    def test_fan_dna_shows_expected_beside_right(self):
+        dna = CLIENT[CLIENT.index("function caseDna("):]
+        dna = dna[:dna.index("const body=")]
+        self.assertIn("right, ${exp} expected", dna)
+        for label in ("Chalk eater", "Upset hunter", "Picks it straight"):
+            self.assertIn(label, dna)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_chance_logic(self):
+        script = r"""
+import assert from 'node:assert/strict';
+const base='file://'+process.cwd().replace(/\\/g,'/')+'/';
+const p=await import(new URL('./api/_profiles.js', base).href);
+const m={trdlab_pick:{sides:[{is_home:true,model_pct:100},{is_home:false,model_pct:0}]}};
+assert.equal(p.pickChance(m,'h'),99); assert.equal(p.pickChance(m,'a'),1);
+assert.equal(p.pickChance({},'h'),null); assert.equal(p.pickChance(m,'d'),null);
+const text='x\n  const MATCHDAY_TRDLAB_SCORECARD={"sports":{"ncaaf":{"recent":[{"event_name":"Army Black Knights at Navy Midshipmen","starts_at":"2026-12-12T20:00:00Z","selection":"Navy Midshipmen","probability_pct":56}]}}};\n';
+const games=p.scorecardChances(text); assert.equal(games.length,1);
+const row={comp:'ncaaf',home:'Navy',away:'Army',kickoff:Date.parse('2026-12-12T20:00:00Z'),pick:'h'};
+assert.equal(p.chanceFromScorecard(row,games),56);
+assert.equal(p.chanceFromScorecard({...row,pick:'a'},games),44);
+assert.equal(p.chanceFromScorecard({...row,home:'Nav'},games),null);
+assert.equal(p.chanceFromScorecard({...row,kickoff:row.kickoff+3*86400000},games),null);
+const dna=p.fanDna([{pick:'h',result:'h',pick_chance:80},{pick:'a',result:'h',pick_chance:60},{pick:'h',result:'h',pick_chance:null}],null);
+assert.deepEqual(dna.odds,{games:2,hits:1,expected:1.4,avg:70});
+"""
+        import subprocess
+        out = subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+
+
 class PageTests(unittest.TestCase):
     def test_profile_bundle_ships_and_loads_before_startup(self):
         index = (ROOT / "index.html").read_text(encoding="utf-8")
