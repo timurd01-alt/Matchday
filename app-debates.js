@@ -404,7 +404,7 @@ function renderTalk(fromFetch){
   else{
     const tab=(k,l)=>`<button type="button" class="lbTab${TALK_SORT===k?' on':''}" aria-pressed="${TALK_SORT===k}" onclick="TALK_SORT='${k}';talkRedraw()">${l}</button>`;
     h+=`<div class="talkStartBar"><span>Got a debate? Start it. Most topics here come from fans.</span><button type="button" class="talkBtn" onclick="talkStartOpen(true)">Start a topic</button></div>`;
-    h+=`<div class="commHead"><h2>Topics</h2><div class="lbTabs">${tab('active','Active')}${tab('new','New')}${tab('fans','From fans')}${tab('open','Unanswered')}</div></div>`;
+    h+=`<div class="commHead"><h2>Topics</h2><div class="lbTabs">${tab('active','Active')}${tab('popular','Popular')}${tab('new','New')}${tab('fans','From fans')}${tab('open','Unanswered')}</div></div>`;
     if(TALK_ERR&&!TALK_STARTING)h+=`<p class="talkErr" role="alert">${esc(TALK_ERR)}</p>`;
     if(list===undefined||list===null)h+=`<div class="empty">Loading…</div>`;
     else if(list===false)h+=`<div class="empty">Talk could not load.<br><button type="button" class="gamesTextLink" onclick="talkLoad(true)">Try again</button></div>`;
@@ -414,7 +414,7 @@ function renderTalk(fromFetch){
       if(TALK_TAG)shown=shown.filter(t=>(t.tags||[]).includes(TALK_TAG));
       if(TALK_SORT==='open')shown=shown.filter(t=>t.kind==='open'||mine?.stances?.[t.id]==null);
       if(TALK_SORT==='fans')shown=shown.filter(t=>t.starter);
-      shown=shown.slice().sort(TALK_SORT==='new'?(a,b)=>b.createdAt-a.createdAt:(a,b)=>b.activityAt-a.activityAt);
+      shown=shown.slice().sort(TALK_SORT==='new'?(a,b)=>b.createdAt-a.createdAt:TALK_SORT==='popular'?(a,b)=>(b.week||0)-(a.week||0)||(b.fans||0)-(a.fans||0)||b.activityAt-a.activityAt:(a,b)=>b.activityAt-a.activityAt);
       // One dropdown instead of a wall of tag chips (owner, 2026-12-17).
       if(tags.length>1)h+=`<label class="talkTagPick"><span>Tag</span><select class="talkInput" onchange="TALK_TAG=this.value;talkRedraw()"><option value="">All tags</option>${tags.map(x=>`<option value="${esc(x)}"${TALK_TAG===x?' selected':''}>${esc(x)}</option>`).join('')}</select>${TALK_TAG?`<button type="button" class="gamesTextLink" onclick="TALK_TAG='';talkRedraw()">Clear</button>`:''}</label>`;
       h+=shown.length?`<div class="talkList">${shown.map(talkTopicRow).join('')}</div>`:`<div class="empty">${TALK_SORT==='open'?"You've answered everything here.":TALK_SORT==='fans'?'No fan topics here yet. Be the first.':'Nothing here yet. Start a topic.'}</div>`;

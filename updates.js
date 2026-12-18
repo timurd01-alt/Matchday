@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217U",
+  "tag": "Community",
+  "title": "Talk: Popular topics",
+  "items": [
+   "A new Popular tab in Talk puts the topics with the most answers and takes in the last seven days first."
+  ]
+ },
+ {
   "date": "Build 1217T",
   "tag": "Community",
   "title": "Talk: start a topic in its own window, simpler filters",

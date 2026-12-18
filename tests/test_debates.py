@@ -129,6 +129,13 @@ class TypedTextTests(unittest.TestCase):
         self.assertIn("export const TRUSTED_AFTER = 3, REPORTS_TO_HIDE = 3;", DEBATES)
         self.assertIn("if (reports >= REPORTS_TO_HIDE || await isFounder(db, owner))", BOARD)
 
+    def test_popular_ranks_by_the_last_seven_days(self):
+        topics = section(BOARD, "async function debateTopics", "\n}\n")
+        self.assertIn("AS week", topics)
+        self.assertIn("Date.now() - 7 * 86400000", topics)
+        self.assertIn("tab('popular','Popular')", CLIENT)
+        self.assertIn("(b.week||0)-(a.week||0)", CLIENT)
+
     def test_any_fan_can_start_a_topic(self):
         # Fans start most topics (owner, 2026-12-17): no Pick 'Em requirement.
         start = section(BOARD, "async function startTopic", "\n}\n")
