@@ -213,7 +213,9 @@ function talkTopicRow(t){
   if(t.kind==='sides')body=answered?talkResultHTML(t):talkVoteHTML(t);
   else if(t.kind==='pick')body=answered?talkResultHTML(t):`<p class="talkMeta">Name a team, and a season if you like</p>`;
   const tags=(t.tags||[]).map(x=>`<i>${esc(x)}</i>`).join('');
-  return `<article class="talkTopic"><div class="talkTopicHead"><span class="talkCat">${esc(talkBoardLabel(t.board))}${tags}</span><span class="talkFormat">${esc(TALK_FORMATS[t.format]||'')}</span></div>
+  // Unanswered: the answer buttons share a row with the count and links, so no half-empty row (owner, 2026-12-17).
+  const compact=!!body&&!(answered&&t.kind!=='open');
+  return `<article class="talkTopic${compact?' compact':''}"><div class="talkTopicHead"><span class="talkCat">${esc(talkBoardLabel(t.board))}${tags}</span><span class="talkFormat">${esc(TALK_FORMATS[t.format]||'')}</span></div>
     <button type="button" class="talkQ" onclick="talkOpen('${esc(t.id)}')">${esc(t.question)}</button>${body}
     <div class="talkTopicFoot"><span>${t.fans?`${t.fans} answer${t.fans===1?'':'s'} · `:''}${t.takes} take${t.takes===1?'':'s'}${t.starter?` · by ${esc(t.starter.name)}`:''} · ${talkAgo(t.activityAt)}</span><button type="button" class="talkSaveBtn${saved?' on':''}" aria-pressed="${!!saved}" onclick="talkSave('${esc(t.id)}',${!saved})">${saved?'Saved':'Save'}</button><button type="button" class="gamesTextLink" onclick="talkOpen('${esc(t.id)}')">${t.kind==='open'?'Join in':answered?'Takes and fanbases':'Takes'}</button></div></article>`;
 }

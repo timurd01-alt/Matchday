@@ -2235,6 +2235,12 @@ body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}
 .talkTopicFoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--faint);font:var(--fw-bold) var(--fs-2xs)/1.3 var(--mono)}
 .talkTopicFoot>span{flex:1;min-width:0}
 .talkTopicFoot .gamesTextLink{margin-top:0}
+.talkTopic.compact{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding-bottom:10px}
+.talkTopic.compact>.talkTopicHead,.talkTopic.compact>.talkQ{grid-column:1/-1}
+.talkTopic.compact>.talkVote,.talkTopic.compact>.talkMeta{margin:8px 0 0}
+.talkTopic.compact>.talkTopicFoot{margin-top:8px;flex-wrap:nowrap}
+.talkTopic.compact>.talkTopicFoot>span{flex:0 1 auto;white-space:nowrap}
+@media(max-width:700px){.talkTopic.compact{display:block}.talkTopic.compact>.talkTopicFoot{flex-wrap:wrap}.talkTopic.compact>.talkTopicFoot>span{flex:1;white-space:normal}}
 .talkSaveBtn{min-height:44px;padding:0 4px;border:0;background:none;color:var(--muted);font:var(--fw-bold) var(--fs-sm)/1 var(--mono);cursor:pointer}
 .talkSaveBtn.on{color:var(--signal)}
 .talkFans{width:100%;margin:12px 0 4px;border-collapse:collapse;font-size:var(--fs-sm)}
