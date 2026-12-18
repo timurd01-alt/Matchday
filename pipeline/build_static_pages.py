@@ -49,6 +49,9 @@ STYLESHEET = pathlib.Path("pages.css")
 HISTORY = pathlib.Path("rating_history.json")
 BRACKETOLOGY = pathlib.Path("bracketology_ncaam.json")
 ARCHIVE = pathlib.Path("archive/games")
+TALK_SOURCE = pathlib.Path("app-debates.js")
+# The community API's public topic list: the same read the Talk tab makes.
+TALK_API = os.environ.get("MATCHDAY_TALK_API", "https://matchday-lake-omega.vercel.app/api/leaderboard")
 
 SPORTS = {
     "ncaaf": {
@@ -324,6 +327,7 @@ class Site:
     <a href="/college-football/">College football</a>
     <a href="/college-basketball/">College basketball</a>
     <a href="/learn/">Learn</a>
+    <a href="/talk/">Talk</a>
     <a class="pgOpen" href="{_esc(app)}">Open the app</a>
   </nav>
 </header>
@@ -858,6 +862,29 @@ def _compare(sport: Sport, game: dict) -> str:
                   {1, 2, 3, 4, 5, 6})
 
 
+def _event_schema(sport: Sport, game: dict, path: str, final: tuple[str, str] | None = None) -> dict:
+    """schema.org SportsEvent for a game page: who, when, and the score once final."""
+    def team(name: str) -> dict:
+        out = {"@type": "SportsTeam", "name": name}
+        if name in sport.slugs:
+            out["url"] = f"{BASE_URL}{sport.path}/teams/{sport.slugs[name]}/"
+        return out
+    event = {
+        "@type": "SportsEvent",
+        "name": f"{game['away']} at {game['home']}",
+        "url": BASE_URL + path,
+        "sport": sport.cfg["label"],
+        "startDate": game["when"].isoformat(),
+        "eventStatus": "https://schema.org/EventScheduled",
+        "homeTeam": team(game["home"]),
+        "awayTeam": team(game["away"]),
+        "competitor": [team(game["away"]), team(game["home"])],
+    }
+    if final:
+        event["description"] = f"Final: {game['away']} {final[0]}, {game['home']} {final[1]}."
+    return event
+
+
 def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
     home, away, when = game["home"], game["away"], game["when"]
     path = f"{sport.path}/games/{game['slug']}/"
@@ -906,6 +933,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
             crumbs=crumbs, heading=f"{away} at {home}",
             tag=f"{_day(when)} · {'locked' if pending else 'final'}",
             body=body, lastmod=f"{when:%Y-%m-%d}", changefreq="monthly" if not pending else "daily", priority="0.4",
+            schema=[_event_schema(sport, game, path, final=(away_score, home_score) if final else None)],
             app=f"/?view=score&sport={sport.key}",
         )
         return
@@ -945,6 +973,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
         crumbs=crumbs, heading=f"{away} at {home}",
         tag=f"{_day(when)} · {_clock(when)} · " + ("live forecast" if when > sport.now else "forecast, awaiting result"),
         body=body, lastmod=generated[:10], changefreq="hourly", priority="0.6",
+        schema=[_event_schema(sport, game, path)],
         app=f"/?view=games&sport={sport.key}",
     )
 
@@ -1264,6 +1293,136 @@ def _learn_pages(site: Site, sports: dict[str, Sport], generated: str) -> None:
 
 
 # --------------------------------------------------------------------------
+# Talk: one page per live topic, so a debate has an address a search engine
+# can index. Read from the same public list the Talk tab reads; the labels
+# come from app-debates.js so a page cannot name a format the app does not.
+# --------------------------------------------------------------------------
+
+TALK_SPORTS = (("ncaaf", "College football"), ("ncaam", "College basketball"))
+TALK_TOPIC_ID = re.compile(r"^[a-z0-9]{4,32}$")
+
+
+def _js_labels(source: str, name: str) -> dict[str, str]:
+    block = re.search(rf"const {name}=\{{(.*?)\}};", source, re.S)
+    return dict(re.findall(r"(\w+):'([^']*)'", block.group(1))) if block else {}
+
+
+def load_talk_labels(path: pathlib.Path = TALK_SOURCE) -> tuple[dict[str, str], dict[str, str]]:
+    try:
+        source = path.read_text(encoding="utf-8")
+    except OSError:
+        return {}, {}
+    return _js_labels(source, "TALK_FORMATS"), _js_labels(source, "TALK_BOARD_LABELS")
+
+
+def load_talk(api: str = TALK_API, timeout: float = 15) -> dict[str, list[dict]]:
+    """Live topics by sport. Empty on any failure: Talk pages are extra, and
+    an unreachable API must never stop the rest of the site being built."""
+    import urllib.request
+    topics: dict[str, list[dict]] = {}
+    for key, _ in TALK_SPORTS:
+        try:
+            req = urllib.request.Request(f"{api}?action=debate-topics&comp={key}",
+                                         headers={"User-Agent": "matchday-static-pages"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:  # noqa: BLE001 -- see docstring
+            print(f"  talk: {key} topics not read ({exc})", file=sys.stderr)
+            continue
+        if payload.get("ok"):
+            topics[key] = [t for t in payload.get("topics") or []
+                           if TALK_TOPIC_ID.match(str(t.get("id") or "")) and t.get("question")]
+    return topics
+
+
+def _talk_path(topic: dict) -> str:
+    return f"talk/{slug(topic['question'])[:80].strip('-')}-{topic['id']}/"
+
+
+def _talk_date(ms) -> str:
+    try:
+        return dt.datetime.fromtimestamp(int(ms) / 1000, dt.timezone.utc).isoformat(timespec="seconds")
+    except (TypeError, ValueError, OverflowError, OSError):
+        return ""
+
+
+def _talk_pages(site: Site, topics: dict[str, list[dict]], generated: str) -> None:
+    formats, boards = load_talk_labels()
+    today = generated[:10]
+
+    def board(topic: dict, label: str) -> str:
+        return label if topic.get("board") == "sport" else boards.get(str(topic.get("board")), "")
+
+    def counts(topic: dict) -> str:
+        fans, takes = int(topic.get("fans") or 0), int(topic.get("takes") or 0)
+        parts = ([f"{fans} answer{'s' if fans != 1 else ''}"] if fans else []) + [f"{takes} take{'s' if takes != 1 else ''}"]
+        return " · ".join(parts)
+
+    hub = ""
+    for key, label in TALK_SPORTS:
+        rows = [t for t in topics.get(key) or []
+                if TALK_TOPIC_ID.match(str(t.get("id") or "")) and str(t.get("question") or "").strip()]
+        if not rows:
+            continue
+        def card(t: dict) -> str:
+            return (f'<a class="pgCard" href="/{_talk_path(t)}"><strong>{_esc(t["question"])}</strong>'
+                    f'<span>{_esc(" · ".join(x for x in (board(t, label), formats.get(str(t.get("format")), ""), counts(t)) if x))}</span></a>')
+        items = "".join(card(t) for t in rows)
+        hub += _section(label, f'<div class="pgCards">{items}</div>')
+        for t in rows:
+            path = _talk_path(t)
+            fmt = formats.get(str(t.get("format")), "")
+            sides = [str(x) for x in t.get("sides") or [] if x]
+            tags = [str(x) for x in t.get("tags") or [] if x]
+            starter = (t.get("starter") or {}).get("name") or ""
+            body = "  " + _tiles([
+                ("Answers", str(int(t.get("fans") or 0)), "fans who picked a side" if sides else "fans who answered"),
+                ("Takes", str(int(t.get("takes") or 0)), "written replies"),
+            ]) + "\n"
+            if sides:
+                body += _section("The choices", "<ul>" + "".join(f"<li>{_esc(x)}</li>" for x in sides) + "</ul>")
+            app = f"/?view=talk&sport={key}&topic={t['id']}"
+            body += (f'  <p class="pgNote">{"Started by " + _esc(starter) + ". " if starter else ""}'
+                     f'<a href="{_esc(app)}">Answer and read the takes in the app</a>.</p>\n')
+            others = [o for o in rows if o is not t][:6]
+            if others:
+                body += _section(f"More {label.lower()} debates", '<div class="pgCards">' + "".join(card(o) for o in others)
+                                 + '</div><p class="pgMore"><a href="/talk/">Every debate</a></p>')
+            created = _talk_date(t.get("createdAt"))
+            posting = {"@type": "DiscussionForumPosting", "headline": t["question"], "url": BASE_URL + path,
+                       "about": label,
+                       "author": ({"@type": "Person", "name": starter} if starter
+                                  else {"@type": "Organization", "name": "Matchday Terminal", "url": BASE_URL}),
+                       "interactionStatistic": [{"@type": "InteractionCounter",
+                                                 "interactionType": "https://schema.org/CommentAction",
+                                                 "userInteractionCount": int(t.get("takes") or 0)}]}
+            if created:
+                posting["datePublished"] = created
+            if tags:
+                posting["keywords"] = ", ".join(tags)
+            site.write(
+                path,
+                title=f"{t['question']} {label} debate",
+                description=(f"{label} fans debate: {t['question']} " + (f"Pick from {', '.join(sides)}. " if sides else "")
+                             + f"{counts(t)} so far on Matchday Terminal's free fan forum.")[:300],
+                crumbs=[("Talk", "talk/"), (t["question"], path)],
+                heading=t["question"], tag=" · ".join(x for x in (label, board(t, label) if board(t, label) != label else "", fmt, ", ".join(tags)) if x),
+                body=body, schema=[posting], lastmod=(_talk_date(t.get("activityAt")) or today)[:10],
+                changefreq="daily", priority="0.5", app=app,
+            )
+    if not hub:
+        hub = '  <p class="pgNote"><a href="/?view=talk">Read and answer this week\'s debates in the app</a>.</p>\n'
+    site.write(
+        "talk/",
+        title="College football and basketball debates: fan polls and takes",
+        description=("Free college football and men's college basketball debates: rankings, coaches, recruiting, "
+                     "rivalries and history. Pick a side in one tap and read what other fans think."),
+        crumbs=[("Talk", "talk/")], heading="Talk", tag="fan debates",
+        body=hub, lastmod=today, changefreq="hourly", priority="0.7", app="/?view=talk",
+    )
+
+
+# --------------------------------------------------------------------------
 # Sitemap and entry point
 # --------------------------------------------------------------------------
 
@@ -1355,7 +1514,8 @@ def build(out: str | pathlib.Path, build_id: str | None = None) -> int:
     return len(render(out, build_id).urls)
 
 
-def render(out: str | pathlib.Path, build_id: str | None = None, keep: bool = False) -> Site:
+def render(out: str | pathlib.Path, build_id: str | None = None, keep: bool = False,
+           talk: dict[str, list[dict]] | None = None) -> Site:
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     snap = load_snapshot()
@@ -1365,6 +1525,7 @@ def render(out: str | pathlib.Path, build_id: str | None = None, keep: bool = Fa
     sports = {key: Sport(key, snap, history=history, bracketology=bracketology) for key in SPORTS}
     _learn_pages(site, sports, generated)
     _findings_pages(site, load_findings(), generated)
+    _talk_pages(site, load_talk() if talk is None else talk, generated)
     for sport in sports.values():
         if not sport.teams:
             continue

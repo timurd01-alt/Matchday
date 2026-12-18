@@ -340,6 +340,12 @@ the app down.
   pick's own `integrity_note`; `test_static_pages.py` enforces it.
 - **A hit rate never appears without the expected rate beside it**, per the
   scorecard's own caveat.
+- **Every live Talk topic has a page** under `/talk/`, read at deploy from the
+  community API's public `debate-topics` list (the Talk tab's own read). An
+  unreachable API builds the `/talk/` hub with an app link and no topics.
+- **Old addresses forward.** Posts from the retired model, the research
+  write-ups and the old root pages are published as instant forwards by
+  `generate_posts.py publish _site` (Build 1218E); never publish an old article again.
 - **A finished game has a page only if its pick was graded.** The results
   window in the snapshot slides (600 games a sport), so a page built from it
   would stop existing within days. The graded record does not slide.

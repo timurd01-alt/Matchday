@@ -181,30 +181,11 @@ jobs:
           cp _site/data_ncaaf.json _site/data.json
           python pipeline/build_reactions.py --output _site
           cp reactions.css app-reactions.js _site/
-          mkdir -p _site/posts
-          python - <<'EOF'
-          import json, pathlib, shutil
-          public = {"all", "ncaaf", "ncaam"}
-          try:
-              posts = json.loads(pathlib.Path("posts.json").read_text(encoding="utf-8"))
-          except Exception:
-              posts = []
-          posts = [post for post in posts if str(post.get("comp", "")).lower() in public]
-          pathlib.Path("_site/posts.json").write_text(json.dumps(posts, ensure_ascii=False, indent=1), encoding="utf-8")
-          for post in posts:
-              source = pathlib.Path("posts") / f"{post.get('slug') or post.get('id')}.html"
-              if source.is_file():
-                  shutil.copy2(source, pathlib.Path("_site/posts") / source.name)
-          try:
-              research_posts = json.loads(pathlib.Path("research_posts.json").read_text(encoding="utf-8"))
-          except Exception:
-              research_posts = []
-          pathlib.Path("_site/research_posts.json").write_text(json.dumps(research_posts, ensure_ascii=False, indent=1), encoding="utf-8")
-          for post in research_posts:
-              source = pathlib.Path("posts") / f"{post.get('slug') or post.get('id')}.html"
-              if source.is_file():
-                  shutil.copy2(source, pathlib.Path("_site/posts") / source.name)
-          EOF
+          # Every post was written from the retired in-house model. None is
+          # published any more: the feeds (posts.json, research_posts.json) go out
+          # empty, and each old address
+          # forwards to the home page, so search results stop landing on them.
+          python pipeline/generate_posts.py publish _site
           python pipeline/build_static_pages.py _site || echo "::warning::static pages were not built; the app itself is unaffected"
           # Bowl season from CFBD's postseason rows (saved privately by
           # confirmed_finals.py); without them the CFP tab omits the section.
