@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217X",
+  "tag": "Content",
+  "title": "Roadmap: how to join the project",
+  "items": [
+   "The Roadmap now says anyone who wants to be part of Matchday Terminal can send a DM on X at @MatchdayTRM."
+  ]
+ },
+ {
   "date": "Build 1217W",
   "tag": "Community",
   "title": "Talk: tighter topic cards",
