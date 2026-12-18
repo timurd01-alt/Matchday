@@ -841,3 +841,10 @@ button.profBadge{font:inherit;cursor:pointer}
 .prof>.profShell{background:none;padding:0;border-radius:0}
 .prof{padding:clamp(14px,1.8vw,24px)}
 .vhead.pageHead:has(.profBar){justify-content:flex-start}
+/* Pinned pick (1217Q): the side the fan took is outlined in lime. */
+.profCase.pinned .profNgTm.on .profNgMono{box-shadow:0 0 0 2px var(--bg,#0b0f14),0 0 0 4px var(--signal)}
+.profCase.pinned .profNgTm.on .profNgNm{color:var(--signal)}
+.profCase.pinned .profNgYou .q b{color:var(--text)}
+.profCase.pinned .profNgYou .profRes{font-size:var(--fs-md);padding:6px 12px}
+.profPinEmpty{display:grid;justify-items:start;gap:12px}
+.profPinEmpty .profEmpty{margin:0}

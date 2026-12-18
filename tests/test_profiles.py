@@ -125,8 +125,9 @@ class FanCardTests(unittest.TestCase):
         self.assertIn("AND result IS NOT NULL", save)
 
     def test_another_players_pick_is_never_shown_before_kickoff(self):
-        nxt = CLIENT[CLIENT.index("function caseNext("):CLIENT.index("function profileNextPick(")]
-        self.assertIn("if(mine){", nxt)
+        pin = CLIENT[CLIENT.index("function casePinned("):CLIENT.index("// What kind of fan:")]
+        self.assertIn("if(!side&&mine&&p.potw)", pin)
+        self.assertIn("if (kickoff > now) return { ...out, hidden: true };", PROFILES)
         for name in ("fanDna", "scoutingReport", "careerSeasons", "seasonDiary", "rivalLastGame"):
             body = PROFILES[PROFILES.index(f"export function {name}("):]
             body = body[:body.index("\n}\n")]
@@ -145,7 +146,6 @@ class SectionsTests(unittest.TestCase):
         self.assertIn("function profileSectionsHTML(e)", CLIENT)
         self.assertNotIn("Showcase ${i+1}", CLIENT)
         self.assertIn("if(key==='topTeams'&&v)profileEditAutoShow('top5');", CLIENT)
-        self.assertIn("if(key==='potw'&&value)profileEditAutoShow('potw');", CLIENT)
 
     def test_switched_off_sections_are_not_added_back(self):
         balance = CLIENT[CLIENT.index("function balanceFanGrid"):]

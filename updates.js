@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217Q",
+  "tag": "Profiles",
+  "title": "Profiles: your pinned pick replaces Your next game",
+  "items": [
+   "\"Your next game\" is gone. The site chose it, and it switched between football and basketball as you moved around the site.",
+   "In its place is your pinned pick: one game you choose in Edit profile, with the side you took, the kickoff and the result once it's graded. It stays on that game whatever sport the site is on.",
+   "Another player's side stays hidden until kickoff.",
+   "The trophy case sits beside it and your season strip runs across underneath."
+  ]
+ },
+ {
   "date": "Build 1217P",
   "tag": "Profiles",
   "title": "Profiles: easier to read, no wasted space",
