@@ -222,6 +222,7 @@ async function profileGet(pid){
   if(!LEADERBOARD_URL)return null;
   try{const r=await fetch(`${LEADERBOARD_URL}?action=profile&id=${encodeURIComponent(pid)}`);return await r.json()}catch(e){return null}
 }
+const PROFILE_FETCHED={};
 async function loadProfile(){
   const key=PROFILE_PID||'me';
   if(PROFILE_LOADING===key)return;
@@ -234,6 +235,11 @@ async function loadProfile(){
   PROFILE_FAIL_REASON=d&&d.error?String(d.error):d?'':'no answer from the server';
   if((PROFILE_PID||'me')!==key){PROFILE_LOADING='';return}
   PROFILE_LOADING='';
+  // An unchanged profile is not redrawn (1217W, owner: "slight lag when
+  // switching tabs"): every visit used to rebuild the whole card about half a
+  // second after it appeared, restarting its animations and layout.
+  const unchanged=!!(d&&d.ok&&d.profile&&PROFILE_SHOWN&&JSON.stringify(d.profile)===JSON.stringify(PROFILE_SHOWN));
+  if(d&&d.ok)PROFILE_FETCHED[key]=Date.now();
   if(d&&d.ok&&d.profile){
     PROFILE_SHOWN=d.profile;
     if(!PROFILE_PID){PROFILE_ME=d.profile;PROFILE_PINNABLE=Array.isArray(d.pinnable)?d.pinnable:[];rememberProfileIdentity(d.profile);PROFILE_RECOVERY_AT=d.recoveryAt||null;PROFILE_PICTURES_WAITING=d.picturesWaiting||0}
@@ -241,6 +247,7 @@ async function loadProfile(){
   else PROFILE_FAILED=key;
   // Never redraw under someone typing a name or a code; those redraw themselves.
   // (The recovery panel can be opened before the profile arrives: draw then.)
+  if(unchanged&&document.querySelector('#view-profile .prof'))return;
   if(VIEW==='profile'&&!PROFILE_EDIT&&!(PROFILE_RECOVERY&&document.querySelector('#view-profile .profRecovery')))renderProfile(true);
 }
 async function loadPlayers(force){
@@ -548,7 +555,8 @@ function renderProfile(fromFetch){
   // Opening the page shows what is known at once and refreshes it behind.
   if(!fromFetch){
     if(!PROFILE_SHOWN||(mine&&PROFILE_SHOWN.pid!==PROFILE_ME?.pid)||(!mine&&PROFILE_SHOWN.pid!==PROFILE_PID))PROFILE_SHOWN=mine?PROFILE_ME:null;
-    loadProfile();
+    // A profile fetched in the last 30 seconds is current enough to show as is.
+    if(!PROFILE_SHOWN||Date.now()-(PROFILE_FETCHED[PROFILE_PID||'me']||0)>30000)loadProfile();
   }
   // Accounts are in beta testing (owner, 2026-12-12): profiles, names and
   // recovery codes say so wherever they are titled.
