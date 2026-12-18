@@ -317,18 +317,21 @@ function talkTopicHTML(){
   const founder=talkIsFounder(),tags=(topic.tags||[]).map(x=>`<i>${esc(x)}</i>`).join('');
   let h=`<button type="button" class="gamesTextLink talkBack" onclick="talkBack()">← All topics</button>`;
   h+=`<header class="talkTopicPage"><span class="talkCat">${esc(talkBoardLabel(topic.board))}${tags}</span><h3 class="talkTitle">${esc(topic.question)}</h3><div class="talkTopicFoot"><span>${esc(TALK_FORMATS[topic.format]||'')} · started by ${talkWho(topic.starter)} · ${all.length} take${all.length===1?'':'s'}${topic.status==='pending'?' · <b class="talkPendingTag">Waiting for review</b>':''}</span>${topic.status==='live'?`<button type="button" class="talkSaveBtn${T.saved?' on':''}" aria-pressed="${!!T.saved}" onclick="talkSave('${esc(topic.id)}',${!T.saved})">${T.saved?'Saved':'Save'}</button>`:''}</div>`;
-  if(founder&&topic.status==='pending')h+=`<div class="talkActs"><button type="button" class="talkAct on" onclick="talkModerate('approve-topic','${esc(topic.id)}')">Approve</button><button type="button" class="talkAct quiet" onclick="talkModerate('remove-topic','${esc(topic.id)}')">Remove</button></div>`;
-  if(founder&&topic.status==='live')h+=`<div class="talkActs"><button type="button" class="talkAct quiet" onclick="if(confirm('Remove this topic?'))talkModerate('remove-topic','${esc(topic.id)}')">Remove topic</button></div>`;
   h+=`</header>`;
+  // Moderation sits at the bottom of the page, apart from what fans use (owner, 2026-12-17).
+  const mod=!founder?'':`<section class="talkMod" aria-label="Moderation"><span>Moderation</span><span class="talkActs">${topic.status==='pending'?`<button type="button" class="talkAct on" onclick="talkModerate('approve-topic','${esc(topic.id)}')">Approve</button><button type="button" class="talkAct quiet" onclick="talkModerate('remove-topic','${esc(topic.id)}')">Remove</button>`:`<button type="button" class="talkAct quiet" onclick="if(confirm('Remove this topic?'))talkModerate('remove-topic','${esc(topic.id)}')">Remove topic</button>`}</span></section>`;
   if(TALK_FLASH)h+=`<div class="commFlash" role="status">${esc(TALK_FLASH)}</div>`;
-  if(topic.status!=='live')return h;
+  if(topic.status!=='live')return h+mod;
   h+=talkStanceHTML(T);
   if(topic.kind==='open'&&TALK_ERR)h+=`<p class="talkErr" role="alert">${esc(TALK_ERR)}</p>`;
   h+=`<section class="talkTakesBox" aria-labelledby="talkTakesTitle"><div class="commHead"><h2 id="talkTakesTitle">Takes</h2>${all.length>1?`<div class="lbTabs">${tab('best','Best from every side')}${tab('new','Newest')}</div>`:''}</div>`;
+  // Not answered and nothing written yet: one line instead of two empty boxes.
+  const locked=topic.kind!=='open'&&!T.stance;
+  if(locked&&!takes.length)return h+`<div class="talkEmpty">No takes yet. Answer above, then make the first case.</div></section>`+mod;
   h+=talkComposeHTML(T);
   if(sidesHere.length>1)h+=`<div class="talkChips">${sideChip('all','Every side')}${sidesHere.map(s=>sideChip(s,talkSideLabel(topic,s))).join('')}</div>`;
-  h+=takes.length?`<div class="talkTakes">${takes.map(talkTakeHTML).join('')}</div>`:`<div class="empty">No takes yet. Make the first case.</div>`;
-  return h+`</section>`;
+  h+=takes.length?`<div class="talkTakes">${takes.map(talkTakeHTML).join('')}</div>`:`<div class="talkEmpty">No takes yet. Make the first case.</div>`;
+  return h+`</section>`+mod;
 }
 // Start a topic opens as its own large window (owner, 2026-12-17): the form on
 // the left, the topic as fans will see it on the right.
@@ -368,7 +371,9 @@ function talkQueueHTML(){
   const q=TALK_QUEUE;
   const topics=(q.topics||[]).map(t=>`<li><span><b>${esc(t.question)}</b><small>${esc(TALK_FORMATS[t.format]||'')} · ${esc(t.comp==='ncaam'?'Basketball':'Football')} · ${(t.sides||[]).map(esc).join(' · ')} · by ${esc(t.starter?.name||'')}</small></span><span class="talkActs"><button type="button" class="talkAct on" onclick="talkModerate('approve-topic','${esc(t.id)}')">Approve</button><button type="button" class="talkAct quiet" onclick="talkModerate('remove-topic','${esc(t.id)}')">Remove</button></span></li>`).join('');
   const takes=(q.takes||[]).map(t=>`<li><span><b>${esc(t.body.length>120?t.body.slice(0,117)+'...':t.body)}</b><small>${esc(t.author?.name||'')} · ${t.reports} report${t.reports===1?'':'s'} · ${esc(t.question)}</small></span><span class="talkActs"><button type="button" class="talkAct on" onclick="talkModerate('restore-take','${esc(t.id)}')">Restore</button><button type="button" class="talkAct quiet" onclick="talkModerate('remove-take','${esc(t.id)}')">Remove</button></span></li>`).join('');
-  return `<section class="commBox"><div class="commHead"><h2>Review</h2></div>${topics||takes?`<ul class="talkQueue">${topics}${takes}</ul>`:'<div class="empty">Nothing waiting.</div>'}</section>`;
+  // Writers stopped by strikes or by hand; letting one write again clears their strikes.
+  const stopped=(q.stopped||[]).map(w=>`<li><span><b>${esc(w.who?.name||'A fan')}</b><small>${w.severe?'Stopped at once: severe':`${w.strikes} strike${w.strikes===1?'':'s'}`}${w.at?` · ${talkAgo(w.at)}`:''}</small></span><span class="talkActs"><button type="button" class="talkAct" onclick="if(confirm('Let this fan write in Talk again? Their strikes reset.'))talkModerate('unblock-writer','${esc(w.pid)}')">Let them write</button></span></li>`).join('');
+  return `<section class="commBox"><div class="commHead"><h2>Review</h2></div>${topics||takes?`<ul class="talkQueue">${topics}${takes}</ul>`:'<div class="empty">Nothing waiting.</div>'}${stopped?`<p class="talkStepSub">Stopped writers</p><ul class="talkQueue">${stopped}</ul>`:''}</section>`;
 }
 function talkNowHTML(){
   const comp=talkComp(),feed=TALK_FEED[comp];
@@ -386,7 +391,7 @@ function talkNowHTML(){
   return items.length?`<ul class="talkNow">${shown.map(x=>x.html).join('')}</ul>${items.length>10&&!TALK_MORE?`<button type="button" class="gamesTextLink" onclick="TALK_MORE=true;talkRedraw()">Show more</button>`:''}`:`<div class="empty">Quiet so far this week.</div>`;
 }
 function talkFanCodeHTML(){
-  return `<details class="scMethod talkHow"><summary>Fan code <span aria-hidden="true">ⓘ</span></summary><div><p>Argue the point, not the person. Rivalry is fun; hate is not.</p><p>No attacks on players' families or private lives, no links, no selling.</p><p>A Fair point counts toward ranking only when it comes from a fan who answered differently, so the best takes are the ones the other side respects.</p><p>How each fanbase answered is grouped by the favourite team on each profile and shows only once ${TALK_FANBASE_MIN} fans of a conference have answered.</p><p>Three reports hide a take until it is reviewed.</p></div></details>`;
+  return `<details class="scMethod talkHow"><summary>Fan code <span aria-hidden="true">ⓘ</span></summary><div><p>Argue the point, not the person. Rivalry is fun; hate is not.</p><p>No attacks on players' families or private lives, no links, no selling.</p><p>A Fair point counts toward ranking only when it comes from a fan who answered differently, so the best takes are the ones the other side respects.</p><p>How each fanbase answered is grouped by the favourite team on each profile and shows only once ${TALK_FANBASE_MIN} fans of a conference have answered.</p><p>Three reports hide a take until it is reviewed.</p><p>Swearing or crude words are refused and count as a strike; three strikes and you can no longer write in Talk. Slurs, hate, telling someone to harm themselves or anything sexual about children stops you at once. Stopped, you can still read and answer.</p></div></details>`;
 }
 
 // ---- the page

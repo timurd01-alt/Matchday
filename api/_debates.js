@@ -188,6 +188,24 @@ export async function ensureDebateSchema(db) {
     PRIMARY KEY(topic_id, owner_id)
   )`);
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS debate_blocked BOOLEAN NOT NULL DEFAULT FALSE");
+  // Strikes (Build 1217X): one row per refused write or removed take.
+  await db.query(`CREATE TABLE IF NOT EXISTS debate_strikes (
+    owner_id TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    created_at BIGINT NOT NULL
+  )`);
+  await db.query("CREATE INDEX IF NOT EXISTS debate_strikes_owner_idx ON debate_strikes(owner_id)");
+  // A stopped writer's connections, as one-way keys, for 30 days: a fresh
+  // device or a new account on the same connection cannot start over.
+  await db.query(`CREATE TABLE IF NOT EXISTS debate_stops (
+    ip_key TEXT NOT NULL,
+    owner_id TEXT,
+    until BIGINT NOT NULL
+  )`);
+  await db.query("CREATE INDEX IF NOT EXISTS debate_stops_key_idx ON debate_stops(ip_key)");
+  await db.query("ALTER TABLE debate_topics ADD COLUMN IF NOT EXISTS ip_key TEXT");
+  await db.query("ALTER TABLE debate_takes ADD COLUMN IF NOT EXISTS ip_key TEXT");
   // Seeds: each inserted once by its fixed id, so adding one to the list later
   // puts it up without repeating the rest, and a removed seed stays removed.
   const seeded = new Set((await db.query("SELECT id FROM debate_topics WHERE owner_id IS NULL")).rows.map(r => r.id));
@@ -219,14 +237,14 @@ export function parseTopic(body, comp) {
   if (!BOARDS.includes(board)) return { ok: false, field: "board", reason: "Choose a category." };
   if (!Object.hasOwn(FORMATS, format)) return { ok: false, field: "format", reason: "Choose how people answer." };
   const question = checkText(body?.question, { min: 8, max: QUESTION_MAX, what: "The question" });
-  if (!question.ok) return { ok: false, field: "question", reason: question.reason };
+  if (!question.ok) return { ok: false, field: "question", reason: question.reason, severity: question.severity };
   let sides = FORMATS[format].sides || null;
   if (format === "poll") {
     const list = [];
     for (const side of (Array.isArray(body?.sides) ? body.sides : []).slice(0, 5)) {
       if (!String(side ?? "").trim()) continue;
       const checked = checkText(side, { min: 1, max: SIDE_MAX, what: "An answer" });
-      if (!checked.ok) return { ok: false, field: "sides", reason: checked.reason };
+      if (!checked.ok) return { ok: false, field: "sides", reason: checked.reason, severity: checked.severity };
       const text = checked.text.replace(/\n/g, " ");
       if (list.some(s => s.toLowerCase() === text.toLowerCase())) return { ok: false, field: "sides", reason: "Each answer must be different." };
       list.push(text);
@@ -389,6 +407,9 @@ export async function debateRecordFor(db, ownerId) {
 // takes, replies, answers, saves and marks go; a topic they started stays for
 // the people who answered it, with no starter shown.
 export async function eraseDebateOwner(db, ownerId) {
+  // Deleting the account does not lift a stop on its connection; the link to the account goes.
+  await db.query("UPDATE debate_stops SET owner_id=NULL WHERE owner_id=$1", [ownerId]);
+  await db.query("DELETE FROM debate_strikes WHERE owner_id=$1", [ownerId]);
   await db.query("DELETE FROM debate_marks WHERE owner_id=$1", [ownerId]);
   await db.query("DELETE FROM debate_marks WHERE take_id IN (SELECT id FROM debate_takes WHERE owner_id=$1)", [ownerId]);
   await db.query(
@@ -404,6 +425,12 @@ export async function eraseDebateOwner(db, ownerId) {
 // A guest's debates follow them into an account or a restored device. Where
 // both answered the same topic or made the same mark, the target's own wins.
 export async function moveDebateOwner(db, toOwner, fromOwner) {
+  // Strikes follow a sign-in, and a stopped guest stays stopped on the account.
+  await db.query("UPDATE debate_strikes SET owner_id=$1 WHERE owner_id=$2", [toOwner, fromOwner]);
+  await db.query("UPDATE debate_stops SET owner_id=$1 WHERE owner_id=$2", [toOwner, fromOwner]);
+  await db.query(
+    `UPDATE profiles SET debate_blocked=TRUE WHERE owner_id=$1
+       AND EXISTS (SELECT 1 FROM profiles WHERE owner_id=$2 AND debate_blocked)`, [toOwner, fromOwner]);
   await db.query("UPDATE debate_topics SET owner_id=$1 WHERE owner_id=$2", [toOwner, fromOwner]);
   await db.query("UPDATE debate_takes SET owner_id=$1 WHERE owner_id=$2", [toOwner, fromOwner]);
   for (const [table, key] of [["debate_stances", "topic_id"], ["debate_saves", "topic_id"]]) {
@@ -416,4 +443,47 @@ export async function moveDebateOwner(db, toOwner, fromOwner) {
     `UPDATE debate_marks m SET owner_id=$1 WHERE m.owner_id=$2 AND NOT EXISTS (
        SELECT 1 FROM debate_marks o WHERE o.owner_id=$1 AND o.take_id=m.take_id AND o.kind=m.kind)`, [toOwner, fromOwner]);
   await db.query("DELETE FROM debate_marks WHERE owner_id=$1", [fromOwner]);
+}
+
+// Three strikes for crude words; one for a severe violation (owner,
+// 2026-12-17). A strike is recorded when the filter refuses a write or the
+// founder removes a take. At the limit the writer is stopped: they can still
+// read and answer, but not write. Only the founder can lift it, which clears
+// the strikes.
+export const STRIKES_TO_STOP = 3;
+export const STOP_DAYS = 30;
+export async function stopWriter(db, ownerId, ipKey) {
+  await db.query("UPDATE profiles SET debate_blocked=TRUE WHERE owner_id=$1", [ownerId]);
+  const since = Date.now() - STOP_DAYS * 86400000, until = Date.now() + STOP_DAYS * 86400000;
+  const keys = new Set(ipKey ? [ipKey] : []);
+  for (const table of ["debate_takes", "debate_topics"]) {
+    for (const row of (await db.query(
+      `SELECT DISTINCT ip_key FROM ${table} WHERE owner_id=$1 AND ip_key IS NOT NULL AND created_at > $2 LIMIT 20`, [ownerId, since]
+    )).rows) keys.add(row.ip_key);
+  }
+  for (const key of keys) await db.query("INSERT INTO debate_stops(ip_key, owner_id, until) VALUES($1,$2,$3)", [key, ownerId, until]);
+}
+export async function connectionStopped(db, ipKey) {
+  if (!ipKey) return false;
+  return !!(await db.query("SELECT 1 FROM debate_stops WHERE ip_key=$1 AND until > $2 LIMIT 1", [ipKey, Date.now()])).rows[0];
+}
+export async function liftStop(db, ownerId) {
+  await db.query("UPDATE profiles SET debate_blocked=FALSE WHERE owner_id=$1", [ownerId]);
+  await db.query("DELETE FROM debate_strikes WHERE owner_id=$1", [ownerId]);
+  await db.query("DELETE FROM debate_stops WHERE owner_id=$1", [ownerId]);
+}
+export async function recordStrike(db, ownerId, severity, reason, ipKey = null) {
+  if (severity !== "minor" && severity !== "severe") return null;
+  await db.query("INSERT INTO debate_strikes (owner_id, severity, reason, created_at) VALUES ($1,$2,$3,$4)",
+    [ownerId, severity, String(reason).slice(0, 40), Date.now()]);
+  const n = Number((await db.query("SELECT COUNT(*)::int AS n FROM debate_strikes WHERE owner_id=$1", [ownerId])).rows[0]?.n || 0);
+  const stopped = severity === "severe" || n >= STRIKES_TO_STOP;
+  if (stopped) await stopWriter(db, ownerId, ipKey);
+  return { strikes: n, stopped };
+}
+export function strikeMessage(result, base) {
+  if (!result) return base;
+  if (result.stopped) return "That breaks the fan code. You can no longer write in Talk.";
+  const left = STRIKES_TO_STOP - result.strikes;
+  return `${base} That's strike ${result.strikes} of ${STRIKES_TO_STOP}; ${left === 1 ? "one more" : `${left} more`} and you can no longer write in Talk.`;
 }

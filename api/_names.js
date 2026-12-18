@@ -41,7 +41,8 @@ const STRICT = [
   "cunt", "twat", "pussy", "penis", "vagina", "dildo", "blowjob", "handjob", "cumshot",
   "jizz", "cumlord", "cumslut", "cumdump", "porn", "hentai", "bukkake", "orgasm", "masturbat", "jerkoff", "jackoff",
   "asshole", "arsehole", "dickhead", "cocksuck", "titties", "boobs", "nudes", "sexy",
-  "killyourself", "suicide", "terrorist",
+  "fvck", "fcuk", "fukk", "biotch", "nibba", "niqqa", "niqq", "kneegrow", "unaliveyourself", "neckyourself",
+  "killyourself", "killurself", "killyoself", "hangyourself", "hangurself", "drinkbleach", "suicide", "terrorist",
 ];
 // Refused as a whole word (or a whole word plus "s").
 const WORD = [
@@ -49,7 +50,7 @@ const WORD = [
   "chinaman", "gypsy", "cracker", "honky", "redskin", "squaw", "injun", "mong", "spaz",
   "cum", "cock", "dick", "tit", "tits", "ass", "arse", "rape", "raped", "sex", "nude", "milf",
   "hoe", "thot", "skank", "slag", "wank", "wanker", "prick", "bastard", "damn", "piss",
-  "nazis", "kys", "kill", "negro", "negroes", "rapist", "pedo", "paedo", "anal", "isis",
+  "fgt", "azz", "nazis", "kys", "kill", "negro", "negroes", "rapist", "pedo", "paedo", "anal", "isis",
 ];
 // Nobody may pose as the site or its people.
 const RESERVED_STRICT = ["matchday", "matchdayterminal", "trdlab", "administrator", "admin", "moderator", "official"];
@@ -216,8 +217,60 @@ export function checkText(raw, { min = 1, max = 600, what = "That" } = {}) {
   if (!TEXT_SHAPE_RE.test(text)) return { ok: false, reason: "Use letters, numbers, spaces and simple punctuation only." };
   if (TEXT_PHONE_RE.test(text)) return { ok: false, reason: "Phone numbers aren't allowed." };
   const flat = text.replace(/\n/g, " ");
-  if (bioWords(flat).some(word => hits(word, STRICT, WORD)) || hits(flat, [], WORD)) {
-    return { ok: false, reason: `${what} isn't allowed. Try different words.` };
+  if (bioWords(flat).some(word => hits(word, STRICT, WORD)) || hits(flat, [], WORD) || splitHit(flat, JOIN_TERMS) || reversedHit(flat)) {
+    return { ok: false, reason: `${what} isn't allowed. Try different words.`, severity: textSeverity(flat) };
   }
   return { ok: true, text };
 }
+
+// Talk strikes (Build 1217X, owner 2026-12-17): how bad refused text was.
+// "severe" -- slurs, hate slogans, telling someone to kill themselves, the
+// sexual abuse of children -- stops the writer at once. "minor" -- swearing
+// and crude words -- is a strike; three stop the writer. "none" is refused
+// but costs nothing, because those words have honest uses in sports talk
+// ("kill the clock", a history topic). Only these lists decide; a fan is
+// never stopped for a word that is not in them.
+const SEVERE_STRICT = [
+  "nigger", "nigga", "niggah", "nigguh", "nigg", "faggot", "fagot", "faggit", "fagget",
+  "tranny", "trannie", "chink", "gook", "wetback", "beaner", "spick", "raghead", "towelhead",
+  "sandnigger", "kyke", "zipperhead", "coonass", "porchmonkey", "junglebunny", "jigaboo", "jiggaboo",
+  "pickaninny", "nibba", "niqqa", "niqq", "kneegrow", "unaliveyourself", "neckyourself", "killurself", "killyoself", "hangyourself", "hangurself", "drinkbleach", "darkie", "golliwog", "heeb", "halfbreed", "shemale", "heilhitler", "siegheil", "whitepower", "1488", "gaschamber", "killyourself",
+  "molest", "lolicon",
+];
+const SEVERE_WORD = ["fgt", "fag", "fags", "coon", "spic", "kike", "kys", "pedo", "paedo", "rapist"];
+const NO_STRIKE_STRICT = ["hitler", "nazi", "holocaust", "genocide", "suicide", "terrorist", "sexy", "boobs"];
+const NO_STRIKE_WORD = ["kill", "damn", "nazis", "isis", "gypsy", "cracker", "jap", "mong", "homo", "sex", "hoe", "prick", "bastard", "piss", "redskin"];
+
+// A word broken by spaces ("fu ck", "nig ger", "kill your self"): two or three
+// neighbouring pieces joined, and a term counts only when the joined text
+// starts with it, so "raccoon ass" is not read as one word. Checked only for
+// slurs, self-harm phrases and the strongest swearing, where a false match
+// across two honest words is very unlikely.
+const JOIN_SWEARS = ["fuck", "fuk", "phuck", "motherfu", "shit", "bitch", "biatch", "whore", "slut", "cunt", "asshole", "dickhead", "cocksuck"];
+function reversedHit(flat) {
+  return String(flat).toLowerCase().split(/\s+/).map(p => lettersOnly(deleet(p))).filter(p => p.length >= 5)
+    .some(p => { const r = [...p].reverse().join(""); return SEVERE_STRICT.some(t => t.length >= 5 && (r.includes(t) || undouble(r).includes(undouble(t)))); });
+}
+function splitHit(flat, terms) {
+  const pieces = String(flat).toLowerCase().split(/\s+/).filter(Boolean)
+    .map(p => lettersOnly(deleet(p)) || p.replace(/[^a-z0-9]/g, ""));
+  for (let i = 0; i < pieces.length; i++) {
+    for (let n = 2; n <= 3 && i + n <= pieces.length; n++) {
+      const joined = pieces.slice(i, i + n).join("");
+      if (terms.some(t => joined.startsWith(t) || undouble(joined).startsWith(undouble(t)) && undouble(t).length >= 4)) return true;
+    }
+  }
+  return false;
+}
+
+export function textSeverity(raw) {
+  const flat = String(raw ?? "").replace(/\n/g, " ");
+  const words = bioWords(flat);
+  const any = (strict, word) => words.some(w => hits(w, strict, word)) || hits(flat, [], word);
+  if (any(SEVERE_STRICT, SEVERE_WORD) || splitHit(flat, SEVERE_STRICT) || reversedHit(flat)) return "severe";
+  const strictLeft = STRICT.filter(t => !SEVERE_STRICT.includes(t) && !NO_STRIKE_STRICT.includes(t));
+  const wordLeft = WORD.filter(t => !SEVERE_WORD.includes(t) && !NO_STRIKE_WORD.includes(t));
+  if (any(strictLeft, wordLeft) || splitHit(flat, JOIN_SWEARS)) return "minor";
+  return "none";
+}
+const JOIN_TERMS = [...SEVERE_STRICT, ...JOIN_SWEARS];

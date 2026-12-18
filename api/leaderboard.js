@@ -25,7 +25,7 @@ import {
   lockedReason, unlockKeys,
 } from "./_profiles.js";
 import {
-  BOARDS, MARKS, REPLY_MAX, TAKE_MAX, TRUSTED_AFTER, REPORTS_TO_HIDE,
+  BOARDS, MARKS, REPLY_MAX, TAKE_MAX, TRUSTED_AFTER, REPORTS_TO_HIDE, recordStrike, strikeMessage, stopWriter, connectionStopped, liftStop,
   isTopicId, newId, parseTopic, parseStance, parseEvidence, parseList, splitFor, crossSide, tagsFor,
   conferenceMap, fanbasesFor,
 } from "./_debates.js";
@@ -634,19 +634,25 @@ async function topicView(db, body, flash) {
   };
 }
 
+const STOPPED = "Writing in Talk is off for you: posts broke the fan code. You can still read and answer.";
+
 async function startTopic(db, body, req) {
   const owner = await resolveOwner(db, body);
   if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
   const profile = await ensureProfile(db, owner.ownerId, owner.handle);
   const founder = !!profile && roleFor(profile.public_id) === "founder";
-  if (profile?.debate_blocked) return { status: 403, payload: { ok: false, error: "Writing in Talk is off for this profile." } };
+  const ipKey = opaqueKey(requestIp(req));
+  if (!founder && (profile?.debate_blocked || await connectionStopped(db, ipKey))) return { status: 403, payload: { ok: false, stopped: true, error: STOPPED } };
   const comp = String(body?.comp || "").toLowerCase();
   if (!ALLOWED_COMPS.has(comp)) return { status: 400, payload: { ok: false, error: "Choose a sport." } };
   // Fans are meant to start most topics (owner, 2026-12-17), so anyone may:
   // a starter's first three wait for review, and the daily limits below cap
   // what one device or address can send.
   const parsed = parseTopic(body, comp);
-  if (!parsed.ok) return { status: 400, payload: { ok: false, field: parsed.field, error: parsed.reason } };
+  if (!parsed.ok) {
+    const strike = founder ? null : await recordStrike(db, owner.ownerId, parsed.severity, "topic", ipKey);
+    return { status: 400, payload: { ok: false, field: parsed.field, error: strikeMessage(strike, parsed.reason), stopped: !!strike?.stopped } };
+  }
   if (!founder && (!await consumeLimit(db, `debate-start:${opaqueKey(owner.ownerId)}`, 86400000, 3)
       || !await consumeLimit(db, `debate-start-ip:${opaqueKey(requestIp(req))}`, 86400000, 6))) {
     return { status: 429, payload: { ok: false, error: "That's three new topics today. Start another tomorrow." } };
@@ -664,6 +670,8 @@ async function startTopic(db, body, req) {
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11)`,
     [id, comp, board, kind, format, question, sides ? JSON.stringify(sides) : null, JSON.stringify(tags),
       owner.ownerId, status, now]
+  );
+  await db.query("UPDATE debate_topics SET ip_key=$2 WHERE id=$1", [id, ipKey]
   );
   return topicView(db, { ...body, topicId: id },
     status === "live" ? "Your topic is up." : "Thanks. Your topic goes up once it has been reviewed.");
@@ -716,7 +724,9 @@ async function postTake(db, body, req) {
   const owner = await resolveOwner(db, body);
   if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
   const profile = await ensureProfile(db, owner.ownerId, owner.handle);
-  if (profile?.debate_blocked) return { status: 403, payload: { ok: false, error: "Writing in Talk is off for this profile." } };
+  const founder = !!profile && roleFor(profile.public_id) === "founder";
+  const ipKey = opaqueKey(requestIp(req));
+  if (!founder && (profile?.debate_blocked || await connectionStopped(db, ipKey))) return { status: 403, payload: { ok: false, stopped: true, error: STOPPED } };
   const topic = await loadTopic(db, String(body?.topicId || ""));
   if (!topic || topic.status !== "live") return { status: 404, payload: { ok: false, error: "That topic is not open." } };
   const parentId = body?.parentId ? String(body.parentId) : "";
@@ -730,7 +740,10 @@ async function postTake(db, body, req) {
   const stance = (await db.query("SELECT side FROM debate_stances WHERE topic_id=$1 AND owner_id=$2", [topic.id, owner.ownerId])).rows[0];
   if (!parent && !stance && topic.kind !== "open") return { status: 409, payload: { ok: false, error: "Answer first, then make your case." } };
   const checked = checkText(body?.body, { min: parent ? 2 : 10, max: parent ? REPLY_MAX : TAKE_MAX, what: parent ? "Your reply" : "Your take" });
-  if (!checked.ok) return { status: 400, payload: { ok: false, field: "body", error: checked.reason } };
+  if (!checked.ok) {
+    const strike = founder ? null : await recordStrike(db, owner.ownerId, checked.severity, parent ? "reply" : "take", ipKey);
+    return { status: 400, payload: { ok: false, field: "body", error: strikeMessage(strike, checked.reason), stopped: !!strike?.stopped } };
+  }
   const ev = parent ? { ok: true, evidence: null } : parseEvidence(body?.evidence);
   if (!ev.ok) return { status: 400, payload: { ok: false, field: "evidence", error: ev.reason } };
   const daily = parent ? 40 : 10;
@@ -738,12 +751,14 @@ async function postTake(db, body, req) {
       || !await consumeLimit(db, `debate-write-ip:${opaqueKey(requestIp(req))}`, 86400000, 80)) {
     return { status: 429, payload: { ok: false, error: `That's ${daily} ${parent ? "replies" : "takes"} today. Come back tomorrow.` } };
   }
-  const now = Date.now();
+  const now = Date.now(), takeId = newId();
   await db.query(
     `INSERT INTO debate_takes(id, topic_id, parent_id, owner_id, side, body, evidence, status, created_at)
      VALUES($1,$2,$3,$4,$5,$6,$7,'live',$8)`,
-    [newId(), topic.id, parent ? parent.id : null, owner.ownerId, stance ? stance.side : null, checked.text,
+    [takeId, topic.id, parent ? parent.id : null, owner.ownerId, stance ? stance.side : null, checked.text,
       ev.evidence ? JSON.stringify(ev.evidence) : null, now]
+  );
+  await db.query("UPDATE debate_takes SET ip_key=$2 WHERE id=$1", [takeId, ipKey]
   );
   await db.query("UPDATE debate_topics SET activity_at=$2 WHERE id=$1", [topic.id, now]);
   return topicView(db, body);
@@ -814,8 +829,17 @@ async function debateQueue(db) {
      FROM debate_takes k JOIN debate_topics t ON t.id = k.topic_id WHERE k.status='hidden'
      ORDER BY k.created_at DESC LIMIT 50`
   )).rows;
-  const people = await debatePeople(db, [...topics.map(r => r.owner_id), ...takes.map(r => r.owner_id)]);
+  const stopped = (await db.query(
+    `SELECT p.owner_id, p.public_id,
+            (SELECT COUNT(*) FROM debate_strikes s WHERE s.owner_id = p.owner_id)::int AS strikes,
+            (SELECT COUNT(*) FROM debate_strikes s WHERE s.owner_id = p.owner_id AND s.severity='severe')::int AS severe,
+            (SELECT MAX(created_at) FROM debate_strikes s WHERE s.owner_id = p.owner_id) AS last_at
+     FROM profiles p WHERE p.debate_blocked ORDER BY last_at DESC NULLS LAST LIMIT 50`
+  )).rows;
+  const people = await debatePeople(db, [...topics.map(r => r.owner_id), ...takes.map(r => r.owner_id), ...stopped.map(r => r.owner_id)]);
   return {
+    stopped: stopped.map(r => ({ pid: r.public_id, who: people.get(r.owner_id) || someone, strikes: r.strikes, severe: r.severe > 0,
+      at: r.last_at ? Number(r.last_at) : null })),
     topics: topics.map(r => ({ ...topicFields(r), starter: people.get(r.owner_id) || someone })),
     takes: takes.map(r => ({ id: r.id, topicId: r.topic_id, question: r.question, body: r.body, reports: r.reports,
       author: people.get(r.owner_id) || someone, createdAt: Number(r.created_at) })),
@@ -831,9 +855,14 @@ async function moderateDebate(db, body, listOnly) {
     if (topicActs[act] && isTopicId(id)) {
       await db.query("UPDATE debate_topics SET status=$2, activity_at=GREATEST(activity_at,$3) WHERE id=$1", [id, topicActs[act], Date.now()]);
     } else if (takeActs[act] && isTopicId(id)) {
+      const was = (await db.query("SELECT owner_id, status FROM debate_takes WHERE id=$1", [id])).rows[0];
       await db.query("UPDATE debate_takes SET status=$2 WHERE id=$1", [id, takeActs[act]]);
+      // A take the founder removes is a strike for its writer.
+      if (act === "remove-take" && was && was.status !== "removed") await recordStrike(db, was.owner_id, "minor", "removed");
     } else if ((act === "block-writer" || act === "unblock-writer") && PUBLIC_ID_RE.test(id)) {
-      await db.query("UPDATE profiles SET debate_blocked=$2 WHERE public_id=$1", [id, act === "block-writer"]);
+      const who = (await db.query("SELECT owner_id FROM profiles WHERE public_id=$1", [id])).rows[0];
+      // Lifting a stop starts the writer again from zero strikes.
+      if (who) await (act === "block-writer" ? stopWriter(db, who.owner_id, null) : liftStop(db, who.owner_id));
     } else {
       return { status: 400, payload: { ok: false, error: "unknown act" } };
     }
