@@ -226,14 +226,14 @@ class StrikeTests(unittest.TestCase):
         self.assertIn("export const STRIKES_TO_STOP = 3;", DEBATES)
         record = section(DEBATES, "export async function recordStrike", "\n}\n")
         self.assertIn('severity === "severe" || n >= STRIKES_TO_STOP', record)
-        self.assertIn("stopWriter(db, ownerId, ipKey)", record)
+        self.assertIn("stopWriter(db, ownerId, ipKey, fpKey)", record)
 
     def test_refused_writing_is_a_strike_except_for_the_founder(self):
         start = section(BOARD, "async function startTopic", "\n}\n")
         take = section(BOARD, "async function postTake", "\n}\n")
         for body in (start, take):
             self.assertIn("founder ? null : await recordStrike(", body)
-            self.assertIn("connectionStopped(db, ipKey)", body)
+            self.assertIn("connectionStopped(db, ipKey, fpKey)", body)
 
     def test_a_removed_take_is_a_strike_and_lifting_clears_them(self):
         mod = section(BOARD, "async function moderateDebate", "\n}\n")
@@ -266,6 +266,18 @@ class StrikeTests(unittest.TestCase):
         import re
         for term in re.findall(r'"([^"]+)"', severe):
             self.assertIn(f'"{term}"', strict, term)
+
+    def test_a_stop_also_covers_the_device(self):
+        stop = section(DEBATES, "export async function stopWriter", "\n}\n")
+        self.assertIn('["ip", "fp"]', stop)
+        check = section(DEBATES, "export async function connectionStopped", "\n}\n")
+        self.assertIn("shared <= FP_SHARED_MAX", check)
+        self.assertIn("kind='fp'", check)
+        # Only a 32-character hash is accepted, and only its keyed hash is kept.
+        self.assertIn("/^[0-9a-f]{32}$/.test(fp) ? opaqueKey(`fp:${fp}`) : null", BOARD)
+        # The fingerprint is sent only when writing, never on reads or votes.
+        self.assertEqual(CLIENT.count("await talkWriter()"), 3)
+        self.assertIn("crypto.subtle.digest('SHA-256'", CLIENT)
 
     def test_the_rules_are_written_down(self):
         legal = (ROOT / "legal.html").read_text(encoding="utf-8")

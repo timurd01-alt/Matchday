@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1218A",
+  "tag": "Community",
+  "title": "Talk: a stop covers the device too",
+  "items": [
+   "A fan stopped from writing in Talk stays stopped on that device for 30 days, even on mobile data, a different connection, a cleared browser or a new account.",
+   "When you write in Talk, your browser sends a scrambled code made from the device's traits, never the traits themselves; the server keeps only a scrambled copy. If many fans' devices share a code, as identical phones can, it isn't used to stop anyone.",
+   "Terms & Privacy explains it."
+  ]
+ },
+ {
   "date": "Build 1217Z",
   "tag": "Community",
   "title": "Talk: three strikes, a cleaner topic page",

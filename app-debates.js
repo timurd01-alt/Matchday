@@ -25,6 +25,27 @@ function talkSideLabel(topic,side){
 }
 function talkTeamList(){const names=typeof teamFindNames==='function'?teamFindNames():[];return `<datalist id="talkTeams">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
 function talkMe(){return {deviceId:deviceId(),handle:guestHandle()}}
+// Device fingerprint (Build 1218A): a hash of this device's traits, sent only
+// when writing in Talk so a stopped writer cannot start over by switching
+// connection or clearing the browser. Only the hash leaves the device, and the
+// server keeps only a keyed hash of that. Version numbers are left out so a
+// browser update does not change it.
+let TALK_FP=null;
+async function talkFingerprint(){
+  if(TALK_FP!==null)return TALK_FP;
+  try{
+    const n=navigator,sc=screen;
+    let canvas='',gpu='';
+    try{const c=document.createElement('canvas');c.width=240;c.height=40;const x=c.getContext('2d');x.textBaseline='top';x.font="16px 'Arial'";x.fillStyle='#f60';x.fillRect(100,1,62,20);x.fillStyle='#069';x.fillText('Matchday Talk, 1-0 ✓',2,15);x.fillStyle='rgba(102,204,0,.7)';x.fillText('Matchday Talk, 1-0 ✓',4,17);canvas=c.toDataURL()}catch(e){}
+    try{const g=document.createElement('canvas').getContext('webgl');const d=g&&g.getExtension('WEBGL_debug_renderer_info');if(d)gpu=g.getParameter(d.UNMASKED_VENDOR_WEBGL)+'|'+g.getParameter(d.UNMASKED_RENDERER_WEBGL)}catch(e){}
+    const traits=[String(n.userAgent||'').replace(/[\d._]+/g,''),n.platform,(n.languages||[n.language]).join(','),Intl.DateTimeFormat().resolvedOptions().timeZone,
+      [sc.width,sc.height].sort((a,b)=>a-b).join('x'),sc.colorDepth,window.devicePixelRatio,n.hardwareConcurrency,n.deviceMemory,n.maxTouchPoints,gpu,canvas].join('~');
+    const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(traits));
+    TALK_FP=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32);
+  }catch(e){TALK_FP=''}
+  return TALK_FP;
+}
+async function talkWriter(){return {...talkMe(),fp:await talkFingerprint()}}
 function talkIsFounder(){return !!(TALK_T?.me?.founder||(typeof PROFILE_ME!=='undefined'&&PROFILE_ME?.role==='founder'))}
 function talkStamp(){if(typeof invalidateViewStamps==='function')invalidateViewStamps()}
 function talkMine(){return TALK_MINE[talkComp()]||null}
@@ -120,13 +141,13 @@ async function talkPostTake(){
   if(TALK_DRAFT.attach==='teams'){const teams=TALK_DRAFT.teams.map(x=>String(x||'').trim()).filter(Boolean);if(teams.length)evidence={teams}}
   else if(TALK_DRAFT.attach==='game'&&TALK_DRAFT.game)evidence={game:TALK_DRAFT.game};
   TALK_BUSY=true;talkRedraw();
-  talkAfter(await lbPost('debate-take',{...talkMe(),topicId:TALK_T.topic.id,body:text,evidence}));
+  talkAfter(await lbPost('debate-take',{...await talkWriter(),topicId:TALK_T.topic.id,body:text,evidence}));
 }
 async function talkPostReply(parentId){
   if(TALK_BUSY||!TALK_T)return;
   const text=TALK_DRAFT.reply.trim();if(text.length<2){TALK_ERR='Write your reply first.';talkRedraw();return}
   TALK_BUSY=true;talkRedraw();
-  talkAfter(await lbPost('debate-take',{...talkMe(),topicId:TALK_T.topic.id,parentId,body:text}));
+  talkAfter(await lbPost('debate-take',{...await talkWriter(),topicId:TALK_T.topic.id,parentId,body:text}));
 }
 async function talkMark(takeId,kind,on){
   if(TALK_BUSY||!TALK_T)return;
@@ -143,7 +164,7 @@ async function talkStart(){
   if(TALK_BUSY)return;const f=TALK_DRAFT.start;
   TALK_BUSY=true;TALK_ERR='';talkRedraw();
   const sides=f.format==='poll'||f.format==='h2h'?f.sides:undefined;
-  const d=await lbPost('debate-start',{...talkMe(),comp:talkComp(),board:f.board,format:f.format,question:f.question,sides,tags:f.tags});
+  const d=await lbPost('debate-start',{...await talkWriter(),comp:talkComp(),board:f.board,format:f.format,question:f.question,sides,tags:f.tags});
   if(d&&d.ok){TALK_STARTING=false;TALK_DRAFT.start={board:'history',format:'agree',question:'',sides:['',''],tags:[]}}
   talkAfter(d,true);
 }
