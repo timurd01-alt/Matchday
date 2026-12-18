@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1218F",
+  "tag": "Search",
+  "title": "Search: the site is registered with Google Search Console",
+  "items": [
+   "The home page carries Google's ownership tag, so the site can be managed in Google Search Console: its sitemap submitted and its pages sent for indexing.",
+   "Every http:// and www address now goes straight to https://matchdayterminal.com/."
+  ]
+ },
+ {
   "date": "Build 1218E",
   "tag": "Search",
   "title": "Search: old pages retired, debates get their own pages",
