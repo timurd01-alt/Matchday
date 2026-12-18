@@ -530,15 +530,18 @@ async function debateTopics(db, comp) {
   const rows = (await db.query(
     `SELECT t.*,
             (SELECT COUNT(*) FROM debate_stances s WHERE s.topic_id = t.id)::int AS fans,
-            (SELECT COUNT(*) FROM debate_takes k WHERE k.topic_id = t.id AND k.status = 'live')::int AS takes
-     FROM debate_topics t WHERE t.comp=$1 AND t.status='live' ORDER BY t.activity_at DESC LIMIT 300`, [comp]
+            (SELECT COUNT(*) FROM debate_takes k WHERE k.topic_id = t.id AND k.status = 'live')::int AS takes,
+            -- Popular (Build 1217U): answers and takes in the last seven days.
+            ((SELECT COUNT(*) FROM debate_stances s WHERE s.topic_id = t.id AND s.updated_at > $2)
+             + (SELECT COUNT(*) FROM debate_takes k WHERE k.topic_id = t.id AND k.status = 'live' AND k.created_at > $2))::int AS week
+     FROM debate_topics t WHERE t.comp=$1 AND t.status='live' ORDER BY t.activity_at DESC LIMIT 300`, [comp, Date.now() - 7 * 86400000]
   )).rows;
   const people = await debatePeople(db, rows.map(row => row.owner_id));
   return {
     ok: true, comp, boards: BOARDS.map(board => ({ board, tags: tagsFor(comp, board) })),
     topics: rows.map(row => ({
       ...topicFields(row), starter: row.owner_id ? (people.get(row.owner_id) || someone) : null,
-      fans: row.fans, takes: row.takes,
+      fans: row.fans, takes: row.takes, week: row.week,
     })),
   };
 }
