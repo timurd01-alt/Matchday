@@ -21,6 +21,7 @@ ACCOUNTS = (ROOT / "api" / "_accounts.js").read_text(encoding="utf-8")
 PROFILES = (ROOT / "api" / "_profiles.js").read_text(encoding="utf-8")
 CLIENT = (ROOT / "app-debates.js").read_text(encoding="utf-8")
 INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
+NAMES = (ROOT / "api" / "_names.js").read_text(encoding="utf-8")
 
 
 def section(text, start, end):
@@ -216,3 +217,58 @@ class ServerSyntaxTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StrikeTests(unittest.TestCase):
+    """Three strikes for crude words, one for a severe violation (owner, 2026-12-17)."""
+
+    def test_three_minor_strikes_or_one_severe_stop_a_writer(self):
+        self.assertIn("export const STRIKES_TO_STOP = 3;", DEBATES)
+        record = section(DEBATES, "export async function recordStrike", "\n}\n")
+        self.assertIn('severity === "severe" || n >= STRIKES_TO_STOP', record)
+        self.assertIn("stopWriter(db, ownerId, ipKey)", record)
+
+    def test_refused_writing_is_a_strike_except_for_the_founder(self):
+        start = section(BOARD, "async function startTopic", "\n}\n")
+        take = section(BOARD, "async function postTake", "\n}\n")
+        for body in (start, take):
+            self.assertIn("founder ? null : await recordStrike(", body)
+            self.assertIn("connectionStopped(db, ipKey)", body)
+
+    def test_a_removed_take_is_a_strike_and_lifting_clears_them(self):
+        mod = section(BOARD, "async function moderateDebate", "\n}\n")
+        self.assertIn('act === "remove-take"', mod)
+        self.assertIn('recordStrike(db, was.owner_id, "minor", "removed")', mod)
+        self.assertIn("liftStop(db, who.owner_id)", mod)
+        lift = section(DEBATES, "export async function liftStop", "\n}\n")
+        self.assertIn("DELETE FROM debate_strikes", lift)
+        self.assertIn("DELETE FROM debate_stops", lift)
+
+    def test_a_stop_survives_a_new_device_or_a_deleted_account(self):
+        stop = section(DEBATES, "export async function stopWriter", "\n}\n")
+        self.assertIn("STOP_DAYS", stop)
+        self.assertIn("ip_key", stop)
+        erase = section(DEBATES, "export async function eraseDebateOwner", "\n}\n")
+        self.assertIn("UPDATE debate_stops SET owner_id=NULL", erase)
+        self.assertIn("DELETE FROM debate_strikes", erase)
+        move = section(DEBATES, "export async function moveDebateOwner", "\n}\n")
+        self.assertIn("UPDATE debate_strikes SET owner_id=$1", move)
+
+    def test_severity_lists_and_evasion_checks(self):
+        self.assertIn("export function textSeverity", NAMES)
+        self.assertIn("function splitHit", NAMES)
+        self.assertIn("function reversedHit", NAMES)
+        # Words with honest sports uses are refused but cost nothing.
+        self.assertIn('"kill"', NAMES[NAMES.index("const NO_STRIKE_WORD"):])
+        # Every severe term is also refused outright.
+        strict = NAMES[NAMES.index("const STRICT = ["):NAMES.index("const WORD = [")]
+        severe = NAMES[NAMES.index("const SEVERE_STRICT = ["):NAMES.index("const SEVERE_WORD")]
+        import re
+        for term in re.findall(r'"([^"]+)"', severe):
+            self.assertIn(f'"{term}"', strict, term)
+
+    def test_the_rules_are_written_down(self):
+        legal = (ROOT / "legal.html").read_text(encoding="utf-8")
+        self.assertIn("three stop you writing in Talk", legal)
+        self.assertIn("one-way key", legal)
+        self.assertIn("three strikes and you can no longer write in Talk", CLIENT)

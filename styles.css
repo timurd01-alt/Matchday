@@ -2266,10 +2266,15 @@ body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}
 .talkQuickCard .talkVote{justify-content:center}.talkQuickCard .talkBars,.talkQuickCard .talkFans{text-align:left}
 .talkQuickBar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;color:var(--faint);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono)}
 .talkBack{margin:0 0 6px}
-.talkTopicPage{padding:12px 0 6px}
-.talkTitle{margin:6px 0 8px;font:var(--fw-bold) var(--fs-3xl)/1.1 var(--display);text-transform:uppercase}
+.talkTopicPage{margin-top:6px;padding:18px 20px 14px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--signal);border-radius:var(--r)}
+.talkTopicPage .talkTopicFoot{margin-top:4px}
+.talkTitle{margin:8px 0 10px;font:var(--fw-bold) var(--fs-3xl)/1.1 var(--display);text-transform:uppercase}
 .talkPendingTag{color:var(--warn)}
 .talkStance,.talkTakesBox,.talkStart{margin:14px 0 22px}
+.talkStance{padding:14px 20px 16px;background:var(--glass);border:1px solid var(--line);border-radius:var(--r)}
+.talkStance .commHead{margin-top:0}
+.talkEmpty{margin-top:12px;padding:12px 14px;border-radius:var(--r);background:var(--glass);color:var(--muted);font:var(--fw-regular) var(--fs-sm)/1.4 var(--sans)}
+.talkMod{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 6px;padding:10px 14px;border:1px dashed var(--line2);border-radius:var(--r);color:var(--faint);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .talkPick{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:12px}
 .talkPick label,.talkField{display:grid;gap:5px;margin-top:12px}
 .talkPick label span,.talkField>span,.talkField legend{color:var(--faint);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);text-transform:uppercase;letter-spacing:.06em}
