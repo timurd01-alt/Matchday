@@ -207,6 +207,31 @@ class PrivacyTests(unittest.TestCase):
         self.assertLess(accounts.index("CREATE TABLE IF NOT EXISTS cfp_brackets"), accounts.index("ensureProfileSchema(db)"))
 
 
+class PrivateProfileTests(unittest.TestCase):
+    """A private profile (Build 1218B) is left off Players and shows others only who it is."""
+
+    def test_players_list_leaves_private_profiles_off(self):
+        players = BOARD[BOARD.index("async function players(db)"):]
+        players = players[:players.index("LIMIT 200")]
+        self.assertIn("AND NOT p.is_private", players)
+
+    def test_another_player_gets_only_name_and_picture(self):
+        view = BOARD[BOARD.index("async function viewProfile("):]
+        view = view[:view.index("profileStats(")]
+        self.assertIn("if (row.is_private) return", view)
+        self.assertIn("privateProfile(row,", view)
+        body = PROFILES[PROFILES.index("export function privateProfile("):]
+        body = body[:body.index("\n}\n")]
+        for leak in ("favorite_team", "bio", "stats", "rival_team", "top_teams", "potw", "memories", "home_"):
+            self.assertNotIn(leak, body)
+
+    def test_the_setting_is_saved_and_drawn(self):
+        self.assertIn("is_private=COALESCE($31::boolean, is_private)", PROFILES)
+        self.assertIn('typeof body?.private === "boolean"', PROFILES)
+        self.assertIn("if(!mine&&p0.private){", CLIENT)
+        self.assertIn("private:!!p.private};", CLIENT)
+
+
 class PageTests(unittest.TestCase):
     def test_profile_bundle_ships_and_loads_before_startup(self):
         index = (ROOT / "index.html").read_text(encoding="utf-8")
