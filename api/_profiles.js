@@ -802,9 +802,14 @@ export function fanDna(rows, favoriteTeam, crowd = []) {
   const team = { games: 0, backed: 0, hits: 0 };
   const byTeam = new Map();
   let home = 0, sided = 0;
+  // How hard the picks were (Build 1218G): the model's chance for each side
+  // picked, and the hits those chances add up to.
+  const odds = { games: 0, hits: 0, expected: 0, sum: 0 };
   for (const row of rows) {
     if (!row.result) continue;
     const hit = row.result === row.pick;
+    const chance = row.pick_chance == null ? NaN : Number(row.pick_chance);
+    if (Number.isFinite(chance)) { odds.games += 1; odds.sum += chance; odds.expected += chance / 100; if (hit) odds.hits += 1; }
     if (row.pick === "h" || row.pick === "a") { sided += 1; if (row.pick === "h") home += 1; }
     for (const name of [row.home, row.away]) {
       const key = teamKey(name);
@@ -832,9 +837,54 @@ export function fanDna(rows, favoriteTeam, crowd = []) {
     crowd: { games: crowdGames, against, hits: againstHits },
     best: read,
     home: { sided, home },
+    odds: { games: odds.games, hits: odds.hits, expected: Math.round(odds.expected * 10) / 10,
+      avg: odds.games ? Math.round(odds.sum / odds.games) : null },
   };
 }
 
+// The model's chance for the side picked, read on the server from the
+// published slate, so a player cannot send their own (Build 1218G).
+export function pickChance(match, pick) {
+  const sides = match?.trdlab_pick?.sides;
+  if (!Array.isArray(sides) || (pick !== "h" && pick !== "a")) return null;
+  const side = sides.find(s => !!s?.is_home === (pick === "h"));
+  const pct = Number(side?.model_pct);
+  return Number.isFinite(pct) ? Math.min(99, Math.max(1, pct)) : null;
+}
+
+// Picks made before the chance was saved get it from the graded scorecard in
+// the published snapshot: same teams, kickoff within a day and a half.
+export function scorecardChances(snapshotText) {
+  const at = snapshotText.indexOf("MATCHDAY_TRDLAB_SCORECARD=");
+  if (at < 0) return [];
+  const start = at + "MATCHDAY_TRDLAB_SCORECARD=".length, end = snapshotText.indexOf("\n", start);
+  let card;
+  try { card = JSON.parse(snapshotText.slice(start, end).replace(/;\s*$/, "")); } catch (_) { return []; }
+  const out = [];
+  for (const [comp, sport] of Object.entries(card?.sports || {})) {
+    for (const g of sport?.recent || []) {
+      const names = String(g.event_name || "").split(" at ");
+      const pct = Number(g.probability_pct), kick = Date.parse(g.starts_at || "");
+      if (names.length !== 2 || !Number.isFinite(pct) || !Number.isFinite(kick) || !g.selection) continue;
+      out.push({ comp, away: names[0], home: names[1], kickoff: kick, selection: g.selection, pct });
+    }
+  }
+  return out;
+}
+// The scorecard names teams in full ("Washington Huskies"); a pick stores the
+// slate's short name ("Washington"). Both sides must match and the kickoffs
+// agree, so "Texas" never claims a Texas Southern game.
+const sameTeam = (full, short) => !!short && (full === short || full.startsWith(`${short} `));
+export function chanceFromScorecard(row, games) {
+  if (row.pick !== "h" && row.pick !== "a") return null;
+  const g = games.find(x => x.comp === row.comp && sameTeam(x.home, row.home) && sameTeam(x.away, row.away)
+    && Math.abs(x.kickoff - Number(row.kickoff)) < 36 * 3600000);
+  if (!g) return null;
+  const selectionSide = g.selection === g.home ? "h" : g.selection === g.away ? "a" : "";
+  if (!selectionSide) return null;
+  const pct = selectionSide === row.pick ? g.pct : 100 - g.pct;
+  return Math.min(99, Math.max(1, pct));
+}
 // The teams a player reads best and worst (three graded games or more).
 export function scoutingReport(rows) {
   const byTeam = new Map();
@@ -939,7 +989,7 @@ export async function profileStats(db, profile, cfp) {
     lastPick = Math.max(lastPick, Number(row.last_pick) || 0);
   }
   const ordered = await db.query(
-    `SELECT comp, pick, result, kickoff, home, away FROM verified_picks
+    `SELECT comp, pick, result, kickoff, home, away, pick_chance FROM verified_picks
      WHERE device_id=$1 AND result IS NOT NULL ORDER BY kickoff ASC, match_id ASC LIMIT 3000`,
     [owner]
   );

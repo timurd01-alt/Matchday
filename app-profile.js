@@ -442,7 +442,7 @@ function casePinned(p,st,mine){
   return head(sport,body,change);
 }
 // What kind of fan: built from graded picks on the server (fanDna).
-function caseDna(p,st){
+function caseDna(p,st,mineDna=true){
   const d=st.dna||{};
   const pct=(a,b)=>b?Math.round(a/b*100):0;
   const team=p.team?homeShort(p.team):'',tiles=[];
@@ -451,9 +451,16 @@ function caseDna(p,st){
   if(d.team&&d.team.games){const r=pct(d.team.backed,d.team.games);
     tiles.push({v:r===100?'Ride or die':r>=70?'Loyal':'Head over heart',b:`${d.team.backed} / ${d.team.games}`,t:`Picked ${team} in their games`,bar:r})}
   else tiles.push({v:'Ride or die',b:'–',t:team?`Pick a ${team} game to fill this`:'Choose your team to fill this',bar:0});
-  if(d.home&&d.home.sided>=5){const r=pct(d.home.home,d.home.sided);
-    tiles.push({v:r>=60?'Home cooking':r<=40?'Road warrior':'Even split',b:`${r}%`,t:'Of picks on the home side',bar:r})}
-  else tiles.push({v:'Home or road',b:'–',t:'Fills after five graded picks',bar:0});
+  // How hard the picks were (Build 1218G, owner: "identify if the person
+  // only picks easy games"): the model's average chance for the sides picked,
+  // with the hits those chances add up to beside the real ones. It took the
+  // home-or-road tile's place.
+  const o=d.odds;
+  if(o&&o.games>=5&&o.avg!=null){
+    const exp=Math.round(o.expected),diff=o.hits-exp;
+    tiles.push({v:o.avg>=70?'Chalk eater':o.avg<=45?'Upset hunter':'Picks it straight',b:`${o.avg}%`,
+      t:`Avg model chance of ${mineDna?'your':'their'} picks · ${o.hits} right, ${exp} expected${diff?` (${diff>0?'+':''}${diff})`:''}`,bar:o.avg})}
+  else tiles.push({v:'Pick difficulty',b:'–',t:'Fills after five graded picks the model rated',bar:0});
   if(d.best){const r=pct(d.best.hits,d.best.graded);
     tiles.push({v:'Reads best',b:`${r}%`,win:true,t:`Right on ${d.best.team} games · ${profileRecord(d.best)}`,bar:r})}
   else tiles.push({v:'Reads best',b:'–',t:'Fills after four graded games of one team',bar:0});
@@ -628,7 +635,7 @@ function renderProfile(fromFetch){
       if(b){b.used=true;cases+=`<div class="profPair">${a.html}${b.html}</div>`}
       else cases+=a.html;
     }
-    h+=`<div class="profBody">${caseDna(p,st)}
+    h+=`<div class="profBody">${caseDna(p,st,mine)}
       <div class="profFanGrid"><div class="profFanCol">${casePinned(p,st,mine)}</div><div class="profFanCol">${caseBadges(st)}</div></div>
       ${caseSeason(st)}
       ${cases}</div>`;

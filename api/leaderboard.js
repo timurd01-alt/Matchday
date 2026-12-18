@@ -20,7 +20,7 @@ import {
 import crypto from "node:crypto";
 import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_bracket.js";
 import {
-  PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, privateProfile, levelFor, roleFor,
+  PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, privateProfile, pickChance, scorecardChances, chanceFromScorecard, levelFor, roleFor,
   storeMissingBadges, cleanJpeg, pictureRow,
   lockedReason, unlockKeys,
 } from "./_profiles.js";
@@ -157,19 +157,42 @@ async function lockPick(db, body) {
   // A pick may be changed until kickoff; the window check above and the
   // kickoff guard on the update both refuse a change once the game is on.
   await db.query(
-    `INSERT INTO verified_picks(device_id,comp,match_id,handle,pick,kickoff,created_at,home,away)
-     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)
+    `INSERT INTO verified_picks(device_id,comp,match_id,handle,pick,kickoff,created_at,home,away,pick_chance)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
      ON CONFLICT(device_id,comp,match_id) DO UPDATE
        SET pick=EXCLUDED.pick, handle=EXCLUDED.handle, created_at=EXCLUDED.created_at,
-           home=EXCLUDED.home, away=EXCLUDED.away
+           home=EXCLUDED.home, away=EXCLUDED.away, pick_chance=EXCLUDED.pick_chance
        WHERE verified_picks.result IS NULL AND verified_picks.kickoff > EXCLUDED.created_at + 30000`,
-    [owner.ownerId, comp, matchId, owner.handle, pick, kickoff, Date.now(), teamName(match.home), teamName(match.away)]
+    [owner.ownerId, comp, matchId, owner.handle, pick, kickoff, Date.now(), teamName(match.home), teamName(match.away),
+      pickChance(match, pick)]
   );
   await renameGuestRows(db, owner);
   return { status: 200, payload: { ok: true, handle: owner.handle, signedIn: !!owner.account, ...await profileFields(db, owner.ownerId, owner.handle) } };
 }
 
 const teamName = side => String(side?.name || "").slice(0, 80) || null;
+
+async function fillPickChances(db, limit = 2000) {
+  const rows = (await db.query(
+    `SELECT device_id, comp, match_id, pick, kickoff, home, away FROM verified_picks
+     WHERE pick_chance IS NULL AND result IS NOT NULL AND home IS NOT NULL ORDER BY kickoff DESC LIMIT $1`, [limit]
+  )).rows;
+  if (!rows.length) return 0;
+  const response = await fetch(`${PUBLIC_DATA_ORIGIN}/matchday-cfb-snapshot.js`, { redirect: "error" });
+  if (!response.ok) return 0;
+  const games = scorecardChances(await response.text());
+  let filled = 0;
+  for (const row of rows) {
+    const chance = chanceFromScorecard(row, games);
+    if (chance == null) continue;
+    await db.query(
+      "UPDATE verified_picks SET pick_chance=$1 WHERE device_id=$2 AND comp=$3 AND match_id=$4 AND pick_chance IS NULL",
+      [chance, row.device_id, row.comp, row.match_id]
+    );
+    filled += 1;
+  }
+  return filled;
+}
 
 // Picks made before team names were saved (Build 1215F) get them from the
 // current slate or the season's published finals. A game in neither stays
@@ -342,6 +365,7 @@ async function leaderboard(db, period) {
   try {
     if (await consumeLimit(db, "badges:store", 300000, 1)) {
       await fillPickTeams(db);
+      await fillPickChances(db);
       await storeMissingBadges(db, await cfpForProfiles());
     }
   } catch (error) { console.error("badge store sweep failed", error); }

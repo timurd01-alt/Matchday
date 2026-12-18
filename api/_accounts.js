@@ -225,6 +225,9 @@ export async function ensureSchema(db) {
       // favourite-team badges can tell which games involved a player's team.
       await db.query("ALTER TABLE verified_picks ADD COLUMN IF NOT EXISTS home VARCHAR(80)");
       await db.query("ALTER TABLE verified_picks ADD COLUMN IF NOT EXISTS away VARCHAR(80)");
+      // The model's chance for the side picked, 0-100, at the moment of the
+      // pick (Build 1218G): how hard a player's picks were.
+      await db.query("ALTER TABLE verified_picks ADD COLUMN IF NOT EXISTS pick_chance REAL");
       // CFP bracket challenge: one bracket per owner per season, eleven seeds
       // in slot order (see _cfp_bracket.js). Scores are never stored; they are
       // worked out from published results on every read.
