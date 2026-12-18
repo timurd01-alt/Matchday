@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217Y",
+  "tag": "Profiles",
+  "title": "Profiles: no redraw when you switch back",
+  "items": [
+   "Opening your profile no longer redraws the whole card half a second after it appears. It's only redrawn when something actually changed.",
+   "A profile fetched in the last 30 seconds is shown as is, without asking the server again."
+  ]
+ },
+ {
   "date": "Build 1217X",
   "tag": "Content",
   "title": "Roadmap: how to join the project",
