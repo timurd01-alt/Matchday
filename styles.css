@@ -5015,3 +5015,28 @@ button.ysBoard:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
   .ysTiles{grid-template-columns:1fr}
   .ysAlso ul{grid-template-columns:1fr}
 }
+
+/* Phone polish (1218C).
+   The More sheet used to rebuild the whole bar as a four-column grid that
+   covered a third of a phone. It is now the bar plus one row above it: the
+   pages the bar has no room for, with the site links in a slim strip on top,
+   so the bar's own row stays exactly where it was. */
+@media(max-width:700px){
+  .sidebar.navSheet{grid-template-columns:repeat(5,minmax(0,1fr));gap:0;max-height:none;padding:4px 2px calc(2px + env(safe-area-inset-bottom,0px))}
+  .sidebar.navSheet .navbtn{height:58px}
+  .sidebar.navSheet .navbtn:not([data-mobile-primary]):not(.navMore){order:-1}
+  .sidebar.navSheet .navbtn:not([data-mobile-primary]):not(.navMore) .lbl{font-size:var(--fs-xs);letter-spacing:-.02em;white-space:nowrap}
+  .sidebar.navSheet .navSite{order:-2;margin:0 0 6px;padding:0 4px 4px;border-top:0;border-bottom:1px solid var(--line)}
+  .sidebar.navSheet .navSite a{min-height:36px;font-size:var(--fs-xs)}
+  /* The "Next" game never fit beside the sport picker and the account
+     buttons; it was always cut to "Next ·…". The Games tab lists it. */
+  #strip .ls-next,.livestrip .ls-next{display:none}
+}
+/* Talk topic cards: the open link was a boxed button heavier than the
+   question itself. It is a plain link now, level with Save and the count. */
+.talkTopic .talkTopicFoot .gamesTextLink{min-height:44px;padding:0 2px!important;background:none!important;border:0!important;border-radius:0!important;font:var(--fw-bold) var(--fs-sm)/1 var(--mono)!important}
+.talkTopic .talkTopicFoot .gamesTextLink::after{content:"\2192";margin-left:6px}
+.talkTopic .talkTopicFoot .gamesTextLink:hover{background:none!important;color:var(--text)!important}
+.talkTopic .talkQ{margin:8px 0 0}
+.talkTopic .talkTopicFoot{margin-top:6px}
+.talkTopic.compact>.talkMeta,.talkTopic>.talkMeta{margin-top:4px;color:var(--faint)}
