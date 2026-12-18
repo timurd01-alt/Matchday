@@ -206,6 +206,10 @@ export async function ensureDebateSchema(db) {
   await db.query("CREATE INDEX IF NOT EXISTS debate_stops_key_idx ON debate_stops(ip_key)");
   await db.query("ALTER TABLE debate_topics ADD COLUMN IF NOT EXISTS ip_key TEXT");
   await db.query("ALTER TABLE debate_takes ADD COLUMN IF NOT EXISTS ip_key TEXT");
+  // Device fingerprints (Build 1218A), as keyed hashes; stops carry a kind.
+  await db.query("ALTER TABLE debate_topics ADD COLUMN IF NOT EXISTS fp_key TEXT");
+  await db.query("ALTER TABLE debate_takes ADD COLUMN IF NOT EXISTS fp_key TEXT");
+  await db.query("ALTER TABLE debate_stops ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'ip'");
   // Seeds: each inserted once by its fixed id, so adding one to the list later
   // puts it up without repeating the rest, and a removed seed stays removed.
   const seeded = new Set((await db.query("SELECT id FROM debate_topics WHERE owner_id IS NULL")).rows.map(r => r.id));
@@ -452,33 +456,50 @@ export async function moveDebateOwner(db, toOwner, fromOwner) {
 // the strikes.
 export const STRIKES_TO_STOP = 3;
 export const STOP_DAYS = 30;
-export async function stopWriter(db, ownerId, ipKey) {
+// A fingerprint is enforced only while it is rare: identical phones of one
+// model can share one, and a stop must not catch the other fans who own them.
+export const FP_SHARED_MAX = 3;
+export async function stopWriter(db, ownerId, ipKey, fpKey = null) {
   await db.query("UPDATE profiles SET debate_blocked=TRUE WHERE owner_id=$1", [ownerId]);
   const since = Date.now() - STOP_DAYS * 86400000, until = Date.now() + STOP_DAYS * 86400000;
-  const keys = new Set(ipKey ? [ipKey] : []);
+  const keys = { ip: new Set(ipKey ? [ipKey] : []), fp: new Set(fpKey ? [fpKey] : []) };
   for (const table of ["debate_takes", "debate_topics"]) {
     for (const row of (await db.query(
-      `SELECT DISTINCT ip_key FROM ${table} WHERE owner_id=$1 AND ip_key IS NOT NULL AND created_at > $2 LIMIT 20`, [ownerId, since]
-    )).rows) keys.add(row.ip_key);
+      `SELECT DISTINCT ip_key, fp_key FROM ${table} WHERE owner_id=$1 AND created_at > $2 LIMIT 40`, [ownerId, since]
+    )).rows) {
+      if (row.ip_key) keys.ip.add(row.ip_key);
+      if (row.fp_key) keys.fp.add(row.fp_key);
+    }
   }
-  for (const key of keys) await db.query("INSERT INTO debate_stops(ip_key, owner_id, until) VALUES($1,$2,$3)", [key, ownerId, until]);
+  for (const kind of ["ip", "fp"]) {
+    for (const key of keys[kind]) {
+      await db.query("INSERT INTO debate_stops(ip_key, owner_id, until, kind) VALUES($1,$2,$3,$4)", [key, ownerId, until, kind]);
+    }
+  }
 }
-export async function connectionStopped(db, ipKey) {
-  if (!ipKey) return false;
-  return !!(await db.query("SELECT 1 FROM debate_stops WHERE ip_key=$1 AND until > $2 LIMIT 1", [ipKey, Date.now()])).rows[0];
+export async function connectionStopped(db, ipKey, fpKey = null) {
+  const now = Date.now();
+  if (ipKey && (await db.query("SELECT 1 FROM debate_stops WHERE ip_key=$1 AND kind='ip' AND until > $2 LIMIT 1", [ipKey, now])).rows[0]) return true;
+  if (!fpKey || !(await db.query("SELECT 1 FROM debate_stops WHERE ip_key=$1 AND kind='fp' AND until > $2 LIMIT 1", [fpKey, now])).rows[0]) return false;
+  const shared = Number((await db.query(
+    `SELECT COUNT(DISTINCT owner_id)::int AS n FROM (
+       SELECT owner_id FROM debate_takes WHERE fp_key=$1 AND created_at > $2
+       UNION SELECT owner_id FROM debate_topics WHERE fp_key=$1 AND created_at > $2) w`, [fpKey, now - 90 * 86400000]
+  )).rows[0]?.n || 0);
+  return shared <= FP_SHARED_MAX;
 }
 export async function liftStop(db, ownerId) {
   await db.query("UPDATE profiles SET debate_blocked=FALSE WHERE owner_id=$1", [ownerId]);
   await db.query("DELETE FROM debate_strikes WHERE owner_id=$1", [ownerId]);
   await db.query("DELETE FROM debate_stops WHERE owner_id=$1", [ownerId]);
 }
-export async function recordStrike(db, ownerId, severity, reason, ipKey = null) {
+export async function recordStrike(db, ownerId, severity, reason, ipKey = null, fpKey = null) {
   if (severity !== "minor" && severity !== "severe") return null;
   await db.query("INSERT INTO debate_strikes (owner_id, severity, reason, created_at) VALUES ($1,$2,$3,$4)",
     [ownerId, severity, String(reason).slice(0, 40), Date.now()]);
   const n = Number((await db.query("SELECT COUNT(*)::int AS n FROM debate_strikes WHERE owner_id=$1", [ownerId])).rows[0]?.n || 0);
   const stopped = severity === "severe" || n >= STRIKES_TO_STOP;
-  if (stopped) await stopWriter(db, ownerId, ipKey);
+  if (stopped) await stopWriter(db, ownerId, ipKey, fpKey);
   return { strikes: n, stopped };
 }
 export function strikeMessage(result, base) {

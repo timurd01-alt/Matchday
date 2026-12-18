@@ -634,6 +634,11 @@ async function topicView(db, body, flash) {
   };
 }
 
+// The browser's device fingerprint, kept only as a keyed hash (Build 1218A).
+function fingerprintKey(body) {
+  const fp = String(body?.fp || "");
+  return /^[0-9a-f]{32}$/.test(fp) ? opaqueKey(`fp:${fp}`) : null;
+}
 const STOPPED = "Writing in Talk is off for you: posts broke the fan code. You can still read and answer.";
 
 async function startTopic(db, body, req) {
@@ -641,8 +646,8 @@ async function startTopic(db, body, req) {
   if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
   const profile = await ensureProfile(db, owner.ownerId, owner.handle);
   const founder = !!profile && roleFor(profile.public_id) === "founder";
-  const ipKey = opaqueKey(requestIp(req));
-  if (!founder && (profile?.debate_blocked || await connectionStopped(db, ipKey))) return { status: 403, payload: { ok: false, stopped: true, error: STOPPED } };
+  const ipKey = opaqueKey(requestIp(req)), fpKey = fingerprintKey(body);
+  if (!founder && (profile?.debate_blocked || await connectionStopped(db, ipKey, fpKey))) return { status: 403, payload: { ok: false, stopped: true, error: STOPPED } };
   const comp = String(body?.comp || "").toLowerCase();
   if (!ALLOWED_COMPS.has(comp)) return { status: 400, payload: { ok: false, error: "Choose a sport." } };
   // Fans are meant to start most topics (owner, 2026-12-17), so anyone may:
@@ -650,7 +655,7 @@ async function startTopic(db, body, req) {
   // what one device or address can send.
   const parsed = parseTopic(body, comp);
   if (!parsed.ok) {
-    const strike = founder ? null : await recordStrike(db, owner.ownerId, parsed.severity, "topic", ipKey);
+    const strike = founder ? null : await recordStrike(db, owner.ownerId, parsed.severity, "topic", ipKey, fpKey);
     return { status: 400, payload: { ok: false, field: parsed.field, error: strikeMessage(strike, parsed.reason), stopped: !!strike?.stopped } };
   }
   if (!founder && (!await consumeLimit(db, `debate-start:${opaqueKey(owner.ownerId)}`, 86400000, 3)
@@ -671,7 +676,7 @@ async function startTopic(db, body, req) {
     [id, comp, board, kind, format, question, sides ? JSON.stringify(sides) : null, JSON.stringify(tags),
       owner.ownerId, status, now]
   );
-  await db.query("UPDATE debate_topics SET ip_key=$2 WHERE id=$1", [id, ipKey]
+  await db.query("UPDATE debate_topics SET ip_key=$2, fp_key=$3 WHERE id=$1", [id, ipKey, fpKey]
   );
   return topicView(db, { ...body, topicId: id },
     status === "live" ? "Your topic is up." : "Thanks. Your topic goes up once it has been reviewed.");
@@ -725,8 +730,8 @@ async function postTake(db, body, req) {
   if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
   const profile = await ensureProfile(db, owner.ownerId, owner.handle);
   const founder = !!profile && roleFor(profile.public_id) === "founder";
-  const ipKey = opaqueKey(requestIp(req));
-  if (!founder && (profile?.debate_blocked || await connectionStopped(db, ipKey))) return { status: 403, payload: { ok: false, stopped: true, error: STOPPED } };
+  const ipKey = opaqueKey(requestIp(req)), fpKey = fingerprintKey(body);
+  if (!founder && (profile?.debate_blocked || await connectionStopped(db, ipKey, fpKey))) return { status: 403, payload: { ok: false, stopped: true, error: STOPPED } };
   const topic = await loadTopic(db, String(body?.topicId || ""));
   if (!topic || topic.status !== "live") return { status: 404, payload: { ok: false, error: "That topic is not open." } };
   const parentId = body?.parentId ? String(body.parentId) : "";
@@ -741,7 +746,7 @@ async function postTake(db, body, req) {
   if (!parent && !stance && topic.kind !== "open") return { status: 409, payload: { ok: false, error: "Answer first, then make your case." } };
   const checked = checkText(body?.body, { min: parent ? 2 : 10, max: parent ? REPLY_MAX : TAKE_MAX, what: parent ? "Your reply" : "Your take" });
   if (!checked.ok) {
-    const strike = founder ? null : await recordStrike(db, owner.ownerId, checked.severity, parent ? "reply" : "take", ipKey);
+    const strike = founder ? null : await recordStrike(db, owner.ownerId, checked.severity, parent ? "reply" : "take", ipKey, fpKey);
     return { status: 400, payload: { ok: false, field: "body", error: strikeMessage(strike, checked.reason), stopped: !!strike?.stopped } };
   }
   const ev = parent ? { ok: true, evidence: null } : parseEvidence(body?.evidence);
@@ -758,7 +763,7 @@ async function postTake(db, body, req) {
     [takeId, topic.id, parent ? parent.id : null, owner.ownerId, stance ? stance.side : null, checked.text,
       ev.evidence ? JSON.stringify(ev.evidence) : null, now]
   );
-  await db.query("UPDATE debate_takes SET ip_key=$2 WHERE id=$1", [takeId, ipKey]
+  await db.query("UPDATE debate_takes SET ip_key=$2, fp_key=$3 WHERE id=$1", [takeId, ipKey, fpKey]
   );
   await db.query("UPDATE debate_topics SET activity_at=$2 WHERE id=$1", [topic.id, now]);
   return topicView(db, body);
