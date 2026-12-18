@@ -814,6 +814,9 @@ bootAccount(); // resolves a returning sign-in redirect, or restores an existing
 load().then(()=>{
   if(requestedSafeView&&document.getElementById('view-'+requestedSafeView))setView(requestedSafeView,{history:false});
   if(requestedMatch&&BYID[requestedMatch])openMatchModal(requestedMatch);
+  // A Talk topic's own page (/talk/...) links here with ?topic=<id> (1218E).
+  const requestedTopic=String(startupParams.get('topic')||'');
+  if(requestedSafeView==='talk'&&/^[a-z0-9]{4,32}$/.test(requestedTopic)&&typeof talkOpen==='function')talkOpen(requestedTopic);
 });
 window.addEventListener('popstate',()=>{
   const params=new URLSearchParams(window.location.search),target=safeView(params.get('view')||'matches');

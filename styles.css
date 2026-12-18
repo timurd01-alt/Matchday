@@ -5043,3 +5043,7 @@ button.ysBoard:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
    line height, so their centres line up (1218D). */
 .talkTopic.compact>.talkMeta,.talkTopic.compact>.talkTopicFoot{margin-top:6px}
 .talkTopic.compact>.talkMeta{line-height:1.3}
+/* The hidden "Browse Matchday" links in index.html show while a keyboard user
+   is on them, like a skip link, so focus never lands somewhere invisible. */
+nav.srOnly:focus-within{position:fixed;top:8px;left:8px;z-index:100;display:flex;flex-wrap:wrap;gap:12px;width:auto;height:auto;margin:0;padding:10px 14px;overflow:visible;clip-path:none;white-space:normal;background:var(--panel);border:1px solid var(--signal);border-radius:8px}
+nav.srOnly:focus-within a{color:var(--text)}

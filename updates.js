@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1218E",
+  "tag": "Search",
+  "title": "Search: old pages retired, debates get their own pages",
+  "items": [
+   "Search engines were still sending people to posts from the old in-house model, retired in September. Every old post, research write-up and tactics page now forwards to the live site, and the sitemap no longer lists them.",
+   "Every Talk debate has its own page under /talk/, with its question, the choices, how many fans answered and a link straight to it in the app. The pages are rebuilt on each deploy from the live topic list.",
+   "Game pages describe the game to search engines as a sports event: the two teams, the start time and the final score.",
+   "The app's own page links to the college football, college basketball, Talk and Learn pages, so search engines can find them from the home page.",
+   "A link with a topic in it now opens that debate in the app."
+  ]
+ },
+ {
   "date": "Build 1218D",
   "tag": "Fix",
   "title": "Talk cards: the bottom row lines up",

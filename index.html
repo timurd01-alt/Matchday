@@ -105,6 +105,10 @@
 <!-- No separate welcome page since 1211C: the site opens straight on Home,
      whose Spotlight banner is the front door. -->
 <body>
+<!-- Plain links to the crawlable pages (1218E). The welcome page that used to
+     carry them is gone, so the app's HTML linked nowhere but the legal pages.
+     Visually hidden; read by screen readers and search engines alike. -->
+<nav class="srOnly" aria-label="Browse Matchday"><a href="/college-football/">College football ratings and predictions</a> <a href="/college-football/teams/">College football teams</a> <a href="/college-basketball/">College basketball ratings and predictions</a> <a href="/college-basketball/teams/">College basketball teams</a> <a href="/talk/">College football and basketball debates</a> <a href="/learn/">Learn</a></nav>
 <section class="alertCenter" id="alertCenter" aria-label="Alert center" hidden></section>
 <section class="acctPanel" id="acctPanel" aria-label="Your account" hidden></section>
 <div class="app" id="app">

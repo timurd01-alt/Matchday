@@ -105,13 +105,29 @@ class Findings(unittest.TestCase):
         self.assertIn("fetch('learn-findings.json')", (ROOT / "app-learn.js").read_text(encoding="utf-8"))
 
 
+TALK_SAMPLE = {
+    "ncaaf": [
+        {"id": "a824w88hfr", "comp": "ncaaf", "board": "history", "kind": "pick", "format": "pick",
+         "question": "Best college football team of the 2000s?", "sides": None, "tags": ["Historic teams"],
+         "createdAt": 1797554969344, "activityAt": 1797554969344, "starter": None, "fans": 0, "takes": 2},
+        {"id": "bad id!", "question": "Never built: the id is not one the API issues"},
+    ],
+    "ncaam": [
+        {"id": "k3k3k3k3k3", "comp": "ncaam", "board": "sport", "kind": "sides", "format": "poll",
+         "question": "Who wins the Big Ten?", "sides": ["Purdue", "Michigan State"], "tags": [],
+         "createdAt": 1797554948344, "activityAt": 1797554948344, "starter": {"name": "Hoops Fan"},
+         "fans": 3, "takes": 1},
+    ],
+}
+
+
 class BuiltSite(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = pathlib.Path(tempfile.mkdtemp())
         shutil.copy2(ROOT / "sitemap.xml", cls.tmp / "sitemap.xml")
         cls.snap = bsp.load_snapshot(ROOT / "matchday-cfb-snapshot.js")
-        site = bsp.render(cls.tmp, "test", keep=True)
+        site = bsp.render(cls.tmp, "test", keep=True, talk=TALK_SAMPLE)
         cls.pages, cls.count = site.pages, len(site.urls)
 
     @classmethod
@@ -220,6 +236,27 @@ class BuiltSite(unittest.TestCase):
         values = [p["def_tov_rate"] for n, p in prof.items() if n in sport.factor_rank["def_tov_rate"]]
         self.assertEqual(prof[best("def_tov_rate")]["def_tov_rate"], max(values))
 
+    def test_every_talk_topic_has_a_page_with_its_question_and_an_app_link(self):
+        self.assertIn("/talk/", self.pages)
+        football = self.pages["/talk/best-college-football-team-of-the-2000s-a824w88hfr/"]
+        self.assertIn("<h1>Best college football team of the 2000s?</h1>", football)
+        self.assertIn("History &amp; Culture", football)  # board label read from app-debates.js
+        self.assertIn("Name your pick", football)          # format label read from app-debates.js
+        self.assertIn('"@type": "DiscussionForumPosting"', football)
+        self.assertIn("/?view=talk&amp;sport=ncaaf&amp;topic=a824w88hfr", football)
+        basketball = self.pages["/talk/who-wins-the-big-ten-k3k3k3k3k3/"]
+        self.assertIn("College basketball", basketball)
+        self.assertIn("<li>Michigan State</li>", basketball)
+        self.assertIn("Started by Hoops Fan", basketball)
+        self.assertFalse(any("bad" in path for path in self.pages if path.startswith("/talk/")))
+
+    def test_a_game_page_describes_the_game_as_a_sports_event(self):
+        games = [html for path, html in self.pages.items() if "/games/" in path and path.count("/") > 3]
+        self.assertTrue(games)
+        for html in games:
+            self.assertIn('"@type": "SportsEvent"', html)
+            self.assertIn('"homeTeam"', html)
+
     def test_no_internal_link_is_broken(self):
         broken = set()
         for html in self.pages.values():
@@ -310,6 +347,16 @@ class EmptySnapshot(unittest.TestCase):
                 self.assertIn(f'<li><a href="/learn/{bsp.slug(lesson["title"])}/" aria-current="page">', html)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+class TalkSource(unittest.TestCase):
+    def test_an_unreachable_api_builds_no_talk_pages_and_raises_nothing(self):
+        self.assertEqual(bsp.load_talk("http://127.0.0.1:9/none", timeout=1), {})
+
+    def test_the_labels_are_read_from_the_app(self):
+        formats, boards = bsp.load_talk_labels(ROOT / "app-debates.js")
+        self.assertEqual(formats.get("poll"), "Pick your side")
+        self.assertEqual(boards.get("history"), "History & Culture")
 
 
 class Wiring(unittest.TestCase):

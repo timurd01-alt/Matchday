@@ -415,38 +415,11 @@ jobs:
           # Builds reactions-data.js and only explicitly published article HTML.
           python pipeline/build_reactions.py --output _site
           cp reactions.css app-reactions.js _site/
-          mkdir -p _site/posts
-          python - <<'EOF'
-          import json, pathlib, shutil
-          # Editorial desk posts may cover the whole non-MLB board rather
-          # than a single competition. Keep those `comp: "all"` pages in
-          # the same explicit public allowlist as the competition posts.
-          public = {"all", "wc", "ucl", "epl", "laliga", "seriea", "bundesliga", "ligue1", "nfl", "ncaaf", "ncaam", "nba", "mlb"}
-          try:
-              posts = json.loads(pathlib.Path("posts.json").read_text(encoding="utf-8"))
-          except Exception:
-              posts = []
-          posts = [post for post in posts if str(post.get("comp", "")).lower() in public]
-          pathlib.Path("_site/posts.json").write_text(json.dumps(posts, ensure_ascii=False, indent=1), encoding="utf-8")
-          for post in posts:
-              source = pathlib.Path("posts") / f"{post.get('slug') or post.get('id')}.html"
-              if source.is_file():
-                  shutil.copy2(source, pathlib.Path("_site/posts") / source.name)
-          # Research posts (docs/experiments.json-derived write-ups) are a
-          # separate feed from the recap posts above -- no comp allowlist
-          # needed since they're never per-competition, but they need the
-          # same explicit copy or the in-app Insights "Research" section
-          # fetches a 404 on the live site despite working locally.
-          try:
-              research_posts = json.loads(pathlib.Path("research_posts.json").read_text(encoding="utf-8"))
-          except Exception:
-              research_posts = []
-          pathlib.Path("_site/research_posts.json").write_text(json.dumps(research_posts, ensure_ascii=False, indent=1), encoding="utf-8")
-          for post in research_posts:
-              source = pathlib.Path("posts") / f"{post.get('slug') or post.get('id')}.html"
-              if source.is_file():
-                  shutil.copy2(source, pathlib.Path("_site/posts") / source.name)
-          EOF
+          # Every post was written from the retired in-house model. None is
+          # published any more: the feeds (posts.json, research_posts.json) go out
+          # empty, and each old address
+          # forwards to the home page, so search results stop landing on them.
+          python pipeline/generate_posts.py publish _site
           # Crawlable pages for every team, game and field-guide lesson, and
           # their sitemap entries. The app is one URL and its HTML is
           # "Loading..." until scripts run, so without these nothing on the
