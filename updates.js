@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1217W",
+  "tag": "Community",
+  "title": "Talk: tighter topic cards",
+  "items": [
+   "Before you answer, a topic's buttons share one row with its counts, Save and Takes, so each card is a row shorter with no empty space beside the buttons."
+  ]
+ },
+ {
   "date": "Build 1217V",
   "tag": "Profiles",
   "title": "Profiles: smoother scrolling",
