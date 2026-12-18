@@ -13,8 +13,8 @@ Owner report: Google links led to "a site we don't show anymore" with "all the o
   with the welcome page in 1211C, so the crawlable pages were reachable only through the sitemap.
 - Talk debates had no address a crawler could read.
 - GitHub Pages "Enforce HTTPS" is off: `http://matchdayterminal.com/` answers 200 rather than
-  redirecting. Canonical tags all name `https://`, which limits the damage. Changing it is a repository
-  setting and needs the owner's go-ahead.
+  redirecting. Canonical tags all name `https://`, which limits the damage. The owner approved turning
+  it on (2026-12-18); it is on, and `http://` and `www` now answer 301 to `https://matchdayterminal.com/`.
 
 ## Changed (Build 1218E)
 
