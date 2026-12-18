@@ -24,6 +24,12 @@ import {
   storeMissingBadges, cleanJpeg, pictureRow,
   lockedReason, unlockKeys,
 } from "./_profiles.js";
+import {
+  BOARDS, MARKS, REPLY_MAX, TAKE_MAX, TRUSTED_AFTER, REPORTS_TO_HIDE,
+  isTopicId, newId, parseTopic, parseStance, parseEvidence, parseList, splitFor, crossSide, tagsFor,
+  conferenceMap, fanbasesFor,
+} from "./_debates.js";
+import { checkText } from "./_names.js";
 
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
 const MATCH_RE = /^[A-Za-z0-9:_-]{1,100}$/;
@@ -449,6 +455,421 @@ async function activity(db, comp) {
     ...picks.rows.map(row => ({ kind: "pick", handle: collegeHandle(row.handle), name: row.display_name || null, pid: row.pid || null, matchId: row.match_id, pick: row.pick, at: Number(row.created_at), ...(names.get(row.match_id) || {}) })),
     ...days.rows.map(row => ({ kind: "day", handle: collegeHandle(row.handle), name: row.display_name || null, pid: row.pid || null, wins: row.wins, losses: row.losses, at: Number(row.at) })),
   ].sort((x, y) => y.at - x.at).slice(0, 25);
+  return { ok: true, comp, items };
+}
+
+// ---- Talk (Build 1217Q) ------------------------------------------------------
+// Topics, answers, takes and replies; see _debates.js for the rules. Nothing
+// here ever returns an owner id: people are shown by name and public id only,
+// and an answer is only ever shown inside a count.
+async function debatePeople(db, ownerIds) {
+  const ids = [...new Set(ownerIds.filter(Boolean))];
+  const people = new Map();
+  if (!ids.length) return people;
+  const rows = (await db.query(
+    `SELECT p.owner_id, p.public_id, p.display_name, p.handle, a.handle AS account_handle
+     FROM profiles p LEFT JOIN accounts a ON a.owner_key = p.owner_id WHERE p.owner_id = ANY($1)`, [ids]
+  )).rows;
+  for (const row of rows) {
+    people.set(row.owner_id, {
+      name: row.display_name || collegeHandle(row.account_handle || row.handle),
+      pid: row.public_id, role: roleFor(row.public_id),
+    });
+  }
+  return people;
+}
+const someone = { name: "A former player", pid: null, role: null };
+
+async function isFounder(db, owner) {
+  if (!owner) return false;
+  const profile = await ensureProfile(db, owner.ownerId, owner.handle);
+  return !!profile && roleFor(profile.public_id) === "founder";
+}
+
+async function loadTopic(db, topicId) {
+  if (!isTopicId(topicId)) return null;
+  return (await db.query("SELECT * FROM debate_topics WHERE id=$1", [topicId])).rows[0] || null;
+}
+
+function topicFields(row) {
+  return {
+    id: row.id, comp: row.comp, board: row.board, kind: row.kind, format: row.format, question: row.question,
+    sides: parseList(row.sides), tags: parseList(row.tags) || [],
+    createdAt: Number(row.created_at), activityAt: Number(row.activity_at),
+  };
+}
+
+// Each sport's team-to-conference map, read from the published fixtures and
+// kept for ten minutes per server instance.
+const CONFERENCES = new Map();
+async function conferencesFor(comp) {
+  const cached = CONFERENCES.get(comp);
+  if (cached && Date.now() - cached.at < 600000) return cached.map;
+  let map = cached?.map || new Map();
+  try { const data = await loadCompetition(comp); if (data) map = conferenceMap(data); } catch (_) {}
+  CONFERENCES.set(comp, { at: Date.now(), map });
+  return map;
+}
+
+// The split and, for one-tap topics, the split by conference.
+async function topicCounts(db, topic, ownerId) {
+  const rows = (await db.query(
+    `SELECT s.owner_id, s.side, s.changes, p.favorite_team FROM debate_stances s
+     LEFT JOIN profiles p ON p.owner_id = s.owner_id WHERE s.topic_id=$1 LIMIT 50000`, [topic.id]
+  )).rows;
+  const mine = rows.find(row => row.owner_id === ownerId) || null;
+  const split = splitFor(topic, rows);
+  const fanbases = mine && topic.kind === "sides" ? fanbasesFor(topic, rows, await conferencesFor(topic.comp), ownerId) : null;
+  return { rows, mine, split, fanbases };
+}
+
+// Every live topic for one sport, busiest first. Counts only: where people
+// stand is hidden until a fan answers.
+async function debateTopics(db, comp) {
+  if (!ALLOWED_COMPS.has(comp)) return { ok: false, error: "invalid competition" };
+  const rows = (await db.query(
+    `SELECT t.*,
+            (SELECT COUNT(*) FROM debate_stances s WHERE s.topic_id = t.id)::int AS fans,
+            (SELECT COUNT(*) FROM debate_takes k WHERE k.topic_id = t.id AND k.status = 'live')::int AS takes
+     FROM debate_topics t WHERE t.comp=$1 AND t.status='live' ORDER BY t.activity_at DESC LIMIT 300`, [comp]
+  )).rows;
+  const people = await debatePeople(db, rows.map(row => row.owner_id));
+  return {
+    ok: true, comp, boards: BOARDS.map(board => ({ board, tags: tagsFor(comp, board) })),
+    topics: rows.map(row => ({
+      ...topicFields(row), starter: row.owner_id ? (people.get(row.owner_id) || someone) : null,
+      fans: row.fans, takes: row.takes,
+    })),
+  };
+}
+
+// The asking fan's answers in one sport, with the split of every topic they
+// answered, so the list can show results in place. Also their saved topics.
+async function debateMine(db, body) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const comp = String(body?.comp || "").toLowerCase();
+  if (!ALLOWED_COMPS.has(comp)) return { status: 400, payload: { ok: false, error: "invalid competition" } };
+  const mine = (await db.query(
+    `SELECT s.topic_id, s.side FROM debate_stances s JOIN debate_topics t ON t.id = s.topic_id
+     WHERE s.owner_id=$1 AND t.comp=$2 AND t.status='live'`, [owner.ownerId, comp]
+  )).rows;
+  const saved = (await db.query(
+    `SELECT v.topic_id FROM debate_saves v JOIN debate_topics t ON t.id = v.topic_id
+     WHERE v.owner_id=$1 AND t.comp=$2 AND t.status='live'`, [owner.ownerId, comp]
+  )).rows.map(row => row.topic_id);
+  const ids = mine.map(row => row.topic_id);
+  const splits = {};
+  if (ids.length) {
+    const topics = (await db.query("SELECT id, kind, sides FROM debate_topics WHERE id = ANY($1)", [ids])).rows;
+    const all = (await db.query("SELECT topic_id, side FROM debate_stances WHERE topic_id = ANY($1) LIMIT 200000", [ids])).rows;
+    for (const topic of topics) splits[topic.id] = splitFor(topic, all.filter(row => row.topic_id === topic.id));
+  }
+  return {
+    status: 200,
+    payload: { ok: true, comp, stances: Object.fromEntries(mine.map(row => [row.topic_id, row.side])), saved, splits },
+  };
+}
+
+// One topic as the asking fan sees it: their answer, the split (once they
+// have answered), every take with its replies and reactions.
+async function topicView(db, body, flash) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const topic = await loadTopic(db, String(body?.topicId || ""));
+  const founder = await isFounder(db, owner);
+  const mineTopic = topic && topic.owner_id === owner.ownerId;
+  if (!topic || topic.status === "removed" || (topic.status !== "live" && !mineTopic && !founder)) {
+    return { status: 404, payload: { ok: false, error: "That topic is not here." } };
+  }
+  const { rows: stances, mine, split, fanbases } = await topicCounts(db, topic, owner.ownerId);
+  const standOf = new Map(stances.map(row => [row.owner_id, row.side]));
+  const takes = (await db.query(
+    `SELECT * FROM debate_takes WHERE topic_id=$1 AND (status='live' OR owner_id=$2 OR $3)
+     ORDER BY created_at ASC LIMIT 600`, [topic.id, owner.ownerId, founder]
+  )).rows;
+  const marks = (await db.query(
+    `SELECT m.take_id, m.owner_id, m.kind FROM debate_marks m JOIN debate_takes t ON t.id = m.take_id
+     WHERE t.topic_id=$1`, [topic.id]
+  )).rows;
+  const saved = !!(await db.query("SELECT 1 FROM debate_saves WHERE topic_id=$1 AND owner_id=$2", [topic.id, owner.ownerId])).rows[0];
+  const people = await debatePeople(db, [topic.owner_id, ...takes.map(row => row.owner_id)]);
+  const byTake = new Map();
+  for (const mark of marks) {
+    if (!byTake.has(mark.take_id)) byTake.set(mark.take_id, []);
+    byTake.get(mark.take_id).push(mark);
+  }
+  const view = row => {
+    const list = byTake.get(row.id) || [];
+    const count = kind => list.filter(m => m.kind === kind).length;
+    const mineOf = kind => list.some(m => m.kind === kind && m.owner_id === owner.ownerId);
+    let evidence = null;
+    try { evidence = row.evidence ? JSON.parse(row.evidence) : null; } catch (_) {}
+    return {
+      id: row.id, parentId: row.parent_id || null, side: row.side || null, body: row.body, evidence,
+      author: people.get(row.owner_id) || someone, mine: row.owner_id === owner.ownerId,
+      status: row.status, createdAt: Number(row.created_at),
+      fair: count("fair"),
+      fairOther: list.filter(m => m.kind === "fair" && crossSide(row.side, standOf.get(m.owner_id))).length,
+      learned: count("learned"), changed: count("changed"),
+      ...(founder ? { reports: count("report") } : {}),
+      marked: { fair: mineOf("fair"), learned: mineOf("learned"), report: mineOf("report"), changed: mineOf("changed") },
+    };
+  };
+  const all = takes.map(view);
+  const top = all.filter(t => !t.parentId).map(t => ({ ...t, replies: all.filter(r => r.parentId === t.id) }));
+  return {
+    status: 200,
+    payload: {
+      ok: true, ...(flash ? { flash } : {}),
+      topic: { ...topicFields(topic), status: topic.status, starter: topic.owner_id ? (people.get(topic.owner_id) || someone) : null },
+      stance: mine ? { side: mine.side, changes: Number(mine.changes) || 0 } : null,
+      split: mine || founder ? split : (split ? { n: split.n } : null),
+      fanbases, saved, takes: top,
+      me: { founder, ...await profileFields(db, owner.ownerId, owner.handle) },
+    },
+  };
+}
+
+async function startTopic(db, body, req) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const profile = await ensureProfile(db, owner.ownerId, owner.handle);
+  const founder = !!profile && roleFor(profile.public_id) === "founder";
+  if (profile?.debate_blocked) return { status: 403, payload: { ok: false, error: "Writing in Talk is off for this profile." } };
+  const comp = String(body?.comp || "").toLowerCase();
+  if (!ALLOWED_COMPS.has(comp)) return { status: 400, payload: { ok: false, error: "Choose a sport." } };
+  // Fans are meant to start most topics (owner, 2026-12-17), so anyone may:
+  // a starter's first three wait for review, and the daily limits below cap
+  // what one device or address can send.
+  const parsed = parseTopic(body, comp);
+  if (!parsed.ok) return { status: 400, payload: { ok: false, field: parsed.field, error: parsed.reason } };
+  if (!founder && (!await consumeLimit(db, `debate-start:${opaqueKey(owner.ownerId)}`, 86400000, 3)
+      || !await consumeLimit(db, `debate-start-ip:${opaqueKey(requestIp(req))}`, 86400000, 6))) {
+    return { status: 429, payload: { ok: false, error: "That's three new topics today. Start another tomorrow." } };
+  }
+  // A starter's first three topics wait for the founder; after that they go
+  // straight up.
+  const approved = Number((await db.query(
+    "SELECT COUNT(*)::int AS n FROM debate_topics WHERE owner_id=$1 AND status='live'", [owner.ownerId]
+  )).rows[0]?.n || 0);
+  const status = founder || approved >= TRUSTED_AFTER ? "live" : "pending";
+  const id = newId(), now = Date.now();
+  const { board, kind, format, question, sides, tags } = parsed.topic;
+  await db.query(
+    `INSERT INTO debate_topics(id,comp,board,kind,format,question,sides,tags,owner_id,status,created_at,activity_at)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11)`,
+    [id, comp, board, kind, format, question, sides ? JSON.stringify(sides) : null, JSON.stringify(tags),
+      owner.ownerId, status, now]
+  );
+  return topicView(db, { ...body, topicId: id },
+    status === "live" ? "Your topic is up." : "Thanks. Your topic goes up once it has been reviewed.");
+}
+
+// One tap. With `light`, answers with just the counts (the list and Quick
+// fire); without, with the whole topic.
+async function setStance(db, body, req) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const topic = await loadTopic(db, String(body?.topicId || ""));
+  if (!topic || topic.status !== "live") return { status: 404, payload: { ok: false, error: "That topic is not open." } };
+  if (topic.kind === "open") return { status: 409, payload: { ok: false, error: "A discussion has no vote." } };
+  const side = parseStance(topic, body);
+  if (!side) return { status: 400, payload: { ok: false, error: topic.kind === "pick" ? "Pick a team from the list, and a season like 2009 if you like." : "Choose an answer." } };
+  if (!await consumeLimit(db, `debate-vote:${opaqueKey(owner.ownerId)}`, 3600000, 300)
+      || !await consumeLimit(db, `debate-vote-ip:${opaqueKey(requestIp(req))}`, 3600000, 1200)) {
+    return { status: 429, payload: { ok: false, error: "That's a lot of answers for one hour. Take a break and come back." } };
+  }
+  await ensureProfile(db, owner.ownerId, owner.handle);
+  const before = (await db.query("SELECT side FROM debate_stances WHERE topic_id=$1 AND owner_id=$2", [topic.id, owner.ownerId])).rows[0];
+  const now = Date.now();
+  await db.query(
+    `INSERT INTO debate_stances(topic_id, owner_id, side, changes, updated_at) VALUES($1,$2,$3,0,$4)
+     ON CONFLICT(topic_id, owner_id) DO UPDATE SET side=EXCLUDED.side, updated_at=EXCLUDED.updated_at,
+       changes=debate_stances.changes + CASE WHEN debate_stances.side <> EXCLUDED.side THEN 1 ELSE 0 END`,
+    [topic.id, owner.ownerId, side, now]
+  );
+  // Changing your mind can credit the take that did it.
+  const credit = String(body?.creditTake || "");
+  if (before && before.side !== side && isTopicId(credit)) {
+    const take = (await db.query(
+      "SELECT owner_id, side FROM debate_takes WHERE id=$1 AND topic_id=$2 AND status='live'", [credit, topic.id]
+    )).rows[0];
+    if (take && take.owner_id !== owner.ownerId && take.side === side) {
+      await db.query(
+        "INSERT INTO debate_marks(take_id, owner_id, kind, created_at) VALUES($1,$2,'changed',$3) ON CONFLICT DO NOTHING",
+        [credit, owner.ownerId, now]
+      );
+    }
+  }
+  if (body?.light) {
+    const { split, fanbases } = await topicCounts(db, topic, owner.ownerId);
+    return { status: 200, payload: { ok: true, topicId: topic.id, side, split, fanbases } };
+  }
+  return topicView(db, body);
+}
+
+async function postTake(db, body, req) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const profile = await ensureProfile(db, owner.ownerId, owner.handle);
+  if (profile?.debate_blocked) return { status: 403, payload: { ok: false, error: "Writing in Talk is off for this profile." } };
+  const topic = await loadTopic(db, String(body?.topicId || ""));
+  if (!topic || topic.status !== "live") return { status: 404, payload: { ok: false, error: "That topic is not open." } };
+  const parentId = body?.parentId ? String(body.parentId) : "";
+  let parent = null;
+  if (parentId) {
+    parent = isTopicId(parentId) ? (await db.query(
+      "SELECT id FROM debate_takes WHERE id=$1 AND topic_id=$2 AND parent_id IS NULL AND status='live'", [parentId, topic.id]
+    )).rows[0] : null;
+    if (!parent) return { status: 404, payload: { ok: false, error: "That take is gone." } };
+  }
+  const stance = (await db.query("SELECT side FROM debate_stances WHERE topic_id=$1 AND owner_id=$2", [topic.id, owner.ownerId])).rows[0];
+  if (!parent && !stance && topic.kind !== "open") return { status: 409, payload: { ok: false, error: "Answer first, then make your case." } };
+  const checked = checkText(body?.body, { min: parent ? 2 : 10, max: parent ? REPLY_MAX : TAKE_MAX, what: parent ? "Your reply" : "Your take" });
+  if (!checked.ok) return { status: 400, payload: { ok: false, field: "body", error: checked.reason } };
+  const ev = parent ? { ok: true, evidence: null } : parseEvidence(body?.evidence);
+  if (!ev.ok) return { status: 400, payload: { ok: false, field: "evidence", error: ev.reason } };
+  const daily = parent ? 40 : 10;
+  if (!await consumeLimit(db, `debate-${parent ? "reply" : "take"}:${opaqueKey(owner.ownerId)}`, 86400000, daily)
+      || !await consumeLimit(db, `debate-write-ip:${opaqueKey(requestIp(req))}`, 86400000, 80)) {
+    return { status: 429, payload: { ok: false, error: `That's ${daily} ${parent ? "replies" : "takes"} today. Come back tomorrow.` } };
+  }
+  const now = Date.now();
+  await db.query(
+    `INSERT INTO debate_takes(id, topic_id, parent_id, owner_id, side, body, evidence, status, created_at)
+     VALUES($1,$2,$3,$4,$5,$6,$7,'live',$8)`,
+    [newId(), topic.id, parent ? parent.id : null, owner.ownerId, stance ? stance.side : null, checked.text,
+      ev.evidence ? JSON.stringify(ev.evidence) : null, now]
+  );
+  await db.query("UPDATE debate_topics SET activity_at=$2 WHERE id=$1", [topic.id, now]);
+  return topicView(db, body);
+}
+
+async function markTake(db, body) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const kind = String(body?.kind || "");
+  const takeId = String(body?.takeId || "");
+  if (!MARKS.includes(kind) || !isTopicId(takeId)) return { status: 400, payload: { ok: false, error: "invalid mark" } };
+  const take = (await db.query("SELECT id, topic_id, owner_id, status FROM debate_takes WHERE id=$1", [takeId])).rows[0];
+  if (!take || take.status !== "live") return { status: 404, payload: { ok: false, error: "That take is gone." } };
+  if (take.owner_id === owner.ownerId) return { status: 409, payload: { ok: false, error: "That's your own take." } };
+  await ensureProfile(db, owner.ownerId, owner.handle);
+  const now = Date.now();
+  if (kind === "report") {
+    // Reports cannot be taken back. Enough different fans, or the founder,
+    // hide the take until it is reviewed.
+    await db.query(
+      "INSERT INTO debate_marks(take_id, owner_id, kind, created_at) VALUES($1,$2,'report',$3) ON CONFLICT DO NOTHING",
+      [take.id, owner.ownerId, now]
+    );
+    const reports = Number((await db.query(
+      "SELECT COUNT(*)::int AS n FROM debate_marks WHERE take_id=$1 AND kind='report'", [take.id]
+    )).rows[0]?.n || 0);
+    if (reports >= REPORTS_TO_HIDE || await isFounder(db, owner)) {
+      await db.query("UPDATE debate_takes SET status='hidden' WHERE id=$1 AND status='live'", [take.id]);
+    }
+  } else if (body?.on === false) {
+    await db.query("DELETE FROM debate_marks WHERE take_id=$1 AND owner_id=$2 AND kind=$3", [take.id, owner.ownerId, kind]);
+  } else {
+    await db.query(
+      "INSERT INTO debate_marks(take_id, owner_id, kind, created_at) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+      [take.id, owner.ownerId, kind, now]
+    );
+  }
+  return topicView(db, { ...body, topicId: take.topic_id });
+}
+
+async function saveTopic(db, body) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const topic = await loadTopic(db, String(body?.topicId || ""));
+  if (!topic || topic.status !== "live") return { status: 404, payload: { ok: false, error: "That topic is not open." } };
+  if (body?.on === false) {
+    await db.query("DELETE FROM debate_saves WHERE topic_id=$1 AND owner_id=$2", [topic.id, owner.ownerId]);
+  } else {
+    const count = Number((await db.query("SELECT COUNT(*)::int AS n FROM debate_saves WHERE owner_id=$1", [owner.ownerId])).rows[0]?.n || 0);
+    if (count >= 200) return { status: 409, payload: { ok: false, error: "You have 200 saved topics. Remove one first." } };
+    await ensureProfile(db, owner.ownerId, owner.handle);
+    await db.query(
+      "INSERT INTO debate_saves(topic_id, owner_id, created_at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",
+      [topic.id, owner.ownerId, Date.now()]
+    );
+  }
+  return { status: 200, payload: { ok: true, topicId: topic.id, saved: body?.on !== false } };
+}
+
+// The founder's review: topics waiting to go up and takes hidden by reports.
+async function debateQueue(db) {
+  const topics = (await db.query(
+    "SELECT * FROM debate_topics WHERE status='pending' ORDER BY created_at ASC LIMIT 50"
+  )).rows;
+  const takes = (await db.query(
+    `SELECT k.id, k.body, k.owner_id, k.created_at, t.question, t.id AS topic_id,
+            (SELECT COUNT(*) FROM debate_marks m WHERE m.take_id = k.id AND m.kind='report')::int AS reports
+     FROM debate_takes k JOIN debate_topics t ON t.id = k.topic_id WHERE k.status='hidden'
+     ORDER BY k.created_at DESC LIMIT 50`
+  )).rows;
+  const people = await debatePeople(db, [...topics.map(r => r.owner_id), ...takes.map(r => r.owner_id)]);
+  return {
+    topics: topics.map(r => ({ ...topicFields(r), starter: people.get(r.owner_id) || someone })),
+    takes: takes.map(r => ({ id: r.id, topicId: r.topic_id, question: r.question, body: r.body, reports: r.reports,
+      author: people.get(r.owner_id) || someone, createdAt: Number(r.created_at) })),
+  };
+}
+
+async function moderateDebate(db, body, listOnly) {
+  if (!await founderOwner(db, body)) return { status: 403, payload: { ok: false, error: "not allowed" } };
+  if (!listOnly) {
+    const act = String(body?.act || ""), id = String(body?.id || "");
+    const topicActs = { "approve-topic": "live", "remove-topic": "removed" };
+    const takeActs = { "hide-take": "hidden", "restore-take": "live", "remove-take": "removed" };
+    if (topicActs[act] && isTopicId(id)) {
+      await db.query("UPDATE debate_topics SET status=$2, activity_at=GREATEST(activity_at,$3) WHERE id=$1", [id, topicActs[act], Date.now()]);
+    } else if (takeActs[act] && isTopicId(id)) {
+      await db.query("UPDATE debate_takes SET status=$2 WHERE id=$1", [id, takeActs[act]]);
+    } else if ((act === "block-writer" || act === "unblock-writer") && PUBLIC_ID_RE.test(id)) {
+      await db.query("UPDATE profiles SET debate_blocked=$2 WHERE public_id=$1", [id, act === "block-writer"]);
+    } else {
+      return { status: 400, payload: { ok: false, error: "unknown act" } };
+    }
+  }
+  return { status: 200, payload: { ok: true, ...await debateQueue(db) } };
+}
+
+// What is new, for "Happening now": takes, replies, changed minds and new
+// topics in the last week, by name. Answers themselves are never listed.
+async function debateFeed(db, comp) {
+  if (!ALLOWED_COMPS.has(comp)) return { ok: false, error: "invalid competition" };
+  const since = Date.now() - 7 * 86400000;
+  const takes = (await db.query(
+    `SELECT k.id, k.parent_id, k.owner_id, k.side, k.body, k.created_at, t.id AS topic_id, t.question, t.kind, t.sides
+     FROM debate_takes k JOIN debate_topics t ON t.id = k.topic_id
+     WHERE t.comp=$1 AND t.status='live' AND k.status='live' AND k.created_at >= $2
+     ORDER BY k.created_at DESC LIMIT 25`, [comp, since]
+  )).rows;
+  const changed = (await db.query(
+    `SELECT m.owner_id, m.created_at, k.owner_id AS author_id, t.id AS topic_id, t.question
+     FROM debate_marks m JOIN debate_takes k ON k.id = m.take_id JOIN debate_topics t ON t.id = k.topic_id
+     WHERE m.kind='changed' AND t.comp=$1 AND t.status='live' AND k.status='live' AND m.created_at >= $2
+     ORDER BY m.created_at DESC LIMIT 10`, [comp, since]
+  )).rows;
+  const topics = (await db.query(
+    `SELECT id, owner_id, question, created_at FROM debate_topics
+     WHERE comp=$1 AND status='live' AND created_at >= $2 AND owner_id IS NOT NULL ORDER BY created_at DESC LIMIT 10`, [comp, since]
+  )).rows;
+  const people = await debatePeople(db, [...takes.map(r => r.owner_id), ...topics.map(r => r.owner_id),
+    ...changed.flatMap(r => [r.owner_id, r.author_id])]);
+  const who = id => people.get(id) || someone;
+  const items = [
+    ...takes.map(r => ({ kind: r.parent_id ? "reply" : "take", topicId: r.topic_id, question: r.question,
+      side: r.side, sides: parseList(r.sides), topicKind: r.kind,
+      excerpt: r.body.length > 140 ? `${r.body.slice(0, 137)}...` : r.body, ...who(r.owner_id), at: Number(r.created_at) })),
+    ...changed.map(r => ({ kind: "changed", topicId: r.topic_id, question: r.question, ...who(r.owner_id),
+      by: who(r.author_id), at: Number(r.created_at) })),
+    ...topics.map(r => ({ kind: "topic", topicId: r.id, question: r.question, ...who(r.owner_id), at: Number(r.created_at) })),
+  ].sort((x, y) => y.at - x.at).slice(0, 30);
   return { ok: true, comp, items };
 }
 
@@ -883,7 +1304,7 @@ async function players(db) {
 }
 
 // POST actions that only read the caller's own data (see the rate limits).
-export const OWN_READS = new Set(["profile-mine", "session", "bracket-mine"]);
+export const OWN_READS = new Set(["profile-mine", "session", "bracket-mine", "debate-topic", "debate-queue", "debate-mine"]);
 
 export default async function handler(req, res) {
   setHeaders(req, res);
@@ -943,6 +1364,14 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
       return res.status(payload.ok ? 200 : 400).json(payload);
     }
+    if ((action === "debate-topics" || action === "debate-feed") && req.method === "GET") {
+      const comp = String(req.query.comp || "").toLowerCase();
+      const payload = action === "debate-topics" ? await debateTopics(db, comp) : await debateFeed(db, comp);
+      // Public counts and names, edge-cached like consensus (see there for "*").
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=60");
+      return res.status(payload.ok ? 200 : 400).json(payload);
+    }
     if (action === "bracket-board" && req.method === "GET") {
       res.setHeader("Access-Control-Allow-Origin", "*");
       res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
@@ -989,6 +1418,15 @@ export default async function handler(req, res) {
     const result = action === "pick" && req.method === "POST" ? await lockPick(db, body)
       : action === "sync" && req.method === "POST" ? await syncOwner(db, body)
       : action === "bracket" && req.method === "POST" ? await saveBracket(db, body)
+      : action === "debate-topic" && req.method === "POST" ? await topicView(db, body)
+      : action === "debate-start" && req.method === "POST" ? await startTopic(db, body, req)
+      : action === "debate-stance" && req.method === "POST" ? await setStance(db, body, req)
+      : action === "debate-mine" && req.method === "POST" ? await debateMine(db, body)
+      : action === "debate-save" && req.method === "POST" ? await saveTopic(db, body)
+      : action === "debate-take" && req.method === "POST" ? await postTake(db, body, req)
+      : action === "debate-mark" && req.method === "POST" ? await markTake(db, body)
+      : action === "debate-queue" && req.method === "POST" ? await moderateDebate(db, body, true)
+      : action === "debate-moderate" && req.method === "POST" ? await moderateDebate(db, body, false)
       : action === "bracket-mine" && req.method === "POST" ? await myBracket(db, body)
       : action === "session-exchange" && req.method === "POST" ? await exchangeSignin(db, body)
       : action === "session" && req.method === "POST" ? await sessionState(db, body)

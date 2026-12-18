@@ -1024,6 +1024,7 @@ const PAGE_TAGS={
     const s=(typeof MATCHDAY_CFB_RANKINGS!=='undefined'&&MATCHDAY_CFB_RANKINGS?.season)||'';return `${s?s+' ':''}team ratings`},
   results:()=>'Final scores',
   bracket:()=>'Playoff projection',
+  talk:()=>'Debates in one tap',
   community:()=>'Picks & polls',
   players:()=>'Every player',
   profile:()=>PROFILE_PID?'Player':'Yours',
@@ -1058,7 +1059,7 @@ function viewIsReusable(v){
   return !!(stamp&&host&&host.firstChild&&stamp.epoch===VIEW_EPOCH&&stamp.data===DATA&&stamp.lang===LANG&&stamp.sport===DATA_FILE&&Date.now()-stamp.at<(VIEW_REUSE_MS[v]||VIEW_REUSE_DEFAULT_MS));
 }
 function renderViewChrome(){renderWelcome();highlightFavoriteRows();applyStaticI18n();tagPageHead()}
-const VIEW_RENDERERS={home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),pending:()=>renderPending(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile()};
+const VIEW_RENDERERS={home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),pending:()=>renderPending(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),talk:()=>window.renderTalk?.(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile()};
 function stampView(v){const stamp={epoch:VIEW_EPOCH,data:DATA,lang:LANG,sport:DATA_FILE,at:Date.now()};VIEW_STAMPS[v]=stamp;
   // renderGroups() builds Rankings and Conference standings together (it moves
   // the conference tables into #view-standings), so either visit builds both.

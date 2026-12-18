@@ -15,6 +15,7 @@
 import crypto from "node:crypto";
 import { Client } from "pg";
 import { ensureProfileSchema } from "./_profiles.js";
+import { ensureDebateSchema, eraseDebateOwner, moveDebateOwner } from "./_debates.js";
 import { CHALLENGE_RE, verifierMatches, isLocalDevOrigin, newRecoveryCode, normalizeRecoveryCode, recoveryHash } from "./_signin.js";
 
 export const PUBLIC_SITE_ORIGIN = process.env.PUBLIC_SITE_ORIGIN || "https://matchdayterminal.com";
@@ -286,6 +287,8 @@ export async function ensureSchema(db) {
       )`);
       // Player profiles (Build 1211N): see _profiles.js.
       await ensureProfileSchema(db);
+      // Talk (Build 1217Q): see _debates.js.
+      await ensureDebateSchema(db);
     })().catch(error => { schemaPromise = null; throw error; });
   }
   return schemaPromise;
@@ -413,6 +416,7 @@ export async function deleteAccount(db, ownerKey) {
     await db.query("BEGIN");
     await db.query("DELETE FROM verified_picks WHERE device_id=$1", [ownerKey]);
     await db.query("DELETE FROM cfp_brackets WHERE device_id=$1", [ownerKey]);
+    await eraseDebateOwner(db, ownerKey);
     await db.query(
       "DELETE FROM profile_badges WHERE public_id IN (SELECT public_id FROM profiles WHERE owner_id=$1)",
       [ownerKey]
@@ -465,6 +469,15 @@ export async function purgeDormantAccounts(db) {
     "DELETE FROM profiles WHERE owner_id LIKE 'mdx-%' AND last_seen_at < $1",
     [cutoff]
   );
+  // A dormant guest's debate rows go with their profile, as an account's do.
+  for (const row of (await db.query(
+    `SELECT DISTINCT owner_id FROM (
+       SELECT owner_id FROM debate_takes UNION SELECT owner_id FROM debate_stances
+       UNION SELECT owner_id FROM debate_marks UNION SELECT owner_id FROM debate_saves) d
+     WHERE owner_id LIKE 'mdx-%' AND NOT EXISTS (SELECT 1 FROM profiles p WHERE p.owner_id = d.owner_id)
+     LIMIT 200`)).rows) {
+    await eraseDebateOwner(db, row.owner_id);
+  }
   // Badges go with their profile, however it went (this sweep, a deleted
   // account, a guest profile dropped at sign-in).
   await db.query(
@@ -515,6 +528,8 @@ async function moveOwnerRows(db, ownerKey, deviceId, handle) {
     [ownerKey, handle, deviceId]
   );
   await db.query("DELETE FROM cfp_brackets WHERE device_id=$1", [deviceId]);
+  // Debates follow too; where both took a stance, the account's own wins.
+  await moveDebateOwner(db, ownerKey, deviceId);
   // The guest's profile (name, look, showcases) comes too, unless the account
   // already has one of its own; its public link stays the same.
   await db.query(

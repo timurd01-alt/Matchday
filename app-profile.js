@@ -90,10 +90,10 @@ function profileEditHome(country,region){
   renderProfile(true);
 }
 const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Trophy case',bracket:'CFP bracket',team:'Favorite team',top5:'My top 5',potw:'Pinned pick',calls:'Best pick and worst miss',
-  next:'Your next game',dna:'Fan DNA',diary:'Season diary',rivalry:'Rivalry',memories:"Games I'll never forget",scout:'Scouting report',career:'Career',ring:'Ring of Honor'};
+  next:'Your next game',dna:'Fan DNA',diary:'Season diary',rivalry:'Rivalry',memories:"Games I'll never forget",scout:'Scouting report',career:'Career',ring:'Ring of Honor',debates:'In Talk'};
 // Build 1215G: showcases (every one can be on since 1216Z), three taglines, a top five. Must match
 // SHOWCASE_MAX, TAGLINE_MAX and TOP_TEAMS_MAX in api/_profiles.js.
-const PROFILE_SHOWCASE_MAX=16,PROFILE_TAGLINE_MAX=3,PROFILE_TOP_MAX=5,PROFILE_MEMORIES_MAX=3;
+const PROFILE_SHOWCASE_MAX=17,PROFILE_TAGLINE_MAX=3,PROFILE_TOP_MAX=5,PROFILE_MEMORIES_MAX=3;
 // The fan card (Build 1217J): showcases that open as a player climbs, and the
 // level at which the card turns foil. Same as SHOWCASE_LEVELS and FOIL_LEVEL
 // in api/_profiles.js, which decides what is shown.
@@ -104,7 +104,7 @@ function profileShowcaseLock(id,level){const need=PROFILE_SHOWCASE_LEVELS[id]||0
 // cards. My top 5 is a full-width row of its own.
 // Fixed parts of the fan card layout; never in the extras list.
 const PROFILE_CORE_CASES=new Set(['next','potw','dna','diary','record','form','badges']);
-const PROFILE_SMALL_CASES=new Set(['form','bracket','team','potw','rivalry','memories','scout','career']);
+const PROFILE_SMALL_CASES=new Set(['form','bracket','team','potw','rivalry','memories','scout','career','debates']);
 function profileTaglineList(p){
   const list=Array.isArray(p?.taglines)?p.taglines:[p?.tagline];
   return list.filter(id=>id&&id!=='none'&&PROFILE_TAGLINES[id]).slice(0,PROFILE_TAGLINE_MAX);
@@ -502,6 +502,15 @@ function caseScout(st){
   const row=(t,label,good)=>`<li>${teamMark(t.team,'profScoutMark')}<span>${label}: <b>${esc(homeShort(t.team))}</b></span><em class="${good?'win':'loss'}">${profileRecord(t)}</em></li>`;
   return profileCase('Scouting report',`<ul class="profScout">${s.best.map((t,i)=>row(t,i?'Reads well':'Reads best',true)).join('')}${s.worst?row(s.worst,'Blind spot',false):''}</ul>`,'scout');
 }
+// Debate record (Build 1217Q): settled calls from the Debates page.
+function caseDebates(st,mine){
+  // Talk (Build 1217Q): what a fan brought to the debates, never which way
+  // they answered.
+  const r=st.debate;
+  if(!r||!(r.votes||r.takes))return profileCase('In Talk',`<p class="profEmpty">${mine?'Answer a debate in Talk and this fills in.':'Nothing in Talk yet.'}</p>`,'debates');
+  const row=(l,v,c='')=>v?`<li><span>${l}</span><em${c?` class="${c}"`:''}>${v}</em></li>`:'';
+  return profileCase('In Talk',`<ul class="profScout profDebate">${row('Debates answered',r.votes)}${row('Takes written',r.takes)}${row('Fair points from the other side',r.fairOther,'win')}${row('Minds changed',r.changedMinds,'win')}${row('Taught someone something',r.learned)}${row('Topics started',r.topics)}</ul>`,'debates');
+}
 function caseCareer(st){
   const list=st.career||[];
   if(!list.length)return profileCase('Career','<p class="profEmpty">No graded seasons yet.</p>','career');
@@ -592,7 +601,7 @@ function renderProfile(fromFetch){
     // season and the Trophy case, then the extras the player chose. No
     // sidebar -- the status rail was the most Steam-like part of the page.
     const caseHTML=k=>profileShowcaseLock(k,lv)?'':k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):k==='top5'?caseTop5(p,mine):k==='calls'?caseCalls(st,mine)
-      :k==='rivalry'?caseRivalry(p,st,mine):k==='memories'?caseMemories(st,mine):k==='scout'?caseScout(st):k==='career'?caseCareer(st):k==='ring'?caseRing(p,st):'';
+      :k==='rivalry'?caseRivalry(p,st,mine):k==='memories'?caseMemories(st,mine):k==='scout'?caseScout(st):k==='career'?caseCareer(st):k==='ring'?caseRing(p,st):k==='debates'?caseDebates(st,mine):'';
     const extras=shown.filter(k=>!PROFILE_CORE_CASES.has(k));
     const built=extras.map(k=>({k,html:caseHTML(k)})).filter(x=>x.html);
     let cases='';

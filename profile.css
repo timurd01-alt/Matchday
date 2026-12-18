@@ -612,6 +612,7 @@ button.profBadge{font:inherit;cursor:pointer}
 .profScoutMark{width:28px;height:28px}
 .profScout em{font:var(--fw-bold) var(--fs-xs)/1 var(--mono);font-style:normal}
 .profScout em.win{color:var(--win)}.profScout em.loss{color:var(--loss)}
+.profDebate li{grid-template-columns:minmax(0,1fr) auto}
 .profCareer{width:100%;border-collapse:collapse;font:var(--fs-xs)/1.2 var(--mono)}
 .profCareer th,.profCareer td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
 .profCareer th{color:var(--faint);font-size:var(--fs-2xs);text-transform:uppercase}

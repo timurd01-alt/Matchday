@@ -144,14 +144,14 @@ const NAV_DEF={
   // Matchday covers college football and men's college basketball only. Every
   // profile exposes the same destinations. The established route keys remain
   // in place so saved preferences and bookmarks continue to work.
-  college:           ['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED),
-  college_basketball:['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)
+  college:           ['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED),
+  college_basketball:['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)
 };
 // The only views that exist after the college pivot. A stored defaultView or a
 // bookmarked hash can still name a removed one (Customize let people save
 // 'news' or 'updates' for years), so every entry point clamps through this
 // rather than trusting what it was handed and rendering into a null host.
-const VIEWS=new Set(['home','reactions','matches','pending','results','groups','teams','standings','bracket','score','news','learn','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED));
+const VIEWS=new Set(['home','reactions','matches','pending','results','groups','teams','standings','bracket','score','news','learn','talk','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED));
 const VIEW_ALIASES={games:'matches',rankings:'groups',research:'news'};
 function safeView(v){v=VIEW_ALIASES[v]||v;return VIEWS.has(v)?v:'home';}
 const SPORT_KIND={ncaaf:'college',ncaam:'college_basketball'};
@@ -194,7 +194,7 @@ function applySportNav(){syncSportChips();
 // Every other button is still one page, named for that page, so people can
 // tell them apart (owner, 2026-12-11, after a five-section rail hid them).
 // Every page keeps its own view key and URL, so bookmarks and links still land.
-const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],bracket:['bracket'],community:['players','community','profile']};
+const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],bracket:['bracket'],community:['talk','community','players','profile']};
 const SECTION_LABELS={college:{bracket:'CFP Playoff'},college_basketball:{bracket:'Bracketology'}};
 const SECTION_LAST={};
 function sectionOf(v){for(const [k,views] of Object.entries(NAV_SECTIONS))if(views.includes(v))return k;return ''}

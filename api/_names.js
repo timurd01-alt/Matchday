@@ -193,3 +193,31 @@ export function checkBio(raw) {
   if (hits(bio, [], WORD)) return { ok: false, reason: "That description isn't allowed. Try different words." };
   return { ok: true, bio };
 }
+
+// ---- Debate text (Build 1217Q) -------------------------------------------------
+// Debate questions, sides, takes and replies meet the description rules word
+// by word, at their own lengths. Two differences: curly quotes and dashes are
+// allowed (people paste them), and only a real phone shape is refused, since a
+// take is full of years and scores ("2010-2019", "35-14, 42-3").
+const TEXT_SHAPE_RE = /^[A-Za-z0-9 .,!?'"&()#:;\/+%\-\u2018\u2019\u201c\u201d\u2013\u2014\n]*$/;
+const TEXT_PHONE_RE = /(\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b|\d{10,})/;
+
+export function tidyText(raw) {
+  return String(raw ?? "").replace(/\r\n?/g, "\n").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n")
+    .split("\n").map(line => line.trim()).join("\n").trim();
+}
+
+// Returns { ok: true, text } or { ok: false, reason }.
+export function checkText(raw, { min = 1, max = 600, what = "That" } = {}) {
+  const text = tidyText(raw);
+  if (text.length < min) return { ok: false, reason: `${what} needs at least ${min} characters.` };
+  if (text.length > max) return { ok: false, reason: `${what} is up to ${max} characters.` };
+  if (text.includes("@") || LINK_RE.test(text)) return { ok: false, reason: "Links, emails and @handles aren't allowed." };
+  if (!TEXT_SHAPE_RE.test(text)) return { ok: false, reason: "Use letters, numbers, spaces and simple punctuation only." };
+  if (TEXT_PHONE_RE.test(text)) return { ok: false, reason: "Phone numbers aren't allowed." };
+  const flat = text.replace(/\n/g, " ");
+  if (bioWords(flat).some(word => hits(word, STRICT, WORD)) || hits(flat, [], WORD)) {
+    return { ok: false, reason: `${what} isn't allowed. Try different words.` };
+  }
+  return { ok: true, text };
+}
