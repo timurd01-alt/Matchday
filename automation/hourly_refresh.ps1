@@ -18,6 +18,16 @@ function Write-RefreshLog([string]$msg) {
     Add-Content -Path $log -Value $line -Encoding utf8
 }
 
+# The site check (uptime.yml, 2026-12-19) runs every hour too: GitHub's own
+# schedule fires only a few times a day. It is cheap and independent of the
+# refresh, so it is dispatched first and its failure never stops the refresh.
+try {
+    & $gh workflow run uptime.yml --repo $repo --ref main
+    if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }
+} catch {
+    Write-RefreshLog ("site check dispatch failed: " + $_.Exception.Message)
+}
+
 try {
     # Keep the log short.
     if ((Test-Path $log) -and (Get-Item $log).Length -gt 200KB) {

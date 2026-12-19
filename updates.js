@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1219A",
+  "tag": "Ops",
+  "title": "Backups for fans' accounts and a down-site alert",
+  "items": [
+   "Fans' accounts, profiles, pictures, picks, brackets and debates now have a daily backup, kept privately off the public site.",
+   "A site check now runs every hour. If the website, the picks data or the community API stops answering, it raises an alert straight away."
+  ]
+ },
+ {
   "date": "Build 1218G",
   "tag": "Profiles",
   "title": "Profiles: pick difficulty",

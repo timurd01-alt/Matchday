@@ -35,8 +35,25 @@ Run it every single time before publishing. It changes nothing — it only check
    derives totals itself, validates identifiers and request sizes, and applies a
    PostgreSQL-backed limit shared across serverless instances.
 
+## Backups and the down-site alert (2026-12-19)
+- **Community accounts database.** Everything fans make (accounts, profiles,
+  pictures, picks, brackets, debates) lives in the Vercel API's Postgres.
+  `python scripts/backup_accounts_db.py` copies it to
+  `Desktop\TRDLab\data\accounts-backups` (newest 30 kept, never in git: it is
+  fans' personal data). It needs `DATABASE_URL` in `config_keys.py`, copied from
+  the Vercel project's environment variables, and `pip install pg8000`. The
+  "Matchday Accounts Backup" scheduled task runs it daily.
+  `... verify FILE` checks a backup reads back whole; `... restore FILE --target URL`
+  restores into a new, empty database and refuses the live one. Point the API
+  at the restored database once and it recreates its indexes itself.
+- **Is the site up?** `.github/workflows/uptime.yml` checks the website, the
+  picks data and the community API (and with it the database) with
+  `pipeline/uptime_check.py`. A failure opens one "Site check failed" issue,
+  which GitHub emails you; the next passing check closes it. The PC's hourly
+  refresh dispatches it each hour, because GitHub's own schedule is unreliable.
+
 ## What you do NOT need to worry about right now
-- Password storage: Matchday has no user accounts or passwords.
+- Password storage: Matchday keeps no passwords. Sign-in goes through a third-party provider or a one-time recovery code, stored only as a hash.
 - Raw device identifiers appearing on the public board: only assigned handles
   and derived records are returned.
 - Viruses in the app: it's your own code plus public sports data.

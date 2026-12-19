@@ -1,0 +1,61 @@
+name: Site check
+
+# Is matchdayterminal.com up? Checks the website, the picks data and the
+# community API (which reaches the database) with pipeline/uptime_check.py.
+# A failure opens one "Site check failed" issue (GitHub emails the owner) and
+# fails the run; the next passing run closes it. GitHub's schedule fires only a
+# few times a day, so the PC's hourly refresh also dispatches this workflow.
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+
+      - name: Check the site
+        id: check
+        run: |
+          set +e
+          python pipeline/uptime_check.py > result.txt
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat result.txt
+
+      - name: Open or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.check.outputs.code }}
+        run: |
+          title="Site check failed"
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title \
+                 --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ "$CODE" = "0" ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "Back up: every check passed ($run_url)."
+            fi
+            exit 0
+          fi
+          # Already open: stay quiet, so a long outage is one email, not one an hour.
+          if [ -z "$open" ]; then
+            body=$(printf '%s\n\n%s\n' "$(cat result.txt)" "Run: $run_url")
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          fi
+          exit 1
