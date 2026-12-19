@@ -250,12 +250,29 @@ class BuiltSite(unittest.TestCase):
         self.assertIn("Started by Hoops Fan", basketball)
         self.assertFalse(any("bad" in path for path in self.pages if path.startswith("/talk/")))
 
-    def test_a_game_page_describes_the_game_as_a_sports_event(self):
+    def test_a_game_page_describes_the_game_as_a_sports_event_only_with_its_venue(self):
         games = [html for path, html in self.pages.items() if "/games/" in path and path.count("/") > 3]
         self.assertTrue(games)
         for html in games:
-            self.assertIn('"@type": "SportsEvent"', html)
-            self.assertIn('"homeTeam"', html)
+            if '"@type": "SportsEvent"' in html:
+                self.assertIn('"homeTeam"', html)
+                self.assertIn('"location"', html)  # Google rejects an event without one
+
+    def test_the_venue_comes_from_the_fixture_with_the_same_start_and_teams(self):
+        when = bsp.eastern("2026-11-28T20:00:00Z")
+        venues = [(when, "Clemson", "South Carolina", "Memorial Stadium (Clemson, SC)"),
+                  (when, "Texas Southern", "Prairie View A&M", "Health and PE Arena")]
+        game = {"home": "Clemson Tigers", "away": "South Carolina Gamecocks", "when": when}
+        self.assertEqual(bsp._venue_for(game, venues), "Memorial Stadium (Clemson, SC)")
+        self.assertEqual(bsp._venue_for({**game, "home": "Texas Longhorns"}, venues), "")
+        self.assertEqual(bsp._venue_for({**game, "when": bsp.eastern("2026-11-30T20:00:00Z")}, venues), "")
+        sport = bsp.Sport("ncaaf", self.snap)
+        self.assertIsNone(bsp._event_schema(sport, {**game, "venue": ""}, "/x/"))
+        event = bsp._event_schema(sport, {**game, "venue": "Memorial Stadium (Clemson, SC)"}, "/x/")
+        self.assertEqual(event["location"], {"@type": "Place", "name": "Memorial Stadium", "address": "Clemson, SC"})
+        self.assertEqual(len(event["performer"]), 2)
+        self.assertEqual(event["startDate"], "2026-11-28T15:00:00-05:00")
+        self.assertEqual(bsp._iso_eastern(bsp.eastern("2026-09-05T16:00:00Z")), "2026-09-05T12:00:00-04:00")
 
     def test_no_internal_link_is_broken(self):
         broken = set()

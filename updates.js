@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1219B",
+  "tag": "Search",
+  "title": "Game pages give Google the venue",
+  "items": [
+   "Google's Search Console flagged the game pages' event details: no venue. Each game page now names its stadium or arena, both teams and a start time with its time zone.",
+   "A game whose venue isn't known no longer carries event details, so Google sees no incomplete entry."
+  ]
+ },
+ {
   "date": "Build 1219A",
   "tag": "Ops",
   "title": "Backups for fans' accounts and a down-site alert",

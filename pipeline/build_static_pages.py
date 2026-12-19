@@ -862,8 +862,60 @@ def _compare(sport: Sport, game: dict) -> str:
                   {1, 2, 3, 4, 5, 6})
 
 
-def _event_schema(sport: Sport, game: dict, path: str, final: tuple[str, str] | None = None) -> dict:
-    """schema.org SportsEvent for a game page: who, when, and the score once final."""
+def load_venues(key: str) -> list[tuple[dt.datetime, str, str, str]]:
+    """(Eastern start, home, away, venue) for every fixture in data_<key>.json.
+
+    The fixture feed names the venue; the snapshot does not. Missing file, no venues.
+    """
+    rows = []
+    for m in (_load_json(pathlib.Path(f"data_{key}.json")) or {}).get("matches") or []:
+        when, venue = eastern(m.get("kickoff")), str(m.get("venue") or "").strip()
+        home, away = (m.get("home") or {}).get("name"), (m.get("away") or {}).get("name")
+        if when and venue and home and away:
+            rows.append((when, home, away, venue))
+    return rows
+
+
+def _same_team(full: str, short: str) -> bool:
+    """The snapshot's "Clemson Tigers" is the fixture feed's "Clemson"."""
+    return full == short or full.startswith(short + " ")
+
+
+def _venue_for(game: dict, venues: list[tuple[dt.datetime, str, str, str]]) -> str:
+    """A game's venue, only when exactly one fixture matches its start and both teams."""
+    found = {v for when, home, away, v in venues
+             if abs((when - game["when"]).total_seconds()) <= 3 * 3600
+             and _same_team(str(game["home"] or ""), home) and _same_team(str(game["away"] or ""), away)}
+    return found.pop() if len(found) == 1 else ""
+
+
+def _iso_eastern(when: dt.datetime) -> str:
+    """An Eastern wall time with its UTC offset, as Google's event dates require."""
+    for hours in (4, 5):
+        if eastern((when + dt.timedelta(hours=hours)).isoformat()) == when:
+            return f"{when.isoformat()}-0{hours}:00"
+    return when.isoformat()
+
+
+def _place(venue: str) -> dict:
+    """"Memorial Stadium (Clemson, SC)" as a schema.org Place."""
+    name, _, where = venue.partition(" (")
+    place = {"@type": "Place", "name": name.strip() or venue}
+    if where.rstrip(")"):
+        place["address"] = where.rstrip(")")
+    else:
+        place["address"] = place["name"]
+    return place
+
+
+def _event_schema(sport: Sport, game: dict, path: str, final: tuple[str, str] | None = None) -> dict | None:
+    """schema.org SportsEvent for a game page: who, where, when, and the score once final.
+
+    Google requires a location, so a game with no known venue gets no event markup
+    rather than an invented one.
+    """
+    if not game.get("venue"):
+        return None
     def team(name: str) -> dict:
         out = {"@type": "SportsTeam", "name": name}
         if name in sport.slugs:
@@ -874,11 +926,14 @@ def _event_schema(sport: Sport, game: dict, path: str, final: tuple[str, str] | 
         "name": f"{game['away']} at {game['home']}",
         "url": BASE_URL + path,
         "sport": sport.cfg["label"],
-        "startDate": game["when"].isoformat(),
+        "startDate": _iso_eastern(game["when"]),
         "eventStatus": "https://schema.org/EventScheduled",
         "homeTeam": team(game["home"]),
         "awayTeam": team(game["away"]),
         "competitor": [team(game["away"]), team(game["home"])],
+        "performer": [team(game["away"]), team(game["home"])],
+        "location": _place(game["venue"]),
+        "image": SOCIAL_IMAGE_URL,
     }
     if final:
         event["description"] = f"Final: {game['away']} {final[0]}, {game['home']} {final[1]}."
@@ -933,7 +988,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
             crumbs=crumbs, heading=f"{away} at {home}",
             tag=f"{_day(when)} · {'locked' if pending else 'final'}",
             body=body, lastmod=f"{when:%Y-%m-%d}", changefreq="monthly" if not pending else "daily", priority="0.4",
-            schema=[_event_schema(sport, game, path, final=(away_score, home_score) if final else None)],
+            schema=[x for x in [_event_schema(sport, game, path, final=(away_score, home_score) if final else None)] if x],
             app=f"/?view=score&sport={sport.key}",
         )
         return
@@ -973,7 +1028,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
         crumbs=crumbs, heading=f"{away} at {home}",
         tag=f"{_day(when)} · {_clock(when)} · " + ("live forecast" if when > sport.now else "forecast, awaiting result"),
         body=body, lastmod=generated[:10], changefreq="hourly", priority="0.6",
-        schema=[_event_schema(sport, game, path)],
+        schema=[x for x in [_event_schema(sport, game, path)] if x],
         app=f"/?view=games&sport={sport.key}",
     )
 
@@ -1534,7 +1589,9 @@ def render(out: str | pathlib.Path, build_id: str | None = None, keep: bool = Fa
         _data_page(site, sport, generated)
         (out / f"team_extras_{sport.key}.json").write_text(
             json.dumps(team_extras(sport), ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
+        venues = load_venues(sport.key)
         for game in sport.games.values():
+            game["venue"] = _venue_for(game, venues)
             _game_page(site, sport, game, generated)
     if STYLESHEET.is_file():
         shutil.copy2(STYLESHEET, out / STYLESHEET.name)
