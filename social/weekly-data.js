@@ -2,10 +2,10 @@
 // Every number here comes from trdlab_picks.json, filtered to the
 // current playing week. Regenerate with: python social_export.py --js
 window.MATCHDAY_SOCIAL = {
-  "week": "WEEK OF DEC 16",
+  "week": "WEEK OF DEC 21",
   "season": "2026 SEASON",
   "published": "2026-12-14",
-  "generated_at": "2026-12-16T06:18:21Z",
+  "generated_at": "2026-12-21T01:40:48Z",
   "logos": {},
   "top25": [
     [
@@ -121,38 +121,31 @@ window.MATCHDAY_SOCIAL = {
   "slate": [
     {
       "rank": 1,
-      "away": "TEXAS TECH",
-      "home": "MIAMI",
-      "time": "SAT · 7:30 PM ET",
-      "hook": "#12 vs #5"
+      "away": "APP STATE",
+      "home": "MIDDLE TENNESSEE BLUE",
+      "time": "MON · 11:00 AM ET",
+      "hook": "MON KICKOFF"
     },
     {
       "rank": 2,
-      "away": "IOWA",
-      "home": "TENNESSEE",
-      "time": "SAT · 12:00 PM ET",
-      "hook": "#13 vs #11"
+      "away": "WESTERN MICHIGAN",
+      "home": "TEXAS STATE",
+      "time": "MON · 2:30 PM ET",
+      "hook": "MON KICKOFF"
     },
     {
       "rank": 3,
-      "away": "INDIANA",
-      "home": "BYU",
-      "time": "FRI · 8:00 PM ET",
-      "hook": "#6 vs #17"
+      "away": "HOWARD BISON",
+      "home": "UTEP MINERS",
+      "time": "SUN · 9:00 PM ET",
+      "hook": "MON KICKOFF"
     },
     {
       "rank": 4,
-      "away": "MISSOURI",
-      "home": "INDIANA",
-      "time": "FRI · 6:00 PM ET",
-      "hook": "#22 vs #6"
-    },
-    {
-      "rank": 5,
-      "away": "KANSAS JAYHAWKS",
-      "home": "OHIO STATE",
-      "time": "SAT · 12:00 PM ET",
-      "hook": "RANKED #3 AT HOME"
+      "away": "UC IRVINE ANTEATERS",
+      "home": "HAWAI'I",
+      "time": "SUN · 10:00 PM ET",
+      "hook": "MON KICKOFF"
     }
   ]
 };

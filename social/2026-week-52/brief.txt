@@ -1,0 +1,44 @@
+COLLEGE MATCHDAY -- WEEK OF 2026-12-21
+Games from 2026-12-21T01:40Z to 2026-12-21T23:59Z (UTC).
+4 of 328 picks in the handoff fall in this window; the rest are later dates and are excluded.
+Ratings published 2026-12-14 -- Opponent-adjusted scoring margin.
+
+== TOP 25 ==
+#    TEAM                           RATING   CONFERENCE           SoS
+1    Georgia Bulldogs               +45.0    SEC                  22.37
+2    Notre Dame Fighting Irish      +41.2    FBS Independents     18.86
+3    Ohio State Buckeyes            +38.2    Big Ten              23.8
+4    Wake Forest Demon Deacons      +37.9    ACC                  17.22
+5    Miami Hurricanes               +37.1    ACC                  20.4
+6    Indiana Hoosiers               +36.0    Big Ten              20.21
+7    Texas Longhorns                +35.9    SEC                  27.36
+8    Utah Utes                      +35.6    Big 12               20.89
+9    Alabama Crimson Tide           +35.4    SEC                  22.73
+10   Oregon Ducks                   +34.6    Big Ten              22.86
+11   Tennessee Volunteers           +34.1    SEC                  21.49
+12   Texas Tech Red Raiders         +33.0    Big 12               20.56
+13   Iowa Hawkeyes                  +32.9    Big Ten              19.72
+14   LSU Tigers                     +32.2    SEC                  23.43
+15   Ole Miss Rebels                +32.1    SEC                  22.86
+16   USC Trojans                    +31.1    Big Ten              23.95
+17   BYU Cougars                    +30.3    Big 12               20.62
+18   Louisville Cardinals           +29.5    ACC                  18.48
+19   Arizona Wildcats               +29.4    Big 12               19.67
+20   Oklahoma Sooners               +28.4    SEC                  24.99
+21   Nebraska Cornhuskers           +27.2    Big Ten              21.65
+22   Missouri Tigers                +27.1    SEC                  23.52
+23   Auburn Tigers                  +26.9    SEC                  22.79
+24   Florida Gators                 +26.9    SEC                  24.59
+25   Northwestern Wildcats          +26.8    Big Ten              21.68
+
+== THIS WEEK'S GAMES ==
+DAY   HOME                             AWAY                             MODEL    MARKET   PICK
+Mon   Middle Tennessee Blue Raiders    App State Mountaineers           56.5%    32.8%    Middle Tennessee Blue Raiders
+Mon   Texas State Bobcats              Western Michigan Broncos         80.2%    78.5%    Texas State Bobcats
+Mon   UTEP Miners                      Howard Bison                     60.9%    --       UTEP Miners
+Mon   Hawai'i Rainbow Warriors         UC Irvine Anteaters              67.4%    --       UC Irvine Anteaters
+
+== UPSET WATCH ==
+No game this week has the model backing a side the market has as an underdog.
+
+Data: CollegeFootballData. Ratings solved by Matchday. Editorial, not advice.
