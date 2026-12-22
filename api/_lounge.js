@@ -5,12 +5,12 @@
 import { lockedReason, shownName, PUBLIC_ID_RE } from "./_profiles.js";
 
 // A saved look stores each choice by its place in its list, so only ever add
-// to the end of one, and add new lists after "pet".
+// to the end of one, and add new lists after the last.
 export const LOOK_LISTS = {
   style: ["bald", "buzz", "short", "spiky", "curls", "afro", "long", "bob", "pony", "bun", "mohawk", "locs"],
   hair: ["black", "brown", "auburn", "blond", "silver", "red", "blue", "white", "green", "pink", "purple", "orange"],
   skin: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-  eyec: ["dark", "brown", "blue", "green", "gray", "violet"],
+  eyec: ["dark", "brown", "blue", "green", "gray", "violet", "amber", "teal", "red", "pink"],
   beard: ["none", "stubble", "mustache", "goatee", "beard", "big"],
   beardc: ["auto", "black", "brown", "auburn", "blond", "silver", "red", "blue", "white", "green", "pink", "purple", "orange"],
   hat: ["none", "cap", "backwards", "beanie", "headband", "visor", "bucket", "cowboy", "hardhat", "tophat", "helmet", "crown"],
@@ -28,6 +28,20 @@ export const LOOK_LISTS = {
   shoes: ["sneakers", "hightops", "slides", "boots", "western"],
   shoec: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
   pet: ["none", "brown", "gray", "golden"],
+  eyesh: ["classic", "round", "tall", "wide", "sleepy", "sharp", "lashes", "dots"],
+  browsh: ["classic", "straight", "arched", "angry", "worried", "none"],
+  browc: ["auto", "black", "brown", "auburn", "blond", "silver", "red", "blue", "white", "green", "pink", "purple", "orange"],
+  nosesh: ["classic", "button", "straight", "wide", "pointed", "none"],
+  mouthsh: ["smirk", "smile", "grin", "flat", "frown", "open", "tongue", "lips"],
+  mouthc: ["auto", "red", "pink", "purple", "orange", "blue", "brown", "black"],
+  eyewc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  paintc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  earsc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  neckc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  backc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  cardbg: ["plain", "stripes", "stadium", "court", "sunset", "night", "lockers", "pennants"],
+  cardc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  pose: ["stand", "cheer", "wave", "toast", "five", "groan"],
 };
 // Levels are the profile's own (300 XP each). Keep in step with LOUNGE_UNLOCKS
 // in app-lounge.js; test_lounge.py compares the two.
@@ -47,6 +61,9 @@ export const LOOK_KEYS = Object.keys(LOOK_LISTS);
 // Body, head and face sliders: eleven steps each, one character a slider.
 export const SHAPE_KEYS = ["tall", "muscle", "weight", "shoulder", "arms", "legs", "hsize", "hwide", "hlong", "jaw", "neck", "ears", "eyes", "gap", "eyey", "brow", "nose", "mouth"];
 const SHAPE_RE = /^[0-9a]{18}$/;
+// What a fan's card shows, one 1 or 0 each: description, team, picks, fan
+// since, last visit, badges.
+const SHOW_RE = /^[01]{6}$/;
 // Numbers with a meaning nobody should wear by accident or on purpose.
 export const NUMBERS_OFF = new Set([69, 88]);
 export const SEAT_RE = /^(t[1-4]:[0-5]|couch:[0-2]|bar:[0-4])$/;
@@ -63,7 +80,7 @@ export async function ensureLoungeSchema(db) {
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS lounge_hidden BOOLEAN NOT NULL DEFAULT false");
 }
 
-const BASE = { style: "short", hair: "brown", skin: "2", eyec: "dark", beard: "none", beardc: "auto", hat: "none", hatc: "auto", eyew: "none", paint: "none", ears: "none", neck: "none", back: "none", kit: "plain", topc: "auto", trimc: "auto", legs: "jeans", legc: "auto", shoes: "sneakers", shoec: "auto", pet: "none", num: 12, shape: "555555555555555555" };
+const BASE = { style: "short", hair: "brown", skin: "2", eyec: "dark", beard: "none", beardc: "auto", hat: "none", hatc: "auto", eyew: "none", paint: "none", ears: "none", neck: "none", back: "none", kit: "plain", topc: "auto", trimc: "auto", legs: "jeans", legc: "auto", shoes: "sneakers", shoec: "auto", pet: "none", eyesh: "classic", browsh: "classic", browc: "auto", nosesh: "classic", mouthsh: "smirk", mouthc: "auto", eyewc: "auto", paintc: "auto", earsc: "auto", neckc: "auto", backc: "auto", cardbg: "plain", cardc: "auto", pose: "stand", num: 12, shape: "555555555555555555", show: "111111" };
 // A look from before the character creator had six parts, with hats among the
 // hair and one extra. It becomes the same outfit in the new parts.
 const OLD_KEYS = ["style", "hair", "skin", "extra", "kit", "pet"];
@@ -95,16 +112,18 @@ export function cleanLook(raw) {
   look.num = num;
   if (typeof from.shape !== "string" || !SHAPE_RE.test(from.shape)) return null;
   look.shape = from.shape;
+  if (typeof from.show !== "string" || !SHOW_RE.test(from.show)) return null;
+  look.show = from.show;
   return look;
 }
-// "2.<a character a choice>.<sliders>.<number>": 45 characters, so it fits the
+// "2.<a character a choice>.<sliders>.<number>.<card>": 66 characters, so it fits the
 // column the older looks were saved in.
-export const packLook = look => ["2", LOOK_KEYS.map(key => LOOK_LISTS[key].indexOf(look[key]).toString(36)).join(""), look.shape, look.num].join(".");
+export const packLook = look => ["2", LOOK_KEYS.map(key => LOOK_LISTS[key].indexOf(look[key]).toString(36)).join(""), look.shape, look.num, look.show].join(".");
 export function unpackLook(text) {
   const parts = String(text || "").split(".");
   if (parts[0] === "2") {
-    if (parts.length !== 4 || parts[1].length !== LOOK_KEYS.length || !/^\d{1,2}$/.test(parts[3])) return null;
-    return cleanLook({ ...Object.fromEntries(LOOK_KEYS.map((key, i) => [key, LOOK_LISTS[key][parseInt(parts[1][i], 36)]])), shape: parts[2], num: parts[3] });
+    if (parts.length !== 5 || parts[1].length !== LOOK_KEYS.length || !/^\d{1,2}$/.test(parts[3])) return null;
+    return cleanLook({ ...Object.fromEntries(LOOK_KEYS.map((key, i) => [key, LOOK_LISTS[key][parseInt(parts[1][i], 36)]])), shape: parts[2], num: parts[3], show: parts[4] });
   }
   if (parts.length !== OLD_KEYS.length + 1) return null;
   return cleanLook({ ...Object.fromEntries(OLD_KEYS.map((key, i) => [key, parts[i]])), num: parts[OLD_KEYS.length] });
