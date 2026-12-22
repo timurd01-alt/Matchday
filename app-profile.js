@@ -612,7 +612,7 @@ function renderProfile(fromFetch){
   if(barInner.trim())h=h.replace(`${ACCOUNTS_BETA_TAG}</div>`,`${ACCOUNTS_BETA_TAG}<div class="profBar">${barInner}</div></div>`);
   // A long line needs smaller type, or its own row, on a phone.
   const mark=String(p.cardLine||p.team||''),markSize=(mark.length>11?' longMark':'')+(mark.split(/\s+/).some(w=>w.length>9)?' longWord':'');
-  h+=`<header class="profHead profCard${(lvl.level||0)>=PROFILE_FOIL_LEVEL?' foil':''}${markSize}"${cardColor?` style="--card:${esc(cardColor.bg)}"`:''}${mark?` data-mark="${esc(mark)}"`:''}>${profileAvatarHTML(p,'xl')}
+  h+=`<header class="profHead profCard${(lvl.level||0)>=PROFILE_FOIL_LEVEL?' foil':''}${markSize}"${cardColor?` style="--card:${esc(cardColor.bg)}"`:''}${p.cardLine||p.team?` data-mark="${esc(p.cardLine||p.team)}"`:''}>${profileAvatarHTML(p,'xl')}
     <div class="profWho">${profileRoleTag(p)}${mine&&p0.private?'<span class="profPrivTag">Private</span>':''}<h2 class="profName">${esc(p.name)}</h2>
       ${sinceLine?`<p class="profSince">${sinceLine}</p>`:''}
       ${hometown?`<p class="profSince profHome"><span>${esc(hometown)}</span></p>`:''}
