@@ -247,8 +247,7 @@ function ranksOf(sport){
   (t?.rankings||t?.top25||[]).forEach(r=>m.set(r.name,Number(r.rank)));return m;
 }
 // The live score of a game, or null. It reads the site's own live board
-// (liveScore in app-1-core.js), which is empty until LIVE_URL names a feed.
-// Turning that on is all it takes: the score and clock then show here too.
+// (liveScore in app-1-core.js), so it follows the same scores as the game cards.
 function liveFor(home,away,at){
   const m=(g_(()=>DATA.matches)||[]).find(m=>Math.abs(kickMs(m)-at)<18*3600e3&&bbNameMatches(m.home?.name,home)&&bbNameMatches(m.away?.name,away));
   return m?liveScore(m):null;
@@ -268,6 +267,12 @@ function bigGame(now=Date.now()){
   const asGame=p=>{const L=liveFor(p.home,p.away,at(p)),x={sport,state:at(p)<now?'IN PLAY':'NEXT UP',home:p.home,away:p.away,at:at(p),pick:p.pick_name,pct:p.model_pct,market:p.market_pct};
     if(L){x.hs=Number(L.home);x.as=Number(L.away);x.state=L.final?'FINAL':'LIVE';x.clock=L.label;x.hit=(x.pick===x.home)===(x.hs>x.as)}return x};
   const playing=best(soon.filter(p=>{const L=liveFor(p.home,p.away,at(p));return L&&!L.final}));if(playing)return asGame(playing);
+  // A game under way when the picks are refreshed drops off that list, but it
+  // is still on: a live game always beats an old final.
+  const place=n=>{for(const [k,v] of rank)if(bbNameMatches(n,k))return v;return 200};
+  const live=(g_(()=>DATA.matches)||[]).map(m=>({m,L:liveScore(m)})).filter(x=>x.L&&!x.L.final)
+    .map(x=>({...x,w:place(x.m.home.name)+place(x.m.away.name)})).sort((a,b)=>a.w-b.w||kickMs(a.m)-kickMs(b.m))[0];
+  if(live)return {sport,state:'LIVE',home:live.m.home.name,away:live.m.away.name,at:kickMs(live.m),hs:Number(live.L.home),as:Number(live.L.away),clock:live.L.label};
   const next=soon.find(p=>p===named)||best(soon)||named||best(picks);
   const graded=(g_(()=>MATCHDAY_TRDLAB_SCORECARD)?.sports?.[sport]?.recent||[]).filter(x=>x.score&&/ at | vs\.? /.test(x.event_name||'')).map(x=>{
     const[away,home]=x.event_name.split(/ at | vs\.? /),[hs,as]=String(x.score).split(/[–-]/).map(Number);
@@ -287,6 +292,7 @@ function screen(g){
   txt(g,x.state,8,13,M(9),over?"#94a0b0":x.state==="LIVE"?"#ff4d5e":"#defa10");txt(g,gameWhen(x).toUpperCase(),210,13,M(9),"#e7edf4","right");
   fit(g,school(x.away).toUpperCase(),54,num?37:53,98,num?17:22,a[1],"center");fit(g,school(x.home).toUpperCase(),163,num?37:53,98,num?17:22,h[1],"center");
   if(num){txt(g,String(x.as),54,67,D(30),a[1],"center");txt(g,String(x.hs),163,67,D(30),h[1],"center")}
+  if(!x.pick){txt(g,"IN PLAY NOW",8,93,D(15),"#e7edf4");return}
   fit(g,over?(x.hit?"THE MODEL CALLED IT":"THE MODEL MISSED"):"MODEL: "+school(x.pick).toUpperCase(),8,93,150,15,over?(x.hit?"#2bb366":"#94a0b0"):"#e7edf4");txt(g,Math.round(x.pct)+"%",210,94,D(18),"#2bb366","right")})}
 
 /* ---------- things with depth ---------- */
@@ -472,9 +478,9 @@ function gameCard(){
   if(!GAME){box.append(el('p','lgText','The next slate goes up here.'));return box}
   const x=GAME,over=x.state==='FINAL',ranks=ranksOf(x.sport),row=(name,score)=>{const r=el('div','lgTeam');const c=teamCols(name)||HOUSE,d=el('i','lgChip',teamColors(name)?.abbr||school(name).slice(0,3).toUpperCase());d.style.background=c[0];d.style.color=c[1];const b=el('b','',(ranks.get(name)<=25?'#'+ranks.get(name)+' ':'')+school(name));r.append(d,b,el('span','',score!=null?String(score):name===x.pick?Math.round(x.pct)+'%':''));return r};
   const head=el('p','lgWhen',over?'Final, '+gameWhen(x):x.state==='LIVE'?'Live, '+gameWhen(x):gameWhen(x));
-  const line=over?(x.hit?`The model had ${school(x.pick)} at ${Math.round(x.pct)}% and got it right.`:`The model had ${school(x.pick)} at ${Math.round(x.pct)}% and missed.`)
+  const line=!x.pick?'':over?(x.hit?`The model had ${school(x.pick)} at ${Math.round(x.pct)}% and got it right.`:`The model had ${school(x.pick)} at ${Math.round(x.pct)}% and missed.`)
     :`The model gives ${school(x.pick)} a ${Math.round(x.pct)}% chance.`+(x.market!=null?` The market's chance is ${Math.round(x.market)}%.`:'');
-  box.append(head,row(x.away,x.as),row(x.home,x.hs),el('p','lgText',line),btn('lgBtn wide',over?'See results':'See the games',()=>setView(over?'results':'matches')));return box}
+  box.append(head,row(x.away,x.as),row(x.home,x.hs),...(x.pick?[el('p','lgText',line)]:[]),btn('lgBtn wide',over?'See results':x.state==='LIVE'?'See live scores':'See the games',()=>setView(over?'results':x.state==='LIVE'?'pending':'matches')));return box}
 function tableList(){
   const box=el('section','lgBlock');box.append(label(zone[0]==='t'?'Other tables':'On the tables'));const l=topics();
   if(!Array.isArray(l)){box.append(el('p','lgText',l===false||!LEADERBOARD_URL?'Table topics are unavailable right now.':'Loading…'));return box}

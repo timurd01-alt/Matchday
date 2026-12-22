@@ -128,6 +128,10 @@ class PageTests(unittest.TestCase):
         # then follows the same board as the game cards.
         self.assertIn("return m?liveScore(m):null;", CLIENT)
         self.assertIn("window.MatchdayLounge?.live();", CORE)
+        # A live game is shown even when the picks list has already dropped it,
+        # and before any old final.
+        block = CLIENT[CLIENT.index("function bigGame("):CLIENT.index("const gameWhen=")]
+        self.assertLess(block.index("if(live)return"), block.index("const graded="))
 
     def test_no_betting_words(self):
         for word in ("wager", "odds", "spread", "price", "parlay"):

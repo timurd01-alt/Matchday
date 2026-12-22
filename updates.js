@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222I",
+  "tag": "Fix",
+  "title": "The Lounge shows the game that's on",
+  "items": [
+   "The Lounge's big screen now shows a live game whenever one is in play, with its score and clock, instead of the last final."
+  ]
+ },
+ {
   "date": "Build 1222H",
   "tag": "Improve",
   "title": "Easier on phones, faster to the next game",
