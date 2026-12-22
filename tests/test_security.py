@@ -198,7 +198,10 @@ class PrivacyPromiseTests(unittest.TestCase):
         # 2026-12-16 (owner): no sign-in is offered yet, so the policy must not
         # describe one. When sign-in launches, the policy has to say again what
         # it stores (the provider's name and account identifier, never email).
-        self.assertIn("There is no sign-in yet.", self.legal)
+        # Sign-in is optional, and what Google hands over is spelled out (1223O).
+        self.assertIn("You can browse, make picks and keep a profile without an account", self.legal)
+        self.assertIn("We don't ask for or receive your email address", self.legal)
+        self.assertIn('scope: "openid",', (ROOT / "api" / "_accounts.js").read_text(encoding="utf-8"))
         self.assertIn("never asks for your email address", self.legal)
         for stale in ("sign-in button is available", "linked account", "If you are signed in"):
             self.assertNotIn(stale, self.legal)

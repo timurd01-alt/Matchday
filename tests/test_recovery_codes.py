@@ -65,7 +65,7 @@ class BrowserTests(unittest.TestCase):
         self.assertIn("crypto.getRandomValues(new Uint8Array(20))", device)
 
     def test_restore_takes_the_restored_identity(self):
-        restore = _section(CLIENT, "function applyRestore(d)", "function restoreOpenPicks(")
+        restore = _section(CLIENT, "function applyRestore(d,flash)", "function restoreOpenPicks(")
         self.assertIn("if(d.token)setAuthToken(d.token)", restore)
         self.assertIn("localStorage.setItem('matchday.device',d.deviceId)", restore)
         self.assertIn("PROFILE_ME=null", restore)

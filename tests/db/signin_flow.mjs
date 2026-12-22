@@ -28,7 +28,7 @@ await ensureSchema(db);
 
 let ip = 0;
 async function call(handler, method, query, body) {
-  const headers = { "x-forwarded-for": `10.0.${ip >> 8}.${ip++ & 255}`, origin: "https://matchdayterminal.com" };
+  const headers = { "x-forwarded-for": `10.0.${ip >> 8}.${ip++ & 255}`, origin: "https://matchdayterminal.com", "content-type": "application/json" };
   const out = { status: 200, headers: {} };
   const res = {
     setHeader: (k, v) => { out.headers[k] = v; }, status: c => { out.status = c; return res; },
