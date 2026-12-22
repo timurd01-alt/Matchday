@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223E",
+  "tag": "Update",
+  "title": "The Lounge is closed while we build it",
+  "items": [
+   "The Lounge tab is off the site while we keep working on it. Saved looks are kept for when it opens again."
+  ]
+ },
+ {
   "date": "Build 1223D",
   "tag": "Design",
   "title": "One look across every tab",

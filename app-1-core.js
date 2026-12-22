@@ -1,5 +1,9 @@
 // Temporarily paused; keep the editorial code and drafts ready to restore.
 window.MATCHDAY_REACTIONS_ENABLED=false;
+// The Lounge is closed while it is being built (owner, 2026-12-21). True opens
+// the tab, the view and its address again.
+window.MATCHDAY_LOUNGE_ENABLED=false;
+const viewOpen=v=>(v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)&&(v!=='lounge'||window.MATCHDAY_LOUNGE_ENABLED);
 
 const $=s=>document.querySelector(s);let DATA={matches:[],news:[],standings:[]},BYID={},VIEW='matches',LAST_OK=false,LAST_ERROR='',LOAD_TIMER=null,NEWS_FILTER='all';
 const CAROUSELS={};
@@ -144,14 +148,14 @@ const NAV_DEF={
   // Matchday covers college football and men's college basketball only. Every
   // profile exposes the same destinations. The established route keys remain
   // in place so saved preferences and bookmarks continue to work.
-  college:           ['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','lounge','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED),
-  college_basketball:['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','lounge','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)
+  college:           ['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','lounge','community','players','profile'].filter(viewOpen),
+  college_basketball:['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','lounge','community','players','profile'].filter(viewOpen)
 };
 // The only views that exist after the college pivot. A stored defaultView or a
 // bookmarked hash can still name a removed one (Customize let people save
 // 'news' or 'updates' for years), so every entry point clamps through this
 // rather than trusting what it was handed and rendering into a null host.
-const VIEWS=new Set(['home','reactions','matches','pending','results','groups','teams','standings','bracket','score','news','learn','talk','lounge','community','players','profile'].filter(v=>v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED));
+const VIEWS=new Set(['home','reactions','matches','pending','results','groups','teams','standings','bracket','score','news','learn','talk','lounge','community','players','profile'].filter(viewOpen));
 const VIEW_ALIASES={games:'matches',rankings:'groups',research:'news'};
 function safeView(v){v=VIEW_ALIASES[v]||v;return VIEWS.has(v)?v:'home';}
 const SPORT_KIND={ncaaf:'college',ncaam:'college_basketball'};
