@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223C",
+  "tag": "Design",
+  "title": "Smoother walking and rounder heads in the Lounge",
+  "items": [
+   "Fans now walk with a full stride: knees lift, arms swing and each step matches the ground covered.",
+   "Heads are shaded to look round and turn the way the fan is facing."
+  ]
+ },
+ {
   "date": "Build 1223B",
   "tag": "New",
   "title": "A Lounge room for every conference",

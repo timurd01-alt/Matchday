@@ -737,6 +737,8 @@ function limb(g,x1,y1,x2,y2,w,c){g.strokeStyle=c;g.lineWidth=w;g.lineCap="round"
 const ball=(g,x,y)=>{g.fillStyle="#e07a2c";g.beginPath();g.arc(x,y,5.5,0,7);g.fill();g.strokeStyle="#5c2a10";g.lineWidth=1;g.beginPath();g.moveTo(x-5.5,y);g.lineTo(x+5.5,y);g.moveTo(x,y-5.5);g.lineTo(x,y+5.5);g.stroke()};
 /* Fans are original pixel characters: painted on a small grid, outlined, then kept as a ready picture per pose. */
 const LOW=[".SssssssssssssS.",".SssssssssssssS.","..SssssssssssS..","...SSssssssSS..."];
+// Light from the upper left, in a few flat steps, so a head reads as round.
+const ROUND=(k,x,y,skin)=>{const n=-((x-17.5)/8*.62+(y-14.5)/7*.7);return n>.62?mix(k,skin?.1:.24):n>.3?mix(k,skin?.05:.1):n<-.68?mix(k,skin?-.2:-.34):n<-.36?mix(k,skin?-.1:-.17):k};
 const HEADS={
  buzz:["................","................","....hhhhhhhh....","..hhhHHHhhhhhh..",".hhhHHhhhhhhhhh.","hhhhhhhhhhhhhhhh","hhhhhhhhhhhhhhhd","dhsssssssssssshd",".dsssssssssssss.",...LOW],
  bun:["......hHHh......",".....hHHhhh.....",".....hhhhhh.....","...dhhhhhhhhd...",".hhhhHHHhhhhhhh.","hhhhHHhhhhhhhhhh","hhhhhhhhhhhhhhhd","hhhhsssssssshhhd",".dsssssssssssss.",...LOW],
@@ -773,12 +775,12 @@ function sprite(p,back,flip,sit,step,e,blink){
  const y0=10;                                    // head rows 9-22, neck 23, body to 34; TORSO and LEGS rows then repeat, so feet end at 54 (44 seated)
  if(ex==='cape'&&!back){R(7,24,22,19,c2);R(7,42,22,1,mix(c2,-.3));R(9,26,1,16,mix(c2,-.2));R(26,26,1,16,mix(c2,-.2))}
  // legs
- if(!sit){const l=step===1?2:0,r=step===3?2:0;R(13,34,10,3,PN);R(18,34,5,3,PD);R(13,36,4,9-l,PN);R(19,36,4,9-r,PD);R(12,45-l,5,2,SHOE);R(19,45-r,5,2,SHOE)}
+ if(!sit){if(!step){R(13,34,10,3,PN);R(18,34,5,3,PD);R(13,36,4,9,PN);R(19,36,4,9,PD);R(12,45,5,2,SHOE);R(19,45,5,2,SHOE)}}
  else if(!back){R(13,34,4,5,PN);R(19,34,4,5,PD);R(12,39,5,2,SHOE);R(19,39,5,2,SHOE)}
  // body: b1 cloth, b2 trim, b3 sleeves
  const tux=kit==='tux',gold=kit==='gold',vars_=kit==='varsity',b1=tux?'#1d202b':gold?'#e0a526':c1,b1d=mix(b1,-.28),b2=tux?'#11131b':gold?'#fff3b0':c2,b3=vars_?'#efe6d2':b1,b3d=mix(b3,-.2);
  const digits=(y,k)=>{const s=String(num),w=s.length*4-1;let x=18-(w>>1);for(const ch of s){[...DIG[+ch]].forEach((b,i)=>{if(b==="1"){const u=x+i%3;put(u,y+(i/3|0),k)}});x+=4}};
- R(16,23,4,1,skd);R(11,24,14,4,b1);R(12,28,12,6,b1);R(22,24,3,4,b1d);R(21,28,3,6,b1d);R(12,34,12,1,b2);
+ R(16,23,4,1,mix(sk,-.34));R(11,24,14,4,b1);R(12,28,12,6,b1);R(22,24,3,4,b1d);R(21,28,3,6,b1d);R(12,34,12,1,b2);
  if(kit==='stripe'&&!p.staff)R(12,28,12,2,b2);
  if(kit==='hoops')[26,29,32].forEach(y=>R(12,y,12,1,b2));
  if(back){if(!p.staff&&!tux)digits(26,gold?'#7a5200':b2);if(ex==='cape'){R(9,23,18,20,c2);R(9,42,18,1,mix(c2,-.3));R(12,24,12,1,c1)}}
@@ -792,24 +794,35 @@ function sprite(p,back,flip,sit,step,e,blink){
  // One row of the head pattern doubles, for the eyes.
  const RH=(x,y,w,h,k)=>{for(let j=0;j<h;j++){const v=y+j;R(x,v-1+(v>18?1:0),w,v===18?2:1,k)}};
  // arms: down, one up, or both up
- const down=(x,d)=>{R(x>18?x:x+1,24+d,2,1,x>18?b3d:b3);R(x,25+d,3,7,x>18?b3d:b3);if(kit==='sleeves'||vars_)R(x,vars_?31+d:28+d,3,vars_?1:2,b2);R(x,32+d,3,2,sk)},up=x=>{const r=x>18;R(x,17,3,8,r?b3d:b3);R(r?24:7,23,r?6:5,2,r?b3d:b3);R(x,13,3,4,sk)};
- const both=e==="Cheer"||e==="Wave"||e==="Shoot",one=e==="High five"||e==="Raise a glass"||p.tray,sw=step===1?-1:step===3?1:0;
- if(both){up(4);up(29)}else if(one){down(8,0);up(29)}else if(e!=="Groan"){down(8,sw);down(25,-sw)}
+ // A swinging arm: the one on the far side passes behind the body.
+ const RU=(x,y,k)=>{const X=flip?SW-1-x:x;if(!a[y*SW+X])a[y*SW+X]=k};
+ const down=(x,w)=>{const r=x>18,far=r!==!!back,band=vars_?[31]:kit==='sleeves'?[28,29]:[];
+  for(let y=24;y<34;y++){const h=y<27?0:Math.round(y<30?w:w*2.2),k=y>31?sk:band.includes(y)?b2:r?b3d:b3;
+   for(let i=0;i<3;i++){if(y===24&&i===(r?2:0))continue;if(far&&w)RU(x+h+i,y,k);else R(x+h+i,y,1,1,k)}
+   if(!far&&h&&(r?h<0:h>0))R(r?x+h-1:x+h+3,y,1,1,"#1a1218")}},up=x=>{const r=x>18;R(x,17,3,8,r?b3d:b3);R(r?24:7,23,r?6:5,2,r?b3d:b3);R(x,13,3,4,sk)};
+ const both=e==="Cheer"||e==="Wave"||e==="Shoot",one=e==="High five"||e==="Raise a glass"||p.tray,th=(step-1)/8*Math.PI*2,sw=step?Math.cos(th):0;
+ if(both){up(4);up(29)}else if(one){down(8,0);up(29)}else if(e!=="Groan"){down(8,-sw);down(25,sw)}
  // head
  HEADS[style].forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch===".")return;
   if(back){if(i>15)return;if(style==="cap"&&ch==="v")ch=j<6?"c":"h";const hide=style==="helmet";if(ch==="s")ch=hide?"c":"h";if(ch==="S")ch=hide?"C":"d"}
-  const k={h:hr,H:mix(hr,.28),d:mix(hr,-.28),s:sk,S:skd,c:c1,C:c1d,v:c2,t:"#a8703f",T:"#7d5029",g:"#f0bd3e",G:"#c98a1b",r:"#c8322f"}[ch];RH(10+i,y0+j,1,1,k)}));
+  const k={h:hr,H:mix(hr,.28),d:mix(hr,-.28),s:sk,S:skd,c:c1,C:c1d,v:c2,t:"#a8703f",T:"#7d5029",g:"#f0bd3e",G:"#c98a1b",r:"#c8322f"}[ch],skin=ch==="s"||ch==="S",over=j&&row!==HEADS[style][j-1]&&HEADS[style][j-1][i];
+  // Skin right under hair or a hat sits in its shadow.
+  RH(10+i,y0+j,1,1,skin&&over&&!"sS.".includes(over)?mix(sk,-.24):ROUND(ch==="S"?sk:k,10+i,y0+j,skin))}));
  if(style==='cowboy'){RH(6,16,24,1,"#a8703f");RH(6,17,24,1,"#7d5029");RH(5,15,3,2,"#a8703f");RH(28,15,3,2,"#a8703f")}
- // face: brows over small solid eyes and a level mouth, so a fan reads as grown up
- if(!back){const E="#241c2c",brow=mix(hr,-.38);if(!both)R(16,21,4,1,mix(sk,-.34));[14,20].forEach(x=>{
+ // face: turned a little the way the fan faces, with the near ear showing
+ if(!back){const E="#241c2c",brow=mix(hr,-.38),lit=mix(sk,.16),dim=mix(sk,-.2);
+  if(!both)R(17,21,3,1,mix(sk,-.38));
+  if(style!=="helmet"&&style!=="long"){R(10,17,2,3,sk);R(11,18,1,1,mix(sk,-.32));R(10,19,1,1,dim)}
+  R(18,18,1,2,lit);R(19,19,1,1,mix(sk,-.26));R(18,20,2,1,dim);
+  [15,20].forEach(x=>{
    if(both){R(x-1,19,1,1,E);R(x,18,2,1,E);R(x+2,19,1,1,E)}
-   else if(e==="Groan"||blink){R(x,19,2,1,E)}
+   else if(e==="Groan"||blink)R(x,19,2,1,E);
    else R(x,18,2,2,E);if(!both)R(x<18?x-1:x,16,3,1,brow)});
-  if(both)R(16,20,4,2,"#a83a3a");
-  if(ex==="glasses"){const k="#101018";[12,19].forEach(x=>{R(x,17,5,1,k);R(x,20,5,1,k);R(x,17,1,4,k);R(x+4,17,1,4,k)});R(17,18,2,1,k)}
-  if(ex==="paint"){[12,21].forEach(x=>{R(x,20,3,1,c1);R(x,21,3,1,c2)})}
-  if(ex==="beard"){R(11,19,1,2,hr);R(24,19,1,2,hr);R(11,21,14,1,hr);R(12,22,12,1,mix(hr,-.2));R(16,21,4,1,sk)}}
- if(!back&&ex==='shades'){[12,19].forEach(x=>{R(x,17,5,3,"#12131c");R(x+1,17,1,1,"#6f7fb0")});R(17,17,2,1,"#12131c");R(10,17,2,1,"#12131c");R(24,17,2,1,"#12131c")}
+  if(both)R(17,20,4,2,"#a83a3a");
+  if(ex==="glasses"){const k="#101018";[14,19].forEach(x=>{R(x,17,4,1,k);R(x,20,4,1,k);R(x,17,1,4,k);R(x+3,17,1,4,k);R(x+1,18,1,2,"#e4eef5")});R(18,18,1,1,k);R(11,17,3,1,k)}
+  if(ex==="paint"){[13,21].forEach(x=>{R(x,20,3,1,c1);R(x,21,3,1,c2)})}
+  if(ex==="beard"){R(12,19,1,2,hr);R(23,19,1,2,hr);R(12,21,12,1,hr);R(13,22,10,1,mix(hr,-.2));R(17,21,3,1,mix(sk,-.2))}}
+ if(!back&&ex==='shades'){[14,19].forEach(x=>{R(x,17,4,3,"#12131c");R(x+1,17,1,1,"#6f7fb0")});R(18,17,1,2,"#12131c");R(11,17,3,1,"#12131c");R(23,17,1,1,"#12131c")}
  if(!back&&style==='helmet'){[20,22].forEach(y=>R(11,y,14,1,"#c9ced6"));R(17,20,2,3,"#c9ced6")}
  if(ex==='scarf'){for(let i=0;i<12;i++)R(12+i,23,1,2,(i>>1)%2?c1:c2);R(20,25,3,6,c2);R(20,27,3,1,c1);R(20,29,3,1,c1);R(12,26,12,1,"#1a1218")}
  if(!back&&ex==='chain'){[[14,24],[15,25],[16,26],[17,27],[18,27],[19,26],[20,25],[21,24]].forEach(([x,y])=>R(x,y,1,1,"#ffd35a"));R(17,28,2,2,"#f0bd3e")}
@@ -820,32 +833,44 @@ function sprite(p,back,flip,sit,step,e,blink){
  if(p.tray){R(26,12,10,1,"#c9ced6");R(27,8,3,4,"#c9772c");R(27,7,3,1,"#fff6e2");R(31,10,4,2,"#e6a21f");R(32,9,2,1,"#c8322f")}
  // Grown-up proportions: repeat a few rows of the torso, and of the legs when standing.
  const t=[];for(let y=0;y<SH;y++)for(let n=1+[...TORSO,...(sit?[]:LEGS)].filter(r=>r===y).length;n--;)t.push(...a.slice(y*SW,y*SW+SW));
+ // Walking: each leg swings from the hip, lifting its foot on the way forward,
+ // and the body rises a row as the legs pass each other.
+ if(step&&!sit){const rise=Math.abs(Math.cos(th))<.4?1:0,hip=38-rise;if(rise){t.splice(0,SW);t.splice(37*SW,0,...new Array(SW).fill(null))}
+  const dot=(x,y,k)=>{const X=flip?SW-1-x:x,i=y*SW+X;if(y<SH&&X>=0&&X<SW&&(!back||!t[i]))t[i]=k};
+  const leg=(x,th,k)=>{const fwd=Math.cos(th),lift=Math.max(0,-Math.sin(th)),fy=52+Math.round((back?-1.4:1.4)*fwd)-Math.round(3.4*lift);
+   for(let y=hip;y<fy;y++){const q=(y-hip)/(fy-hip),X=Math.round(x+fwd*4.8*q+lift*2.2*Math.sin(q*Math.PI));for(let i=0;i<4;i++)dot(X+i,y,i===3?mix(k,-.18):k)}
+   const X=Math.round(x+fwd*4.8),heel=fwd<-.6;for(let i=0;i<5;i++){if(!heel||i>1)dot(X+i,fy+1,SHOE);dot(X+i,fy,i>3?"#c9c3b4":SHOE)}};
+  // The near leg crosses in front: drawn last facing us, first facing away.
+  leg(17,th+Math.PI,PD);leg(14,th,PN);
+  for(let y=hip;y<hip+3;y++)for(let x=13;x<23-(y-hip);x++)dot(x,y,x<18?PN:PD)}
  c=bake(t.slice(0,SW*SH));if(SP.size>400)SP.clear();SP.set(key,c);return c}
 function bake(a){
  const o=a.slice();for(let y=0;y<SH;y++)for(let x=0;x<SW;x++)if(!a[y*SW+x]&&((x&&a[y*SW+x-1])||(x<SW-1&&a[y*SW+x+1])||(y&&a[(y-1)*SW+x])||(y<SH-1&&a[(y+1)*SW+x])))o[y*SW+x]="#1a1218";
  const c=document.createElement("canvas");c.width=SW*CELL;c.height=SH*CELL;const q=c.getContext("2d");o.forEach((k,i)=>{if(k){q.fillStyle=k;q.fillRect(i%SW*CELL,(i/SW|0)*CELL,CELL,CELL)}});
  return c}
+// How far someone has walked, in tiles. Steps follow it, so feet never slide.
+function gait(p){const d=p.gx==null?0:Math.hypot(p.x-p.gx,p.y-p.gy);if(d<.6)p.gait=(p.gait||0)+d;p.gx=p.x;p.gy=p.y;return p.gait||0}
 function person(g,p,now){
  const[sx,sy]=iso(p.x,p.y),going=p.path.length||p.keyed,back=p.dir>1,flip=p.dir===1||p.dir===2,sit=!!p.seat;
  const e=p.em&&now-p.em.t>=0&&now-p.em.t<1700?p.em.k:"",k=e?(now-p.em.t)/1700:0;
- const lift=sit?(p.seat.bar?15:p.seat.sofa?6:7):0,hop=e==="Cheer"&&!calm?Math.abs(Math.sin(k*9.4))*8:0,step=going?(now/130|0)%4:0;
+ const lift=sit?(p.seat.bar?15:p.seat.sofa?6:7):0,hop=e==="Cheer"&&!calm?Math.abs(Math.sin(k*9.4))*8:0,step=going&&!sit?1+(gait(p)*8/1.35|0)%8:0;gait(p);
  if(!(sit&&p.seat.sofa)){g.fillStyle="#0006";g.beginPath();g.ellipse(sx,sy,14,7,0,0,7);g.fill()}
  if(p===me){g.strokeStyle="#defa10";g.lineWidth=2;g.beginPath();g.ellipse(sx,sy,17,8.5,0,0,7);g.stroke()}
  const c=sprite(p,back,flip,sit,step,e,!e&&(now+p.ph*900)%4200<170);
- g.drawImage(c,sx-SW*PQ/2,sy-lift-hop-(step%2?1.6:0)-(sit?44:54)*PQ,SW*PQ,SH*PQ)}
+ g.drawImage(c,sx-SW*PQ/2,sy-lift-hop-(sit?44:54)*PQ,SW*PQ,SH*PQ)}
 // The room has no ceiling, so its light comes from a candle on each table.
 const SHINE=new Map();
 function shine(){let c=SHINE.get(mood);if(!c){c=document.createElement("canvas");c.width=c.height=104;const q=c.getContext("2d");q.scale(2,2);glow(q,26,26,26,MOODS[mood],.5);SHINE.set(mood,c)}return c}
 function candle(g,t,now){const[x,y]=iso(t.x+1.62,t.y+.3,27),f=calm?0:Math.sin(now/170+t.x*9)*.5;g.globalCompositeOperation="lighter";g.drawImage(shine(),x-26,y-33,52,52);g.globalCompositeOperation="source-over";rr(g,x-3.5,y-9,7,9,1.5,"#f6dfb3aa");rr(g,x-2,y-5,4,5,1,"#fff3d6");g.fillStyle="#ffb64a";g.beginPath();g.ellipse(x,y-8+f*.4,1.6,3+f*.5,0,0,7);g.fill()}
 /* ---------- Blitz, the house dog ---------- */
-const DOGTOP=["............dd....","...........dbbbb..","b..........dbebbb.","bb.........dbbbbwn",".b.........rbwww..",".bbbbbbbbbbbrw....","..bbbbbbbbbbbw....","..bbbbbbbbbbww....","..bbwwwwwwbbb....."],DOGLEG=[["..bb......bb......","..bb......bb......","..ww......ww......"],["...bb....bb.......","....bb..bb........","....ww..ww........"]];
+const DOGTOP=["............dd....","...........dbbbb..","b..........dbebbb.","bb.........dbbbbwn",".b.........rbwww..",".bbbbbbbbbbbrw....","..bbbbbbbbbbbw....","..bbbbbbbbbbww....","..bbwwwwwwbbb....."],DOGLEG=[["..bb......bb......","..bb......bb......","..ww......ww......"],["...bb....bb.......","....bb..bb........","....ww..ww........"],[".bb.......bb......",".bb........bb.....","ww..........ww...."]];
 const DK={b:"#c98a4b",d:"#7a4a26",w:"#f6ead6",e:"#241c2c",n:"#241c2c",r:"#defa10"};
 /* a pup you unlock keeps you company; the coat is the only difference */
 const COAT={brown:{b:"#7a4a2c",d:"#4d2c1a",w:"#d9b48a"},gray:{b:"#8a94a6",d:"#535c6d",w:"#eef1f5"},golden:{b:"#f0bd3e",d:"#c98a1b",w:"#fff3c9"}};
 let pup=null;
 const dog={name:"Blitz",dog:1,x:7.2,y:4.3,dir:0,path:[],seat:null,ph:3};
 function dogPic(f,flip,coat){const k="dog"+f+flip+(coat||"");const K=coat?{...DK,...COAT[coat],r:"#b4d62c"}:DK;let c=SP.get(k);if(c)return c;const a=new Array(SW*SH).fill(null);[...DOGTOP,...DOGLEG[f]].forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=="."){const x=9+i;a[(30+j)*SW+(flip?SW-1-x:x)]=K[ch]}}));c=bake(a);SP.set(k,c);return c}
-function drawDog(g,now,dog){const[sx,sy]=iso(dog.x,dog.y),go=dog.path.length,f=go?(now/140|0)%2:0,wag=!go&&dog.love&&now-dog.love<2600&&!calm?Math.abs(Math.sin(now/90))*3:0;g.fillStyle="#0006";g.beginPath();g.ellipse(sx,sy,13,5.5,0,0,7);g.fill();g.drawImage(dogPic(f,dog.dir===1||dog.dir===2,dog.coat),sx-SW*PX/2,sy-wag-42*PX,SW*PX,SH*PX)}
+function drawDog(g,now,dog){const[sx,sy]=iso(dog.x,dog.y),go=dog.path.length,f=[0,1,0,2][go?(gait(dog)*4/.9|0)%4:0],wag=!go&&dog.love&&now-dog.love<2600&&!calm?Math.abs(Math.sin(now/90))*3:0;g.fillStyle="#0006";g.beginPath();g.ellipse(sx,sy,13,5.5,0,0,7);g.fill();g.drawImage(dogPic(f,dog.dir===1||dog.dir===2,dog.coat),sx-SW*PX/2,sy-wag-(f?1.2:0)-42*PX,SW*PX,SH*PX)}
 /* ---------- little picture bubbles over heads ---------- */
 const ICON={heart:[".rr.rr.","rrrrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."],bang:["..rr...","..rr...","..rr...","..rr...",".......","..rr..."],note:["..kkkk.","..k..k.","..k..k.",".kk.kk.",".kk.kk.","......."],drop:["...b...","..bbb..","..bbb..",".bbbbb.",".bbbbb.","..bbb.."],star:["...y...","..yyy..","yyyyyyy",".yyyyy.",".yy.yy.","y.....y"]};
 const IK={r:"#e0394a",k:"#241c2c",b:"#3f8fe0",y:"#e6a21f"},EI={Cheer:"bang",Groan:"drop",Wave:"note","High five":"star","Raise a glass":"heart"};
