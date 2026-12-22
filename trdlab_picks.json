@@ -1,7 +1,7 @@
 {
   "handoff_version": 11,
   "source": "trdlab",
-  "generated_at": "2026-12-22T03:36:21.160393+00:00",
+  "generated_at": "2026-12-22T03:39:52.984331+00:00",
   "sports": [
     "ncaaf",
     "ncaam"
@@ -42640,7 +42640,8 @@
             "pass_epa_adj": 0.3327,
             "def_rush_epa_adj": -0.1738,
             "def_pass_epa_adj": -0.2297
-          }
+          },
+          "snaps_per_game": 64.9
         },
         "East Carolina Pirates": {
           "games": 12,
@@ -42675,7 +42676,8 @@
             "pass_epa_adj": -0.1777,
             "def_rush_epa_adj": -0.0296,
             "def_pass_epa_adj": 0.0952
-          }
+          },
+          "snaps_per_game": 70.6
         },
         "Arkansas Razorbacks": {
           "games": 12,
@@ -42710,7 +42712,8 @@
             "pass_epa_adj": 0.0621,
             "def_rush_epa_adj": 0.1194,
             "def_pass_epa_adj": -0.0982
-          }
+          },
+          "snaps_per_game": 69.2
         },
         "North Alabama Lions": {
           "games": 1,
@@ -42727,7 +42730,8 @@
           "ppa_adj": -0.2493,
           "def_ppa_allowed_adj": -0.0563,
           "success_rate_adj": 0.2942,
-          "def_success_rate_allowed_adj": 0.4941
+          "def_success_rate_allowed_adj": 0.4941,
+          "snaps_per_game": 43.0
         },
         "Auburn Tigers": {
           "games": 12,
@@ -42762,7 +42766,8 @@
             "pass_epa_adj": 0.205,
             "def_rush_epa_adj": -0.0505,
             "def_pass_epa_adj": -0.1872
-          }
+          },
+          "snaps_per_game": 68.2
         },
         "Baylor Bears": {
           "games": 12,
@@ -42797,7 +42802,8 @@
             "pass_epa_adj": 0.0132,
             "def_rush_epa_adj": -0.1445,
             "def_pass_epa_adj": -0.2289
-          }
+          },
+          "snaps_per_game": 73.7
         },
         "Florida Atlantic Owls": {
           "games": 13,
@@ -42832,7 +42838,8 @@
             "pass_epa_adj": 0.0896,
             "def_rush_epa_adj": 0.1984,
             "def_pass_epa_adj": 0.2136
-          }
+          },
+          "snaps_per_game": 77.4
         },
         "Florida Gators": {
           "games": 12,
@@ -42867,7 +42874,8 @@
             "pass_epa_adj": 0.261,
             "def_rush_epa_adj": 0.001,
             "def_pass_epa_adj": -0.0511
-          }
+          },
+          "snaps_per_game": 67.2
         },
         "Georgia Bulldogs": {
           "games": 13,
@@ -42902,7 +42910,8 @@
             "pass_epa_adj": 0.5324,
             "def_rush_epa_adj": -0.057,
             "def_pass_epa_adj": -0.3698
-          }
+          },
+          "snaps_per_game": 63.9
         },
         "Tennessee State Tigers": {
           "games": 1,
@@ -42919,7 +42928,8 @@
           "ppa_adj": -0.0426,
           "def_ppa_allowed_adj": 0.3526,
           "success_rate_adj": 0.4244,
-          "def_success_rate_allowed_adj": 0.5808
+          "def_success_rate_allowed_adj": 0.5808,
+          "snaps_per_game": 57.0
         },
         "Kentucky Wildcats": {
           "games": 12,
@@ -42954,7 +42964,8 @@
             "pass_epa_adj": 0.0957,
             "def_rush_epa_adj": 0.0199,
             "def_pass_epa_adj": -0.0502
-          }
+          },
+          "snaps_per_game": 64.1
         },
         "Youngstown State Penguins": {
           "games": 1,
@@ -42971,7 +42982,8 @@
           "ppa_adj": 0.0581,
           "def_ppa_allowed_adj": 0.389,
           "success_rate_adj": 0.4396,
-          "def_success_rate_allowed_adj": 0.5314
+          "def_success_rate_allowed_adj": 0.5314,
+          "snaps_per_game": 66.0
         },
         "Clemson Tigers": {
           "games": 12,
@@ -43006,7 +43018,8 @@
             "pass_epa_adj": -0.1035,
             "def_rush_epa_adj": 0.055,
             "def_pass_epa_adj": -0.4117
-          }
+          },
+          "snaps_per_game": 69.5
         },
         "LSU Tigers": {
           "games": 12,
@@ -43041,7 +43054,8 @@
             "pass_epa_adj": 0.3615,
             "def_rush_epa_adj": -0.2736,
             "def_pass_epa_adj": -0.2919
-          }
+          },
+          "snaps_per_game": 78.6
         },
         "Louisville Cardinals": {
           "games": 12,
@@ -43076,7 +43090,8 @@
             "pass_epa_adj": 0.2496,
             "def_rush_epa_adj": -0.0487,
             "def_pass_epa_adj": -0.151
-          }
+          },
+          "snaps_per_game": 65.8
         },
         "Ole Miss Rebels": {
           "games": 12,
@@ -43111,7 +43126,8 @@
             "pass_epa_adj": 0.3352,
             "def_rush_epa_adj": -0.0153,
             "def_pass_epa_adj": -0.1001
-          }
+          },
+          "snaps_per_game": 71.2
         },
         "Mississippi State Bulldogs": {
           "games": 12,
@@ -43146,7 +43162,8 @@
             "pass_epa_adj": 0.1817,
             "def_rush_epa_adj": -0.0441,
             "def_pass_epa_adj": -0.0069
-          }
+          },
+          "snaps_per_game": 66.2
         },
         "UL Monroe Warhawks": {
           "games": 12,
@@ -43181,7 +43198,8 @@
             "pass_epa_adj": -0.1637,
             "def_rush_epa_adj": 0.1989,
             "def_pass_epa_adj": 0.0317
-          }
+          },
+          "snaps_per_game": 65.8
         },
         "Arkansas-Pine Bluff Golden Lions": {
           "games": 1,
@@ -43198,7 +43216,8 @@
           "ppa_adj": -0.4729,
           "def_ppa_allowed_adj": 0.3642,
           "success_rate_adj": 0.3444,
-          "def_success_rate_allowed_adj": 0.5374
+          "def_success_rate_allowed_adj": 0.5374,
+          "snaps_per_game": 53.0
         },
         "Missouri Tigers": {
           "games": 12,
@@ -43233,7 +43252,8 @@
             "pass_epa_adj": 0.2993,
             "def_rush_epa_adj": -0.0802,
             "def_pass_epa_adj": -0.0907
-          }
+          },
+          "snaps_per_game": 64.0
         },
         "Oklahoma Sooners": {
           "games": 12,
@@ -43268,7 +43288,8 @@
             "pass_epa_adj": 0.1276,
             "def_rush_epa_adj": -0.0995,
             "def_pass_epa_adj": -0.3374
-          }
+          },
+          "snaps_per_game": 67.5
         },
         "UTEP Miners": {
           "games": 12,
@@ -43303,7 +43324,8 @@
             "pass_epa_adj": -0.3753,
             "def_rush_epa_adj": 0.1513,
             "def_pass_epa_adj": 0.3384
-          }
+          },
+          "snaps_per_game": 57.1
         },
         "Kent State Golden Flashes": {
           "games": 12,
@@ -43338,7 +43360,8 @@
             "pass_epa_adj": -0.2791,
             "def_rush_epa_adj": 0.1883,
             "def_pass_epa_adj": 0.225
-          }
+          },
+          "snaps_per_game": 60.9
         },
         "South Carolina Gamecocks": {
           "games": 12,
@@ -43373,7 +43396,8 @@
             "pass_epa_adj": 0.1702,
             "def_rush_epa_adj": -0.1416,
             "def_pass_epa_adj": 0.0715
-          }
+          },
+          "snaps_per_game": 68.2
         },
         "Furman Paladins": {
           "games": 1,
@@ -43390,7 +43414,8 @@
           "ppa_adj": -0.4048,
           "def_ppa_allowed_adj": 0.2536,
           "success_rate_adj": 0.3536,
-          "def_success_rate_allowed_adj": 0.5328
+          "def_success_rate_allowed_adj": 0.5328,
+          "snaps_per_game": 58.0
         },
         "Tennessee Volunteers": {
           "games": 13,
@@ -43425,7 +43450,8 @@
             "pass_epa_adj": -0.005,
             "def_rush_epa_adj": -0.0942,
             "def_pass_epa_adj": -0.4107
-          }
+          },
+          "snaps_per_game": 70.4
         },
         "Texas Longhorns": {
           "games": 14,
@@ -43460,7 +43486,8 @@
             "pass_epa_adj": 0.1296,
             "def_rush_epa_adj": -0.3213,
             "def_pass_epa_adj": -0.2773
-          }
+          },
+          "snaps_per_game": 66.3
         },
         "Texas State Bobcats": {
           "games": 13,
@@ -43495,7 +43522,8 @@
             "pass_epa_adj": 0.2362,
             "def_rush_epa_adj": -0.1023,
             "def_pass_epa_adj": 0.2478
-          }
+          },
+          "snaps_per_game": 74.1
         },
         "Missouri State Bears": {
           "games": 12,
@@ -43530,7 +43558,8 @@
             "pass_epa_adj": -0.0291,
             "def_rush_epa_adj": 0.1795,
             "def_pass_epa_adj": 0.2257
-          }
+          },
+          "snaps_per_game": 63.8
         },
         "Texas A&M Aggies": {
           "games": 12,
@@ -43565,7 +43594,8 @@
             "pass_epa_adj": -0.0333,
             "def_rush_epa_adj": -0.1979,
             "def_pass_epa_adj": -0.0135
-          }
+          },
+          "snaps_per_game": 65.8
         },
         "Austin Peay Governors": {
           "games": 1,
@@ -43582,7 +43612,8 @@
           "ppa_adj": -0.1068,
           "def_ppa_allowed_adj": 0.1128,
           "success_rate_adj": 0.4054,
-          "def_success_rate_allowed_adj": 0.4997
+          "def_success_rate_allowed_adj": 0.4997,
+          "snaps_per_game": 46.0
         },
         "Vanderbilt Commodores": {
           "games": 12,
@@ -43617,7 +43648,8 @@
             "pass_epa_adj": 0.0041,
             "def_rush_epa_adj": -0.1124,
             "def_pass_epa_adj": -0.0665
-          }
+          },
+          "snaps_per_game": 63.1
         },
         "Utah Utes": {
           "games": 13,
@@ -43652,7 +43684,8 @@
             "pass_epa_adj": 0.3075,
             "def_rush_epa_adj": -0.0774,
             "def_pass_epa_adj": -0.343
-          }
+          },
+          "snaps_per_game": 69.7
         },
         "Southern Miss Golden Eagles": {
           "games": 12,
@@ -43687,7 +43720,8 @@
             "pass_epa_adj": -0.1855,
             "def_rush_epa_adj": 0.1151,
             "def_pass_epa_adj": 0.1535
-          }
+          },
+          "snaps_per_game": 69.8
         },
         "Campbell Fighting Camels": {
           "games": 1,
@@ -43704,7 +43738,8 @@
           "ppa_adj": 0.1307,
           "def_ppa_allowed_adj": 0.098,
           "success_rate_adj": 0.3251,
-          "def_success_rate_allowed_adj": 0.4703
+          "def_success_rate_allowed_adj": 0.4703,
+          "snaps_per_game": 63.0
         },
         "Western Kentucky Hilltoppers": {
           "games": 12,
@@ -43739,7 +43774,8 @@
             "pass_epa_adj": -0.1682,
             "def_rush_epa_adj": 0.2306,
             "def_pass_epa_adj": 0.2292
-          }
+          },
+          "snaps_per_game": 74.4
         },
         "Charlotte 49ers": {
           "games": 12,
@@ -43774,7 +43810,8 @@
             "pass_epa_adj": -0.1851,
             "def_rush_epa_adj": 0.1265,
             "def_pass_epa_adj": 0.2634
-          }
+          },
+          "snaps_per_game": 59.5
         },
         "Minnesota Golden Gophers": {
           "games": 12,
@@ -43809,7 +43846,8 @@
             "pass_epa_adj": -0.021,
             "def_rush_epa_adj": 0.0402,
             "def_pass_epa_adj": -0.0597
-          }
+          },
+          "snaps_per_game": 60.7
         },
         "Kansas Jayhawks": {
           "games": 12,
@@ -43844,7 +43882,8 @@
             "pass_epa_adj": 0.1065,
             "def_rush_epa_adj": -0.0524,
             "def_pass_epa_adj": -0.0039
-          }
+          },
+          "snaps_per_game": 74.0
         },
         "Michigan Wolverines": {
           "games": 12,
@@ -43879,7 +43918,8 @@
             "pass_epa_adj": 0.0229,
             "def_rush_epa_adj": -0.0713,
             "def_pass_epa_adj": -0.1774
-          }
+          },
+          "snaps_per_game": 59.7
         },
         "Towson Tigers": {
           "games": 2,
@@ -43896,7 +43936,8 @@
           "ppa_adj": -0.2117,
           "def_ppa_allowed_adj": 0.1533,
           "success_rate_adj": 0.3353,
-          "def_success_rate_allowed_adj": 0.5211
+          "def_success_rate_allowed_adj": 0.5211,
+          "snaps_per_game": 51.0
         },
         "Georgia Tech Yellow Jackets": {
           "games": 12,
@@ -43931,7 +43972,8 @@
             "pass_epa_adj": -0.0327,
             "def_rush_epa_adj": 0.0896,
             "def_pass_epa_adj": 0.1142
-          }
+          },
+          "snaps_per_game": 62.9
         },
         "Ohio State Buckeyes": {
           "games": 12,
@@ -43966,7 +44008,8 @@
             "pass_epa_adj": 0.3404,
             "def_rush_epa_adj": -0.1069,
             "def_pass_epa_adj": -0.061
-          }
+          },
+          "snaps_per_game": 68.4
         },
         "Arizona State Sun Devils": {
           "games": 12,
@@ -44001,7 +44044,8 @@
             "pass_epa_adj": 0.0618,
             "def_rush_epa_adj": -0.1367,
             "def_pass_epa_adj": -0.0727
-          }
+          },
+          "snaps_per_game": 71.6
         },
         "Delaware Blue Hens": {
           "games": 12,
@@ -44036,7 +44080,8 @@
             "pass_epa_adj": 0.0371,
             "def_rush_epa_adj": 0.1785,
             "def_pass_epa_adj": 0.159
-          }
+          },
+          "snaps_per_game": 68.0
         },
         "Florida State Seminoles": {
           "games": 12,
@@ -44071,7 +44116,8 @@
             "pass_epa_adj": 0.091,
             "def_rush_epa_adj": -0.0227,
             "def_pass_epa_adj": 0.044
-          }
+          },
+          "snaps_per_game": 64.9
         },
         "Troy Trojans": {
           "games": 12,
@@ -44106,7 +44152,8 @@
             "pass_epa_adj": -0.2357,
             "def_rush_epa_adj": -0.0178,
             "def_pass_epa_adj": 0.0963
-          }
+          },
+          "snaps_per_game": 67.1
         },
         "New Mexico Lobos": {
           "games": 13,
@@ -44141,7 +44188,8 @@
             "pass_epa_adj": -0.0404,
             "def_rush_epa_adj": -0.1268,
             "def_pass_epa_adj": -0.0527
-          }
+          },
+          "snaps_per_game": 64.9
         },
         "Kennesaw State Owls": {
           "games": 13,
@@ -44176,7 +44224,8 @@
             "pass_epa_adj": 0.021,
             "def_rush_epa_adj": 0.0628,
             "def_pass_epa_adj": 0.1723
-          }
+          },
+          "snaps_per_game": 65.7
         },
         "UTSA Roadrunners": {
           "games": 13,
@@ -44211,7 +44260,8 @@
             "pass_epa_adj": -0.035,
             "def_rush_epa_adj": 0.0523,
             "def_pass_epa_adj": 0.0988
-          }
+          },
+          "snaps_per_game": 67.9
         },
         "NC State Wolfpack": {
           "games": 12,
@@ -44246,7 +44296,8 @@
             "pass_epa_adj": 0.2606,
             "def_rush_epa_adj": 0.093,
             "def_pass_epa_adj": 0.0899
-          }
+          },
+          "snaps_per_game": 67.9
         },
         "Tulsa Golden Hurricane": {
           "games": 13,
@@ -44281,7 +44332,8 @@
             "pass_epa_adj": 0.0454,
             "def_rush_epa_adj": -0.0873,
             "def_pass_epa_adj": 0.1722
-          }
+          },
+          "snaps_per_game": 65.5
         },
         "McNeese Cowboys": {
           "games": 1,
@@ -44298,7 +44350,8 @@
           "ppa_adj": -0.0119,
           "def_ppa_allowed_adj": 0.1971,
           "success_rate_adj": 0.3294,
-          "def_success_rate_allowed_adj": 0.4542
+          "def_success_rate_allowed_adj": 0.4542,
+          "snaps_per_game": 47.0
         },
         "The Citadel Bulldogs": {
           "games": 2,
@@ -44315,7 +44368,8 @@
           "ppa_adj": -0.0654,
           "def_ppa_allowed_adj": 0.2916,
           "success_rate_adj": 0.3931,
-          "def_success_rate_allowed_adj": 0.5966
+          "def_success_rate_allowed_adj": 0.5966,
+          "snaps_per_game": 60.0
         },
         "Chattanooga Mocs": {
           "games": 1,
@@ -44332,7 +44386,8 @@
           "ppa_adj": -0.1295,
           "def_ppa_allowed_adj": 0.1167,
           "success_rate_adj": 0.3422,
-          "def_success_rate_allowed_adj": 0.5471
+          "def_success_rate_allowed_adj": 0.5471,
+          "snaps_per_game": 36.0
         },
         "Samford Bulldogs": {
           "games": 2,
@@ -44349,7 +44404,8 @@
           "ppa_adj": 0.0575,
           "def_ppa_allowed_adj": 0.3194,
           "success_rate_adj": 0.3933,
-          "def_success_rate_allowed_adj": 0.545
+          "def_success_rate_allowed_adj": 0.545,
+          "snaps_per_game": 64.5
         },
         "Wofford Terriers": {
           "games": 2,
@@ -44366,7 +44422,8 @@
           "ppa_adj": -0.3369,
           "def_ppa_allowed_adj": 0.2053,
           "success_rate_adj": 0.2675,
-          "def_success_rate_allowed_adj": 0.5181
+          "def_success_rate_allowed_adj": 0.5181,
+          "snaps_per_game": 54.0
         },
         "Tennessee Tech Golden Eagles": {
           "games": 1,
@@ -44383,7 +44440,8 @@
           "ppa_adj": 0.0411,
           "def_ppa_allowed_adj": 0.1613,
           "success_rate_adj": 0.4532,
-          "def_success_rate_allowed_adj": 0.4688
+          "def_success_rate_allowed_adj": 0.4688,
+          "snaps_per_game": 71.0
         },
         "North Carolina Tar Heels": {
           "games": 12,
@@ -44418,7 +44476,8 @@
             "pass_epa_adj": 0.2916,
             "def_rush_epa_adj": -0.0558,
             "def_pass_epa_adj": -0.0452
-          }
+          },
+          "snaps_per_game": 63.3
         },
         "TCU Horned Frogs": {
           "games": 12,
@@ -44453,7 +44512,8 @@
             "pass_epa_adj": 0.0628,
             "def_rush_epa_adj": -0.1726,
             "def_pass_epa_adj": -0.0678
-          }
+          },
+          "snaps_per_game": 67.4
         },
         "Bethune-Cookman Wildcats": {
           "games": 1,
@@ -44470,7 +44530,8 @@
           "ppa_adj": -0.4626,
           "def_ppa_allowed_adj": 0.3672,
           "success_rate_adj": 0.3061,
-          "def_success_rate_allowed_adj": 0.5354
+          "def_success_rate_allowed_adj": 0.5354,
+          "snaps_per_game": 61.0
         },
         "UCF Knights": {
           "games": 12,
@@ -44505,7 +44566,8 @@
             "pass_epa_adj": 0.0804,
             "def_rush_epa_adj": -0.0485,
             "def_pass_epa_adj": 0.0308
-          }
+          },
+          "snaps_per_game": 63.2
         },
         "Idaho Vandals": {
           "games": 1,
@@ -44522,7 +44584,8 @@
           "ppa_adj": -0.1032,
           "def_ppa_allowed_adj": 0.2617,
           "success_rate_adj": 0.4112,
-          "def_success_rate_allowed_adj": 0.5173
+          "def_success_rate_allowed_adj": 0.5173,
+          "snaps_per_game": 61.0
         },
         "Long Island University Sharks": {
           "games": 2,
@@ -44539,7 +44602,8 @@
           "ppa_adj": -0.1096,
           "def_ppa_allowed_adj": 0.2399,
           "success_rate_adj": 0.3248,
-          "def_success_rate_allowed_adj": 0.5634
+          "def_success_rate_allowed_adj": 0.5634,
+          "snaps_per_game": 55.0
         },
         "Abilene Christian Wildcats": {
           "games": 1,
@@ -44556,7 +44620,8 @@
           "ppa_adj": -0.0379,
           "def_ppa_allowed_adj": 0.0188,
           "success_rate_adj": 0.3933,
-          "def_success_rate_allowed_adj": 0.503
+          "def_success_rate_allowed_adj": 0.503,
+          "snaps_per_game": 61.0
         },
         "Texas Tech Red Raiders": {
           "games": 14,
@@ -44591,7 +44656,8 @@
             "pass_epa_adj": 0.1796,
             "def_rush_epa_adj": -0.3114,
             "def_pass_epa_adj": -0.1369
-          }
+          },
+          "snaps_per_game": 68.1
         },
         "Kansas State Wildcats": {
           "games": 12,
@@ -44626,7 +44692,8 @@
             "pass_epa_adj": 0.0026,
             "def_rush_epa_adj": -0.0229,
             "def_pass_epa_adj": 0.0369
-          }
+          },
+          "snaps_per_game": 67.9
         },
         "Nicholls Colonels": {
           "games": 2,
@@ -44643,7 +44710,8 @@
           "ppa_adj": -0.5394,
           "def_ppa_allowed_adj": 0.5362,
           "success_rate_adj": 0.2493,
-          "def_success_rate_allowed_adj": 0.6251
+          "def_success_rate_allowed_adj": 0.6251,
+          "snaps_per_game": 58.5
         },
         "Oklahoma State Cowboys": {
           "games": 12,
@@ -44678,7 +44746,8 @@
             "pass_epa_adj": 0.264,
             "def_rush_epa_adj": 0.0265,
             "def_pass_epa_adj": 0.0099
-          }
+          },
+          "snaps_per_game": 73.1
         },
         "Arizona Wildcats": {
           "games": 12,
@@ -44713,7 +44782,8 @@
             "pass_epa_adj": 0.3008,
             "def_rush_epa_adj": -0.0468,
             "def_pass_epa_adj": -0.0258
-          }
+          },
+          "snaps_per_game": 67.0
         },
         "Northern Arizona Lumberjacks": {
           "games": 1,
@@ -44730,7 +44800,8 @@
           "ppa_adj": -0.351,
           "def_ppa_allowed_adj": -0.1485,
           "success_rate_adj": 0.2344,
-          "def_success_rate_allowed_adj": 0.5816
+          "def_success_rate_allowed_adj": 0.5816,
+          "snaps_per_game": 52.0
         },
         "Morgan State Bears": {
           "games": 1,
@@ -44747,7 +44818,8 @@
           "ppa_adj": -0.2376,
           "def_ppa_allowed_adj": 0.6689,
           "success_rate_adj": 0.3391,
-          "def_success_rate_allowed_adj": 0.561
+          "def_success_rate_allowed_adj": 0.561,
+          "snaps_per_game": 49.0
         },
         "BYU Cougars": {
           "games": 13,
@@ -44782,7 +44854,8 @@
             "pass_epa_adj": 0.2526,
             "def_rush_epa_adj": -0.0944,
             "def_pass_epa_adj": -0.182
-          }
+          },
+          "snaps_per_game": 64.2
         },
         "Dixie State Trailblazers": {
           "games": 1,
@@ -44799,7 +44872,8 @@
           "ppa_adj": -0.2029,
           "def_ppa_allowed_adj": 0.2632,
           "success_rate_adj": 0.4124,
-          "def_success_rate_allowed_adj": 0.6116
+          "def_success_rate_allowed_adj": 0.6116,
+          "snaps_per_game": 56.0
         },
         "Colorado Buffaloes": {
           "games": 12,
@@ -44834,7 +44908,8 @@
             "pass_epa_adj": 0.1625,
             "def_rush_epa_adj": -0.2124,
             "def_pass_epa_adj": 0.0341
-          }
+          },
+          "snaps_per_game": 68.1
         },
         "Boston College Eagles": {
           "games": 12,
@@ -44869,7 +44944,8 @@
             "pass_epa_adj": -0.1243,
             "def_rush_epa_adj": -0.0038,
             "def_pass_epa_adj": 0.0271
-          }
+          },
+          "snaps_per_game": 61.9
         },
         "Cincinnati Bearcats": {
           "games": 13,
@@ -44904,7 +44980,8 @@
             "pass_epa_adj": 0.1405,
             "def_rush_epa_adj": 0.0142,
             "def_pass_epa_adj": 0.167
-          }
+          },
+          "snaps_per_game": 66.4
         },
         "Houston Cougars": {
           "games": 13,
@@ -44939,7 +45016,8 @@
             "pass_epa_adj": 0.392,
             "def_rush_epa_adj": -0.0395,
             "def_pass_epa_adj": 0.0457
-          }
+          },
+          "snaps_per_game": 70.2
         },
         "Oregon State Beavers": {
           "games": 12,
@@ -44974,7 +45052,8 @@
             "pass_epa_adj": 0.1267,
             "def_rush_epa_adj": 0.1136,
             "def_pass_epa_adj": 0.0371
-          }
+          },
+          "snaps_per_game": 70.8
         },
         "Iowa State Cyclones": {
           "games": 12,
@@ -45009,7 +45088,8 @@
             "pass_epa_adj": 0.051,
             "def_rush_epa_adj": -0.0154,
             "def_pass_epa_adj": 0.2039
-          }
+          },
+          "snaps_per_game": 64.2
         },
         "Southeast Missouri State Redhawks": {
           "games": 1,
@@ -45026,7 +45106,8 @@
           "ppa_adj": -0.2395,
           "def_ppa_allowed_adj": -0.0013,
           "success_rate_adj": 0.2841,
-          "def_success_rate_allowed_adj": 0.3892
+          "def_success_rate_allowed_adj": 0.3892,
+          "snaps_per_game": 67.0
         },
         "Coastal Carolina Chanticleers": {
           "games": 12,
@@ -45061,7 +45142,8 @@
             "pass_epa_adj": -0.0697,
             "def_rush_epa_adj": 0.124,
             "def_pass_epa_adj": 0.0914
-          }
+          },
+          "snaps_per_game": 64.5
         },
         "West Virginia Mountaineers": {
           "games": 12,
@@ -45096,7 +45178,8 @@
             "pass_epa_adj": 0.2264,
             "def_rush_epa_adj": -0.0046,
             "def_pass_epa_adj": 0.3587
-          }
+          },
+          "snaps_per_game": 75.2
         },
         "Washington State Cougars": {
           "games": 12,
@@ -45131,7 +45214,8 @@
             "pass_epa_adj": -0.1266,
             "def_rush_epa_adj": 0.0152,
             "def_pass_epa_adj": -0.0042
-          }
+          },
+          "snaps_per_game": 66.7
         },
         "Oregon Ducks": {
           "games": 12,
@@ -45166,7 +45250,8 @@
             "pass_epa_adj": 0.177,
             "def_rush_epa_adj": -0.0604,
             "def_pass_epa_adj": -0.2634
-          }
+          },
+          "snaps_per_game": 69.8
         },
         "Prairie View A&M Panthers": {
           "games": 1,
@@ -45183,7 +45268,8 @@
           "ppa_adj": -0.3688,
           "def_ppa_allowed_adj": -0.0152,
           "success_rate_adj": 0.2517,
-          "def_success_rate_allowed_adj": 0.5657
+          "def_success_rate_allowed_adj": 0.5657,
+          "snaps_per_game": 55.0
         },
         "Weber State Wildcats": {
           "games": 1,
@@ -45200,7 +45286,8 @@
           "ppa_adj": -0.0582,
           "def_ppa_allowed_adj": 0.3085,
           "success_rate_adj": 0.3814,
-          "def_success_rate_allowed_adj": 0.4704
+          "def_success_rate_allowed_adj": 0.4704,
+          "snaps_per_game": 80.0
         },
         "Western Carolina Catamounts": {
           "games": 1,
@@ -45217,7 +45304,8 @@
           "ppa_adj": -0.2027,
           "def_ppa_allowed_adj": 0.3903,
           "success_rate_adj": 0.3846,
-          "def_success_rate_allowed_adj": 0.5827
+          "def_success_rate_allowed_adj": 0.5827,
+          "snaps_per_game": 57.0
         },
         "Southern Jaguars": {
           "games": 1,
@@ -45234,7 +45322,8 @@
           "ppa_adj": -0.5551,
           "def_ppa_allowed_adj": 0.4571,
           "success_rate_adj": 0.1866,
-          "def_success_rate_allowed_adj": 0.6805
+          "def_success_rate_allowed_adj": 0.6805,
+          "snaps_per_game": 42.0
         },
         "Iowa Hawkeyes": {
           "games": 13,
@@ -45269,7 +45358,8 @@
             "pass_epa_adj": 0.1406,
             "def_rush_epa_adj": -0.2274,
             "def_pass_epa_adj": -0.1604
-          }
+          },
+          "snaps_per_game": 63.8
         },
         "Pittsburgh Panthers": {
           "games": 12,
@@ -45304,7 +45394,8 @@
             "pass_epa_adj": -0.1467,
             "def_rush_epa_adj": -0.2161,
             "def_pass_epa_adj": -0.0714
-          }
+          },
+          "snaps_per_game": 69.3
         },
         "UT Martin Skyhawks": {
           "games": 2,
@@ -45321,7 +45412,8 @@
           "ppa_adj": -0.2132,
           "def_ppa_allowed_adj": 0.3291,
           "success_rate_adj": 0.3968,
-          "def_success_rate_allowed_adj": 0.5536
+          "def_success_rate_allowed_adj": 0.5536,
+          "snaps_per_game": 63.5
         },
         "Tulane Green Wave": {
           "games": 12,
@@ -45356,7 +45448,8 @@
             "pass_epa_adj": -0.1998,
             "def_rush_epa_adj": 0.0721,
             "def_pass_epa_adj": 0.0595
-          }
+          },
+          "snaps_per_game": 62.0
         },
         "Northern Illinois Huskies": {
           "games": 12,
@@ -45391,7 +45484,8 @@
             "pass_epa_adj": -0.0815,
             "def_rush_epa_adj": 0.3231,
             "def_pass_epa_adj": 0.3854
-          }
+          },
+          "snaps_per_game": 63.9
         },
         "Colorado State Rams": {
           "games": 12,
@@ -45426,7 +45520,8 @@
             "pass_epa_adj": 0.2293,
             "def_rush_epa_adj": 0.3456,
             "def_pass_epa_adj": 0.6167
-          }
+          },
+          "snaps_per_game": 67.8
         },
         "Northwestern Wildcats": {
           "games": 12,
@@ -45461,7 +45556,8 @@
             "pass_epa_adj": 0.3,
             "def_rush_epa_adj": 0.0789,
             "def_pass_epa_adj": -0.0303
-          }
+          },
+          "snaps_per_game": 63.8
         },
         "Miami (OH) RedHawks": {
           "games": 12,
@@ -45496,7 +45592,8 @@
             "pass_epa_adj": -0.0449,
             "def_rush_epa_adj": 0.0791,
             "def_pass_epa_adj": 0.137
-          }
+          },
+          "snaps_per_game": 60.2
         },
         "Bowling Green Falcons": {
           "games": 12,
@@ -45531,7 +45628,8 @@
             "pass_epa_adj": -0.2156,
             "def_rush_epa_adj": 0.2327,
             "def_pass_epa_adj": 0.0884
-          }
+          },
+          "snaps_per_game": 57.6
         },
         "Arkansas State Red Wolves": {
           "games": 12,
@@ -45566,7 +45664,8 @@
             "pass_epa_adj": -0.0168,
             "def_rush_epa_adj": 0.0868,
             "def_pass_epa_adj": 0.1475
-          }
+          },
+          "snaps_per_game": 61.7
         },
         "Georgia State Panthers": {
           "games": 12,
@@ -45601,7 +45700,8 @@
             "pass_epa_adj": -0.0074,
             "def_rush_epa_adj": 0.2175,
             "def_pass_epa_adj": 0.1627
-          }
+          },
+          "snaps_per_game": 69.0
         },
         "Utah State Aggies": {
           "games": 12,
@@ -45636,7 +45736,8 @@
             "pass_epa_adj": -0.0082,
             "def_rush_epa_adj": -0.0832,
             "def_pass_epa_adj": -0.0455
-          }
+          },
+          "snaps_per_game": 63.9
         },
         "Virginia Cavaliers": {
           "games": 12,
@@ -45671,7 +45772,8 @@
             "pass_epa_adj": 0.0446,
             "def_rush_epa_adj": -0.0479,
             "def_pass_epa_adj": -0.0875
-          }
+          },
+          "snaps_per_game": 66.9
         },
         "Murray State Racers": {
           "games": 2,
@@ -45688,7 +45790,8 @@
           "ppa_adj": -0.363,
           "def_ppa_allowed_adj": 0.3776,
           "success_rate_adj": 0.3778,
-          "def_success_rate_allowed_adj": 0.5339
+          "def_success_rate_allowed_adj": 0.5339,
+          "snaps_per_game": 47.5
         },
         "Sam Houston Bearkats": {
           "games": 12,
@@ -45723,7 +45826,8 @@
             "pass_epa_adj": -0.2688,
             "def_rush_epa_adj": 0.2079,
             "def_pass_epa_adj": -0.0419
-          }
+          },
+          "snaps_per_game": 62.5
         },
         "Georgia Southern Eagles": {
           "games": 13,
@@ -45758,7 +45862,8 @@
             "pass_epa_adj": 0.2483,
             "def_rush_epa_adj": 0.0137,
             "def_pass_epa_adj": -0.0921
-          }
+          },
+          "snaps_per_game": 66.1
         },
         "Middle Tennessee Blue Raiders": {
           "games": 13,
@@ -45793,7 +45898,8 @@
             "pass_epa_adj": -0.0095,
             "def_rush_epa_adj": 0.2328,
             "def_pass_epa_adj": 0.2052
-          }
+          },
+          "snaps_per_game": 62.8
         },
         "Hawai'i Rainbow Warriors": {
           "games": 12,
@@ -45828,7 +45934,8 @@
             "pass_epa_adj": -0.0853,
             "def_rush_epa_adj": 0.0914,
             "def_pass_epa_adj": 0.2128
-          }
+          },
+          "snaps_per_game": 71.0
         },
         "Notre Dame Fighting Irish": {
           "games": 12,
@@ -45863,7 +45970,8 @@
             "pass_epa_adj": 0.3769,
             "def_rush_epa_adj": -0.1358,
             "def_pass_epa_adj": -0.377
-          }
+          },
+          "snaps_per_game": 67.2
         },
         "Stanford Cardinal": {
           "games": 12,
@@ -45898,7 +46006,8 @@
             "pass_epa_adj": 0.1379,
             "def_rush_epa_adj": 0.1027,
             "def_pass_epa_adj": 0.1194
-          }
+          },
+          "snaps_per_game": 66.9
         },
         "Akron Zips": {
           "games": 12,
@@ -45933,7 +46042,8 @@
             "pass_epa_adj": -0.2136,
             "def_rush_epa_adj": 0.1858,
             "def_pass_epa_adj": 0.2868
-          }
+          },
+          "snaps_per_game": 62.6
         },
         "Wake Forest Demon Deacons": {
           "games": 13,
@@ -45968,7 +46078,8 @@
             "pass_epa_adj": 0.4963,
             "def_rush_epa_adj": -0.183,
             "def_pass_epa_adj": -0.1754
-          }
+          },
+          "snaps_per_game": 65.5
         },
         "Miami Hurricanes": {
           "games": 14,
@@ -46003,7 +46114,8 @@
             "pass_epa_adj": 0.4516,
             "def_rush_epa_adj": -0.0993,
             "def_pass_epa_adj": -0.1193
-          }
+          },
+          "snaps_per_game": 71.4
         },
         "New Hampshire Wildcats": {
           "games": 1,
@@ -46020,7 +46132,8 @@
           "ppa_adj": -0.401,
           "def_ppa_allowed_adj": 0.442,
           "success_rate_adj": 0.3391,
-          "def_success_rate_allowed_adj": 0.5066
+          "def_success_rate_allowed_adj": 0.5066,
+          "snaps_per_game": 64.0
         },
         "Syracuse Orange": {
           "games": 12,
@@ -46055,7 +46168,8 @@
             "pass_epa_adj": 0.0274,
             "def_rush_epa_adj": 0.1499,
             "def_pass_epa_adj": -0.0736
-          }
+          },
+          "snaps_per_game": 78.5
         },
         "Duke Blue Devils": {
           "games": 12,
@@ -46090,7 +46204,8 @@
             "pass_epa_adj": 0.1177,
             "def_rush_epa_adj": -0.1443,
             "def_pass_epa_adj": -0.0349
-          }
+          },
+          "snaps_per_game": 65.6
         },
         "California Golden Bears": {
           "games": 12,
@@ -46125,7 +46240,8 @@
             "pass_epa_adj": 0.1376,
             "def_rush_epa_adj": 0.1862,
             "def_pass_epa_adj": -0.1002
-          }
+          },
+          "snaps_per_game": 70.5
         },
         "UCLA Bruins": {
           "games": 13,
@@ -46160,7 +46276,8 @@
             "pass_epa_adj": 0.1865,
             "def_rush_epa_adj": -0.1122,
             "def_pass_epa_adj": -0.1392
-          }
+          },
+          "snaps_per_game": 65.8
         },
         "VMI Keydets": {
           "games": 1,
@@ -46177,7 +46294,8 @@
           "ppa_adj": -0.5854,
           "def_ppa_allowed_adj": 0.3528,
           "success_rate_adj": 0.2152,
-          "def_success_rate_allowed_adj": 0.6515
+          "def_success_rate_allowed_adj": 0.6515,
+          "snaps_per_game": 55.0
         },
         "Virginia Tech Hokies": {
           "games": 12,
@@ -46212,7 +46330,8 @@
             "pass_epa_adj": 0.1925,
             "def_rush_epa_adj": 0.0154,
             "def_pass_epa_adj": -0.0154
-          }
+          },
+          "snaps_per_game": 70.8
         },
         "SMU Mustangs": {
           "games": 12,
@@ -46247,7 +46366,8 @@
             "pass_epa_adj": 0.3076,
             "def_rush_epa_adj": 0.1016,
             "def_pass_epa_adj": 0.01
-          }
+          },
+          "snaps_per_game": 68.6
         },
         "Florida A&M Rattlers": {
           "games": 1,
@@ -46264,7 +46384,8 @@
           "ppa_adj": 0.0151,
           "def_ppa_allowed_adj": 0.3814,
           "success_rate_adj": 0.2817,
-          "def_success_rate_allowed_adj": 0.6376
+          "def_success_rate_allowed_adj": 0.6376,
+          "snaps_per_game": 47.0
         },
         "Rutgers Scarlet Knights": {
           "games": 12,
@@ -46299,7 +46420,8 @@
             "pass_epa_adj": 0.0863,
             "def_rush_epa_adj": 0.1112,
             "def_pass_epa_adj": 0.2004
-          }
+          },
+          "snaps_per_game": 61.3
         },
         "Villanova Wildcats": {
           "games": 1,
@@ -46316,7 +46438,8 @@
           "ppa_adj": 0.0743,
           "def_ppa_allowed_adj": 0.3722,
           "success_rate_adj": 0.3726,
-          "def_success_rate_allowed_adj": 0.5803
+          "def_success_rate_allowed_adj": 0.5803,
+          "snaps_per_game": 61.0
         },
         "Illinois Fighting Illini": {
           "games": 12,
@@ -46351,7 +46474,8 @@
             "pass_epa_adj": 0.1444,
             "def_rush_epa_adj": -0.0061,
             "def_pass_epa_adj": 0.135
-          }
+          },
+          "snaps_per_game": 62.0
         },
         "East Tennessee State Buccaneers": {
           "games": 1,
@@ -46368,7 +46492,8 @@
           "ppa_adj": -0.0988,
           "def_ppa_allowed_adj": 0.2112,
           "success_rate_adj": 0.4248,
-          "def_success_rate_allowed_adj": 0.4691
+          "def_success_rate_allowed_adj": 0.4691,
+          "snaps_per_game": 66.0
         },
         "Norfolk State": {
           "games": 1,
@@ -46385,7 +46510,8 @@
           "ppa_adj": -0.4272,
           "def_ppa_allowed_adj": 0.266,
           "success_rate_adj": 0.433,
-          "def_success_rate_allowed_adj": 0.6049
+          "def_success_rate_allowed_adj": 0.6049,
+          "snaps_per_game": 65.0
         },
         "Old Dominion Monarchs": {
           "games": 12,
@@ -46420,7 +46546,8 @@
             "pass_epa_adj": -0.2262,
             "def_rush_epa_adj": -0.0098,
             "def_pass_epa_adj": -0.0009
-          }
+          },
+          "snaps_per_game": 66.0
         },
         "Richmond Spiders": {
           "games": 1,
@@ -46437,7 +46564,8 @@
           "ppa_adj": -0.1636,
           "def_ppa_allowed_adj": 0.7614,
           "success_rate_adj": 0.2264,
-          "def_success_rate_allowed_adj": 0.6721
+          "def_success_rate_allowed_adj": 0.6721,
+          "snaps_per_game": 52.0
         },
         "UC Davis Aggies": {
           "games": 1,
@@ -46454,7 +46582,8 @@
           "ppa_adj": -0.65,
           "def_ppa_allowed_adj": 0.2617,
           "success_rate_adj": 0.35,
-          "def_success_rate_allowed_adj": 0.5013
+          "def_success_rate_allowed_adj": 0.5013,
+          "snaps_per_game": 61.0
         },
         "Purdue Boilermakers": {
           "games": 12,
@@ -46489,7 +46618,8 @@
             "pass_epa_adj": 0.3243,
             "def_rush_epa_adj": 0.3102,
             "def_pass_epa_adj": 0.2834
-          }
+          },
+          "snaps_per_game": 65.6
         },
         "Maine Black Bears": {
           "games": 2,
@@ -46506,7 +46636,8 @@
           "ppa_adj": -0.1945,
           "def_ppa_allowed_adj": 0.2797,
           "success_rate_adj": 0.3388,
-          "def_success_rate_allowed_adj": 0.5934
+          "def_success_rate_allowed_adj": 0.5934,
+          "snaps_per_game": 63.5
         },
         "Mercer Bears": {
           "games": 1,
@@ -46523,7 +46654,8 @@
           "ppa_adj": -0.2469,
           "def_ppa_allowed_adj": 0.2419,
           "success_rate_adj": 0.4416,
-          "def_success_rate_allowed_adj": 0.4404
+          "def_success_rate_allowed_adj": 0.4404,
+          "snaps_per_game": 60.0
         },
         "Maryland Terrapins": {
           "games": 12,
@@ -46558,7 +46690,8 @@
             "pass_epa_adj": 0.0983,
             "def_rush_epa_adj": 0.1084,
             "def_pass_epa_adj": -0.0413
-          }
+          },
+          "snaps_per_game": 63.5
         },
         "Wagner Seahawks": {
           "games": 2,
@@ -46575,7 +46708,8 @@
           "ppa_adj": -0.1304,
           "def_ppa_allowed_adj": 0.4409,
           "success_rate_adj": 0.2583,
-          "def_success_rate_allowed_adj": 0.6366
+          "def_success_rate_allowed_adj": 0.6366,
+          "snaps_per_game": 63.5
         },
         "Bucknell Bison": {
           "games": 1,
@@ -46592,7 +46726,8 @@
           "ppa_adj": -0.1475,
           "def_ppa_allowed_adj": 0.4712,
           "success_rate_adj": 0.353,
-          "def_success_rate_allowed_adj": 0.5894
+          "def_success_rate_allowed_adj": 0.5894,
+          "snaps_per_game": 52.0
         },
         "Central Arkansas Bears": {
           "games": 1,
@@ -46609,7 +46744,8 @@
           "ppa_adj": -0.0566,
           "def_ppa_allowed_adj": 0.233,
           "success_rate_adj": 0.4338,
-          "def_success_rate_allowed_adj": 0.5748
+          "def_success_rate_allowed_adj": 0.5748,
+          "snaps_per_game": 73.0
         },
         "Central Michigan Chippewas": {
           "games": 12,
@@ -46644,7 +46780,8 @@
             "pass_epa_adj": -0.3356,
             "def_rush_epa_adj": 0.2526,
             "def_pass_epa_adj": -0.0424
-          }
+          },
+          "snaps_per_game": 63.9
         },
         "William & Mary Tribe": {
           "games": 1,
@@ -46661,7 +46798,8 @@
           "ppa_adj": -0.1432,
           "def_ppa_allowed_adj": 0.4502,
           "success_rate_adj": 0.319,
-          "def_success_rate_allowed_adj": 0.5873
+          "def_success_rate_allowed_adj": 0.5873,
+          "snaps_per_game": 49.0
         },
         "UNLV Rebels": {
           "games": 12,
@@ -46696,7 +46834,8 @@
             "pass_epa_adj": 0.0054,
             "def_rush_epa_adj": 0.207,
             "def_pass_epa_adj": -0.0764
-          }
+          },
+          "snaps_per_game": 65.3
         },
         "UConn Huskies": {
           "games": 13,
@@ -46731,7 +46870,8 @@
             "pass_epa_adj": 0.084,
             "def_rush_epa_adj": 0.0218,
             "def_pass_epa_adj": 0.1843
-          }
+          },
+          "snaps_per_game": 65.8
         },
         "Charleston Southern Buccaneers": {
           "games": 2,
@@ -46748,7 +46888,8 @@
           "ppa_adj": -0.2175,
           "def_ppa_allowed_adj": 0.0628,
           "success_rate_adj": 0.2768,
-          "def_success_rate_allowed_adj": 0.4832
+          "def_success_rate_allowed_adj": 0.4832,
+          "snaps_per_game": 52.5
         },
         "Elon Phoenix": {
           "games": 1,
@@ -46765,7 +46906,8 @@
           "ppa_adj": -0.3405,
           "def_ppa_allowed_adj": 0.0827,
           "success_rate_adj": 0.315,
-          "def_success_rate_allowed_adj": 0.5027
+          "def_success_rate_allowed_adj": 0.5027,
+          "snaps_per_game": 62.0
         },
         "Merrimack Warriors": {
           "games": 2,
@@ -46782,7 +46924,8 @@
           "ppa_adj": -0.2122,
           "def_ppa_allowed_adj": 0.2435,
           "success_rate_adj": 0.2619,
-          "def_success_rate_allowed_adj": 0.5094
+          "def_success_rate_allowed_adj": 0.5094,
+          "snaps_per_game": 72.0
         },
         "Eastern Illinois Panthers": {
           "games": 1,
@@ -46799,7 +46942,8 @@
           "ppa_adj": -0.2161,
           "def_ppa_allowed_adj": 0.3539,
           "success_rate_adj": 0.2752,
-          "def_success_rate_allowed_adj": 0.652
+          "def_success_rate_allowed_adj": 0.652,
+          "snaps_per_game": 43.0
         },
         "Massachusetts Minutemen": {
           "games": 12,
@@ -46834,7 +46978,8 @@
             "pass_epa_adj": -0.2111,
             "def_rush_epa_adj": 0.1351,
             "def_pass_epa_adj": 0.1405
-          }
+          },
+          "snaps_per_game": 61.0
         },
         "UAB Blazers": {
           "games": 12,
@@ -46869,7 +47014,8 @@
             "pass_epa_adj": -0.4103,
             "def_rush_epa_adj": -0.0525,
             "def_pass_epa_adj": -0.1093
-          }
+          },
+          "snaps_per_game": 65.7
         },
         "Indiana Hoosiers": {
           "games": 14,
@@ -46904,7 +47050,8 @@
             "pass_epa_adj": 0.2069,
             "def_rush_epa_adj": -0.1298,
             "def_pass_epa_adj": -0.2774
-          }
+          },
+          "snaps_per_game": 60.3
         },
         "North Texas Mean Green": {
           "games": 14,
@@ -46939,7 +47086,8 @@
             "pass_epa_adj": 0.2124,
             "def_rush_epa_adj": 0.0643,
             "def_pass_epa_adj": 0.2747
-          }
+          },
+          "snaps_per_game": 70.9
         },
         "Hampton Pirates": {
           "games": 1,
@@ -46956,7 +47104,8 @@
           "ppa_adj": -0.5727,
           "def_ppa_allowed_adj": 0.3992,
           "success_rate_adj": 0.2721,
-          "def_success_rate_allowed_adj": 0.6152
+          "def_success_rate_allowed_adj": 0.6152,
+          "snaps_per_game": 50.0
         },
         "Western Michigan Broncos": {
           "games": 13,
@@ -46991,7 +47140,8 @@
             "pass_epa_adj": -0.1448,
             "def_rush_epa_adj": 0.2144,
             "def_pass_epa_adj": 0.1438
-          }
+          },
+          "snaps_per_game": 62.8
         },
         "Michigan State Spartans": {
           "games": 12,
@@ -47026,7 +47176,8 @@
             "pass_epa_adj": 0.0454,
             "def_rush_epa_adj": -0.0222,
             "def_pass_epa_adj": 0.0775
-          }
+          },
+          "snaps_per_game": 65.3
         },
         "Toledo Rockets": {
           "games": 13,
@@ -47061,7 +47212,8 @@
             "pass_epa_adj": 0.0607,
             "def_rush_epa_adj": -0.0477,
             "def_pass_epa_adj": 0.3048
-          }
+          },
+          "snaps_per_game": 70.8
         },
         "Nebraska Cornhuskers": {
           "games": 12,
@@ -47096,7 +47248,8 @@
             "pass_epa_adj": 0.1325,
             "def_rush_epa_adj": -0.0029,
             "def_pass_epa_adj": -0.1955
-          }
+          },
+          "snaps_per_game": 71.2
         },
         "Ohio Bobcats": {
           "games": 11,
@@ -47131,7 +47284,8 @@
             "pass_epa_adj": -0.0634,
             "def_rush_epa_adj": 0.2269,
             "def_pass_epa_adj": 0.1674
-          }
+          },
+          "snaps_per_game": 63.0
         },
         "South Dakota State Jackrabbits": {
           "games": 1,
@@ -47148,7 +47302,8 @@
           "ppa_adj": 0.0206,
           "def_ppa_allowed_adj": -0.0026,
           "success_rate_adj": 0.4709,
-          "def_success_rate_allowed_adj": 0.4343
+          "def_success_rate_allowed_adj": 0.4343,
+          "snaps_per_game": 89.0
         },
         "Ball State Cardinals": {
           "games": 12,
@@ -47183,7 +47338,8 @@
             "pass_epa_adj": -0.1297,
             "def_rush_epa_adj": 0.1512,
             "def_pass_epa_adj": 0.4603
-          }
+          },
+          "snaps_per_game": 64.2
         },
         "Boise State Broncos": {
           "games": 14,
@@ -47218,7 +47374,8 @@
             "pass_epa_adj": 0.2673,
             "def_rush_epa_adj": -0.0208,
             "def_pass_epa_adj": 0.0207
-          }
+          },
+          "snaps_per_game": 69.9
         },
         "Marshall Thundering Herd": {
           "games": 12,
@@ -47253,7 +47410,8 @@
             "pass_epa_adj": -0.1165,
             "def_rush_epa_adj": 0.1814,
             "def_pass_epa_adj": 0.0964
-          }
+          },
+          "snaps_per_game": 69.0
         },
         "Penn State Nittany Lions": {
           "games": 12,
@@ -47288,7 +47446,8 @@
             "pass_epa_adj": 0.204,
             "def_rush_epa_adj": 0.0516,
             "def_pass_epa_adj": -0.2948
-          }
+          },
+          "snaps_per_game": 65.8
         },
         "Indiana State Sycamores": {
           "games": 1,
@@ -47305,7 +47464,8 @@
           "ppa_adj": -0.3096,
           "def_ppa_allowed_adj": 0.2764,
           "success_rate_adj": 0.3192,
-          "def_success_rate_allowed_adj": 0.4951
+          "def_success_rate_allowed_adj": 0.4951,
+          "snaps_per_game": 46.0
         },
         "Fresno State Bulldogs": {
           "games": 13,
@@ -47340,7 +47500,8 @@
             "pass_epa_adj": 0.1833,
             "def_rush_epa_adj": 0.0019,
             "def_pass_epa_adj": 0.1909
-          }
+          },
+          "snaps_per_game": 62.5
         },
         "USC Trojans": {
           "games": 12,
@@ -47375,7 +47536,8 @@
             "pass_epa_adj": 0.4998,
             "def_rush_epa_adj": 0.0314,
             "def_pass_epa_adj": 0.0083
-          }
+          },
+          "snaps_per_game": 68.8
         },
         "Washington Huskies": {
           "games": 12,
@@ -47410,7 +47572,8 @@
             "pass_epa_adj": 0.1433,
             "def_rush_epa_adj": -0.0062,
             "def_pass_epa_adj": -0.1644
-          }
+          },
+          "snaps_per_game": 64.8
         },
         "Wisconsin Badgers": {
           "games": 12,
@@ -47445,7 +47608,8 @@
             "pass_epa_adj": 0.1061,
             "def_rush_epa_adj": -0.1062,
             "def_pass_epa_adj": -0.2029
-          }
+          },
+          "snaps_per_game": 59.2
         },
         "Howard Bison": {
           "games": 2,
@@ -47462,7 +47626,8 @@
           "ppa_adj": -0.2782,
           "def_ppa_allowed_adj": 0.4131,
           "success_rate_adj": 0.2728,
-          "def_success_rate_allowed_adj": 0.5834
+          "def_success_rate_allowed_adj": 0.5834,
+          "snaps_per_game": 47.5
         },
         "Eastern Michigan Eagles": {
           "games": 12,
@@ -47497,7 +47662,8 @@
             "pass_epa_adj": -0.2406,
             "def_rush_epa_adj": 0.0636,
             "def_pass_epa_adj": 0.3694
-          }
+          },
+          "snaps_per_game": 64.8
         },
         "Temple Owls": {
           "games": 12,
@@ -47532,7 +47698,8 @@
             "pass_epa_adj": -0.1368,
             "def_rush_epa_adj": 0.1733,
             "def_pass_epa_adj": 0.3622
-          }
+          },
+          "snaps_per_game": 57.8
         },
         "San Diego State Aztecs": {
           "games": 13,
@@ -47567,7 +47734,8 @@
             "pass_epa_adj": -0.2993,
             "def_rush_epa_adj": -0.0017,
             "def_pass_epa_adj": -0.0069
-          }
+          },
+          "snaps_per_game": 62.3
         },
         "Louisiana Ragin' Cajuns": {
           "games": 12,
@@ -47602,7 +47770,8 @@
             "pass_epa_adj": -0.0624,
             "def_rush_epa_adj": -0.0004,
             "def_pass_epa_adj": -0.0367
-          }
+          },
+          "snaps_per_game": 63.1
         },
         "Western Illinois Leathernecks": {
           "games": 1,
@@ -47619,7 +47788,8 @@
           "ppa_adj": -0.0155,
           "def_ppa_allowed_adj": 0.0962,
           "success_rate_adj": 0.4608,
-          "def_success_rate_allowed_adj": 0.4345
+          "def_success_rate_allowed_adj": 0.4345,
+          "snaps_per_game": 63.0
         },
         "Southern Illinois Salukis": {
           "games": 1,
@@ -47636,7 +47806,8 @@
           "ppa_adj": -0.2381,
           "def_ppa_allowed_adj": 0.0943,
           "success_rate_adj": 0.2986,
-          "def_success_rate_allowed_adj": 0.5458
+          "def_success_rate_allowed_adj": 0.5458,
+          "snaps_per_game": 69.0
         },
         "North Dakota Fighting Hawks": {
           "games": 1,
@@ -47653,7 +47824,8 @@
           "ppa_adj": -0.1004,
           "def_ppa_allowed_adj": 0.1242,
           "success_rate_adj": 0.3489,
-          "def_success_rate_allowed_adj": 0.394
+          "def_success_rate_allowed_adj": 0.394,
+          "snaps_per_game": 55.0
         },
         "Portland State Vikings": {
           "games": 2,
@@ -47670,7 +47842,8 @@
           "ppa_adj": -0.1964,
           "def_ppa_allowed_adj": 0.4711,
           "success_rate_adj": 0.381,
-          "def_success_rate_allowed_adj": 0.5876
+          "def_success_rate_allowed_adj": 0.5876,
+          "snaps_per_game": 59.0
         },
         "Buffalo Bulls": {
           "games": 14,
@@ -47705,7 +47878,8 @@
             "pass_epa_adj": -0.228,
             "def_rush_epa_adj": 0.1101,
             "def_pass_epa_adj": 0.1202
-          }
+          },
+          "snaps_per_game": 69.6
         },
         "Eastern Washington Eagles": {
           "games": 1,
@@ -47722,7 +47896,8 @@
           "ppa_adj": -0.2441,
           "def_ppa_allowed_adj": 0.279,
           "success_rate_adj": 0.4919,
-          "def_success_rate_allowed_adj": 0.485
+          "def_success_rate_allowed_adj": 0.485,
+          "snaps_per_game": 76.0
         },
         "Northern Iowa Panthers": {
           "games": 1,
@@ -47739,7 +47914,8 @@
           "ppa_adj": -0.1209,
           "def_ppa_allowed_adj": 0.4609,
           "success_rate_adj": 0.3893,
-          "def_success_rate_allowed_adj": 0.5706
+          "def_success_rate_allowed_adj": 0.5706,
+          "snaps_per_game": 58.0
         },
         "Nevada Wolf Pack": {
           "games": 12,
@@ -47774,7 +47950,8 @@
             "pass_epa_adj": -0.1463,
             "def_rush_epa_adj": 0.0513,
             "def_pass_epa_adj": -0.0444
-          }
+          },
+          "snaps_per_game": 61.9
         },
         "Rice Owls": {
           "games": 12,
@@ -47809,7 +47986,8 @@
             "pass_epa_adj": -0.2413,
             "def_rush_epa_adj": 0.158,
             "def_pass_epa_adj": 0.2073
-          }
+          },
+          "snaps_per_game": 63.6
         },
         "Navy Midshipmen": {
           "games": 12,
@@ -47844,7 +48022,8 @@
             "pass_epa_adj": 0.1339,
             "def_rush_epa_adj": 0.0101,
             "def_pass_epa_adj": 0.3173
-          }
+          },
+          "snaps_per_game": 66.0
         },
         "Wyoming Cowboys": {
           "games": 12,
@@ -47879,7 +48058,8 @@
             "pass_epa_adj": -0.1241,
             "def_rush_epa_adj": 0.1631,
             "def_pass_epa_adj": 0.0955
-          }
+          },
+          "snaps_per_game": 58.3
         },
         "Idaho State Bengals": {
           "games": 1,
@@ -47896,7 +48076,8 @@
           "ppa_adj": 0.0825,
           "def_ppa_allowed_adj": -0.0998,
           "success_rate_adj": 0.4452,
-          "def_success_rate_allowed_adj": 0.5332
+          "def_success_rate_allowed_adj": 0.5332,
+          "snaps_per_game": 63.0
         },
         "Memphis Tigers": {
           "games": 12,
@@ -47931,7 +48112,8 @@
             "pass_epa_adj": 0.0976,
             "def_rush_epa_adj": 0.2013,
             "def_pass_epa_adj": 0.0169
-          }
+          },
+          "snaps_per_game": 70.2
         },
         "Southern Utah Thunderbirds": {
           "games": 1,
@@ -47948,7 +48130,8 @@
           "ppa_adj": -0.4008,
           "def_ppa_allowed_adj": 0.3028,
           "success_rate_adj": 0.1704,
-          "def_success_rate_allowed_adj": 0.5175
+          "def_success_rate_allowed_adj": 0.5175,
+          "snaps_per_game": 65.0
         },
         "Sacramento State Hornets": {
           "games": 12,
@@ -47983,7 +48166,8 @@
             "pass_epa_adj": -0.391,
             "def_rush_epa_adj": 0.2357,
             "def_pass_epa_adj": 0.2945
-          }
+          },
+          "snaps_per_game": 61.8
         },
         "South Dakota Coyotes": {
           "games": 1,
@@ -48000,7 +48184,8 @@
           "ppa_adj": -0.061,
           "def_ppa_allowed_adj": -0.0124,
           "success_rate_adj": 0.2642,
-          "def_success_rate_allowed_adj": 0.5513
+          "def_success_rate_allowed_adj": 0.5513,
+          "snaps_per_game": 51.0
         },
         "Montana Grizzlies": {
           "games": 1,
@@ -48017,7 +48202,8 @@
           "ppa_adj": -0.0716,
           "def_ppa_allowed_adj": 0.2197,
           "success_rate_adj": 0.4215,
-          "def_success_rate_allowed_adj": 0.4581
+          "def_success_rate_allowed_adj": 0.4581,
+          "snaps_per_game": 73.0
         },
         "James Madison Dukes": {
           "games": 12,
@@ -48052,7 +48238,8 @@
             "pass_epa_adj": 0.1689,
             "def_rush_epa_adj": -0.0542,
             "def_pass_epa_adj": 0.0864
-          }
+          },
+          "snaps_per_game": 70.0
         },
         "San José State Spartans": {
           "games": 13,
@@ -48087,7 +48274,8 @@
             "pass_epa_adj": -0.1619,
             "def_rush_epa_adj": 0.086,
             "def_pass_epa_adj": -0.0039
-          }
+          },
+          "snaps_per_game": 64.0
         },
         "Duquesne Dukes": {
           "games": 2,
@@ -48104,7 +48292,8 @@
           "ppa_adj": -0.3907,
           "def_ppa_allowed_adj": 0.3804,
           "success_rate_adj": 0.274,
-          "def_success_rate_allowed_adj": 0.5587
+          "def_success_rate_allowed_adj": 0.5587,
+          "snaps_per_game": 47.0
         },
         "Incarnate Word Cardinals": {
           "games": 1,
@@ -48121,7 +48310,8 @@
           "ppa_adj": -0.2405,
           "def_ppa_allowed_adj": 0.3559,
           "success_rate_adj": 0.3761,
-          "def_success_rate_allowed_adj": 0.4164
+          "def_success_rate_allowed_adj": 0.4164,
+          "snaps_per_game": 91.0
         },
         "Lafayette Leopards": {
           "games": 1,
@@ -48138,7 +48328,8 @@
           "ppa_adj": -0.255,
           "def_ppa_allowed_adj": 0.4057,
           "success_rate_adj": 0.293,
-          "def_success_rate_allowed_adj": 0.5449
+          "def_success_rate_allowed_adj": 0.5449,
+          "snaps_per_game": 71.0
         },
         "Air Force Falcons": {
           "games": 12,
@@ -48173,7 +48364,8 @@
             "pass_epa_adj": -0.026,
             "def_rush_epa_adj": 0.2096,
             "def_pass_epa_adj": 0.0911
-          }
+          },
+          "snaps_per_game": 72.3
         },
         "Houston Christian Huskies": {
           "games": 2,
@@ -48190,7 +48382,8 @@
           "ppa_adj": -0.4081,
           "def_ppa_allowed_adj": 0.3039,
           "success_rate_adj": 0.347,
-          "def_success_rate_allowed_adj": 0.6474
+          "def_success_rate_allowed_adj": 0.6474,
+          "snaps_per_game": 60.5
         },
         "Rhode Island Rams": {
           "games": 1,
@@ -48207,7 +48400,8 @@
           "ppa_adj": -0.4884,
           "def_ppa_allowed_adj": 0.1362,
           "success_rate_adj": 0.3788,
-          "def_success_rate_allowed_adj": 0.4835
+          "def_success_rate_allowed_adj": 0.4835,
+          "snaps_per_game": 61.0
         },
         "Florida International Panthers": {
           "games": 12,
@@ -48242,7 +48436,8 @@
             "pass_epa_adj": -0.146,
             "def_rush_epa_adj": 0.0023,
             "def_pass_epa_adj": 0.1105
-          }
+          },
+          "snaps_per_game": 67.8
         },
         "South Florida Bulls": {
           "games": 12,
@@ -48277,7 +48472,8 @@
             "pass_epa_adj": -0.141,
             "def_rush_epa_adj": 0.0722,
             "def_pass_epa_adj": 0.1443
-          }
+          },
+          "snaps_per_game": 63.8
         },
         "UT Rio Grande Valley": {
           "games": 1,
@@ -48294,7 +48490,8 @@
           "ppa_adj": -0.1783,
           "def_ppa_allowed_adj": 0.254,
           "success_rate_adj": 0.4907,
-          "def_success_rate_allowed_adj": 0.6539
+          "def_success_rate_allowed_adj": 0.6539,
+          "snaps_per_game": 81.0
         },
         "Army Black Knights": {
           "games": 12,
@@ -48329,7 +48526,8 @@
             "pass_epa_adj": 0.0259,
             "def_rush_epa_adj": 0.099,
             "def_pass_epa_adj": 0.3258
-          }
+          },
+          "snaps_per_game": 62.3
         },
         "Bryant Bulldogs": {
           "games": 1,
@@ -48346,7 +48544,8 @@
           "ppa_adj": -0.5118,
           "def_ppa_allowed_adj": 0.4387,
           "success_rate_adj": 0.2567,
-          "def_success_rate_allowed_adj": 0.6523
+          "def_success_rate_allowed_adj": 0.6523,
+          "snaps_per_game": 53.0
         },
         "Texas A&M-Commerce Lions": {
           "games": 1,
@@ -48363,7 +48562,8 @@
           "ppa_adj": -0.3281,
           "def_ppa_allowed_adj": 0.1051,
           "success_rate_adj": 0.3945,
-          "def_success_rate_allowed_adj": 0.5165
+          "def_success_rate_allowed_adj": 0.5165,
+          "snaps_per_game": 71.0
         },
         "Delaware State Hornets": {
           "games": 1,
@@ -48380,7 +48580,8 @@
           "ppa_adj": -0.2189,
           "def_ppa_allowed_adj": 0.584,
           "success_rate_adj": 0.3914,
-          "def_success_rate_allowed_adj": 0.6568
+          "def_success_rate_allowed_adj": 0.6568,
+          "snaps_per_game": 58.0
         },
         "North Carolina Central Eagles": {
           "games": 1,
@@ -48397,7 +48598,8 @@
           "ppa_adj": -0.3818,
           "def_ppa_allowed_adj": 0.2189,
           "success_rate_adj": 0.2912,
-          "def_success_rate_allowed_adj": 0.5777
+          "def_success_rate_allowed_adj": 0.5777,
+          "snaps_per_game": 70.0
         },
         "Texas Southern Tigers": {
           "games": 2,
@@ -48414,7 +48616,8 @@
           "ppa_adj": -0.3645,
           "def_ppa_allowed_adj": 0.5009,
           "success_rate_adj": 0.3324,
-          "def_success_rate_allowed_adj": 0.5813
+          "def_success_rate_allowed_adj": 0.5813,
+          "snaps_per_game": 67.0
         },
         "West Georgia": {
           "games": 2,
@@ -48431,7 +48634,8 @@
           "ppa_adj": -0.5146,
           "def_ppa_allowed_adj": 0.3126,
           "success_rate_adj": 0.2797,
-          "def_success_rate_allowed_adj": 0.6058
+          "def_success_rate_allowed_adj": 0.6058,
+          "snaps_per_game": 54.0
         },
         "Fordham Rams": {
           "games": 2,
@@ -48448,7 +48652,8 @@
           "ppa_adj": -0.3654,
           "def_ppa_allowed_adj": 0.2824,
           "success_rate_adj": 0.3637,
-          "def_success_rate_allowed_adj": 0.5267
+          "def_success_rate_allowed_adj": 0.5267,
+          "snaps_per_game": 51.0
         },
         "North Dakota State Bison": {
           "games": 13,
@@ -48483,7 +48688,8 @@
             "pass_epa_adj": -0.06,
             "def_rush_epa_adj": -0.0626,
             "def_pass_epa_adj": -0.1229
-          }
+          },
+          "snaps_per_game": 64.3
         },
         "Montana State Bobcats": {
           "games": 1,
@@ -48500,7 +48706,8 @@
           "ppa_adj": 0.0061,
           "def_ppa_allowed_adj": -0.1527,
           "success_rate_adj": 0.497,
-          "def_success_rate_allowed_adj": 0.5299
+          "def_success_rate_allowed_adj": 0.5299,
+          "snaps_per_game": 63.0
         },
         "Illinois State Redbirds": {
           "games": 1,
@@ -48517,7 +48724,8 @@
           "ppa_adj": -0.3136,
           "def_ppa_allowed_adj": -0.0405,
           "success_rate_adj": 0.367,
-          "def_success_rate_allowed_adj": 0.5439
+          "def_success_rate_allowed_adj": 0.5439,
+          "snaps_per_game": 63.0
         },
         "Cal Poly Mustangs": {
           "games": 1,
@@ -48534,7 +48742,8 @@
           "ppa_adj": -0.0268,
           "def_ppa_allowed_adj": 0.2602,
           "success_rate_adj": 0.4413,
-          "def_success_rate_allowed_adj": 0.5829
+          "def_success_rate_allowed_adj": 0.5829,
+          "snaps_per_game": 69.0
         },
         "Northern Colorado Bears": {
           "games": 1,
@@ -48551,7 +48760,8 @@
           "ppa_adj": -0.3528,
           "def_ppa_allowed_adj": -0.033,
           "success_rate_adj": 0.3188,
-          "def_success_rate_allowed_adj": 0.4351
+          "def_success_rate_allowed_adj": 0.4351,
+          "snaps_per_game": 62.0
         },
         "New Mexico State Aggies": {
           "games": 12,
@@ -48586,7 +48796,8 @@
             "pass_epa_adj": -0.1992,
             "def_rush_epa_adj": 0.138,
             "def_pass_epa_adj": 0.0746
-          }
+          },
+          "snaps_per_game": 64.3
         },
         "Appalachian State Mountaineers": {
           "games": 12,
@@ -48621,7 +48832,8 @@
             "pass_epa_adj": -0.0421,
             "def_rush_epa_adj": 0.0684,
             "def_pass_epa_adj": 0.047
-          }
+          },
+          "snaps_per_game": 66.8
         },
         "South Alabama Jaguars": {
           "games": 13,
@@ -48656,7 +48868,8 @@
             "pass_epa_adj": 0.1573,
             "def_rush_epa_adj": 0.2133,
             "def_pass_epa_adj": 0.2121
-          }
+          },
+          "snaps_per_game": 69.2
         },
         "Jacksonville State Gamecocks": {
           "games": 12,
@@ -48691,7 +48904,8 @@
             "pass_epa_adj": 0.0087,
             "def_rush_epa_adj": 0.1676,
             "def_pass_epa_adj": 0.0369
-          }
+          },
+          "snaps_per_game": 61.2
         },
         "Mercyhurst Lakers": {
           "games": 3,
@@ -48708,7 +48922,8 @@
           "ppa_adj": -0.4846,
           "def_ppa_allowed_adj": 0.399,
           "success_rate_adj": 0.3105,
-          "def_success_rate_allowed_adj": 0.555
+          "def_success_rate_allowed_adj": 0.555,
+          "snaps_per_game": 60.0
         },
         "UAlbany Great Danes": {
           "games": 1,
@@ -48725,7 +48940,8 @@
           "ppa_adj": -0.2095,
           "def_ppa_allowed_adj": 0.0105,
           "success_rate_adj": 0.2814,
-          "def_success_rate_allowed_adj": 0.4325
+          "def_success_rate_allowed_adj": 0.4325,
+          "snaps_per_game": 72.0
         },
         "Tarleton Texans": {
           "games": 1,
@@ -48742,7 +48958,8 @@
           "ppa_adj": -0.0678,
           "def_ppa_allowed_adj": 0.138,
           "success_rate_adj": 0.412,
-          "def_success_rate_allowed_adj": 0.4795
+          "def_success_rate_allowed_adj": 0.4795,
+          "snaps_per_game": 57.0
         },
         "Mississippi Valley State": {
           "games": 1,
@@ -48759,7 +48976,8 @@
           "ppa_adj": -0.9171,
           "def_ppa_allowed_adj": 0.4522,
           "success_rate_adj": 0.176,
-          "def_success_rate_allowed_adj": 0.597
+          "def_success_rate_allowed_adj": 0.597,
+          "snaps_per_game": 51.0
         },
         "Robert Morris Colonials": {
           "games": 2,
@@ -48776,7 +48994,8 @@
           "ppa_adj": -0.3088,
           "def_ppa_allowed_adj": 0.2013,
           "success_rate_adj": 0.2908,
-          "def_success_rate_allowed_adj": 0.5594
+          "def_success_rate_allowed_adj": 0.5594,
+          "snaps_per_game": 51.0
         },
         "Stony Brook Seawolves": {
           "games": 1,
@@ -48793,7 +49012,8 @@
           "ppa_adj": -0.3595,
           "def_ppa_allowed_adj": 0.5108,
           "success_rate_adj": 0.3583,
-          "def_success_rate_allowed_adj": 0.4686
+          "def_success_rate_allowed_adj": 0.4686,
+          "snaps_per_game": 64.0
         },
         "Colgate Raiders": {
           "games": 1,
@@ -48810,7 +49030,8 @@
           "ppa_adj": -0.4426,
           "def_ppa_allowed_adj": -0.2706,
           "success_rate_adj": 0.3466,
-          "def_success_rate_allowed_adj": 0.4257
+          "def_success_rate_allowed_adj": 0.4257,
+          "snaps_per_game": 62.0
         },
         "Holy Cross Crusaders": {
           "games": 1,
@@ -48827,7 +49048,8 @@
           "ppa_adj": -0.3818,
           "def_ppa_allowed_adj": 0.526,
           "success_rate_adj": 0.2727,
-          "def_success_rate_allowed_adj": 0.6535
+          "def_success_rate_allowed_adj": 0.6535,
+          "snaps_per_game": 44.0
         },
         "Central Connecticut Blue Devils": {
           "games": 1,
@@ -48844,7 +49066,8 @@
           "ppa_adj": -0.5709,
           "def_ppa_allowed_adj": 0.4359,
           "success_rate_adj": 0.2128,
-          "def_success_rate_allowed_adj": 0.5141
+          "def_success_rate_allowed_adj": 0.5141,
+          "snaps_per_game": 58.0
         },
         "Sacred Heart Pioneers": {
           "games": 1,
@@ -48861,7 +49084,8 @@
           "ppa_adj": -0.1761,
           "def_ppa_allowed_adj": 0.2807,
           "success_rate_adj": 0.3872,
-          "def_success_rate_allowed_adj": 0.5483
+          "def_success_rate_allowed_adj": 0.5483,
+          "snaps_per_game": 67.0
         },
         "Monmouth Hawks": {
           "games": 1,
@@ -48878,7 +49102,8 @@
           "ppa_adj": -0.2671,
           "def_ppa_allowed_adj": 0.3982,
           "success_rate_adj": 0.4129,
-          "def_success_rate_allowed_adj": 0.5388
+          "def_success_rate_allowed_adj": 0.5388,
+          "snaps_per_game": 90.0
         },
         "Liberty Flames": {
           "games": 13,
@@ -48913,7 +49138,8 @@
             "pass_epa_adj": 0.1576,
             "def_rush_epa_adj": 0.017,
             "def_pass_epa_adj": 0.0031
-          }
+          },
+          "snaps_per_game": 63.1
         },
         "Stonehill Skyhawks": {
           "games": 2,
@@ -48930,7 +49156,8 @@
           "ppa_adj": -0.3986,
           "def_ppa_allowed_adj": 0.2452,
           "success_rate_adj": 0.1853,
-          "def_success_rate_allowed_adj": 0.5114
+          "def_success_rate_allowed_adj": 0.5114,
+          "snaps_per_game": 48.5
         },
         "Lindenwood Lions": {
           "games": 2,
@@ -48947,7 +49174,8 @@
           "ppa_adj": -0.442,
           "def_ppa_allowed_adj": 0.3719,
           "success_rate_adj": 0.2967,
-          "def_success_rate_allowed_adj": 0.5469
+          "def_success_rate_allowed_adj": 0.5469,
+          "snaps_per_game": 53.0
         },
         "North Carolina A&T Aggies": {
           "games": 1,
@@ -48964,7 +49192,8 @@
           "ppa_adj": -0.3961,
           "def_ppa_allowed_adj": 0.4356,
           "success_rate_adj": 0.2614,
-          "def_success_rate_allowed_adj": 0.605
+          "def_success_rate_allowed_adj": 0.605,
+          "snaps_per_game": 53.0
         },
         "Louisiana Tech Bulldogs": {
           "games": 13,
@@ -48999,7 +49228,8 @@
             "pass_epa_adj": 0.218,
             "def_rush_epa_adj": 0.0685,
             "def_pass_epa_adj": -0.0152
-          }
+          },
+          "snaps_per_game": 65.5
         },
         "Norfolk State Spartans": {
           "games": 1,
@@ -49016,7 +49246,8 @@
           "ppa_adj": -0.3243,
           "def_ppa_allowed_adj": 0.2831,
           "success_rate_adj": 0.3166,
-          "def_success_rate_allowed_adj": 0.5553
+          "def_success_rate_allowed_adj": 0.5553,
+          "snaps_per_game": 75.0
         },
         "Eastern Kentucky Colonels": {
           "games": 1,
@@ -49033,7 +49264,8 @@
           "ppa_adj": -0.2988,
           "def_ppa_allowed_adj": 0.6114,
           "success_rate_adj": 0.4247,
-          "def_success_rate_allowed_adj": 0.5966
+          "def_success_rate_allowed_adj": 0.5966,
+          "snaps_per_game": 57.0
         },
         "Gardner-Webb Runnin' Bulldogs": {
           "games": 2,
@@ -49050,7 +49282,8 @@
           "ppa_adj": -0.0832,
           "def_ppa_allowed_adj": 0.0218,
           "success_rate_adj": 0.3809,
-          "def_success_rate_allowed_adj": 0.4378
+          "def_success_rate_allowed_adj": 0.4378,
+          "snaps_per_game": 66.0
         },
         "SE Louisiana Lions": {
           "games": 2,
@@ -49067,7 +49300,8 @@
           "ppa_adj": -0.2512,
           "def_ppa_allowed_adj": 0.1235,
           "success_rate_adj": 0.3934,
-          "def_success_rate_allowed_adj": 0.5301
+          "def_success_rate_allowed_adj": 0.5301,
+          "snaps_per_game": 45.5
         },
         "Alabama State Hornets": {
           "games": 1,
@@ -49084,7 +49318,8 @@
           "ppa_adj": -0.147,
           "def_ppa_allowed_adj": 0.2094,
           "success_rate_adj": 0.2881,
-          "def_success_rate_allowed_adj": 0.5024
+          "def_success_rate_allowed_adj": 0.5024,
+          "snaps_per_game": 62.0
         },
         "Alcorn State Braves": {
           "games": 1,
@@ -49101,7 +49336,8 @@
           "ppa_adj": -0.5087,
           "def_ppa_allowed_adj": 0.374,
           "success_rate_adj": 0.222,
-          "def_success_rate_allowed_adj": 0.6595
+          "def_success_rate_allowed_adj": 0.6595,
+          "snaps_per_game": 60.0
         },
         "Northwestern State Demons": {
           "games": 1,
@@ -49118,7 +49354,8 @@
           "ppa_adj": -0.5274,
           "def_ppa_allowed_adj": 0.6191,
           "success_rate_adj": 0.2321,
-          "def_success_rate_allowed_adj": 0.4721
+          "def_success_rate_allowed_adj": 0.4721,
+          "snaps_per_game": 61.0
         },
         "Lamar Cardinals": {
           "games": 1,
@@ -49135,7 +49372,8 @@
           "ppa_adj": -0.2174,
           "def_ppa_allowed_adj": 0.2388,
           "success_rate_adj": 0.4111,
-          "def_success_rate_allowed_adj": 0.542
+          "def_success_rate_allowed_adj": 0.542,
+          "snaps_per_game": 60.0
         },
         "App State Mountaineers": {
           "games": 1,
@@ -49152,7 +49390,8 @@
           "ppa_adj": 0.1015,
           "def_ppa_allowed_adj": -0.2003,
           "success_rate_adj": 0.4591,
-          "def_success_rate_allowed_adj": 0.3909
+          "def_success_rate_allowed_adj": 0.3909,
+          "snaps_per_game": 18.2
         }
       }
     },
