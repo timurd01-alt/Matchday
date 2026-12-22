@@ -2554,6 +2554,29 @@ function rsBasketballDefense(){
   return chart
     +`<section class="rsBlock rsSpan4">${rsTop('Defensive rebounding','current')}${rsQuadTabs('hoopsDefense',groups,'DREB%','Games')}</section>`;
 }
+// Quick links: one per kind of finding, in page order. Each names the panel
+// titles it can open; a panel the page is not showing gets no link.
+const RS_JUMPS=[
+  ['Risers & fallers','Risers & fallers'],['Rating vs schedule','Rating vs schedule'],
+  ['Contender zone','Contender zone'],['Heat index','Heat index'],
+  ['Efficiency','Efficiency vs net points per success','Efficiency per 100 possessions'],['Pace','Pace'],['Play calling','Play calling'],
+  ['Schedules','Toughest schedules'],['Defense','Defense against a real zero','Shooting defense & turnovers'],
+  ['Luck','Luck chart','Luck'],['Close games','Close games'],['Poll vs rating','Poll vs rating']
+];
+function rsJumpKey(t){return String(t).replace(/&amp;/g,'&').trim().toLowerCase()}
+function rsJumpLinks(html){
+  const shown=new Set([...html.matchAll(/<h3 class="rsTitle">(.*?)<\/h3>/g)].flatMap(m=>[m[1],...[...m[1].matchAll(/<span[^>]*>(.*?)<\/span>/g)].map(x=>x[1])]).map(rsJumpKey));
+  const links=RS_JUMPS.map(([label,...titles],i)=>titles.some(t=>shown.has(rsJumpKey(t)))?`<button type="button" onclick="rsJump(${i})">${esc(label)}</button>`:'').join('');
+  return links?`<nav class="rsJumps" aria-label="Jump to a Research section">${links}</nav>`:'';
+}
+function rsJump(i){
+  // On phones a group panel stands in for its chart, so only visible titles count.
+  const want=RS_JUMPS[i].slice(1).map(rsJumpKey);
+  const title=[...document.querySelectorAll('#view-news .rsTitle')].find(h=>h.getClientRects().length&&want.includes(rsJumpKey(h.innerText)));
+  if(!title)return;
+  (title.closest('.rsBlock')||title).scrollIntoView({block:'start',behavior:prefersReducedMotion()?'auto':'smooth'});
+  title.tabIndex=-1;title.focus({preventScroll:true});
+}
 function collegeResearchModules(){
   if(!['NCAAF','NCAAM'].includes(String(DATA?.comp_key||'').toUpperCase()))return '';
   // A new Research page replaces the old one, and the stored rows with it.
@@ -2577,5 +2600,5 @@ function collegeResearchModules(){
   ].filter(([,body])=>body).map(([label,body],i)=>rsPart(String(i+1).padStart(2,'0'),label,body)).join('');
   if(!parts)return '';
   return `<section class="collegeResearch" aria-label="College research">`
-    +`<div class="rsLegend2">${rsTeamFilterBar(football)}${rsMethodology(football)}</div>${parts}</section>`;
+    +`<div class="rsLegend2">${rsTeamFilterBar(football)}${rsMethodology(football)}</div>${rsJumpLinks(parts)}${parts}</section>`;
 }

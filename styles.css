@@ -5106,6 +5106,12 @@ nav.srOnly:focus-within a{color:var(--text)}
 .view#view-news .rsTeamFilter{margin:0}
 .view#view-news .rsTeamFilter .rsFilterConf{height:28px;min-height:28px;width:190px;padding:0 12px;border-radius:999px;letter-spacing:0;font-weight:var(--fw-bold)}
 .view#view-news .rsLegend2+.rsPart{margin-top:0}
+/* Research quick links: plain text, quieter than the filters above them. */
+.rsJumps{display:flex;flex-wrap:wrap;gap:0 18px;margin:-12px 0 16px}
+.rsJumps button{min-height:28px;padding:0;border:0;background:none;color:var(--muted);font:var(--fs-sm)/1.4 var(--sans);cursor:pointer}
+.rsJumps button:hover{color:var(--text);text-decoration:underline;text-underline-offset:4px}
+.view#view-news .rsJumps+.rsPart{margin-top:0}
+#view-news .rsBlock{scroll-margin-top:16px}
 /* Power rating: the top 25, then a button. No scrolling box inside the page. */
 .powerTable:not(.showAll) tbody tr:nth-child(n+26){display:none}
 .view .powerMore{width:calc(100% - 24px);margin:12px}
