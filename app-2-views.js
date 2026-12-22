@@ -1148,20 +1148,23 @@ function rsMoreBtn(total,label,title){
 // team's row -- ~1,400 hidden rows and 740KB of the Research page's 1.4MB --
 // only for "View all" to copy them. The rows past the preview are now kept as
 // markup and only parsed when that window opens. rsDeferredList() returns the
-// preview rows plus a data-rs-more key on the list that holds the rest.
+// preview rows plus a data-rs-more key on the list that holds the rest. Given
+// a render function, `rows` are plain records and the rest are not even turned
+// into markup until they are asked for (rsDeferredHTML).
 const RS_DEFERRED_ROWS=new Map();let RS_DEFERRED_SEQ=0;
-function rsDeferredList(rows,shown){
-  if(rows.length<=shown)return {attr:'',html:rows.join('')};
-  const key='rs'+(++RS_DEFERRED_SEQ);RS_DEFERRED_ROWS.set(key,rows.slice(shown).join(''));
-  return {attr:` data-rs-more="${key}"`,html:rows.slice(0,shown).join('')};
+function rsDeferredList(rows,shown,render=x=>x){
+  if(rows.length<=shown)return {attr:'',html:rows.map((x,i)=>render(x,i)).join('')};
+  const key='rs'+(++RS_DEFERRED_SEQ);RS_DEFERRED_ROWS.set(key,()=>rows.slice(shown).map((x,i)=>render(x,i+shown)).join(''));
+  return {attr:` data-rs-more="${key}"`,html:rows.slice(0,shown).map((x,i)=>render(x,i)).join('')};
 }
+function rsDeferredHTML(key){return RS_DEFERRED_ROWS.get(key)?.()||''}
 function rsOpenAll(btn){
   const box=btn.closest('.rsExpandable');if(!box)return;
   const title=btn.dataset.title||'All';
   const body=document.createElement('div');
   box.querySelectorAll(':scope > .rsSchedHead, :scope > .rsConfHead, :scope > .rsScrollX, :scope > ul, :scope > ol').forEach(el=>{
     const c=el.cloneNode(true);
-    [c,...c.querySelectorAll('[data-rs-more]')].filter(list=>list.dataset?.rsMore).forEach(list=>{list.insertAdjacentHTML('beforeend',RS_DEFERRED_ROWS.get(list.dataset.rsMore)||'');list.removeAttribute('data-rs-more')});
+    [c,...c.querySelectorAll('[data-rs-more]')].filter(list=>list.dataset?.rsMore).forEach(list=>{list.insertAdjacentHTML('beforeend',rsDeferredHTML(list.dataset.rsMore));list.removeAttribute('data-rs-more')});
     c.querySelectorAll('.rsExtra').forEach(x=>x.classList.remove('rsExtra'));body.appendChild(c);
   });
   rsShowDialog(title,[...body.childNodes],btn);
@@ -1893,14 +1896,21 @@ function rsLogoToggle(all){
 function rsLogoNote(key,all){
   return all?'Badges: every team':key==='all'?'Badges: top 10 · tap a corner to zoom in':'Badges: top 40 in this corner';
 }
+// Wide for desktop, mid for tablets, tall for phones: the same limits as the
+// stylesheet. Only the size on screen is drawn; crossing a limit redraws.
+const RS_TALL=matchMedia('(max-width:600px)'),RS_WIDE=matchMedia('(min-width:1280.02px)');
+function rsChartsResize(){
+  document.querySelectorAll('.rsZoomBlock').forEach(b=>{const plot=b.querySelector('.rsPlot');if(plot)rsZoomSet(plot,b.dataset.zoom||'all')});
+}
+RS_TALL.addEventListener?.('change',rsChartsResize);RS_WIDE.addEventListener?.('change',rsChartsResize);
 function rsZoomCharts(c,key){
-  // Wide for desktop, mid for tablets, tall for phones (CSS shows one). The
-  // full chart leaves a strip above the plot for the top two corner labels.
+  // The full chart leaves a strip above the plot for the top two corner labels.
   const pt=key==='all'?30:16;
   // A crowded corner (basketball) gets more height so its logos can spread.
   const big=key!=='all'&&(c.zoomSet?c.zoomSet(key):c.pts.filter(p=>{const hi=p.y>=c.my,r=p.x>=c.mx;return key==='e'?hi&&r:key==='s'?hi&&!r:key==='t'?!hi&&r:!hi&&!r})).length>40?1.3:1;
-  return rsZoomDraw(c,key,1000,Math.round((440+pt-16)*big),56,16,pt,44,'rsWide')+rsZoomDraw(c,key,640,Math.round((380+pt-16)*big),52,14,pt,44,'rsMid')
-    +rsZoomDraw(c,key,340,Math.round(((key==='all'?380:420)+pt-16)*big),38,14,pt,40,'rsTall');
+  if(RS_WIDE.matches)return rsZoomDraw(c,key,1000,Math.round((440+pt-16)*big),56,16,pt,44,'rsWide');
+  if(!RS_TALL.matches)return rsZoomDraw(c,key,640,Math.round((380+pt-16)*big),52,14,pt,44,'rsMid');
+  return rsZoomDraw(c,key,340,Math.round(((key==='all'?380:420)+pt-16)*big),38,14,pt,40,'rsTall');
 }
 function rsZoomDraw(c,key,W,H,PL,PR,PT,PB,cls){
   const inGroup=(p,g)=>{const hi=p.y>=c.my,right=p.x>=c.mx;
@@ -1990,7 +2000,7 @@ function rsZoomSet(el,key){
   block.dataset.zoom=key;
   c.allLogos=block.dataset.allLogos==='1';
   block.querySelector('.rsPlot').innerHTML=rsZoomCharts(c,key);
-  const n=key==='all'?0:block.querySelectorAll('.rsTall [data-team]').length;
+  const n=key==='all'?0:block.querySelectorAll('.rsPlot svg [data-team]').length;
   block.querySelector('.rsZoomHead').innerHTML=key==='all'?''
     :`<button type="button" class="rsZoomBack" onclick="rsZoomSet(this,'all')">‹ All teams</button><span>${esc(c.groups[key])} · ${n} teams${n>40&&!c.allLogos?' · logos for the top 40, dots for the rest':''}</span>`;
   const toggle=block.querySelector('.rsLogoToggle');
@@ -2008,10 +2018,14 @@ function rsZoomSet(el,key){
 function rsQuadTabs(key,groups,colA,colB,show=7){
   const first=groups.findIndex(g=>g.rows.length);if(first<0)return '';
   const tabs=groups.map((g,i)=>`<button type="button" class="rsQuadTab" aria-pressed="${i===first}" data-g="${i}" title="${esc(g.what)}" onclick="rsQuadPick(this)"><span>${esc(g.label)}</span><b>${g.rows.length}</b></button>`).join('');
+  // Only the open tab's preview is built; the others wait for rsQuadPick and
+  // the full lists for "Show all".
   const panes=groups.map((g,i)=>{
-    const li=g.rows.map((r,n)=>`<li class="${n>=show?'rsQuadMoreRow':''}"><span class="rsQuadN">${n+1}</span><span class="rsLogoName">${typeof teamMark==='function'?teamMark(r.name):''}${esc(rsShortName(r.name))}${r.rank&&r.rank<=25?`<i class="rsQuadRank">#${esc(r.rank)}</i>`:''}</span><span class="rsNum">${r.a}</span><span class="rsNum rsMuted">${r.b}</span></li>`).join('');
+    const row=(r,n)=>`<li><span class="rsQuadN">${n+1}</span><span class="rsLogoName">${typeof teamMark==='function'?teamMark(r.name):''}${esc(rsShortName(r.name))}${r.rank&&r.rank<=25?`<i class="rsQuadRank">#${esc(r.rank)}</i>`:''}</span><span class="rsNum">${r.a}</span><span class="rsNum rsMuted">${r.b}</span></li>`;
+    const list=i===first?rsDeferredList(g.rows,show,row):{attr:'',html:''};
+    if(i!==first){const key='rs'+(++RS_DEFERRED_SEQ);RS_DEFERRED_ROWS.set(key,()=>rsDeferredList(g.rows,show,row));list.attr=` data-rs-pane="${key}"`}
     const more=g.rows.length>show?`<button type="button" class="rsQuadMore" aria-haspopup="dialog" data-title="${esc(g.label)}" onclick="rsQuadOpenAll(this)">Show all ${g.rows.length} <span aria-hidden="true">→</span></button>`:'';
-    return `<div class="rsQuadPane" data-g="${i}"${i===first?'':' hidden'}><div class="rsQuadHead"><span>#</span><span>Team</span><span>${esc(colA)}</span><span>${esc(colB)}</span></div><ol class="rsQuadList">${li}</ol>${more}</div>`;
+    return `<div class="rsQuadPane" data-g="${i}"${i===first?'':' hidden'}><div class="rsQuadHead"><span>#</span><span>Team</span><span>${esc(colA)}</span><span>${esc(colB)}</span></div><ol class="rsQuadList"${list.attr}>${list.html}</ol>${more}</div>`;
   }).join('');
   return `<div class="rsQuad" data-key="${esc(key)}"><div class="rsQuadTabs" role="group" aria-label="Team groups">${tabs}</div>${panes}</div>`;
 }
@@ -2037,13 +2051,18 @@ function rsPlotFilterSet(el,f){
 function rsQuadOpenAll(btn){
   const pane=btn.closest('.rsQuadPane'),block=btn.closest('.rsBlock');
   const head=pane.querySelector('.rsQuadHead').cloneNode(true),list=pane.querySelector('.rsQuadList').cloneNode(true);
-  list.querySelectorAll('.rsQuadMoreRow').forEach(li=>li.classList.remove('rsQuadMoreRow'));
+  if(list.dataset.rsMore)list.insertAdjacentHTML('beforeend',rsDeferredHTML(list.dataset.rsMore));
   const section=block?.querySelector('.rsTitle')?.textContent||'Teams';
   rsShowDialog(`${section} · ${btn.dataset.title}`,[head,list],btn);
 }
 function rsQuadPick(btn){
   const box=btn.closest('.rsQuad');const g=btn.dataset.g;
   box.querySelectorAll('.rsQuadTab').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  const list=box.querySelector(`.rsQuadPane[data-g="${g}"] .rsQuadList[data-rs-pane]`);
+  if(list){
+    const built=RS_DEFERRED_ROWS.get(list.dataset.rsPane)();
+    list.outerHTML=`<ol class="rsQuadList"${built.attr}>${built.html}</ol>`;
+  }
   box.querySelectorAll('.rsQuadPane').forEach(p=>{p.hidden=p.dataset.g!==g});
 }
 // Rows in one quadrant, deepest first: distance past both medians, each axis
@@ -2208,13 +2227,14 @@ function rsSchedules(){
   const D=rsSchedulesData();if(!D)return '';
   const {hoops,top}=D;
   const shown=hoops?8:6;
-  const row=(r,i)=>`<li class="rsSchedRow${i>=shown?' rsExtra':''}"><span class="rsRank">${i+1}</span>`
+  const row=(r,i)=>`<li class="rsSchedRow"><span class="rsRank">${i+1}</span>`
     +`<span class="rsSchedTeam">${typeof teamMark==='function'?teamMark(r.name):''}<b>${esc(rsShortName(r.name))}</b></span>`
     +`<span class="rsNum rsMuted" title="${hoops?'Completed games':'Power rating rank'}"><b>${hoops?r.games:'#'+r.rank}</b></span>`
     +`<span class="rsNum"><b>${Number(r.sos).toFixed(2)}</b></span></li>`;
+  const list=rsDeferredList(top,shown,row);
   return `<section class="rsBlock rsExpandable rsSpan5 rsSchedulesPanel${shown===8?' rsSchedulesBasketball':''}">${rsTop('Toughest schedules',hoops?'current':'blend',rsTeamFilterOn()?rsTeamFilterLabel():hoops?'Top 40 · games since Nov 1':'Power top 40 only','','schedules')}`
     +`<div class="rsSchedHead"><span></span><span>Team</span><span>${hoops?'Games':'Power rk'}</span><span title="${hoops?'Average opponent rating fitted from current-season scoring margins, shrunk toward zero for small samples':'Strength of schedule'}">SoS</span></div>`
-    +`<ol class="rsSched">${top.map(row).join('')}</ol>`
+    +`<ol class="rsSched"${list.attr}>${list.html}</ol>`
     +(top.length>shown?rsMoreBtn(top.length,'View all',hoops?'Toughest schedules · current season':'Toughest schedules · power rating top 40'):'')+`</section>`;
 }
 /* Results vs reality: five reads built only from this season's final scores
@@ -2288,11 +2308,12 @@ function rsResumeDataAll(){
 // Every rated team: all of Division I in basketball, all of FBS in football.
 function rsResumePool(D){return D.teams}
 function rsResumeList(cls,head,rows,shown,more){
-  return `<div class="rsSchedHead${cls}">${head.map(h=>`<span${h[1]?` title="${esc(h[1])}"`:''}>${esc(h[0])}</span>`).join('')}</div>`
-    +`<ol class="rsSched">${rows.map((cells,i)=>`<li class="rsSchedRow${cls}${i>=shown?' rsExtra':''}"><span class="rsRank">${cells.rank??i+1}</span>`
+  const list=rsDeferredList(rows,shown,(cells,i)=>`<li class="rsSchedRow${cls}"><span class="rsRank">${cells.rank??i+1}</span>`
       +`<span class="rsSchedTeam">${typeof teamMark==='function'?teamMark(cells.name):''}<b>${esc(rsShortName(cells.name))}</b></span>`
       +(cells.bar?`<i class="rsBar${cells.bar.bad?' rsBarLoss':''}" aria-hidden="true"><b style="width:${Math.max(3,Math.round(cells.bar.frac*100))}%"></b></i>`:'')
-      +cells.nums.map(n=>`<span class="rsNum${n[1]?' rsMuted':''}"><b>${n[0]}</b></span>`).join('')+`</li>`).join('')}</ol>`
+      +cells.nums.map(n=>`<span class="rsNum${n[1]?' rsMuted':''}"><b>${n[0]}</b></span>`).join('')+`</li>`);
+  return `<div class="rsSchedHead${cls}">${head.map(h=>`<span${h[1]?` title="${esc(h[1])}"`:''}>${esc(h[0])}</span>`).join('')}</div>`
+    +`<ol class="rsSched"${list.attr}>${list.html}</ol>`
     +(rows.length>shown?rsMoreBtn(rows.length,'View all',more):'');
 }
 const rsResumeSummary=pairs=>`<dl class="rsSummary">${pairs.filter(p=>p[1]).map(([dt,dd,title])=>`<div${title?` title="${esc(title)}"`:''}><dt>${esc(dt)}</dt><dd>${esc(rsShortName(dd))}</dd></div>`).join('')}</dl>`;

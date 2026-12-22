@@ -3120,7 +3120,6 @@ body{font-variant-numeric:tabular-nums}
 .rsQuadHead span:nth-child(n+3){text-align:right}
 .rsQuadList{list-style:none;margin:0;padding:0}
 .rsQuadList li{padding:7px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
-.rsQuadList li.rsQuadMoreRow{display:none}
 .rsQuadN{color:var(--faint);font-variant-numeric:tabular-nums}
 .rsQuadRank{margin-left:6px;font-style:normal;font-size:var(--fs-2xs);font-weight:var(--fw-bold);color:var(--signal)}
 .rsQuadMore{margin-top:10px;width:100%;min-height:40px;border:1px solid var(--line2);border-radius:8px;background:transparent;color:var(--signal);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-semibold);cursor:pointer}
@@ -3540,7 +3539,7 @@ a.lnGo{text-decoration:none}
 #view-news .rsBlock .rsQuad{display:flex;flex-direction:column;flex:1}
 #view-news .rsQuadPane:not([hidden]){display:flex;flex-direction:column;flex:1}
 #view-news .rsQuadList{display:flex;flex-direction:column;flex:1}
-#view-news .rsQuadList>li:not(.rsQuadMoreRow){flex:1}
+#view-news .rsQuadList>li{flex:1}
 #view-news .rsBlock:has(.rsConfRow) .rsScrollX{display:flex;flex-direction:column;flex:1}
 /* Toughest schedules: rows stretch so the button ends level with Conference landscape. */
 #view-news .rsBlock:has(.rsSchedRow){display:flex;flex-direction:column}
@@ -5086,3 +5085,5 @@ nav.srOnly:focus-within a{color:var(--text)}
 .scHeroCard>small{font-size:var(--fs-base);line-height:1.35}
 /* Phones: one-word names such as Manhattanville reached the kickoff time. */
 @media(max-width:400px){.fixture .tname .teamNameText{font-size:var(--fs-sm)}}
+/* Numbered section dividers: read as a break in the page, not a caption (1222Y). */
+:is(#view-score,#view-news,#view-teams) .rsPartHead{font-size:var(--fs-xl);line-height:1.2;gap:12px;padding-bottom:12px;border-bottom:2px solid var(--line2)}

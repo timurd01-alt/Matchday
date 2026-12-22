@@ -69,6 +69,20 @@ class DesignFixesTests(unittest.TestCase):
         panels = read("app-3-panels.js")
         self.assertEqual(panels.count("v==='matches'&&kickoffSince(VIEW_STAMPS[v]?.at)"), 2)
 
+    def test_research_builds_only_what_is_on_screen(self):
+        # 86% of the page was hidden rows, closed tabs and charts drawn at two
+        # sizes nobody was looking at (22,000 elements, now under 5,000).
+        views = read("app-2-views.js")
+        charts = views[views.index("function rsZoomCharts("):views.index("function rsZoomDraw(")]
+        self.assertEqual(charts.count("return rsZoomDraw("), 3)
+        self.assertNotIn("+rsZoomDraw(", charts)
+        # The same limits as the stylesheet, or the drawn size would be hidden.
+        self.assertIn("matchMedia('(max-width:600px)')", views)
+        self.assertIn("@media(min-width:601px) and (max-width:1280px){.rsWide{display:none}", read("styles.css"))
+        for name in ("rsResumeList", "rsSchedules", "rsQuadTabs"):
+            body = views[views.index(f"function {name}("):]
+            self.assertIn("rsDeferredList(", body[:body.index("\nfunction ", 10)], name)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -62,7 +62,7 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertIn("function rsFitLongshots()", views)
         self.assertIn("cards.forEach((c,i)=>c.classList.toggle('rsExtra',i>=8));", views)
         self.assertIn("new ResizeObserver(", views)
-        self.assertIn("requestAnimationFrame(rsFitLongshots)", panels)
+        self.assertIn("const fit=()=>{rsFitLongshots();rsFitChartRows()};\n    requestAnimationFrame(()=>{fit();", panels)
 
     def test_card_time_does_not_depend_on_a_comma(self):
         # 1206E: Safari writes "Tue, Dec 15 at 8:00 PM", so taking the text after

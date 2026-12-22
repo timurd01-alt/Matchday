@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222Y",
+  "tag": "Speed",
+  "title": "A lighter Research page and clearer section dividers",
+  "items": [
+   "Research now builds only what is on screen, about a fifth of what it built before. Full lists, other tabs and other chart sizes are built when you open them.",
+   "The numbered section headings on Research, Scorecard and team pages are larger, with a stronger line."
+  ]
+ },
+ {
   "date": "Build 1222X",
   "tag": "Design",
   "title": "Simpler faces in the Lounge",

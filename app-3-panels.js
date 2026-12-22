@@ -1582,8 +1582,12 @@ renderNews=function(){
   host.insertAdjacentHTML('afterbegin',`<div class="vhead">Research</div>
     ${collegeAnalysis}`);
   // Longshots that won fills its row once the page has laid out (1207A).
-  if(collegeAnalysis&&typeof rsFitLongshots==='function'){requestAnimationFrame(rsFitLongshots);document.fonts?.ready?.then(rsFitLongshots)}
-  if(collegeAnalysis&&typeof rsFitChartRows==='function'){requestAnimationFrame(rsFitChartRows);document.fonts?.ready?.then(rsFitChartRows)}
+  // Once, on the next frame, and again only if fonts were still arriving:
+  // reading document.fonts.ready here laid the whole page out mid-build.
+  if(collegeAnalysis&&typeof rsFitLongshots==='function'){
+    const fit=()=>{rsFitLongshots();rsFitChartRows()};
+    requestAnimationFrame(()=>{fit();if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(fit)});
+  }
 }
 
 
