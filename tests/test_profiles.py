@@ -390,6 +390,12 @@ const rows=[{home:'Texas A&M',away:'Texas',pick:'a',result:'a'},{home:'Texas A&M
   {home:'Texas A&M',away:'Auburn',pick:'h',result:null},{home:'Ohio State',away:'Michigan',pick:'h',result:'h'}];
 assert.deepEqual(p.rivalRecord(rows,'texas a&m'),{graded:2,hits:1});
 assert.equal(p.rivalRecord(rows,null),null);
+// A profile stores the full name, a pick the short one (1223H).
+assert.deepEqual(p.rivalRecord(rows,'Texas A&M Aggies'),{graded:2,hits:1});
+assert.deepEqual(p.rivalRecord(rows,'Texas Longhorns'),{graded:1,hits:1});
+assert.ok(p.isTeam('Michigan State Spartans','Michigan State'));assert.ok(!p.isTeam('Michigan State Spartans','Michigan'));
+assert.ok(!p.isTeam('Purdue Fort Wayne Mastodons','Purdue'));assert.ok(!p.isTeam('Texas A&M-Corpus Christi Islanders','Texas'));assert.ok(!p.isTeam('Miami (OH) RedHawks','Miami'));assert.ok(!p.isTeam('',''));
+assert.equal(p.fanDna(rows,'Ohio State Buckeyes').team.backed,1);
 // A pinned pick shows its side only once the game has kicked off.
 const row={comp:'ncaaf',pick:'h',result:null,kickoff:2000,home:'Texas',away:'Texas A&M'};
 assert.deepEqual(p.pinnedPickView(row,1000),{comp:'ncaaf',home:'Texas',away:'Texas A&M',kickoff:2000,hidden:true});

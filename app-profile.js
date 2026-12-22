@@ -399,6 +399,7 @@ function profilePickLine(x){
 // only, each with at least three players on it (crowdCalls in api/_profiles.js).
 function caseCalls(st,mine){
   const c=st.calls;
+  if(!c&&!mine)return '';
   const tile=(label,x,good)=>x?`<div class="profCall ${good?'good':'bad'}"><span>${label}</span><b>${profilePickLine(x)}</b><em>${good?`Only ${x.share}% of ${x.pickers} players picked it`:`${100-x.share}% of ${x.pickers} players got it right`}</em></div>`
     :`<div class="profCall"><span>${label}</span><p class="profEmpty">${good?'No right pick against the crowd yet.':'No miss against the crowd yet.'}</p></div>`;
   const body=c?`<div class="profCalls">${tile('Best pick',c.best,true)}${tile('Worst miss',c.worst,false)}</div>`
@@ -486,7 +487,7 @@ function caseSeason(st){
     // The season's weeks still to come show as open squares, so the strip
     // reads as a whole season from its first week (the mockup's dashed square).
     const total=Math.max(d.weeks.length+1,d.comp==='ncaam'?19:16);
-    const squares=d.weeks.map((x,j)=>`<button type="button" class="profWk ${tone(x)}${j===open?' on':''}" aria-pressed="${j===open}" title="Week of ${esc(profileWeekDay(x.start))}: ${x.hits} of ${x.graded} right" aria-label="Week of ${esc(profileWeekDay(x.start))}: ${x.hits} of ${x.graded} right" onclick="PROFILE_DIARY_WEEK=PROFILE_DIARY_WEEK===${j}?-1:${j};PROFILE_DIARY_ALL=false;renderProfile(true)"></button>`).join('')
+    const squares=d.weeks.map((x,j)=>`<button type="button" class="profWk ${tone(x)}${j===open?' on':''}" aria-pressed="${j===open}" title="Week of ${esc(profileWeekDay(x.start))}: ${x.hits} of ${x.graded} right" aria-label="Week of ${esc(profileWeekDay(x.start))}: ${x.hits} of ${x.graded} right" onclick="PROFILE_DIARY_WEEK=PROFILE_DIARY_WEEK===${j}?-1:${j};PROFILE_DIARY_ALL=false;renderProfile(true)"><b>${x.hits}–${x.graded-x.hits}</b></button>`).join('')
       +'<i class="profWk u" aria-hidden="true"></i>'.repeat(total-d.weeks.length);
     strip=`<div class="profWeeks" style="--n:${total};--half:${Math.ceil(total/2)}">${squares}</div>`;
     if(open>=0){const w=d.weeks[open],all=w.picks||[],cap=PROFILE_DIARY_ALL?all.length:6;
@@ -494,7 +495,10 @@ function caseSeason(st){
       week=`<div class="profWkHead"><span>Week of ${esc(profileWeekDay(w.start))}</span><b>${w.hits} of ${w.graded} right</b></div><ul class="profWkList">${picks}</ul>${all.length>6?`<button type="button" class="profMore" onclick="PROFILE_DIARY_ALL=!PROFILE_DIARY_ALL;renderProfile(true)">${PROFILE_DIARY_ALL?'Show fewer':`Show all ${all.length}`}</button>`:''}`;}
   } else if(meta) strip=`<div class="profSeasonMeta"><span>${meta}</span></div>`;
   const body=st.graded||st.picks?`${strip}${week}`:'<p class="profEmpty">No picks yet. Make some in Pick \'Em and your season shows here.</p>';
-  return `<section class="profCase season"><div class="profCaseHead"><h3>${esc(d&&d.weeks?.length?`${profileSeasonLabel(d.comp,d.season)} season`:'This season')}</h3><span>${profileRecord(st)} · <b class="win">${profilePct(st.hits,st.graded)}</b></span></div><div class="profCaseBody">${body}</div></section>`;
+  // The strip is one sport's season, so the record beside it is that season's
+  // too, not both sports together (1223H).
+  const has=d&&d.weeks?.length,own=has?(st.career||[]).find(x=>x.comp===d.comp&&x.season===d.season)||st.bySport?.[d.comp]||st:st;
+  return `<section class="profCase season"><div class="profCaseHead"><h3>${esc(has?`${profileSeasonLabel(d.comp,d.season)} ${(PROFILE_SPORT_NAMES[d.comp]||'').toLowerCase()} season`:'This season')}</h3><span>${profileRecord(own)} · <b class="win">${profilePct(own.hits,own.graded)}</b></span></div><div class="profCaseBody">${body}</div></section>`;
 }
 function caseRivalry(p,st,mine){
   if(!p.rival)return profileCase('Rivalry',`<p class="profEmpty">${mine?'Pick a rival in Edit profile.':'No rival yet.'}</p>`,'rivalry');
@@ -635,8 +639,10 @@ function renderProfile(fromFetch){
       if(b){b.used=true;cases+=`<div class="profPair">${a.html}${b.html}</div>`}
       else cases+=a.html;
     }
+    // A visitor never sees an empty Pinned pick; the Trophy case takes the row.
+    const pinned=mine||(st.potw?.home&&st.potw?.away)?casePinned(p,st,mine):'',trophies=caseBadges(st);
     h+=`<div class="profBody">${caseDna(p,st,mine)}
-      <div class="profFanGrid"><div class="profFanCol">${casePinned(p,st,mine)}</div><div class="profFanCol">${caseBadges(st)}</div></div>
+      ${pinned&&trophies?`<div class="profFanGrid"><div class="profFanCol">${pinned}</div><div class="profFanCol">${trophies}</div></div>`:pinned+trophies}
       ${caseSeason(st)}
       ${cases}</div>`;
   }

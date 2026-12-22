@@ -555,11 +555,25 @@ function postseason(comp, et) {
 }
 
 const teamKey = name => String(name || "").trim().toLowerCase();
+// A profile stores a team in full ("Michigan State Spartans"); a pick stores
+// the slate's short name ("Michigan State"). They match when all that is left
+// over is the mascot, so "Michigan" never claims a Michigan State game.
+const SCHOOL_WORDS = new Set(["state", "st", "st.", "tech", "a&m", "a&t", "southern", "northern", "eastern", "western", "central",
+  "christian", "baptist", "poly", "international", "city", "valley", "methodist", "wesleyan", "lutheran", "gulf", "coast",
+  "southeastern", "southwestern", "northeastern", "northwestern", "upstate", "mountain", "atlantic", "college", "university", "military",
+  "fort", "new", "miss", "illinois", "indiana", "utah"]);
+export function isTeam(full, name) {
+  const a = teamKey(full), b = teamKey(name);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (!a.startsWith(`${b} `)) return false;
+  const next = a.slice(b.length + 1).split(" ")[0];
+  return !next.startsWith("(") && !next.startsWith("a&m-") && !SCHOOL_WORDS.has(next);
+}
 
 // What the badge rules need from a player's picks, oldest first. Only graded
 // picks count. A pick row is {comp, pick, result, kickoff, home, away}.
 export function pickFacts(rows, favoriteTeam) {
-  const fav = teamKey(favoriteTeam);
   const weeks = { ncaaf: new Map(), ncaam: new Map() };
   const hoopsDays = new Map();
   const teamSeasons = new Map();
@@ -575,12 +589,12 @@ export function pickFacts(rows, favoriteTeam) {
       const day = hoopsDays.get(et.date) || { graded: 0, hits: 0 };
       day.graded += 1; if (hit) day.hits += 1; hoopsDays.set(et.date, day);
     }
-    const home = teamKey(row.home), away = teamKey(row.away);
-    if (fav && (home === fav || away === fav)) {
+    const home = isTeam(favoriteTeam, row.home), away = isTeam(favoriteTeam, row.away);
+    if (home || away) {
       facts.teamGraded += 1;
       const key = `${row.comp}:${et.season}`;
       teamSeasons.set(key, (teamSeasons.get(key) || 0) + 1);
-      const against = (home === fav && row.pick === "a") || (away === fav && row.pick === "h");
+      const against = (home && row.pick === "a") || (away && row.pick === "h");
       if (against && hit) facts.againstTeamHit = true;
     }
   }
@@ -715,11 +729,10 @@ export async function storeMissingBadges(db, cfp, limit = 25) {
 
 // The player's graded record on games their rival played in.
 export function rivalRecord(rows, rivalTeam) {
-  const key = teamKey(rivalTeam);
-  if (!key) return null;
+  if (!teamKey(rivalTeam)) return null;
   let graded = 0, hits = 0;
   for (const row of rows) {
-    if (!row.result || (teamKey(row.home) !== key && teamKey(row.away) !== key)) continue;
+    if (!row.result || (!isTeam(rivalTeam, row.home) && !isTeam(rivalTeam, row.away))) continue;
     graded += 1; if (row.result === row.pick) hits += 1;
   }
   return { graded, hits };
@@ -817,9 +830,9 @@ export function fanDna(rows, favoriteTeam, crowd = []) {
       const t = byTeam.get(key) || { team: name, graded: 0, hits: 0 };
       t.graded += 1; if (hit) t.hits += 1; byTeam.set(key, t);
     }
-    if (fav && (teamKey(row.home) === fav || teamKey(row.away) === fav)) {
+    if (isTeam(favoriteTeam, row.home) || isTeam(favoriteTeam, row.away)) {
       team.games += 1;
-      if (teamKey(pickedTeam(row)) === fav) team.backed += 1;
+      if (isTeam(favoriteTeam, pickedTeam(row))) team.backed += 1;
       if (hit) team.hits += 1;
     }
   }
@@ -942,11 +955,10 @@ export function seasonDiary(rows) {
 
 // The latest graded pick on a game the rival played.
 export function rivalLastGame(rows, rivalTeam) {
-  const key = teamKey(rivalTeam);
-  if (!key) return null;
+  if (!teamKey(rivalTeam)) return null;
   let last = null;
   for (const row of rows) {
-    if (!row.result || (teamKey(row.home) !== key && teamKey(row.away) !== key)) continue;
+    if (!row.result || (!isTeam(rivalTeam, row.home) && !isTeam(rivalTeam, row.away))) continue;
     if (!last || Number(row.kickoff) > Number(last.kickoff)) last = row;
   }
   return last ? { home: last.home, away: last.away, pick: last.pick, result: last.result, kickoff: Number(last.kickoff) || 0 } : null;

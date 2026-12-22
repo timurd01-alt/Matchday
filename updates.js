@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223H",
+  "tag": "Fix",
+  "title": "Profile fixes",
+  "items": [
+   "Your team's full name now fits on your card and is easier to read.",
+   "Fan DNA, Rivalry and team badges now count picks on your team's games.",
+   "The season box shows that sport's record, with each week's record in its square.",
+   "Visitors no longer see an empty Pinned pick or Best pick box."
+  ]
+ },
+ {
   "date": "Build 1223G",
   "tag": "New",
   "title": "Swearing censor on or off, and an easier way to cancel",

@@ -475,7 +475,7 @@ button.profBadge{font:inherit;cursor:pointer}
 .profTopCard{--tc:var(--signal);position:relative;width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:12px;padding:16px 16px 16px 18px;border:0;border-radius:10px;cursor:pointer;color:inherit;text-align:left;overflow:hidden;
   background:linear-gradient(100deg,color-mix(in srgb,var(--tc) 30%,transparent),rgba(255,255,255,.03) 70%)}
 .profTopCard::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--tc)}
-.profTopRank{font:800 var(--fs-2xl)/1 var(--display,var(--mono));color:var(--tc);min-width:1ch;text-align:center;filter:brightness(1.6) saturate(.9)}
+.profTopRank{font:800 var(--fs-2xl)/1 var(--display,var(--mono));color:#fff;min-width:1ch;text-align:center;}
 .profTopCard .profTopMark{width:40px;height:40px;flex:none}
 .profTopCard b{font-size:var(--fs-md);font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .profTopCard:hover b,.profTopCard:focus-visible b{color:var(--signal)}
@@ -503,7 +503,10 @@ button.profBadge{font:inherit;cursor:pointer}
    level plate whose shape and colour follow the class year. */
 .profCard{position:relative;overflow:hidden;border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:clamp(16px,2vw,26px);align-items:center;
   background:linear-gradient(110deg,color-mix(in srgb,var(--card,#b4d62c) 95%,#fff 5%),color-mix(in srgb,var(--card,#b4d62c) 45%,transparent) 48%,rgba(12,17,24,.92) 74%)}
-.profCard::after{content:attr(data-mark);position:absolute;right:-8px;bottom:-22px;font:var(--fw-bold) clamp(4.5rem,9vw,8.5rem)/1 var(--display);text-transform:uppercase;color:rgba(255,255,255,.04);white-space:nowrap;pointer-events:none}
+/* The team's name stands in the open space of the card, whole and readable
+   (1223H; it used to run under the level box and off the edges). */
+.profCard[data-mark]::after{content:attr(data-mark);order:1;justify-self:stretch;font:var(--fw-bold) clamp(2.4rem,3.6vw,4.2rem)/1 var(--display);text-transform:uppercase;text-align:center;text-wrap:balance;color:rgba(255,255,255,.45);pointer-events:none}
+.profCard .profLevelBox{order:2}
 .profCard>*{position:relative;z-index:1}
 .profCard .profWho{padding-top:0}
 .profSince{margin:6px 0 0;font:var(--fw-bold) var(--fs-2xl)/1.15 var(--display);letter-spacing:.01em}
@@ -869,3 +872,12 @@ button.profBadge{font:inherit;cursor:pointer}
 .profPrivate .profCard{grid-template-columns:auto minmax(0,1fr)}
 .profPrivate .profBio{color:var(--faint)}
 .profPrivacy{position:relative}.profPrivacy input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;margin:0}
+/* 1223H: the name gets its own column on a wide card and a line of its own on
+   a narrow one. */
+@media (min-width:901px){.profCard[data-mark]{grid-template-columns:auto minmax(0,auto) minmax(260px,1fr) auto}}
+@media (max-width:900px){.profCard[data-mark]::after{grid-column:1/-1;order:3;font-size:clamp(1.7rem,7vw,2.6rem)}}
+/* White section titles, as on every other tab (look B, 1223D). */
+.prof .profCase>h3.profCaseHead,.prof .profCase>.profCaseHead h3{font:var(--fw-bold) var(--fs-xl)/1.2 var(--display);letter-spacing:.02em;color:#fff}
+.prof .profCase.badges .profCaseHead h3 b{font:var(--fw-bold) var(--fs-sm)/1.2 var(--mono);letter-spacing:.06em;color:var(--faint)}
+.profCase.season .profWk b{color:#fff;font:var(--fw-bold) var(--fs-lg)/1 var(--mono);letter-spacing:-.03em}
+@container (max-width:760px){.profCase.season .profWk b{font-size:var(--fs-xs)}}
