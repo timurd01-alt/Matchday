@@ -51,6 +51,24 @@ class DesignFixesTests(unittest.TestCase):
         self.assertIn("kickClockHTML(m.kickoff)", score)
         self.assertIn(".kickZone{display:block", read("styles.css"))
 
+    def test_tab_switches_reuse_built_pages(self):
+        # Both of these had quietly switched off (found 2026-12-22): parked
+        # pages kept 10px of padding, so parking fell back to display:none,
+        # and pages were looked up on rail buttons that no longer name them.
+        panels = read("app-3-panels.js")
+        self.assertIn(".view.viewParked{content-visibility:hidden;padding:0!important}", read("styles.css"))
+        need = panels[panels.index("function viewNeedsPrerender("):panels.index("function scheduleViewPrerender(")]
+        self.assertIn("sectionViews(sectionOf(v)).includes(v)", need)
+        self.assertNotIn('.navbtn[data-v="', need)
+        # Each page built ahead must be a sub-tab, or it is never built.
+        ahead = panels.split("const PRERENDER_VIEWS=[")[1].split("]")[0].replace("'", "").split(",")
+        for view in ahead:
+            self.assertRegex(read("index.html"), rf'class="subtab"[^>]*data-v="{view}"')
+
+    def test_games_board_is_rebuilt_once_a_game_kicks_off(self):
+        panels = read("app-3-panels.js")
+        self.assertEqual(panels.count("v==='matches'&&kickoffSince(VIEW_STAMPS[v]?.at)"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

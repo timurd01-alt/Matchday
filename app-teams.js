@@ -626,7 +626,8 @@ function renderTeams(){
   }
   host.innerHTML=row?teamPageHTML(row,table):teamsListHTML(table);
   if(!row)teamsApplyFilter();
-  try{document.title=teamDocTitle()}catch(e){}
+  // Built ahead from another page, it must not rename the tab.
+  if(VIEW==='teams')try{document.title=teamDocTitle()}catch(e){}
 }
 // Shared links and bookmarks name the team (or say Teams), not the home page.
 function teamDocTitle(){

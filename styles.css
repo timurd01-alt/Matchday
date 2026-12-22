@@ -16,8 +16,11 @@ html{font-size:var(--fs-md);-webkit-text-size-adjust:100%}body{height:100vh;over
    coming back to it is cheap; content-visibility:hidden also takes it out of
    rendering, hit-testing, find-in-page and the accessibility tree, exactly as
    display:none did. It has no size, so it takes no space. setView() parks
-   with display:none instead where content-visibility is unsupported. */
-.view.viewParked{content-visibility:hidden}
+   with display:none instead where content-visibility is unsupported. The
+   padding has to go too: the 10px every page has at its top gave parked views
+   a height, which checkParkedViewsCollapse() read as a browser that cannot
+   park, so every switch laid its page out from nothing. */
+.view.viewParked{content-visibility:hidden;padding:0!important}
 /* Conference standings: off-screen tables are not laid out or painted until
    scrolled near. Each table's placeholder height is set where it is built
    (renderGroups in app-3-panels.js). */

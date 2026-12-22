@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222W",
+  "tag": "Speed",
+  "title": "Tabs open faster",
+  "items": [
+   "Switching tabs no longer lays each page out again, so going back to Rankings, Teams or Research is two to three times quicker on computers.",
+   "Pages are prepared in the background again, so the first visit to a tab is quicker too.",
+   "Research no longer rebuilds itself every minute."
+  ]
+ },
+ {
   "date": "Build 1222V",
   "tag": "New",
   "title": "Lounge flags for every conference, and a panel you can hide",

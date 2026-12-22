@@ -1050,14 +1050,20 @@ function tagPageHead(){
 // VIEW_EPOCH, which invalidates every stamp, so a reused view is never behind
 // its inputs.
 // The age limit bounds relative labels ("in 2h", "updated 5m ago"): one
-// minute for the views that count down to kickoff or show news ages, ten for
-// the tables and the bracket, which change only with their data.
+// minute for the views that count down to kickoff, ten for Research, the
+// tables and the bracket, which change only with their data.
 let VIEW_EPOCH=0;const VIEW_STAMPS=Object.create(null);
-const VIEW_REUSE_MS={groups:600000,standings:600000,bracket:600000,score:600000,results:600000,learn:600000};
+const VIEW_REUSE_MS={groups:600000,standings:600000,bracket:600000,score:600000,results:600000,learn:600000,news:600000};
 const VIEW_REUSE_DEFAULT_MS=60000;
 function invalidateViewStamps(){VIEW_EPOCH++}
+// A game leaves the Games board when it kicks off, so a board built before a
+// kickoff that has since passed is never shown again.
+function kickoffSince(at){
+  if(!at)return true;const now=Date.now();
+  return (DATA.matches||[]).some(m=>{const k=kickMs(m);return k>at&&k<=now});
+}
 function viewIsReusable(v){
-  if(v==='pending'||v==='matches')return false;
+  if(v==='pending'||(v==='matches'&&kickoffSince(VIEW_STAMPS[v]?.at)))return false;
   const stamp=VIEW_STAMPS[v],host=document.getElementById('view-'+v);
   return !!(stamp&&host&&host.firstChild&&stamp.epoch===VIEW_EPOCH&&stamp.data===DATA&&stamp.lang===LANG&&stamp.sport===DATA_FILE&&Date.now()-stamp.at<(VIEW_REUSE_MS[v]||VIEW_REUSE_DEFAULT_MS));
 }
@@ -1190,7 +1196,7 @@ function setView(v,options={}){VIEW=safeView(v);v=VIEW;try{document.title=viewDo
 // click -- and even when cheap it held the page half-faded for a third of a
 // second, which read as lag. The owner asked for instant switches.
 function viewIsShowable(v){
-  if(v==='pending'||v==='matches')return false;
+  if(v==='pending'||(v==='matches'&&kickoffSince(VIEW_STAMPS[v]?.at)))return false;
   const stamp=VIEW_STAMPS[v],host=document.getElementById('view-'+v);
   return !!(stamp&&host&&host.firstChild&&stamp.lang===LANG&&stamp.sport===DATA_FILE);
 }
@@ -1209,11 +1215,12 @@ function refreshViewAfterPaint(v){afterPaint(()=>{if(VIEW!==v||viewIsReusable(v)
 // (fitMatchesBoard). Home and the bracket measure throughout their build and
 // are still built on the visit. Each build waits for a fully idle slice of
 // the main thread and is skipped on data-saver connections.
-const PRERENDER_VIEWS=['matches','groups','news','results','score'];let PRERENDER_QUEUED=false;
+const PRERENDER_VIEWS=['matches','groups','news','teams','score','results'];let PRERENDER_QUEUED=false;
 function viewNeedsPrerender(v){
   if(v===VIEW||(v==='standings'&&VIEW==='groups')||(v==='groups'&&VIEW==='standings'))return false;
-  const host=document.getElementById('view-'+v),btn=document.querySelector('.navbtn[data-v="'+v+'"]');
-  if(!host||!btn||btn.style.display==='none')return false;
+  // Pages are listed as sub-tabs; the rail's own buttons name sections. Asking
+  // the rail for a page found none, so nothing was ever built ahead.
+  if(!document.getElementById('view-'+v)||!sectionViews(sectionOf(v)).includes(v))return false;
   const stamp=VIEW_STAMPS[v];return !stamp||stamp.data!==DATA||stamp.lang!==LANG||stamp.sport!==DATA_FILE;
 }
 function scheduleViewPrerender(){
