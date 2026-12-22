@@ -408,7 +408,7 @@ const HEADS={
 const DIG=["111101101101111","010110010010111","111001111100111","111001111001111","101101111001001","111100111001111","111100111101111","111001010010010","111101111101111","111101111001111"];
 const SP=new Map(),SW=36,SH=44,CELL=4,PX=1.6;
 function sprite(p,back,flip,sit,step,e,blink){
- const [c1,c2]=cols(p),L=p.look,style=L.style,sk=SK[L.skin],hr=HR[L.hair],kit=p.staff?'staff':L.kit,ex=L.extra,num=L.num,iris=['#6f7fb0','#7a5230','#4f8a5a'][num%3];
+ const [c1,c2]=cols(p),L=p.look,style=L.style,sk=SK[L.skin],hr=HR[L.hair],kit=p.staff?'staff':L.kit,ex=L.extra,num=L.num;
  const key=[c1,c2,Object.values(L).join(),!!p.tray,!!p.staff,back,flip,sit,step,e,blink].join();let c=SP.get(key);if(c)return c;
  const a=new Array(SW*SH).fill(null),put=(x,y,k)=>{if(x>=0&&y>=0&&x<SW&&y<SH&&k)a[y*SW+x]=k};
  const R=(x,y,w,h,k)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=x+i;put(flip?SW-1-u:u,y+j,k)}};
@@ -441,12 +441,12 @@ function sprite(p,back,flip,sit,step,e,blink){
   if(back){if(i>15)return;if(style==="cap"&&ch==="v")ch=j<6?"c":"h";const hide=style==="helmet";if(ch==="s")ch=hide?"c":"h";if(ch==="S")ch=hide?"C":"d"}
   const k={h:hr,H:mix(hr,.28),d:mix(hr,-.28),s:sk,S:skd,c:c1,C:c1d,v:c2,t:"#a8703f",T:"#7d5029",g:"#f0bd3e",G:"#c98a1b",r:"#c8322f"}[ch];R(10+i,y0+j,1,1,k)}));
  if(style==='cowboy'){R(6,16,24,1,"#a8703f");R(6,17,24,1,"#7d5029");R(5,15,3,2,"#a8703f");R(28,15,3,2,"#a8703f")}
- // face: tall eyes, no nose or mouth unless the fan is cheering
+ // face: two solid blocks, as flat as the clothes; a mouth only when cheering
  if(!back){const E="#241c2c",ey=y0+8;[15,21].forEach(x=>{
    if(both){R(x-1,ey+2,1,1,E);R(x,ey+1,2,1,E);R(x+2,ey+2,1,1,E)}
    else if(e==="Groan"||blink){R(x,ey+2,2,1,E)}
-   else{R(x,ey,2,3,E);R(x,ey,1,1,"#ffffff");R(x,ey+2,1,1,iris)}});
-  if(both)R(18,ey+3,2,1,"#a83a3a");const bl=mix(sk,-.1);R(13,ey+3,1,1,bl);R(24,ey+3,1,1,bl);
+   else{R(x,ey,2,3,E)}});
+  if(both)R(18,ey+3,2,1,"#a83a3a");
   if(ex==="glasses"){const k="#101018";[14,20].forEach(x=>{R(x,ey-1,4,1,k);R(x,ey+3,4,1,k);R(x-1,ey,1,3,k);R(x+4,ey,1,3,k)});R(11,ey,2,1,k)}
   if(ex==="paint"){[14,21].forEach(x=>{R(x,ey+3,3,1,c1);R(x,ey+4,3,1,c2)})}
   if(ex==="beard"){R(12,ey+3,2,1,hr);R(23,ey+3,1,1,hr);R(13,ey+4,10,1,hr);R(13,ey+5,10,1,mix(hr,-.2));R(17,ey+4,3,1,sk)}}

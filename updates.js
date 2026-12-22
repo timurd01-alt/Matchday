@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222X",
+  "tag": "Design",
+  "title": "Simpler faces in the Lounge",
+  "items": [
+   "Fans' eyes are now plain, solid pixels, so the face matches the rest of the character."
+  ]
+ },
+ {
   "date": "Build 1222W",
   "tag": "Speed",
   "title": "Tabs open faster",
