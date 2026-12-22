@@ -1,7 +1,7 @@
 {
   "handoff_version": 11,
   "source": "trdlab",
-  "generated_at": "2026-12-22T03:48:07.145216+00:00",
+  "generated_at": "2026-12-22T04:02:43.583500+00:00",
   "sports": [
     "ncaaf",
     "ncaam"
@@ -263,8 +263,8 @@
       "pick_name": "Fairfield Stags",
       "pick": "a",
       "model_pct": 57.9,
-      "market_pct": 61.1,
-      "edge_points": -3.2,
+      "market_pct": 60.8,
+      "edge_points": -2.9,
       "model_name": "NCAAM adjusted-efficiency model",
       "model_version": "hoops-0.1",
       "generated_at": "2026-12-22T03:46:24.637591+00:00",
@@ -1083,8 +1083,8 @@
       "pick_name": "Wake Forest Demon Deacons",
       "pick": "h",
       "model_pct": 92.2,
-      "market_pct": 91.7,
-      "edge_points": 0.5,
+      "market_pct": 92.0,
+      "edge_points": 0.2,
       "model_name": "NCAAM adjusted-efficiency model",
       "model_version": "hoops-0.1",
       "generated_at": "2026-12-22T03:46:25.784821+00:00",
@@ -1370,8 +1370,8 @@
       "pick_name": "Western Carolina Catamounts",
       "pick": "a",
       "model_pct": 52.3,
-      "market_pct": 49.7,
-      "edge_points": 2.6,
+      "market_pct": 49.5,
+      "edge_points": 2.8,
       "model_name": "NCAAM adjusted-efficiency model",
       "model_version": "hoops-0.1",
       "generated_at": "2026-12-22T03:46:26.332387+00:00",
@@ -1411,8 +1411,8 @@
       "pick_name": "California Golden Bears",
       "pick": "h",
       "model_pct": 90.3,
-      "market_pct": 91.2,
-      "edge_points": -0.9,
+      "market_pct": 91.3,
+      "edge_points": -1.0,
       "model_name": "NCAAM adjusted-efficiency model",
       "model_version": "hoops-0.1",
       "generated_at": "2026-12-22T03:46:26.534566+00:00",
@@ -1534,8 +1534,8 @@
       "pick_name": "Wyoming Cowboys",
       "pick": "a",
       "model_pct": 74.8,
-      "market_pct": 71.1,
-      "edge_points": 3.7,
+      "market_pct": 71.3,
+      "edge_points": 3.5,
       "model_name": "NCAAM adjusted-efficiency model",
       "model_version": "hoops-0.1",
       "generated_at": "2026-12-22T03:46:26.829553+00:00",
@@ -1862,8 +1862,8 @@
       "pick_name": "Villanova Wildcats",
       "pick": "h",
       "model_pct": 54.6,
-      "market_pct": 55.1,
-      "edge_points": -0.5,
+      "market_pct": 54.7,
+      "edge_points": -0.1,
       "model_name": "NCAAM adjusted-efficiency model",
       "model_version": "hoops-0.1",
       "generated_at": "2026-12-22T03:46:27.634740+00:00",
@@ -1985,8 +1985,8 @@
       "pick_name": "Penn State Nittany Lions",
       "pick": "h",
       "model_pct": 61.1,
-      "market_pct": 48.8,
-      "edge_points": 12.3,
+      "market_pct": 49.2,
+      "edge_points": 11.9,
       "model_name": "NCAAM adjusted-efficiency model",
       "model_version": "hoops-0.1",
       "generated_at": "2026-12-22T03:46:27.920266+00:00",
@@ -2149,8 +2149,8 @@
       "pick_name": "UC Santa Barbara Gauchos",
       "pick": "a",
       "model_pct": 84.0,
-      "market_pct": 72.4,
-      "edge_points": 11.6,
+      "market_pct": 72.3,
+      "edge_points": 11.7,
       "model_name": "NCAAM adjusted-efficiency model",
       "model_version": "hoops-0.1",
       "generated_at": "2026-12-22T03:46:28.334043+00:00",
@@ -2477,8 +2477,8 @@
       "pick_name": "Drake Bulldogs",
       "pick": "h",
       "model_pct": 54.4,
-      "market_pct": 60.3,
-      "edge_points": -5.9,
+      "market_pct": 60.4,
+      "edge_points": -6.0,
       "model_name": "NCAAM adjusted-efficiency model",
       "model_version": "hoops-0.1",
       "generated_at": "2026-12-22T03:46:29.115185+00:00",
@@ -2641,8 +2641,8 @@
       "pick_name": "Tennessee Tech Golden Eagles",
       "pick": "h",
       "model_pct": 85.7,
-      "market_pct": 86.2,
-      "edge_points": -0.5,
+      "market_pct": 87.4,
+      "edge_points": -1.7,
       "model_name": "NCAAM adjusted-efficiency model",
       "model_version": "hoops-0.1",
       "generated_at": "2026-12-22T03:46:29.409215+00:00",
@@ -10631,16 +10631,16 @@
       "sport": "ncaaf",
       "competition": "NCAAF",
       "home": "Utah Utes",
-      "away": "Texas Tech Red Raiders",
+      "away": "Miami Hurricanes",
       "kickoff": "2026-12-31T00:30:00Z",
       "pick_name": "Utah Utes",
       "pick": "h",
-      "model_pct": 56.2,
+      "model_pct": 50.9,
       "market_pct": 48.4,
-      "edge_points": 7.8,
+      "edge_points": 2.5,
       "model_name": "NCAAF adjusted-margin model",
       "model_version": "ncaaf-adjusted-db307ab32139",
-      "generated_at": "2026-12-22T03:29:41.665520+00:00",
+      "generated_at": "2026-12-22T03:29:41.198602+00:00",
       "official_pick": false,
       "basis": "live_shadow_forecast",
       "moves_until_kickoff": true,
@@ -10649,17 +10649,12 @@
         {
           "selection": "Utah Utes",
           "is_home": true,
-          "model_pct": 56.2
+          "model_pct": 50.9
         },
         {
           "selection": "Miami Hurricanes",
           "is_home": false,
-          "model_pct": null
-        },
-        {
-          "selection": "Texas Tech Red Raiders",
-          "is_home": false,
-          "model_pct": 43.8
+          "model_pct": 49.1
         }
       ],
       "model_line": {
@@ -13556,7 +13551,7 @@
       "edge_points": -3.5,
       "model_name": "NCAAF adjusted-margin model",
       "model_version": "ncaaf-adjusted-db307ab32139",
-      "generated_at": "2026-12-22T03:29:45.056184+00:00",
+      "generated_at": "2026-12-22T03:29:44.474226+00:00",
       "official_pick": false,
       "basis": "live_shadow_forecast",
       "moves_until_kickoff": true,
@@ -13566,11 +13561,6 @@
           "selection": "Notre Dame Fighting Irish",
           "is_home": true,
           "model_pct": 72.2
-        },
-        {
-          "selection": "Iowa Hawkeyes",
-          "is_home": false,
-          "model_pct": null
         },
         {
           "selection": "Iowa Hawkeyes",
@@ -13843,12 +13833,12 @@
       "kickoff": "2027-01-01T21:00:00Z",
       "pick_name": "Georgia Bulldogs",
       "pick": "h",
-      "model_pct": 79.9,
+      "model_pct": 82.0,
       "market_pct": 86.6,
-      "edge_points": -6.7,
+      "edge_points": -4.6,
       "model_name": "NCAAF adjusted-margin model",
       "model_version": "ncaaf-adjusted-db307ab32139",
-      "generated_at": "2026-12-22T03:29:46.540317+00:00",
+      "generated_at": "2026-12-22T03:29:45.844910+00:00",
       "official_pick": false,
       "basis": "live_shadow_forecast",
       "moves_until_kickoff": true,
@@ -13857,17 +13847,12 @@
         {
           "selection": "Georgia Bulldogs",
           "is_home": true,
-          "model_pct": 79.9
+          "model_pct": 82.0
         },
         {
           "selection": "BYU Cougars",
           "is_home": false,
-          "model_pct": null
-        },
-        {
-          "selection": "BYU Cougars",
-          "is_home": false,
-          "model_pct": 20.1
+          "model_pct": 17.9
         }
       ],
       "model_line": {
@@ -13928,14 +13913,14 @@
       "home": "Wake Forest Demon Deacons",
       "away": "Texas Longhorns",
       "kickoff": "2027-01-02T01:00:00Z",
-      "pick_name": "Wake Forest Demon Deacons",
-      "pick": "h",
-      "model_pct": 88.8,
-      "market_pct": 39.9,
-      "edge_points": 48.9,
+      "pick_name": "Texas Longhorns",
+      "pick": "a",
+      "model_pct": 50.2,
+      "market_pct": 60.1,
+      "edge_points": -9.9,
       "model_name": "NCAAF adjusted-margin model",
       "model_version": "ncaaf-adjusted-db307ab32139",
-      "generated_at": "2026-12-22T03:29:47.312166+00:00",
+      "generated_at": "2026-12-22T03:29:46.919027+00:00",
       "official_pick": false,
       "basis": "live_shadow_forecast",
       "moves_until_kickoff": true,
@@ -13944,17 +13929,12 @@
         {
           "selection": "Wake Forest Demon Deacons",
           "is_home": true,
-          "model_pct": 88.8
+          "model_pct": 49.8
         },
         {
           "selection": "Texas Longhorns",
           "is_home": false,
-          "model_pct": null
-        },
-        {
-          "selection": "Texas Longhorns",
-          "is_home": false,
-          "model_pct": 11.2
+          "model_pct": 50.2
         }
       ],
       "model_line": {
@@ -13962,7 +13942,7 @@
         "total": 60.6
       },
       "projected_score": {
-        "home": 34,
+        "home": 30,
         "away": 31,
         "simulations": 10000
       }
