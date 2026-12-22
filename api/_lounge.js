@@ -4,26 +4,66 @@
 // move with a sign-in and go with a deleted profile.
 import { lockedReason, shownName, PUBLIC_ID_RE } from "./_profiles.js";
 
+// A saved look stores each choice by its place in its list, so only ever add
+// to the end of one, and add new lists after the last.
 export const LOOK_LISTS = {
-  style: ["spiky", "curls", "long", "buzz", "bun", "cap", "beanie", "headband", "bucket", "cowboy", "helmet", "crown"],
-  hair: ["black", "brown", "auburn", "blond", "silver", "red", "blue"],
-  skin: ["1", "2", "3", "4", "5", "6"],
-  extra: ["none", "glasses", "paint", "beard", "shades", "scarf", "headphones", "chain", "cape"],
-  kit: ["plain", "stripe", "number", "sleeves", "sash", "hoops", "varsity", "tux", "gold"],
+  style: ["bald", "buzz", "short", "spiky", "curls", "afro", "long", "bob", "pony", "bun", "mohawk", "locs"],
+  hair: ["black", "brown", "auburn", "blond", "silver", "red", "blue", "white", "green", "pink", "purple", "orange"],
+  skin: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
+  eyec: ["dark", "brown", "blue", "green", "gray", "violet", "amber", "teal", "red", "pink"],
+  beard: ["none", "stubble", "mustache", "goatee", "beard", "big"],
+  beardc: ["auto", "black", "brown", "auburn", "blond", "silver", "red", "blue", "white", "green", "pink", "purple", "orange"],
+  hat: ["none", "cap", "backwards", "beanie", "headband", "visor", "bucket", "cowboy", "hardhat", "tophat", "helmet", "crown"],
+  hatc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  eyew: ["none", "glasses", "round", "shades", "aviators", "wrap"],
+  paint: ["none", "stripes", "halves", "band"],
+  ears: ["none", "hoops", "phones"],
+  neck: ["none", "chain", "scarf", "medal"],
+  back: ["none", "pack", "cape", "wings"],
+  kit: ["plain", "stripe", "number", "sleeves", "sash", "hoops", "varsity", "tux", "gold", "tank", "hoodie", "flannel"],
+  topc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  trimc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  legs: ["jeans", "slacks", "track", "shorts", "gym", "skirt"],
+  legc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  shoes: ["sneakers", "hightops", "slides", "boots", "western"],
+  shoec: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
   pet: ["none", "brown", "gray", "golden"],
+  eyesh: ["classic", "round", "tall", "wide", "sleepy", "sharp", "lashes", "dots"],
+  browsh: ["classic", "straight", "arched", "angry", "worried", "none"],
+  browc: ["auto", "black", "brown", "auburn", "blond", "silver", "red", "blue", "white", "green", "pink", "purple", "orange"],
+  nosesh: ["classic", "button", "straight", "wide", "pointed", "none"],
+  mouthsh: ["smirk", "smile", "grin", "flat", "frown", "open", "tongue", "lips"],
+  mouthc: ["auto", "red", "pink", "purple", "orange", "blue", "brown", "black"],
+  eyewc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  paintc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  earsc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  neckc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  backc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  cardbg: ["plain", "stripes", "stadium", "court", "sunset", "night", "lockers", "pennants"],
+  cardc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  pose: ["stand", "cheer", "wave", "toast", "five", "groan"],
 };
 // Levels are the profile's own (300 XP each). Keep in step with LOUNGE_UNLOCKS
 // in app-lounge.js; test_lounge.py compares the two.
 export const LOUNGE_UNLOCKS = {
-  "style:cap": { level: 1 }, "style:beanie": { level: 2 }, "style:headband": { level: 3 },
-  "style:bucket": { level: 5 }, "style:cowboy": { level: 8 }, "style:helmet": { level: 12 }, "style:crown": { level: 30 },
-  "kit:sleeves": { level: 1 }, "kit:sash": { level: 2 }, "kit:hoops": { level: 4 },
-  "kit:varsity": { level: 7 }, "kit:tux": { level: 15 }, "kit:gold": { level: 30 },
-  "extra:shades": { level: 2 }, "extra:scarf": { level: 4 }, "extra:headphones": { level: 6 },
-  "extra:chain": { level: 10 }, "extra:cape": { level: 19 },
+  "hat:cap": { level: 1 }, "hat:beanie": { level: 2 }, "hat:headband": { level: 3 }, "hat:backwards": { level: 3 },
+  "hat:visor": { level: 4 }, "hat:bucket": { level: 5 }, "hat:cowboy": { level: 8 }, "hat:hardhat": { level: 9 },
+  "hat:helmet": { level: 12 }, "hat:tophat": { level: 20 }, "hat:crown": { level: 30 },
+  "kit:sleeves": { level: 1 }, "kit:sash": { level: 2 }, "kit:hoodie": { level: 3 }, "kit:hoops": { level: 4 },
+  "kit:flannel": { level: 6 }, "kit:varsity": { level: 7 }, "kit:tux": { level: 15 }, "kit:gold": { level: 30 },
+  "eyew:shades": { level: 2 }, "eyew:aviators": { level: 6 }, "eyew:wrap": { level: 9 },
+  "ears:phones": { level: 6 }, "neck:scarf": { level: 4 }, "neck:chain": { level: 10 }, "neck:medal": { level: 16 },
+  "back:pack": { level: 5 }, "back:cape": { level: 19 }, "back:wings": { level: 25 },
+  "shoes:hightops": { level: 2 }, "shoes:boots": { level: 4 }, "shoes:western": { level: 8 },
   "pet:brown": { level: 5 }, "pet:gray": { level: 10 }, "pet:golden": { level: 30 },
 };
-export const LOOK_KEYS = ["style", "hair", "skin", "extra", "kit", "pet"];
+export const LOOK_KEYS = Object.keys(LOOK_LISTS);
+// Body, head and face sliders: eleven steps each, one character a slider.
+export const SHAPE_KEYS = ["tall", "muscle", "weight", "shoulder", "arms", "legs", "hsize", "hwide", "hlong", "jaw", "neck", "ears", "eyes", "gap", "eyey", "brow", "nose", "mouth"];
+const SHAPE_RE = /^[0-9a]{18}$/;
+// What a fan's card shows, one 1 or 0 each: description, team, picks, fan
+// since, last visit, badges.
+const SHOW_RE = /^[01]{6}$/;
 // Numbers with a meaning nobody should wear by accident or on purpose.
 export const NUMBERS_OFF = new Set([69, 88]);
 export const SEAT_RE = /^(t[1-4]:[0-5]|couch:[0-2]|bar:[0-4])$/;
@@ -40,26 +80,53 @@ export async function ensureLoungeSchema(db) {
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS lounge_hidden BOOLEAN NOT NULL DEFAULT false");
 }
 
-// {style,hair,skin,extra,kit,pet,num} from a request, or null if any part is
-// not on its list.
+const BASE = { style: "short", hair: "brown", skin: "2", eyec: "dark", beard: "none", beardc: "auto", hat: "none", hatc: "auto", eyew: "none", paint: "none", ears: "none", neck: "none", back: "none", kit: "plain", topc: "auto", trimc: "auto", legs: "jeans", legc: "auto", shoes: "sneakers", shoec: "auto", pet: "none", eyesh: "classic", browsh: "classic", browc: "auto", nosesh: "classic", mouthsh: "smirk", mouthc: "auto", eyewc: "auto", paintc: "auto", earsc: "auto", neckc: "auto", backc: "auto", cardbg: "plain", cardc: "auto", pose: "stand", num: 12, shape: "555555555555555555", show: "111111" };
+// A look from before the character creator had six parts, with hats among the
+// hair and one extra. It becomes the same outfit in the new parts.
+const OLD_KEYS = ["style", "hair", "skin", "extra", "kit", "pet"];
+const OLD_EXTRA = { glasses: ["eyew", "glasses"], shades: ["eyew", "shades"], paint: ["paint", "stripes"], beard: ["beard", "beard"], scarf: ["neck", "scarf"], chain: ["neck", "chain"], headphones: ["ears", "phones"], cape: ["back", "cape"] };
+function fromOld({ style, extra, hair, skin, kit, pet, num }) {
+  const look = { ...BASE, hair, skin, kit, pet, num };
+  if (LOOK_LISTS.style.includes(style)) look.style = style;
+  else if (LOOK_LISTS.hat.includes(style)) look.hat = style;
+  else return null;
+  if (Object.hasOwn(OLD_EXTRA, extra)) look[OLD_EXTRA[extra][0]] = OLD_EXTRA[extra][1];
+  else if (extra !== "none") return null;
+  return look;
+}
+
+// Every choice, the sliders and the number from a request, or null if any part
+// is not on its list.
 export function cleanLook(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const from = raw.shape === undefined && raw.extra !== undefined ? fromOld(raw) : raw;
+  if (!from) return null;
   const look = {};
   for (const key of LOOK_KEYS) {
-    const value = String(raw[key] ?? "");
+    const value = String(from[key] ?? "");
     if (!LOOK_LISTS[key].includes(value)) return null;
     look[key] = value;
   }
-  const num = Number(raw.num);
+  const num = Number(from.num);
   if (!Number.isInteger(num) || num < 0 || num > 99 || NUMBERS_OFF.has(num)) return null;
   look.num = num;
+  if (typeof from.shape !== "string" || !SHAPE_RE.test(from.shape)) return null;
+  look.shape = from.shape;
+  if (typeof from.show !== "string" || !SHOW_RE.test(from.show)) return null;
+  look.show = from.show;
   return look;
 }
-export const packLook = look => [...LOOK_KEYS.map(key => look[key]), look.num].join(".");
+// "2.<a character a choice>.<sliders>.<number>.<card>": 66 characters, so it fits the
+// column the older looks were saved in.
+export const packLook = look => ["2", LOOK_KEYS.map(key => LOOK_LISTS[key].indexOf(look[key]).toString(36)).join(""), look.shape, look.num, look.show].join(".");
 export function unpackLook(text) {
   const parts = String(text || "").split(".");
-  if (parts.length !== LOOK_KEYS.length + 1) return null;
-  return cleanLook({ ...Object.fromEntries(LOOK_KEYS.map((key, i) => [key, parts[i]])), num: parts[LOOK_KEYS.length] });
+  if (parts[0] === "2") {
+    if (parts.length !== 5 || parts[1].length !== LOOK_KEYS.length || !/^\d{1,2}$/.test(parts[3])) return null;
+    return cleanLook({ ...Object.fromEntries(LOOK_KEYS.map((key, i) => [key, LOOK_LISTS[key][parseInt(parts[1][i], 36)]])), shape: parts[2], num: parts[3], show: parts[4] });
+  }
+  if (parts.length !== OLD_KEYS.length + 1) return null;
+  return cleanLook({ ...Object.fromEntries(OLD_KEYS.map((key, i) => [key, parts[i]])), num: parts[OLD_KEYS.length] });
 }
 // Why a look cannot be worn at these stats, or null. An item already worn
 // stays, as on the profile.

@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223K",
+  "tag": "New",
+  "title": "The Lounge gets a character creator, in testing",
+  "items": [
+   "The Lounge is still closed to visitors while we build it.",
+   "Its new character creator is being tested: body, head and face shapes, a color for every piece, and a fan card you can set up yourself."
+  ]
+ },
+ {
   "date": "Build 1223J",
   "tag": "New",
   "title": "Write your own line on your card",

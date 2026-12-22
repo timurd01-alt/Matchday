@@ -47,10 +47,29 @@ class SharedListTests(unittest.TestCase):
         for key in rules:
             kind, value = key.split(":")
             self.assertIn(value, lists[kind], key)
-        for kind in ("hair", "skin"):
+        for kind in ("hair", "skin", "eyec", "eyesh", "browsh", "nosesh", "mouthsh", "mouthc", "beard", "legs", "cardbg", "cardc", "pose"):
             self.assertFalse([key for key in rules if key.startswith(kind + ":")])
-        for key in ("style:spiky", "style:long", "kit:plain", "extra:none", "pet:none"):
+        for key in ("style:spiky", "style:long", "kit:plain", "hat:none", "eyew:glasses", "shoes:sneakers", "pet:none"):
             self.assertNotIn(key, rules)
+
+
+    def test_page_and_server_agree_on_the_starting_look(self):
+        def base(text, start):
+            block = text[text.index(start):]
+            return re.findall(r"(\w+):\s*['\"]([^'\"]*)['\"]", block[:block.index("}")])
+        self.assertEqual(base(CLIENT, "const BASE={"), [p for p in base(SERVER, "const BASE = {") if p[0] not in ("shape", "show")])
+
+    def test_every_slider_is_on_both_sides(self):
+        keys = lambda text: json.loads(re.search(r"SHAPE_KEYS ?= ?(\[.*?\]);", text).group(1))
+        self.assertEqual(keys(CLIENT), keys(SERVER))
+        self.assertEqual(len(keys(CLIENT)), 18)
+        block = CLIENT[CLIENT.index("const SLIDERS={"):CLIENT.index("const PRESETS=")]
+        self.assertEqual(sorted(re.findall(r"\['(\w+)','[^']+','[^']+','[^']+'\]", block)), sorted(keys(CLIENT)))
+
+    def test_every_choice_can_be_changed_in_the_locker_room(self):
+        tabs = CLIENT[CLIENT.index("const TABS=["):CLIENT.index("const NAMES=")]
+        shown = set(re.findall(r"'[ct]:(\w+)'", tabs)) | set(re.findall(r"(?:swatches|tiles)\('(\w+)'\)", CLIENT))
+        self.assertEqual(shown, set(client_lists()))
 
 
 class ServerTests(unittest.TestCase):
@@ -71,14 +90,26 @@ class ServerTests(unittest.TestCase):
 import assert from 'node:assert/strict';
 const base=process.argv[1];
 const l=await import(new URL('./api/_lounge.js', base).href);
-const look={style:'spiky',hair:'brown',skin:'2',extra:'none',kit:'stripe',pet:'none',num:7};
-assert.deepEqual(l.unpackLook(l.packLook(l.cleanLook(look))),look);
+const S='555555555555555555';
+const old={style:'spiky',hair:'brown',skin:'2',extra:'none',kit:'stripe',pet:'none',num:7};
+const look=l.cleanLook(old);
+assert.equal(look.style,'spiky');assert.equal(look.hat,'none');assert.equal(look.shape,S);
+assert.deepEqual(l.unpackLook(l.packLook(look)),look);
 assert.deepEqual(l.cleanLook({...look,owner:'x'}),look);
-for(const bad of [null,[],'x',{},{...look,style:'<b>'},{...look,num:100},{...look,num:-1},{...look,num:1.5},{...look,num:88},{...look,num:'x'}])
+// Looks saved before the character creator turn into the same outfit.
+const was=l.unpackLook('crown.black.4.cape.gold.golden.23');
+assert.deepEqual([was.hat,was.style,was.back,was.kit,was.pet,was.num,was.skin],['crown','short','cape','gold','golden',23,'4']);
+assert.equal(l.unpackLook('beanie.blue.3.headphones.number.none.12').ears,'phones');
+// A stored look never changes meaning: lists only grow at the end.
+const wild=l.cleanLook({...look,style:'locs',hair:'pink',skin:'9',eyec:'violet',beard:'big',beardc:'silver',hat:'crown',hatc:'navy',eyew:'wrap',paint:'band',ears:'phones',neck:'medal',back:'wings',kit:'flannel',topc:'teal',trimc:'tan',legs:'skirt',legc:'sky',shoes:'western',shoec:'pink',pet:'golden',eyesh:'lashes',browsh:'arched',browc:'white',nosesh:'button',mouthsh:'grin',mouthc:'blue',eyewc:'gold',paintc:'red',earsc:'tan',neckc:'trim',backc:'team',cardbg:'pennants',cardc:'green',pose:'groan',num:0,shape:'0123456789a5555555',show:'101010'});
+assert.equal(l.packLook(wild).split('.')[1],'b98555ba53233b7h584c362812553h21765');
+assert.deepEqual(l.unpackLook(l.packLook(wild)),wild);
+assert.ok(l.packLook({...wild,num:99}).length<=80);
+for(const bad of [null,[],'x',{},{...look,style:'<b>'},{...look,mouthsh:'x'},{...look,num:100},{...look,num:-1},{...look,num:1.5},{...look,num:88},{...look,num:'x'},{...look,shape:'5'},{...look,shape:S.slice(1)+'b'},{...look,shape:null},{...look,show:'11'},{...look,show:undefined},{...old,extra:'wings'}])
   assert.equal(l.cleanLook(bad),null);
-for(const bad of [null,'','a.b','spiky.brown.2.none.stripe.none.7.8']) assert.equal(l.unpackLook(bad),null);
-const at=n=>({level:{level:n}}), crown={...look,style:'crown'};
-assert.deepEqual(l.lookLocked(crown,look,at(29)),{field:'style',error:'Reach level 30 to unlock this.'});
+for(const bad of [null,'','a.b','spiky.brown.2.none.stripe.none.7.8','2.zzz.'+S+'.7.111111','2..'+S+'.7.111111']) assert.equal(l.unpackLook(bad),null);
+const at=n=>({level:{level:n}}), crown={...look,hat:'crown'};
+assert.deepEqual(l.lookLocked(crown,look,at(29)),{field:'hat',error:'Reach level 30 to unlock this.'});
 assert.equal(l.lookLocked(crown,look,at(30)),null);
 assert.equal(l.lookLocked(crown,crown,at(0)),null);
 assert.equal(l.lookLocked(look,null,at(0)),null);
@@ -102,7 +133,33 @@ assert.deepEqual(args[1],[now-14*86400000]);
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_a_fan_of_any_shape_can_be_drawn_whole(self):
+        # Every choice and both ends of every slider, standing, walking, sitting
+        # and cheering: nothing throws and nothing reaches the edge of the frame.
+        lists = CLIENT[CLIENT.index("const SK={"):CLIENT.index("// A fan who has not picked")]
+        drawing = CLIENT[CLIENT.index("const DIG=["):CLIENT.index("// How far someone has walked")]
+        script = "const document={createElement:()=>({getContext:()=>({fillRect(){},set fillStyle(v){if(!/^#[0-9a-f]{3,6}$/.test(v))throw Error('colour '+v)}})})},cols=()=>['#ffc627','#8c1d40'];" + lists + drawing + r"""
+const at=(o,back,sit,step,e)=>{const c=sprite({look:{...BASE,...o}},back,false,sit,step,e,false);if(c.x0<1||c.y0<1||c.x0+c.cw>FW-1||c.y0+c.ch>FH-1)throw Error('cut off: '+JSON.stringify([o,back,step,e,c.x0,c.y0,c.cw,c.ch]))};
+let n=7;const r=m=>(n=n*16807%2147483647)%m;
+for(const k of LOOK_KEYS)for(const v in LOOKS[k])for(const b of [false,true])at({[k]:v},b,false,0,'');
+const E=['','Cheer','Wave','Groan','Raise a glass','High five'];
+for(let i=0;i<500;i++){const o=Object.fromEntries(LOOK_KEYS.map(k=>[k,Object.keys(LOOKS[k])[r(Object.keys(LOOKS[k]).length)]]));o.num=r(60);
+ o.shape=SHAPE_KEYS.map(()=>i<250?'0a'[r(2)]:r(11).toString(11)).join('');const e=E[r(6)],b=e?false:!!r(2);at(o,b,!e&&!r(4),e?0:r(9),e)}
+at({shape:'a'.repeat(18),hat:'tophat'},false,false,0,'Cheer');at({shape:'0'.repeat(18)},false,false,0,'');
+"""
+        path = "-"
+        result = subprocess.run(["node", path], input=script, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stderr[-1500:])
+
+
 class PageTests(unittest.TestCase):
+    def test_the_creator_has_a_cancel_beside_save(self):
+        self.assertRegex(CLIENT, r'data-lg="lback">Cancel</button><button[^>]*data-lg="lsave">')
+        self.assertIn("$$('lback').addEventListener('click',()=>openLocker(false)", CLIENT)
+        # Opening starts from the worn look, so a cancelled draft never comes back.
+        self.assertIn("if(on){showRing(false);TRY={...me.look};", CLIENT)
+
     def test_the_page_is_published_but_loaded_only_when_opened(self):
         listed = re.search(r"var MATCHDAY_FILES=\[(.*?)\];", INDEX, re.S).group(1)
         self.assertNotIn("app-lounge.js", listed)
@@ -124,6 +181,10 @@ class PageTests(unittest.TestCase):
         # Off the tab bar and out of the view list, so an old link lands on Home.
         self.assertIn("window.MATCHDAY_LOUNGE_ENABLED=false;", CORE)
         self.assertIn("(v!=='lounge'||window.MATCHDAY_LOUNGE_ENABLED)", CORE)
+        # Only the test link opens it, only in that browser, before the tabs are listed.
+        self.assertEqual(CORE.count("MATCHDAY_LOUNGE_ENABLED=true"), 1)
+        self.assertIn("if(localStorage.getItem('matchday.loungeTest')==='1')window.MATCHDAY_LOUNGE_ENABLED=true;", CORE)
+        self.assertLess(CORE.index("MATCHDAY_LOUNGE_ENABLED=true"), CORE.index("const viewOpen="))
         self.assertEqual(CORE.count(".filter(viewOpen)"), 3)
         self.assertRegex(INDEX, r'data-v="lounge"[^>]*style="display:none"')
         self.assertNotIn("Lounge", (ROOT / "qa.html").read_text(encoding="utf-8"))
@@ -223,7 +284,7 @@ class PageTests(unittest.TestCase):
         self.assertIn("profileGet(f.pid)", CLIENT)
         self.assertNotIn("'here '+dayName", CLIENT)
         # A regular may not be here right now, so the card says when they last were.
-        self.assertIn("fact('Last here',dayName(f.day)", CLIENT)
+        self.assertIn("cardParts(f,p,dayName(f.day))", CLIENT)
 
     def test_the_wall_flies_every_team_in_the_conference(self):
         self.assertIn("const T=wallTeams()", CLIENT)
