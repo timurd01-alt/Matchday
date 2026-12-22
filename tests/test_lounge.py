@@ -86,12 +86,14 @@ for(const ok of ['t1:0','t4:5','couch:2','bar:4']) assert.ok(l.SEAT_RE.test(ok))
 for(const no of ['t5:0','t1:6','couch:3','bar:5','roof:1','t1:0 ']) assert.ok(!l.SEAT_RE.test(no));
 const now=Date.parse('2026-12-21T03:00:00Z');let args;
 const db={query:async(q,a)=>{args=[q,a];return {rows:[
- {public_id:'2ecb38c76b',display_name:'Big Red',handle:'x',favorite_team:'Texas Longhorns',lounge_look:l.packLook(look),lounge_seat:'t1:0',lounge_at:String(now),owner_id:'mdx-secret'},
+ {public_id:'2ecb38c76b',display_name:'Big Red',handle:'x',favorite_team:'Texas Longhorns',lounge_look:l.packLook(look),lounge_seat:'t1:0',lounge_room:'SEC',lounge_at:String(now),owner_id:'mdx-secret'},
  {public_id:'bad id',display_name:'No',handle:'x',lounge_seat:'t1:1',lounge_at:String(now)}]}}};
 const out=await l.loungeRegulars(db,h=>h,now);
 assert.equal(out.regulars.length,1);
-assert.deepEqual(Object.keys(out.regulars[0]).sort(),['day','look','name','pid','seat','team']);
+assert.deepEqual(Object.keys(out.regulars[0]).sort(),['day','look','name','pid','room','seat','team']);
 assert.equal(out.regulars[0].day,'2026-12-20');
+assert.equal(out.regulars[0].room,'SEC');
+assert.ok(l.ROOMS.has('')&&!l.ROOMS.has('ROOF'));
 assert.ok(!JSON.stringify(out).includes('mdx-secret'));
 assert.deepEqual(args[1],[now-14*86400000]);
 """
@@ -133,7 +135,7 @@ class PageTests(unittest.TestCase):
         block = CLIENT[CLIENT.index("function bigGame("):CLIENT.index("const gameWhen=")]
         self.assertLess(block.index("if(live)return"), block.index("const graded="))
 
-    def test_the_bar_dresses_for_every_conference_and_only_for_conference_games(self):
+    def test_every_conference_has_its_own_room(self):
         block = CLIENT[CLIENT.index("const LEAGUES={"):CLIENT.index("const LEAGUE_OF=")]
         rows = re.findall(r"'([^']+)':\[(null|'#[0-9a-f]{6}'),(null|'#[0-9a-f]{6}'),([^\]]*)\]", block)
         names = [n.lower() for key, _, _, rest in rows for n in {key, *re.findall(r"'([^']+)'", rest)}]
@@ -143,7 +145,58 @@ class PageTests(unittest.TestCase):
                      "Mountain West", "NEC", "OVC", "Pac-12", "Patriot", "SEC", "SWAC", "SoCon", "Southland", "Summit", "Sun Belt", "UAC", "WCC"):
             self.assertIn(name.lower(), names)
         self.assertNotIn("fbs independents", names)
-        self.assertIn("return h&&h===side(m?.away,x.away)?h:'';", CLIENT)
+        # The Matchday bar never changes; each conference is a room of its own,
+        # with a region outside and in, and the server knows the same rooms.
+        keys = [row[0] for row in rows]
+        self.assertIn("if(HALL!==ROOM.name){ROOM=dress(HALL)", CLIENT)
+        lands = CLIENT[CLIENT.index("const LANDS={"):CLIENT.index("const land=")]
+        self.assertEqual(sorted(re.findall(r"'([^']+)':land_\(", lands)), sorted(keys))
+        rooms = SERVER[SERVER.index("export const ROOMS"):]
+        self.assertEqual(sorted(re.findall(r'"([^"]*)"', rooms[:rooms.index("]")])), sorted(["", *keys]))
+        self.assertIn('data-lg="door"', CLIENT)
+
+    def test_every_region_uses_pieces_that_exist(self):
+        def keys(name):
+            start = CLIENT.index("const %s={" % name)
+            return set(re.findall(r"^ (\w+)(?:\(|:\[)", CLIENT[start:CLIENT.index("\nconst ", start + 5)], re.M))
+        lands = CLIENT[CLIENT.index("const LANDS={"):CLIENT.index("const land=")]
+        rows = re.findall(r"""land_\("(\w+)","(\w+)",(?:\w+|\[[^\]]*\]),"(\w+)","(\w*)",.*?"#[0-9a-f]{6}","#[0-9a-f]{6}","(\w+)","(\w+)","(\w+)\"""", lands)
+        self.assertEqual(len(rows), 32)
+        for ground, tree, mark, yard, corner, side, pot in rows:
+            self.assertIn(ground + ":[", CLIENT)
+            self.assertIn(tree, keys("TREES"))
+            self.assertIn(mark, keys("MARKS"))
+            self.assertIn(yard, keys("YARDS") | {""})
+            self.assertIn(corner, keys("CORNERS"))
+            self.assertIn(side, keys("SIDES"))
+            self.assertIn(pot, keys("POTS") | {"fern"})
+
+    def test_every_room_has_its_own_inside(self):
+        block = CLIENT[CLIENT.index("const INSIDE={"):CLIENT.index("const inside=")]
+        rows = re.findall(r"'([^']*)':room_\((\d),([^)]*)\)", block)
+        self.assertEqual(len(rows), 33)
+        self.assertEqual(len({(plan, rest) for _, plan, rest in rows}), 33, "two rooms share an interior")
+
+    def test_nothing_overlaps_in_any_floor_plan(self):
+        block = CLIENT[CLIENT.index("const PLANS=["):CLIENT.index("const LIGHT=")]
+        number = r"-?\d*\.?\d+"
+        plans = [[float(n) for n in re.findall(number, line.split("{", 1)[1])] for line in block.splitlines() if "{bar:" in line]
+        self.assertEqual(len(plans), 6)
+        for n in plans:
+            bar, tables, couch, corner = n[0], [n[1:3], n[3:5], n[5:7], n[7:9]], n[9:11], n[11:13]
+            solid = [(x, y, 2.4, 1.1) for x, y in tables] + [(bar, 2.2, 6.3, .8), (bar - .5, 0, 7.8, 2.4), (*couch, 3.1, .85),
+                     (couch[0] + .65, couch[1] + 1.9, 1.7, .7), (*corner, 1.8, .9), (.15, 6.9, .8, 1.2), (.1, 9.5, 2, 1.5), (.12, 4.35, .6, 1.95)]
+            seats = [(x + o, y + side) for x, y in tables for o in (.35, 1.2, 2.05) for side in (-.55, 1.65)] + [(bar + .7 + i * 1.2, 3.65) for i in range(5)]
+            for i, a in enumerate(solid):
+                self.assertTrue(a[0] >= 0 and a[1] >= 0 and a[0] + a[2] <= 16 and a[1] + a[3] <= 12, a)
+                for b in solid[i + 1:]:
+                    if {a, b} == {solid[4], solid[5]}:
+                        continue  # the counter stands in front of the space behind it
+                    apart = a[0] + a[2] <= b[0] + .001 or b[0] + b[2] <= a[0] + .001 or a[1] + a[3] <= b[1] or b[1] + b[3] <= a[1]
+                    self.assertTrue(apart, (a, b))
+            for x, y in seats:
+                for sx, sy, w, d in solid:
+                    self.assertFalse(sx - .28 < x < sx + w + .28 and sy - .28 < y < sy + d + .28, ("seat blocked", x, y, (sx, sy, w, d), n))
 
     def test_a_small_tv_plays_past_results_beside_the_big_screen(self):
         self.assertIn("screen(g);smallTv(g,now);", CLIENT)

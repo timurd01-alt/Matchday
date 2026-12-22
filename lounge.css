@@ -28,6 +28,14 @@
 .lgBadges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.lgBadges img{width:100%;height:auto;display:block}
 .lgPop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 24px));display:grid;gap:var(--gap);padding:var(--pad);border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
 .lgPop h3,.lgHead h3,.lgCard h3{margin:0;color:var(--text);font:var(--fw-bold) var(--fs-2xl)/1.1 var(--display);letter-spacing:.01em}
+.lgDoor{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px}.lgDoor::after{content:"";width:7px;height:7px;margin-top:-4px;border-right:2px solid var(--signal);border-bottom:2px solid var(--signal);transform:rotate(45deg)}
+.lgPop[hidden]{display:none}.lgRooms{width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);grid-template-rows:auto minmax(0,1fr)}
+.lgRoomsHead{display:flex;align-items:center;justify-content:space-between;gap:var(--gap)}
+.lgRoomList{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;min-height:0;overflow:auto;padding:2px}
+.lgRoom{display:grid;align-content:center;gap:3px;min-height:52px;padding:0 10px;border:1px solid var(--line2);border-left:4px solid var(--c);border-radius:var(--r);background:var(--panel2);color:var(--text);text-align:left;cursor:pointer}
+.lgRoom:first-child{grid-column:1/-1}
+.lgRoom:hover,.lgRoom[aria-pressed=true]{border-color:var(--signal);border-left-color:var(--c)}
+.lgRoom b{font:var(--fw-semibold) var(--fs-sm)/1.2 var(--sans)}.lgRoom span{color:var(--faint);font-size:var(--fs-xs)}.lgRoom span:empty{display:none}.lgRoom.live span{color:var(--signal)}
 .lgPop p{margin:0;color:var(--text);font-size:var(--fs-sm)}
 .lgRow{display:flex;gap:8px}.lgRow .lgBtn{flex:1;padding:0 8px}
 .lgMeter{position:relative;height:28px;overflow:hidden;border-radius:var(--r);background:var(--bg)}

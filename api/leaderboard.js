@@ -30,7 +30,7 @@ import {
   conferenceMap, fanbasesFor,
 } from "./_debates.js";
 import { checkText } from "./_names.js";
-import { SEAT_RE, cleanLook, packLook, unpackLook, lookLocked, loungeRegulars, loungeMe } from "./_lounge.js";
+import { SEAT_RE, ROOMS, cleanLook, packLook, unpackLook, lookLocked, loungeRegulars, loungeMe } from "./_lounge.js";
 
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
 const MATCH_RE = /^[A-Za-z0-9:_-]{1,100}$/;
@@ -1359,7 +1359,10 @@ async function loungeSave(db, body) {
   }
   if (body?.seat !== undefined) {
     if (!SEAT_RE.test(String(body.seat))) return { status: 400, payload: { ok: false, field: "seat", error: "Pick a seat in the room." } };
-    await db.query("UPDATE profiles SET lounge_seat=$2, lounge_at=$3 WHERE owner_id=$1", [owner.ownerId, String(body.seat), Date.now()]);
+    // A page from before the rooms sends none: that is the Matchday bar.
+    const room = String(body.room ?? "");
+    if (!ROOMS.has(room)) return { status: 400, payload: { ok: false, field: "room", error: "Pick a room from the list." } };
+    await db.query("UPDATE profiles SET lounge_seat=$2, lounge_at=$3, lounge_room=$4 WHERE owner_id=$1", [owner.ownerId, String(body.seat), Date.now(), room]);
   }
   return { status: 200, payload: { ok: true, look: unpackLook(profile.lounge_look), hidden: !!profile.lounge_hidden } };
 }

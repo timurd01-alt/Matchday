@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223B",
+  "tag": "New",
+  "title": "A Lounge room for every conference",
+  "items": [
+   "The Lounge now has separate rooms: the Matchday bar plus one for every conference in both sports. Use the Room button in the top corner to walk into another one.",
+   "Every room has its own regional look, inside and out: the furniture, bar, walls, rugs, lighting, shops and landmarks all change.",
+   "Fans in your room are the ones who last sat there. The big screen shows a game from that conference.",
+   "Fans were redrawn with adult proportions and clearer faces."
+  ]
+ },
+ {
   "date": "Build 1223A",
   "tag": "Design",
   "title": "Smaller section headings",

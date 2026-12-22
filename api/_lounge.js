@@ -27,11 +27,15 @@ export const LOOK_KEYS = ["style", "hair", "skin", "extra", "kit", "pet"];
 // Numbers with a meaning nobody should wear by accident or on purpose.
 export const NUMBERS_OFF = new Set([69, 88]);
 export const SEAT_RE = /^(t[1-4]:[0-5]|couch:[0-2]|bar:[0-4])$/;
-export const REGULAR_DAYS = 14, REGULARS_MAX = 20;
+// The rooms: "" is the Matchday bar, the rest are the conferences. Keep in step
+// with LEAGUES in app-lounge.js; test_lounge.py compares the two.
+export const ROOMS = new Set(["", "SEC", "BIG TEN", "BIG 12", "ACC", "PAC-12", "BIG EAST", "AMERICAN", "MOUNTAIN WEST", "SUN BELT", "MAC", "CUSA", "A-10", "AMERICA EAST", "ASUN", "BIG SKY", "BIG SOUTH", "BIG WEST", "CAA", "HORIZON", "IVY LEAGUE", "MAAC", "MEAC", "MVC", "NEC", "OVC", "PATRIOT", "SOCON", "SOUTHLAND", "SUMMIT", "SWAC", "UAC", "WCC"]);
+export const REGULAR_DAYS = 14, REGULARS_MAX = 200;
 
 export async function ensureLoungeSchema(db) {
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS lounge_look VARCHAR(80)");
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS lounge_seat VARCHAR(8)");
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS lounge_room VARCHAR(16) NOT NULL DEFAULT ''");
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS lounge_at BIGINT");
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS lounge_hidden BOOLEAN NOT NULL DEFAULT false");
 }
@@ -73,7 +77,7 @@ export function lookLocked(look, worn, stats) {
 export async function loungeRegulars(db, handleOf, now = Date.now()) {
   const rows = (await db.query(
     `SELECT p.public_id, p.display_name, p.handle, a.handle AS account_handle, p.favorite_team,
-            p.lounge_look, p.lounge_seat, p.lounge_at
+            p.lounge_look, p.lounge_seat, p.lounge_room, p.lounge_at
      FROM profiles p LEFT JOIN accounts a ON a.owner_key = p.owner_id
      WHERE p.lounge_at > $1 AND p.lounge_seat IS NOT NULL AND NOT p.is_private AND NOT p.lounge_hidden
      ORDER BY p.lounge_at DESC LIMIT ${REGULARS_MAX}`, [now - REGULAR_DAYS * 86400000]
@@ -82,7 +86,7 @@ export async function loungeRegulars(db, handleOf, now = Date.now()) {
     ok: true,
     regulars: rows.filter(row => PUBLIC_ID_RE.test(row.public_id)).map(row => ({
       pid: row.public_id, name: shownName(row, handleOf(row.account_handle || row.handle)),
-      team: row.favorite_team || null, look: unpackLook(row.lounge_look), seat: row.lounge_seat,
+      team: row.favorite_team || null, look: unpackLook(row.lounge_look), seat: row.lounge_seat, room: ROOMS.has(row.lounge_room) ? row.lounge_room : "",
       day: new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(Number(row.lounge_at))),
     })),
   };
