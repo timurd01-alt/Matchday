@@ -1169,7 +1169,7 @@ function checkParkedViewsCollapse(){if(VIEW_PARK_DISPLAY==='none')return;
 }
 function setView(v,options={}){VIEW=safeView(v);v=VIEW;try{document.title=viewDocTitle(v)}catch(e){}if(typeof closeNavSheet==='function')closeNavSheet();
   $('#app')?.classList.toggle('gamesWide',v==='matches'||v==='home');syncNavState(v);const reuse=viewIsReusable(v),stale=!reuse&&viewIsShowable(v);
-  // Hidden views are parked with content-visibility:hidden rather than
+  // Hidden views are parked clipped to nothing (.viewParked) rather than
   // display:none. display:none discards every computed style in the view, so
   // showing it again recalculated style and layout for the whole subtree
   // (~500ms for Rankings on a full basketball board); a parked view keeps that
@@ -1177,7 +1177,7 @@ function setView(v,options={}){VIEW=safeView(v);v=VIEW;try{document.title=viewDo
   // A parked view keeps its own display type. Games and Results are grids, and
   // parking them as display:block threw their layout away, so every return to
   // either re-laid out every card (~60ms of a ~110ms switch).
-  document.querySelectorAll('.view').forEach(el=>{const on=el.id==='view-'+v;el.classList.toggle('viewParked',!on);el.style.display=(on||VIEW_PARK_DISPLAY!=='none')?((el.id==='view-matches'||el.id==='view-results')?'grid':'block'):'none'});if(options.history!==false)queueViewLocation(v,options.replace?'replace':'push');else VIEW_LOCATION_PENDING=null;
+  document.querySelectorAll('.view').forEach(el=>{const on=el.id==='view-'+v;el.classList.toggle('viewParked',!on);el.inert=!on;el.style.display=(on||VIEW_PARK_DISPLAY!=='none')?((el.id==='view-matches'||el.id==='view-results')?'grid':'block'):'none'});if(options.history!==false)queueViewLocation(v,options.replace?'replace':'push');else VIEW_LOCATION_PENDING=null;
   // A view whose stamp has merely lapsed (a minute passed, a setting was
   // saved, the hourly data arrived) is shown as it stands and rebuilt once it
   // is on screen: rebuilding inside the click held the switch for 100-400ms.
@@ -1868,6 +1868,8 @@ function ratingWhyHTML(row,table){
 
    Strength of schedule sits beside every rating, and the move column shows the
    change against last week's edition once there is one to compare with. */
+let POWER_ALL=false;
+function powerShowAll(btn){POWER_ALL=true;btn.closest('.pollSection')?.querySelector('.powerTable')?.classList.add('showAll');btn.remove()}
 function collegeRankingTableHTML(){
   const table=String(DATA.comp_key||'').toUpperCase()==='NCAAM'
     ?(typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'?MATCHDAY_NCAAM_RANKINGS:null)
@@ -1906,9 +1908,10 @@ function collegeRankingTableHTML(){
   const withheld=(table?.withheld||[]).filter(w=>w?.team_name);
   const provisional=withheld.map(w=>`<tr><td>${esc(w.team_name)}</td><td>${num(w.rating)}</td><td>${Number.isFinite(Number(w.fcs_share))?(Number(w.fcs_share)*100).toFixed(1)+'%':'—'}</td></tr>`).join('');
   return `<section class="pollSection"><div class="groupHead">${String(DATA.comp_key||'').toUpperCase()==='NCAAM'?'Basketball power rating':'Football power rating'}<span>Matchday model</span></div>
-    <div class="pollScroll"><table class="pollTable powerTable${moved?' hasMove':''}"><thead><tr>
+    <div class="pollScroll"><table class="pollTable powerTable${moved?' hasMove':''}${POWER_ALL?' showAll':''}"><thead><tr>
       <th>#</th>${moved?'<th title="Change since last week">Move</th>':''}<th>Team</th><th>Conference</th><th>Rating</th><th>SoS</th><th>Off</th><th>Def</th><th>Rec</th>
     </tr></thead><tbody>${body}</tbody></table></div>
+    ${rows.length>25&&!POWER_ALL?`<button type="button" class="rsMoreBtn powerMore" onclick="powerShowAll(this)">Show all ${rows.length} teams</button>`:''}
     ${provisional?`<details class="pollProvisional"><summary>Provisional teams · ${withheld.length} unranked</summary><div class="pollScroll"><table class="pollTable"><thead><tr><th>Team</th><th>Model rating</th><th>FCS schedule</th></tr></thead><tbody>${provisional}</tbody></table></div></details>`:''}
   </section>`;
 }

@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223F",
+  "tag": "Fix",
+  "title": "Scrolling no longer gets stuck",
+  "items": [
+   "Pages scroll all the way down again after switching tabs.",
+   "Rankings shows the top 25 with a button for every team, instead of a small scrolling box.",
+   "In Play now uses cards: live games first, finished games in their own section, with the winner highlighted.",
+   "Research: the team filter and Methodology share one row."
+  ]
+ },
+ {
   "date": "Build 1223E",
   "tag": "Update",
   "title": "The Lounge is closed while we build it",

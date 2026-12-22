@@ -13,14 +13,17 @@ html{font-size:var(--fs-md);-webkit-text-size-adjust:100%}body{height:100vh;over
 
 .banner b{color:var(--signal)}.banner code{font-family:var(--mono);color:var(--text)}.empty{text-align:center;color:var(--muted);padding:55px 20px;font-family:var(--mono);font-size:var(--fs-md);line-height:1.7}.seclbl{font-size:var(--fs-2xs);text-transform:uppercase;color:var(--signal);font-weight:var(--fw-bold);margin:0 0 9px;font-family:var(--mono);letter-spacing:.1em}.seclbl:not(:first-child){margin-top:16px}.faintline{font-size:var(--fs-md);color:var(--faint);font-family:var(--mono)}.view{display:none}
 /* A view the visitor has left. It keeps its computed style and layout, so
-   coming back to it is cheap; content-visibility:hidden also takes it out of
-   rendering, hit-testing, find-in-page and the accessibility tree, exactly as
-   display:none did. It has no size, so it takes no space. setView() parks
+   coming back to it is cheap; setView() also makes it inert, which takes it
+   out of hit-testing, find-in-page, tabbing and the accessibility tree. It has no size, so it takes no space. setView() parks
    with display:none instead where content-visibility is unsupported. The
    padding has to go too: the 10px every page has at its top gave parked views
    a height, which checkParkedViewsCollapse() read as a browser that cannot
    park, so every switch laid its page out from nothing. */
-.view.viewParked{content-visibility:hidden;padding:0!important}
+/* Clipped to nothing rather than content-visibility:hidden (1223E): with that,
+   the browser sometimes kept the last tab's scroll limit, and the next pages
+   stopped part way down (8 of 48 switches; 0 of 96 clipped). The view stays
+   laid out, so returning is still quick; setView() makes it inert. */
+.view.viewParked{height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:clip!important;contain:strict}
 /* Conference standings: off-screen tables are not laid out or painted until
    scrolled near. Each table's placeholder height is set where it is built
    (renderGroups in app-3-panels.js). */
@@ -1655,7 +1658,7 @@ html{color-scheme:dark}
 .pollProvisional .pollTable th:first-child,.pollProvisional .pollTable td:first-child{text-align:left}
 
 .pollMove{display:inline-flex;min-width:30px;justify-content:center;font-family:var(--mono);font-size:var(--fs-xs);font-weight:var(--fw-bold)}.pollMove.up{color:var(--win)}.pollMove.down{color:var(--loss)}.pollMove.same,.pollMove.unavailable{color:var(--faint)}
-.pollScroll{overflow-x:auto;max-height:560px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+.pollScroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:6px}
 
 .statuscard small{display:block;margin-top:7px;font-family:var(--mono);font-size:var(--fs-3xs);color:var(--faint);line-height:1.45}
 .scGap{font-family:var(--mono);font-weight:var(--fw-bold);color:var(--muted)}
@@ -4720,20 +4723,7 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 .tpScoutLine.noKey{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 
 /* Waiting games use only the fields available before a confirmed final. */
-.pendingList{padding:0;margin:16px 0;list-style:none;border-top:1px solid var(--line)}
-.pendingList li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
-.pendingTeam{display:flex;gap:10px;align-items:center;min-width:0;overflow-wrap:anywhere}
-.pendingAt,.pendingList small{color:var(--muted);font:var(--fs-xs)/1.5 var(--mono)}
-.pendingTeam .teamMark{width:30px;height:30px;flex:none}
-.pendingList small{justify-self:end}
-@media(min-width:721px){.pendingList li{grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr) 230px}.pendingAt,.pendingScoreline{text-align:center}}
-.pendingScoreline{font:var(--fw-bold) var(--fs-xl)/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pendingScoreline .sep{color:var(--muted);padding:0 4px}
-.pendingList small.isLive{color:var(--live)}
 @media(max-width:760px){
-  .pendingList li{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
-  .pendingList small{grid-column:1/-1;justify-self:start}
-  .pendingTeam{font-size:14px;gap:5px}
   .subnav:has([data-v="pending"]:not([hidden])){gap:12px;flex-wrap:wrap;height:auto}
   .subnav .subtab[data-section="matches"]{letter-spacing:.025em;font-size:11px}
 }
@@ -5109,10 +5099,31 @@ nav.srOnly:focus-within a{color:var(--text)}
 .view :is(.tpStat,.tpScoutCard,.teamChip,.rsShot,.rsCompare,.playerCard,.playerMe,.playersTools,.bowlCard,.talkVoteBtn,.talkBtn,.talkInput,.rsMoreBtn,.rsQuadMore,.actionbtn,.commSubmit,.bowlMore,.learnGlossary>div){border-radius:var(--r2)}
 .view .talkRailBtn{border-radius:8px}
 .view .tpStat,.view .bowlCard,.view .tpScoutCard{background:var(--panel)}
-.view#view-news .rsLegend2{margin-bottom:14px;padding-bottom:0;border-bottom:0}
-body .view#view-news .rsLegend2 .rsMethod,body .view#view-news .rsLegend2 .rsMethod[open]{margin-left:0!important}
+.view#view-news .rsLegend2{padding-bottom:0;border-bottom:0}
+/* Research: the team filter and Methodology share one row. */
+.view#view-news .rsLegend2{align-items:center;gap:8px 16px;margin:0 0 22px}
+.view#view-news .rsTeamFilter{margin:0}
+.view#view-news .rsTeamFilter .rsFilterConf{height:28px;min-height:28px;width:190px;padding:0 12px;border-radius:999px;letter-spacing:0;font-weight:var(--fw-bold)}
+.view#view-news .rsLegend2+.rsPart{margin-top:0}
+/* Power rating: the top 25, then a button. No scrolling box inside the page. */
+.powerTable:not(.showAll) tbody tr:nth-child(n+26){display:none}
+.view .powerMore{width:calc(100% - 24px);margin:12px}
 .view :is(.rsBlock,.scHeroCard,.rsFeatured,.talkStartBar){border-color:var(--line)}
 .view .vhead{text-transform:uppercase}
 #view-matches>.vhead{grid-column:1/-1;margin:0}
 /* Phones: a long name in the featured read ran out of its box. */
 @media(max-width:600px){.rsFeatured .rsFeatTeams{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;justify-items:start}.rsFeatured .rsAt{display:none}}
+/* In Play: a card a game, live games apart from finished ones (1223E). */
+.ipGroup{margin:0 0 28px}
+.ipGroup h2{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;color:#fff;font:var(--fw-bold) var(--fs-4xl)/1.1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.ipGroup h2 small{color:var(--muted);font:var(--fw-bold) var(--fs-md)/1 var(--mono)}
+.ipGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ipCard{display:grid;gap:10px;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--text);font-family:var(--sans);text-align:left;cursor:pointer}
+.ipCard:hover{border-color:var(--signal)}.ipCard:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.ipState{color:var(--muted);font:var(--fw-bold) var(--fs-xs)/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.ipState.isLive{color:var(--live)}.ipState.isLive::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--live)}
+.ipTeam{display:flex;align-items:center;gap:10px;min-width:0}
+.ipTeam .teamMark{flex:0 0 32px;width:32px;height:32px}
+.ipTeam strong{flex:1;min-width:0;font-size:var(--fs-lg);font-weight:var(--fw-bold);line-height:1.25}
+.ipTeam b{font:var(--fw-bold) var(--fs-4xl)/1 var(--display);font-variant-numeric:tabular-nums}
+.ipTeam.ipLost strong,.ipTeam.ipLost b{color:var(--muted);font-weight:var(--fw-semibold)}

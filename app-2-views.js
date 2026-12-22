@@ -1233,14 +1233,11 @@ function rsShortName(name){
 // default. It explains the displays, not how the model or ratings are built.
 function rsMethodology(football){
   const yr=String(collegeRankingTable()?.season||new Date().getFullYear());
-  // One line per label (owner, 2026-12-16: the run-on sentence "looks confusing").
-  const col1=`<p><b>The labels on each section</b></p><ul class="rsLabelList">`
-    +`<li>${rsChip('current')} Only this season's games.</li>`
-    +`<li>${rsChip('blend')} The power rating. It starts from last season and updates with every ${yr} game, so early on it still leans on last year.</li>`
-    +`<li>${rsChip('graded')} Picks locked before kickoff, scored after the final.</li></ul>`
-    +`<p><b>Power rating.</b> Points better than an average team against an average opponent, adjusted for who each team played.</p>`
-    +`<p><b>Strength of schedule.</b> The average rating of the opponents a team has faced.</p>`;
-  const col2=`<p><b>Chart lines.</b> Each chart has two dashed lines at the median of each measure, so half the teams sit on each side of each line. The four groups beside a chart are the four corners those lines make.</p>`
+  const col1=''
+    +`<p><b>Power rating.</b> Points better than an average team against an average opponent, adjusted for who each team played. It starts from last season and updates with every ${yr} game, so early on it still leans on last year.</p>`
+    +`<p><b>Strength of schedule.</b> The average rating of the opponents a team has faced.</p>`
+    +`<p><b>Chart lines.</b> Each chart has two dashed lines at the median of each measure, so half the teams sit on each side of each line. The four groups beside a chart are the four corners those lines make.</p>`;
+  const col2=''
     +(football?`<p><b>Success rate.</b> The share of plays that gain enough to stay on schedule for a first down. <b>Net points per success</b> is how much a successful play is worth on average.</p>`
       +`<p><b>EPA allowed.</b> Expected points a defense gives up per play; below zero means it wins the average snap. <b>Stop rate</b> is the share of plays it stops short of success.</p>`
       :`<p><b>Contender zone.</b> Road form is a team's away-game results per 100 possessions, adjusted for each opponent's rating. The zone is the top 5% in both road form and rating. Over the 2022–26 tournaments it held every champion on Selection Sunday, but a zone drawn from the rating alone did almost as well, so it describes teams rather than predicts.</p>`
@@ -2580,6 +2577,5 @@ function collegeResearchModules(){
   ].filter(([,body])=>body).map(([label,body],i)=>rsPart(String(i+1).padStart(2,'0'),label,body)).join('');
   if(!parts)return '';
   return `<section class="collegeResearch" aria-label="College research">`
-    +`<div class="rsLegend2">${rsMethodology(football)}</div>`
-    +rsTeamFilterBar(football)+`${parts}</section>`;
+    +`<div class="rsLegend2">${rsTeamFilterBar(football)}${rsMethodology(football)}</div>${parts}</section>`;
 }

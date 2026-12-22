@@ -2441,16 +2441,22 @@ function scheduleBoardChange(matches){
 function renderPending(){
   const games=DATA.matches||[],now=Date.now();
   scheduleBoardChange(games);
-  const order=L=>L?(L.final?1:0):2;
   const waiting=games.filter(m=>hasTeams(m)&&awaitingResult(m,now)).map(m=>({m,L:liveScore(m)}))
-    .sort((a,b)=>order(a.L)-order(b.L)||kickMs(b.m)-kickMs(a.m));
-  const rows=waiting.map(({m,L})=>{
-    const scheduled=kickMs(m)&&!kickoffTimeTbd(m)?new Date(m.kickoff).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):'';
-    const side=team=>`<span class="pendingTeam">${teamMarkHTML(team)}<strong>${esc(team.name)}</strong></span>`;
-    return `<li>${side(m.away)}${L?`<span class="pendingScoreline">${L.away}<span class="sep">–</span>${L.home}</span>`:`<span class="pendingAt">${m.neutral===true?'vs':'at'}</span>`}${side(m.home)}${L?`<small class="${L.final?'':'isLive'}">${esc(L.label)}</small>`:scheduled?`<small>Scheduled · ${esc(scheduled)}</small>`:''}</li>`;
-  }).join('');
-  const html='<div class="vhead">In Play</div>'+
-    (rows?`<p class="hint">${waiting.some(x=>x.L)?'Scores update about once a minute.':'Scheduled start times have passed.'} Games move to Results when a final score is confirmed.</p><ul class="pendingList">${rows}</ul>`:'<p class="hint">No games are in play.</p>');
+    .sort((a,b)=>kickMs(b.m)-kickMs(a.m));
+  // One card a game, away team over home team with its score at the end of its
+  // row. A game that is over is never listed as one being played: it waits
+  // under Just finished until its score is confirmed and it moves to Results.
+  const card=({m,L})=>{
+    const started=kickMs(m)&&!kickoffTimeTbd(m)?new Date(m.kickoff).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
+    const row=(team,own,other)=>`<span class="ipTeam${L?.final&&Number(own)<Number(other)?' ipLost':''}">${teamMarkHTML(team)}<strong>${esc(team.name)}</strong>${L?`<b>${esc(String(own))}</b>`:''}</span>`;
+    const label=L?L.label:started?`Started ${started}`:'Time not listed';
+    return `<button type="button" class="ipCard" onclick="openMatchModal('${esc(String(m.id))}')"><span class="ipState${L&&!L.final?' isLive':''}">${esc(label)}</span>${row(m.away,L?.away,L?.home)}${row(m.home,L?.home,L?.away)}</button>`;
+  };
+  const group=(title,list,empty='')=>list.length||empty?`<section class="ipGroup"><h2>${title}${list.length?`<small>${list.length}</small>`:''}</h2>${list.length?`<div class="ipGrid">${list.map(card).join('')}</div>`:`<p class="hint">${empty}</p>`}</section>`:'';
+  const live=waiting.filter(x=>x.L&&!x.L.final),done=waiting.filter(x=>x.L?.final),noScore=waiting.filter(x=>!x.L);
+  const underway=noScore.filter(x=>now-kickMs(x.m)<staleMatchMinutes(x.m)*60000),over=noScore.filter(x=>!underway.includes(x));
+  const html=`<div class="vhead pageHead">In Play${waiting.length?'<small class="pageTag">Updates every minute</small>':''}</div>`+
+    group('Live now',live,underway.length?'':'No games are being played right now.')+group('Started',underway)+group('Just finished',done)+group('Waiting for a final score',over);
   const box=$('#view-pending');if(box.dataset.html!==html){box.innerHTML=html;box.dataset.html=html}
 }
 function renderMatches(){const M=DATA.matches||[];

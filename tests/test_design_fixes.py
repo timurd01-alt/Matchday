@@ -1,4 +1,5 @@
 """Phone, keyboard and search fixes from the 2026-12-21 review (Build 1222H)."""
+import re
 import unittest
 from pathlib import Path
 
@@ -51,12 +52,29 @@ class DesignFixesTests(unittest.TestCase):
         self.assertIn("kickClockHTML(m.kickoff)", score)
         self.assertIn(".kickZone{display:block", read("styles.css"))
 
+    def test_no_scrolling_box_inside_rankings(self):
+        # The wheel stopped on the ratings table: 365 rows in a 560px box.
+        self.assertNotRegex(read("styles.css"), r"\.pollScroll\{[^}]*max-height:\d")
+        self.assertIn("powerShowAll(this)", read("app-3-panels.js"))
+
+    def test_in_play_keeps_finished_games_apart(self):
+        core = read("app-1-core.js")
+        body = core[core.index("function renderPending("):core.index("function renderMatches(")]
+        self.assertIn("x.L&&!x.L.final", body)
+        self.assertIn("'Just finished',done", body)
+
     def test_tab_switches_reuse_built_pages(self):
         # Both of these had quietly switched off (found 2026-12-22): parked
         # pages kept 10px of padding, so parking fell back to display:none,
         # and pages were looked up on rail buttons that no longer name them.
         panels = read("app-3-panels.js")
-        self.assertIn(".view.viewParked{content-visibility:hidden;padding:0!important}", read("styles.css"))
+        # content-visibility:hidden kept the last tab's scroll limit, so pages
+        # stopped part way down (1223E). Parked views are clipped to nothing.
+        parked = re.search(r"\.view\.viewParked\{([^}]*)\}", read("styles.css")).group(1)
+        self.assertNotIn("content-visibility", parked)
+        for rule in ("height:0!important", "padding:0!important", "overflow:clip!important", "contain:strict"):
+            self.assertIn(rule, parked)
+        self.assertIn("el.inert=!on", panels)
         need = panels[panels.index("function viewNeedsPrerender("):panels.index("function scheduleViewPrerender(")]
         self.assertIn("sectionViews(sectionOf(v)).includes(v)", need)
         self.assertNotIn('.navbtn[data-v="', need)
