@@ -1,15 +1,8 @@
 // Temporarily paused; keep the editorial code and drafts ready to restore.
 window.MATCHDAY_REACTIONS_ENABLED=false;
-// The Lounge is closed while it is being built (owner, 2026-12-21). True opens
-// the tab, the view and its address again. Until then /?view=lounge&lounge=test
-// opens it in that one browser for testing; &lounge=off closes it there.
-window.MATCHDAY_LOUNGE_ENABLED=false;
-try{
-  const t=new URLSearchParams(location.search).get('lounge');
-  if(t==='test')localStorage.setItem('matchday.loungeTest','1');
-  else if(t==='off')localStorage.removeItem('matchday.loungeTest');
-  if(localStorage.getItem('matchday.loungeTest')==='1')window.MATCHDAY_LOUNGE_ENABLED=true;
-}catch(e){}
+// The Lounge is open to everyone (owner, 2026-12-22). False closes the tab, the
+// view and its address.
+window.MATCHDAY_LOUNGE_ENABLED=true;
 const viewOpen=v=>(v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)&&(v!=='lounge'||window.MATCHDAY_LOUNGE_ENABLED);
 
 const $=s=>document.querySelector(s);let DATA={matches:[],news:[],standings:[]},BYID={},VIEW='matches',LAST_OK=false,LAST_ERROR='',LOAD_TIMER=null,NEWS_FILTER='all';

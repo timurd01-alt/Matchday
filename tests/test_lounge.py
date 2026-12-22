@@ -177,17 +177,13 @@ class PageTests(unittest.TestCase):
         self.assertIn("lounge:()=>renderLounge(),", PANELS)
         self.assertNotIn("lounge", re.search(r"const PRERENDER_VIEWS=\[(.*?)\]", PANELS).group(1))
 
-    def test_it_is_closed_while_it_is_built(self):
-        # Off the tab bar and out of the view list, so an old link lands on Home.
-        self.assertIn("window.MATCHDAY_LOUNGE_ENABLED=false;", CORE)
+    def test_it_is_open_to_everyone(self):
+        # One switch lists the tab, the view and its address, or hides all three.
+        self.assertIn("window.MATCHDAY_LOUNGE_ENABLED=true;", CORE)
+        self.assertNotIn("loungeTest", CORE)
         self.assertIn("(v!=='lounge'||window.MATCHDAY_LOUNGE_ENABLED)", CORE)
-        # Only the test link opens it, only in that browser, before the tabs are listed.
-        self.assertEqual(CORE.count("MATCHDAY_LOUNGE_ENABLED=true"), 1)
-        self.assertIn("if(localStorage.getItem('matchday.loungeTest')==='1')window.MATCHDAY_LOUNGE_ENABLED=true;", CORE)
-        self.assertLess(CORE.index("MATCHDAY_LOUNGE_ENABLED=true"), CORE.index("const viewOpen="))
         self.assertEqual(CORE.count(".filter(viewOpen)"), 3)
-        self.assertRegex(INDEX, r'data-v="lounge"[^>]*style="display:none"')
-        self.assertNotIn("Lounge", (ROOT / "qa.html").read_text(encoding="utf-8"))
+        self.assertIn("What is the Lounge?", (ROOT / "qa.html").read_text(encoding="utf-8"))
 
     def test_nobody_in_the_room_is_invented(self):
         for name in ("DawgsByDawn", "MaizeDays", "SelectionSam", "SAMPLE GAME", "GoldenDomer"):
