@@ -39,7 +39,9 @@ facts from CFBD/CBBD `/teams`, read once by `pipeline/build_team_colors.py`
 (raw responses stay in a gitignored cache; only the derived colour table ships
 in `team-colors.js`). Basketball-only schools take their colours from
 Wikipedia's Module:College color/data (CC BY-SA 4.0; each entry cites the
-school's own brand guide), credited on the Legal page. The badge is a generic
+school's own brand guide), credited on the Legal page. The Lounge's conference
+colours (2026-12-21) come from the same module; conferences are shown by name
+and colour only, never a logo. The badge is a generic
 shape, not a copy of any mark.
 
 No provider data is kept in this public repository as a dataset (2026-12-15).

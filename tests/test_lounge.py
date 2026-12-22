@@ -133,6 +133,21 @@ class PageTests(unittest.TestCase):
         block = CLIENT[CLIENT.index("function bigGame("):CLIENT.index("const gameWhen=")]
         self.assertLess(block.index("if(live)return"), block.index("const graded="))
 
+    def test_the_bar_dresses_for_every_conference_and_only_for_conference_games(self):
+        block = CLIENT[CLIENT.index("const LEAGUES={"):CLIENT.index("const LEAGUE_OF=")]
+        rows = re.findall(r"'([^']+)':\[(null|'#[0-9a-f]{6}'),(null|'#[0-9a-f]{6}'),([^\]]*)\]", block)
+        names = [n.lower() for key, _, _, rest in rows for n in {key, *re.findall(r"'([^']+)'", rest)}]
+        self.assertEqual(len(names), len({*names}), "one name points at two conferences")
+        for name in ("A-10", "ACC", "ASUN", "Am. East", "American", "American Athletic", "Big 12", "Big East", "Big Sky", "Big South",
+                     "Big Ten", "Big West", "CAA", "CUSA", "Conference USA", "Horizon League", "Ivy", "MAC", "Mid-American", "MEAC", "MVC", "Metro",
+                     "Mountain West", "NEC", "OVC", "Pac-12", "Patriot", "SEC", "SWAC", "SoCon", "Southland", "Summit", "Sun Belt", "UAC", "WCC"):
+            self.assertIn(name.lower(), names)
+        self.assertNotIn("fbs independents", names)
+        self.assertIn("return h&&h===side(m?.away,x.away)?h:'';", CLIENT)
+
+    def test_nothing_hangs_from_a_ceiling_the_room_does_not_have(self):
+        self.assertNotIn("function lamp(", CLIENT)
+
     def test_no_betting_words(self):
         for word in ("wager", "odds", "spread", "price", "parlay"):
             self.assertNotIn(word, CLIENT.lower(), word)

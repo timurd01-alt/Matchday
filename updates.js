@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222N",
+  "tag": "New",
+  "title": "The Lounge dresses for conference games",
+  "items": [
+   "When a conference game is on the big screen, the bar takes on that conference: the sign, walls, stools, couch and rug.",
+   "A non-conference game keeps the regular Matchday bar.",
+   "Wall flags fit long school names, and candles on the tables replace the hanging lamps.",
+   "Fixed: a live game could show Michigan State as Michigan on the big screen."
+  ]
+ },
+ {
   "date": "Build 1222M",
   "tag": "Fix",
   "title": "The next game line shows in full",

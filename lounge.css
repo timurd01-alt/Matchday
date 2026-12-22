@@ -31,7 +31,7 @@
 .lgBlock{display:grid;gap:var(--gap);align-content:start}
 .lgLabel{margin:0;color:var(--signal);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .lgWhen,.lgText,.lgErr{margin:0;color:var(--text);font-size:var(--fs-sm);line-height:1.45}
-.lgWhen{color:var(--faint)}.lgErr{color:var(--loss)}
+.lgWhen{display:flex;justify-content:space-between;gap:12px;color:var(--faint)}.lgLeague{color:var(--text)}.lgErr{color:var(--loss)}
 .lgTeam{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:var(--gap);min-height:32px}
 .lgChip{display:grid;place-items:center;height:28px;border-radius:4px;font:var(--fw-bold) var(--fs-xs)/1 var(--mono);font-style:normal}
 .lgTeam b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-md);font-weight:var(--fw-semibold)}

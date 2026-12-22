@@ -41,6 +41,44 @@ const JUKE={x:.15,y:6.9,w:.8,d:1.2,h:62},HOOP={x:.1,y:9.5,w:2,d:1.5,h:24};
 const mix=(h,k)=>"#"+[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16);return Math.round(k<0?v*(1+k):v+(255-v)*k).toString(16).padStart(2,"0")}).join("");
 // "t2:4" is the fifth seat at table 2: the name the server stores.
 {const n={};SEATS.forEach(s=>{n[s.z]=n[s.z]||0;s.id=s.z+":"+n[s.z]++})}
+/* ---------- the conference on the big screen dresses the bar ---------- */
+// Primary and accent colours from Wikipedia's Module:College color/data
+// (CC BY-SA 4.0, each entry citing the league's own brand guide). Names and
+// colours only, never a mark. A league with no entry there keeps house colours.
+const LEAGUES={
+ 'SEC':['#004b8d','#ffd046','Southeastern Conference'],'BIG TEN':['#0088ce','#ffffff','Big Ten Conference'],'BIG 12':['#ff4438','#c1c5c8','Big 12 Conference'],
+ 'ACC':['#013ca6','#a5a9ab','Atlantic Coast Conference'],'PAC-12':['#000000','#cccfce','Pac-12 Conference'],'BIG EAST':['#1a427d','#e41c39','Big East Conference'],
+ 'AMERICAN':['#041e41','#e2231a','American Conference','American Athletic','American Athletic Conference'],'MOUNTAIN WEST':['#4f2d7f','#afafaf','Mountain West Conference'],
+ 'SUN BELT':['#0a2240','#f6a800','Sun Belt Conference'],'MAC':['#0c2950','#00a363','Mid-American','Mid-American Conference'],'CUSA':['#00263a','#e40046','Conference USA'],
+ 'A-10':['#cc092f','#ffffff','Atlantic 10 Conference'],'AMERICA EAST':['#201646','#ff4438','Am. East','America East Conference'],'ASUN':['#424449','#f3e500','Atlantic Sun Conference'],
+ 'BIG SKY':['#005daa','#70cde3','Big Sky Conference'],'BIG SOUTH':['#0082ca','#ef7521','Big South Conference'],'BIG WEST':['#010101','#a2aaad','Big West Conference'],
+ 'CAA':['#002263','#2c6abb','Coastal Athletic Association'],'HORIZON':[null,null,'Horizon League'],'IVY LEAGUE':['#01563f','#ffffff','Ivy'],
+ 'MAAC':['#004fa3','#e03a3e','Metro','Metro Conference','Metro Atlantic Athletic Conference'],'MEAC':['#342a7a','#fdbf57','Mid-Eastern Athletic Conference'],
+ 'MVC':['#003976','#c8102e','Missouri Valley Conference'],'NEC':['#006ba3','#ffffff','Northeast Conference'],'OVC':['#9c243f','#d0a675','Ohio Valley Conference'],
+ 'PATRIOT':['#15366f','#ed192d','Patriot League'],'SOCON':['#001489','#da291c','Southern Conference'],'SOUTHLAND':['#000000','#c2a553','Southland Conference'],
+ 'SUMMIT':['#003494','#7e868c','Summit League'],'SWAC':[null,null,'Southwestern Athletic Conference'],'UAC':['#001f5f','#e40032','United Athletic Conference'],'WCC':['#24cad2','#000000','West Coast Conference']};
+const LEAGUE_OF=new Map();for(const [k,v] of Object.entries(LEAGUES))[k,...v.slice(2)].forEach(n=>LEAGUE_OF.set(n.toLowerCase(),k));
+const rgbOf=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const bright=c=>{const[r,g,b]=rgbOf(c);return(.3*r+.59*g+.11*b)/255},tone=c=>{const v=rgbOf(c);return Math.max(...v)-Math.min(...v)};
+// The league both teams belong to, or '' for a non-conference game. The
+// fixture's own record comes first: a short name alone can match the wrong
+// school ("Southern" is also the start of Southern Illinois).
+function leagueOf(x){
+  if(!x)return '';const m=matchFor(x.home,x.away,x.at);
+  const side=(t,n)=>LEAGUE_OF.get(String(t?.group||t?.conference||g_(()=>gameConference({name:n}))||'').toLowerCase())||'';
+  const h=side(m?.home,x.home);return h&&h===side(m?.away,x.away)?h:'';
+}
+const PLAIN={name:'',wall:['#17211f','#111917'],glow:'#defa10',core:'#f3ff8a',seat:'#8c332a',key:'#9c3b2a',rug:['#23372c','#d9c9a0','#2f5b45','#d9c9a0','#264a38'],mat:['#1c2417','#2c381c'],bulbs:null};
+function dress(name){
+  const v=LEAGUES[name];if(!v)return PLAIN;if(!v[0])return {...PLAIN,name};
+  // The sign needs a colour that reads as light: the accent if it is a real
+  // colour, else the primary, lifted until it glows.
+  let glow=tone(v[1])>50?v[1]:tone(v[0])>50?v[0]:v[1];for(let i=0;i<12&&bright(glow)<.5;i++)glow=mix(glow,.12);
+  const base=bright(v[0])<.06?'#2a2d33':v[0],k=bright(base)>.3?-.74:-.6,trim=bright(v[1])<.2?'#f4f6ee':v[1];
+  return {name,wall:[mix(base,k),mix(base,k-.1)],glow,core:mix(glow,.45),seat:mix(base,-.1),key:base,sofa:base,rug:[mix(base,-.55),trim,mix(base,-.2),trim,mix(base,-.4)],mat:[mix(base,-.6),mix(base,-.35)],bulbs:[glow,'#ffe9c2']};
+}
+let ROOM=PLAIN;
+function redress(){const n=leagueOf(GAME);if(n!==ROOM.name){ROOM=dress(n);dirty=true}}
 /* ---------- backdrop ---------- */
 let MX=0,MY=0;
 function glow(g,x,y,r,rgb,a,sq=1){g.save();g.globalCompositeOperation="lighter";g.translate(x,y);g.scale(1,sq);const q=g.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore()}
@@ -104,7 +142,7 @@ function stroll(g,now){if(calm)return;if(!passers)passers=[[["#5b6577","#8a94a6"
 /* ---------- extra furniture ---------- */
 const flat=(g,b,z,c,m=.08)=>poly(g,[iso(b.x+m,b.y+m,z),iso(b.x+b.w-m,b.y+m,z),iso(b.x+b.w-m,b.y+b.d-m,z),iso(b.x+m,b.y+b.d-m,z)],c);
 const shade=(g,b,k=.28)=>poly(g,[iso(b.x-.06,b.y-.06),iso(b.x+b.w+k,b.y-.06),iso(b.x+b.w+k,b.y+b.d+k),iso(b.x-.06,b.y+b.d+k)],"#0005");
-function couch(g,b){const A="#3d7a55",Bk="#28543a",C="#1f422e";box(g,b.x,b.y,b.w,.28,0,30,"#4c9067",Bk,C);box(g,b.x,b.y+.28,b.w,b.d-.28,0,13,A,Bk,C);for(let i=0;i<3;i++)flat(g,{x:b.x+.3+i*.84,y:b.y+.3,w:.82,d:b.d-.3},13.6,"#478c62",.05);box(g,b.x,b.y,.28,b.d,0,20,"#4c9067",Bk,C);box(g,b.x+b.w-.28,b.y,.28,b.d,0,20,"#4c9067",Bk,C);
+function couch(g,b){const q=ROOM.sofa,[A,Bk,C,T,P]=q?[mix(q,-.2),mix(q,-.45),mix(q,-.58),mix(q,-.06),mix(q,-.12)]:["#3d7a55","#28543a","#1f422e","#4c9067","#478c62"];box(g,b.x,b.y,b.w,.28,0,30,T,Bk,C);box(g,b.x,b.y+.28,b.w,b.d-.28,0,13,A,Bk,C);for(let i=0;i<3;i++)flat(g,{x:b.x+.3+i*.84,y:b.y+.3,w:.82,d:b.d-.3},13.6,P,.05);box(g,b.x,b.y,.28,b.d,0,20,T,Bk,C);box(g,b.x+b.w-.28,b.y,.28,b.d,0,20,T,Bk,C);
  [[b.x+.5,"#c8322f"],[b.x+b.w-.75,"#e6a21f"]].forEach(([x,c])=>box(g,x,b.y+.3,.4,.16,13,9,mix(c,.2),c,mix(c,-.3)))}
 function coffee(g,b){box(g,b.x+.15,b.y+.12,b.w-.3,b.d-.24,0,10,"#2a190f","#2a190f","#1c110a");box(g,b.x,b.y,b.w,b.d,10,4,"#8a5a34","#5c3a20","#472b17");flat(g,b,14.3,"#9c6a43",.06);mug(g,b.x+.35,b.y+.4,14);
  const[x,y]=iso(b.x+1,b.y+.35,14);poly(g,[[x-9,y-9],[x+9,y-9],[x+6,y+3],[x-6,y+3]],"#e7edf4");for(let i=0;i<3;i++)poly(g,[[x-7+i*5,y-9],[x-4+i*5,y-9],[x-3+i*4,y+3],[x-5+i*4,y+3]],"#c8322f");g.fillStyle="#ffe9a8";[-7,-3,1,5].forEach((a,i)=>{g.beginPath();g.arc(x+a+1,y-10-(i%2)*2,3.2,0,7);g.fill()})}
@@ -117,7 +155,7 @@ function trophies(g,b){box(g,b.x,b.y,b.w,b.d,0,42,"#5d3c25","#3b2414","#4a2e1c")
 function juiceBits(g){const[x,y]=iso(13.3,2.6,40);[0,1,2].forEach(i=>{const a=x-10+i*9,b=y-4+i*4.5;g.fillStyle="#c9ced6";g.fillRect(a,b-15,3,15);g.fillRect(a-1,b-15,6,3);g.fillStyle=["#c8322f","#e6a21f","#2f7d4a"][i];g.fillRect(a-.5,b-23,4,9)})}
 const COUCH={x:11.95,y:5.4,w:3.1,d:.85,h:34,draw:couch},COFFEE={x:12.6,y:7.3,w:1.7,d:.7,h:34,draw:coffee},FOOS={x:5.4,y:10.2,w:1.8,d:.9,h:34,draw:foos,live:foosLive},CASE={x:.12,y:1.2,w:.5,d:2.5,h:46,draw:trophies};
 const PLANTS=[[15.3,4.4],[7.85,.35],[.25,11.3],[15.35,8.6]].map(([x,y])=>({x,y,w:.45,d:.45,h:58,draw:plant}));
-TABLES.forEach(t=>Object.assign(t,{w:TWID,d:TDEP,draw:(g,b)=>table(g,b)}));COUNTER.draw=g=>{counter(g);juiceBits(g)};JUKE.draw=g=>juke(g);JUKE.live=(g,b,n)=>jukeLive(g,b,n);HOOP.draw=g=>hoops(g);HOOP.top=130;
+TABLES.forEach(t=>Object.assign(t,{w:TWID,d:TDEP,draw:(g,b)=>table(g,b),live:(g,b,n)=>candle(g,b,n)}));COUNTER.draw=g=>{counter(g);juiceBits(g)};JUKE.draw=g=>juke(g);JUKE.live=(g,b,n)=>jukeLive(g,b,n);HOOP.draw=g=>hoops(g);HOOP.top=130;
 const SOLID=[...TABLES,COUNTER,JUKE,HOOP,COUCH,COFFEE,FOOS,CASE,...PLANTS];
 const BLOCK=[...SOLID,{x:8.2,y:0,w:7.8,d:2.4}];
 const blocked=(x,y)=>x<.45||y<.45||x>RW-.35||y>RD-.35||BLOCK.some(b=>x>b.x-.28&&x<b.x+b.w+.28&&y>b.y-.28&&y<b.y+b.d+.28);
@@ -212,29 +250,31 @@ function still(g){
  [.9,.5,.25].forEach(k=>{poly(g,[iso(0,0),iso(RW,0),iso(RW,k),iso(0,k)],"#0003");poly(g,[iso(0,0),iso(k,0),iso(k,RD),iso(0,RD)],"#0003")});
  // painted key by the hoop, round rug by the couch
  const onFloor=(x,y,fn)=>{const[a,b]=iso(x,y);g.save();g.transform(1,.5,-1,.5,a,b);fn();g.restore()};
- onFloor(2.1,9.5,()=>{g.fillStyle="#9c3b2a99";g.fillRect(0,0,84,48);g.strokeStyle="#ffffffaa";g.lineWidth=2;g.strokeRect(0,0,84,48);g.beginPath();g.arc(84,24,20,-Math.PI/2,Math.PI/2);g.stroke()});
- onFloor(13.45,7.15,()=>{[[74,"#23372c"],[68,"#d9c9a0"],[63,"#2f5b45"],[44,"#d9c9a0"],[40,"#264a38"]].forEach(([r,c])=>{g.fillStyle=c;g.beginPath();g.arc(0,0,r,0,7);g.fill()})});
+ onFloor(2.1,9.5,()=>{g.fillStyle=ROOM.key+"99";g.fillRect(0,0,84,48);g.strokeStyle="#ffffffaa";g.lineWidth=2;g.strokeRect(0,0,84,48);g.beginPath();g.arc(84,24,20,-Math.PI/2,Math.PI/2);g.stroke()});
+ onFloor(13.45,7.15,()=>{[74,68,63,44,40].forEach((r,i)=>{g.fillStyle=ROOM.rug[i];g.beginPath();g.arc(0,0,r,0,7);g.fill()})});
  // rug at the door
- poly(g,[iso(13.2,9.7),iso(15.6,9.7),iso(15.6,11.5),iso(13.2,11.5)],"#1c2417");poly(g,[iso(13.35,9.85),iso(15.45,9.85),iso(15.45,11.35),iso(13.35,11.35)],"#2c381c");
- {const[a,b]=iso(14.4,10.6);g.save();g.transform(1,.5,-1,.5,a,b);txt(g,"MATCHDAY",0,6,D(17),"#defa10","center");g.restore()}
+ poly(g,[iso(13.2,9.7),iso(15.6,9.7),iso(15.6,11.5),iso(13.2,11.5)],ROOM.mat[0]);poly(g,[iso(13.35,9.85),iso(15.45,9.85),iso(15.45,11.35),iso(13.35,11.35)],ROOM.mat[1]);
+ {const[a,b]=iso(14.4,10.6);g.save();g.transform(1,.5,-1,.5,a,b);fit(g,ROOM.name||"MATCHDAY",0,6,66,17,ROOM.glow,"center");g.restore()}
  // walls
- poly(g,[iso(0,0,WALL),iso(RW,0,WALL),iso(RW,0),iso(0,0)],"#17211f");poly(g,[iso(0,RD,WALL),iso(0,0,WALL),iso(0,0),iso(0,RD)],"#111917");
+ poly(g,[iso(0,0,WALL),iso(RW,0,WALL),iso(RW,0),iso(0,0)],ROOM.wall[0]);poly(g,[iso(0,RD,WALL),iso(0,0,WALL),iso(0,0),iso(0,RD)],ROOM.wall[1]);
  poly(g,[iso(0,0,34),iso(RW,0,34),iso(RW,0),iso(0,0)],"#4a2e1c");poly(g,[iso(0,RD,34),iso(0,0,34),iso(0,0),iso(0,RD)],"#38220f");
  for(let i=0;i<RW;i++)poly(g,[iso(i+.12,0,29),iso(i+.88,0,29),iso(i+.88,0,6),iso(i+.12,0,6)],"#583822");
  for(let i=0;i<RD;i++)poly(g,[iso(0,i+.88,29),iso(0,i+.12,29),iso(0,i+.12,6),iso(0,i+.88,6)],"#432a16");
  poly(g,[iso(0,0,WALL+6),iso(RW,0,WALL+6),iso(RW,0,WALL),iso(0,0,WALL)],"#5d3c25");poly(g,[iso(0,RD,WALL+6),iso(0,0,WALL+6),iso(0,0,WALL),iso(0,RD,WALL)],"#472c18");
+ if(ROOM.name)[[0,0,RW,0],[0,RD,0,0]].forEach(([a,b,c,d])=>poly(g,[iso(a,b,38),iso(c,d,38),iso(c,d,34),iso(a,b,34)],ROOM.glow));
  // back bar: lit shelves of soda and mugs
  onRight(g,8.7,112,g=>{rr(g,0,0,206,82,3,"#2a190f");const q=g.createLinearGradient(0,0,0,82);q.addColorStop(0,"#ffcf87");q.addColorStop(1,"#a8622a");rr(g,5,5,196,72,2,q);
   const C=["#c8322f","#2f7d4a","#e6a21f","#335ea8","#f2ead8","#7b3f98"];for(let s=0;s<3;s++){const by=27+s*24;for(let i=0;i<15;i++){const x=10+i*12.8;if((i+s)%4===3){rr(g,x,by-10,8,10,1,"#fff6e2");g.strokeStyle="#fff6e2";g.lineWidth=1.4;g.beginPath();g.arc(x+9,by-5,2.6,-1.5,1.5);g.stroke()}else{const c=C[(i*5+s*2)%6];rr(g,x,by-12,7,12,1.5,c);rr(g,x+2,by-17,3,6,1,c);rr(g,x,by-8,7,3,0,"#ffffffaa")}}g.fillStyle="#3a2112";g.fillRect(5,by,196,3)}});
- onRight(g,8.7,150,g=>{g.save();g.shadowColor="#defa10";g.shadowBlur=16;txt(g,"MATCHDAY LOUNGE",103,24,D(31),"#f3ff8a","center");txt(g,"MATCHDAY LOUNGE",103,24,D(31),"#defa10","center");g.restore()});
+ onRight(g,8.7,150,g=>{g.save();const sign=(ROOM.name||"MATCHDAY")+" LOUNGE";g.shadowColor=ROOM.glow;g.shadowBlur=16;fit(g,sign,103,24,204,31,ROOM.core,"center");fit(g,sign,103,24,204,31,ROOM.glow,"center");g.restore()});
  // leaders board
  onLeft(g,4.5,140,g=>{rr(g,0,0,112,92,3,"#5d3c25");rr(g,4,4,104,84,2,"#0c1118");txt(g,"PICK 'EM LEADERS",56,19,D(14),"#b4d62c","center");if(!LEADERS.length)txt(g,"Season starts here",56,54,S(10),"#94a0b0","center");LEADERS.slice(0,4).forEach((r,i)=>{let n=r.name;g.font=S(10);while(n.length>3&&g.measureText(n).width>66)n=n.slice(0,-1);txt(g,n,10,36+i*15,S(10),"#e7edf4");txt(g,String(r.points),102,36+i*15,M(10),"#2bb366","right")})});
  // pennants
- PENNANTS.forEach((t,i)=>{const c=teamCols(t)||HOUSE;onLeft(g,8.8-(i%2)*2,140-(i>>1)*34,g=>{g.beginPath();g.moveTo(0,0);g.lineTo(58,13);g.lineTo(0,26);g.closePath();g.fillStyle=c[0];g.fill();g.fillStyle=c[1];g.fillRect(0,0,4,26);fit(g,school(t).toUpperCase(),8,17,40,11,c[1])})});
+ PENNANTS.forEach((t,i)=>{const c=teamCols(t)||HOUSE;onLeft(g,9.1-(i%2)*2.25,142-(i>>1)*36,g=>{g.beginPath();g.moveTo(0,0);g.lineTo(68,5);g.lineTo(68,23);g.lineTo(0,28);g.closePath();g.fillStyle=c[0];g.fill();g.fillStyle=c[1];g.fillRect(0,0,4,28);
+  let n=school(t).toUpperCase();g.font=D(9);if(g.measureText(n).width>56)n=teamColors(t)?.abbr||n;fit(g,n,36,18,56,14,c[1],"center")})});
  // hoop board
  onLeft(g,11.2,146,g=>{rr(g,0,0,62,56,3,"#e7edf4");g.strokeStyle="#c8322f";g.lineWidth=2.5;g.strokeRect(20,20,22,18);g.strokeRect(3,3,56,50)});
  // light from the screen and the sign
- pool(g,2.8,1.3,130,.3,"60,110,190");pool(g,6,1.3,130,.32,"230,110,20");{const[a,b]=iso(11.9,0,150);glow(g,a,b,170,"190,220,20",.2,.7)}{const[a,b]=iso(0,2.7,150);glow(g,a,b,90,"255,200,120",.22)}
+ pool(g,2.8,1.3,130,.3,"60,110,190");pool(g,6,1.3,130,.32,"230,110,20");{const[a,b]=iso(11.9,0,150);glow(g,a,b,170,ROOM.name?rgbOf(ROOM.glow).join(","):"190,220,20",.2,.7)}{const[a,b]=iso(0,2.7,150);glow(g,a,b,90,"255,200,120",.22)}
  pool(g,13.5,6.9,130,.3);pool(g,6.3,10.6,100,.24);
  // light on the floor
  TABLES.forEach(t=>pool(g,t.x+TWID/2,t.y+TDEP/2,120,.34));pool(g,11.8,3.6,170,.26);pool(g,4.4,1.2,150,.16);pool(g,2,10.4,90,.2);pool(g,14.4,10.6,80,.14);
@@ -248,8 +288,9 @@ function ranksOf(sport){
 }
 // The live score of a game, or null. It reads the site's own live board
 // (liveScore in app-1-core.js), so it follows the same scores as the game cards.
+const matchFor=(home,away,at)=>(g_(()=>DATA.matches)||[]).find(m=>Math.abs(kickMs(m)-at)<18*3600e3&&bbNameMatches(m.home?.name,home)&&bbNameMatches(m.away?.name,away));
 function liveFor(home,away,at){
-  const m=(g_(()=>DATA.matches)||[]).find(m=>Math.abs(kickMs(m)-at)<18*3600e3&&bbNameMatches(m.home?.name,home)&&bbNameMatches(m.away?.name,away));
+  const m=matchFor(home,away,at);
   return m?liveScore(m):null;
 }
 // The next big game of the sport the site is on. A game in progress stays up;
@@ -272,6 +313,8 @@ function bigGame(now=Date.now()){
   const place=n=>{for(const [k,v] of rank)if(bbNameMatches(n,k))return v;return 200};
   const live=(g_(()=>DATA.matches)||[]).map(m=>({m,L:liveScore(m)})).filter(x=>x.L&&!x.L.final)
     .map(x=>({...x,w:place(x.m.home.name)+place(x.m.away.name)})).sort((a,b)=>a.w-b.w||kickMs(a.m)-kickMs(b.m))[0];
+  // Fixture names carry no nickname, so "Michigan State" is not cut to "Michigan".
+  if(live)[live.m.home.name,live.m.away.name].forEach(n=>_school.set(n,n));
   if(live)return {sport,state:'LIVE',home:live.m.home.name,away:live.m.away.name,at:kickMs(live.m),hs:Number(live.L.home),as:Number(live.L.away),clock:live.L.label};
   const next=soon.find(p=>p===named)||best(soon)||named||best(picks);
   const graded=(g_(()=>MATCHDAY_TRDLAB_SCORECARD)?.sports?.[sport]?.recent||[]).filter(x=>x.score&&/ at | vs\.? /.test(x.event_name||'')).map(x=>{
@@ -296,7 +339,7 @@ function screen(g){
   fit(g,over?(x.hit?"THE MODEL CALLED IT":"THE MODEL MISSED"):"MODEL: "+school(x.pick).toUpperCase(),8,93,150,15,over?(x.hit?"#2bb366":"#94a0b0"):"#e7edf4");txt(g,Math.round(x.pct)+"%",210,94,D(18),"#2bb366","right")})}
 
 /* ---------- things with depth ---------- */
-const stool=(g,s)=>{const[x,y]=iso(s.x,s.y),h=s.bar?22:14;g.fillStyle="#0005";g.beginPath();g.ellipse(x,y+1,11,5.5,0,0,7);g.fill();g.fillStyle="#15100d";g.fillRect(x-2,y-h,4,h);g.fillStyle="#5a1f1a";g.beginPath();g.ellipse(x,y-h+2,11,5.5,0,0,7);g.fill();g.fillStyle=hover===s&&!s.by?"#defa10":"#8c332a";g.beginPath();g.ellipse(x,y-h,11,5.5,0,0,7);g.fill()};
+const stool=(g,s)=>{const[x,y]=iso(s.x,s.y),h=s.bar?22:14;g.fillStyle="#0005";g.beginPath();g.ellipse(x,y+1,11,5.5,0,0,7);g.fill();g.fillStyle="#15100d";g.fillRect(x-2,y-h,4,h);g.fillStyle=mix(ROOM.seat,-.35);g.beginPath();g.ellipse(x,y-h+2,11,5.5,0,0,7);g.fill();g.fillStyle=hover===s&&!s.by?"#defa10":ROOM.seat;g.beginPath();g.ellipse(x,y-h,11,5.5,0,0,7);g.fill()};
 function table(g,t){box(g,t.x+.95,t.y+.35,.5,.4,0,22,"#1a120d","#1a120d","#120c08");box(g,t.x,t.y,TWID,TDEP,22,5,"#8a5a34","#5c3a20","#472b17");
  poly(g,[iso(t.x+.08,t.y+.08,27),iso(t.x+TWID-.08,t.y+.08,27),iso(t.x+TWID-.08,t.y+TDEP-.08,27),iso(t.x+.08,t.y+TDEP-.08,27)],"#966540");
  mug(g,t.x+.45,t.y+.3,27);mug(g,t.x+1.9,t.y+.8,27);mug(g,t.x+1.2,t.y+.25,27);
@@ -395,7 +438,8 @@ function person(g,p,now){
  if(p===me){g.strokeStyle="#defa10";g.lineWidth=2;g.beginPath();g.ellipse(sx,sy,17,8.5,0,0,7);g.stroke()}
  const c=sprite(p,back,flip,sit,step,e,!e&&(now+p.ph*900)%4200<170);
  g.drawImage(c,sx-SW*PX/2,sy-lift-hop-(step%2?1.6:0)-41*PX,SW*PX,SH*PX)}
-function lamp(g,t){const[x,y]=iso(t.x+TWID/2,t.y+TDEP/2,158);g.strokeStyle="#0009";g.lineWidth=1.5;g.beginPath();g.moveTo(x,y-10);g.lineTo(x,y-46);g.stroke();const q=g.createRadialGradient(x,y+3,0,x,y+3,34);q.addColorStop(0,`rgba(${MOODS[mood]},.55)`);q.addColorStop(1,`rgba(${MOODS[mood]},0)`);g.fillStyle=q;g.beginPath();g.arc(x,y+3,34,0,7);g.fill();g.fillStyle="#2f5b34";g.beginPath();g.moveTo(x-5,y-11);g.lineTo(x+5,y-11);g.lineTo(x+17,y+1);g.lineTo(x-17,y+1);g.closePath();g.fill();g.fillStyle="#fff1cf";g.beginPath();g.ellipse(x,y+1,17,4,0,0,7);g.fill()}
+// The room has no ceiling, so its light comes from a candle on each table.
+function candle(g,t,now){const[x,y]=iso(t.x+1.62,t.y+.3,27),f=calm?0:Math.sin(now/170+t.x*9)*.5;glow(g,x,y-7,26,MOODS[mood],.5);rr(g,x-3.5,y-9,7,9,1.5,"#f6dfb3aa");rr(g,x-2,y-5,4,5,1,"#fff3d6");g.fillStyle="#ffb64a";g.beginPath();g.ellipse(x,y-8+f*.4,1.6,3+f*.5,0,0,7);g.fill()}
 /* ---------- Blitz, the house dog ---------- */
 const DOGTOP=["............dd....","...........dbbbb..","b..........dbebbb.","bb.........dbbbbwn",".b.........rbwww..",".bbbbbbbbbbbrw....","..bbbbbbbbbbbw....","..bbbbbbbbbbww....","..bbwwwwwwbbb....."],DOGLEG=[["..bb......bb......","..bb......bb......","..ww......ww......"],["...bb....bb.......","....bb..bb........","....ww..ww........"]];
 const DK={b:"#c98a4b",d:"#7a4a26",w:"#f6ead6",e:"#241c2c",n:"#241c2c",r:"#defa10"};
@@ -411,7 +455,7 @@ const IK={r:"#e0394a",k:"#241c2c",b:"#3f8fe0",y:"#e6a21f"},EI={Cheer:"bang",Groa
 function icon(g,x,y,k){rr(g,x-10,y-20,20,18,4,"#1a1218");rr(g,x-8.6,y-18.6,17.2,15.2,3,"#f8f8f0");poly(g,[[x-4,y-3.5],[x+4,y-3.5],[x,y+2]],"#f8f8f0");ICON[k].forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=="."){g.fillStyle=IK[c];g.fillRect(x-6.3+i*1.8,y-16.6+j*1.8,1.9,1.9)}}))}
 /* string lights along the walls */
 const BULB=["#ffd27a","#ff7a6b","#8fd0ff","#c9f06a"];
-function bulbs(g,now){for(let side=0;side<2;side++){const n=side?RD:RW;for(let i=0;i<n*1.5;i++){const t=(i+.5)/1.5,sag=Math.abs(Math.sin(t*Math.PI/4))*4,[x,y]=side?iso(0,t,167-sag):iso(t,0,167-sag),on=calm||((now/600|0)+i)%4!==0;g.globalAlpha=on?1:.45;g.fillStyle=BULB[i%4];g.fillRect(x-1.8,y,3.6,4.6);if(on){g.globalAlpha=.22;g.fillRect(x-4.5,y-2.5,9,9.6)}}}g.globalAlpha=1}
+function bulbs(g,now){for(let side=0;side<2;side++){const n=side?RD:RW;for(let i=0;i<n*1.5;i++){const t=(i+.5)/1.5,sag=Math.abs(Math.sin(t*Math.PI/4))*4,[x,y]=side?iso(0,t,167-sag):iso(t,0,167-sag),on=calm||((now/600|0)+i)%4!==0;g.globalAlpha=on?1:.45;g.fillStyle=ROOM.bulbs?ROOM.bulbs[i%2]:BULB[i%4];g.fillRect(x-1.8,y,3.6,4.6);if(on){g.globalAlpha=.22;g.fillRect(x-4.5,y-2.5,9,9.6)}}}g.globalAlpha=1}
 let shot=-9e9;
 function flying(g,now){const k=(now-shot-250)/750;if(k<0||k>1.5)return;const a=iso(me.x,me.y,56),b=iso(.55,10.25,104);if(k<=1)ball(g,a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k-Math.sin(Math.PI*k)*46);else ball(g,b[0],b[1]+(k-1)*110)}
 function jukeLive(g,b,now){const X=b.x+b.w;for(let i=0;i<6;i++){const h=3+(calm?6:Math.abs(Math.sin(now/170+i*1.3))*12),y=b.y+.26+i*.12;poly(g,[iso(X,y+.08,38+h),iso(X,y,38+h),iso(X,y,38),iso(X,y+.08,38)],BULB[i%4])}
@@ -442,7 +486,7 @@ function draw(now){
  screen(g);bulbs(g,now);
  const o=[];SOLID.forEach(b=>o.push([b.x+b.y+(b.w+b.d)/2,()=>furn(g,b,now)]));[dog,...pets()].forEach(d=>o.push([depth(d),()=>drawDog(g,now,d)]));
  SEATS.forEach(s=>s.sofa||o.push([depth(s)-.005,()=>stool(g,s)]));people.forEach(p=>o.push([depth(p),()=>person(g,p,now)]));o.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
- TABLES.forEach(t=>lamp(g,t));flying(g,now);stroll(g,now);
+ flying(g,now);stroll(g,now);
  placed=[];[me,...regulars].forEach(p=>nameTag(g,p));
  if(dog.love&&now-dog.love<2600){const q=iso(dog.x,dog.y);icon(g,q[0],q[1]-24,"heart")}
  if(ring&&!ring.hidden)placeRing()}
@@ -478,6 +522,7 @@ function gameCard(){
   if(!GAME){box.append(el('p','lgText','The next slate goes up here.'));return box}
   const x=GAME,over=x.state==='FINAL',ranks=ranksOf(x.sport),row=(name,score)=>{const r=el('div','lgTeam');const c=teamCols(name)||HOUSE,d=el('i','lgChip',teamColors(name)?.abbr||school(name).slice(0,3).toUpperCase());d.style.background=c[0];d.style.color=c[1];const b=el('b','',(ranks.get(name)<=25?'#'+ranks.get(name)+' ':'')+school(name));r.append(d,b,el('span','',score!=null?String(score):name===x.pick?Math.round(x.pct)+'%':''));return r};
   const head=el('p','lgWhen',over?'Final, '+gameWhen(x):x.state==='LIVE'?'Live, '+gameWhen(x):gameWhen(x));
+  if(ROOM.name)head.append(el('b','lgLeague',ROOM.name+' game'));
   const line=!x.pick?'':over?(x.hit?`The model had ${school(x.pick)} at ${Math.round(x.pct)}% and got it right.`:`The model had ${school(x.pick)} at ${Math.round(x.pct)}% and missed.`)
     :`The model gives ${school(x.pick)} a ${Math.round(x.pct)}% chance.`+(x.market!=null?` The market's chance is ${Math.round(x.market)}%.`:'');
   box.append(head,row(x.away,x.as),row(x.home,x.hs),...(x.pick?[el('p','lgText',line)]:[]),btn('lgBtn wide',over?'See results':x.state==='LIVE'?'See live scores':'See the games',()=>setView(over?'results':x.state==='LIVE'?'pending':'matches')));return box}
@@ -530,9 +575,9 @@ function seatRegulars(list){
   people=[sully,dot,...regulars,me]}
 let loadedAt=0;
 // Called on a timer, and by paintLiveScores() whenever the live board changes.
-function refreshGame(){const x=bigGame(),was=GAME;if(JSON.stringify(x)===JSON.stringify(was))return;GAME=x;kick();if(!root)return;if(!zone||zone==='couch'||zone==='bar')drawSide();if(x&&was&&x.home===was.home&&x.hs!=null&&(x.hs!==was.hs||x.as!==was.as))act('Cheer',sully)}
+function refreshGame(){const x=bigGame(),was=GAME;if(JSON.stringify(x)===JSON.stringify(was))return;GAME=x;redress();kick();if(!root)return;if(!zone||zone==='couch'||zone==='bar')drawSide();if(x&&was&&x.home===was.home&&x.hs!=null&&(x.hs!==was.hs||x.as!==was.as))act('Cheer',sully)}
 async function load(){
-  GAME=bigGame();
+  GAME=bigGame();redress();
   if(!LEADERBOARD_URL||Date.now()-loadedAt<60000){drawSide();return}loadedAt=Date.now();
   const again=()=>{dirty=true;drawSide();kick()};
   talkLoad();const t0=Date.now(),wait=setInterval(()=>{const c=talkComp();if((TALK_TOPICS[c]!==undefined&&TALK_TOPICS[c]!==null&&TALK_MINE[c])||Date.now()-t0>15000){clearInterval(wait);again()}},250);
