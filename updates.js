@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223R",
+  "tag": "Fix",
+  "title": "Home: Last week fits smaller windows",
+  "items": [
+   "Last week's boxes on Home keep the same text size and show team logos when the window is narrower.",
+   "Roadmap: the Lounge moves from What's next to Recently added."
+  ]
+ },
+ {
   "date": "Build 1223Q",
   "tag": "New",
   "title": "Quick links on Research",

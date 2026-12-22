@@ -3843,6 +3843,17 @@ a.lnGo{text-decoration:none}
 @media(min-width:1500px){.homeWeekMovers{grid-template-columns:repeat(var(--m,6),minmax(0,1fr))}}
 
 @media(min-width:641px) and (max-width:1279px){.homeWeekTiles.t5{grid-template-columns:repeat(6,minmax(0,1fr))}.homeWeekTiles.t5>.homeWeekTile{grid-column:span 2}.homeWeekTiles.t5>.homeWeekTile:nth-child(n+4){grid-column:span 3}}
+/* A cell sizes its text to its own width, so every cell in the strip must be
+   wide enough for the same step or one strip shows two sizes. The strip's own
+   width picks the arrangement: one column, pairs under a full-width model's
+   week, three over two, then all in one row. */
+.homeWeekRecap{container:homeweek/inline-size}
+@media(min-width:641px){
+  @container homeweek (max-width:659px){.homeWeekTiles.t4,.homeWeekTiles.t5{grid-template-columns:minmax(0,1fr)}.homeWeekTiles.t5>.homeWeekTile,.homeWeekTiles.t5>.homeWeekTile:nth-child(n+4){grid-column:auto}}
+  @container homeweek (min-width:660px) and (max-width:1199px){.homeWeekTiles.t4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @container homeweek (min-width:660px) and (max-width:959px){.homeWeekTiles.t5{grid-template-columns:repeat(2,minmax(0,1fr))}.homeWeekTiles.t5>.homeWeekTile,.homeWeekTiles.t5>.homeWeekTile:nth-child(n+4){grid-column:auto}.homeWeekTiles.t5>.homeWeekTile:first-child{grid-column:1/-1}}
+  @container homeweek (min-width:960px) and (max-width:1309px){.homeWeekTiles.t5{grid-template-columns:repeat(6,minmax(0,1fr))}.homeWeekTiles.t5>.homeWeekTile{grid-column:span 2}.homeWeekTiles.t5>.homeWeekTile:nth-child(n+4){grid-column:span 3}}
+}
 .homeTileRow{flex-wrap:wrap}.homeTileRow>:last-child{margin-left:auto}
 .homeTileRow>:only-child{margin-left:0;text-align:left}
 .homeWeekMovers li{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 16px}

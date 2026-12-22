@@ -107,6 +107,8 @@ class HomeWeekTests(unittest.TestCase):
         self.assertIn("</li>${homeYourNextHTML(y.team)}", recap)
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         self.assertIn(".homeWeekTile{container-type:inline-size}", css)
+        # The strip's own width picks the arrangement, so no strip mixes two text sizes.
+        self.assertIn(".homeWeekRecap{container:homeweek/inline-size}", css)
 
     def test_your_team_is_a_cell_of_the_strip_not_a_row(self):
         # One followed team on a row of its own left the rest of the row empty.
