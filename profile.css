@@ -233,7 +233,7 @@ button.profBadge{font:inherit;cursor:pointer}
 .profSideLink:hover,.profSideLink:focus-visible,.profSideTeam:hover b{color:var(--signal)}
 
 /* ---- Editor ------------------------------------------------------------------ */
-.profEditor{background:rgba(12,17,24,.92);border:1px solid rgba(180,214,44,.25);border-radius:6px;overflow:hidden}
+.profEditor{background:rgba(12,17,24,.92);border:1px solid rgba(180,214,44,.25);border-radius:6px;overflow:hidden;overflow:clip}
 .profEditGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;padding:16px}
 .profEditCol{display:grid;gap:14px;align-content:start}
 .profField{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
@@ -255,7 +255,9 @@ button.profBadge{font:inherit;cursor:pointer}
 .profChoice.on{border-color:var(--signal);background:rgba(180,214,44,.1)}
 .profChoice.on small{color:var(--text)}
 .profSwatch{display:block;width:100%;max-width:64px;height:38px;border-radius:5px}
-.profEditBar{display:flex;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
+/* A clipped box still lets the bar stick to the screen; a hidden one does not. */
+.prof:has(.profEditor){overflow:clip}
+.profEditBar{position:sticky;bottom:0;z-index:5;background:var(--bg2);display:flex;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
 .profEditBar .profBtn{justify-self:auto}
 
 /* ---- Community ------------------------------------------------------------- */
@@ -462,7 +464,7 @@ button.profBadge{font:inherit;cursor:pointer}
 .profSheetPreview b{font-size:var(--fs-lg)}
 .profSheetNote{margin:12px 20px 0;color:var(--faint);font-size:var(--fs-sm)}
 .profSheetBody{overflow:auto;padding:16px 20px 20px}
-@media (max-width:640px){.profSheetBack{padding:0;align-items:flex-end}.profSheet{max-height:92vh;border-radius:14px 14px 0 0}}
+@media (max-width:640px){.profSheetBack{padding:0 0 calc(64px + env(safe-area-inset-bottom));align-items:flex-end}.profSheet{max-height:100%;border-radius:14px 14px 0 0}}
 /* The sheet preview: the drawn backdrop sits behind the avatar and name, never
    over them (owner screenshot, 2026-12-16: the skyline covered the picture). */
 .profSheetPreview>.bdScene{position:absolute;inset:0;z-index:0;pointer-events:none}
@@ -486,6 +488,8 @@ button.profBadge{font:inherit;cursor:pointer}
 .profPickerHead .profPickerMore{margin:0;padding:0;min-height:24px;font-size:var(--fs-xs)}
 .profEditCol{gap:24px}
 .profChoices.shut{grid-template-rows:auto;grid-auto-rows:0;overflow:visible;padding:0;margin:0}
+/* A phone fits fewer than the row holds: cut the rest, never lay it over the next field. */
+@media(max-width:960px){.profChoices.shut{overflow:hidden}}
 /* The two editor columns end level: the description box takes up whatever
    height the left column has left over (owner, 2026-12-16). */
 .profEditGrid>.profEditCol:first-child{display:flex;flex-direction:column}
@@ -857,12 +861,11 @@ button.profBadge{font:inherit;cursor:pointer}
 .pf-neon{isolation:isolate}
 .pf-neon::before{will-change:transform}
 .prof.offscreen .pf-neon::before,.prof.offscreen .pf-holo{animation-play-state:paused}
-/* Private profile (1218B): the switch sits on the left of the save bar. */
+/* Private profile (1218B): the switch sits just above the save bar. */
 .profEditBar{align-items:center}
-.profEditBar .profPrivacy{margin-right:auto;font-size:var(--fs-md);color:var(--faint);line-height:1.35}
-.profEditBar .profPrivacy b{color:var(--text);margin-right:6px}
+.profPrivacy{padding:12px 16px;font-size:var(--fs-md);color:var(--faint);line-height:1.35}
+.profPrivacy b{color:var(--text);margin-right:6px}
 .profPrivTag{display:inline-block;margin:0 0 8px 8px;padding:3px 8px;border:1px solid var(--line);border-radius:4px;color:var(--text);font:var(--fw-bold) var(--fs-sm)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;vertical-align:top}
 .profPrivate .profCard{grid-template-columns:auto minmax(0,1fr)}
 .profPrivate .profBio{color:var(--faint)}
-@container (max-width:640px){.profEditBar{flex-wrap:wrap}.profEditBar .profPrivacy{flex:1 1 100%}}
-.profEditBar .profPrivacy{position:relative}.profEditBar .profPrivacy input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;margin:0}
+.profPrivacy{position:relative}.profPrivacy input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;margin:0}

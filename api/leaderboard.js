@@ -29,7 +29,7 @@ import {
   isTopicId, newId, parseTopic, parseStance, parseEvidence, parseList, splitFor, crossSide, tagsFor,
   conferenceMap, fanbasesFor,
 } from "./_debates.js";
-import { checkText } from "./_names.js";
+import { checkText, maskSwears } from "./_names.js";
 import { SEAT_RE, ROOMS, cleanLook, packLook, unpackLook, lookLocked, loungeRegulars, loungeMe } from "./_lounge.js";
 
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
@@ -634,7 +634,7 @@ async function topicView(db, body, flash) {
     let evidence = null;
     try { evidence = row.evidence ? JSON.parse(row.evidence) : null; } catch (_) {}
     return {
-      id: row.id, parentId: row.parent_id || null, side: row.side || null, body: row.body, evidence,
+      id: row.id, parentId: row.parent_id || null, side: row.side || null, ...censored("body", row.body), evidence,
       author: people.get(row.owner_id) || someone, mine: row.owner_id === owner.ownerId,
       status: row.status, createdAt: Number(row.created_at),
       fair: count("fair"),
@@ -750,6 +750,10 @@ async function setStance(db, body, req) {
   return topicView(db, body);
 }
 
+// Swearing goes out starred, with the original beside it only when they differ:
+// a page shows the original only to a reader who turned the censor off.
+const censored = (key, text) => { const safe = maskSwears(text); return safe === text ? { [key]: text } : { [key]: safe, [`${key}Raw`]: text }; };
+
 async function postTake(db, body, req) {
   const owner = await resolveOwner(db, body);
   if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
@@ -769,7 +773,7 @@ async function postTake(db, body, req) {
   }
   const stance = (await db.query("SELECT side FROM debate_stances WHERE topic_id=$1 AND owner_id=$2", [topic.id, owner.ownerId])).rows[0];
   if (!parent && !stance && topic.kind !== "open") return { status: 409, payload: { ok: false, error: "Answer first, then make your case." } };
-  const checked = checkText(body?.body, { min: parent ? 2 : 10, max: parent ? REPLY_MAX : TAKE_MAX, what: parent ? "Your reply" : "Your take" });
+  const checked = checkText(body?.body, { min: parent ? 2 : 10, max: parent ? REPLY_MAX : TAKE_MAX, what: parent ? "Your reply" : "Your take", swearing: true });
   if (!checked.ok) {
     const strike = founder ? null : await recordStrike(db, owner.ownerId, checked.severity, parent ? "reply" : "take", ipKey, fpKey);
     return { status: 400, payload: { ok: false, field: "body", error: strikeMessage(strike, checked.reason), stopped: !!strike?.stopped } };
@@ -927,7 +931,7 @@ async function debateFeed(db, comp) {
   const items = [
     ...takes.map(r => ({ kind: r.parent_id ? "reply" : "take", topicId: r.topic_id, question: r.question,
       side: r.side, sides: parseList(r.sides), topicKind: r.kind,
-      excerpt: r.body.length > 140 ? `${r.body.slice(0, 137)}...` : r.body, ...who(r.owner_id), at: Number(r.created_at) })),
+      ...censored("excerpt", r.body.length > 140 ? `${r.body.slice(0, 137)}...` : r.body), ...who(r.owner_id), at: Number(r.created_at) })),
     ...changed.map(r => ({ kind: "changed", topicId: r.topic_id, question: r.question, ...who(r.owner_id),
       by: who(r.author_id), at: Number(r.created_at) })),
     ...topics.map(r => ({ kind: "topic", topicId: r.id, question: r.question, ...who(r.owner_id), at: Number(r.created_at) })),

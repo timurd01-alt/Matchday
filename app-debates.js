@@ -17,6 +17,8 @@ function talkComp(){return String(DATA?.comp_key||(/ncaam/.test(String(DATA_FILE
 function talkBoardLabel(b){return b==='sport'?(talkComp()==='ncaam'?'College Basketball':'College Football'):(TALK_BOARD_LABELS[b]||'')}
 function talkWho(p){if(!p)return '<b>Matchday</b>';return typeof profileNameLink==='function'?profileNameLink(p.name,p.pid):`<b>${esc(p.name)}</b>`}
 function talkAgo(ms){return typeof commAgo==='function'?commAgo(ms):''}
+// The server stars out swearing; the original is shown only with the censor off.
+function talkSaid(t,k='body'){return SETTINGS.censor===false&&t[k+'Raw']||t[k]}
 function talkBody(text){return esc(text).replace(/\n/g,'<br>')}
 function talkSideLabel(topic,side){
   if(side==null||side==='')return '';
@@ -283,9 +285,9 @@ function talkWhoLine(topic,t){
 }
 function talkTakeHTML(t){
   const topic=TALK_T.topic;
-  const replies=(t.replies||[]).map(r=>`<div class="talkReply">${talkWhoLine(topic,r)}<p>${talkBody(r.body)}</p>${talkActionsHTML(r,true)}</div>`).join('');
+  const replies=(t.replies||[]).map(r=>`<div class="talkReply">${talkWhoLine(topic,r)}<p>${talkBody(talkSaid(r))}</p>${talkActionsHTML(r,true)}</div>`).join('');
   const replyBox=TALK_REPLY===t.id?`<div class="talkReply talkCompose"><textarea class="talkText" rows="2" maxlength="${TALK_REPLY_MAX}" aria-label="Your reply" placeholder="Reply to the point, not the person" oninput="talkInput('reply',this.value,'talkReplyCount',${TALK_REPLY_MAX})">${esc(TALK_DRAFT.reply)}</textarea><div class="talkComposeBar"><span id="talkReplyCount">${TALK_DRAFT.reply.length} / ${TALK_REPLY_MAX}</span><button type="button" class="talkBtn"${TALK_BUSY?' disabled':''} onclick="talkPostReply('${esc(t.id)}')">Reply</button></div></div>`:'';
-  return `<article class="talkTake${t.mine?' mine':''}">${talkWhoLine(topic,t)}<p>${talkBody(t.body)}</p>${talkEvidenceHTML(t.evidence)}${talkActionsHTML(t,false)}${replies||replyBox?`<div class="talkReplies">${replies}${replyBox}</div>`:''}</article>`;
+  return `<article class="talkTake${t.mine?' mine':''}">${talkWhoLine(topic,t)}<p>${talkBody(talkSaid(t))}</p>${talkEvidenceHTML(t.evidence)}${talkActionsHTML(t,false)}${replies||replyBox?`<div class="talkReplies">${replies}${replyBox}</div>`:''}</article>`;
 }
 function talkStanceHTML(T){
   const topic=T.topic,st=T.stance,b=TALK_BUSY?' disabled':'';
@@ -316,7 +318,7 @@ function talkComposeHTML(T){
   if(!st&&topic.kind!=='open')return `<div class="talkLocked">Answer first, then make your case here if you want to.</div>`;
   // Before writing, the strongest point from somewhere else.
   const other=st?(T.takes||[]).filter(t=>t.side&&t.side!==st.side&&t.status==='live').sort((a,b)=>b.fairOther-a.fairOther||b.fair-a.fair)[0]:null;
-  const steel=other?`<div class="talkSteel"><small>Best point from the other side</small><p>${talkBody(other.body.length>220?other.body.slice(0,217)+'...':other.body)}</p><span>${talkWho(other.author)} · ${esc(talkSideLabel(topic,other.side))}</span></div>`:'';
+  const steel=other?`<div class="talkSteel"><small>Best point from the other side</small><p>${talkBody(talkSaid(other).length>220?talkSaid(other).slice(0,217)+'...':talkSaid(other))}</p><span>${talkWho(other.author)} · ${esc(talkSideLabel(topic,other.side))}</span></div>`:'';
   const a=TALK_DRAFT.attach;
   const attach=`<div class="talkAttach"><span>Attach</span><button type="button" class="talkChip${a==='teams'?' on':''}" aria-pressed="${a==='teams'}" onclick="TALK_DRAFT.attach=TALK_DRAFT.attach==='teams'?'':'teams';talkRedraw()">Stat card</button><button type="button" class="talkChip${a==='game'?' on':''}" aria-pressed="${a==='game'}" onclick="TALK_DRAFT.attach=TALK_DRAFT.attach==='game'?'':'game';talkRedraw()">A game and the model's chance</button></div>
     ${a==='teams'?`<div class="talkAttachRow"><input class="talkInput" list="talkTeams" value="${esc(TALK_DRAFT.teams[0])}" placeholder="Team" aria-label="First team for the stat card" oninput="talkInput('teams.0',this.value)"><input class="talkInput" list="talkTeams" value="${esc(TALK_DRAFT.teams[1])}" placeholder="Compare with" aria-label="Second team for the stat card" oninput="talkInput('teams.1',this.value)">${talkTeamList()}</div>`:''}
@@ -405,14 +407,14 @@ function talkNowHTML(){
       if(it.kind==='topic')return {at:it.at,html:`<li><span>${talkWho(it)} started ${open}</span><small>${talkAgo(it.at)}</small></li>`};
       if(it.kind==='changed')return {at:it.at,html:`<li><span>${talkWho(it)} changed their mind on ${open} after a take by ${talkWho(it.by)}</span><small>${talkAgo(it.at)}</small></li>`};
       const side=talkSideLabel({kind:it.topicKind,sides:it.sides},it.side);
-      return {at:it.at,html:`<li><span>${talkWho(it)} ${it.kind==='reply'?'replied in':side?`argued for <b>${esc(side)}</b> in`:'weighed in on'} ${open}<q>${esc(it.excerpt)}</q></span><small>${talkAgo(it.at)}</small></li>`};
+      return {at:it.at,html:`<li><span>${talkWho(it)} ${it.kind==='reply'?'replied in':side?`argued for <b>${esc(side)}</b> in`:'weighed in on'} ${open}<q>${esc(talkSaid(it,'excerpt'))}</q></span><small>${talkAgo(it.at)}</small></li>`};
     }),
   ].filter(Boolean).sort((a,b)=>b.at-a.at);
   const shown=items.slice(0,TALK_MORE?30:10);
   return items.length?`<ul class="talkNow">${shown.map(x=>x.html).join('')}</ul>${items.length>10&&!TALK_MORE?`<button type="button" class="gamesTextLink" onclick="TALK_MORE=true;talkRedraw()">Show more</button>`:''}`:`<div class="empty">Quiet so far this week.</div>`;
 }
 function talkFanCodeHTML(){
-  return `<details class="scMethod talkHow"><summary>Fan code <span aria-hidden="true">ⓘ</span></summary><div><p>Argue the point, not the person. Rivalry is fun; hate is not.</p><p>No attacks on players' families or private lives, no links, no selling.</p><p>A Fair point counts toward ranking only when it comes from a fan who answered differently, so the best takes are the ones the other side respects.</p><p>How each fanbase answered is grouped by the favourite team on each profile and shows only once ${TALK_FANBASE_MIN} fans of a conference have answered.</p><p>Three reports hide a take until it is reviewed.</p><p>Swearing or crude words are refused and count as a strike; three strikes and you can no longer write in Talk. Slurs, hate, telling someone to harm themselves or anything sexual about children stops you at once. Stopped, you can still read and answer.</p></div></details>`;
+  return `<details class="scMethod talkHow"><summary>Fan code <span aria-hidden="true">ⓘ</span></summary><div><p>Argue the point, not the person. Rivalry is fun; hate is not.</p><p>No attacks on players' families or private lives, no links, no selling.</p><p>A Fair point counts toward ranking only when it comes from a fan who answered differently, so the best takes are the ones the other side respects.</p><p>How each fanbase answered is grouped by the favourite team on each profile and shows only once ${TALK_FANBASE_MIN} fans of a conference have answered.</p><p>Three reports hide a take until it is reviewed.</p><p>Swearing in takes and replies is starred out unless you turn the censor off in your account menu. Crude or sexual words are refused and count as a strike; three strikes and you can no longer write in Talk. Slurs, hate, extremist slogans, telling someone to harm themselves or anything sexual about children are always blocked and stop you at once. Stopped, you can still read and answer.</p></div></details>`;
 }
 
 // ---- the page

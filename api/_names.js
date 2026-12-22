@@ -188,7 +188,7 @@ export function checkBio(raw) {
   if (bio.includes("@") || LINK_RE.test(bio)) return { ok: false, reason: "Links, emails and @handles aren't allowed." };
   if (!BIO_SHAPE_RE.test(bio)) return { ok: false, reason: "Use letters, numbers, spaces and simple punctuation only." };
   if (PHONE_RE.test(bio)) return { ok: false, reason: "Phone numbers aren't allowed." };
-  if (bioWords(bio).some(word => hits(word, STRICT, WORD))) {
+  if (extreme(bio) || bioWords(bio).some(word => hits(word, STRICT, WORD))) {
     return { ok: false, reason: "That description isn't allowed. Try different words." };
   }
   if (hits(bio, [], WORD)) return { ok: false, reason: "That description isn't allowed. Try different words." };
@@ -208,8 +208,33 @@ export function tidyText(raw) {
     .split("\n").map(line => line.trim()).join("\n").trim();
 }
 
-// Returns { ok: true, text } or { ok: false, reason }.
-export function checkText(raw, { min = 1, max = 600, what = "That" } = {}) {
+// Everyday swearing (Build 1223G, owner 2026-12-21). Takes and replies may use
+// it: the server sends it starred out, and a reader who turns the censor off in
+// their settings sees it as written. Only these words are allowed through;
+// slurs, hate, threats and sexual language are refused whatever the setting.
+const SWEAR_RE = /^(?:(?:mother|mutha|cluster|mind|un)?fuck(?:s|ed|er|ers|in|ing|face|up|ups|ery)?|(?:bull|horse|bat|ape|dip|dog|chicken)?shit(?:s|ty|tier|tiest|ting|show|shows|head|heads|hole|holes|load|storm)?|bitch(?:es|ed|in|ing|y)?|(?:dumb|jack)?ass(?:es)?|(?:ass|arse)holes?|arse|(?:god)?damn(?:ed|it)?|dammit|dick(?:s|head|heads)?|pricks?|bastards?|piss(?:ed|es|er|ing)?)$/;
+function isSwear(word) {
+  const w = String(word).toLowerCase();
+  if (!/[a-z]/.test(w)) return false;
+  return [w, deleet(w)].some(form => SWEAR_RE.test(form) || SWEAR_RE.test(undouble(form)));
+}
+function eachSwear(text, change) {
+  return String(text ?? "").replace(/[A-Za-z0-9]+/g, (word, at, all) =>
+    // "Dick Vitale" is a name.
+    isSwear(word) && !(word === "Dick" && /^ [A-Z][a-z]/.test(all.slice(at + 4))) ? change(word) : word);
+}
+// The same length as the original, so a shortened excerpt lines up.
+export const maskSwears = text => eachSwear(text, word => word[0] + "*".repeat(word.length - 1));
+const withoutSwears = text => eachSwear(text, () => "word").replace(/\bDick(?= [A-Z][a-z])/g, "word");
+
+// Extremist slogans and calls to kill a people. Whole phrases, so a history
+// topic that names a war or a regime is not one.
+const EXTREME_RE = /\b(?:(?:death to|gas|kill|exterminate|lynch|hang)(?: all)?(?: the| of the)? (?:jews?|blacks|muslims?|gays|mexicans|asians|arabs|immigrants|hindus|sikhs)|hitler (?:was right|did nothing wrong|was a hero)|(?:heil|hail) hitler|sieg heil|blood and soil|white (?:power|pride|genocide)|jews will not replace us|you will not replace us|gas chambers? for|(?:join|support|praise|long live) (?:isis|al qaeda|the kkk|the nazis))\b/;
+const extreme = text => [String(text).toLowerCase(), deleet(text)].some(t => EXTREME_RE.test(t.replace(/[^a-z]+/g, " ")));
+
+// Returns { ok: true, text } or { ok: false, reason }. With swearing: true the
+// words in SWEAR_RE pass; everything else is held to the same lists.
+export function checkText(raw, { min = 1, max = 600, what = "That", swearing = false } = {}) {
   const text = tidyText(raw);
   if (text.length < min) return { ok: false, reason: `${what} needs at least ${min} characters.` };
   if (text.length > max) return { ok: false, reason: `${what} is up to ${max} characters.` };
@@ -217,16 +242,19 @@ export function checkText(raw, { min = 1, max = 600, what = "That" } = {}) {
   if (!TEXT_SHAPE_RE.test(text)) return { ok: false, reason: "Use letters, numbers, spaces and simple punctuation only." };
   if (TEXT_PHONE_RE.test(text)) return { ok: false, reason: "Phone numbers aren't allowed." };
   const flat = text.replace(/\n/g, " ");
-  if (bioWords(flat).some(word => hits(word, STRICT, WORD)) || hits(flat, [], WORD) || splitHit(flat, JOIN_TERMS) || reversedHit(flat)) {
-    return { ok: false, reason: `${what} isn't allowed. Try different words.`, severity: textSeverity(flat) };
-  }
+  const severity = textSeverity(flat);
+  const refused = body => bioWords(body).some(word => hits(word, STRICT, WORD)) || hits(body, [], WORD) || splitHit(body, JOIN_TERMS) || reversedHit(body);
+  const clean = severity !== "severe" && !refused(withoutSwears(flat));
+  if (!clean) return { ok: false, reason: `${what} isn't allowed. Try different words.`, severity };
+  if (!swearing && refused(flat)) return { ok: false, reason: `${what} can't include swearing. That's only for takes and replies.`, severity };
   return { ok: true, text };
 }
 
 // Talk strikes (Build 1217X, owner 2026-12-17): how bad refused text was.
 // "severe" -- slurs, hate slogans, telling someone to kill themselves, the
-// sexual abuse of children -- stops the writer at once. "minor" -- swearing
-// and crude words -- is a strike; three stop the writer. "none" is refused
+// sexual abuse of children, extremist slogans -- stops the writer at once.
+// "minor" -- crude and sexual words -- is a strike; three stop the writer.
+// Everyday swearing is not a strike (see SWEAR_RE). "none" is refused
 // but costs nothing, because those words have honest uses in sports talk
 // ("kill the clock", a history topic). Only these lists decide; a fan is
 // never stopped for a word that is not in them.
@@ -246,6 +274,7 @@ const NO_STRIKE_WORD = ["kill", "damn", "nazis", "isis", "gypsy", "cracker", "ja
 // starts with it, so "raccoon ass" is not read as one word. Checked only for
 // slurs, self-harm phrases and the strongest swearing, where a false match
 // across two honest words is very unlikely.
+const JOIN_CRUDE = ["whore", "slut", "cunt", "cocksuck"];
 const JOIN_SWEARS = ["fuck", "fuk", "phuck", "motherfu", "shit", "bitch", "biatch", "whore", "slut", "cunt", "asshole", "dickhead", "cocksuck"];
 function reversedHit(flat) {
   return String(flat).toLowerCase().split(/\s+/).map(p => lettersOnly(deleet(p))).filter(p => p.length >= 5)
@@ -265,12 +294,13 @@ function splitHit(flat, terms) {
 
 export function textSeverity(raw) {
   const flat = String(raw ?? "").replace(/\n/g, " ");
-  const words = bioWords(flat);
-  const any = (strict, word) => words.some(w => hits(w, strict, word)) || hits(flat, [], word);
-  if (any(SEVERE_STRICT, SEVERE_WORD) || splitHit(flat, SEVERE_STRICT) || reversedHit(flat)) return "severe";
+  const words = bioWords(flat).filter(w => !isSwear(w.replace(/[^A-Za-z0-9]/g, "")));
+  const spoken = withoutSwears(flat);
+  const any = (strict, word) => words.some(w => hits(w, strict, word)) || hits(spoken, [], word);
+  if (extreme(flat) || any(SEVERE_STRICT, SEVERE_WORD) || splitHit(flat, SEVERE_STRICT) || reversedHit(flat)) return "severe";
   const strictLeft = STRICT.filter(t => !SEVERE_STRICT.includes(t) && !NO_STRIKE_STRICT.includes(t));
   const wordLeft = WORD.filter(t => !SEVERE_WORD.includes(t) && !NO_STRIKE_WORD.includes(t));
-  if (any(strictLeft, wordLeft) || splitHit(flat, JOIN_SWEARS)) return "minor";
+  if (any(strictLeft, wordLeft) || splitHit(flat, JOIN_CRUDE)) return "minor";
   return "none";
 }
 const JOIN_TERMS = [...SEVERE_STRICT, ...JOIN_SWEARS];

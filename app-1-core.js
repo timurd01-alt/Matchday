@@ -31,7 +31,7 @@ function runCarousel(key,items,host,renderFn,intervalMs){
     host.dataset.carouselBound='1';
   }
 }
-const DEFAULT_SETTINGS={accent:'lime',density:'normal',panel:'glass',defaultView:'home',refresh:900,showFinished:false,showDetails:false,favoriteTeam:'',favoriteTeams:[],alertsKickoff:true,alertsLive:false,alertsUpset:false,alertsModel:true,alertsData:true};
+const DEFAULT_SETTINGS={accent:'lime',density:'normal',panel:'glass',defaultView:'home',refresh:900,showFinished:false,showDetails:false,favoriteTeam:'',favoriteTeams:[],alertsKickoff:true,alertsLive:false,alertsUpset:false,alertsModel:true,alertsData:true,censor:true};
 let SETTINGS={...DEFAULT_SETTINGS};try{SETTINGS={...DEFAULT_SETTINGS,...JSON.parse(localStorage.getItem('matchday.settings')||'{}')}}catch(e){}
 // Lime (the logo colour) replaced green as the default accent; green now means
 // a good result. Saved settings still on the old default move to lime once.
@@ -3162,8 +3162,10 @@ function renderAccountMenu(){
     +`<div class="acctBody"><section class="acctSec">${who}${err}</section>`
     +`<section class="acctSec"><button type="button" class="acctLink" onclick="acctGo(()=>openMyProfile())"><b>Your profile <span class="betaTag" title="Accounts are in beta testing">Beta</span></b><small>Name, avatar, badges and showcases</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>setView('players'))"><b>Players</b><small>Every Matchday player</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>openRecovery())"><b>Recovery code</b><small>Save your profile, or restore it here</small><span aria-hidden="true">→</span></button></section>`
     +`<section class="acctSec"><h3>Your teams</h3><div class="favChips">${chips}</div>${picker}</section>`
-    +`<section class="acctSec"><h3>Play</h3>${play}</section></div>`;
+    +`<section class="acctSec"><h3>Play</h3>${play}</section>`
+    +`<section class="acctSec"><h3>Settings</h3><label class="profSwitch acctSwitch"><span><b>Censor swearing</b><small>Stars out swearing in Talk. Slurs and hate are always blocked.</small></span><input type="checkbox"${SETTINGS.censor===false?'':' checked'} onchange="setCensor(this.checked)"><i aria-hidden="true"></i></label></section></div>`;
 }
+function setCensor(on){SETTINGS.censor=!!on;saveSettings();if(VIEW==='talk'&&typeof renderTalk==='function')renderTalk(true)}
 function toggleAccountMenu(force){
   const panel=$('#acctPanel'),btn=$('#acctBtn');if(!panel)return;
   const open=force===undefined?panel.hidden:!!force;

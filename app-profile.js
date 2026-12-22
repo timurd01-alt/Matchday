@@ -810,7 +810,7 @@ function startProfileEdit(){
   PROFILE_REVIEW=null;PROFILE_PICTURE_ERR='';
   PROFILE_EDIT_ERR=null;PROFILE_EDIT_FOCUS='#profNameInput';renderProfile(true);
 }
-function cancelProfileEdit(){PROFILE_EDIT=null;PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';renderProfile(true)}
+function cancelProfileEdit(){PROFILE_EDIT=null;PROFILE_SHEET='';PROFILE_SHEET_WAS=null;PROFILE_PIC_ADJUST=null;PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';renderProfile(true)}
 function profileEditSet(key,value,focus){
   if(!PROFILE_EDIT)return;
   // Picking Neon again keeps its colour; a colour swatch rewrites the frame.
@@ -991,11 +991,13 @@ async function saveProfileEdit(){
 // Each picker shows one row in the editor; "See all" opens it full size in a
 // sheet over the page, with a live preview (owner, 2026-12-16: an expanded
 // view for everything, so stacking choices never crowds the editor).
-let PROFILE_SHEET='';
+let PROFILE_SHEET='',PROFILE_SHEET_WAS=null;  // the draft as it was when the sheet opened
 const PROFILE_SHEET_TITLES={avatar:'Choose an avatar',frame:'Choose a frame',neonColor:'Choose a neon glow',backdrop:'Choose a backdrop',badges:'Choose badges'};
-function profileSheetOpen(key){PROFILE_SHEET=key;PROFILE_EDIT_FOCUS='.profSheet .profChoice.on, .profSheet .profBadge.sel, .profSheetDone';renderProfile(true)}
-function profileSheetClose(){const k=PROFILE_SHEET;PROFILE_SHEET='';PROFILE_EDIT_FOCUS=`[data-sheet="${k}"]`;renderProfile(true)}
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&PROFILE_SHEET)profileSheetClose()});
+function profileSheetOpen(key){PROFILE_SHEET=key;PROFILE_SHEET_WAS=PROFILE_EDIT&&JSON.stringify(PROFILE_EDIT);PROFILE_EDIT_FOCUS='.profSheet .profChoice.on, .profSheet .profBadge.sel, .profSheetDone';renderProfile(true)}
+// Cancel puts back what was chosen before the sheet opened; Done keeps it.
+function profileSheetCancel(){if(PROFILE_SHEET_WAS)PROFILE_EDIT=JSON.parse(PROFILE_SHEET_WAS);PROFILE_BADGE_NOTE='';profileSheetClose()}
+function profileSheetClose(){const k=PROFILE_SHEET;PROFILE_SHEET='';PROFILE_SHEET_WAS=null;PROFILE_EDIT_FOCUS=`[data-sheet="${k}"]`;renderProfile(true)}
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&PROFILE_SHEET)profileSheetCancel()});
 function profilePickerMore(key,count,label){
   return `<button type="button" class="profPickerMore" data-sheet="${esc(key)}" onclick="profileSheetOpen(${esc(JSON.stringify(key))})">See all ${count}${label?' '+esc(label):''} →</button>`;
 }
@@ -1023,7 +1025,7 @@ function profileSheetHTML(base,grids){
   const e=PROFILE_EDIT,preview={...base,...e,name:e.name||base.handle};
   const unlockNote=PROFILE_LOCK_KIND[PROFILE_SHEET]?`<p class="profSheetNote">Locked choices open as you level up and as your picks come in right. Level ${Number(PROFILE_ME?.stats?.level?.level)||0} now.</p>`:'';
   return `<div class="profSheetBack" onclick="if(event.target===this)profileSheetClose()"><section class="profSheet" role="dialog" aria-modal="true" aria-labelledby="profSheetTitle">
-    <header><h3 id="profSheetTitle">${esc(PROFILE_SHEET_TITLES[PROFILE_SHEET]||'Choose')}</h3><button type="button" class="profBtn profSheetDone" onclick="profileSheetClose()">Done</button></header>
+    <header><h3 id="profSheetTitle">${esc(PROFILE_SHEET_TITLES[PROFILE_SHEET]||'Choose')}</h3><span class="profBtns"><button type="button" class="profBtn ghost" onclick="profileSheetCancel()">Cancel</button><button type="button" class="profBtn profSheetDone" onclick="profileSheetClose()">Done</button></span></header>
     ${PROFILE_SHEET==='badges'?'':`<div class="profSheetPreview prof bd-${esc(e.backdrop||'terminal')}">${profileAvatarHTML(preview,'lg')}<b>${esc(preview.name||'')}</b></div>`}
     ${unlockNote}<div class="profSheetBody">${grids[PROFILE_SHEET]()}</div></section></div>`;
 }
@@ -1089,7 +1091,7 @@ function profileEditorHTML(base){
     </div>
     ${profileBadgePicker(base)}
     ${err.error&&!['name','team','rival','topTeams','potw','bio','fanSince','memories'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
-    ${sheet}<div class="profEditBar"><label class="profSwitch profPrivacy"><input id="profPrivateOn" type="checkbox"${e.private?' checked':''} onchange="PROFILE_EDIT.private=this.checked"><i aria-hidden="true"></i><span><b>Private profile</b> Other players see only your name and picture, and you're left off Players.</span></label><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div>
+    ${sheet}<label class="profSwitch profPrivacy"><input id="profPrivateOn" type="checkbox"${e.private?' checked':''} onchange="PROFILE_EDIT.private=this.checked"><i aria-hidden="true"></i><span><b>Private profile</b> Other players see only your name and picture, and you're left off Players.</span></label><div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div>
   </section>`;
 }
 

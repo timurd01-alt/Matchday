@@ -267,6 +267,42 @@ class StrikeTests(unittest.TestCase):
         for term in re.findall(r'"([^"]+)"', severe):
             self.assertIn(f'"{term}"', strict, term)
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_the_censor_covers_swearing_and_nothing_worse(self):
+        script = r"""
+import assert from 'node:assert/strict';
+const n=await import(new URL('./api/_names.js', process.argv[1]).href);
+const say=t=>n.checkText(t,{min:2,swearing:true});
+for(const [t,out] of [['That was a shitty call','That was a s***** call'],['Fuuuck this defense, what bullshit!','F****** this defense, what b*******!'.replace('F******','F*****')],
+  ['Pissed off. Damn refs.','P***** off. D*** refs.'],['sh1t show','s*** show'],['Dick Vitale called it','Dick Vitale called it'],['Assistant coaches pass the class','Assistant coaches pass the class'],['Hell of a drive','Hell of a drive']]){
+  assert.equal(say(t).ok,true,t);assert.equal(n.maskSwears(t),out);assert.equal(n.maskSwears(t).length,t.length)}
+// Always blocked, and the writer is stopped at once.
+for(const t of ['fucking faggot','you n1gger','fuck off and kill yourself','Hitler was right','hitler did nothing wrong lol','gas all the jews','Death to Muslims','sieg heil','white power','blood and soil','fu ck you nig ger','go join ISIS'])
+  assert.deepEqual([say(t).ok,say(t).severity],[false,'severe'],t);
+// Crude and sexual words are still refused, one strike each.
+for(const t of ['what a slut','he is a cunt','watch some porn','fucking whore'])assert.deepEqual([say(t).ok,say(t).severity],[false,'minor'],t);
+// Honest talk is never a strike.
+for(const t of ['The Nazis played no part in it','kill the clock','That arms race warmed up','They gassed the defense','f u c k that','fu ck that'])assert.notEqual(say(t).severity,'severe',t),assert.notEqual(say(t).severity,'minor',t);
+assert.equal(say('That arms race warmed up').ok,true);
+// Topics, names and descriptions stay clean, at no strike for everyday swearing.
+const q=n.checkText('Is this a shit schedule?',{what:'The question'});
+assert.deepEqual([q.ok,q.severity],[false,'none']);assert.match(q.reason,/swearing/);
+assert.equal(n.checkName('ShitTalker').ok,false);assert.equal(n.checkBio('damn good fan').ok,false);assert.equal(n.checkBio('hitler was right').ok,false);
+"""
+        result = subprocess.run(["node", "--input-type=module", "-e", script, ROOT.as_uri() + "/"],
+                                capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+        self.assertEqual(result.returncode, 0, result.stderr[-1500:])
+
+    def test_the_censor_is_a_setting_and_on_by_default(self):
+        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
+        self.assertIn("censor:true}", core)
+        self.assertIn('onchange="setCensor(this.checked)"', core)
+        self.assertIn("SETTINGS.censor===false&&t[k+'Raw']||t[k]", CLIENT)
+        # No page shows a take without going through the setting.
+        self.assertNotIn("talkBody(t.body)", CLIENT)
+        self.assertIn('censored("body", row.body)', BOARD)
+        self.assertIn('censored("excerpt", ', BOARD)
+
     def test_a_stop_also_covers_the_device(self):
         stop = section(DEBATES, "export async function stopWriter", "\n}\n")
         self.assertIn('["ip", "fp"]', stop)

@@ -573,6 +573,19 @@ class PictureFilterTests(unittest.TestCase):
         self.assertLess(save.index("profilePictureFlagged(image)"), save.index("lbPost('picture-upload'"))
 
 
+class CancelTests(unittest.TestCase):
+    def test_a_picker_can_be_cancelled_and_so_can_the_editor(self):
+        js = (ROOT / "app-profile.js").read_text(encoding="utf-8")
+        css = (ROOT / "profile.css").read_text(encoding="utf-8")
+        self.assertIn('onclick="profileSheetCancel()">Cancel</button>', js)
+        self.assertIn("PROFILE_EDIT=JSON.parse(PROFILE_SHEET_WAS)", js)
+        self.assertIn("ev.key==='Escape'&&PROFILE_SHEET)profileSheetCancel()", js)
+        self.assertIn('<div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button>', js)
+        # The bar stays on screen: a hidden (not clipped) ancestor would stop it.
+        self.assertIn(".profEditBar{position:sticky;bottom:0;", css)
+        self.assertIn(".prof:has(.profEditor){overflow:clip}", css)
+
+
 class PictureAdjusterTests(unittest.TestCase):
     """Build 1216R: players frame their picture (drag and zoom) before it is
     sent; nothing leaves the device until Save, and the framed square is what

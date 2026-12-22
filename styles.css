@@ -4299,6 +4299,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .acctSec:last-child{border-bottom:0}
 .acctSec .favChips{margin:0}
 .acctState{display:grid;gap:4px;margin:0}
+.acctSwitch{justify-content:space-between;gap:16px;min-height:44px}.acctSwitch span{display:grid;gap:4px}.acctSwitch b{color:var(--text);font:var(--fw-bold) var(--fs-md)/1.2 var(--sans)}.acctSwitch small{color:var(--muted);font-size:var(--fs-sm);line-height:1.4}.acctSwitch input{position:absolute;opacity:0;width:1px;height:1px}
 .acctState b{font:var(--fw-bold) var(--fs-lg)/1.2 var(--sans);color:var(--text)}
 .acctState small,.acctMuted{color:var(--muted);font-size:var(--fs-sm);line-height:1.4}
 .acctErr{margin:0;color:var(--loss);font-size:var(--fs-sm)}
