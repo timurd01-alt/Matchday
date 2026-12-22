@@ -157,6 +157,13 @@ class PageTests(unittest.TestCase):
     def test_a_name_never_covers_another_fan(self):
         self.assertIn("!placed.some(q=>hits(t,q))&&!regulars.some(q=>q!==p&&hits(t,bodyBox(q)))", CLIENT)
 
+    def test_hovering_a_fan_opens_their_card(self):
+        self.assertIn("overFan(f)", CLIENT)
+        self.assertIn("profileGet(f.pid)", CLIENT)
+        self.assertNotIn("'here '+dayName", CLIENT)
+        # A regular may not be here right now, so the card says when they last were.
+        self.assertIn("fact('Last here',dayName(f.day)", CLIENT)
+
     def test_nothing_hangs_from_a_ceiling_the_room_does_not_have(self):
         self.assertNotIn("function lamp(", CLIENT)
 

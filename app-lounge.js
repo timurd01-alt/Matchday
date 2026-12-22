@@ -352,8 +352,8 @@ function pastResults(){
 function smallTv(g,now){
  onRight(g,TV.x,TV.z,g=>{rr(g,-3,-3,TV.w+6,TV.h+6,3,"#05070a");rr(g,0,0,TV.w,TV.h,2,"#0c1118");
   const x=PAST[calm?0:Math.floor(now/5000)%(PAST.length||1)];txt(g,x?"FINAL":"RESULTS",5,11,M(8),"#94a0b0");if(!x)return;
-  [[x.away,x.as,x.hs],[x.home,x.hs,x.as]].forEach(([n,s,o],i)=>{const y=16+i*22,c=teamCols(n)||HOUSE;g.fillStyle=c[0];g.fillRect(0,y,TV.w,21);
-   fit(g,teamColors(n)?.abbr||n.toUpperCase(),5,y+15.5,30,14,c[1]);g.globalAlpha=s<o?.75:1;txt(g,String(s),TV.w-5,y+16,D(17),c[1],"right");g.globalAlpha=1})})}
+  [[x.away,x.as],[x.home,x.hs]].forEach(([n,s],i)=>{const y=16+i*22,c=teamCols(n)||HOUSE;g.fillStyle=c[0];g.fillRect(0,y,TV.w,21);
+   fit(g,teamColors(n)?.abbr||n.toUpperCase(),5,y+15.5,30,14,c[1]);txt(g,String(s),TV.w-5,y+16,D(17),c[1],"right")})})}
 /* ---------- things with depth ---------- */
 const stool=(g,s)=>{const[x,y]=iso(s.x,s.y),h=s.bar?22:14;g.fillStyle="#0005";g.beginPath();g.ellipse(x,y+1,11,5.5,0,0,7);g.fill();g.fillStyle="#15100d";g.fillRect(x-2,y-h,4,h);g.fillStyle=mix(ROOM.seat,-.35);g.beginPath();g.ellipse(x,y-h+2,11,5.5,0,0,7);g.fill();g.fillStyle=hover===s&&!s.by?"#defa10":ROOM.seat;g.beginPath();g.ellipse(x,y-h,11,5.5,0,0,7);g.fill()};
 function table(g,t){box(g,t.x+.95,t.y+.35,.5,.4,0,22,"#1a120d","#1a120d","#120c08");box(g,t.x,t.y,TWID,TDEP,22,5,"#8a5a34","#5c3a20","#472b17");
@@ -488,12 +488,11 @@ let placed=[];
 const hits=(a,b)=>a.x<b.x+b.w+3&&a.x+a.w+3>b.x&&a.y<b.y+b.h+3&&a.y+a.h+3>b.y;
 const bodyBox=p=>{const[x,y]=iso(p.x,p.y),up=p.seat?(p.seat.bar?15:p.seat.sofa?6:7):0;return {x:x-11,y:y-up-50,w:22,h:50}};
 function nameTag(g,p,mine){
- const k=Math.max(1,.9/sc),b=bodyBox(p),two=p.day?'here '+dayName(p.day):'',f=S(11*k,600);
- g.font=f;let w=g.measureText(p.name).width;if(two){g.font=S(10*k);w=Math.max(w,g.measureText(two).width)}w+=12*k;
- const h=(two?29:16)*k,cx=b.x+b.w/2,at=(x,y)=>({x:Math.max(4,Math.min(W-w-4,x)),y,w,h}),over=at(cx-w/2,b.y-h-2);
+ const k=Math.max(1,.9/sc),b=bodyBox(p),f=S(11*k,600);
+ g.font=f;const w=g.measureText(p.name).width+12*k,h=16*k,cx=b.x+b.w/2,at=(x,y)=>({x:Math.max(4,Math.min(W-w-4,x)),y,w,h}),over=at(cx-w/2,b.y-h-2);
  const t=p===me?over:[over,at(cx-w/2,b.y+b.h+12),at(b.x+b.w+6,b.y+4),at(b.x-w-6,b.y+4)].find(t=>!placed.some(q=>hits(t,q))&&!regulars.some(q=>q!==p&&hits(t,bodyBox(q))));
- if(!t)return null;placed.push(t);if(mine&&mine.some(q=>q&&hits(t,q)))g.globalAlpha=.25;
- rr(g,t.x,t.y,w,h,4,"#070a0fd9");txt(g,p.name,t.x+w/2,t.y+12*k,f,p===me?"#defa10":"#e7edf4","center");if(two)txt(g,two,t.x+w/2,t.y+24*k,S(10*k),"#94a0b0","center");g.globalAlpha=1;return t}
+ p.tag=t||null;if(!t)return null;placed.push(t);if(mine&&mine.some(q=>q&&hits(t,q)))g.globalAlpha=.25;
+ rr(g,t.x,t.y,w,h,4,"#070a0fd9");txt(g,p.name,t.x+w/2,t.y+12*k,f,p===me||p===fanUp?"#defa10":"#e7edf4","center");g.globalAlpha=1;return t}
 /* ---------- frame ---------- */
 let cv,g,bg,sc=1,dpr=1,vw=0,vh=0,cx=0,cy=0,hover=null,dirty=true;
 function size(){const r=$$('stage').getBoundingClientRect();if(!r.width||!r.height)return;vw=r.width;vh=r.height;dpr=Math.min(window.devicePixelRatio||1,1.25);cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
@@ -520,7 +519,7 @@ function draw(now){
  placed=[];const mb=bodyBox(me),mk=Math.max(1,.9/sc);g.font=S(11*mk,600);const mw=g.measureText(me.name).width+12*mk,mine=[mb,{x:mb.x+11-mw/2,y:mb.y-16*mk-2,w:mw,h:16*mk}];
  regulars.forEach(p=>nameTag(g,p,mine));nameTag(g,me);
  if(dog.love&&now-dog.love<2600){const q=iso(dog.x,dog.y);icon(g,q[0],q[1]-24,"heart")}
- if(ring&&!ring.hidden)placeRing()}
+ if(ring&&!ring.hidden)placeRing();if(fanUp)placeFan()}
 let last=0,ran=0,looping=false;
 function busy(now){return me.path.length||me.em&&now-me.em.t<1800||now-shot<1500||Object.values(keys).some(Boolean)}
 /* 60 frames a second while you move, 30 otherwise, and none at all while
@@ -670,6 +669,35 @@ async function saveLook(){
   SAVING=true;saveState();const look={...TRY},d=await lbPost('lounge-save',{...who(),look});SAVING=false;
   if(d?.ok){SAVED=look;wear(look);store.set('look',JSON.stringify(look));openLocker(false);tell('Look saved.')}else saveState(d?.error||'That did not save. Try again.')}
 function openLocker(on){MODE=on?'locker':'room';root.classList.toggle('inLocker',on);$$('locker').hidden=!on;if(on){showRing(false);TRY={...me.look};TURN=0;drawLocker();$$('lback').focus()}else{drawSide();size();wake();$$('openLocker').focus()}}
+/* ---------- a fan's card: hover with a mouse, tap on a phone ---------- */
+let fanUp=null,fanTimer=0,touch=false;
+const FANS=new Map();
+// The fan under the pointer, nearest first. A head or a name both count.
+const fanAt=p=>[...regulars].sort((a,b)=>depth(b)-depth(a)).find(f=>[bodyBox(f),f.tag].some(b=>{const m=touch?12/sc:4;return b&&p.sx>b.x-m&&p.sx<b.x+b.w+m&&p.sy>b.y-m/2&&p.sy<b.y+b.h+m/2}))||null;
+function overFan(f){clearTimeout(fanTimer);if(f===fanUp)return;fanTimer=setTimeout(()=>showFan(f),f?120:220)}
+function showFan(f){
+  clearTimeout(fanTimer);const box=$$('fan');fanUp=f;box.hidden=!f;kick();if(!f)return;
+  drawFan(f);const had=FANS.get(f.pid);if(had&&Date.now()-had.at<300e3)return;
+  profileGet(f.pid).then(d=>{if(d?.ok&&d.profile)FANS.set(f.pid,{at:Date.now(),p:d.profile});if(fanUp===f)drawFan(f,!d?.ok)})}
+function drawFan(f,failed){
+  const box=$$('fan'),p=FANS.get(f.pid)?.p,st=p?.stats,lvl=st?.level?.level;
+  const top=el('div','lgFanTop'),who=el('div');top.innerHTML=profileAvatarHTML(p||{name:f.name,pid:f.pid},'md');
+  who.append(el('b','lgFanName',p?.name||f.name));if(lvl!=null)who.append(el('small','',`${profileClassYear(lvl).name}, level ${lvl}`));top.append(who);
+  const facts=el('dl','lgFacts'),fact=(k,v)=>{const r=el('div');r.append(el('dt','',k),el('dd','',v));facts.append(r)};
+  if(p?.team||f.team)fact('Team',homeShort(p?.team||f.team));
+  if(st)fact("Pick 'Em",st.graded?`${st.hits} of ${st.graded} right`:'No graded picks yet');
+  if(p?.fanSince)fact('Fan since',String(p.fanSince));
+  fact('Last here',dayName(f.day).replace(/^./,c=>c.toUpperCase()));
+  box.replaceChildren(top);if(p?.bio)box.append(el('p','lgFanBio',p.bio));box.append(facts);
+  const on=p&&!p.badgesOff&&st?profileShownBadges(st).slice(0,5):[];
+  if(on.length){const l=el('div','lgBadges');l.innerHTML=on.map(id=>profileBadgeImg(id,profileBadgeName(id,st))).join('');box.append(l)}
+  if(!p)box.append(el('p','lgFanBio',failed?'The rest of this profile could not load.':'Loading…'));
+  box.append(btn('lgBtn wide','View full profile',()=>openProfile(f.pid)));placeFan()}
+function placeFan(){
+  if(!regulars.includes(fanUp))return showFan(null);
+  const box=$$('fan'),b=bodyBox(fanUp),l=b.x*sc+cx,r=(b.x+b.w)*sc+cx,w=box.offsetWidth,h=box.offsetHeight;
+  const x=r+10+w<=vw-8?r+10:l-10-w>=8?l-10-w:Math.max(8,Math.min(vw-w-8,(l+r-w)/2)),y=Math.max(8,Math.min(vh-h-8,b.y*sc+cy-20));
+  box.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`}
 /* ---------- things to do ---------- */
 let popped=null;
 function show(id){['hoops','juke'].forEach(k=>$$(k).hidden=k!==id);if(id==='hoops')newGame();if(id==='juke')drawMoods();if(id){popped=document.activeElement;$$(id).querySelector('button').focus()}else if(popped){popped=null;cv.focus({preventScroll:true})}}
@@ -689,12 +717,13 @@ function shoot(){if(!live)return newGame();const x=mpos(performance.now()),hit=x
 function spot(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-cx)/sc,y=(e.clientY-r.top-cy)/sc;let s=null,bd=17;SEATS.forEach(q=>{const[a,b]=iso(q.x,q.y,q.bar?22:14),d=Math.hypot(a-x,b-y);if(d<bd){bd=d;s=q}});const u=(x-OX)/TW,v=(y-OY)/TH;return{s,sx:x,sy:y,x:(u+v)/2,y:(v-u)/2}}
 const inBox=(p,b,h)=>{const[a,c]=iso(b.x+b.w/2,b.y+b.d/2,h/2);return Math.abs(p.sx-a)<34&&Math.abs(p.sy-c)<h/2+16};
 const onTv=p=>{const[a,b]=iso(TV.x,0,TV.z),x=p.sx-a,y=p.sy-b-x*.5;return x>-3&&x<TV.w+3&&y>-3&&y<TV.h+3};
-function click(e){if(!ring.hidden)return showRing(false);const p=spot(e);if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(p.s&&p.s.by&&p.s.by.pid)return openProfile(p.s.by.pid);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(onTv(p)){if(zone&&zone!=='couch'&&zone!=='bar')standUp();return showPane('past')}if(inBox(p,JUKE,62))return go('juke');if(inBox(p,HOOP,70))return go('hoops');show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
+function click(e){if(!ring.hidden)return showRing(false);const p=spot(e),f=fanAt(p);if(f)return touch?showFan(f===fanUp?null:f):openProfile(f.pid);if(touch&&fanUp)return showFan(null);if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(onTv(p)){if(zone&&zone!=='couch'&&zone!=='bar')standUp();return showPane('past')}if(inBox(p,JUKE,62))return go('juke');if(inBox(p,HOOP,70))return go('hoops');show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
 function build(host){
   host.innerHTML=`<div class="lg"><h2 class="srOnly">Lounge</h2>
 <div class="lgStage" data-lg="stage"><canvas data-lg="c" tabindex="0" role="application" aria-label="The Lounge. Arrow keys walk, keys 1 to 5 are emotes. Every spot is also a button in the side panel."></canvas>
  <div class="lgRing" data-lg="ring" role="group" aria-label="Emotes" hidden></div>
  <div class="lgCorner"><button type="button" class="lgBtn" data-lg="emote" aria-expanded="false">Emote</button><button type="button" class="lgBtn" data-lg="openLocker">Locker room</button></div>
+ <section class="lgFanCard" data-lg="fan" aria-label="Fan card" hidden></section>
  <section class="lgPop" data-lg="hoops" aria-label="Pop-a-shot" hidden><h3>Pop-a-shot</h3><div class="lgMeter"><i></i><b data-lg="mk"></b></div><p data-lg="hs" role="status"></p><div class="lgRow"><button type="button" class="lgBtn main" data-lg="shoot">Shoot</button><button type="button" class="lgBtn" data-close>Leave</button></div></section>
  <section class="lgPop" data-lg="juke" aria-label="Jukebox" hidden><h3>Set the mood</h3><div class="lgRow" data-lg="moods"></div><div class="lgRow"><button type="button" class="lgBtn" data-close>Leave</button></div></section></div>
 <aside class="lgSide" aria-label="Lounge panel"><header class="lgHead"><h3 data-lg="zone" tabindex="-1"></h3><button type="button" class="lgBtn" data-lg="stand">Stand up</button></header>
@@ -711,7 +740,8 @@ function build(host){
   root.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>show(null)));
   $$('emote').addEventListener('click',()=>showRing(ring.hidden,true));$$('openLocker').addEventListener('click',()=>openLocker(true));$$('lback').addEventListener('click',()=>openLocker(false));$$('lsave').addEventListener('click',saveLook);$$('lturn').addEventListener('click',()=>{TURN=1-TURN;paintBig()});$$('shoot').addEventListener('click',shoot);$$('stand').addEventListener('click',standUp);
   $$('show').addEventListener('change',async e=>{const hidden=!e.target.checked;HIDDEN=hidden;const d=await lbPost('lounge-save',{...who(),hidden});if(!d?.ok){HIDDEN=!hidden;tell('That did not save. Try again.')}else tell(hidden?'You are hidden from the regulars.':'You can be seen as a regular.');seatSent='';drawSide()});
-  cv.addEventListener('pointermove',e=>{const h=spot(e).s;if(h!==hover){hover=h;kick()}});cv.addEventListener('click',click);
+  cv.addEventListener('pointerdown',e=>{touch=e.pointerType!=='mouse'});$$('stage').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')overFan(null)});$$('fan').addEventListener('pointerenter',()=>clearTimeout(fanTimer));
+  cv.addEventListener('pointermove',e=>{const q=spot(e),f=fanAt(q),h=f?null:q.s;if(e.pointerType==='mouse'){overFan(f);cv.style.cursor='pointer'}if(h!==hover){hover=h;kick()}});cv.addEventListener('click',click);
   cv.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.startsWith('Arrow')){keys[e.key]=true;if(!e.repeat)move(.07);e.preventDefault();kick()}else if(/^[1-5]$/.test(e.key)){emote(EMOTES[e.key-1][0]);e.preventDefault()}});
   root.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ring.hidden)showRing(false,true);else if(!$$('hoops').hidden||!$$('juke').hidden)show(null);else if(MODE==='locker')openLocker(false)});
   addEventListener('keyup',e=>{keys[e.key]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});document.addEventListener('visibilitychange',wake);

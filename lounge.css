@@ -18,6 +18,14 @@
 .lgRing button:hover,.lgRing button:focus-visible{border-color:var(--signal)}
 .lgRing canvas{width:48px;height:48px;display:block;margin:2px auto 0;image-rendering:pixelated}
 .lgRing span{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);padding:3px 6px;border-radius:4px;background:var(--bg);color:var(--text);font:var(--fw-semibold) var(--fs-xs)/1 var(--sans);white-space:nowrap}
+.lgFanCard{position:absolute;left:0;top:0;width:252px;max-width:calc(100% - 16px);display:grid;gap:var(--gap);padding:14px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
+.lgFanTop{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--gap)}.lgFanTop .profAv{margin:0}
+.lgFanName{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font:var(--fw-bold) var(--fs-xl)/1.15 var(--display)}
+.lgFanTop small{color:var(--signal);font-size:var(--fs-xs)}
+.lgFanBio{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:var(--text);font-size:var(--fs-sm);line-height:1.4}
+.lgFacts{display:grid;gap:6px;margin:0}.lgFacts div{display:flex;justify-content:space-between;gap:var(--gap);font-size:var(--fs-sm)}
+.lgFacts dt{color:var(--faint)}.lgFacts dd{min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-weight:var(--fw-semibold)}
+.lgBadges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.lgBadges img{width:100%;height:auto;display:block}
 .lgPop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 24px));display:grid;gap:var(--gap);padding:var(--pad);border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
 .lgPop h3,.lgHead h3,.lgCard h3{margin:0;color:var(--text);font:var(--fw-bold) var(--fs-2xl)/1.1 var(--display);letter-spacing:.01em}
 .lgPop p{margin:0;color:var(--text);font-size:var(--fs-sm)}
