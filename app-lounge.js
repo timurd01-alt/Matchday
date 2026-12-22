@@ -430,8 +430,8 @@ const SIDES={
  crates(g,b){const C=["#f08a2a","#6fa83f","#ffd046","#c8322f","#f59a2f"];[[.1,0,0],[1.02,0,1],[.55,20,2]].forEach(([j,z,n])=>{ob(g,b.x,b.y+j,.5,.86,z,14,"#b98a5a");[5,10].forEach(k=>rod(g,[b.x+.5,b.y+j,z+k],[b.x+.5,b.y+j+.86,z+k],1,"#7a5630"));for(let i=0;i<6;i++)disc(g,b.x+.14+(i%2)*.22,b.y+j+.16+(i>>1)*.26,z+16,4.6,C[(n*2+(i%3===2))%5])})},
  hay(g,b){[[.05,0],[1,0],[.5,17]].forEach(([j,z])=>{ob(g,b.x,b.y+j,.55,.9,z,16,"#d8b35a");[5,11].forEach(k=>rod(g,[b.x+.55,b.y+j,z+k],[b.x+.55,b.y+j+.9,z+k],1.1,"#94743a"))});const p=iso(b.x+.5,b.y+1,40);g.fillStyle="#8a5a34";g.beginPath();g.ellipse(p[0],p[1],15,6,.1,0,7);g.fill();g.fillRect(p[0]-7,p[1]-11,14,10);g.fillStyle="#c8322f";g.fillRect(p[0]-7,p[1]-4,14,2.4)},
  pots(g,b){[["#c8663c",.3,13,22],["#24808a",.95,10,16],["#d9a273",1.5,12,26]].forEach(([c,j,r,h])=>{const[a,q]=iso(b.x+.3,b.y+j,0);g.fillStyle=c;g.beginPath();g.ellipse(a,q-h*.45,r,h*.52,0,0,7);g.fill();g.fillStyle=mix(c,-.26);g.beginPath();g.ellipse(a+r*.35,q-h*.45,r*.6,h*.5,0,0,7);g.fill();g.fillStyle=mix(c,-.1);g.fillRect(a-r*.5,q-h-3,r,6);g.fillStyle="#f4e6c8";g.fillRect(a-r*.9,q-h*.5,r*1.8,2.2);for(let i=-2;i<3;i++)g.fillRect(a+i*r*.36,q-h*.5+4,2.6,2.6)})},
- boards(g,b){[["#e65c7a","#fff8e8",.25,58],["#ffd046","#335ea8",.68,64],["#24cad2","#fff8e8",1.1,54],["#fff8e8","#c8322f",1.52,60]].forEach(([c,k,j,h])=>{const[a,q]=iso(b.x+.25,b.y+j,0);g.fillStyle="#0005";g.beginPath();g.ellipse(a+2,q-h/2,6.6,h/2,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(a,q-h/2,6.4,h/2,0,0,7);g.fill();g.fillStyle=k;g.fillRect(a-1,q-h+4,2,h-8);g.fillRect(a-5.8,q-h*.38,11.6,3.4)})},
- skis(g,b){ob(g,b.x,b.y,.12,b.d,30,4,"#8a6440");["#c8322f","#335ea8","#e6a21f","#2f7d4a","#f4f6ee"].forEach((c,i)=>[0,.12].forEach(o=>{const[a,q]=iso(b.x+.25,b.y+.2+i*.36+o,0);g.fillStyle=c;g.fillRect(a-1.8,q-56,3.6,56);g.fillStyle="#0003";g.fillRect(a-1.8,q-30,3.6,4)}))},
+ boards(g,b){ob(g,b.x,b.y-.05,.44,b.d+.1,0,5,"#a8804e");rod(g,[b.x+.04,b.y,34],[b.x+.04,b.y+b.d,34],3,"#c9a27a");[["#e65c7a","#fff8e8",.25,58],["#ffd046","#335ea8",.68,64],["#24cad2","#fff8e8",1.1,54],["#fff8e8","#c8322f",1.52,60]].forEach(([c,k,j,h])=>{const[a,q]=iso(b.x+.25,b.y+j,4);g.fillStyle="#0005";g.beginPath();g.ellipse(a+2,q-h/2,6.6,h/2,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(a,q-h/2,6.4,h/2,0,0,7);g.fill();g.fillStyle=k;g.fillRect(a-1,q-h+4,2,h-8);g.fillRect(a-5.8,q-h*.38,11.6,3.4)})},
+ skis(g,b){ob(g,b.x,b.y-.05,.44,b.d+.1,0,5,"#6b4a30");ob(g,b.x,b.y,.12,b.d,30,4,"#8a6440");["#c8322f","#335ea8","#e6a21f","#2f7d4a","#f4f6ee"].forEach((c,i)=>[0,.12].forEach(o=>{const[a,q]=iso(b.x+.25,b.y+.2+i*.36+o,4);g.fillStyle=c;g.fillRect(a-1.8,q-56,3.6,56);g.fillStyle="#0003";g.fillRect(a-1.8,q-30,3.6,4)}))},
  speakers(g,b){[[0,0,34],[1,0,34],[.5,34,22]].forEach(([j,z,h])=>{ob(g,b.x,b.y+j,.5,.9,z,h,"#23262d");const s=(k,r)=>{const[a,q]=iso(b.x+.5,b.y+j+.45,z+k);g.save();g.transform(1,-.5,0,1,a,q);g.fillStyle="#4a505c";g.beginPath();g.arc(0,0,r,0,7);g.fill();g.fillStyle="#0c0d10";g.beginPath();g.arc(0,0,r*.72,0,7);g.fill();g.fillStyle="#8a93a0";g.beginPath();g.arc(0,0,r*.25,0,7);g.fill();g.restore()};s(h*.38,h>30?11:8);if(h>30)s(h*.8,4.6)})},
  rockers(g,b){[.15,1.15].forEach(j=>{const c="#a8703f";ob(g,b.x,b.y+j,.06,.6,13,30,c);ob(g,b.x,b.y+j,.52,.6,11,3,c);[0,.52].forEach(o=>{ob(g,b.x+.44,b.y+j+o,.08,.08,2,22,c);ob(g,b.x,b.y+j+o,.52,.08,23,2.4,c)});rod(g,[b.x-.05,b.y+j+.62,1],[b.x+.7,b.y+j+.62,1],2.6,mix(c,-.3))})}};
 const POTS={
@@ -439,12 +439,19 @@ const POTS={
  cactus(g,x,y){const c="#4f8a55",d="#35683d";limb(g,x,y,x,y-30,10,c);limb(g,x+3,y-1,x+3,y-30,3,d);limb(g,x,y-12,x-10,y-12,5,d);limb(g,x-10,y-12,x-10,y-21,5,c);limb(g,x,y-16,x+10,y-16,5,d);limb(g,x+10,y-16,x+10,y-27,5,c);g.fillStyle="#e65c7a";g.fillRect(x-3,y-38,6,4)},
  palm(g,x,y){limb(g,x,y,x+1,y-24,4,"#9a7048");[[-20,2],[-16,-9],[-6,-15],[7,-15],[17,-9],[21,2]].forEach(([i,j],n)=>{g.fillStyle=n%2?"#3f9a5c":"#2f7d4a";g.beginPath();g.moveTo(x+1,y-24);g.quadraticCurveTo(x+i*.5,y-32+j,x+i,y-20+j);g.quadraticCurveTo(x+i*.5,y-25+j,x+1,y-21);g.fill()})}};
 function plant(g,b){box(g,b.x,b.y,b.w,b.d,0,15,"#3a2112","#a8522c","#7e3b1f");const[x,y]=iso(b.x+b.w/2,b.y+b.d/2,15),k=POTS[land().pot];if(k)return k(g,x,y);[[-15,-17],[-9,-29],[0,-35],[9,-28],[15,-16],[-5,-15],[6,-14]].forEach(([a,c],i)=>{g.fillStyle=["#2f7d4a","#3f9a5c","#256a3d"][i%3];g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+a*.25-5,y+c*.7,x+a,y+c);g.quadraticCurveTo(x+a*.7+5,y+c*.4,x,y);g.fill()})}
-function trophies(g,b){box(g,b.x,b.y,b.w,b.d,0,42,"#5d3c25","#3b2414","#4a2e1c");const X=b.x+b.w,q=(a,c,z,h,k)=>poly(g,[iso(X,c,z+h),iso(X,a,z+h),iso(X,a,z),iso(X,c,z)],k);q(b.y+.12,b.y+b.d-.12,10,28,"#ffcf87");q(b.y+.12,b.y+b.d-.12,6,4,"#2a190f");
- for(let i=0;i<5;i++){const[x,y]=iso(X,b.y+b.d-.38-i*.46,11);const c=i%2?"#cfd6de":"#e6a21f",k=mix(c,-.3);g.fillStyle=k;g.fillRect(x-4,y-3,8,3);g.fillRect(x-1.2,y-8,2.4,5);g.fillStyle=c;g.fillRect(x-4,y-17,8,8);g.fillRect(x-6.5,y-16,2.5,4);g.fillRect(x+4,y-16,2.5,4);g.fillStyle="#ffffffaa";g.fillRect(x-2.5,y-16,1.8,5)}}
-function juiceBits(g){const[x,y]=iso(COUNTER.x+4.6,2.6,40);[0,1,2].forEach(i=>{const a=x-10+i*9,b=y-4+i*4.5;g.fillStyle="#c9ced6";g.fillRect(a,b-15,3,15);g.fillRect(a-1,b-15,6,3);g.fillStyle=["#c8322f","#e6a21f","#2f7d4a"][i];g.fillRect(a-.5,b-23,4,9)})}
+function trophies(g,b){const X=b.x+b.w,y0=b.y+.1,y1=b.y+b.d-.1,z=8,h=30,P=(x,y,k)=>iso(x,y,k),B=X-.42;box(g,b.x,b.y,b.w,b.d,0,42,"#6b4630","#3b2414","#4a2e1c");
+ // the case is hollow: back, floor and end wall first, then the cups on the floor
+ g.save();g.beginPath();[P(X,y1,z+h),P(X,y0,z+h),P(X,y0,z),P(X,y1,z)].forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.clip();
+ const p=P(B,y0,z+h),r=P(B,y0,z),q=g.createLinearGradient(0,p[1],0,r[1]);q.addColorStop(0,"#ffe2a6");q.addColorStop(1,"#c98a44");poly(g,[P(B,y1,z+h+20),P(B,y0-.6,z+h+20),P(B,y0-.6,z),P(B,y1,z)],q);
+ poly(g,[P(B,y0,z+h),P(X,y0,z+h),P(X,y0,z),P(B,y0,z)],"#a8703a");poly(g,[P(B,y0,z),P(X,y0,z),P(X,y1,z),P(B,y1,z)],"#6b4226");
+ for(let i=0;i<5;i++){const[x,y]=P(X-.2,y0+.24+i*.46,z),c=i%2?"#cfd6de":"#e6a21f";cup(g,x,y,c,i%2?.86:1)}g.restore();
+ poly(g,[P(X,y0+.5,z+h),P(X,y0+.24,z+h),P(X,y0+.5,z),P(X,y0+.76,z)],"#ffffff1c");[[z+h,2],[z-2,2]].forEach(([k,n])=>poly(g,[P(X,b.y+b.d,k+n),P(X,b.y,k+n),P(X,b.y,k),P(X,b.y+b.d,k)],"#c9a25a"))}
+function cup(g,x,y,c,k){const d=mix(c,-.42),q=g.createLinearGradient(x-5*k,0,x+5*k,0);q.addColorStop(0,mix(c,-.2));q.addColorStop(.3,mix(c,.55));q.addColorStop(1,d);
+ g.fillStyle="#0004";g.beginPath();g.ellipse(x+1.4,y+.4,6*k,2.6*k,0,0,7);g.fill();g.fillStyle="#2a1a12";g.fillRect(x-4.4*k,y-4*k,8.8*k,4*k);g.beginPath();g.ellipse(x,y,4.4*k,1.8*k,0,0,7);g.fill();g.fillStyle="#4a3020";g.beginPath();g.ellipse(x,y-4*k,4.4*k,1.8*k,0,0,7);g.fill();
+ g.strokeStyle=c;g.lineWidth=1.3;[-1,1].forEach(s=>{g.beginPath();g.ellipse(x+s*4.8*k,y-14*k,2.3*k,3*k,0,0,7);g.stroke()});g.fillStyle=q;g.fillRect(x-1.1*k,y-9*k,2.2*k,5*k);g.beginPath();g.moveTo(x-5*k,y-18*k);g.lineTo(x+5*k,y-18*k);g.quadraticCurveTo(x+4.4*k,y-8.6*k,x,y-8*k);g.quadraticCurveTo(x-4.4*k,y-8.6*k,x-5*k,y-18*k);g.fill();g.fillStyle=d;g.beginPath();g.ellipse(x,y-18*k,5*k,1.9*k,0,0,7);g.fill();g.strokeStyle=mix(c,.4);g.lineWidth=.8;g.stroke()}
 const COUCH={top:58,x:11.95,y:5.4,w:3.1,d:.85,h:34,draw:couch},COFFEE={x:12.6,y:7.3,w:1.7,d:.7,h:34,draw:coffee},FOOS={x:5.4,y:10.2,w:1.8,d:.9,h:62,draw:(g,b)=>CORNERS[land().corner][0](g,b),live:(g,b,n)=>CORNERS[land().corner][1](g,b,n)},SIDE={x:.12,y:4.35,w:.6,d:1.95,h:64,draw:(g,b)=>SIDES[land().side](g,b)},CASE={x:.12,y:1.2,w:.5,d:2.5,h:46,draw:trophies};
 const PLANTS=[[15.3,4.4],[7.85,.35],[.25,11.3],[15.35,8.6]].map(([x,y])=>({x,y,w:.45,d:.45,h:58,draw:plant}));
-TABLES.forEach(t=>Object.assign(t,{w:TWID,d:TDEP,draw:(g,b)=>table(g,b),live:(g,b,n)=>candle(g,b,n)}));COUNTER.draw=g=>{counter(g);juiceBits(g)};JUKE.draw=g=>juke(g);JUKE.live=(g,b,n)=>jukeLive(g,b,n);HOOP.draw=g=>hoops(g);HOOP.top=130;
+TABLES.forEach(t=>Object.assign(t,{w:TWID,d:TDEP,draw:(g,b)=>table(g,b),live:(g,b,n)=>candle(g,b,n)}));COUNTER.top=66;COUNTER.draw=g=>{counter(g);footRail(g);barTop(g)};JUKE.draw=g=>juke(g);JUKE.live=(g,b,n)=>jukeLive(g,b,n);HOOP.draw=g=>hoops(g);HOOP.top=130;
 const SOLID=[...TABLES,COUNTER,JUKE,HOOP,COUCH,COFFEE,FOOS,CASE,SIDE,...PLANTS];
 const BEHIND={x:8.2,y:0,w:7.8,d:2.4},BLOCK=[...SOLID,BEHIND];
 const blocked=(x,y)=>x<.45||y<.45||x>RW-.35||y>RD-.35||BLOCK.some(b=>x>b.x-.28&&x<b.x+b.w+.28&&y>b.y-.28&&y<b.y+b.d+.28);
@@ -532,10 +539,149 @@ const sully=mk('Sully',null,{x:11.2,y:1.35,dir:1,staff:1,look:{...BASE,style:'sp
 const dot=mk('Dot',null,{x:7.4,y:7.2,dir:0,staff:1,tray:1,look:{...BASE,style:'pony',hair:'auburn',skin:'3',legc:'black',num:2}});
 const me=mk('You',null,{x:14.4,y:10.5,dir:1,me:1});
 let regulars=[],people=[sully,dot,me];
-const cols=p=>p.staff?['#1c2417','#defa10']:p.cl||teamCols(p.team)||HOUSE;
+const cols=p=>p.staff?p.cl||['#1c2417','#defa10']:p.cl||teamCols(p.team)||HOUSE;
 let zone='';
 const zoneOf=p=>p.staff?'':p.seat?p.seat.z:'';
 
+/* ---------- the bartenders: one for every room, each a homer for the league ----------
+   They are characters, part of the room like Dot and Blitz. What they say here
+   is opinion and small talk; every fact and quiz question they give comes from
+   the site's own program history (team_history_<sport>.json), never from here.
+   name, look, house plate [name, picture], house drink [name, color], hello, why
+   this league, what they think of the others. */
+const KEEPS={
+ '':['Sully',{style:'spiky',hair:'silver',beard:'mustache'},['Matchday melt','sandwich'],['House root beer','#7a3b1c'],
+  ["Hey, there you are. Sit anywhere, I'm not the boss of you.","Every league drinks here. I just referee.","You look like somebody with an opinion."],
+  ["I love all of it. Tuesday nights, noon kicks, gyms that smell like popcorn.","My league is whichever one is on. Try beating that.","You want a homer? Walk through that door. Every room has one."],
+  ["They all come in saying their league is best. One of them has to be wrong, and it's usually the loud one.","I've poured for fans of every school there is. Losing sounds the same in all of them."]],
+ 'SEC':['Miss Loralee',{style:'bob',hair:'auburn',skin:'2',mouthsh:'grin'},['Pulled pork plate','bbq'],['Sweet tea','#b5651d'],
+  ["Well hey, sugar. Wipe your feet, this is a church on Saturdays.","Come on in, honey. We're only talking football, so I hope you ate.","Bless your heart, you walked right in like you had a bye week."],
+  ["Honey, it just means more. I'd explain it, but you'd need to be raised in it.","We lose to each other. That's the only fair fight we can find.","We hold weddings around the schedule, not the other way around. Ask any preacher.","Our spring game would sell out your homecoming."],
+  ["The Big Ten? Sweet folks. Lovely parkas.","Some leagues have a big game. We have a Saturday."]],
+ 'BIG TEN':['Gus Halvorsen',{style:'buzz',hair:'blond',beard:'big',skin:'1'},['Beer cheese brat','hotdog'],['Cherry cola','#6b1426'],
+  ["Close the door, you're letting the warm in.","Hey there. Snowing yet? Good. That's football weather.","Ope, didn't see you. Pull up a stool."],
+  ["We play in sleeves optional weather and nobody opts for sleeves.","A punt is a football play. A good one is art. I will not be taking questions.","Give me third and one, a fullback and a frozen field. That's the whole religion.","We stretch from one ocean to the other now, and the breakfast is still at five."],
+  ["The SEC talks. We shovel the driveway first, then we talk.","Speed's nice. Ever tried it in mud?"]],
+ 'BIG 12':['Cody Rae Tillman',{style:'pony',hair:'brown',hat:'cowboy',skin:'3'},['Brisket plate','bbq'],['Prickly pear lemonade','#d9487a'],
+  ["Howdy! Buckle up, nobody leaves here before the fourth quarter.","Get in here. We're down seventeen, so we've got them right where we want them.","Howdy, partner. Hat stays on, that's the rule."],
+  ["Anybody can beat anybody here, and by about ten at night, everybody has.","No lead is safe in this league. I've stopped reheating my dinner during the third.","You come for the football and stay for the basketball. In winter these gyms are a bear pit.","Other leagues have a favorite. We have a weather system."],
+  ["The big two got the money. We got the good games.","They can keep their blue bloods. I'll take chaos and a side of beans."]],
+ 'ACC':['Beau Whitlock',{style:'short',hair:'silver',skin:'1',eyew:'glasses'},['Carolina barbecue plate','bbq'],['Cherry soda','#8f1230'],
+  ["Good evening. I trust you've done the reading.","Welcome in. Mind the argument at table two, it started in a basketball game years ago.","Ah, company. Sit, sit. We were just discussing shot selection."],
+  ["Basketball was a sport before us. We made it a personality.","You haven't seen a rivalry until both families live on the same road.","From the mountains to the beach, and a grudge in every county.","We do football too, and we do it with better tailgates and longer grudges."],
+  ["The Big East plays rough. We play it properly and then we play it rough.","Other leagues have a conference tournament. We have a family reunion with elbows."]],
+ 'PAC-12':['Wren Castellano',{style:'long',hair:'black',skin:'3',hat:'beanie'},['Fish tacos','taco'],['Cold brew','#2d1a10'],
+  ["Hey hey. You're up late. Good, so are we.","Welcome back to the after-dark league.","Oh nice, a night owl. Kickoff's basically tomorrow."],
+  ["They wrote our obituary. We framed it and hung it in the bathroom.","A new Pac, same stupid hour. It's not a real Saturday until we've ruined somebody's sleep.","If it's past midnight back east and something impossible is happening, that's us.","We know what it's like to lose everything. Good luck scaring us with a third and long."],
+  ["The leagues that took our friends? We send them a postcard. It has our kickoff time on it.","Easterners go to bed at halftime and then vote. Write that down."]],
+ 'BIG EAST':['Frankie Donato',{style:'short',hair:'black',skin:'2',beard:'stubble',neck:'chain'},['Chicken parm hero','sandwich'],['Egg cream','#8a5a34'],
+  ["Ayy, look who it is. Sit down, you're blocking the game.","You hungry? You look hungry. Sit.","What, no hello? Kidding, kidding. Sit."],
+  ["We play basketball the way my grandmother drives: fast, loud, and nobody's getting past.","No football to hide behind. You lose here in January, you live with it.","You want an open lane? Take the highway.","Smallest league with the biggest mouth, and I say that with love."],
+  ["The ACC wears a sport coat to a knife fight.","The big football leagues use basketball to pass the time. For us it's the time."]],
+ 'AMERICAN':['Marcus Bell',{style:'buzz',hair:'black',skin:'5',beard:'goatee'},['Loaded nachos','fries'],['Peach tea','#d98a3c'],
+  ["What's good? You came to the right room.","Welcome, welcome. Chip on the shoulder is complimentary.","Hey now. Somebody finally found the good bar."],
+  ["We're where big jobs come shopping for coaches. You're welcome, everybody.","Put us on a neutral field and watch how fast the phone stops ringing.","Every one of our schools has been told no by somebody. Beautiful fuel.","Big city, big stage, small budget. We cook."],
+  ["The power leagues won't schedule us. I wonder why. No I don't.","They keep taking our schools and we keep making more."]],
+ 'MOUNTAIN WEST':['Dakota Reyes',{style:'locs',hair:'brown',skin:'4',eyew:'shades'},['Green chile burger','burger'],['Horchata','#e8d8b8'],
+  ["Hey! Drink some water first. Altitude's real.","Welcome up. Breathe slow, talk fast.","Oh good, another sea-level lung."],
+  ["The air's thin and so's our patience.","Come play us in November. Bring a sweater, an oxygen tank and a lawyer.","Best sunsets in the sport, and we'll beat you before you finish the photo.","We raise them tough, and we raise them uphill."],
+  ["Big leagues fly over us. They wave, we wave. Then the bracket comes out.","Try our travel schedule once. You'd ask for your mom."]],
+ 'SUN BELT':['Clementine Fontaine',{style:'curls',hair:'black',skin:'5',ears:'hoops'},['Crawfish boil','bowl'],['Satsuma soda','#f28a1c'],
+  ["Hey, baby! Come in, it's loud and it's supposed to be.","Pull up, cher. We've got a Tuesday game and no plans tomorrow.","There's my favorite customer. Don't tell the others."],
+  ["We take the payday game and then we take the game.","Weeknight football under the lights. If you know, you called in sick.","This is the league where a Thursday can ruin a giant's whole season.","Little towns, big bands, no manners between the whistles."],
+  ["The big boys schedule us for a warm-up. We warm up fast.","They call us a cupcake? Check the frosting. It's hot sauce."]],
+ 'MAC':['Big Stan Kowalczyk',{style:'bald',beard:'mustache',skin:'1',hat:'cap'},['Pierogi plate','pie'],['Orange cream soda','#f2a24a'],
+  ["It's midweek somewhere. Sit down.","Hey pal. Snow on the field, chili on the stove. Perfect.","You got work in the morning? Not anymore."],
+  ["November. Tuesday. Nineteen degrees. Two hundred of the best fans alive. That's MACtion.","No plan survives the third quarter in this league.","We're a cradle of coaches. The baby's loud and it runs the option.","Everybody talks about parity. We live in it, rent-free."],
+  ["The Big Ten's our neighbor. We borrow the ladder and sometimes we keep the win.","You sleep on Tuesdays. That's fine. We're awake."]],
+ 'CUSA':['Loretta Vance',{style:'bun',hair:'silver',skin:'2',eyew:'glasses'},['Chicken fried steak','steak'],['Loretta\'s cola','#5a2018'],
+  ["Well, look what the bus dragged in.","Sit down, hon. New here? So's half the league.","Evening. Coffee's hot, opinions are hotter."],
+  ["Nobody has moved more furniture than this league, and we still know where everything is.","We've got new neighbors every fall and we beat them all in the same kitchen.","Weeknights in October belong to us. I didn't ask, I just took them.","We've been counted out so often I framed the math."],
+  ["Folks leave us for the big time, then call at Christmas.","The American took some of my best plates. I bought better ones."]],
+ 'A-10':['Professor Eddie Quill',{style:'curls',hair:'silver',skin:'4',eyew:'round',kit:'staff'},['Cheesesteak','sandwich'],['Birch beer','#c43a2a'],
+  ["Ah, a student of the game. Sit.","Welcome to the finest gyms you've never been to.","You're just in time for office hours."],
+  ["Give me a packed little gym over a half-empty arena every night of the week.","We don't have one great team. We have eight good ones who all hate Wednesdays.","Every March somebody asks, who are these guys? These guys are ours.","Guard play. I could end the lecture there."],
+  ["The power leagues get seven bids for finishing ninth. I've graded kinder papers.","Big East refugees and proud originals. It's a good seminar."]],
+ 'AMERICA EAST':['Hollis Pike',{style:'short',hair:'auburn',skin:'1',beard:'beard',hat:'beanie'},['Clam chowder','bowl'],['Maple cream soda','#c98a4a'],
+  ["Boots on the mat, please.","Come in, come in. There's chowder.","Evening. Roads all right?"],
+  ["Our road trips have moose warnings. Toughens a point guard right up.","One bid, no excuses. You win it in March or you ski.","Small gyms, long winters, very good memories.","We don't recruit you. We tell you about the snow and see who stays."],
+  ["Some leagues charter flights. Our bus has a name.","The big schools want no part of us in the first round. They'd say so if they were honest."]],
+ 'ASUN':['Coral Jimenez',{style:'pony',hair:'blond',skin:'3',hat:'visor'},['Cuban sandwich','sandwich'],['Orange juice fizz','#ffa42e'],
+  ["Hiii! You're overdressed. It's always warm in here.","Come in, shoes optional, defense not.","Hey sunshine. Grab a stool by the breeze."],
+  ["Run, gun, dunk, sunscreen. In that order.","We've been somebody's worst Thursday in March and we'd love to do it again.","You can guard us or you can enjoy the weather. Not both.","Nobody has more fun per possession."],
+  ["Blue bloods burn easy. I've seen it.","The SEC's next door. We return their mail and their upsets."]],
+ 'BIG SKY':['Tuck Lindqvist',{style:'long',hair:'blond',beard:'big',skin:'2',hat:'cowboy'},['Bison burger','burger'],['Huckleberry soda','#5b3f98'],
+  ["Howdy. Long drive? They're all long drives.","Shut the gate behind you.","Evening. Bear's out back, don't feed him."],
+  ["Our away games need a map, a thermos and a will.","Playoff football in the snow, outdoors, at a campus. That's how it was meant to be.","You can hear a cowbell from two valleys over. That's a home crowd.","We don't have traffic. We have elk and an unbeaten attitude."],
+  ["The Missouri Valley's good. I'd tell them, but it's a nine hour drive.","Big leagues have bowls named after snacks. We have a playoff."]],
+ 'BIG SOUTH':['Delphine Moore',{style:'afro',hair:'black',skin:'5',ears:'hoops'},['Shrimp and grits','bowl'],['Blackberry lemonade','#5a2352'],
+  ["Hey, love. Come on in out the heat.","Look at you. Sit, I'll fix you something.","Evening, darling. We saved your stool."],
+  ["Small schools, big hearts, full court press.","There isn't one gym in this league where you can hide.","We're one hot week from being America's favorite team. Any year now.","Everybody knows everybody here. That's why nobody calls a soft foul."],
+  ["The ACC's right up the road, and they never want to come visit. Funny.","People say, Big what? Then we press them."]],
+ 'BIG WEST':['Kai Nakoa',{style:'long',hair:'black',skin:'4',neck:'medal'},['Loco moco','plate'],['Guava cooler','#ff7f8e'],
+  ["Aloha, come sit. No rush, tip-off's late.","Hey, sandy feet are fine.","You made it. How was the ocean?"],
+  ["Beach in the morning, defense at night. That's a lifestyle, not a scouting report.","Try staying focused on our road trips. Nobody ever has.","We play loose because the view's better.","Nobody packs a coat, everybody packs a jumper."],
+  ["The West Coast Conference has the famous names. We've got the waves.","Those cold-weather leagues are just jealous of our parking lots."]],
+ 'CAA':['Captain Ro Whitaker',{style:'short',hair:'silver',beard:'beard',skin:'5',hat:'cap'},['Crab cake sandwich','sandwich'],['Ginger beer','#d9a441'],
+  ["Welcome aboard. Mind the tide.","Ahoy. Sit starboard, the game's on.","You're late. The boat's already rocking."],
+  ["Ports up and down the coast, and every one has a mean little gym.","We've sent a team or two on a very long March voyage. Ask me for a fact, I keep the log.","We don't fear the deep end. We dock there.","Salt in the air, elbows in the lane."],
+  ["Big leagues sail in calm water. No scars on them.","The A-10? Good neighbors. Terrible parkers."]],
+ 'HORIZON':['Lena Brandt',{style:'mohawk',hair:'blue',skin:'1',ears:'hoops'},['Coney dog','hotdog'],['Blue raspberry fizz','#2f8fe0'],
+  ["Hey. Jukebox works if you kick it.","Come in, the chrome's fresh.","Oh good, a live one."],
+  ["Lunch pail, ladder, box out. That's our whole playbook and it's plenty.","Commuter schools, night classes, and we'll still beat you on the glass.","We've been the team nobody wanted to draw. It suits us.","City gyms, factory hours, no days off."],
+  ["The Big Ten's got the skyline. We've got the engine room.","They call us mid-major. Mid what? Come say it at the free throw line."]],
+ 'IVY LEAGUE':['Theodora Finch',{style:'bob',hair:'brown',skin:'2',eyew:'round',neck:'scarf'},['Club sandwich','sandwich'],['Earl Grey','#a8662c'],
+  ["Good evening. Do you have a reservation, or merely opinions?","Welcome. We were doing the crossword. In pen.","Ah. Do sit. Mind the first editions."],
+  ["We invented half of this sport's rules and have been politely disappointed ever since.","Back-to-back weekend games and then a chemistry exam. Do try it.","No athletic scholarships. They're simply showing off.","A backdoor cut is a thesis statement."],
+  ["The power conferences have better facilities. We have better footnotes.","Yes, we do say we're the Ancient Eight. No, we don't stop."]],
+ 'MAAC':['Mickey Doyle',{style:'short',hair:'red',skin:'1',beard:'stubble'},['Buffalo wings','wings'],['Lime rickey','#8fd16a'],
+  ["How are ya? Sit, before somebody's cousin does.","Come in. Everybody here went to school with everybody.","There he is, there she is, whoever you are, sit."],
+  ["Eleven o'clock mass, two o'clock tip. We're home for dinner and still arguing.","You can drive to nearly every gym in this league and get lost at each one.","We've had a March that made the whole country learn a new school's name. And we'd do it again.","Small gyms where the front row can untie your shoes."],
+  ["The Big East is our rich uncle. Loud, too.","You've never been scared until you've been a high seed looking at our champion."]],
+ 'MEAC':['Otis Grant',{style:'buzz',hair:'silver',skin:'6',beard:'mustache'},['Half-smoke','hotdog'],['Mint iced tea','#b5722a'],
+  ["Good to see you. The band's warming up, so talk loud.","Come on in, family.","Good evening! Homecoming's every night in this room."],
+  ["Nobody leaves at halftime. Halftime's when it starts.","History walked through our gates before it was on anybody's television.","You haven't been to homecoming until you've been to ours. Bring good shoes.","Our alumni don't cheer. They testify."],
+  ["The SWAC? That's my cousin. We love them, and we want to beat them by thirty.","The big leagues have marching bands. That's sweet."]],
+ 'MVC':['Earl Dobbins',{style:'bald',skin:'2',beard:'mustache',eyew:'glasses',hat:'cap'},['Pork tenderloin sandwich','sandwich'],['Sarsaparilla','#4a2413'],
+  ["Evening. Corn's in, ball's up.","Take a seat, neighbor.","Hey there. You here for Arch Madness or just the pie?"],
+  ["We guard. That's it. That's the speech.","First one to sixty wins and it might take a while. Beautiful.","Farm-strong and film-smart. We've been ruining brackets for generations.","You'll get one good look in the last eight minutes. Better like it."],
+  ["The Big Ten's down the road. They don't return calls about a home-and-home.","We don't dislike flash. We just foul it."]],
+ 'NEC':['Tasha Grillo',{style:'bun',hair:'brown',skin:'3',ears:'hoops'},['Everything bagel sandwich','sandwich'],['Black cherry seltzer','#4b1530'],
+  ["You walkin' in or you waitin' for an invite?","Hey. Train running? No? Classic.","Come in, come in. Watch the step, everybody trips."],
+  ["Bus league, baby. Two hours, four tolls, one parking spot.","We've had to win our way in through the side door, and we've still knocked over furniture inside.","Nobody gives us a nickel, so we play like we want a refund.","Little gym, low ceiling, loud as a subway."],
+  ["The Big East's across town with better lighting.","Go on, take us lightly. It's our favorite."]],
+ 'OVC':['Hattie Rose Crane',{style:'long',hair:'auburn',skin:'2',hat:'cowboy'},['Hot brown','plate'],['River lemonade','#f4d03f'],
+  ["Hey y'all. It's just you? Hey you, then.","Come sit by the river, darlin'.","Well hey! Jukebox is yours after this song."],
+  ["We send shooters down that river every spring, and somebody always gets baptized.","Little towns with a ball goal on every barn.","We've had players the big schools never returned a call to. They've got the league's phone number now.","Friday night fish, Saturday night hoops, Sunday you apologize."],
+  ["The SEC's in the next county. They wave from the interstate.","Big programs hate a small gym. We've only got small gyms."]],
+ 'PATRIOT':['Colonel Amos Reed',{style:'buzz',hair:'silver',skin:'2',beard:'none',neck:'medal'},['Pot roast','steak'],['Spiced cider','#b5562a'],
+  ["At ease. Take a stool.","Punctual. Good.","Welcome. Posture's free, the cider isn't."],
+  ["Discipline travels. So do we, at oh six hundred.","No shortcuts, no excuses, no untucked shirts.","The kid guarding you has a physics lab in the morning and a commission after that.","We execute the same play eleven times until you agree with it."],
+  ["The Ivy has the library. We have the library and a curfew.","Flashy leagues burn out. We rotate the watch."]],
+ 'SOCON':['Jeb Stallard',{style:'long',hair:'brown',beard:'big',skin:'1'},['Biscuits and gravy','bowl'],['Apple cider','#c9762b'],
+  ["Come on up, the porch light's on.","Hey now. Mind the banjo.","Evening. Fog's in, so's the good stuff."],
+  ["These hills are steep and so's the learning curve.","We've been doing this so long, half the other leagues are our kids. Look it up.","The triple option, a mountain crowd and a cold fog. Good luck, friend.","We've been a David so many times Goliath asks for our schedule."],
+  ["The ACC and SEC both grew out of our yard. Never write, never call.","Big stadium's just more empty seats when it goes wrong."]],
+ 'SOUTHLAND':['Remy Thibodeaux',{style:'short',hair:'black',skin:'4',beard:'goatee',hat:'bucket'},['Gumbo','bowl'],['Cane cola','#4a1f12'],
+  ["Hey, come see! Pot's on.","Sit down, podna, watch the gator. Joke. Mostly.","How's your mama? Good. Sit."],
+  ["Hot gym, cold drink, somebody's uncle on the drums.","We play through humidity you could butter bread with.","Everybody down here can shoot. It's too hot to drive to the rim.","Small league, big pot. There's always room for one more upset."],
+  ["Sun Belt left with some of our chairs. We're standing, we're fine, we're faster.","Texas and Louisiana in one league. The referees get a hazard pie."]],
+ 'SUMMIT':['Ingrid Soleng',{style:'bun',hair:'blond',skin:'1',neck:'scarf'},['Tater tot hotdish','plate'],['Hot chocolate','#6a3b22'],
+  ["Oh, hi there! Coat hook's on the left.","Come in, come in, you'll catch your death.","You betcha we're open. We're always open."],
+  ["Wind chill's forty below and the gym's full. Tell me who loves it more.","We shoot threes because it's too cold to touch anybody.","Nice people. Terrible to play in February.","You'll get a hug, a hotdish and a double-digit loss."],
+  ["The Big Ten calls that cold? That's a nice fall day.","Folks forget we're up here. Then March comes, and oh, sorry about that."]],
+ 'SWAC':['Big Lou Batiste',{style:'curls',hair:'black',skin:'6',beard:'beard',eyew:'shades'},['Smoked turkey leg','bbq'],['Ginger ale','#d9b45a'],
+  ["Heyyy! Get in here, the band's about to turn around!","What's happening, family? You hungry? You're hungry.","Welcome to the loudest room in the building. Say it louder!"],
+  ["Fifth quarter, baby. The game ends and THEN we settle it.","The tailgate starts Thursday. The food hits before kickoff. The band hits after.","There are leagues with fans and there's us. We've got a congregation.","Pro halls of fame have a whole lot of us in them. We raised those men."],
+  ["The MEAC's family. I'd still beat them by thirty.","Your halftime show was a dog catching a frisbee. Bless you for trying."]],
+ 'UAC':['Wyatt Sandoval',{style:'mohawk',hair:'brown',skin:'3',beard:'stubble',eyew:'aviators'},['Fry sauce burger','burger'],['Dirty soda','#a8693f'],
+  ["Hey! We just unpacked. Sit on a crate.","New sign, same grudge. Come in.","You found us! Most maps haven't."],
+  ["New name on the door, old dirt on the boots.","We're the young league. We hit like it, too.","Nobody's got a tradition of beating us yet. Let's keep that going.","Give us ten years and you'll pretend you were here tonight."],
+  ["Old leagues have banners. We have wall space and a stud finder.","The Big Sky's a fine neighbor. We'd like the fence moved."]],
+ 'WCC':['Tom Kealoha',{style:'short',hair:'silver',skin:'4',eyew:'glasses',beard:'beard'},['Garlic crab fries','fries'],['Sparkling grape','#6d2a5e'],
+  ["Welcome, welcome. You're just in time for the late tip.","Easy now. Set your bracket down and breathe.","Come in. Nobody here has slept since November."],
+  ["Small Catholic gyms where the opponents do the praying.","People used to call us a one-team league. Then they played a road game here.","Passing, patience and a perfect back screen. I tear up a little.","We've played good basketball by the ocean since before it was fashionable."],
+  ["The big leagues borrow our coaches and forget to say thank you.","Pride is a sin. So I'll just gesture at the banners."]]};
 /* ---------- walking ---------- */
 const G=.5,GW=RW/G,GD=RD/G;
 function clear(a,b){const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/.12);for(let i=1;i<n;i++)if(blocked(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;return true}
@@ -549,7 +695,7 @@ function route(a,b){
   for(let dx=-1;dx<2;dx++)for(let dy=-1;dy<2;dy++){if(!dx&&!dy)continue;const u=i+dx,v=j+dy;if(u<0||v<0||u>=GW||v>=GD)continue;const c=ctr(u,v);if(blocked(c.x,c.y)||!clear(ctr(i,j),c))continue;const nd=dist[me0]+Math.hypot(dx,dy),q=id(u,v);if(!(q in dist)||nd<dist[q]){dist[q]=nd;prev[q]=[i,j];open.push([nd+Math.hypot(u-e[0],v-e[1]),u,v])}}}
  let c=e,pts=[b,ctr(...e)];while(prev[id(...c)]){c=prev[id(...c)];pts.push(ctr(...c))}pts.reverse();
  const out=[];let at=a,i=0;while(i<pts.length){let k=i;for(let n=pts.length-1;n>i;n--)if(clear(at,pts[n])){k=n;break}out.push(pts[k]);at=pts[k];i=k+1}return out}
-function stand(p){if(p.seat){p.seat.by=null;if(p.seat.sofa){p.x=p.seat.ax;p.y=p.seat.ay}p.seat=null;if(p===me)setZone()}}
+function stand(p){if(p.seat){if(p===me)clearSeat();p.seat.by=null;if(p.seat.sofa){p.x=p.seat.ax;p.y=p.seat.ay}p.seat=null;if(p===me)setZone()}}
 function walk(p,x,y,then){stand(p);p.path=route(p,{x,y});p.then=then||null;kick()}
 function sitAt(p,s){if(s.by===p)return;walk(p,s.ax||s.x,s.ay||s.y,()=>{if(s.by)return;s.by=p;p.seat=s;p.x=s.x;p.y=s.y;p.dir=s.dir;if(p===me){setZone();tookSeat(s)}})}
 function face(p,dx,dy){p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3)}
@@ -558,7 +704,7 @@ function move(dt){
  let kx=0,ky=0;if(keys.ArrowUp){kx--;ky--}if(keys.ArrowDown){kx++;ky++}if(keys.ArrowLeft){kx--;ky++}if(keys.ArrowRight){kx++;ky--}
  me.keyed=false;
  if(kx||ky){stand(me);me.path=[];me.then=null;const m=Math.hypot(kx,ky),nx=me.x+kx/m*3.4*dt,ny=me.y+ky/m*3.4*dt;face(me,kx,ky||kx);if(!blocked(nx,me.y))me.x=nx;if(!blocked(me.x,ny))me.y=ny;me.keyed=true}
- (pup?[...people,dog,pup]:[...people,dog]).forEach(p=>{if(!p.path.length)return;let left=(p===me?3.4:1.7)*dt;while(left>0&&p.path.length){const q=p.path[0],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>.02)face(p,dx,dy);if(d<=left){p.x=q.x;p.y=q.y;p.path.shift();left-=d}else{p.x+=dx/d*left;p.y+=dy/d*left;left=0}}
+ (pup?[...people,cook,dog,pup]:[...people,cook,dog]).forEach(p=>{if(!p.path.length)return;let left=(p===me?3.4:1.7)*dt;while(left>0&&p.path.length){const q=p.path[0],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>.02)face(p,dx,dy);if(d<=left){p.x=q.x;p.y=q.y;p.path.shift();left-=d}else{p.x+=dx/d*left;p.y+=dy/d*left;left=0}}
   if(!p.path.length&&p.then){const f=p.then;p.then=null;f()}})}
 /* ---------- drawing helpers ---------- */
 function poly(g,pts,fill){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=fill;g.fill()}
@@ -603,9 +749,7 @@ function still(g){
  for(let i=0;i<RD;i++)poly(g,[iso(0,i+.88,29),iso(0,i+.12,29),iso(0,i+.12,6),iso(0,i+.88,6)],pn[3]);
  poly(g,[iso(0,0,WALL+6),iso(RW,0,WALL+6),iso(RW,0,WALL),iso(0,0,WALL)],"#5d3c25");poly(g,[iso(0,RD,WALL+6),iso(0,0,WALL+6),iso(0,0,WALL),iso(0,RD,WALL)],"#472c18");
  if(ROOM.name)[[0,0,RW,0],[0,RD,0,0]].forEach(([a,b,c,d])=>poly(g,[iso(a,b,38),iso(c,d,38),iso(c,d,34),iso(a,b,34)],ROOM.glow));
- // back bar: lit shelves of soda and mugs
- onRight(g,COUNTER.x,112,g=>{rr(g,0,0,206,82,3,"#2a190f");const q=g.createLinearGradient(0,0,0,82);q.addColorStop(0,LIGHT[inside().light][0]);q.addColorStop(1,LIGHT[inside().light][1]);rr(g,5,5,196,72,2,q);
-  const C=["#c8322f","#2f7d4a","#e6a21f","#335ea8","#f2ead8","#7b3f98"];for(let s=0;s<3;s++){const by=27+s*24;for(let i=0;i<15;i++){const x=10+i*12.8;if((i+s)%4===3){rr(g,x,by-10,8,10,1,"#fff6e2");g.strokeStyle="#fff6e2";g.lineWidth=1.4;g.beginPath();g.arc(x+9,by-5,2.6,-1.5,1.5);g.stroke()}else{const c=C[(i*5+s*2)%6];rr(g,x,by-12,7,12,1.5,c);rr(g,x+2,by-17,3,6,1,c);rr(g,x,by-8,7,3,0,"#ffffffaa")}}g.fillStyle="#3a2112";g.fillRect(5,by,196,3)}});
+ backBar(g);
  onRight(g,COUNTER.x,150,g=>{g.save();if(inside().wall!=="paint")rr(g,-3,-7,212,40,4,"#0c1118e6");const sign=(ROOM.name||"MATCHDAY")+" LOUNGE";g.shadowColor=ROOM.glow;g.shadowBlur=16;fit(g,sign,103,24,204,31,ROOM.core,"center");fit(g,sign,103,24,204,31,ROOM.glow,"center");g.restore()});
  // leaders board
  onLeft(g,4.5,140,g=>{rr(g,0,0,112,92,3,"#5d3c25");rr(g,4,4,104,84,2,"#0c1118");txt(g,"PICK 'EM LEADERS",56,19,D(14),"#b4d62c","center");if(!LEADERS.length)txt(g,"Season starts here",56,54,S(10),"#94a0b0","center");LEADERS.slice(0,4).forEach((r,i)=>{let n=r.name;g.font=S(10);while(n.length>3&&g.measureText(n).width>66)n=n.slice(0,-1);txt(g,n,10,36+i*15,S(10),"#e7edf4");txt(g,String(r.points),102,36+i*15,M(10),"#2bb366","right")})});
@@ -755,7 +899,146 @@ function table(g,t){bareTable(g,t);const paper=inside().table==="news";
  mug(g,t.x+.45,t.y+.3,27);mug(g,t.x+1.9,t.y+.8,27);mug(g,t.x+1.2,t.y+.25,27);
  {const[a,b]=iso(t.x+2.05,t.y+.35,27);rr(g,a-6.5,b-15,13,15,1.5,"#f4f6ee");txt(g,String(t.n),a,b-3.5,D(13),"#12160d","center")}
  if(paper)return;const[x,y]=iso(t.x+1.15,t.y+.6,27);g.fillStyle="#e7edf4";g.beginPath();g.ellipse(x,y,11,5.5,0,0,7);g.fill();["#e6a21f","#f0bd3e","#d98a1b","#c8322f"].forEach((c,i)=>poly(g,[[x-7+i*3.5,y+1],[x-3+i*3.5,y+1],[x-5+i*3.5,y-6]],c))}
-function mug(g,x,y,z){const[a,b]=iso(x,y,z);rr(g,a-3.5,b-9,7,9,1.5,"#c9772c");rr(g,a-3.5,b-10,7,3,1.5,"#fff6e2");g.strokeStyle="#fff6e2";g.lineWidth=1.3;g.beginPath();g.arc(a+4,b-5,2.6,-1.5,1.5);g.stroke()}
+function mug(g,x,y,z){const[a,b]=iso(x,y,z);g.strokeStyle="#fff6e2";g.lineWidth=1.5;g.beginPath();g.arc(a+4,b-5,2.8,-1.5,1.5);g.stroke();tumbler(g,a,b,8,10,"#c9772c",1)}
+/* ---------- the back bar and the kitchen ----------
+   The back bar stands out from the wall: a cabinet, three shelves and two rows
+   of bottles on each. Right of it the wall opens into the kitchen, a real room
+   behind the wall, drawn through the opening. */
+// Upright glass, lit from the left. s: 0 long neck, 1 round, 2 tall and square.
+function bottle(g,a,b,w,h,c,s=0){
+  const l=a-w/2,q=g.createLinearGradient(l,0,l+w,0);q.addColorStop(0,mix(c,-.42));q.addColorStop(.26,mix(c,.42));q.addColorStop(.52,c);q.addColorStop(1,mix(c,-.55));
+  const n=w*(s===1?.16:.19),sh=h*(s===0?.56:s===1?.52:.7),e=w*.2;
+  g.fillStyle="#0000004d";g.beginPath();g.ellipse(a+1.6,b+.4,w*.62,w*.26,0,0,7);g.fill();
+  g.fillStyle=q;g.beginPath();g.moveTo(l,b-e);g.quadraticCurveTo(l,b+e*.6,a,b+e*.6);g.quadraticCurveTo(l+w,b+e*.6,l+w,b-e);
+  g.lineTo(l+w,b-sh);g.bezierCurveTo(l+w,b-sh-h*.17,a+n,b-sh-h*.1,a+n,b-sh-h*.24);g.lineTo(a+n,b-h);g.lineTo(a-n,b-h);g.lineTo(a-n,b-sh-h*.24);g.bezierCurveTo(a-n,b-sh-h*.1,l,b-sh-h*.17,l,b-sh);g.closePath();g.fill();
+  const p=g.createLinearGradient(l,0,l+w,0);p.addColorStop(0,"#cfc4a8");p.addColorStop(.3,"#fffaf0");p.addColorStop(1,"#a89c82");g.fillStyle=p;
+  g.beginPath();g.moveTo(l,b-sh*.66);g.quadraticCurveTo(a,b-sh*.66+e,l+w,b-sh*.66);g.lineTo(l+w,b-sh*.36);g.quadraticCurveTo(a,b-sh*.36+e,l,b-sh*.36);g.fill();
+  g.fillStyle="#ffffffb0";g.fillRect(l+w*.2,b-sh-h*.02,Math.max(.8,w*.11),sh*.26);g.fillRect(a-n*.7,b-h*.93,.8,h*.14);
+  g.fillStyle="#e6c25a";g.beginPath();g.ellipse(a,b-h,n+.7,1.1,0,0,7);g.fill();g.fillRect(a-n-.4,b-h,n*2+.8,1.8)}
+// A straight glass: k is what is in it, foam a pale head on top.
+function tumbler(g,a,b,w,h,k,foam){
+  g.fillStyle="#00000040";g.beginPath();g.ellipse(a+1.4,b+.3,w*.6,w*.24,0,0,7);g.fill();
+  const l=a-w/2,q=g.createLinearGradient(l,0,l+w,0),c=k||"#cfe0ea";q.addColorStop(0,mix(c,-.3));q.addColorStop(.3,mix(c,.34));q.addColorStop(1,mix(c,-.42));
+  const e=w*.24;g.fillStyle="#eaf4fa55";g.fillRect(l,b-h,w,h);g.fillStyle=q;const t=k?h*.86:h;g.beginPath();g.moveTo(l,b-t);g.lineTo(l+.5,b-e*.4);g.quadraticCurveTo(a,b+e,l+w-.5,b-e*.4);g.lineTo(l+w,b-t);g.fill();
+  g.fillStyle=k?mix(c,.3):"#f2f8fb";g.beginPath();g.ellipse(a,b-t,w/2,e,0,0,7);g.fill();
+  if(foam){g.fillStyle="#fff6e2";g.beginPath();g.ellipse(a,b-t-1.4,w/2+.4,e+1.4,0,0,7);g.fill()}
+  g.strokeStyle="#ffffff9c";g.lineWidth=.8;g.beginPath();g.ellipse(a,b-h,w/2,e,0,0,7);g.stroke();g.fillStyle="#ffffff8c";g.fillRect(l+w*.18,b-h*.8,.9,h*.55)}
+const PASS={x:3.35,w:3,z:38,h:66,d:1.6};
+const kitX=()=>COUNTER.x+PASS.x;
+function backBar(g){
+  const x=COUNTER.x,L=LIGHT[inside().light],f=BARS[inside().bar][0],wood=mix(f,-.12),top=BARS[inside().bar][1],C=["#c8322f","#2f7d4a","#e6a21f","#335ea8","#dcd2b8","#7b3f98","#d9662a","#1f8a94"];
+  // the lit wall behind the shelves
+  {const p=(a,z)=>iso(x+a,0,z),A=p(0,112),B=p(0,40),q=g.createLinearGradient(0,A[1],0,B[1]);q.addColorStop(0,L[0]);q.addColorStop(1,mix(L[1],.1));poly(g,[p(.3,112),p(3.15,112),p(3.15,38),p(.3,38)],q)}
+  kitchen(g);
+  // cabinet under it all: glass-door coolers, then steel under the pass
+  ob(g,x-.05,0,6.5,.55,0,35,wood);const Y=.55,F=(a,b,z,h,c)=>poly(g,[iso(x+a,Y,z+h),iso(x+b,Y,z+h),iso(x+b,Y,z),iso(x+a,Y,z)],c);
+  [0,1,2].forEach(i=>{const a=.08+i*1.05;F(a,a+.97,4,28,"#c9ced6");F(a+.06,a+.91,6,24,"#17303c");F(a+.06,a+.91,18,1,"#7f96a2");for(let r=0;r<2;r++)for(let k=0;k<5;k++){const[u,v]=iso(x+a+.17+k*.16,Y,6.6+r*12);const c=C[(k*3+r*5+i)%8];g.fillStyle=mix(c,-.3);g.fillRect(u-2,v-8.4,4.2,8.6);g.fillStyle=c;g.fillRect(u-2,v-8.4,2.6,8.6);g.fillStyle="#ffffff90";g.fillRect(u-1.4,v-7.6,.8,6)}poly(g,[iso(x+a+.1,Y,30),iso(x+a+.36,Y,30),iso(x+a+.2,Y,6),iso(x+a+.06,Y,6)],"#ffffff22")});
+  [0,1].forEach(i=>{const a=3.36+i*1.52;F(a,a+1.44,3,30,"#8d97a3");F(a+.05,a+1.39,5,26,"#a9b3be");F(a+.05,a+1.39,17,1.4,"#6d7783");[27,14].forEach(z=>F(a+.5,a+.94,z,1.8,"#e7edf2"))});
+  box(g,x-.1,0,6.6,.64,35,3,top,mix(top,-.28),mix(top,-.42));
+  // posts, shelves and what stands on them
+  [.3,3.09].forEach(a=>ob(g,x+a,0,.1,.36,38,76,wood));
+  const V=(a,y,z)=>iso(x+a,y,z);
+  [38,62,86].forEach((z,s)=>{
+    if(s)box(g,x+.4,0,2.69,.38,z-2.6,2.6,mix(top,.12),mix(top,-.2),mix(top,-.4));
+    // glow on the shelf, then the back row, then the front row
+    poly(g,[V(.4,0,z+.2),V(3.09,0,z+.2),V(3.09,.2,z+.2),V(.4,.2,z+.2)],"#fff2c855");
+    for(let i=0;i<8;i++){const[a,b]=V(.58+i*.325,.1,z);bottle(g,a,b,6.4,17+(i*s+i)%3,C[(i*5+s*3+2)%8],(i+s)%3)}
+    for(let i=0;i<7;i++){const[a,b]=V(.74+i*.345,.29,z);if((i+s)%4===2)tumbler(g,a,b,7,9.4,"");else bottle(g,a,b,7.6,16+(i*3+s)%5,C[(i*3+s*5)%8],(i*2+s)%3)}
+    poly(g,[V(.4,.38,z),V(3.09,.38,z),V(3.09,.38,z-1),V(.4,.38,z-1)],"#ffe9b8aa")});
+  box(g,x+.24,0,3.02,.44,112,4,mix(top,.06),mix(wood,.12),mix(wood,-.2));
+}
+// Through the pass: white tile, a cold room, a range under its hood and a prep table.
+const cutPass=g=>{const a=kitX(),b=a+PASS.w,t=PASS.z+PASS.h;g.beginPath();[iso(a,0,t),iso(b,0,t),iso(b,0,PASS.z),iso(a,0,PASS.z)].forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.clip()};
+function kitchen(g){
+  const a=kitX(),dp=PASS.d,x0=a-dp-.2,x1=a+PASS.w,y0=-dp,top=PASS.z+PASS.h;
+  g.save();cutPass(g);
+  poly(g,[iso(x0,y0),iso(x1,y0),iso(x1,0),iso(x0,0)],"#8a4a3a");for(let i=0;i<14;i++)for(let j=0;j<4;j++)if((i+j)%2)quad(g,x0+i*.4,y0+j*.4,.4,.4,0,"#a05a46");
+  poly(g,[iso(x0,y0,90),iso(x1,y0,90),iso(x1,y0),iso(x0,y0)],"#dfe7e6");
+  for(let r=0;r<13;r++)for(let i=-1;i<16;i++){const u=x0+i*.36+(r%2)*.18;poly(g,[iso(u+.015,y0,r*7+6.4),iso(u+.345,y0,r*7+6.4),iso(u+.345,y0,r*7+.4),iso(u+.015,y0,r*7+.4)],(i*3+r*5)%7===0?"#cfdad9":"#f0f5f3")}
+  poly(g,[iso(x0,y0,40),iso(x1,y0,40),iso(x1,y0,36),iso(x0,y0,36)],ROOM.glow);
+  const k=x0+.1;
+  // cold room door
+  ob(g,k,y0,.86,.5,0,56,"#b4bec8");{const Y=y0+.5;poly(g,[iso(k+.06,Y,53),iso(k+.8,Y,53),iso(k+.8,Y,3),iso(k+.06,Y,3)],"#cfd8df");poly(g,[iso(k+.1,Y,51),iso(k+.3,Y,51),iso(k+.2,Y,6),iso(k+.1,Y,6)],"#ffffff70");poly(g,[iso(k+.66,Y,36),iso(k+.72,Y,36),iso(k+.72,Y,20),iso(k+.66,Y,20)],"#5d6874")}
+  // range, pots and the hood
+  ob(g,k+1,y0,1.05,.56,0,25,"#59636e");{const Y=y0+.56;poly(g,[iso(k+1.1,Y,18),iso(k+1.95,Y,18),iso(k+1.95,Y,5),iso(k+1.1,Y,5)],"#20262d");poly(g,[iso(k+1.18,Y,16),iso(k+1.87,Y,16),iso(k+1.87,Y,8),iso(k+1.18,Y,8)],"#ff9a3c");for(let i=0;i<4;i++)disc(g,k+1.2+i*.22,Y,21.5,1.5,"#e7edf2",1)}
+  [[1.28,"#8a93a0"],[1.76,"#b8562f"]].forEach(([i,c])=>pot(g,k+i,y0+.3,25,c));
+  ob(g,k+.95,y0,1.15,.42,57,16,"#aab4be");
+  // prep table, a board and greens
+  ob(g,k+2.15,y0,1.15,.56,0,25,"#a9b3be");box(g,k+2.25,y0+.14,.5,.34,25,2,"#d8b080","#a8804e","#8a6538");[["#5fae48",2.36],["#e0452a",2.5],["#f0bd3e",2.63]].forEach(([c,i])=>{const[u,v]=iso(k+i,y0+.32,27);g.fillStyle=mix(c,-.3);g.beginPath();g.arc(u+.7,v-2,3,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(u,v-2.6,2.7,0,7);g.fill()});
+  [[2.95,"#e9eef0"],[2.95,"#cdd6da"],[2.95,"#f4f7f8"]].forEach(([i,c],n)=>{const[u,v]=iso(k+i,y0+.3,25+n*2);g.fillStyle=c;g.beginPath();g.ellipse(u,v,8,4,0,0,7);g.fill()});
+  // pans on a rail
+  rod(g,[k+2.1,y0+.04,56],[k+3.4,y0+.04,56],1.4,"#5d6874");[2.3,2.62,2.94].forEach((i,n)=>{const[u,v]=iso(k+i,y0+.05,56);limb(g,u,v,u,v+8,1.4,"#2a2e37");g.fillStyle="#1d2027";g.beginPath();g.ellipse(u,v+12,5.4-n*.6,5.8-n*.6,0,0,7);g.fill();g.fillStyle=n===1?"#b8562f":"#4a505c";g.beginPath();g.ellipse(u-.8,v+11.4,4-n*.5,4.4-n*.5,0,0,7);g.fill()});
+  g.restore();
+  // the opening itself: the cut edge of the wall, then a frame around it
+  const b=a+PASS.w,T=mix(BARS[inside().bar][1],-.08);poly(g,[iso(a,-.16,top),iso(a,0,top),iso(a,0,PASS.z),iso(a,-.16,PASS.z)],mix(T,-.4));
+  poly(g,[iso(a,-.16,PASS.z),iso(b,-.16,PASS.z),iso(b,0,PASS.z),iso(a,0,PASS.z)],"#c4cdd5");
+  ob(g,a-.1,0,.1,.12,PASS.z,PASS.h,T);ob(g,a-.1,0,PASS.w+.2,.14,top,8,T);ob(g,b,0,.1,.12,PASS.z,PASS.h,T);
+  poly(g,[iso(a,.02,top),iso(b,.02,top),iso(b,.02,top-2.6),iso(a,.02,top-2.6)],"#ffd9a0");
+}
+function pot(g,x,y,z,c){const[a,b]=iso(x,y,z),q=g.createLinearGradient(a-7,0,a+7,0);q.addColorStop(0,mix(c,-.2));q.addColorStop(.3,mix(c,.4));q.addColorStop(1,mix(c,-.4));g.fillStyle=q;g.beginPath();g.moveTo(a-7,b-9);g.lineTo(a-7,b-1);g.quadraticCurveTo(a,b+4,a+7,b-1);g.lineTo(a+7,b-9);g.fill();g.fillStyle="#3a2418";g.beginPath();g.ellipse(a,b-9,7,3,0,0,7);g.fill();g.strokeStyle=mix(c,.3);g.lineWidth=1;g.stroke();limb(g,a+7,b-7,a+12,b-5,1.8,"#2a2e37")}
+/* the cook: in the kitchen, seen through the pass */
+const cook=mk('Cook',null,{x:0,y:-.72,dir:0,staff:1,cl:["#f2f4f0","#c8322f"],look:{...BASE,style:'short',hair:'black',skin:'4',beard:'mustache',hat:'beanie',hatc:'white',legs:'slacks',legc:'black',num:3}});
+function kitchenLive(g,now){
+  const a=kitX(),y0=-PASS.d,k=a-PASS.d-.1;g.save();cutPass(g);
+  if(!calm)for(let i=0;i<5;i++){const[u,v]=iso(k+1.2+i*.17,y0+.34,25.4),h=3+Math.abs(Math.sin(now/110+i*2))*4;poly(g,[[u-2,v],[u+2,v],[u,v-h]],i%2?"#ffe08a":"#ff7a2a")}
+  person(g,cook,now);
+  if(!calm)for(let i=0;i<4;i++){const q=((now/2400)+i/4)%1,[u,v]=iso(k+(i%2?1.76:1.28),y0+.3,34);g.globalAlpha=(1-q)*.42;g.fillStyle="#ffffff";g.beginPath();g.arc(u+Math.sin(q*5+i*2)*4,v-q*26,2.6+q*5,0,7);g.fill()}g.globalAlpha=1;
+  g.restore();
+  // light off the pass, and whatever is waiting on it
+  const[u,v]=iso(a+PASS.w/2,.3,PASS.z+14);glow(g,u,v,64,"255,196,120",.2,.6);
+  ORDERS.filter(o=>o.state==='pass').forEach((o,i)=>{const[c,d]=iso(a+.8+i*.8,.34,PASS.z);dish(g,o,c,d)});
+}
+/* ---------- what stands on the counter ---------- */
+function barTop(g){const x=COUNTER.x,z=40;
+  // soda taps: a chrome arm on two posts, four handles
+  const P=(i,j,h)=>iso(x+i,j,z+h),pipe=(p,q,w)=>{limb(g,...p,...q,w,"#6d7783");limb(g,p[0]-w*.12,p[1]-w*.12,q[0]-w*.12,q[1]-w*.12,w*.62,"#c9d2da");limb(g,p[0]-w*.2,p[1]-w*.26,q[0]-w*.2,q[1]-w*.26,w*.2,"#ffffff")};
+  [2.55,3.35].forEach(i=>{disc(g,x+i,2.42,z+.4,4.6,"#7f8a95");pipe(P(i,2.42,1),P(i,2.42,15),4)});pipe(P(2.4,2.42,16),P(3.5,2.42,16),6);
+  ["#c8322f","#e6a21f","#2f7d4a","#335ea8"].forEach((c,i)=>{const[a,b]=P(2.5+i*.3,2.46,17);limb(g,a,b+2,a+1,b+8,2,"#8d97a3");limb(g,a,b-2,a,b-5,1.6,"#8d97a3");const q=g.createLinearGradient(a-2.4,0,a+2.4,0);q.addColorStop(0,mix(c,.35));q.addColorStop(1,mix(c,-.35));g.fillStyle=q;g.beginPath();g.roundRect(a-2.2,b-15,4.4,11,2);g.fill()});
+  // pie under glass
+  {const[a,b]=P(.55,2.52,0);g.fillStyle="#0003";g.beginPath();g.ellipse(a+2,b+1,13,6,0,0,7);g.fill();g.fillStyle="#b9c3cc";g.fillRect(a-1.6,b-5,3.2,5);g.fillStyle="#dfe6ec";g.beginPath();g.ellipse(a,b-5,12,5.4,0,0,7);g.fill();g.fillStyle="#a8602a";g.beginPath();g.ellipse(a,b-7,9,4.2,0,0,7);g.fill();g.fillStyle="#e0a050";g.beginPath();g.ellipse(a,b-9.4,9,4.2,0,0,7);g.fill();g.fillStyle="#b83a2a";[[-4,-9.6],[0,-8.2],[4,-9.8],[0,-11.2]].forEach(([i,j])=>{g.beginPath();g.ellipse(a+i,b+j,1.6,.9,0,0,7);g.fill()});
+   g.fillStyle="#e6f2fa3d";g.beginPath();g.moveTo(a-11,b-5);g.bezierCurveTo(a-11,b-25,a+11,b-25,a+11,b-5);g.ellipse(a,b-5,11,4.8,0,0,Math.PI);g.fill();g.strokeStyle="#ffffff80";g.lineWidth=.9;g.stroke();limb(g,a-7,b-10,a-5,b-16,1.6,"#ffffffb0");g.fillStyle="#e6c25a";g.beginPath();g.arc(a,b-21,2,0,7);g.fill()}
+  // clean glasses and a napkin box by the register
+  [[4.35,2.36],[4.6,2.36],[4.47,2.52]].forEach(([i,j])=>{const[a,b]=P(i,j,0);tumbler(g,a,b,6.6,10,"")});
+  ob(g,x+5.3,2.3,.62,.34,z,9,"#3d454f");box(g,x+5.36,2.3,.5,.12,z+9,9,"#59636e","#1c2b26","#2a3138");{const Y=2.42;poly(g,[iso(x+5.41,Y,z+16.5),iso(x+5.81,Y,z+16.5),iso(x+5.81,Y,z+11),iso(x+5.41,Y,z+11)],"#8fe08a")}
+  for(let i=0;i<3;i++)for(let j=0;j<2;j++)quad(g,x+5.4+i*.15,2.46+j*.08,.1,.05,z+9.3,"#dfe6ec")}
+// A brass rail to rest your feet on.
+function footRail(g){const c=COUNTER,Y=c.y+c.d+.2;for(let i=0;i<4;i++){const a=c.x+.4+i*1.83;rod(g,[a,c.y+c.d,9],[a,Y,8],2,"#8a6420")}rod(g,[c.x+.05,Y,7],[c.x+c.w-.05,Y,7],3.6,"#8a6420");rod(g,[c.x+.05,Y,7.7],[c.x+c.w-.05,Y,7.7],2.2,"#e0b13a");rod(g,[c.x+.05,Y,8.3],[c.x+c.w-.05,Y,8.3],.8,"#fff0b8")}
+/* ---------- food and drink ----------
+   Just for fun: nothing costs anything. It is ordered from the bartender,
+   cooked, carried to your seat and eaten a bite at a time. */
+const MENU=[['Cheeseburger','burger'],['Wings','wings'],['Loaded fries','fries'],['Pizza slice','pizza'],['Hot dog','hotdog'],['Soft pretzel','pretzel']];
+const DRINKS=[['Cola','#4a1f12'],['Lemonade','#f2dc5a'],['Orange soda','#f28a1c'],['Ice water','#cfe6f2'],['Coffee','#3a2012']];
+const BITES=5;let ORDERS=[];
+// One plate or glass standing at (a,b) on the screen; what has been eaten is gone.
+function dish(g,o,a,b){
+  const left=o.bites==null?1:o.bites/BITES;
+  if(o.drink){const cup=o.name==='Coffee';if(cup){g.fillStyle="#0003";g.beginPath();g.ellipse(a+1.4,b+.6,7.4,3.4,0,0,7);g.fill();g.fillStyle="#f4f6f2";g.beginPath();g.ellipse(a,b,7,3.2,0,0,7);g.fill();g.strokeStyle="#e4e8e2";g.lineWidth=1.5;g.beginPath();g.arc(a+5,b-5,2.6,-1.5,1.5);g.stroke();tumbler(g,a,b-1,8.4,8,"#f4f6f2");g.fillStyle=left>.1?o.c:"#d8ddd6";g.beginPath();g.ellipse(a,b-8,3.4,1.5,0,0,7);g.fill();return}
+    tumbler(g,a,b,8,15,"");if(left>0){g.save();g.beginPath();g.rect(a-5,b-13*left-2,10,20);g.clip();tumbler(g,a,b,7.4,15,o.c);g.restore();g.fillStyle=mix(o.c,.32);g.beginPath();g.ellipse(a,b-13*left,3.6,1.6,0,0,7);g.fill()}
+    limb(g,a+1,b-5,a+4,b-20,1.4,"#f4f6f2");limb(g,a+1.7,b-9,a+2.7,b-13,1.4,"#e0452a");return}
+  g.fillStyle="#0004";g.beginPath();g.ellipse(a+2,b+1.4,14,6.8,0,0,7);g.fill();g.fillStyle="#c3cbd2";g.beginPath();g.ellipse(a,b+.8,13.4,6.6,0,0,7);g.fill();g.fillStyle="#f6f8f8";g.beginPath();g.ellipse(a,b-.4,13.4,6.4,0,0,7);g.fill();g.fillStyle="#dfe5e8";g.beginPath();g.ellipse(a,b-.4,9.4,4.3,0,0,7);g.fill();
+  if(left<=0)return;g.save();g.beginPath();g.rect(a-14,b-26,28*left,34);g.clip();(FOOD[o.kind]||FOOD.plate)(g,a,b-1);g.restore()}
+const E=(g,x,y,w,h,c,r=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,r,0,7);g.fill()};
+const fryPile=(g,a,b,n,c="#f0c04a")=>{for(let i=0;i<n;i++){const x=a+(i*37%17-8)*.62,y=b-(i*13%5)*.7,t=(i*29%13-6)*.55;limb(g,x,y+1,x+t,y-5.4,2.4,mix(c,-.3));limb(g,x-.3,y+.7,x+t-.3,y-5.6,1.5,i%3?c:mix(c,.3))}};
+const FOOD={
+ burger(g,a,b){fryPile(g,a+7,b,7);E(g,a-3,b-1.6,7.4,3.6,"#a8642a");E(g,a-3,b-3.6,7.8,3.2,"#4a2414");E(g,a-3,b-4.8,8.2,3,"#f2b632");E(g,a-3,b-5.8,8,2.8,"#5fae48");E(g,a-3,b-6.8,7.2,2.6,"#d6402c");g.fillStyle="#c97a34";g.beginPath();g.ellipse(a-3,b-7.6,7.6,6.6,0,Math.PI,7);g.fill();E(g,a-3,b-7.6,7.6,2.5,"#b06828");E(g,a-5.4,b-11,3,1.7,"#e8a860",-.4);[[-1,-12],[1,-10.4],[-4,-12.8],[2.6,-9]].forEach(([i,j])=>E(g,a+i,b+j,.8,.5,"#fff2d0"))},
+ sandwich(g,a,b){fryPile(g,a+8,b,6);[[-6,0],[2,1.4]].forEach(([i,j])=>{const x=a+i,y=b+j;poly(g,[[x-5,y],[x+5,y+1.4],[x+1,y-10]],"#8a5524");[["#e8b468",0],["#5fae48",2.2],["#f2b632",3.4],["#d6402c",4.6],["#e8b468",6]].forEach(([c,k])=>poly(g,[[x-5+k*.6,y-k],[x+5-k*.5,y+1.4-k],[x+1,y-10-k*.2]],c));poly(g,[[x-1.6,y-6],[x+2.2,y-5.4],[x+1,y-11.4]],"#c9853c");limb(g,x+.8,y-8,x+.8,y-15,.9,"#d8b080");E(g,x+.8,y-14.6,1.4,1.4,"#7a9a3a")})},
+ hotdog(g,a,b){g.save();g.translate(a,b-3);g.rotate(.22);E(g,0,2,11,4,"#b06c2c");E(g,0,0,10.6,3,"#7a2a1a");E(g,-1,-1.2,9.6,2.4,"#c8472e");E(g,-3,-2,5.4,.8,"#ef8a6c");E(g,0,3,11,3.2,"#e0a050");E(g,-2,2.3,7,1,"#f4c884");g.strokeStyle="#f8d23a";g.lineWidth=1.4;g.beginPath();for(let i=-8;i<=8;i++)g.lineTo(i,-1.4+(i%2?1:-1));g.stroke();g.restore()},
+ taco(g,a,b){[-6,1,8].forEach((i,n)=>{const x=a+i,y=b-1+n*.7;g.fillStyle="#b8792a";g.beginPath();g.ellipse(x+1.2,y,6.2,8.6,0,Math.PI,7);g.fill();["#5fae48","#e0452a","#f6f1e2","#5fae48"].forEach((c,j)=>E(g,x-3+j*2.1,y-7.4+Math.abs(j-1.5)*1.3,1.9,1.7,c));g.fillStyle="#f0c25a";g.beginPath();g.ellipse(x,y+.4,6.2,7.4,0,Math.PI,7);g.fill();E(g,x-2,y-3.6,1.6,1.4,"#f9dc90")})},
+ bbq(g,a,b){[0,1,2,3].forEach(i=>{const x=a-8+i*3.8,y=b-1+i*.9;g.fillStyle="#3a1810";g.beginPath();g.roundRect(x-2.4,y-8,6.6,8.6,2.4);g.fill();g.fillStyle="#7a3220";g.beginPath();g.roundRect(x-2.4,y-9,5.4,8.4,2.2);g.fill();g.fillStyle="#b8583a";g.fillRect(x-1.4,y-8,1.4,5)});E(g,a+8.4,b,4.4,3.4,"#e9eef0");E(g,a+8.4,b-1.2,3.6,2.4,"#b8562f");[[7,-1.4],[9,-2],[10,-.6]].forEach(([i,j])=>E(g,a+i,b+j,.9,.7,"#e08a4a"))},
+ bowl(g,a,b){E(g,a+1,b,10,4.6,"#0003");g.fillStyle="#b9c3cc";g.beginPath();g.moveTo(a-10,b-7);g.quadraticCurveTo(a-8,b+2.6,a,b+2.6);g.quadraticCurveTo(a+8,b+2.6,a+10,b-7);g.fill();g.fillStyle="#f6f8f8";g.beginPath();g.moveTo(a-10,b-7);g.quadraticCurveTo(a-8,b+2.6,a-1,b+2.6);g.quadraticCurveTo(a+2,b,a+3,b-7);g.fill();E(g,a,b-7,10,4.4,"#eef2f3");E(g,a,b-7,8.6,3.5,"#a8481f");[["#f2d08a",-4,-7],["#e0452a",1,-8.4],["#5fae48",3.6,-6.4],["#f6f1e2",-1,-5.8],["#e0452a",-5.6,-8],["#5fae48",0,-7]].forEach(([c,i,j])=>E(g,a+i,b+j,1.9,1.2,c))},
+ pie(g,a,b){[[-6,-1],[1,.8],[7,-1],[-2,-3.6],[4,-3.4]].forEach(([i,j])=>{E(g,a+i+.8,b+j+.8,5,3,"#b98a4a",-.2);E(g,a+i,b+j,5,3,"#f0d090",-.2);E(g,a+i-1,b+j-1,2.6,1,"#fff0c8",-.2);g.strokeStyle="#c99a54";g.lineWidth=.8;g.beginPath();g.arc(a+i,b+j-1,4.4,.5,2.6);g.stroke()});[[-3,-5],[2,-4],[5,-5]].forEach(([i,j])=>E(g,a+i,b+j,1,.6,"#4f9a3f"))},
+ steak(g,a,b){E(g,a-2.4,b-.6,9,4.4,"#3a1a10",.1);E(g,a-2.8,b-2.6,9,4.4,"#8a4a2a",.1);E(g,a-4.4,b-3.6,5,2,"#b06c40",.1);for(let i=0;i<4;i++)limb(g,a-8+i*3.6,b-1.4,a-5+i*3.6,b-5,1,"#4a2414");E(g,a-2,b-4,2.2,1.4,"#ffe58a");[[7,-1],[9,-2.6],[6,-3.4]].forEach(([i,j])=>{E(g,a+i,b+j,2.6,2,"#3f8a38");E(g,a+i-.6,b+j-.8,1.4,1,"#7ac060")})},
+ plate(g,a,b){E(g,a-4,b-1,7,3.6,"#a86a30");E(g,a-4,b-2.8,7,3.4,"#c98a44");E(g,a-5.4,b-3.8,3.6,1.5,"#e8b878");E(g,a+5,b-1.4,5,3.4,"#e4dcc4");E(g,a+5,b-2.8,4.6,2.8,"#fdf8e8");E(g,a-3,b-5.2,4.6,2,"#fdfdf6");E(g,a-3,b-5.8,1.9,1.3,"#f5b52a");[[6,-4.6],[3.6,-4]].forEach(([i,j])=>E(g,a+i,b+j,1,.7,"#4f9a3f"))},
+ wings(g,a,b){[[-7,-.4],[-1,1],[5.6,.2],[-4,-3.6],[2.4,-3.2],[-.6,-6.4]].forEach(([i,j],n)=>{const x=a+i,y=b+j;E(g,x+.8,y+.6,4.4,2.8,"#7a2a10",n*.5);E(g,x,y,4.2,2.6,"#c8551c",n*.5);E(g,x-1,y-1,1.8,.8,"#f4a458",n*.5)});E(g,a+9.4,b-1,3.4,2.4,"#dfe5e8");E(g,a+9.4,b-1.8,2.7,1.7,"#fffdf2")},
+ fries(g,a,b){fryPile(g,a-3,b,14);fryPile(g,a+4,b-1.4,12);fryPile(g,a,b-4.4,10);[[-5,-5],[1,-8],[5,-5],[-1,-4]].forEach(([i,j])=>E(g,a+i,b+j,2.6,1.2,"#ffb92e",.3));[[-3,-6],[3,-7],[6,-4]].forEach(([i,j])=>E(g,a+i,b+j,1.2,.8,"#4f9a3f"))},
+ pizza(g,a,b){poly(g,[[a-10,b-4],[a+3,b-8],[a+9,b+2.4]],"#9a5a24");poly(g,[[a-10,b-5.4],[a+3,b-9.6],[a+9,b+.8]],"#f4b93c");g.strokeStyle="#c98238";g.lineWidth=3.4;g.lineCap="round";g.beginPath();g.moveTo(a+3,b-9.6);g.quadraticCurveTo(a+9,b-6,a+9,b+.6);g.stroke();g.strokeStyle="#eab468";g.lineWidth=1.2;g.beginPath();g.moveTo(a+3,b-10.4);g.quadraticCurveTo(a+9,b-7,a+9,b-.6);g.stroke();[[-3,-5.6],[2,-6.8],[4,-2.8]].forEach(([i,j])=>{E(g,a+i,b+j,2,1.3,"#8a2418");E(g,a+i,b+j-.5,1.8,1.1,"#d6402c")});E(g,a-.4,b-4,1,.6,"#4f9a3f")},
+ pretzel(g,a,b){const loop=(w,c,o)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap="round";g.beginPath();g.moveTo(a-5,b+.6+o);g.bezierCurveTo(a+9,b-7+o,a+10,b-12+o,a+4,b-10+o);g.bezierCurveTo(a,b-9+o,a,b-9+o,a-4,b-10+o);g.bezierCurveTo(a-10,b-12+o,a-9,b-7+o,a+5,b+.6+o);g.stroke()};loop(4.4,"#5c2c10",1);loop(3.6,"#a85c22",0);loop(1.1,"#dc9a50",-1);[[-6,-9],[-1,-6],[4,-9.4],[2,-3],[-3,-2.6],[7,-7]].forEach(([i,j])=>{g.fillStyle="#fff";g.fillRect(a+i,b+j,1.3,1.3)});E(g,a+10,b,3,2,"#dfe5e8");E(g,a+10,b-.6,2.4,1.4,"#f2c230")}};
+FOOD.fish=FOOD.plate;
+// Where a plate or a glass goes for a seat: beside you, never behind you.
+function setting(s,drink){
+  if(s.bar)return{x:s.x+(drink?.76:.4),y:2.78,z:40,on:COUNTER};
+  if(s.sofa)return{x:COFFEE.x+(drink?1.42:1.1),y:COFFEE.y+(drink?.2:.4),z:14.4,on:COFFEE};
+  const t=TABLES.find(t=>t.id===s.z),near=s.y>t.y;return{x:Math.min(t.x+TWID-.2,s.x+(drink?.44:.05)),y:t.y+(near?.74:.36)+(drink?.06:0),z:27.5,on:t}}
 // The counter. Every style is a front, a top and the trim along its edge.
 const BARS={wood:["#4f311c","#a06d42"],brick:["#6e3528","#7a4e2d"],tin:["#6b7782","#8a5a34"],tile:["#d9d4c6","#7a4e2d"],bamboo:["#a8894a","#c9a868"],log:["#6b4427","#b0804e"],marble:["#3a2018","#dfe3e8"],chrome:["#8c2a28","#c9ced6"]};
 function counter(g){const c=COUNTER,k=inside().bar,[f,top]=BARS[k],Y=c.y+c.d,F=(a,b,z,h,q)=>poly(g,[iso(c.x+a,Y,z+h),iso(c.x+b,Y,z+h),iso(c.x+b,Y,z),iso(c.x+a,Y,z)],q);box(g,c.x,c.y,c.w,c.d,0,c.h,mix(f,.2),f,mix(f,-.26));
@@ -768,7 +1051,7 @@ function counter(g){const c=COUNTER,k=inside().bar,[f,top]=BARS[k],Y=c.y+c.d,F=(
  if(k==="log")for(let j=0;j<3;j++){F(0,c.w,j*12,11,["#74492a","#7f5230","#6b4427"][j]);F(0,c.w,j*12+7,2.4,"#94643c");for(let i=0;i<4;i++)F(.6+i*1.5+j*.3,1.2+i*1.5+j*.3,j*12+3,1,"#4a2c16")}
  if(k==="chrome"){[6,14,22].forEach(z=>F(0,c.w,z,2.4,"#dfe6ee"));for(let i=0;i<7;i++)F(i+.1,i+.16,0,34,"#6b1f1e")}
  box(g,c.x-.1,c.y-.05,c.w+.2,c.d+.15,c.h,4,top,mix(top,-.28),mix(top,-.42));poly(g,[iso(c.x-.1,3.1,38),iso(c.x+c.w+.1,3.1,38),iso(c.x+c.w+.1,3.1,36.6),iso(c.x-.1,3.1,36.6)],ROOM.glow);
- [.6,1.8,3.6,5.4].forEach(i=>mug(g,c.x+i,2.7,40))}
+ [2.05,3.95].forEach(i=>mug(g,c.x+i,2.86,40))}
 // Seats at the tables. The bar keeps its stools.
 const CHAIRS={
  chair(g,s){const c="#8a5a34",x=s.x-.3,y=s.y-.26;[[0,0],[.5,0],[0,.44],[.5,.44]].forEach(([i,j])=>ob(g,x+i,y+j,.08,.08,0,13,mix(c,-.3)));ob(g,x,y,.6,.52,12,3,ROOM.seat);if(s.dir===1){[0,.17,.34,.51].forEach(i=>ob(g,x+i,y,.07,.06,15,18,c));ob(g,x,y,.6,.07,32,4,c)}},
@@ -780,7 +1063,7 @@ function juke(g){const j=JUKE;box(g,j.x,j.y,j.w,j.d,0,j.h,"#8c332a","#5a1f1a","#
  q(j.y+.1,j.y+1.1,32,25,`rgb(${MOODS[mood]})`);q(j.y+.2,j.y+1,36,17,"#1b1512");q(j.y+.1,j.y+1.1,6,20,"#e6a21f");for(let i=0;i<4;i++)q(j.y+.2+i*.22,j.y+.32+i*.22,8,16,"#5a1f1a")}
 function hoops(g){const h=HOOP;box(g,h.x,h.y,h.w,h.d,0,h.h,"#23456b","#1b2b45","#16233a");poly(g,[iso(h.x+.1,h.y+.15,h.h+.5),iso(h.x+h.w-.1,h.y+.15,h.h+.5),iso(h.x+h.w-.1,h.y+h.d-.15,h.h+.5),iso(h.x+.1,h.y+h.d-.15,h.h+.5)],"#2f5d8f");
  const[a,b]=iso(.55,10.25,102);g.strokeStyle="#ffffffaa";g.lineWidth=1;for(let i=-3;i<4;i++){g.beginPath();g.moveTo(a+i*4,b+3);g.lineTo(a+i*2.6,b+19);g.stroke()}g.strokeStyle="#ff7a2e";g.lineWidth=3;g.beginPath();g.ellipse(a,b,14,7,0,0,7);g.stroke();
- [[1.6,9.9],[1.75,10.4],[1.3,10.6]].forEach(p=>ball(g,...iso(p[0],p[1],h.h+5)))}
+ const R="#2f5d8f";ob(g,h.x,h.y,h.w,.08,h.h,12,R);ob(g,h.x,h.y,.08,h.d,h.h,12,R);[[1.55,9.95],[1.7,10.45],[1.2,10.55]].forEach(p=>ball(g,...iso(p[0],p[1],h.h+5)));ob(g,h.x+h.w-.08,h.y,.08,h.d,h.h,8,R);ob(g,h.x,h.y+h.d-.08,h.w,.08,h.h,8,R)}
 function limb(g,x1,y1,x2,y2,w,c){g.strokeStyle=c;g.lineWidth=w;g.lineCap="round";g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
 const ball=(g,x,y)=>{g.fillStyle="#e07a2c";g.beginPath();g.arc(x,y,5.5,0,7);g.fill();g.strokeStyle="#5c2a10";g.lineWidth=1;g.beginPath();g.moveTo(x-5.5,y);g.lineTo(x+5.5,y);g.moveTo(x,y-5.5);g.lineTo(x,y+5.5);g.stroke()};
 /* Fans are original pixel characters: painted on a small grid, outlined, then kept as a ready picture per pose. */
@@ -795,6 +1078,9 @@ function arrange(){
   [[15.3,right?4.4:.5],right?[7.85,.35]:[15.35,5.2],[.25,11.3],[15.35,8.6]].forEach(([x,y],i)=>{PLANTS[i].x=x;PLANTS[i].y=y});
   const n={};SEATS.forEach(s=>{const i=n[s.z]=(n[s.z]??-1)+1,t=TABLES.find(t=>t.id===s.z);
     if(t){s.x=t.x+[.35,1.2,2.05][i>>1];s.y=i%2?t.y+TDEP+.55:t.y-.55}else if(s.bar)s.x=COUNTER.x+.7+i*1.2;else{s.x=s.ax=COUCH.x+.7+i*.85;s.y=COUCH.y+.6;s.ay=COUCH.y+1.35}});
+  // Whoever tends this room's bar, in the league's colours.
+  const K=KEEPS[ROOM.name]||KEEPS[''],LC=LEAGUES[ROOM.name];sully.name=K[0];sully.look={...BASE,legs:'slacks',legc:'black',shoec:'black',num:1,...K[1]};delete sully.look.kit;sully.look.kit='plain';sully.cl=LC&&LC[0]?[LC[0],LC[1]]:null;
+  cook.x=COUNTER.x+PASS.x+.6;cook.y=-.72;cook.path=[];
   sully.x=COUNTER.x+2.5;sully.y=1.35;sully.path=[];[[dot,11,8.9],[dog,8,8.6]].forEach(([p,x,y])=>{p.path=[];p.x=x;p.y=y;for(let i=0;i<60&&(blocked(p.x,p.y)||SEATS.some(s=>Math.hypot(s.x-p.x,s.y-p.y)<.6));i++){p.x=2.5+(i*2.7)%12;p.y=4.2+(i*1.3)%6.8}});
 }
 /* ---------- drawing a fan ----------
@@ -1124,9 +1410,9 @@ const pets=()=>[...regulars.filter(p=>p.pal).map(p=>p.pal),...(pup?[pup]:[])];
 function draw(now){
  if(dirty){dirty=false;PC.clear();const k=sc*dpr;bg.width=Math.ceil((W+2*MX)*k);bg.height=Math.ceil((H+2*MY)*k);const b=bg.getContext("2d");b.setTransform(k,0,0,k,MX*k,MY*k);still(b)}
  camera();g.setTransform(1,0,0,1,0,0);g.fillStyle="#070a0f";g.fillRect(0,0,cv.width,cv.height);g.drawImage(bg,Math.round((cx-MX*sc)*dpr),Math.round((cy-MY*sc)*dpr));g.setTransform(sc*dpr,0,0,sc*dpr,cx*dpr,cy*dpr);
- screen(g);smallTv(g,now);bulbs(g,now);
+ kitchenLive(g,now);screen(g);smallTv(g,now);bulbs(g,now);
  const o=[];SOLID.forEach(b=>o.push([b.x+b.y+(b.w+b.d)/2,()=>furn(g,b,now)]));[dog,...pets()].forEach(d=>o.push([depth(d),()=>drawDog(g,now,d)]));
- SEATS.forEach(s=>s.sofa||o.push([depth(s)-.005,()=>(!s.bar&&CHAIRS[inside().seat]||stool)(g,s)]));people.forEach(p=>o.push([depth(p),()=>person(g,p,now)]));o.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
+ SEATS.forEach(s=>s.sofa||o.push([depth(s)-.005,()=>(!s.bar&&CHAIRS[inside().seat]||stool)(g,s)]));people.forEach(p=>o.push([depth(p),()=>person(g,p,now)]));if(me.seat)ORDERS.forEach(d=>{if(d.state!=='here')return;const q=setting(me.seat,d.drink),b=q.on;o.push([b.x+b.y+(b.w+b.d)/2+(d.drink?.004:.003),()=>dish(g,d,...iso(q.x,q.y,q.z))])});o.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
  flying(g,now);stroll(g,now);
  placed=[];const mb=bodyBox(me),mk=Math.max(1,.9/sc);g.font=S(11*mk,600);const mw=g.measureText(me.name).width+12*mk,mine=[mb,{x:mb.x+11-mw/2,y:mb.y-16*mk-2,w:mw,h:16*mk}];
  regulars.forEach(p=>nameTag(g,p,mine));nameTag(g,me);
@@ -1201,10 +1487,10 @@ function setSide(on,focus){root.classList.toggle('noSide',!on);$$('sideShow').hi
 function drawSide(){
   if(!root)return;const p=$$('panel'),had=p.contains(document.activeElement);p.textContent='';
   $$('zone').textContent=zoneName(zone);$$('stand').hidden=!me.seat;
-  if(!zone)p.append(gameCard(),tableList(),crowdCard(''));
-  else if(zone==='bar')p.append(leadersCard(),crowdCard(zone),gameCard());
-  else if(zone==='couch')p.append(gameCard(),crowdCard(zone),tableList());
-  else p.append(topicCard(zone),crowdCard(zone),tableList());
+  if(!zone)p.append(gameCard(),barCard(),tableList(),crowdCard(''));
+  else if(zone==='bar')p.append(barCard(),leadersCard(),crowdCard(zone),gameCard());
+  else if(zone==='couch')p.append(gameCard(),barCard(),crowdCard(zone),tableList());
+  else p.append(topicCard(zone),barCard(),crowdCard(zone),tableList());
   if(had&&!p.contains(document.activeElement))$$('zone').focus();
   root.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(!!zone&&b.dataset.go===zone)));
   const h=$$('show');h.checked=!HIDDEN&&!PRIVATE;h.disabled=PRIVATE||!LEADERBOARD_URL;$$('showText').textContent=PRIVATE?'Your profile is private, so you are never shown':'Show me as a regular'}
@@ -1228,7 +1514,7 @@ function seatRegulars(){
 // Walk into another room: its own look, screen, results, flags and fans.
 function enter(h,say){
   HALL=h;if(me.seat){me.seat.by=null;me.seat=null}clearTimeout(seatTimer);me.path=[];me.then=null;me.x=14.4;me.y=10.5;me.dir=1;if(pup){pup.x=me.x;pup.y=me.y;pup.path=[]}
-  zone='';PANE='game';GAME=bigGame();PAST=pastResults();redress();arrange();seatRegulars();dirty=true;if(!root)return;
+  ORDERS=[];if(root){fed();show(null)}zone='';PANE='game';GAME=bigGame();PAST=pastResults();redress();arrange();seatRegulars();dirty=true;if(!root)return;
   showFan(null);$$('door').textContent='Room: '+hallName(h);drawSide();kick();if(say)tell(`You walked into the ${hallName(h)} Lounge.`)}
 function drawRooms(){
   const box=$$('roomList'),here=new Map(),on=new Set(),home=LEAGUE_OF.get(String(g_(()=>gameConference({name:me.team}))||'').toLowerCase());box.textContent='';
@@ -1376,12 +1662,156 @@ function placeFan(){
   const box=$$('fan'),b=bodyBox(fanUp),l=b.x*sc+cx,r=(b.x+b.w)*sc+cx,w=box.offsetWidth,h=box.offsetHeight;
   const x=r+10+w<=vw-8?r+10:l-10-w>=8?l-10-w:Math.max(8,Math.min(vw-w-8,(l+r-w)/2)),y=Math.max(8,Math.min(vh-h-8,b.y*sc+cy-20));
   box.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`}
+// How each one answers when you agree, and the two ways they push back.
+const RETORT={
+ '':["Finally, a reasonable customer.","I've heard that from every stool in here. The stool's still wrong.","Fine. Loser washes the mugs."],
+ 'SEC':["See, I knew your people raised you right.","Oh, sugar. That's a brave thing to say out loud in this room.","I'll let that slide, because you're new and I'm a lady."],
+ 'BIG TEN':["You betcha. Have a brat.","Well, that's different. Different means wrong, by the way.","I'd argue, but there's wood to chop. After that I'll argue."],
+ 'BIG 12':["That's what I'm talking about! Hat tip.","Partner, I've seen leads safer than that opinion, and I've seen them all blown.","Say it again in overtime."],
+ 'ACC':["A person of taste, at last.","An interesting view. I shall ignore it.","I'd ask you to step outside, but it's raining and I've ironed this."],
+ 'PAC-12':["Right? See you at one in the morning.","You'd know better if you stayed up for it.","That's fine. We're used to being underrated. It's basically our logo."],
+ 'BIG EAST':["Now you're talkin'! Eat something.","Get outta here. No, sit down. But get outta here.","My cousin said that once. We don't talk about my cousin."],
+ 'AMERICAN':["I like you. First refill's on me. They're all on me.","Keep talking. I'm writing it on the wall for the locker room.","That's what they all say, right up to kickoff."],
+ 'MOUNTAIN WEST':["Exactly. Now breathe.","That's the altitude talking.","Come say that at seven thousand feet."],
+ 'SUN BELT':["Amen, baby. Dance with me.","Ooh, you're spicy and you're wrong.","We'll see you Thursday night, then. Wear comfortable shoes."],
+ 'MAC':["That's right, pal. MACtion forever.","You got a better plan for a Tuesday? Didn't think so.","Go on, doubt us. It's worked great for everybody else."],
+ 'CUSA':["Hon, you can stay.","I've been told I'm wrong by better, and they've since changed conferences.","Bless you. Drink your coffee."],
+ 'A-10':["Full marks.","Show your work.","A bold thesis, poorly supported. See me after class."],
+ 'AMERICA EAST':["Knew you had sense. More chowder?","You'll think different after a winter here.","Say that to the bus driver."],
+ 'ASUN':["Yesss! Sunscreen high five.","You're so wrong you're getting a tan line from it.","I'd be mad, but look at that weather."],
+ 'BIG SKY':["Good. You can help with the fence.","Long way to come to be wrong.","The bear agrees with you, and he lost to us too."],
+ 'BIG SOUTH':["That's my baby. Eat up.","Mm. Your mouth says that, your bracket's going to say something else.","I'll forgive you by dessert."],
+ 'BIG WEST':["Yeah you get it. Shaka.","No stress. Wrong, but no stress.","Go look at the ocean and try again."],
+ 'CAA':["Welcome to the crew.","That'll get you put ashore.","I've sailed through worse takes than that one."],
+ 'HORIZON':["That's it. You're hired.","Tell it to the glass. We'll be up there getting the rebound.","Cute. Next."],
+ 'IVY LEAGUE':["Quite. I shall cite you.","That isn't an argument, it's a mood.","I have a rebuttal in three volumes. You'll want a sandwich."],
+ 'MAAC':["There ya go. You're family, unfortunately.","I'm telling your mother you said that.","You kiss a rosary with that mouth?"],
+ 'MEAC':["Say it again for the folks in the back.","I'm going to let the band answer that.","You're young. You'll learn at homecoming."],
+ 'MVC':["Yep.","Nope.","That's a lot of words for a turnover."],
+ 'NEC':["Look at you, being right on a weekday.","You hear yourself? The whole borough heard you.","Okay, big shot. Bus leaves at six. Come see."],
+ 'OVC':["Well ain't you the sweetest.","Honey, the river's right there. Go think about it.","I'll put that in a song. A sad one."],
+ 'PATRIOT':["Correct. Carry on.","Negative.","Noted, logged, and rejected."],
+ 'SOCON':["Pull that chair closer, friend.","The mountain heard you. It laughed.","I've got a grandfather who'd fight you over that, and he'd win."],
+ 'SOUTHLAND':["That's it, podna. More gumbo.","Cher, no.","You say that now. Wait till the second half in this humidity."],
+ 'SUMMIT':["Oh, for nice. Thank you.","Oh, that's not very kind. Or right.","We'll just let you sit outside a minute and reconsider."],
+ 'SWAC':["THAT'S what I'm talking about! Somebody hit the drums!","Boooo! See, even the tubas are booing.","You're lucky I already plated your food."],
+ 'UAC':["You're a founding member now. Grab a hammer.","Put it on the wall. We've got room.","We'll remember that in ten years."],
+ 'WCC':["Bless you, that's a sound basketball mind.","I'll hope for you. And for your jump shot.","Patience. You'll see it on film."]};
+/* ---------- talking to the bartender ---------- */
+const keeper=()=>KEEPS[ROOM.name]||KEEPS[''],keeperName=()=>keeper()[0];
+const retort=()=>RETORT[ROOM.name]||RETORT[''];
+const league=()=>ROOM.name?hallName(ROOM.name):'league';
+// Lines come off a shuffled pile, so nothing repeats until all have been said.
+const PILES=new Map();
+function draw1(id,list){id=ROOM.name+'|'+id;let p=PILES.get(id);if(!p||!p.length){const last=PILES.get(id+'!');p=list.map((_,i)=>i).sort(()=>Math.random()-.5);if(p.length>1&&p[p.length-1]===last)p.reverse();PILES.set(id,p)}const i=p.pop();PILES.set(id+'!',i);return list[i]}
+// Real program history: the same files the team pages show.
+let LORE=null,loreAsk=null;
+// The two files can spell one school two ways; the football spelling stands for both.
+function oneName(f,b){const by=new Map(Object.keys(f).map(n=>[school(n),n])),o={};for(const[n,v]of Object.entries(b)){const k=f[n]?n:by.get(school(n));o[k&&!b[k]?k:n]=v}return{f,b:o}}
+const lore=()=>LORE?Promise.resolve(LORE):loreAsk||(loreAsk=Promise.all(['ncaaf','ncaam'].map(k=>fetch(`team_history_${k}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null))).then(([f,b])=>{loreAsk=null;if(!f?.teams&&!b?.teams)return null;return LORE=oneName(f?.teams||{},b?.teams||{})}));
+// The schools a bartender claims: this room's league, or everybody in the Matchday bar.
+function ours(){const all=[...new Set([...Object.keys(LORE.f),...Object.keys(LORE.b)])];if(!HALL)return all;const t=new Set(leagueRows().find(x=>x[0]===HALL)?.[1]||[]);return all.filter(n=>t.has(n)||t.has(school(n)))}
+const plus=n=>n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1];
+const some=(l,n)=>[...l].sort(()=>Math.random()-.5).slice(0,n);
+const POSN={QB:'quarterback',RB:'running back',HB:'halfback',FB:'fullback',WR:'wide receiver',TE:'tight end',CB:'cornerback',DB:'defensive back',E:'end',LB:'linebacker',T:'tackle'};
+const score=g=>String(g.score||'').replace(/\s/g,'').replace(/-/g,'\u2013');
+// Everything the files know about one school, as things a person would say.
+function factsOf(n){
+  const s=school(n),f=LORE.f[n]||{},b=LORE.b[n]||{},o=[];
+  (f.heisman||[]).forEach(h=>o.push({n,t:`${h.year}. ${h.name}, ${s}, Heisman Trophy.${POSN[h.position]?` A ${POSN[h.position]}.`:''} I can still see it.`}));
+  const ti=(f.poll_titles||[]).map(x=>x.year);
+  if(ti.length)o.push({n,t:ti.length===1?`${s}, national champions in football, ${ti[0]}. One is one more than most.`:`${s} football: ${ti.length} national titles in the polls, the last one in ${Math.max(...ti)}. The first of those was ${Math.min(...ti)}.`});
+  if(f.playoff?.apps)o.push({n,t:`${s} in the playoff: ${f.playoff.apps} ${f.playoff.apps===1?'trip':'trips'}, ${f.playoff.wins} ${f.playoff.wins===1?'win':'wins'}, ${f.playoff.losses} ${f.playoff.losses===1?'loss':'losses'}${f.playoff.titles?`, and ${f.playoff.titles===1?'a title':f.playoff.titles+' titles'}`:''}.`});
+  if(f.bowls?.last_win&&f.bowls.wins>4)o.push({n,t:`${s} has won ${f.bowls.wins} bowl games${f.bowls.last_season?`, counting through the ${f.bowls.last_season} season`:''}. Try finding shelf space for that.`});
+  (b.title_games||[]).forEach(g=>o.push({n,t:g.won?`${g.year}, the national final. ${s} ${score(g)} over ${school(g.opponent)}. Cut the nets down.`:`${g.year}, national final, ${s} and ${school(g.opponent)}. It ended ${score(g)}, the wrong way. I'm fine. I said I'm fine.`}));
+  const f4=b.final4_years||[];
+  if(f4.length)o.push({n,t:f4.length===1?`${s} made the Final Four in ${f4[0]}. I had the week off and I still didn't sleep.`:`${s} has been to ${f4.length} Final Fours. Last one was ${Math.max(...f4)}.`});
+  if(b.tourney?.first_bid)o.push({n,t:b.tourney.bids===1?`${s} has danced once: ${b.tourney.first_bid}. You never forget your first.`:`${s} first made the NCAA tournament in ${b.tourney.first_bid}. ${b.tourney.bids} trips since the start, and I remember the shoes.`});
+  return o}
+// Totals for the whole room, counted from the same files.
+function boasts(){
+  if(!HALL)return[];const T=ours(),k=(f)=>T.reduce((a,n)=>a+f(LORE.f[n]||{},LORE.b[n]||{}),0),o=[],w=`The schools in the ${league()} today`;
+  const h=k(f=>(f.heisman||[]).length),ff=k((f,b)=>(b.final4_years||[]).length),bt=k((f,b)=>(b.title_years||[]).length),bw=k(f=>f.bowls?.wins||0),nb=k((f,b)=>b.tourney?.bids||0);
+  if(h>1)o.push({t:`${w} have ${h} Heisman winners between them. Go on, count the flags and do the math.`});
+  if(ff>1)o.push({t:`${w} have been to ${ff} Final Fours. I've got a stool for each one.`});
+  if(bt>1)o.push({t:`${bt} men's basketball national titles between the schools on that wall. That's not a wall, that's a museum.`});
+  if(bw>20)o.push({t:`${w} have won ${bw} bowl games. That's a lot of oranges.`});
+  if(nb>10)o.push({t:`Add up the schools on that wall and you get ${nb} NCAA tournament trips. I packed for all of them.`});return o}
+// A question with one right answer, every choice taken from the record.
+function question(){
+  const T=ours(),pool=[],allH=[],opp=new Set();
+  Object.values(LORE.f).forEach(x=>(x.heisman||[]).forEach(h=>allH.push(h)));Object.values(LORE.b).forEach(x=>(x.title_games||[]).forEach(g=>opp.add(school(g.opponent))));
+  const years=(good,lo,hi)=>{const c=[];for(let y=lo;y<=hi;y++)if(!good.includes(y))c.push(y);return some(c,2).map(String)};
+  T.forEach(n=>{const s=school(n),f=LORE.f[n]||{},b=LORE.b[n]||{};
+    (f.heisman||[]).forEach(h=>{const x=some(allH.filter(o=>o.name!==h.name&&Math.abs(o.year-h.year)<25&&!(f.heisman||[]).some(m=>m.name===o.name)),2);if(x.length===2)pool.push({k:'h',q:`Who won the Heisman for ${s} in ${h.year}?`,a:h.name,x:x.map(o=>o.name)})});
+    (b.title_games||[]).forEach(g=>{const w=school(g.opponent),x=some([...opp].filter(o=>o!==w&&o!==s),2);if(x.length===2)pool.push({k:'g',q:`${s} played for the national title in ${g.year}. Who was on the other bench?`,a:w,x})});
+    const f4=b.final4_years||[];if(f4.length){const y=some(f4,1)[0];pool.push({k:'4',q:`Which of these years was ${s} in the Final Four?`,a:String(y),x:years([...f4,...(b.title_games||[]).map(g=>g.year)],Math.max(1939,y-12),Math.min(2025,y+12))})}
+    const fb=b.tourney?.first_bid;if(fb&&b.tourney.bids>1)pool.push({k:'b',q:`When did ${s} first make the NCAA tournament?`,a:String(fb),x:years([fb],Math.max(1939,fb-14),Math.min(2025,fb+14))})});
+  if(!pool.length)return null;const kinds=[...new Set(pool.map(p=>p.k))],k=draw1('kind'+kinds.join(''),kinds),c=pool.filter(p=>p.k===k&&!ASKED.has(p.q)),p=some(c.length?c:pool,1)[0];ASKED.add(p.q);return{...p,o:some([p.a,...p.x],3)}}
+const ASKED=new Set();let streak=0;
+const RIGHT=["That's it. You've done the reading.","Correct. I'm a little scared of you.","Right. Sit closer to the good stools.","Yes! Somebody raised you on box scores.","On the nose.","Correct. Don't tell anyone, but I'd have needed a second."],WRONG=["Nope.","Oh, no. No, no.","Not even close, friend.","I'm going to pretend I didn't hear that.","Wrong, but you said it with confidence."],
+ PRAISE=["One of ours. Best people you'll ever meet.","Ah, now we're talking about family.","Don't get me started. Too late.","You see that flag? I dust it myself."],TEASE=["Not one of ours, but I read about everybody.","Them? All right, I'm a professional.","I'll say something nice, and then I'm wiping my mouth.","Wrong room, good school. Here's what I know."];
+// The first lines of the school's own story, whole sentences only.
+function tale(n,at=0){const s=String(LORE.b[n]?.story&&(!LORE.f[n]?.story||talkComp()==='ncaam')?LORE.b[n].story:LORE.f[n]?.story||'').replace(/\s+/g,' ').match(/[^.!?]+[.!?]+["\u201d]?\s*/g)||[];let o='',i=at;while(i<s.length&&(o+s[i]).length<250){o+=s[i];i++}if(!o&&s[i]){o=s[i];i++}return{t:o.trim(),next:i<s.length?i:0}}
+let CHAT=null;
+// One turn of the conversation: what they say, then what you can say back.
+function say(t,choices,cls=''){CHAT={t,choices};const b=$$('talk');$$('line').textContent=t;const c=$$('said');c.className='lgSaid '+cls;c.replaceChildren(...choices.map(([n,f,o])=>{const x=btn('lgBtn'+(o?.main?' main':''),n,f);if(o?.pic)x.prepend(o.pic);return x}));if(!b.hidden)c.querySelector('button')?.focus({preventScroll:true})}
+const topicsMenu=()=>{const l=[['Order something',menu,{main:1}],['Quiz me',()=>quiz()],['Tell me something',()=>tellFact()],['Ask about a school',()=>pickSchool()]];
+  if(me.team)l.push([`What about ${school(me.team)}?`,()=>about(me.team)]);if(GAME)l.push(['Who wins this one?',bigCall]);l.push([ROOM.name?`Why the ${league()}?`:'Which league is best?',()=>brag()],['The other leagues',()=>others()],['See you',()=>show(null)]);return l};
+const back=['Something else',()=>say(draw1('back',["Go ahead.","What else you got?","I'm listening.","I've got all night."]),topicsMenu())];
+const need=f=>(...a)=>{if(LORE)return f(...a);say("Give me a second, I'm thinking.",[back]);const at=CHAT;lore().then(l=>{if($$('talk').hidden||CHAT!==at)return;if(l)f(...a);else say("My memory's gone foggy. Ask me again in a minute.",[back])})};
+function greet(){const mine=me.team&&HALL&&LORE&&ours().includes(me.team);const n=myName(),hi=draw1('hi',keeper()[4]);say(mine?`${hi} And a ${school(me.team)} fan. That's family in here.`:n!=='You'&&Math.random()<.35?`${n}! ${hi}`:hi,topicsMenu())}
+function brag(){say(draw1('why',keeper()[5]),[["You're right",()=>{act('Raise a glass');say(retort()[0],[['Go on',brag],back])}],["I'm not buying it",()=>say(draw1('no',retort().slice(1)),[['Prove it',()=>tellFact(true)],['Fine, go on',brag],back])],back])}
+function others(){say(draw1('them',keeper()[6]),[['Ha, true',()=>say(retort()[0],[['Who else?',others],back])],["That's cold",()=>say(draw1('no',retort().slice(1)),[['Who else?',others],back])],back])}
+const tellFact=need(proof=>{const T=ours(),l=[];if(proof||Math.random()<.25)l.push(...boasts());if(!l.length)some(T,40).forEach(n=>{const f=factsOf(n);if(f.length)l.push(...some(f,2))});
+  const fresh=l.filter(f=>!ASKED.has(f.t)),f=some(fresh.length?fresh:l,1)[0];if(!f)return say(draw1('why',keeper()[5]),[back]);ASKED.add(f.t);
+  say(f.t,[['Another one',()=>tellFact()],...(f.n?[[`More on ${school(f.n)}`,()=>about(f.n)]]:[]),['Quiz me',()=>quiz()],back])});
+const about=need((n,at=0)=>{const mine=!HALL||ours().includes(n),t=tale(n,at),f=factsOf(n).filter(f=>!ASKED.has(f.t));if(!t.t&&!f.length)return say(`${school(n)}? I'd have to look that one up, and I hate that.`,[back]);
+  const line=t.t||f[0].t;say(at?line:`${draw1(mine?'praise':'tease',mine?PRAISE:TEASE)} ${line}`,[...(t.next?[['Keep going',()=>about(n,t.next)]]:[]),...(f.length?[['Give me a fact',()=>{const x=some(f,1)[0];ASKED.add(x.t);say(x.t,[...(f.length>1?[['Another one',()=>oneOf(n)]]:[]),['Quiz me',()=>quiz()],back])}]]:[]),back],'')});
+const oneOf=n=>{const f=factsOf(n).filter(f=>!ASKED.has(f.t));if(!f.length)return say(`That's my whole shelf on ${school(n)}.`,[['Another school',()=>pickSchool()],back]);const x=some(f,1)[0];ASKED.add(x.t);say(x.t,[...(f.length>1?[['Another one',()=>oneOf(n)]]:[]),['Another school',()=>pickSchool()],back])};
+const pickSchool=need(()=>{const T=HALL?ours():some(ours().filter(n=>factsOf(n).length>3),17);say(HALL?'Any of them. Pick a flag.':"Here's who I've had on my mind.",[...T.sort((a,b)=>school(a).localeCompare(school(b))).map(n=>[school(n),()=>about(n)]),back],'many')});
+const quiz=need(()=>{const q=question();if(!q)return say("I'm all out of questions tonight.",[back]);
+  say(q.q,q.o.map(o=>[o,()=>{const ok=o===q.a,best=Number(store.get('quiz'))||0;streak=ok?streak+1:0;if(streak>best)store.set('quiz',streak);act(ok?'Cheer':'Groan');
+    say(ok?`${draw1('yes',RIGHT)}${streak>1?` That's ${streak} in a row${streak>best&&best?', your best yet':''}.`:''}`:`${draw1('wrong',WRONG)} It was ${q.a}.`,[['Next question',()=>quiz()],back])}]))});
+function bigCall(){const x=GAME;if(!x)return greet();const L=sidesOf(x),h=HALL?L.map((k,i)=>k===HALL?[x.away,x.home][L.length===2&&i===0?1:0]:'').filter(Boolean):[],mine=h.length===1?h[0]:'';
+  if(x.state==='FINAL')return say(`${school(x.hs>x.as?x.home:x.away)} already took care of it, ${Math.max(x.hs,x.as)}\u2013${Math.min(x.hs,x.as)}. You're late.`,[back]);
+  const num=x.pick?`The board says ${school(x.pick)}, ${Math.round(x.pct)}%.`:'';
+  say(mine?(mine===x.pick?`${num} The board's being modest. ${school(mine)}, and I'm not nervous. Stop looking at my hands.`:`${num} The board doesn't sit in this room. I've got ${school(mine)}, and I'll hear nothing else.`):h.length===2?`${num} Two of ours. I love both my children and one of them's about to cry.`:num?`${num} I've got no family in it, so I'll take the numbers.`:"Too close for me. I'll watch with one eye.",[["I'm with you",()=>{act('High five');say(retort()[0],[back])}],['No chance',()=>say(draw1('no',retort().slice(1)),[back])],back])}
+/* ---------- ordering ---------- */
+const picture=o=>{const c=el('canvas','lgDish');c.width=c.height=72;c.setAttribute('aria-hidden','true');const q=c.getContext('2d');q.scale(2,2);dish(q,o,18,o.drink?28:25);return c};
+const foods=()=>[[keeper()[2][0],keeper()[2][1]],...MENU],drinks=()=>[keeper()[3],...DRINKS];
+function menu(){say(draw1('menu',["Kitchen's open. What'll it be?","Pick something. It's all on the house.","The first one's what we're known for.","You look hungry. What sounds good?"]),
+  [...foods().map(([name,kind])=>{const o={name,kind};return[name,()=>order(o),{pic:picture(o)}]}),...drinks().map(([name,c])=>{const o={name,c,drink:1};return[name,()=>order(o),{pic:picture(o)}]}),back],'many food')}
+function order(o){
+  if(!me.seat){const s=SEATS.find(s=>s.bar&&!s.by)||SEATS.find(s=>!s.by);if(!s)return say('Every seat is taken. Grab one when it opens and I\'ll feed you.',[back]);sitAt(me,s)}
+  ORDERS=ORDERS.filter(x=>!x.drink!==!o.drink);ORDERS.push({...o,bites:BITES,state:o.drink?'pour':'kitchen',at:performance.now()});tell(`You ordered: ${o.name}.`);fed();
+  say(o.drink?draw1('pour',[`One ${o.name}, coming up.`,`${o.name}. Good call.`,`${o.name}, nice and full.`]):draw1('cook',[`${o.name}! You heard it, kitchen!`,`One ${o.name}. Won't be long.`,`${o.name}. That's the right answer.`]),[[o.drink?'And some food':'And a drink',menu],back,['Thanks',()=>show(null)]])}
+const ORDER_SAYS={pour:'Being poured',kitchen:'In the kitchen',pass:'Ready at the kitchen',carry:'On its way to you',here:'In front of you'};
+const served=()=>ORDERS.find(o=>o.state==='here'&&o.bites>0);
+// Drinks come straight from the bar. Food is cooked, waits on the pass, and Dot brings it over.
+function kitchenTick(){
+  const now=performance.now();if(!cook.path.length&&Math.random()<.12){const a=kitX();cook.path=[{x:a-.1+Math.random()*1.9,y:-.72}];cook.then=()=>{cook.dir=Math.random()<.6?3:1}}
+  let ch=false;ORDERS.forEach(o=>{const t=now-o.at,put=s=>{o.state=s;o.at=now;ch=true};
+    if(o.state==='pour'&&t>1800&&me.seat&&!me.path.length)put('here');
+    else if(o.state==='kitchen'&&t>6500){put('pass');tell(`${o.name} is up.`)}
+    else if(o.state==='pass'&&t>1200&&me.seat&&!me.path.length){put('carry');if(!me.seat.bar&&!calm){const s=me.seat,q=[[0,.9],[.9,0],[-.9,0],[0,-.9],[1.3,.6],[-1.3,.6]].map(([i,j])=>({x:s.x+i,y:s.y+j})).find(q=>!blocked(q.x,q.y));if(q)walk(dot,q.x,q.y)}}
+    else if(o.state==='carry'&&me.seat&&!me.path.length&&(me.seat.bar?t>900:!dot.path.length&&t>900||t>12000)){put('here');act('Wave',me.seat.bar?sully:dot);tell(`${o.name}, served.`)}});
+  if(ch)fed()}
+function bite(){const o=served();if(!o)return;o.bites--;act('Raise a glass');tell(o.bites?`${o.drink?'A sip of':'A bite of'} ${o.name}.`:`You finished the ${o.name}.`);if(!o.bites){const x=o;setTimeout(()=>{ORDERS=ORDERS.filter(k=>k!==x);fed()},2200)}fed()}
+// The table is cleared when you get up; what is still cooking waits for you.
+function clearSeat(){const n=ORDERS.length;ORDERS=ORDERS.filter(o=>o.state!=='here');ORDERS.forEach(o=>{if(o.state==='carry')o.state='pass'});if(n!==ORDERS.length)fed()}
+function fed(){if(!root)return;const o=served(),b=$$('bite');b.hidden=!o;if(o)b.textContent=o.drink?'Take a sip':'Take a bite';const c=$$('panel').querySelector('.lgOrders');if(c)c.replaceWith(orderList());kick()}
+function orderList(){const l=el('ul','lgOrders');l.hidden=!ORDERS.length;ORDERS.forEach(o=>{const r=el('li');r.append(picture(o),el('b','',o.name),el('span','',o.bites?ORDER_SAYS[o.state]:'All gone'));l.append(r)});return l}
+function barCard(){const box=el('section','lgBlock'),r=el('div','lgKeep'),t=el('div');t.append(el('b','lgName',keeperName()),el('span','','Behind the bar'));r.append(avatar(sully),t);const two=el('div','lgRow');two.append(btn('lgBtn','Talk',()=>openTalk()),btn('lgBtn','Order',()=>openTalk(1)));box.append(r,two,orderList());return box}
+function openTalk(food){
+  const start=()=>{show('talk');$$('who').textContent=keeperName();const c=$$('face'),f=sprite(sully,false,false,0,0,'',false),[x0,y0,x1,y1]=f.head;c.width=c.height=144;framed(c,f,x0-4,y0-7,x1+4,y1+9);food?menu():greet()};
+  lore();showRing(false);if(me.seat||food)return start();const s=SEATS.find(s=>s.bar&&!s.by);if(!s)return start();sitAt(me,s);start()}
 /* ---------- things to do ---------- */
 let popped=null;
-function show(id){['hoops','juke','rooms'].forEach(k=>$$(k).hidden=k!==id);if(id==='rooms')drawRooms();if(id==='hoops')newGame();if(id==='juke')drawMoods();if(id){popped=document.activeElement;($$(id).querySelector('[aria-pressed=true]')||$$(id).querySelector('button')).focus()}else if(popped){popped=null;cv.focus({preventScroll:true})}}
+function show(id){['hoops','juke','rooms','talk'].forEach(k=>$$(k).hidden=k!==id);if(id==='rooms')drawRooms();if(id==='hoops')newGame();if(id==='juke')drawMoods();if(id){popped=document.activeElement;($$(id).querySelector('[aria-pressed=true]')||$$(id).querySelector(id==='talk'?'.lgSaid button':'button'))?.focus()}else if(popped){popped=null;cv.focus({preventScroll:true})}}
 function pet(){show(null);dog.path=[];const q=[[.7,0,2],[-.7,0,0],[0,.7,3],[0,-.7,1]].find(o=>!blocked(dog.x+o[0],dog.y+o[1]));if(q)walk(me,dog.x+q[0],dog.y+q[1],()=>{me.dir=q[2];dog.love=performance.now();tell('Blitz wags his tail.');kick()})}
 function standUp(){if(!me.seat)return;const s=me.seat;walk(me,s.sofa?s.ax:s.x,s.sofa?s.ay+.2:s.dir===1?s.y-.5:s.y+.5)}
-function go(z){show(null);showRing(false);if(z==='dog')return pet();if(z==='hoops')return walk(me,2.7,9.6,()=>{me.dir=2;show('hoops')});if(z==='juke')return walk(me,1.7,7.5,()=>{me.dir=2;show('juke')});if(me.seat&&me.seat.z===z)return;const s=SEATS.find(s=>s.z===z&&!s.by);if(s)sitAt(me,s);else tell('Every seat there is taken.')}
+function go(z){show(null);showRing(false);if(z==='dog')return pet();if(z==='talk'||z==='order')return openTalk(z==='order');if(z==='hoops')return walk(me,2.7,9.6,()=>{me.dir=2;show('hoops')});if(z==='juke')return walk(me,1.7,7.5,()=>{me.dir=2;show('juke')});if(me.seat&&me.seat.z===z)return;const s=SEATS.find(s=>s.z===z&&!s.by);if(s)sitAt(me,s);else tell('Every seat there is taken.')}
 function drawMoods(){$$('moods').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===mood)))}
 /* pop-a-shot: stop the marker in the green */
 let shots=0,made=0,mt=0,live=false;
@@ -1395,13 +1825,15 @@ function shoot(){if(!live)return newGame();const x=mpos(performance.now()),hit=x
 function spot(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-cx)/sc,y=(e.clientY-r.top-cy)/sc;let s=null,bd=17;SEATS.forEach(q=>{const[a,b]=iso(q.x,q.y,q.bar?22:14),d=Math.hypot(a-x,b-y);if(d<bd){bd=d;s=q}});const u=(x-OX)/TW,v=(y-OY)/TH;return{s,sx:x,sy:y,x:(u+v)/2,y:(v-u)/2}}
 const inBox=(p,b,h)=>{const[a,c]=iso(b.x+b.w/2,b.y+b.d/2,h/2);return Math.abs(p.sx-a)<34&&Math.abs(p.sy-c)<h/2+16};
 const onTv=p=>{const[a,b]=iso(TV.x,0,TV.z),x=p.sx-a,y=p.sy-b-x*.5;return x>-3&&x<TV.w+3&&y>-3&&y<TV.h+3};
-function click(e){if(!ring.hidden)return showRing(false);const p=spot(e),f=fanAt(p);if(f)return touch?showFan(f===fanUp?null:f):openProfile(f.pid);if(touch&&fanUp)return showFan(null);if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(onTv(p)){if(zone&&zone!=='couch'&&zone!=='bar')standUp();return showPane('past')}if(inBox(p,JUKE,62))return go('juke');if(inBox(p,HOOP,70))return go('hoops');show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
+const inPass=p=>{const[a,b]=iso(kitX(),0,PASS.z+PASS.h),x=p.sx-a,y=p.sy-b-x*.5;return x>0&&x<PASS.w*TW&&y>0&&y<PASS.h};
+function click(e){if(!ring.hidden)return showRing(false);const p=spot(e),f=fanAt(p);if(f)return touch?showFan(f===fanUp?null:f):openProfile(f.pid);if(touch&&fanUp)return showFan(null);if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(onTv(p)){if(zone&&zone!=='couch'&&zone!=='bar')standUp();return showPane('past')}if(!p.s&&Math.hypot(p.sx-iso(sully.x,sully.y)[0],(p.sy-iso(sully.x,sully.y,30)[1])*.6)<18)return openTalk();if(!p.s&&inPass(p))return openTalk(1);if(inBox(p,JUKE,62))return go('juke');if(inBox(p,HOOP,70))return go('hoops');show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
 function build(host){
   host.innerHTML=`<div class="lg"><h2 class="srOnly">Lounge</h2>
 <div class="lgStage" data-lg="stage"><canvas data-lg="c" tabindex="0" role="application" aria-label="The Lounge. Arrow keys walk, keys 1 to 5 are emotes. Every spot is also a button in the side panel."></canvas>
  <div class="lgRing" data-lg="ring" role="group" aria-label="Emotes" hidden></div>
  <button type="button" class="lgBtn lgDoor" data-lg="door" aria-haspopup="true">Room: Matchday</button>
- <div class="lgCorner"><button type="button" class="lgBtn" data-lg="emote" aria-expanded="false">Emote</button><button type="button" class="lgBtn" data-lg="openLocker">Locker room</button><button type="button" class="lgBtn" data-lg="sideShow" hidden>Show panel</button></div>
+ <section class="lgTalk" data-lg="talk" aria-label="At the bar" hidden><canvas data-lg="face" aria-hidden="true"></canvas><div class="lgSay"><h3 data-lg="who"></h3><p data-lg="line" role="status"></p></div><button type="button" class="lgBtn" data-close>Close</button><div class="lgSaid" data-lg="said"></div></section>
+ <div class="lgCorner"><button type="button" class="lgBtn main" data-lg="bite" hidden>Take a bite</button><button type="button" class="lgBtn" data-lg="emote" aria-expanded="false">Emote</button><button type="button" class="lgBtn" data-lg="openLocker">Locker room</button><button type="button" class="lgBtn" data-lg="sideShow" hidden>Show panel</button></div>
  <section class="lgFanCard" data-lg="fan" aria-label="Fan card" hidden></section>
  <section class="lgPop" data-lg="hoops" aria-label="Pop-a-shot" hidden><h3>Pop-a-shot</h3><div class="lgMeter"><i></i><b data-lg="mk"></b></div><p data-lg="hs" role="status"></p><div class="lgRow"><button type="button" class="lgBtn main" data-lg="shoot">Shoot</button><button type="button" class="lgBtn" data-close>Leave</button></div></section>
  <section class="lgPop" data-lg="juke" aria-label="Jukebox" hidden><h3>Set the mood</h3><div class="lgRow" data-lg="moods"></div><div class="lgRow"><button type="button" class="lgBtn" data-close>Leave</button></div></section>
@@ -1414,27 +1846,27 @@ function build(host){
 <p class="srOnly" data-lg="status" role="status"></p></div>`;
   root=host.firstElementChild;cv=$$('c');g=cv.getContext('2d');bg=document.createElement('canvas');ring=$$('ring');
   EMOTES.forEach(([k,n],i)=>{const b=btn('','',()=>{emote(k);showRing(false);cv.focus({preventScroll:true})}),c=el('canvas');c.width=c.height=136;c.setAttribute('aria-hidden','true');const a=-Math.PI/2+i*Math.PI*2/5;b.style.left=Math.round(Math.cos(a)*78)+'px';b.style.top=Math.round(Math.sin(a)*78)+'px';b.append(c,el('span','',n));ring.append(b)});
-  [['bar','Bar'],['couch','Couch'],['hoops','Pop-a-shot'],['juke','Jukebox'],['dog','Pet Blitz'],['t','Free table']].forEach(([z,n])=>{const b=btn('lgBtn',n,()=>go(z==='t'?(TABLES.find(t=>t.id!==zone&&SEATS.some(s=>s.z===t.id&&!s.by))||TABLES[0]).id:z));b.dataset.go=z;$$('go').append(b)});
+  [['bar','Bar'],['talk','Bartender'],['order','Order food'],['couch','Couch'],['hoops','Pop-a-shot'],['juke','Jukebox'],['dog','Pet Blitz'],['t','Free table']].forEach(([z,n])=>{const b=btn('lgBtn',n,()=>go(z==='t'?(TABLES.find(t=>t.id!==zone&&SEATS.some(s=>s.z===t.id&&!s.by))||TABLES[0]).id:z));b.dataset.go=z;$$('go').append(b)});
   TABS.forEach(([k,n])=>{const b=btn('lgTab',n,()=>{TAB=k;drawLocker()});b.dataset.key='tab:'+k;$$('ltabs').append(b)});
   Object.keys(MOODS).forEach(m=>$$('moods').append(btn('lgBtn',m,()=>{mood=m;store.set('mood',m);dirty=true;drawMoods();kick()})));
   root.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>show(null)));
-  $$('emote').addEventListener('click',()=>showRing(ring.hidden,true));$$('door').addEventListener('click',()=>{showRing(false);show($$('rooms').hidden?'rooms':null)});$$('openLocker').addEventListener('click',()=>openLocker(true));$$('lback').addEventListener('click',()=>openLocker(false)/* the draft is dropped: the saved look was never touched */);$$('lsave').addEventListener('click',saveLook);$$('lshuffle').addEventListener('click',shuffleLook);$$('lundo').addEventListener('click',()=>{TRY={...me.look};TURN=0;drawLocker()});$$('lturn').addEventListener('click',()=>{TURN=1-TURN;paintBig()});$$('shoot').addEventListener('click',shoot);$$('stand').addEventListener('click',standUp);$$('sideHide').addEventListener('click',()=>setSide(false,true));$$('sideShow').addEventListener('click',()=>setSide(true,true));if(store.get('side')==='off')setSide(false);
+  $$('emote').addEventListener('click',()=>showRing(ring.hidden,true));$$('door').addEventListener('click',()=>{showRing(false);show($$('rooms').hidden?'rooms':null)});$$('openLocker').addEventListener('click',()=>openLocker(true));$$('lback').addEventListener('click',()=>openLocker(false)/* the draft is dropped: the saved look was never touched */);$$('lsave').addEventListener('click',saveLook);$$('lshuffle').addEventListener('click',shuffleLook);$$('lundo').addEventListener('click',()=>{TRY={...me.look};TURN=0;drawLocker()});$$('lturn').addEventListener('click',()=>{TURN=1-TURN;paintBig()});$$('shoot').addEventListener('click',shoot);$$('bite').addEventListener('click',bite);$$('stand').addEventListener('click',standUp);$$('sideHide').addEventListener('click',()=>setSide(false,true));$$('sideShow').addEventListener('click',()=>setSide(true,true));if(store.get('side')==='off')setSide(false);
   $$('show').addEventListener('change',async e=>{const hidden=!e.target.checked;HIDDEN=hidden;const d=await lbPost('lounge-save',{...who(),hidden});if(!d?.ok){HIDDEN=!hidden;tell('That did not save. Try again.')}else tell(hidden?'You are hidden from the regulars.':'You can be seen as a regular.');seatSent='';drawSide()});
   cv.addEventListener('pointerdown',e=>{touch=e.pointerType!=='mouse'});$$('stage').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')overFan(null)});$$('fan').addEventListener('pointerenter',()=>clearTimeout(fanTimer));
   cv.addEventListener('pointermove',e=>{const q=spot(e),f=fanAt(q),h=f?null:q.s;if(e.pointerType==='mouse'){overFan(f);cv.style.cursor='pointer'}if(h!==hover){hover=h;kick()}});cv.addEventListener('click',click);
   cv.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.startsWith('Arrow')){keys[e.key]=true;if(!e.repeat)move(.07);e.preventDefault();kick()}else if(/^[1-5]$/.test(e.key)){emote(EMOTES[e.key-1][0]);e.preventDefault()}});
-  root.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ring.hidden)showRing(false,true);else if(!$$('hoops').hidden||!$$('juke').hidden||!$$('rooms').hidden)show(null);else if(MODE==='locker')openLocker(false)});
+  root.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ring.hidden)showRing(false,true);else if(!$$('hoops').hidden||!$$('juke').hidden||!$$('rooms').hidden||!$$('talk').hidden)show(null);else if(MODE==='locker')openLocker(false)});
   addEventListener('keyup',e=>{keys[e.key]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});document.addEventListener('visibilitychange',wake);
   new ResizeObserver(()=>{if(MODE==='room'&&VIEW==='lounge'){size();kick()}}).observe($$('stage'));
   new ResizeObserver(()=>{if(MODE==='locker'&&VIEW==='lounge')paintBig()}).observe($$('big').parentElement);
   if(document.fonts)document.fonts.ready.then(()=>{dirty=true;kick()});
   const pickSpot=()=>{for(let i=0;i<20;i++){const x=1+Math.random()*14,y=3+Math.random()*8;if(!blocked(x,y)&&!SEATS.some(s=>Math.hypot(s.x-x,s.y-y)<.8))return[x,y]}},every=(ms,f)=>setInterval(()=>{if(active())f()},ms);
   if(!calm){
-  every(7000,()=>{const q=pickSpot();if(q&&!dot.path.length)walk(dot,...q)});
+  every(7000,()=>{const q=pickSpot();if(q&&!dot.path.length&&!ORDERS.some(o=>o.state==='carry'))walk(dot,...q)});
   every(11000,()=>{const q=pickSpot();if(q&&!dog.path.length&&!(dog.love&&performance.now()-dog.love<4000))dog.path=route(dog,{x:q[0],y:q[1]})});
-  every(6500,()=>{sully.path=[{x:COUNTER.x+.7+Math.random()*5,y:1.35}];sully.then=()=>{sully.dir=1}})}
+  every(6500,()=>{if(!$$('talk').hidden)return;sully.path=[{x:COUNTER.x+.7+Math.random()*5,y:1.35}];sully.then=()=>{sully.dir=1}})}
   every(500,()=>{if(pup&&Math.hypot(pup.x-me.x,pup.y-me.y)>1.25){const q=[[.75,.2],[-.75,.2],[.2,.75],[.2,-.75]].map(o=>({x:me.x+o[0],y:me.y+o[1]})).find(q=>!blocked(q.x,q.y));if(q)pup.path=route(pup,q)}});
-  every(30000,refreshGame);
+  every(400,kitchenTick);every(30000,refreshGame);
   wear(cleanLook(g_(()=>JSON.parse(store.get('look')||'null')))||looksFor(g_(()=>deviceId())));}
 window.MatchdayLounge={
   open(host){if(!root||!host.contains(root)){me.name=myName();build(host);size()}me.name=myName();load();wake()},

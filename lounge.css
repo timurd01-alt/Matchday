@@ -36,6 +36,16 @@
 .lgRoom:first-child{grid-column:1/-1}
 .lgRoom:hover,.lgRoom[aria-pressed=true]{border-color:var(--signal);border-left-color:var(--c)}
 .lgRoom b{font:var(--fw-semibold) var(--fs-sm)/1.2 var(--sans)}.lgRoom span{color:var(--faint);font-size:var(--fs-xs)}.lgRoom span:empty{display:none}.lgRoom.live span{color:var(--signal)}
+/* talking to the bartender: a box along the bottom of the room */
+.lgTalk{position:absolute;z-index:3;left:50%;bottom:var(--gap);transform:translateX(-50%);width:min(720px,calc(100% - 24px));max-height:calc(100% - 24px);display:grid;grid-template-columns:72px minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:var(--gap);padding:14px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
+.lgTalk>canvas{width:72px;height:72px;border-radius:var(--r);background:var(--panel2);image-rendering:pixelated}
+.lgSay{display:grid;gap:4px;min-height:72px;align-content:start}.lgSay h3{margin:0;color:var(--signal);font:var(--fw-bold) var(--fs-xl)/1.1 var(--display)}
+.lgSay p{margin:0;color:var(--text);font-size:var(--fs-md);line-height:1.45}
+.lgSaid{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;min-height:0;max-height:100%;overflow:auto;padding:2px}.lgSaid .lgBtn{flex:1 0 auto}
+.lgSaid.many{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));max-height:236px}.lgSaid.many .lgBtn{padding:6px 10px}
+.lgSaid.food .lgBtn{display:grid;justify-items:center;align-content:center;gap:2px}.lgDish{width:36px;height:36px;display:block}
+.lgKeep{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--gap)}.lgKeep div{display:grid;gap:2px}.lgKeep span{color:var(--faint);font-size:var(--fs-xs)}
+.lgOrders{display:grid;gap:8px;margin:0;padding:0;list-style:none}.lgOrders li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:var(--gap);color:var(--text);font-size:var(--fs-sm)}.lgOrders span{color:var(--signal);font-size:var(--fs-xs)}
 .lgPop p{margin:0;color:var(--text);font-size:var(--fs-sm)}
 .lgRow{display:flex;gap:8px}.lgRow .lgBtn{flex:1;padding:0 8px}
 .lgMeter{position:relative;height:28px;overflow:hidden;border-radius:var(--r);background:var(--bg)}

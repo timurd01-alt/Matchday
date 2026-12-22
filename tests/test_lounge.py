@@ -162,6 +162,45 @@ class PageTests(unittest.TestCase):
         names = re.findall(r"\['(\w+)','[0-9a]{12}'\]", CLIENT[CLIENT.index("const PRESETS="):][:600])
         self.assertEqual(names, ["Regular", "Slim", "Athletic", "Buff", "Stocky", "Big", "Tall", "Short"])
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_every_room_has_its_own_talkative_bartender(self):
+        keeps = CLIENT[CLIENT.index("const KEEPS={"):CLIENT.index("/* ---------- walking")]
+        retort = CLIENT[CLIENT.index("const RETORT={"):CLIENT.index("/* ---------- talking to the bartender")]
+        rooms = re.search(r"const INSIDE=\{(.*?)\};", CLIENT, re.S).group(1)
+        script = keeps + retort + "console.log(JSON.stringify([KEEPS,RETORT]))"
+        out = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", check=True)
+        keepers, answers = json.loads(out.stdout)
+        self.assertEqual(sorted(keepers), sorted(re.findall(r"^ '(.*?)':", rooms, re.M)))
+        self.assertEqual(sorted(keepers), sorted(answers))
+        lists = client_lists()
+        names, lines = set(), []
+        for room, (name, look, plate, drink, hello, why, others) in keepers.items():
+            names.add(name)
+            for key, value in look.items():
+                if key != "kit":
+                    self.assertIn(value, lists[key], (room, key))
+            self.assertIn(" " + plate[1] + "(g,a,b)", CLIENT, plate)
+            self.assertGreaterEqual(len(hello), 3)
+            self.assertGreaterEqual(len(why), 3)
+            self.assertGreaterEqual(len(others), 2)
+            self.assertEqual(len(answers[room]), 3)
+            lines += hello + why + others + answers[room]
+        self.assertEqual(len(names), len(keepers))
+        self.assertEqual(len(lines), len(set(lines)))
+        # A bartender's own lines are talk. Records and years come from the site's history files.
+        for line in lines:
+            self.assertNotRegex(line, r"\b(19|20)\d\d\b")
+            self.assertNotRegex(line.lower(), r"\b(bet|odds|spread|wager|beer|whiskey|wine)\b")
+
+    def test_bartender_facts_come_from_the_team_history_files(self):
+        self.assertIn("fetch(`team_history_${k}.json`", CLIENT)
+        block = CLIENT[CLIENT.index("function factsOf(n){"):CLIENT.index("const ASKED=")]
+        self.assertNotRegex(block.replace("1939", "").replace("2025", ""), r"\b(19|20)\d\d\b")
+
+    def test_food_is_ordered_served_and_cleared(self):
+        for part in ('data-lg="talk"', 'data-lg="bite"', "['order','Order food']", "every(400,kitchenTick)", "if(p===me)clearSeat();"):
+            self.assertIn(part, CLIENT)
+
     def test_the_creator_has_a_cancel_beside_save(self):
         self.assertRegex(CLIENT, r'data-lg="lback">Cancel</button><button[^>]*data-lg="lsave">')
         self.assertIn("$$('lback').addEventListener('click',()=>openLocker(false)", CLIENT)
