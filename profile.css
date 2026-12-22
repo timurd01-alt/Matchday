@@ -907,10 +907,33 @@ button.profBadge{font:inherit;cursor:pointer}
   .profCard .profPlateHole b{font-size:var(--fs-2xl)}
   .profCard .profPlateYear{font-size:var(--fs-2xl)}
 }
-/* Phones: the plate has the row to itself, so its stars go to the far end. */
+/* Phones (owner, 2026-12-22: "still awful design"): a big picture with the name
+   beside it, then the big line on the left and the plate on the right. Floats,
+   so the stamps and bio use the full width under the picture. */
 @media (max-width:600px){
-  .profCard .profPlateText{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px 12px}
-  .profCard .profPlateStars{margin-top:0}
+  .profCard{display:flow-root}
+  .profCard .profAv{--av:clamp(118px,35vw,150px);padding:4px;border-radius:12px;float:left;margin-right:16px}
+  .profCard .profStamps{clear:left;padding-top:14px;margin:0}
+  .profCard .profBio{clear:left;padding-top:10px;margin:0}
+  .profPrivate .profBio{clear:none}
+  .profCard .profLevelBox{clear:both;padding-top:16px}
+  .profCard[data-mark] .profLevelBox{float:right;margin-left:14px}
+  .profCard[data-mark]::after{display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:80px;margin-top:16px;clear:left;font-size:clamp(1.6rem,8vw,2.4rem)}
+  .profCard.longMark::after{font-size:clamp(1.15rem,5vw,1.9rem)}
+  .profCard .profPlateIn{padding:10px 12px;gap:10px}
+  .profCard .profPlateMark{width:54px;height:54px}
+  .profCard .profPlateHole{width:43px;height:43px}
+  .profCard .profPlateHole b{font-size:var(--fs-2xl)}
+  .profCard .profPlateYear{font-size:var(--fs-2xl)}
+}
+/* No room for the line beside the plate: each takes the full width. */
+@media (max-width:380px){
+  .profCard[data-mark] .profLevelBox{float:none;margin-left:0}
+  .profCard[data-mark]::after{clear:both;min-height:0;font-size:1.7rem}
+}
+@media (max-width:480px){
+  .profCard.longWord .profLevelBox{float:none;margin-left:0}
+  .profCard.longWord::after{clear:both;min-height:0;font-size:1.7rem}
 }
 
 /* Player cards (owner, 2026-12-22: "a bit plain", and the team name was cut):

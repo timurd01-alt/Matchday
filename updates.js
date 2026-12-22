@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224H",
+  "tag": "Improved",
+  "title": "A better profile card on phones",
+  "items": [
+   "Your picture is much bigger on a phone, with your name, team and location beside it.",
+   "Your card line and your level now share one row, with the level on the right."
+  ]
+ },
+ {
   "date": "Build 1224G",
   "tag": "Improved",
   "title": "Player cards with team color",
