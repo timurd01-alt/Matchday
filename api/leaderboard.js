@@ -1185,7 +1185,7 @@ async function moderate(db, body, listOnly) {
       await dropPicture(db, pid);
       await db.query("UPDATE profiles SET picture_blocked=true WHERE public_id=$1", [pid]);
     } else if (act === "clear-bio") {
-      await db.query("UPDATE profiles SET bio=NULL WHERE public_id=$1", [pid]);
+      await db.query("UPDATE profiles SET bio=NULL, card_line=NULL WHERE public_id=$1", [pid]);
     } else {
       return { status: 400, payload: { ok: false, error: "unknown act" } };
     }
@@ -1304,6 +1304,10 @@ async function editProfile(db, body) {
   if (parsed.fields.bio !== undefined && (parsed.fields.bio || null) !== (current.bio || null)
       && !await consumeLimit(db, `bio:${opaqueKey(owner.ownerId)}`, 86400000, 10)) {
     return { status: 429, payload: { ok: false, field: "bio", error: "That's a lot of new descriptions today. Try again tomorrow." } };
+  }
+  if (parsed.fields.card_line !== undefined && (parsed.fields.card_line || null) !== (current.card_line || null)
+      && !await consumeLimit(db, `cardline:${opaqueKey(owner.ownerId)}`, 86400000, 10)) {
+    return { status: 429, payload: { ok: false, field: "cardLine", error: "That's a lot of new card lines today. Try again tomorrow." } };
   }
   // A locked reward cannot be chosen; one already worn stays (it was earned
   // or chosen before the rule existed).

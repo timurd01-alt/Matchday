@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223J",
+  "tag": "New",
+  "title": "Write your own line on your card",
+  "items": [
+   "Edit profile has a new box for the big line on your card. Write anything up to 30 characters; leave it empty to show your team's name.",
+   "The Roadmap is up to date, with a list of what was recently added."
+  ]
+ },
+ {
   "date": "Build 1223I",
   "tag": "Search",
   "title": "Shorter game titles in search results",

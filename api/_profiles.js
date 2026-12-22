@@ -14,7 +14,7 @@
 // leaves the server.
 
 import crypto from "node:crypto";
-import { checkName, nameKey, isOffensive, NAME_MAX, checkBio, BIO_MAX } from "./_names.js";
+import { checkName, nameKey, isOffensive, NAME_MAX, checkBio, BIO_MAX, checkCardLine, CARD_LINE_MAX } from "./_names.js";
 import { debateRecordFor } from "./_debates.js";
 
 export const AVATARS = [
@@ -203,6 +203,7 @@ export async function ensureProfileSchema(db) {
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS potw VARCHAR(80)");
   // Descriptions and pictures (Build 1216J).
   await db.query(`ALTER TABLE profiles ADD COLUMN IF NOT EXISTS bio VARCHAR(${BIO_MAX})`);
+  await db.query(`ALTER TABLE profiles ADD COLUMN IF NOT EXISTS card_line VARCHAR(${CARD_LINE_MAX})`);
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS picture_blocked BOOLEAN NOT NULL DEFAULT false");
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS home_country VARCHAR(2)");
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS home_region VARCHAR(2)");
@@ -400,6 +401,11 @@ export function parseProfileEdit(body) {
     if (!bio.ok) return { ok: false, field: "bio", error: bio.reason };
     fields.bio = bio.bio || null;
   }
+  if (body?.cardLine !== undefined) {
+    const card = checkCardLine(body.cardLine);
+    if (!card.ok) return { ok: false, field: "cardLine", error: card.reason };
+    fields.card_line = card.line || null;
+  }
   const rawName = String(body?.name ?? "").trim();
   if (rawName) {
     const check = checkName(rawName);
@@ -457,7 +463,8 @@ export async function saveProfile(db, ownerId, fields) {
          home_region=CASE WHEN $24::boolean THEN $26 ELSE home_region END,
          fan_since=CASE WHEN $27::boolean THEN $28::smallint ELSE fan_since END,
          memories=CASE WHEN $29::boolean THEN $30 ELSE memories END,
-         is_private=COALESCE($31::boolean, is_private)
+         is_private=COALESCE($31::boolean, is_private),
+         card_line=CASE WHEN $32::boolean THEN $33 ELSE card_line END
        WHERE owner_id=$1 RETURNING *`,
       [ownerId, fields.display_name, fields.name_key, fields.avatar, fields.frame, fields.backdrop,
         fields.tagline, fields.favorite_team, fields.showcases.join(","), Date.now(),
@@ -470,7 +477,8 @@ export async function saveProfile(db, ownerId, fields) {
         fields.home_country !== undefined, fields.home_country ?? null, fields.home_region ?? null,
         fields.fan_since !== undefined, fields.fan_since ?? null,
         fields.memories !== undefined, fields.memories || null,
-        fields.is_private ?? null]
+        fields.is_private ?? null,
+        fields.card_line !== undefined, fields.card_line ?? null]
     );
     return row.rows[0] ? { ok: true, profile: row.rows[0] } : { ok: false, error: "Profile not found." };
   } catch (error) {
@@ -1078,6 +1086,7 @@ export function publicProfile(profile, handle, stats, picture = null, own = fals
     topTeams: profile.top_teams ? parseTopTeams(profile.top_teams) || [] : [],
     potw: profile.potw || null,
     bio: profile.bio || "",
+    cardLine: profile.card_line || "",
     homeCountry: profile.home_country || null,
     homeRegion: profile.home_region || null,
     picture: showPicture ? Number(picture.version) : null,

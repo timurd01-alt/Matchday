@@ -135,7 +135,7 @@ class FanCardTests(unittest.TestCase):
 
     def test_fan_card_text_is_escaped(self):
         for snippet in ("${esc(homeShort(p.team))} Fan", "esc(String(p.fanSince))", "${esc(PROFILE_TAGLINES[id])}",
-                        'data-mark="${esc(p.team)}"', "${esc(x.away)} at ${esc(x.home)}"):
+                        'data-mark="${esc(p.cardLine||p.team)}"', "${esc(x.away)} at ${esc(x.home)}"):
             self.assertIn(snippet, CLIENT)
 
 
@@ -530,6 +530,13 @@ assert.equal(p.publicProfile(row,'h',null,waiting,true).picture,5);
 assert.equal(p.publicProfile(row,'h',null,{status:'approved',version:7}).picture,7);
 assert.equal(p.parseProfileEdit({bio:'dm me @x'}).field,'bio');
 assert.equal(p.parseProfileEdit({}).fields.bio,undefined);
+// The card line (1223J) meets the same checks, and empty clears it.
+assert.equal(p.parseProfileEdit({cardLine:' Go  Green '}).fields.card_line,'Go Green');
+assert.equal(p.parseProfileEdit({cardLine:''}).fields.card_line,null);
+assert.equal(p.parseProfileEdit({}).fields.card_line,undefined);
+assert.equal(p.parseProfileEdit({cardLine:'visit spam.com'}).field,'cardLine');
+assert.equal(p.parseProfileEdit({cardLine:'x'.repeat(31)}).field,'cardLine');
+assert.equal(p.publicProfile({...row,card_line:'Go Green'},'Bo').cardLine,'Go Green');
 """
         path = ROOT / "tests" / "_pictures_check.mjs"
         path.write_text(script, encoding="utf-8")

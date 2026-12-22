@@ -180,6 +180,17 @@ function bioWords(bio) {
   return out;
 }
 
+// The big line on a fan card (Build 1223J): the player's own words in place of
+// their team's name. Same checks as a description, only shorter.
+export const CARD_LINE_MAX = 30;
+export function checkCardLine(raw) {
+  const line = tidyBio(raw);
+  if (line.length > CARD_LINE_MAX) return { ok: false, reason: `The card line is up to ${CARD_LINE_MAX} characters.` };
+  const seen = checkBio(line);
+  if (!seen.ok) return { ok: false, reason: seen.reason.replace("That description", "That line") };
+  return { ok: true, line };
+}
+
 // Returns { ok: true, bio } (bio "" clears it) or { ok: false, reason }.
 export function checkBio(raw) {
   const bio = tidyBio(raw);

@@ -505,7 +505,7 @@ button.profBadge{font:inherit;cursor:pointer}
   background:linear-gradient(110deg,color-mix(in srgb,var(--card,#b4d62c) 95%,#fff 5%),color-mix(in srgb,var(--card,#b4d62c) 45%,transparent) 48%,rgba(12,17,24,.92) 74%)}
 /* The team's name stands in the open space of the card, whole and readable
    (1223H; it used to run under the level box and off the edges). */
-.profCard[data-mark]::after{content:attr(data-mark);order:1;justify-self:stretch;font:var(--fw-bold) clamp(2.4rem,3.6vw,4.2rem)/1 var(--display);text-transform:uppercase;text-align:center;text-wrap:balance;color:rgba(255,255,255,.45);pointer-events:none}
+.profCard[data-mark]::after{content:attr(data-mark);order:1;justify-self:stretch;font:var(--fw-bold) clamp(2.4rem,3.6vw,4.2rem)/1 var(--display);text-transform:uppercase;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:rgba(255,255,255,.45);pointer-events:none}
 .profCard .profLevelBox{order:2}
 .profCard>*{position:relative;z-index:1}
 .profCard .profWho{padding-top:0}
