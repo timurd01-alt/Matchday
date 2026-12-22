@@ -328,7 +328,7 @@ function bigGame(now=Date.now()){
 }
 const gameWhen=x=>x.state==='LIVE'?String(x.clock||'Live'):x.state==='FINAL'?spotDay(new Date(x.at).toISOString()):x.state==='IN PLAY'?'Started '+spotWhen(new Date(x.at).toISOString()).replace(/^\w+,? /,''):spotWhen(new Date(x.at).toISOString());
 function screen(g){
- onRight(g,.9,146,g=>{rr(g,-4,-4,226,112,4,"#05070a");rr(g,0,0,218,104,2,"#0c1118");
+ onRight(g,.32,146,g=>{g.scale(.84,.84);rr(g,-4,-4,226,112,4,"#05070a");rr(g,0,0,218,104,2,"#0c1118");
   if(!GAME){txt(g,"MATCHDAY",109,54,D(34),"#defa10","center");txt(g,"The next slate goes up here",109,76,S(11),"#94a0b0","center");return}
   const x=GAME,over=x.state==='FINAL',num=x.hs!=null,a=teamCols(x.away)||HOUSE,h=teamCols(x.home)||HOUSE;
   g.fillStyle=a[0];g.fillRect(0,18,109,56);g.fillStyle=h[0];g.fillRect(109,18,109,56);g.fillStyle="#0c1118";g.fillRect(108.2,18,1.6,56);
@@ -338,6 +338,22 @@ function screen(g){
   if(!x.pick){txt(g,"IN PLAY NOW",8,93,D(15),"#e7edf4");return}
   fit(g,over?(x.hit?"THE MODEL CALLED IT":"THE MODEL MISSED"):"MODEL: "+school(x.pick).toUpperCase(),8,93,150,15,over?(x.hit?"#2bb366":"#94a0b0"):"#e7edf4");txt(g,Math.round(x.pct)+"%",210,94,D(18),"#2bb366","right")})}
 
+/* the small TV beside it: past results, one at a time */
+const TV={x:6.42,z:134,w:68,h:62};
+let PAST=[],PANE='game';
+// Finals of the sport the site is on: the newest day first, ranked teams first.
+function pastResults(){
+  const day=x=>new Date(x.at).toDateString(),poll=n=>g_(()=>gamePollRank(n))?1:0;
+  const all=(g_(()=>DATA.matches)||[]).map(m=>{const L=liveScore(m);
+    return L?.final?{m,at:kickMs(m),hs:Number(L.home),as:Number(L.away)}:hasFinalScore(m)?{m,at:kickMs(m),hs:Number(m.score.home),as:Number(m.score.away)}:null}).filter(Boolean).sort((a,b)=>b.at-a.at).slice(0,60);
+  return all.map(x=>({...x,home:x.m.home.name,away:x.m.away.name,w:poll(x.m.home.name)+poll(x.m.away.name)}))
+    .sort((a,b)=>day(a)===day(b)?b.w-a.w||b.at-a.at:b.at-a.at).slice(0,8).map(({m,w,...x})=>x);
+}
+function smallTv(g,now){
+ onRight(g,TV.x,TV.z,g=>{rr(g,-3,-3,TV.w+6,TV.h+6,3,"#05070a");rr(g,0,0,TV.w,TV.h,2,"#0c1118");
+  const x=PAST[calm?0:Math.floor(now/5000)%(PAST.length||1)];txt(g,x?"FINAL":"RESULTS",5,11,M(8),"#94a0b0");if(!x)return;
+  [[x.away,x.as,x.hs],[x.home,x.hs,x.as]].forEach(([n,s,o],i)=>{const y=16+i*22,c=teamCols(n)||HOUSE;g.fillStyle=c[0];g.fillRect(0,y,TV.w,21);
+   fit(g,teamColors(n)?.abbr||n.toUpperCase(),5,y+15.5,30,14,c[1]);g.globalAlpha=s<o?.75:1;txt(g,String(s),TV.w-5,y+16,D(17),c[1],"right");g.globalAlpha=1})})}
 /* ---------- things with depth ---------- */
 const stool=(g,s)=>{const[x,y]=iso(s.x,s.y),h=s.bar?22:14;g.fillStyle="#0005";g.beginPath();g.ellipse(x,y+1,11,5.5,0,0,7);g.fill();g.fillStyle="#15100d";g.fillRect(x-2,y-h,4,h);g.fillStyle=mix(ROOM.seat,-.35);g.beginPath();g.ellipse(x,y-h+2,11,5.5,0,0,7);g.fill();g.fillStyle=hover===s&&!s.by?"#defa10":ROOM.seat;g.beginPath();g.ellipse(x,y-h,11,5.5,0,0,7);g.fill()};
 function table(g,t){box(g,t.x+.95,t.y+.35,.5,.4,0,22,"#1a120d","#1a120d","#120c08");box(g,t.x,t.y,TWID,TDEP,22,5,"#8a5a34","#5c3a20","#472b17");
@@ -439,7 +455,9 @@ function person(g,p,now){
  const c=sprite(p,back,flip,sit,step,e,!e&&(now+p.ph*900)%4200<170);
  g.drawImage(c,sx-SW*PX/2,sy-lift-hop-(step%2?1.6:0)-41*PX,SW*PX,SH*PX)}
 // The room has no ceiling, so its light comes from a candle on each table.
-function candle(g,t,now){const[x,y]=iso(t.x+1.62,t.y+.3,27),f=calm?0:Math.sin(now/170+t.x*9)*.5;glow(g,x,y-7,26,MOODS[mood],.5);rr(g,x-3.5,y-9,7,9,1.5,"#f6dfb3aa");rr(g,x-2,y-5,4,5,1,"#fff3d6");g.fillStyle="#ffb64a";g.beginPath();g.ellipse(x,y-8+f*.4,1.6,3+f*.5,0,0,7);g.fill()}
+const SHINE=new Map();
+function shine(){let c=SHINE.get(mood);if(!c){c=document.createElement("canvas");c.width=c.height=104;const q=c.getContext("2d");q.scale(2,2);glow(q,26,26,26,MOODS[mood],.5);SHINE.set(mood,c)}return c}
+function candle(g,t,now){const[x,y]=iso(t.x+1.62,t.y+.3,27),f=calm?0:Math.sin(now/170+t.x*9)*.5;g.globalCompositeOperation="lighter";g.drawImage(shine(),x-26,y-33,52,52);g.globalCompositeOperation="source-over";rr(g,x-3.5,y-9,7,9,1.5,"#f6dfb3aa");rr(g,x-2,y-5,4,5,1,"#fff3d6");g.fillStyle="#ffb64a";g.beginPath();g.ellipse(x,y-8+f*.4,1.6,3+f*.5,0,0,7);g.fill()}
 /* ---------- Blitz, the house dog ---------- */
 const DOGTOP=["............dd....","...........dbbbb..","b..........dbebbb.","bb.........dbbbbwn",".b.........rbwww..",".bbbbbbbbbbbrw....","..bbbbbbbbbbbw....","..bbbbbbbbbbww....","..bbwwwwwwbbb....."],DOGLEG=[["..bb......bb......","..bb......bb......","..ww......ww......"],["...bb....bb.......","....bb..bb........","....ww..ww........"]];
 const DK={b:"#c98a4b",d:"#7a4a26",w:"#f6ead6",e:"#241c2c",n:"#241c2c",r:"#defa10"};
@@ -463,19 +481,31 @@ function jukeLive(g,b,now){const X=b.x+b.w;for(let i=0;i<6;i++){const h=3+(calm?
 /* ---------- names over heads ---------- */
 const dayName=day=>{const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());if(day===today)return 'today';
   const d=new Date(day+'T12:00:00Z'),ago=(Date.parse(today+'T12:00:00Z')-d)/86400e3;return ago<=1?'yesterday':ago<7?d.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'}):d.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
+// A name never covers another fan or another name: it sits over the head, or
+// under the feet or to a side when that spot is taken. Your fan and your name
+// always win; a name in your way fades until you have passed.
 let placed=[];
-function nameTag(g,p){
- const k=Math.max(1,.9/sc),[sx,sy0]=iso(p.x,p.y),top=sy0-(p.seat?(p.seat.bar?66:58):53),f=S(11*k,600);
- const two=p.day?'here '+dayName(p.day):'';g.font=f;let w=g.measureText(p.name).width;if(two){g.font=S(10*k);w=Math.max(w,g.measureText(two).width)}w+=12*k;
- const h=(two?29:16)*k,x=Math.max(4,Math.min(W-w-4,sx-w/2));let y=top-h+1;
- for(let i=0,hit;i<6&&(hit=placed.find(b=>x<b.x+b.w+3&&x+w+3>b.x&&y<b.y+b.h+3&&y+h+3>b.y));i++)y=hit.y-h-4;placed.push({x,y,w,h});
- rr(g,x,y,w,h,4,"#070a0fd9");txt(g,p.name,x+w/2,y+12*k,f,p===me?"#defa10":"#e7edf4","center");if(two)txt(g,two,x+w/2,y+24*k,S(10*k),"#94a0b0","center")}
+const hits=(a,b)=>a.x<b.x+b.w+3&&a.x+a.w+3>b.x&&a.y<b.y+b.h+3&&a.y+a.h+3>b.y;
+const bodyBox=p=>{const[x,y]=iso(p.x,p.y),up=p.seat?(p.seat.bar?15:p.seat.sofa?6:7):0;return {x:x-11,y:y-up-50,w:22,h:50}};
+function nameTag(g,p,mine){
+ const k=Math.max(1,.9/sc),b=bodyBox(p),two=p.day?'here '+dayName(p.day):'',f=S(11*k,600);
+ g.font=f;let w=g.measureText(p.name).width;if(two){g.font=S(10*k);w=Math.max(w,g.measureText(two).width)}w+=12*k;
+ const h=(two?29:16)*k,cx=b.x+b.w/2,at=(x,y)=>({x:Math.max(4,Math.min(W-w-4,x)),y,w,h}),over=at(cx-w/2,b.y-h-2);
+ const t=p===me?over:[over,at(cx-w/2,b.y+b.h+12),at(b.x+b.w+6,b.y+4),at(b.x-w-6,b.y+4)].find(t=>!placed.some(q=>hits(t,q))&&!regulars.some(q=>q!==p&&hits(t,bodyBox(q))));
+ if(!t)return null;placed.push(t);if(mine&&mine.some(q=>q&&hits(t,q)))g.globalAlpha=.25;
+ rr(g,t.x,t.y,w,h,4,"#070a0fd9");txt(g,p.name,t.x+w/2,t.y+12*k,f,p===me?"#defa10":"#e7edf4","center");if(two)txt(g,two,t.x+w/2,t.y+24*k,S(10*k),"#94a0b0","center");g.globalAlpha=1;return t}
 /* ---------- frame ---------- */
 let cv,g,bg,sc=1,dpr=1,vw=0,vh=0,cx=0,cy=0,hover=null,dirty=true;
 function size(){const r=$$('stage').getBoundingClientRect();if(!r.width||!r.height)return;vw=r.width;vh=r.height;dpr=Math.min(window.devicePixelRatio||1,1.25);cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
  sc=Math.min(1.7,Math.max(Math.min(vw/W,vh/H),.8));MX=Math.max(0,(vw/sc-W)/2)+4;MY=Math.max(0,(vh/sc-H)/2)+4;dirty=true}
 function camera(){const p=iso(me.x,me.y),w=W*sc,h=H*sc;cx=w<=vw?(vw-w)/2:Math.max(vw-w,Math.min(0,vw/2-p[0]*sc));cy=h<=vh?(vh-h)/2:Math.max(vh-h,Math.min(0,vh/2-p[1]*sc));cx=Math.round(cx*dpr)/dpr;cy=Math.round(cy*dpr)/dpr}
-function depth(p){if(p.seat&&p.seat.sofa)return COUCH.x+COUCH.y+(COUCH.w+COUCH.d)/2+.02+p.x*.0001;let k=p.x+p.y;SOLID.forEach(b=>{const c=b.x+b.y+(b.w+b.d)/2;if(p.x<b.x-1.5||p.x>b.x+b.w+1.5||p.y<b.y-1.5||p.y>b.y+b.d+1.5)return;k=p.x>=b.x+b.w||p.y>=b.y+b.d?Math.max(k,c+.01):Math.min(k,c-.01)});return k}
+// Whoever stands nearer to you is drawn in front, everywhere in the room: past
+// a piece's right or front edge is in front of it, otherwise behind it.
+const ahead=(p,b)=>{const x=p.x>=b.x+b.w,y=p.y>=b.y+b.d;return x&&p.y<b.y||y&&p.x<b.x?0:x||y?1:-1};
+function depth(p){
+  if(p.seat&&p.seat.sofa)return COUCH.x+COUCH.y+(COUCH.w+COUCH.d)/2+.02+p.x*.0001;
+  const k=p.x+p.y;let lo=-99,hi=99;SOLID.forEach(b=>{const s=ahead(p,b),c=b.x+b.y+(b.w+b.d)/2;if(s>0)lo=Math.max(lo,c);if(s<0)hi=Math.min(hi,c)});
+  return k<=lo?lo+.001+k*.0002:k>=hi?hi-.01+k*.0002:k}
 const PC=new Map();
 /* each piece of furniture is painted once and reused, so a frame stays cheap */
 function furn(g,b,now){let c=PC.get(b);const k=sc*dpr;if(!c){const l=Math.floor((iso(b.x,b.y+b.d)[0]-22)*k)/k,t=Math.floor((iso(b.x,b.y,b.top||b.h||30)[1]-26)*k)/k,rt=iso(b.x+b.w,b.y)[0]+22,bt=iso(b.x+b.w,b.y+b.d)[1]+20,v=document.createElement("canvas");v.width=Math.ceil((rt-l)*k);v.height=Math.ceil((bt-t)*k);const q=v.getContext("2d");q.setTransform(k,0,0,k,-l*k,-t*k);shade(q,b);b.draw(q,b);c={v,l,t,w:v.width/k,h:v.height/k};PC.set(b,c)}g.drawImage(c.v,c.l,c.t,c.w,c.h);if(b.live)b.live(g,b,now)}
@@ -483,18 +513,19 @@ const pets=()=>[...regulars.filter(p=>p.pal).map(p=>p.pal),...(pup?[pup]:[])];
 function draw(now){
  if(dirty){dirty=false;PC.clear();const k=sc*dpr;bg.width=Math.ceil((W+2*MX)*k);bg.height=Math.ceil((H+2*MY)*k);const b=bg.getContext("2d");b.setTransform(k,0,0,k,MX*k,MY*k);still(b)}
  camera();g.setTransform(1,0,0,1,0,0);g.fillStyle="#070a0f";g.fillRect(0,0,cv.width,cv.height);g.drawImage(bg,Math.round((cx-MX*sc)*dpr),Math.round((cy-MY*sc)*dpr));g.setTransform(sc*dpr,0,0,sc*dpr,cx*dpr,cy*dpr);
- screen(g);bulbs(g,now);
+ screen(g);smallTv(g,now);bulbs(g,now);
  const o=[];SOLID.forEach(b=>o.push([b.x+b.y+(b.w+b.d)/2,()=>furn(g,b,now)]));[dog,...pets()].forEach(d=>o.push([depth(d),()=>drawDog(g,now,d)]));
  SEATS.forEach(s=>s.sofa||o.push([depth(s)-.005,()=>stool(g,s)]));people.forEach(p=>o.push([depth(p),()=>person(g,p,now)]));o.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
  flying(g,now);stroll(g,now);
- placed=[];[me,...regulars].forEach(p=>nameTag(g,p));
+ placed=[];const mb=bodyBox(me),mk=Math.max(1,.9/sc);g.font=S(11*mk,600);const mw=g.measureText(me.name).width+12*mk,mine=[mb,{x:mb.x+11-mw/2,y:mb.y-16*mk-2,w:mw,h:16*mk}];
+ regulars.forEach(p=>nameTag(g,p,mine));nameTag(g,me);
  if(dog.love&&now-dog.love<2600){const q=iso(dog.x,dog.y);icon(g,q[0],q[1]-24,"heart")}
  if(ring&&!ring.hidden)placeRing()}
 let last=0,ran=0,looping=false;
 function busy(now){return me.path.length||me.em&&now-me.em.t<1800||now-shot<1500||Object.values(keys).some(Boolean)}
-/* 30 frames a second while you move, 15 otherwise, and none at all while
+/* 60 frames a second while you move, 30 otherwise, and none at all while
    another page, the locker room or another browser tab is in front */
-function loop(now){if(!active()){looping=false;return}requestAnimationFrame(loop);if(now-ran<(busy(now)?32:66))return;const dt=Math.min(.13,(now-last)/1000);last=ran=now;move(dt);draw(now)}
+function loop(now){if(!active()){looping=false;return}requestAnimationFrame(loop);if(now-ran<(busy(now)?14:31))return;const dt=Math.min(.13,(now-last)/1000);last=ran=now;move(dt);draw(now)}
 const kick=()=>{ran=0};
 function wake(){if(root&&!looping&&active()){looping=true;ran=0;last=performance.now();requestAnimationFrame(loop)}}
 /* ---------- emotes: a small ring around your fan, or keys 1 to 5 ---------- */
@@ -517,8 +548,16 @@ function tell(t){const s=$$('status');if(s)s.textContent=t}
 const label=t=>el('h3','lgLabel',t);
 function avatar(p){const c=el('canvas','lgFace');c.width=c.height=80;c.setAttribute('aria-hidden','true');c.getContext('2d').drawImage(sprite(p,false,false,false,0,'',false),8*CELL,8*CELL,20*CELL,20*CELL,0,0,80,80);return c}
 function fanRow(p){const r=el('li','lgFan');r.append(avatar(p));const n=p.pid?btn('lgName',p.name,()=>openProfile(p.pid)):el('b','lgName',p.name);r.append(n,el('small','',p.day?dayName(p.day).replace(/^./,c=>c.toUpperCase()):p.me?'You':''));return r}
+function showPane(k){PANE=k;drawSide();root.querySelector(`[data-pane="${k}"]`)?.focus()}
+function pastCard(box){
+  if(!PAST.length){box.append(el('p','lgText','No results yet.'));return box}
+  const list=el('ul','lgPast');PAST.forEach(x=>{const r=el('li');r.append(el('small','',spotDay(new Date(x.at).toISOString())));
+    [[x.away,x.as,x.hs],[x.home,x.hs,x.as]].forEach(([n,s,o])=>{const t=el('div','lgPastRow'+(s<o?' lost':''));t.append(el('b','',n),el('span','',String(s)));r.append(t)});list.append(r)});
+  box.append(list,btn('lgBtn wide','All results',()=>setView('results')));return box}
 function gameCard(){
-  const box=el('section','lgBlock');box.append(label('On the big screen'));
+  const box=el('section','lgBlock'),tabs=el('div','lgPanes');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','What the TVs show');
+  [['game',GAME?.state==='LIVE'?'Live score':'Big screen'],['past','Past results']].forEach(([k,n])=>{const b=btn('lgPane',n,()=>showPane(k));b.dataset.pane=k;b.setAttribute('aria-pressed',String(PANE===k));tabs.append(b)});
+  box.append(tabs);if(PANE==='past')return pastCard(box);
   if(!GAME){box.append(el('p','lgText','The next slate goes up here.'));return box}
   const x=GAME,over=x.state==='FINAL',ranks=ranksOf(x.sport),row=(name,score)=>{const r=el('div','lgTeam');const c=teamCols(name)||HOUSE,d=el('i','lgChip',teamColors(name)?.abbr||school(name).slice(0,3).toUpperCase());d.style.background=c[0];d.style.color=c[1];const b=el('b','',(ranks.get(name)<=25?'#'+ranks.get(name)+' ':'')+school(name));r.append(d,b,el('span','',score!=null?String(score):name===x.pick?Math.round(x.pct)+'%':''));return r};
   const head=el('p','lgWhen',over?'Final, '+gameWhen(x):x.state==='LIVE'?'Live, '+gameWhen(x):gameWhen(x));
@@ -575,9 +614,10 @@ function seatRegulars(list){
   people=[sully,dot,...regulars,me]}
 let loadedAt=0;
 // Called on a timer, and by paintLiveScores() whenever the live board changes.
-function refreshGame(){const x=bigGame(),was=GAME;if(JSON.stringify(x)===JSON.stringify(was))return;GAME=x;redress();kick();if(!root)return;if(!zone||zone==='couch'||zone==='bar')drawSide();if(x&&was&&x.home===was.home&&x.hs!=null&&(x.hs!==was.hs||x.as!==was.as))act('Cheer',sully)}
+function refreshGame(){const p=pastResults();if(JSON.stringify(p)!==JSON.stringify(PAST)){PAST=p;kick();if(root&&PANE==='past'&&$$('panel').querySelector('.lgPast'))drawSide()}
+  const x=bigGame(),was=GAME;if(JSON.stringify(x)===JSON.stringify(was))return;GAME=x;redress();kick();if(!root)return;if(!zone||zone==='couch'||zone==='bar')drawSide();if(x&&was&&x.home===was.home&&x.hs!=null&&(x.hs!==was.hs||x.as!==was.as))act('Cheer',sully)}
 async function load(){
-  GAME=bigGame();redress();
+  GAME=bigGame();PAST=pastResults();redress();
   if(!LEADERBOARD_URL||Date.now()-loadedAt<60000){drawSide();return}loadedAt=Date.now();
   const again=()=>{dirty=true;drawSide();kick()};
   talkLoad();const t0=Date.now(),wait=setInterval(()=>{const c=talkComp();if((TALK_TOPICS[c]!==undefined&&TALK_TOPICS[c]!==null&&TALK_MINE[c])||Date.now()-t0>15000){clearInterval(wait);again()}},250);
@@ -648,7 +688,8 @@ function shoot(){if(!live)return newGame();const x=mpos(performance.now()),hit=x
 /* ---------- pointer and keys ---------- */
 function spot(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-cx)/sc,y=(e.clientY-r.top-cy)/sc;let s=null,bd=17;SEATS.forEach(q=>{const[a,b]=iso(q.x,q.y,q.bar?22:14),d=Math.hypot(a-x,b-y);if(d<bd){bd=d;s=q}});const u=(x-OX)/TW,v=(y-OY)/TH;return{s,sx:x,sy:y,x:(u+v)/2,y:(v-u)/2}}
 const inBox=(p,b,h)=>{const[a,c]=iso(b.x+b.w/2,b.y+b.d/2,h/2);return Math.abs(p.sx-a)<34&&Math.abs(p.sy-c)<h/2+16};
-function click(e){if(!ring.hidden)return showRing(false);const p=spot(e);if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(p.s&&p.s.by&&p.s.by.pid)return openProfile(p.s.by.pid);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(inBox(p,JUKE,62))return go('juke');if(inBox(p,HOOP,70))return go('hoops');show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
+const onTv=p=>{const[a,b]=iso(TV.x,0,TV.z),x=p.sx-a,y=p.sy-b-x*.5;return x>-3&&x<TV.w+3&&y>-3&&y<TV.h+3};
+function click(e){if(!ring.hidden)return showRing(false);const p=spot(e);if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(p.s&&p.s.by&&p.s.by.pid)return openProfile(p.s.by.pid);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(onTv(p)){if(zone&&zone!=='couch'&&zone!=='bar')standUp();return showPane('past')}if(inBox(p,JUKE,62))return go('juke');if(inBox(p,HOOP,70))return go('hoops');show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
 function build(host){
   host.innerHTML=`<div class="lg"><h2 class="srOnly">Lounge</h2>
 <div class="lgStage" data-lg="stage"><canvas data-lg="c" tabindex="0" role="application" aria-label="The Lounge. Arrow keys walk, keys 1 to 5 are emotes. Every spot is also a button in the side panel."></canvas>

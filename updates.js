@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222Q",
+  "tag": "New",
+  "title": "Past results on a second TV",
+  "items": [
+   "The Lounge has a small TV beside the big screen that plays past results while the live game is on.",
+   "Click it, or open Past results in the side panel, for the latest finals.",
+   "Walking is smoother: the room now draws twice as many frames.",
+   "Clearer overlaps: whoever is nearer is always in front, and a name never covers another fan."
+  ]
+ },
+ {
   "date": "Build 1222P",
   "tag": "Fix",
   "title": "Picks that contradict themselves stay off the site",

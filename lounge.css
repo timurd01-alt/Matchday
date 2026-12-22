@@ -32,6 +32,15 @@
 .lgLabel{margin:0;color:var(--signal);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .lgWhen,.lgText,.lgErr{margin:0;color:var(--text);font-size:var(--fs-sm);line-height:1.45}
 .lgWhen{display:flex;justify-content:space-between;gap:12px;color:var(--faint)}.lgLeague{color:var(--text)}.lgErr{color:var(--loss)}
+.lgPanes{display:flex;gap:16px;border-bottom:1px solid var(--line)}
+.lgPane{min-height:32px;margin-bottom:-1px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--faint);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.lgPane:hover{color:var(--text)}.lgPane[aria-pressed=true]{border-color:var(--signal);color:var(--signal)}
+.lgPast{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.lgPast li{display:grid;gap:4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.lgPast small{color:var(--faint);font-size:var(--fs-xs)}
+.lgPastRow{display:flex;justify-content:space-between;gap:var(--gap);color:var(--text);font-size:var(--fs-sm)}
+.lgPastRow b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:var(--fw-semibold)}
+.lgPastRow span{font:var(--fw-bold) var(--fs-sm)/1.3 var(--mono)}.lgPastRow.lost{color:var(--faint)}
 .lgTeam{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:var(--gap);min-height:32px}
 .lgChip{display:grid;place-items:center;height:28px;border-radius:4px;font:var(--fw-bold) var(--fs-xs)/1 var(--mono);font-style:normal}
 .lgTeam b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-md);font-weight:var(--fw-semibold)}
@@ -100,5 +109,6 @@ button.lgName{cursor:pointer}button.lgName:hover{color:var(--signal)}
  .lgLocker{grid-template-columns:minmax(0,1fr)}.lgFit>canvas{height:300px;min-height:0}.lgWardrobe{overflow:visible}
  .lgTiles{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:160px;gap:8px}
  .lgBox{overflow:visible}.lgSave{position:sticky;bottom:-28px;z-index:2;border-radius:0 0 var(--r) var(--r);background:var(--panel)}
+ .lgPane{min-height:44px}
  .lgBtn,.lgTab,.lgSwatch,.lgNum input{min-height:44px}
 }

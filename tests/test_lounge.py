@@ -145,6 +145,18 @@ class PageTests(unittest.TestCase):
         self.assertNotIn("fbs independents", names)
         self.assertIn("return h&&h===side(m?.away,x.away)?h:'';", CLIENT)
 
+    def test_a_small_tv_plays_past_results_beside_the_big_screen(self):
+        self.assertIn("screen(g);smallTv(g,now);", CLIENT)
+        self.assertIn("['past','Past results']", CLIENT)
+        self.assertIn("return showPane('past')", CLIENT)
+
+    def test_walking_is_smooth_and_an_idle_room_stays_light(self):
+        self.assertIn("(busy(now)?14:31)", CLIENT)
+        self.assertIn("if(!active()){looping=false;return}", CLIENT)
+
+    def test_a_name_never_covers_another_fan(self):
+        self.assertIn("!placed.some(q=>hits(t,q))&&!regulars.some(q=>q!==p&&hits(t,bodyBox(q)))", CLIENT)
+
     def test_nothing_hangs_from_a_ceiling_the_room_does_not_have(self):
         self.assertNotIn("function lamp(", CLIENT)
 
