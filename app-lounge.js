@@ -60,12 +60,15 @@ const LEAGUES={
 const LEAGUE_OF=new Map();for(const [k,v] of Object.entries(LEAGUES))[k,...v.slice(2)].forEach(n=>LEAGUE_OF.set(n.toLowerCase(),k));
 const rgbOf=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const bright=c=>{const[r,g,b]=rgbOf(c);return(.3*r+.59*g+.11*b)/255},tone=c=>{const v=rgbOf(c);return Math.max(...v)-Math.min(...v)};
+// Who plays in which conference this season: the site's own standings, which
+// list all of them. The rankings can still carry last season's conferences.
+const leagueRows=()=>(g_(()=>DATA.standings)||[]).map(x=>[LEAGUE_OF.get(String(x?.group||'').toLowerCase()),(x?.teams||[]).map(t=>t.name).filter(Boolean)]).filter(x=>x[0]&&x[1].length);
 // The league both teams belong to, or '' for a non-conference game. The
 // fixture's own record comes first: a short name alone can match the wrong
 // school ("Southern" is also the start of Southern Illinois).
 function leagueOf(x){
   if(!x)return '';const m=matchFor(x.home,x.away,x.at);
-  const side=(t,n)=>LEAGUE_OF.get(String(t?.group||t?.conference||g_(()=>gameConference({name:n}))||'').toLowerCase())||'';
+  const side=(t,n)=>LEAGUE_OF.get(String(t?.group||t?.conference||leagueRows().find(x=>x[1].some(r=>r===school(n)))?.[0]||g_(()=>gameConference({name:n}))||'').toLowerCase())||'';
   const h=side(m?.home,x.home);return h&&h===side(m?.away,x.away)?h:'';
 }
 const PLAIN={name:'',wall:['#17211f','#111917'],glow:'#defa10',core:'#f3ff8a',seat:'#8c332a',key:'#9c3b2a',rug:['#23372c','#d9c9a0','#2f5b45','#d9c9a0','#264a38'],mat:['#1c2417','#2c381c'],bulbs:null};
@@ -78,7 +81,8 @@ function dress(name){
   return {name,wall:[mix(base,k),mix(base,k-.1)],glow,core:mix(glow,.45),seat:mix(base,-.1),key:base,sofa:base,rug:[mix(base,-.55),trim,mix(base,-.2),trim,mix(base,-.4)],mat:[mix(base,-.6),mix(base,-.35)],bulbs:[glow,'#ffe9c2']};
 }
 let ROOM=PLAIN;
-function redress(){const n=leagueOf(GAME);if(n!==ROOM.name){ROOM=dress(n);dirty=true}}
+let flown='';
+function redress(){const n=leagueOf(GAME);if(n!==ROOM.name){ROOM=dress(n);dirty=true}const f=wallTeams().join();if(f!==flown){flown=f;dirty=true}}
 /* ---------- backdrop ---------- */
 let MX=0,MY=0;
 function glow(g,x,y,r,rgb,a,sq=1){g.save();g.globalCompositeOperation="lighter";g.translate(x,y);g.scale(1,sq);const q=g.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore()}
@@ -288,9 +292,11 @@ const g_=(n)=>{try{return n()}catch(e){return undefined}};
 // flies the teams fans here picked, then the top of the rankings.
 // A flag's name is read from across the room, so two close shades swap the
 // lettering for plain white or black.
-function flagCols(t){const c=teamCols(t)||HOUSE;return c.every(x=>/^#[0-9a-f]{6}$/i.test(x))&&Math.abs(bright(c[0])-bright(c[1]))<.38?[c[0],bright(c[0])>.55?'#101418':'#ffffff']:c}
+const lum=c=>rgbOf(c).reduce((a,v,i)=>{v/=255;return a+[.2126,.7152,.0722][i]*(v<=.03928?v/12.92:((v+.055)/1.055)**2.4)},0),contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function flagCols(t){const c=teamCols(t)||HOUSE;if(!c.every(x=>/^#[0-9a-f]{6}$/i.test(x))||contrast(c[0],c[1])>=4.5)return c;return [c[0],contrast(c[0],'#ffffff')>=contrast(c[0],'#101418')?'#ffffff':'#101418']}
 function wallTeams(){
   const t=currentSportKey()==='ncaam'?g_(()=>MATCHDAY_NCAAM_RANKINGS):g_(()=>MATCHDAY_CFB_RANKINGS),rows=t?.rankings||t?.top25||[];
+  const now=ROOM.name&&leagueRows().find(x=>x[0]===ROOM.name);if(now)now[1].forEach(n=>_school.set(n,n));if(now)return [...new Set(now[1])].sort((a,b)=>a.localeCompare(b)).slice(0,20);
   const home=ROOM.name?rows.filter(r=>LEAGUE_OF.get(String(r.conference||'').toLowerCase())===ROOM.name).map(r=>r.name):[];
   return home.length?home.sort((a,b)=>a.localeCompare(b)).slice(0,20):[...new Set([...PENNANTS,...rows.map(r=>r.name)])].slice(0,12);
 }
@@ -559,7 +565,7 @@ function tell(t){const s=$$('status');if(s)s.textContent=t}
 const label=t=>el('h3','lgLabel',t);
 function avatar(p){const c=el('canvas','lgFace');c.width=c.height=80;c.setAttribute('aria-hidden','true');c.getContext('2d').drawImage(sprite(p,false,false,false,0,'',false),8*CELL,8*CELL,20*CELL,20*CELL,0,0,80,80);return c}
 function fanRow(p){const r=el('li','lgFan');r.append(avatar(p));const n=p.pid?btn('lgName',p.name,()=>openProfile(p.pid)):el('b','lgName',p.name);r.append(n,el('small','',p.day?dayName(p.day).replace(/^./,c=>c.toUpperCase()):p.me?'You':''));return r}
-function showPane(k){PANE=k;drawSide();root.querySelector(`[data-pane="${k}"]`)?.focus()}
+function showPane(k){if(root.classList.contains('noSide'))setSide(true);PANE=k;drawSide();root.querySelector(`[data-pane="${k}"]`)?.focus()}
 function pastCard(box){
   if(!PAST.length){box.append(el('p','lgText','No results yet.'));return box}
   const list=el('ul','lgPast');PAST.forEach(x=>{const r=el('li');r.append(el('small','',spotDay(new Date(x.at).toISOString())));
@@ -596,6 +602,8 @@ function crowdCard(z){
   const here=(z?regulars.filter(p=>zoneOf(p)===z):regulars),box=el('section','lgBlock');box.append(label(z?'Sitting here':'Regulars'));
   const l=el('ul','lgFans');if(z)l.append(fanRow({...me,name:myName(),me:1}));here.forEach(p=>l.append(fanRow(p)));
   if(l.children.length)box.append(l);else box.append(el('p','lgText',REG_STATE==='loading'?'Loading…':REG_STATE==='failed'?'Regulars could not load.':'Nobody has sat down lately. Take a seat and you are the first regular.'));return box}
+// The side panel can be put away so the bar fills the page; the choice is kept.
+function setSide(on,focus){root.classList.toggle('noSide',!on);$$('sideShow').hidden=on;store.set('side',on?'on':'off');size();kick();if(focus)$$(on?'sideHide':'sideShow').focus({preventScroll:true})}
 function drawSide(){
   if(!root)return;const p=$$('panel'),had=p.contains(document.activeElement);p.textContent='';
   $$('zone').textContent=zoneName(zone);$$('stand').hidden=!me.seat;
@@ -734,11 +742,11 @@ function build(host){
   host.innerHTML=`<div class="lg"><h2 class="srOnly">Lounge</h2>
 <div class="lgStage" data-lg="stage"><canvas data-lg="c" tabindex="0" role="application" aria-label="The Lounge. Arrow keys walk, keys 1 to 5 are emotes. Every spot is also a button in the side panel."></canvas>
  <div class="lgRing" data-lg="ring" role="group" aria-label="Emotes" hidden></div>
- <div class="lgCorner"><button type="button" class="lgBtn" data-lg="emote" aria-expanded="false">Emote</button><button type="button" class="lgBtn" data-lg="openLocker">Locker room</button></div>
+ <div class="lgCorner"><button type="button" class="lgBtn" data-lg="emote" aria-expanded="false">Emote</button><button type="button" class="lgBtn" data-lg="openLocker">Locker room</button><button type="button" class="lgBtn" data-lg="sideShow" hidden>Show panel</button></div>
  <section class="lgFanCard" data-lg="fan" aria-label="Fan card" hidden></section>
  <section class="lgPop" data-lg="hoops" aria-label="Pop-a-shot" hidden><h3>Pop-a-shot</h3><div class="lgMeter"><i></i><b data-lg="mk"></b></div><p data-lg="hs" role="status"></p><div class="lgRow"><button type="button" class="lgBtn main" data-lg="shoot">Shoot</button><button type="button" class="lgBtn" data-close>Leave</button></div></section>
  <section class="lgPop" data-lg="juke" aria-label="Jukebox" hidden><h3>Set the mood</h3><div class="lgRow" data-lg="moods"></div><div class="lgRow"><button type="button" class="lgBtn" data-close>Leave</button></div></section></div>
-<aside class="lgSide" aria-label="Lounge panel"><header class="lgHead"><h3 data-lg="zone" tabindex="-1"></h3><button type="button" class="lgBtn" data-lg="stand">Stand up</button></header>
+<aside class="lgSide" aria-label="Lounge panel"><header class="lgHead"><h3 data-lg="zone" tabindex="-1"></h3><div class="lgHeadBtns"><button type="button" class="lgBtn" data-lg="stand">Stand up</button><button type="button" class="lgBtn" data-lg="sideHide">Hide</button></div></header>
  <div class="lgPanel" data-lg="panel"></div>
  <footer class="lgFoot"><h3 class="lgLabel">Go to</h3><div class="lgGo" data-lg="go"></div><label class="lgShow"><input type="checkbox" data-lg="show"><span data-lg="showText">Show me as a regular</span></label></footer></aside>
 <section class="lgLocker" data-lg="locker" aria-label="Locker room" hidden><div class="lgFit"><canvas data-lg="big" role="img" aria-label="Your fan"></canvas><div class="lgCard"><div><h3 data-lg="lname"></h3><p data-lg="lteam"></p></div><button type="button" class="lgBtn" data-lg="lturn">Turn around</button></div><dl class="lgLevel"><dt data-lg="llevel"></dt><dd data-lg="lnext"></dd></dl></div>
@@ -750,7 +758,7 @@ function build(host){
   TABS.forEach(([k,n])=>{const b=btn('lgTab',n,()=>{TAB=k;drawLocker()});b.dataset.key='tab:'+k;$$('ltabs').append(b)});
   Object.keys(MOODS).forEach(m=>$$('moods').append(btn('lgBtn',m,()=>{mood=m;store.set('mood',m);dirty=true;drawMoods();kick()})));
   root.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>show(null)));
-  $$('emote').addEventListener('click',()=>showRing(ring.hidden,true));$$('openLocker').addEventListener('click',()=>openLocker(true));$$('lback').addEventListener('click',()=>openLocker(false));$$('lsave').addEventListener('click',saveLook);$$('lturn').addEventListener('click',()=>{TURN=1-TURN;paintBig()});$$('shoot').addEventListener('click',shoot);$$('stand').addEventListener('click',standUp);
+  $$('emote').addEventListener('click',()=>showRing(ring.hidden,true));$$('openLocker').addEventListener('click',()=>openLocker(true));$$('lback').addEventListener('click',()=>openLocker(false));$$('lsave').addEventListener('click',saveLook);$$('lturn').addEventListener('click',()=>{TURN=1-TURN;paintBig()});$$('shoot').addEventListener('click',shoot);$$('stand').addEventListener('click',standUp);$$('sideHide').addEventListener('click',()=>setSide(false,true));$$('sideShow').addEventListener('click',()=>setSide(true,true));if(store.get('side')==='off')setSide(false);
   $$('show').addEventListener('change',async e=>{const hidden=!e.target.checked;HIDDEN=hidden;const d=await lbPost('lounge-save',{...who(),hidden});if(!d?.ok){HIDDEN=!hidden;tell('That did not save. Try again.')}else tell(hidden?'You are hidden from the regulars.':'You can be seen as a regular.');seatSent='';drawSide()});
   cv.addEventListener('pointerdown',e=>{touch=e.pointerType!=='mouse'});$$('stage').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')overFan(null)});$$('fan').addEventListener('pointerenter',()=>clearTimeout(fanTimer));
   cv.addEventListener('pointermove',e=>{const q=spot(e),f=fanAt(q),h=f?null:q.s;if(e.pointerType==='mouse'){overFan(f);cv.style.cursor='pointer'}if(h!==hover){hover=h;kick()}});cv.addEventListener('click',click);

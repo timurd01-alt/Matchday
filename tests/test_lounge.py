@@ -166,7 +166,18 @@ class PageTests(unittest.TestCase):
 
     def test_the_wall_flies_every_team_in_the_conference(self):
         self.assertIn("const T=wallTeams()", CLIENT)
+        # Standings are this season's; the rankings lagged a realignment (2026-12-21).
+        self.assertIn("const leagueRows=()=>(g_(()=>DATA.standings)||[])", CLIENT)
+        self.assertLess(CLIENT.index("const now=ROOM.name&&leagueRows()"), CLIENT.index("const home=ROOM.name?rows.filter"))
         self.assertIn("LEAGUE_OF.get(String(r.conference||'').toLowerCase())===ROOM.name", CLIENT)
+
+    def test_the_side_panel_can_be_hidden_and_brought_back(self):
+        self.assertIn('data-lg="sideHide"', CLIENT)
+        self.assertIn('data-lg="sideShow"', CLIENT)
+        self.assertIn("if(store.get('side')==='off')setSide(false)", CLIENT)
+
+    def test_a_flag_never_cuts_a_school_name_to_another_school(self):
+        self.assertIn("if(now)now[1].forEach(n=>_school.set(n,n))", CLIENT)
 
     def test_nothing_hangs_from_a_ceiling_the_room_does_not_have(self):
         self.assertNotIn("function lamp(", CLIENT)

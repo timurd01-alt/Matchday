@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222V",
+  "tag": "New",
+  "title": "Lounge flags for every conference, and a panel you can hide",
+  "items": [
+   "The Lounge wall now has the right teams for all 32 basketball conferences and all 10 football conferences.",
+   "Fixed: some conferences, like the new Pac-12, showed last season's teams in basketball.",
+   "New: hide the side panel so the bar fills the page. Your choice is remembered."
+  ]
+ },
+ {
   "date": "Build 1222U",
   "tag": "New",
   "title": "Every team in the conference flies on the wall",
