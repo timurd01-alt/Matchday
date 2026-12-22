@@ -154,6 +154,12 @@ at({shape:'a'.repeat(18),hat:'tophat'},false,false,0,'Cheer');at({shape:'0'.repe
 
 
 class PageTests(unittest.TestCase):
+    def test_the_creator_has_a_cancel_beside_save(self):
+        self.assertRegex(CLIENT, r'data-lg="lback">Cancel</button><button[^>]*data-lg="lsave">')
+        self.assertIn("$$('lback').addEventListener('click',()=>openLocker(false)", CLIENT)
+        # Opening starts from the worn look, so a cancelled draft never comes back.
+        self.assertIn("if(on){showRing(false);TRY={...me.look};", CLIENT)
+
     def test_the_page_is_published_but_loaded_only_when_opened(self):
         listed = re.search(r"var MATCHDAY_FILES=\[(.*?)\];", INDEX, re.S).group(1)
         self.assertNotIn("app-lounge.js", listed)
