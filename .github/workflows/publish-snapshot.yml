@@ -232,7 +232,7 @@ jobs:
           origin = 'https://matchdayterminal.com/'
           for attempt in range(8):
               try:
-                  for path, needle in [('legal.html', 'Licensed sources only'), ('index.html','"lbl">Awaiting Results')]:
+                  for path, needle in [('legal.html', 'Licensed sources only'), ('index.html','"lbl">In Play')]:
                       version = '?v=' + '${{ github.sha }}'[:8]
                       url = origin + path + version
                       with urllib.request.urlopen(url, timeout=15) as response:

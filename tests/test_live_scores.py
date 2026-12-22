@@ -69,3 +69,17 @@ class Rules(unittest.TestCase):
           ['Halftime','2nd · 8:02','2OT','End 2nd','Live','Final']);
         """
         subprocess.run(["node", "-e", script], check=True, timeout=20)
+
+
+class PublishCheckTests(unittest.TestCase):
+    def test_publish_check_looks_for_text_the_pages_really_have(self):
+        """A renamed tab must not make every publish look failed (1222D did)."""
+        import re
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent
+        flow = (root / ".github/workflows/publish-snapshot.yml").read_text(encoding="utf-8")
+        line = next(x for x in flow.splitlines() if "for path, needle in" in x)
+        pairs = re.findall(r"\('([^']+)',\s*'([^']+)'\)", line)
+        self.assertEqual(len(pairs), 2)
+        for page, text in pairs:
+            self.assertIn(text, (root / page).read_text(encoding="utf-8"), page)
