@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224I",
+  "tag": "Improvement",
+  "title": "The Lounge: bartenders who know ball, and better tables",
+  "items": [
+   "Bartenders break down any team in their league: offense, defense, last game, what is next and whether it is for real.",
+   "They also settle arguments between two teams, defend a take and tell real stories from their conference.",
+   "Tables stand on proper legs, near-side chairs have backs, and stools and chairs sit in front of what they should.",
+   "The cook stays inside the kitchen window."
+  ]
+ },
+ {
   "date": "Build 1224H",
   "tag": "Improved",
   "title": "A better profile card on phones",
