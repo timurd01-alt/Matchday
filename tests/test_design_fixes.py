@@ -44,6 +44,13 @@ class DesignFixesTests(unittest.TestCase):
         self.assertIn(".pollSection>.pollScroll{max-height:none}", phone)
         self.assertIn(".powerTable .pollTeam,.powerTable .pollTeamInner{white-space:normal}", phone)
 
+    def test_card_kickoff_time_keeps_its_zone_on_a_second_line(self):
+        # "11:00 AM CST" on one line ran into the team names (2026-12-21).
+        core = read("app-1-core.js")
+        score = core[core.index("function scoreText("):core.index("function scorePlainText(")]
+        self.assertIn("kickClockHTML(m.kickoff)", score)
+        self.assertIn(".kickZone{display:block", read("styles.css"))
+
 
 if __name__ == "__main__":
     unittest.main()

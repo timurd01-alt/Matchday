@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222T",
+  "tag": "Fix",
+  "title": "Kickoff times no longer run into team names",
+  "items": [
+   "Game cards show the time zone on its own line under the kickoff time, so long team names have room.",
+   "The labels and notes in the Scorecard's top boxes are larger.",
+   "Also this week, for teams you follow, has less empty space underneath and its games line up."
+  ]
+ },
+ {
   "date": "Build 1222Q",
   "tag": "New",
   "title": "Past results on a second TV",

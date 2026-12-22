@@ -291,6 +291,16 @@ function dt(iso){try{return new Date(iso).toLocaleString(uiLocale(),{weekday:'sh
 // unbreakable line across both team names (1206E).
 // The visitor's own time, with its zone: Home's banner is in Eastern.
 function kickClock(iso){try{const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.toLocaleTimeString(uiLocale(),{hour:'numeric',minute:'2-digit',timeZoneName:'short'})}catch(e){return''}}
+// The same on a game card, zone on its own line: the column between the two
+// names holds a time and no more, and "11:00 AM CST" ran into them (1222T).
+function kickClockHTML(iso){
+  try{
+    const parts=new Intl.DateTimeFormat(uiLocale(),{hour:'numeric',minute:'2-digit',timeZoneName:'short'}).formatToParts(new Date(iso));
+    const zone=parts.find(p=>p.type==='timeZoneName')?.value||'';
+    const clock=parts.filter(p=>p.type!=='timeZoneName').map(p=>p.value).join('').trim();
+    return `${esc(clock)}${zone?` <small class="kickZone">${esc(zone)}</small>`:''}`;
+  }catch(e){return''}
+}
 function ago(iso){try{const s=(Date.now()-new Date(iso).getTime())/1000;if(!isFinite(s))return'';if(s<70)return relativeTime(0,'second');if(s<3600)return relativeTime(-Math.round(s/60),'minute');if(s<86400)return relativeTime(-Math.round(s/3600),'hour');return relativeTime(-Math.round(s/86400),'day')}catch(e){return''}}
 // Past kickoffs read "in play" (a game an hour old said "this minute"), and
 // anything older than a game lasts reads as time ago.
@@ -569,7 +579,7 @@ const LIVE_STALE_MS=6*60000;
 function liveKey(m){const id=String(m?.id||'');return /^(cfbd|cbbd)-\d+$/.test(id)?id:''}
 function liveLabel(x){if(x.s==='final')return 'Final';const p=String(x.p||'').trim(),c=String(x.c||'').trim().replace(/^0(\d:)/,'$1');if(!p)return 'Live';if(/^HALF/i.test(p))return 'Halftime';if(!c)return p;return /^0:00$/.test(c)?'End '+p:p+' · '+c}
 function liveScore(m){if(!m||!liveKey(m)||m.status==='FINISHED'||!LIVE_SCORES)return null;const x=LIVE_SCORES[liveKey(m)];if(!x||!Number.isFinite(x.h)||!Number.isFinite(x.a))return null;if(x.s!=='final'&&!(Date.now()-x.at<LIVE_STALE_MS))return null;const f=!!m.live_flip;return {home:f?x.a:x.h,away:f?x.h:x.a,final:x.s==='final',label:liveLabel(x)}}
-function scoreText(m){const L=liveScore(m);if(L)return `<span class="liveScore${L.final?' liveFinal':''}">${L.home}<span class="sep">–</span>${L.away}</span>`;if(awaitingResult(m))return'<span class="pendingScore" aria-label="Score shown after final">—</span>';const done=m.status==='FINISHED';if(isStaleUpcoming(m))return'<span class="kick">Past kickoff</span>';return done?`${m.score?.home??'-'}<span class="sep">–</span>${m.score?.away??'-'}${m.score?.pens?`<span class="pensTag">(${m.score.pens.home}-${m.score.pens.away} pens)</span>`:''}`:`<span class="kick">${kickoffTimeTbd(m)?'Time TBA':(kickClock(m.kickoff)||'TBD')}</span>`}
+function scoreText(m){const L=liveScore(m);if(L)return `<span class="liveScore${L.final?' liveFinal':''}">${L.home}<span class="sep">–</span>${L.away}</span>`;if(awaitingResult(m))return'<span class="pendingScore" aria-label="Score shown after final">—</span>';const done=m.status==='FINISHED';if(isStaleUpcoming(m))return'<span class="kick">Past kickoff</span>';return done?`${m.score?.home??'-'}<span class="sep">–</span>${m.score?.away??'-'}${m.score?.pens?`<span class="pensTag">(${m.score.pens.home}-${m.score.pens.away} pens)</span>`:''}`:`<span class="kick">${kickoffTimeTbd(m)?'Time TBA':(kickClockHTML(m.kickoff)||'TBD')}</span>`}
 function scorePlainText(m){const L=liveScore(m);if(L)return `${L.home}–${L.away}`;if(m?.status==='LIVE')return '—';if(isStaleUpcoming(m))return 'Past kickoff';if(m?.status==='FINISHED'){const pens=m.score?.pens?` (${m.score.pens.home}-${m.score.pens.away} pens)`:'';return `${m.score?.home??'-'}–${m.score?.away??'-'}${pens}`;}return kickClock(m?.kickoff)||'TBD';}
 function statNum(v){const m=String(v??'').match(/-?\d+(\.\d+)?/);return m?Number(m[0]):0}
 function pressure(stats,side){if(!stats)return 0;const s=stats[side]||{};return statNum(s.shots_on_target)*4+statNum(s.shots)*1.2+statNum(s.corners)*1.4+statNum(String(s.possession).replace('%',''))*.08-statNum(s.red_cards)*4}

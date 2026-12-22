@@ -164,7 +164,7 @@ function matchdayLivePickHTML(m){
 // Audited 2026-09-25 against every NCAAF and NCAAM fixture name; hyphenated
 // names are left alone because they break cleanly at the hyphen.
 const CARD_SHORT_NAMES={
-  'Northwestern':'NU','Massachusetts':'UMass','Pennsylvania':'Penn',
+  'Northwestern':'NU','Massachusetts':'UMass','Massachusetts-Boston':'UMass Boston','Pennsylvania':'Penn',
   'Florida International':'FIU','Columbia International':'CIU','Northeastern':'NEU',
   'Northwestern State':'NW State','Jacksonville State':'Jax State','Jacksonville':'JU',
   'Youngstown State':'YSU','SIU Edwardsville':'SIUE','St. Bonaventure':'St. Bona',
