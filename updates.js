@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222M",
+  "tag": "Fix",
+  "title": "The next game line shows in full",
+  "items": [
+   "The next game on a team page now names the opponent and links to both the opponent and the game. When the opponent was a rated team, the line was cut short."
+  ]
+ },
+ {
   "date": "Build 1222S890",
   "tag": "Data",
   "title": "Engine publication refreshed",

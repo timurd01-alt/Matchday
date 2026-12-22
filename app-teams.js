@@ -242,9 +242,12 @@ function teamGamesHTML(name,games){
 function teamNextHTML(name,g){
   if(!g)return '';
   const home=g.home===name,m=(DATA.matches||[]).find(x=>bbNameMatches(x.home?.name,g.home)&&bbNameMatches(x.away?.name,g.away)&&Math.abs(Date.parse(x.kickoff)-g.ms)<36*3600e3);
-  const inner=`<small>Next game</small><span class="teamNextOpp">${tmOpp(home||(m?m.neutral===true:isFootballPostseason(null,g.ms))?'vs':'at',home?g.away:g.home)}</span><span class="teamWhen">${kickIn(new Date(g.ms).toISOString())}</span>`
+  // The opponent is a link of its own, so the strip cannot be one button around it.
+  const when=kickIn(new Date(g.ms).toISOString());
+  const inner=`<small>Next game</small><span class="teamNextOpp">${tmOpp(home||(m?m.neutral===true:isFootballPostseason(null,g.ms))?'vs':'at',home?g.away:g.home)}</span>`
+    +(m?`<button type="button" class="teamLink teamWhen" data-mid="${esc(m.id)}" onclick="openMatchModal(this.dataset.mid)" title="Open the game">${when} <span aria-hidden="true">→</span></button>`:`<span class="teamWhen">${when}</span>`)
     +(g.model!=null?`<span class="teamNextPct">Matchday <b>${tmPct(g.model)}</b></span>`:'')+(g.market!=null?`<span class="teamNextPct">Market <b>${tmPct(g.market)}</b></span>`:'');
-  return m?`<button type="button" class="teamNext" data-mid="${esc(m.id)}" onclick="openMatchModal(this.dataset.mid)">${inner}</button>`:`<div class="teamNext">${inner}</div>`;
+  return `<div class="teamNext">${inner}</div>`;
 }
 // Form comes from the same season list as the schedule table, so the strips
 // and the table can never disagree; neutral-site games count in Overall only.

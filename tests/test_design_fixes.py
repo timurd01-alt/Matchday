@@ -24,6 +24,8 @@ class DesignFixesTests(unittest.TestCase):
     def test_team_page_leads_with_the_next_game(self):
         teams = read("app-teams.js")
         self.assertIn("${teamNextHTML(name,games.upcoming[0])}<div class=\"tpStatGrid teamStats\">", teams)
+        # tmOpp() is a button for a rated opponent; one inside another is cut short.
+        self.assertNotIn('<button type="button" class="teamNext"', teams)
 
     def test_every_clickable_team_name_is_reachable_by_keyboard(self):
         panels = read("app-3-panels.js")

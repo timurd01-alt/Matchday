@@ -5054,12 +5054,12 @@ nav.srOnly:focus-within a{color:var(--text)}
 
 /* Phone and keyboard fixes (1222H). */
 .teamNext{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;width:100%;margin:0 0 16px;padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--signal);border-radius:10px;background:var(--panel2);color:var(--text);font-family:var(--sans);font-size:var(--fs-md);text-align:left;box-sizing:border-box}
-button.teamNext{cursor:pointer}button.teamNext:hover{border-color:var(--signal)}
+.teamNext .teamLink{min-height:24px}.teamNext .teamLink.teamWhen{gap:6px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}.teamNext .teamLink.teamWhen:hover{color:var(--signal)}
 .teamNext small{color:var(--signal);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .teamNextOpp{font-weight:var(--fw-bold)}
 .teamNextPct{color:var(--muted);font-family:var(--mono);font-size:var(--fs-xs)}.teamNextPct b{color:var(--text);font-size:var(--fs-md)}
 .teamNext .teamWhen+.teamNextPct{margin-left:auto}
-.teamClickable[role=link]:focus-visible,.teamClickable [role=link]:focus-visible,.teamNext:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.teamClickable[role=link]:focus-visible,.teamClickable [role=link]:focus-visible,.teamNext .teamLink:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 /* A 24px target or better around a small mark, without moving anything. */
 .wstar,.livestrip .ls-brand{position:relative}
 .wstar::after{content:"";position:absolute;inset:-6px -5px}
