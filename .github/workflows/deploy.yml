@@ -183,6 +183,11 @@ jobs:
               path.write_text(json.dumps(data), encoding='utf-8')
           PY
 
+      # publish-snapshot.yml adds finals to the published copy; this run's data
+      # may be hours older. Runs on every event, reads only our own site.
+      - name: Keep the final scores already published
+        run: python pipeline/keep_published_results.py
+
       - name: Report degraded provider refresh without blocking site deployment
         if: github.event_name != 'push' && steps.adaptive-fetch.outcome == 'failure'
         run: |

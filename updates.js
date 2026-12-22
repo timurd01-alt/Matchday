@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223T",
+  "tag": "Fix",
+  "title": "Final scores stay put",
+  "items": [
+   "A site update no longer sets recent final scores back to waiting for a result."
+  ]
+ },
+ {
   "date": "Build 1223S",
   "tag": "Fix",
   "title": "Getting ready for sign-in",
