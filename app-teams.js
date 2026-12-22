@@ -430,7 +430,10 @@ function teamPlayStyleHTML(name,prof){
   else hurt.push(`<b>Against its offense:</b> no half to sell out against; run ${tmOrd(run.rank)} and pass ${tmOrd(air.rank)}, both in the top half.`);
   const playLines=[identity,halves,bigLine,goLine].filter(Boolean);
   if(playLines.length<3&&sy&&st.short_yardage_run_rate!=null)playLines.push(`On 3rd or 4th and short it runs ${pc(st.short_yardage_run_rate)} of the time (${near('short_yardage_run_rate',sy)}).`);
-  return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Play style</h3><span class="rsAside">${Number(st.games)} games</span></div><div class="tpStatGrid tpStyleGrid">${tiles}</div></section>`
+  // Tempo: the engine's count of offensive snaps, ranked from the nearer end.
+  const fast=prof.snaps_per_game!=null?tmScoutRank(src,name,p=>p?.snaps_per_game,true):null,slow=fast&&tmScoutRank(src,name,p=>p?.snaps_per_game,false);
+  const tempo=fast?`${tmNum(prof.snaps_per_game)} snaps a game (${slow&&slow.rank<fast.rank?`${tmOrd(slow.rank)} fewest`:`${tmOrd(fast.rank)} most`} of ${fast.of}) · `:'';
+  return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Play style</h3><span class="rsAside">${tempo}${Number(st.games)} games</span></div><div class="tpStatGrid tpStyleGrid">${tiles}</div></section>`
     +tmScoutSection(tmScoutCard('How it plays',playLines)+tmScoutCard('How it defends',defLines)+tmScoutCard('Where it can be hurt',hurt),run.of);
 }
 function teamStyleHTML(name,ranks,factorsRanked){

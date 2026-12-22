@@ -304,8 +304,8 @@ def build(path: pathlib.Path = SNAPSHOT) -> str:
     if not document:
         raise SystemExit("no TRDLab handoff found; nothing regenerated")
 
-    # No licensed source supplies basketball box totals (CBBD's box endpoint is
-    # unverified), so the constant stays empty rather than read from elsewhere.
+    # Raw box totals are CBBD's data and stay private; the site shows the rates
+    # derived from them (team profiles, and `box_rates` on each result).
     blocks = ["  const MATCHDAY_BASKETBALL_BOX_TOTALS={};"]
     # The browser can distinguish a current TRDLab repair layer from the
     # older quota-limited fixture payload. Without this timestamp the header

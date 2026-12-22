@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1221C",
+  "tag": "New",
+  "title": "Tempo and basketball game stats",
+  "items": [
+   "Research has football pace, in offensive snaps a game, beside how each team calls its plays. Each football team page shows its snaps and national rank.",
+   "Basketball pace, efficiency per 100 possessions, shooting defense and defensive rebounding are back on Research.",
+   "Finished basketball games show how they were won: points per 100 possessions, shooting, turnovers, offensive rebounds and free throws.",
+   "Football snaps and basketball game stats fill in with the next ratings update."
+  ]
+ },
+ {
   "date": "Build 1221B",
   "tag": "Ops",
   "title": "An alert when picks run out",

@@ -1659,19 +1659,8 @@ function rsScatter(){
    Each chart supplies its points, medians, axis formats and corner names. */
 const RS_ZOOM_CHARTS={
   hoopsDefense(){
-    const totals=new Map();
-    for(const [minutes,sides] of Object.values(MATCHDAY_BASKETBALL_BOX_TOTALS.games||{})){
-      if(sides.some(s=>!s[3]))continue;
-      sides.forEach(([name,points,poss,own],i)=>{
-        const opp=sides[1-i],f=opp[3];
-        const t=totals.get(name)||{games:0,fgm:0,fga:0,threes:0,tov:0,poss:0,drb:0,orb:0};
-        t.games++;t.fgm+=f.fgm;t.fga+=f.fga;t.threes+=f.threes;t.tov+=f.turnovers;
-        t.poss+=(poss+opp[2])/2;t.drb+=own.drb;t.orb+=f.orb;totals.set(name,t);
-      });
-    }
-    const d1=rsBasketballD1();
-    const pts=[...totals].filter(([name,t])=>d1(name)&&rsTeamOK(name)&&t.fga>0&&t.poss>0&&t.drb+t.orb>0).map(([name,t])=>{
-      const x=100*(t.fgm+.5*t.threes)/t.fga,y=100*t.tov/t.poss,drb=100*t.drb/(t.drb+t.orb);
+    const pts=rsBasketballTeams().filter(t=>[t.def_efg,t.def_tov_rate,t.def_orb_rate].every(v=>v!=null)).map(t=>{
+      const name=t.name,x=100*t.def_efg,y=100*t.def_tov_rate,drb=100*(1-t.def_orb_rate);
       return {name,row:{games:t.games,drb},x,y,
         data:`data-m1l="Opponent eFG%" data-m1="${x.toFixed(1)}%" data-m2l="Turnovers forced" data-m2="${y.toFixed(1)}%" data-m3l="Defensive rebound rate" data-m3="${drb.toFixed(1)}%" data-games="${t.games}"`};
     });
@@ -2501,26 +2490,32 @@ function rsBasketballD1(){
   const find=bbNameFinder(collegeRankingTable()?.rankings||[],team=>team.name||team.team_name);
   return name=>find(name)!==undefined;
 }
+/* This season's team rates from the model's own box-score profiles. Last
+   season's (served until enough games are played) are never shown as current. */
 function rsBasketballTeams(){
-  if(typeof MATCHDAY_BASKETBALL_BOX_TOTALS==='undefined')return [];
-  const totals=new Map();
-  for(const [minutes,sides] of Object.values(MATCHDAY_BASKETBALL_BOX_TOTALS.games||{})){
-    const poss=(sides[0][2]+sides[1][2])/2;
-    sides.forEach(([name,points],i)=>{
-      const t=totals.get(name)||{name,points:0,allowed:0,poss:0,minutes:0,games:0};
-      t.points+=points;t.allowed+=sides[1-i][1];t.poss+=poss;t.minutes+=minutes;t.games++;
-      totals.set(name,t);
-    });
-  }
+  const P=typeof MATCHDAY_TRDLAB_NCAAM_PROFILES!=='undefined'?MATCHDAY_TRDLAB_NCAAM_PROFILES:null;
+  if(P?.season_role!=='current')return [];
   const d1=rsBasketballD1();
-  return [...totals.values()].filter(t=>d1(t.name)&&rsTeamOK(t.name));
+  return Object.entries(P.teams||{}).map(([name,t])=>({name,...t})).filter(t=>d1(t.name)&&rsTeamOK(t.name));
+}
+/* A ranked list panel: the first six rows, then "View all". */
+function rsRankList(title,items,cols,values,span,share){
+  return `<section class="rsBlock rsExpandable rsSpan${span}">${rsTop(title,'current',items.length+' teams','',share)}<div class="rsScrollX"><div class="rsSchedHead${cols.length===4?' rsEfficiencyColumns':''}"><span></span><span>Team</span>${cols.map(col=>`<span>${col}</span>`).join('')}</div>${(l=>`<ol class="rsSched"${l.attr}>${l.html}</ol>`)(rsDeferredList(items.map((t,i)=>`<li class="rsSchedRow${cols.length===4?' rsEfficiencyColumns':''}${i>=6?' rsExtra':''}"><span class="rsRank">${i+1}</span><span class="rsSchedTeam">${teamMark(t.name)}<b>${esc(rsShortName(t.name))}</b></span>${values(t).map(v=>`<span class="rsNum">${v}</span>`).join('')}</li>`),6))}</div>${items.length>6?rsMoreBtn(items.length,'View all',title):''}</section>`;
 }
 function rsBasketballTempo(){
-  const teams=rsBasketballTeams().sort((a,b)=>b.poss/b.minutes-a.poss/a.minutes);
+  const teams=rsBasketballTeams().filter(t=>[t.tempo,t.adj_o,t.adj_d].every(v=>v!=null&&Number.isFinite(Number(v)))).sort((a,b)=>b.tempo-a.tempo);
   if(!teams.length)return '';
-  const list=(title,items,cols,values,span,share)=>`<section class="rsBlock rsExpandable rsSpan${span}">${rsTop(title,'current',teams.length+' teams','',share)}<div class="rsScrollX"><div class="rsSchedHead${cols.length===4?' rsEfficiencyColumns':''}"><span></span><span>Team</span>${cols.map(col=>`<span>${col}</span>`).join('')}</div>${(l=>`<ol class="rsSched"${l.attr}>${l.html}</ol>`)(rsDeferredList(items.map((t,i)=>`<li class="rsSchedRow${cols.length===4?' rsEfficiencyColumns':''}${i>=6?' rsExtra':''}"><span class="rsRank">${i+1}</span><span class="rsSchedTeam">${teamMark(t.name)}<b>${esc(rsShortName(t.name))}</b></span>${values(t).map(v=>`<span class="rsNum">${v}</span>`).join('')}</li>`),6))}</div>${items.length>6?rsMoreBtn(items.length,'View all',title):''}</section>`;
-  return list('Pace',teams,['Games','Poss / 40'],t=>[t.games,(40*t.poss/t.minutes).toFixed(1)],5)
-    +list('Efficiency per 100 possessions',teams.slice().sort((a,b)=>(b.points-b.allowed)/b.poss-(a.points-a.allowed)/a.poss),['Games','Offense','Defense','Net'],t=>[t.games,(100*t.points/t.poss).toFixed(1),(100*t.allowed/t.poss).toFixed(1),((t.points>=t.allowed?'+':'')+(100*(t.points-t.allowed)/t.poss).toFixed(1))],7,'netEff');
+  const net=t=>t.adj_o-t.adj_d;
+  return rsRankList('Pace',teams,['Games','Poss / 40'],t=>[t.games,t.tempo.toFixed(1)],5)
+    +rsRankList('Efficiency per 100 possessions',teams.slice().sort((a,b)=>net(b)-net(a)),['Games','Offense','Defense','Net'],t=>[t.games,t.adj_o.toFixed(1),t.adj_d.toFixed(1),(net(t)>=0?'+':'')+net(t).toFixed(1)],7,'netEff');
+}
+/* Football tempo: offensive snaps a game, beside how those snaps are called. */
+function rsFootballTempo(){
+  const teams=rsProfiles().filter(t=>t.snaps_per_game!=null&&t.style?.early_down_pass_rate!=null&&rsTeamOK(t.name));
+  if(!teams.length)return '';
+  const pct=v=>v==null?'—':(v*100).toFixed(1)+'%',by=f=>teams.slice().sort((a,b)=>f(b)-f(a));
+  return rsRankList('Pace',by(t=>t.snaps_per_game),['Games','Snaps / game'],t=>[t.games,Number(t.snaps_per_game).toFixed(1)],5)
+    +rsRankList('Play calling',by(t=>t.style.early_down_pass_rate),['Games','Early-down pass','Go on 4th','Explosive'],t=>[t.games,pct(t.style.early_down_pass_rate),pct(t.style.fourth_down_go_rate),pct(t.style.explosive_rate)],7);
 }
 function rsBasketballDefense(){
   const c=RS_ZOOM_CHARTS.hoopsDefense();
@@ -2557,7 +2552,7 @@ function collegeResearchModules(){
   const parts=[
     ['This week',grid(rsFeatured(),rsModelMarketWatch())],
     ['What the model is finding',grid(F(rsStat(),'Risers & fallers','blend',4),F(rsLongshots(),'Longshots that won','current',8))+grid(F(rsScatter(),'Rating vs schedule','blend',8),F(rsScatterNotes(),'Schedule groups','blend',4))
-      +(football?grid(F(rsEfficiency(),'Efficiency vs net points per success','current',8),F(rsEfficiencyNotes(),'Efficiency groups','current',4)):grid(F(rsContender(),'Contender zone','blend',8),F(rsContenderNotes(),'Zone record','',4))+grid(F(rsHeat(),'Heat index','current',8),F(rsHeatNotes(),'Does heat last?','',4))+grid(rsBasketballTempo()))],
+      +(football?grid(F(rsEfficiency(),'Efficiency vs net points per success','current',8),F(rsEfficiencyNotes(),'Efficiency groups','current',4))+grid(rsFootballTempo()):grid(F(rsContender(),'Contender zone','blend',8),F(rsContenderNotes(),'Zone record','',4))+grid(F(rsHeat(),'Heat index','current',8),F(rsHeatNotes(),'Does heat last?','',4))+grid(rsBasketballTempo()))],
     ['The bigger picture',grid(F(rsSchedules(),'Toughest schedules','current',5),rsConferences())
       +(football?grid(F(rsDefence(),'Defense against a real zero','current',8),F(rsDefenceNotes(),'Defense groups','current',4)):grid(rsBasketballDefense()))],
     ['Results vs reality',grid(F(rsLuckChart(),'Luck chart','current',8),F(rsLuck(),'Luck','current',4))+grid(F(rsCloseGames(),'Close games','current',5),F(rsQualityWins(),'Quality wins','current',7))+grid(F(rsConsistency(),'Consistency','current',5),F(rsPollGap(),'Poll vs rating','blend',7))],

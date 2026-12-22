@@ -49,7 +49,7 @@ class ResearchShareTests(unittest.TestCase):
         # Build 1206E: Risers & fallers (only when it has lists) and basketball
         # net efficiency, which comes through the tempo list helper.
         self.assertIn("rsTop('Risers &amp; fallers','blend','','',lists?'movers':'')", self.views)
-        self.assertIn("rsTop(title,'current',teams.length+' teams','',share)", self.views)
+        self.assertIn("rsTop(title,'current',items.length+' teams','',share)", self.views)
         self.assertIn(",7,'netEff')", self.views)
         for fn in ("rsMoversData", "rsSchedulesData", "rsConferencesData"):
             self.assertIn(f"function {fn}()", self.views)

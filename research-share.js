@@ -382,8 +382,8 @@ function rsShareResumeBars(kind){
   return null;
 }
 function rsShareNetEffBars(){
-  const teams=typeof rsBasketballTeams==='function'?rsBasketballTeams():[];if(teams.length<10)return null;
-  const net=t=>100*(t.points-t.allowed)/t.poss;
+  const teams=typeof rsBasketballTeams==='function'?rsBasketballTeams().filter(t=>t.adj_o!=null&&t.adj_d!=null):[];if(teams.length<10)return null;
+  const net=t=>t.adj_o-t.adj_d;
   const sorted=teams.slice().sort((a,b)=>net(b)-net(a)),best=sorted.slice(0,5),worst=sorted.slice(-5).reverse();
   const max=Math.max(...best.concat(worst).map(t=>Math.abs(net(t))))||1;
   const row=t=>({name:t.name,frac:Math.abs(net(t))/max,good:net(t)>0,value:rsSigned(net(t),1),meta:`${t.games} game${t.games===1?'':'s'}`});

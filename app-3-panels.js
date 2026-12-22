@@ -2208,19 +2208,20 @@ function trdlabReadFor(m){
 /* How it played. A finished game has no live read to show, so the space goes
    to what happened: each team's plays, expected points per play and success
    rate from the engine's own play-by-play (result.play_metrics), and whether
-   the scoreboard winner also won on efficiency. Nothing here is a forecast. */
+   the scoreboard winner also won on efficiency. Basketball reads the four
+   factors from its box scores (result.box_rates). Nothing here is a forecast. */
 function playedResultFor(m){
   const list=(typeof MATCHDAY_TRDLAB_RESULTS!=='undefined')?MATCHDAY_TRDLAB_RESULTS:[];
   const day=String(m?.kickoff||'').slice(0,10);if(!day||!list.length)return null;
   const days=[day,_bbShiftDay(day,-1),_bbShiftDay(day,1)];
   const home=m.home?.name||m.home,away=m.away?.name||m.away;
-  const r=list.find(x=>x.play_metrics&&days.includes(String(x.played_on||x.kickoff||'').slice(0,10))
+  const r=list.find(x=>(x.play_metrics||x.box_rates)&&days.includes(String(x.played_on||x.kickoff||'').slice(0,10))
     &&((bbNameMatches(x.home,home)&&bbNameMatches(x.away,away))||(bbNameMatches(x.home,away)&&bbNameMatches(x.away,home))));
   if(!r)return null;
   // Orient to the card: the card's home team is always the left side.
   const flipped=!bbNameMatches(r.home,home);
-  const pm=r.play_metrics;
-  return {home:{name:home,score:Number(flipped?r.away_score:r.home_score),...(flipped?pm.away:pm.home)},
+  const pm=r.play_metrics||r.box_rates;
+  return {pace:r.box_rates?.possessions,home:{name:home,score:Number(flipped?r.away_score:r.home_score),...(flipped?pm.away:pm.home)},
           away:{name:away,score:Number(flipped?r.home_score:r.away_score),...(flipped?pm.home:pm.away)}};
 }
 function howItPlayedPanel(m){
@@ -2234,15 +2235,27 @@ function howItPlayedPanel(m){
   // One row per measure: both values, and a split bar showing each side's
   // share. EPA can be negative, so its bar compares the two values on a
   // shared scale centred between them rather than as a share of a total.
-  const row=(label,h,a,fmt,kind)=>{
+  const row=(label,h,a,fmt,kind,low)=>{
     let hs=50;
     if(kind==='share'){const t=Math.abs(h)+Math.abs(a);hs=t?Math.abs(h)/t*100:50}
     else{const span=Math.max(0.2,Math.abs(h-a)*2);hs=Math.max(8,Math.min(92,50+(h-a)/span*50))}
-    const hw=h>a,aw=a>h;
+    const hw=low?h<a:h>a,aw=low?a<h:a>h;
     return `<div class="hipRow"><b class="${hw?'hipLead':''}">${fmt(h)}</b>`
       +`<div class="hipMid"><span>${label}</span><i class="hipBar"><em class="h${hw?' lead':''}" style="width:${hs.toFixed(1)}%"></em><em class="a${aw?' lead':''}" style="width:${(100-hs).toFixed(1)}%"></em></i></div>`
       +`<b class="${aw?'hipLead':''}">${fmt(a)}</b></div>`;
   };
+  const team=(t,side)=>`<div class="hipTeam ${side}">${typeof teamMark==='function'?teamMark(t.name):''}<span>${esc(short(t.name))}</span></div>`;
+  const open=`<section class="analystPanel hipPanel"><div class="analystTop"><div class="analystTitle">How it played</div><div class="analystBadge">final</div></div>`
+    +`<div class="hipHead">${team(H,'h')}<span class="hipScore">${H.score}–${A.score}</span>${team(A,'a')}</div>`;
+  // Basketball: the four factors, from the box score. Turnovers are the one
+  // where the smaller number wins, so its lead goes to the lower side.
+  if(H.efg!=null&&A.efg!=null){
+    const pct=v=>(v*100).toFixed(1)+'%',F=[['Shooting (eFG%)','efg',1],['Turnover rate','tov_rate',-1],['Off. rebound rate','orb_rate',1],['Free-throw rate','ft_rate',1]];
+    const won=t=>F.filter(([,k,s])=>s*(t[k]-(t===H?A:H)[k])>0).length,h=won(H),a=won(A),lead=h>a?H:a>h?A:null,n=Math.max(h,a);
+    return open+row('Points per 100 possessions',H.points_per_100,A.points_per_100,v=>v.toFixed(1),'share')
+      +F.map(([label,k,s])=>row(label,H[k],A[k],pct,'share',s<0)).join('')
+      +`<p class="hipVerdict">${lead?`${esc(short(lead.name))} won ${n===4?'all four':['','one','two','three'][n]} of the four factors`:'The four factors were split evenly'} in a ${Math.round(g.pace)}-possession game.</p></section>`;
+  }
   const effH=Number(H.epa_per_play),effA=Number(A.epa_per_play);
   const scoreWinner=H.score>A.score?H:A.score>H.score?A:null;
   const effWinner=effH>effA?H:effA>effH?A:null;
@@ -2251,10 +2264,7 @@ function howItPlayedPanel(m){
     :scoreWinner&&scoreWinner!==effWinner
       ?`${esc(short(scoreWinner.name))} won on the scoreboard, but ${esc(short(effWinner.name))} was more efficient by ${gap.toFixed(2)} EPA per play.`
       :`${esc(short(effWinner.name))} won the efficiency battle by ${gap.toFixed(2)} EPA per play${scoreWinner?' and the game':''}.`;
-  const team=(t,side)=>`<div class="hipTeam ${side}">${typeof teamMark==='function'?teamMark(t.name):''}<span>${esc(short(t.name))}</span></div>`;
-  return `<section class="analystPanel hipPanel"><div class="analystTop"><div class="analystTitle">How it played</div><div class="analystBadge">final</div></div>`
-    +`<div class="hipHead">${team(H,'h')}<span class="hipScore">${H.score}–${A.score}</span>${team(A,'a')}</div>`
-    +row('EPA per play',effH,effA,v=>sgn(v,2),'diff')
+  return open+row('EPA per play',effH,effA,v=>sgn(v,2),'diff')
     +row('Success rate',Number(H.success_rate),Number(A.success_rate),v=>Number.isFinite(v)?Math.round(v*100)+'%':'—','share')
     +row('Total EPA',Number(H.epa_total),Number(A.epa_total),v=>sgn(v,1),'diff')
     +row('Plays',Number(H.plays),Number(A.plays),v=>Number.isFinite(v)?String(v):'—','share')
@@ -2331,7 +2341,9 @@ function finishedPanel(m){
   // rather than leave an empty box.
   const empty=!rows&&!/hipVerdict|fsNote/.test(body)
     ?`<p class="hipVerdict">Final: ${esc(m.home?.name||'Home')} ${Number(m.score?.home)}, ${esc(m.away?.name||'Away')} ${Number(m.score?.away)}. Games against ${String(m._comp||DATA.comp_key||'').toUpperCase()==='NCAAM'?'non-Division I':'FCS'} opponents are not graded, so there is no locked pick or play-by-play for this one.</p>`:'';
-  return body+empty+(rows?`<div class="fsPlayed"><span class="fsPlayedLabel">How it played</span>${rows}</div>`:'')+`</section>`;
+  // Basketball has a box score, not play-by-play, so its waiting line says so.
+  const said=String(m._comp||DATA.comp_key||'').toUpperCase()==='NCAAM'?body.replace('Play-by-play efficiency is not available for this game.','Game stats are not available for this game yet.'):body;
+  return said+empty+(rows?`<div class="fsPlayed"><span class="fsPlayedLabel">How it played</span>${rows}</div>`:'')+`</section>`;
 }
 function trdlabNoReadPanel(){
   return `<section class="analystPanel"><div class="analystTop"><div class="analystTitle">Model read</div>`

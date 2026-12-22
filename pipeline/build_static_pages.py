@@ -968,6 +968,14 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
                      _green(_pct((m.get("success_rate") or 0) * 100))]
                     for n, m in ((away, metrics["away"]), (home, metrics["home"]))]
             body += _section("How it played", _table(["Team", "Plays", "EPA per play", "Success rate"], rows, {1, 2, 3}))
+        rates = (res or {}).get("box_rates") or {}
+        if rates.get("home") and rates.get("away"):
+            rows = [[sport.team_link(n), _esc(_num(r.get("points_per_100"), 1)),
+                     *(_esc(_pct((r.get(k) or 0) * 100)) for k in ("efg", "tov_rate", "orb_rate", "ft_rate"))]
+                    for n, r in ((away, rates["away"]), (home, rates["home"]))]
+            body += _section("How it played", _table(
+                ["Team", "Points per 100", "eFG%", "Turnover rate", "Off. rebound rate", "Free-throw rate"],
+                rows, {1, 2, 3, 4, 5}))
         body += _section("The two teams today", _compare(sport, game))
         body += _explain("How a pick is locked and graded", [
             _esc(lock_rule),
