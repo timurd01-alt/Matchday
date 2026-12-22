@@ -80,7 +80,7 @@ class OwnReadLimitTests(unittest.TestCase):
         api = (ROOT / "api" / "leaderboard.js").read_text(encoding="utf-8")
         self.assertIn('export const OWN_READS = new Set(["profile-mine", "session", "bracket-mine", "debate-topic", "debate-queue", "debate-mine", "lounge-mine"]);', api)
         self.assertIn('const reads = req.method === "GET" || OWN_READS.has(String(req.query.action || ""));', api)
-        self.assertIn('${reads ? "read" : chatting ? "chat" : "write"}', api)
+        self.assertIn('${reads ? "read" : chatting ? "chat" : present ? "here" : "write"}', api)
         self.assertIn("const readOnly = OWN_READS.has(action);", api)
 
 

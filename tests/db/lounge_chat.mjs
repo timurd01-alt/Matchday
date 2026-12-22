@@ -40,6 +40,27 @@ const tests = {
     assert.equal((await call("GET", { action: "lounge-chat", room: "NFL" })).status, 400);
     assert.equal((await say(a, "hello", "NFL")).status, 400);
   },
+  async "a fan is in a room only after joining, and gone after leaving"() {
+    const a = device(), here = body => call("POST", { action: "lounge-here" }, { deviceId: a, ...body });
+    const inside = async () => (await call("GET", { action: "lounge" })).body.regulars;
+    await call("POST", { action: "lounge-mine" }, { deviceId: a });
+    assert.equal((await inside()).length, 0, "opening the page shows nobody");
+    const joined = await here({ room: "SEC", seat: "" });
+    assert.equal(joined.status, 200, JSON.stringify(joined.body));
+    assert.deepEqual((await inside()).map(r => [r.pid, r.room, r.seat]), [[joined.body.pid, "SEC", ""]]);
+    await here({ room: "SEC", seat: "t1:0" });
+    assert.equal((await inside())[0].seat, "t1:0");
+    await call("POST", { action: "lounge-save" }, { deviceId: a, hidden: true });
+    assert.equal((await inside()).length, 0, "hidden fans are not listed");
+    await call("POST", { action: "lounge-save" }, { deviceId: a, hidden: false });
+    assert.equal((await inside()).length, 1);
+    await here({ left: true });
+    assert.equal((await inside()).length, 0);
+    await here({ room: "SEC", seat: "" });
+    await db.query("UPDATE profiles SET lounge_at=$2 WHERE owner_id=$1", [a, Date.now() - 200000]);
+    assert.equal((await inside()).length, 0, "a page that went quiet is gone");
+    assert.equal((await here({ room: "NFL" })).status, 400);
+  },
   async "nothing the page gets names the device"() {
     assert.ok(!JSON.stringify(await read()).includes("mdx-"));
   },

@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224D",
+  "tag": "Improved",
+  "title": "Join Lounge",
+  "items": [
+   "You enter a Lounge room only when you press Join Lounge. Until then you can look in, change rooms or dress your fan, and nobody sees you.",
+   "The fans in a room are the ones there right now. Leave with the button, by opening another page, or by closing the tab."
+  ]
+ },
+ {
   "date": "Build 1224C",
   "tag": "Improved",
   "title": "Both players show on Home",

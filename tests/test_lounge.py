@@ -1,4 +1,4 @@
-"""The Lounge: saved looks, level unlocks, regulars and the lazily loaded page."""
+"""The Lounge: saved looks, level unlocks, who is in the room and the lazily loaded page."""
 import json
 import re
 import shutil
@@ -121,12 +121,17 @@ const db={query:async(q,a)=>{args=[q,a];return {rows:[
  {public_id:'bad id',display_name:'No',handle:'x',lounge_seat:'t1:1',lounge_at:String(now)}]}}};
 const out=await l.loungeRegulars(db,h=>h,now);
 assert.equal(out.regulars.length,1);
-assert.deepEqual(Object.keys(out.regulars[0]).sort(),['day','look','name','pid','room','seat','team']);
-assert.equal(out.regulars[0].day,'2026-12-20');
+assert.deepEqual(Object.keys(out.regulars[0]).sort(),['look','name','pid','room','seat','team']);
 assert.equal(out.regulars[0].room,'SEC');
 assert.ok(l.ROOMS.has('')&&!l.ROOMS.has('ROOF'));
 assert.ok(!JSON.stringify(out).includes('mdx-secret'));
-assert.deepEqual(args[1],[now-14*86400000]);
+// Only fans in a room right now are listed.
+assert.deepEqual(args[1],[now-150000]);
+assert.equal((await l.loungeHere(db,'me',{room:'SEC',seat:'t1:0'},now)).status,200);
+assert.deepEqual(args[1],['me','t1:0',now,'SEC']);
+await l.loungeHere(db,'me',{room:''},now);assert.deepEqual(args[1],['me',null,now,'']);
+for(const bad of [{room:'ROOF'},{room:'SEC',seat:'roof:1'}]) assert.equal((await l.loungeHere(db,'me',bad,now)).status,400);
+await l.loungeHere(db,'me',{left:true},now);assert.ok(/lounge_at=NULL/.test(args[0]));assert.deepEqual(args[1],['me']);
 """
         result = subprocess.run(["node", "--input-type=module", "-e", script, ROOT.as_uri() + "/"],
                                 capture_output=True, text=True, cwd=ROOT)
@@ -332,9 +337,24 @@ class PageTests(unittest.TestCase):
     def test_hovering_a_fan_opens_their_card(self):
         self.assertIn("overFan(f)", CLIENT)
         self.assertIn("profileGet(f.pid)", CLIENT)
-        self.assertNotIn("'here '+dayName", CLIENT)
-        # A regular may not be here right now, so the card says when they last were.
-        self.assertIn("cardParts(f,p,dayName(f.day))", CLIENT)
+        self.assertIn("cardParts(f,p)", CLIENT)
+
+    def test_nobody_is_in_a_room_without_joining(self):
+        # Owner, 2026-12-22: "u only join the lounge when u click join lounge",
+        # "u cant be in the room unless u do it directly".
+        self.assertIn("let JOINED=false", CLIENT)
+        self.assertEqual(CLIENT.count("JOINED=true"), 1)
+        self.assertIn("$$('joinGo').addEventListener('click',join)", CLIENT)
+        self.assertIn('<div class="lg out">', CLIENT)
+        self.assertIn("!left&&(!JOINED||HIDDEN||PRIVATE)", CLIENT)
+        self.assertIn("function chatTick(){if(!JOINED||", CLIENT)
+        self.assertIn("if(VIEW!=='lounge'||", CLIENT[CLIENT.index("function presence(){"):])
+        # Said once a minute, so it must not spend the day's writes: 100 minutes
+        # in the bar would have refused the fan's next pick.
+        self.assertEqual(BOARD.count("!readOnly && !chatting && !present && !await consumeLimit"), 2)
+        # Saving a look must not put anyone in a room.
+        save = BOARD[BOARD.index("async function loungeSave("):BOARD.index("async function loungePresent(")]
+        self.assertNotIn("lounge_at", save)
 
     def test_the_wall_flies_every_team_in_the_conference(self):
         self.assertIn("const T=wallTeams()", CLIENT)
@@ -346,7 +366,7 @@ class PageTests(unittest.TestCase):
     def test_the_side_panel_can_be_hidden_and_brought_back(self):
         self.assertIn('data-lg="sideHide"', CLIENT)
         self.assertIn('data-lg="sideShow"', CLIENT)
-        self.assertIn("if(store.get('side')==='off')setSide(false)", CLIENT)
+        self.assertIn("setSide(store.get('side')!=='off')", CLIENT)
 
     def test_a_flag_never_cuts_a_school_name_to_another_school(self):
         self.assertIn("if(now)now[1].forEach(n=>_school.set(n,n))", CLIENT)
