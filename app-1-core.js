@@ -3129,8 +3129,10 @@ function signinTester(){
 }
 async function loadAuthProviders(){
   if(!LEADERBOARD_URL)return;
+  // Read before the wait: the app rewrites the address while this is loading.
+  const tester=signinTester();
   try{const r=await fetch(LEADERBOARD_URL+'?action=providers');const d=await r.json();
-    if(d&&d.ok)AUTH_PROVIDERS=d.open||signinTester()?d.providers||[]:[];}catch(e){}
+    if(d&&d.ok)AUTH_PROVIDERS=d.open||tester?d.providers||[]:[];}catch(e){}
 }
 async function bootAccount(){
   if(!LEADERBOARD_URL)return;
