@@ -155,6 +155,31 @@ const tests = {
     assert.equal(await count("SELECT COUNT(*) n FROM profiles WHERE owner_id=$1", [owner]), 0);
     assert.equal((await api("session", { token: b.token })).body.signedIn, false);
   },
+  async "database hours add up, and a quiet gap counts as five minutes"() {
+    const { recordAwake, usageReport } = await import("../../api/_accounts.js");
+    await db.query("DELETE FROM usage_meter");
+    const t = Date.UTC(2030, 0, 5, 12), min = 60000;
+    for (const at of [0, 2, 2.1, 60, 61]) await recordAwake(db, t + at * min); // 5 first, +2, skipped, +5, +1
+    assert.equal(Number((await one("SELECT awake_ms FROM usage_meter WHERE month='2030-01'")).awake_ms), 13 * min);
+    assert.equal((await usageReport(db, t)).awakeHours, 0.2);
+    assert.equal((await usageReport(db, Date.UTC(2030, 1, 1))).awakeHours, 0);
+    const seen = (await call(board, "GET", { action: "usage" })).body;
+    assert.equal(seen.ok, true);
+    assert.deepEqual(Object.keys(seen).sort(), ["awakeHours", "freeHours", "freeMb", "ok", "storedMb"]);
+  },
+  async "one busy address is not refused, a flood is"() {
+    const from = async n => { ip = 64000; return (await call(board, "POST", { action: "sync" }, { deviceId: device() })).status; };
+    const seen = [];
+    for (let i = 0; i < 125; i++) seen.push(await from(i));
+    assert.ok(seen.slice(0, 60).every(s => s === 200), String(seen.slice(0, 60)));
+    assert.ok(seen.includes(429) || new Date().getSeconds() < 5);
+  },
+  async "spent counters are cleared"() {
+    const { purgeDormantAccounts } = await import("../../api/_accounts.js");
+    await db.query("INSERT INTO rate_limits(bucket_key,bucket_start,request_count) VALUES('old',$1,1),('new',$2,1)", [Date.now() - 3 * 864e5, Date.now()]);
+    await purgeDormantAccounts(db);
+    assert.deepEqual((await db.query("SELECT bucket_key FROM rate_limits WHERE bucket_key IN ('old','new')")).rows, [{ bucket_key: "new" }]);
+  },
   async "the button stays hidden until sign-in is opened"() {
     const ask = async () => (await call(board, "GET", { action: "providers" })).body;
     assert.deepEqual([(await ask()).providers, (await ask()).open], [["google"], false]);

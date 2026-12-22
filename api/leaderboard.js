@@ -14,7 +14,7 @@ import {
   PROVIDERS, providerConfigured, newClient, ensureSchema, setHeaders, requestIp,
   opaqueKey, consumeLimit, accountForToken, createSession, destroySession,
   redeemSigninCode, claimDevicePicks, reshuffleAccountHandle,
-  deleteAccount, purgeDormantAccounts,
+  deleteAccount, purgeDormantAccounts, recordAwake, usageReport,
   OWNER_RE, mergeGuestDevice, setRecoveryCode, recoveryOwner, recoveryMadeAt,
 } from "./_accounts.js";
 import crypto from "node:crypto";
@@ -1446,10 +1446,24 @@ export default async function handler(req, res) {
     return res.status(415).json({ ok: false, error: "JSON required" });
   }
 
+  if (String(req.query.action || "") === "providers" && req.method === "GET") {
+    // Asked by every page load, and the answer is only settings: no database,
+    // and one shared copy at the edge ("*" as for consensus below).
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Cache-Control", "public, s-maxage=300");
+    return res.status(200).json({
+      ok: true,
+      providers: Object.keys(PROVIDERS).filter(providerConfigured),
+      // Until SIGNIN_OPEN=1 is set in Vercel, only a browser that opened
+      // the site with ?signin=test shows the sign-in button.
+      open: process.env.SIGNIN_OPEN === "1",
+    });
+  }
   const db = newClient();
   try {
     await db.connect();
     await ensureSchema(db);
+    await recordAwake(db);
     // Pictures have their own allowance: a Players page loads many at once.
     if (String(req.query.action || "") === "picture" && req.method === "GET") return await servePicture(db, req, res);
     // So does Lounge chat: a page in a room asks every few seconds. The edge
@@ -1473,10 +1487,14 @@ export default async function handler(req, res) {
     // Chatting has its own daily allowance, so a talkative night never costs a pick.
     const chatting = String(req.query.action || "") === "lounge-say";
     const ipKey = `ip:${opaqueKey(requestIp(req))}:${reads ? "read" : chatting ? "chat" : "write"}`;
-    if (!await consumeLimit(db, ipKey, 60000, reads ? 120 : 30)) {
+    // A dorm, a campus or a phone network shares one address, so these stop a
+    // flood, not a crowd (2026-12-22: 30 and 500 writes would have refused a
+    // busy dorm). Each device and account keeps its own tighter limit below,
+    // and uploads, topics, takes and recovery codes keep their strict ones.
+    if (!await consumeLimit(db, ipKey, 60000, reads ? 600 : 120)) {
       return res.status(429).json({ ok: false, error: "slow down" });
     }
-    if (!await consumeLimit(db, `${ipKey}:day`, 86400000, reads ? 5000 : chatting ? 1500 : 500)) {
+    if (!await consumeLimit(db, `${ipKey}:day`, 86400000, reads ? 20000 : 3000)) {
       return res.status(429).json({ ok: false, error: "daily limit reached" });
     }
     // The retention sweep rides on the same durable counter the rate limiter
@@ -1488,6 +1506,11 @@ export default async function handler(req, res) {
       catch (error) { console.error("retention sweep failed", error); }
     }
     const action = String(req.query.action || "");
+    if (action === "usage" && req.method === "GET") {
+      // Read by pipeline/uptime_check.py: how much of the month's database
+      // hours are gone. Totals only, nothing about anyone.
+      return res.status(200).json(await usageReport(db));
+    }
     if (action === "leaderboard" && req.method === "GET") {
       return res.status(200).json(await leaderboard(db, String(req.query.period || "all")));
     }
@@ -1530,15 +1553,6 @@ export default async function handler(req, res) {
       if (action === "players") return res.status(200).json(await players(db));
       const result = await viewProfile(db, String(req.query.id || ""));
       return res.status(result.status).json(result.payload);
-    }
-    if (action === "providers" && req.method === "GET") {
-      return res.status(200).json({
-        ok: true,
-        providers: Object.keys(PROVIDERS).filter(providerConfigured),
-        // Until SIGNIN_OPEN=1 is set in Vercel, only a browser that opened
-        // the site with ?signin=test shows the sign-in button.
-        open: process.env.SIGNIN_OPEN === "1",
-      });
     }
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     // Per-identity throttles, on whichever identity the caller presented.

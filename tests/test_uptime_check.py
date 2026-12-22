@@ -21,7 +21,7 @@ def fake(responses):
 GOOD = {
     uc.CHECKS[0][1]: [(200, "<title>Matchday Terminal</title>")],
     uc.CHECKS[1][1]: [(200, "window.MATCHDAY_TRDLAB_SCORECARD = {}")],
-    uc.CHECKS[2][1]: [(200, json.dumps({"ok": True, "providers": []}))],
+    uc.CHECKS[2][1]: [(200, json.dumps({"ok": True, "awakeHours": 1}))],
 }
 
 

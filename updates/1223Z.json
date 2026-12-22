@@ -1,11 +1,12 @@
 {
   "rank": 927,
   "date": "Build 1223Z",
-  "tag": "Improved",
-  "title": "Memorabilia in the Lounge rooms",
+  "tag": "Update",
+  "title": "Sign-in notice, and room for more fans",
   "items": [
-    "The grills, stoves, fruit crates, hay and firewood are gone from the conference rooms.",
-    "In their place: a rivalry axe and jug, a painted cannon, a victory bell, a sousaphone, cut-down nets, an old signed court and a hand-turned scoreboard.",
-    "Shelves of helmets, framed jerseys and lockers use the colors of the schools in the room."
+    "Before signing in with Google, a short notice says what is saved, what other fans can see and how to delete your account. Sign-in is still being tested and is not open to everyone yet.",
+    "Legal has a new Accounts section, and Delete account is now in the menu under the person icon too.",
+    "Fans sharing one connection, such as a dorm or campus, are far less likely to be told they reached the daily limit.",
+    "Pages you only read no longer load Pick 'Em's data in the background."
   ]
 }

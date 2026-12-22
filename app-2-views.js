@@ -128,7 +128,7 @@ function renderAccountRow(){
       ${buttons?`<span class="acctBtns">${buttons}</span>`:''}</div>`;
   }
   if(!buttons)return note?`<div class="acctRow">${note}</div>`:'';
-  return `<div class="acctRow"><span class="acctState">Playing as a guest — clearing this browser loses your record. To recover scores on another device or after clearing your browser, sign in with Google or GitHub, then use that same account to return.</span>
+  return `<div class="acctRow"><span class="acctState">Playing as a guest — clearing this browser loses your record. To recover scores on another device or after clearing your browser, sign in with Google, then use that same account to return.</span>
     <span class="acctBtns">${buttons}</span>${note}</div>`;
 }
 // Community answers one question: what are other Matchday users picking?
@@ -176,6 +176,30 @@ function confirmAge13(){
     obs.observe(dlg,{attributes:true,attributeFilter:['hidden']});
   });
 }
+/* What signing in means, said before Google opens: what is saved, what is
+   public, how to leave (legal.html#google). Asked once per browser; agreeing
+   also answers the age question above. Closing it signs nobody in. */
+function confirmSignIn(provider){
+  try{if(localStorage.getItem('matchday.signinAgreed')==='1')return Promise.resolve(true)}catch(e){}
+  const label=provider==='github'?'GitHub':'Google';
+  return new Promise(resolve=>{
+    let settled=false;const done=ok=>{if(settled)return;settled=true;obs.disconnect();resolve(ok)};
+    const wrap=document.createElement('div');wrap.className='ageGate';
+    wrap.innerHTML=`<p>A free account keeps your profile and picks on any device you sign in to.</p>`
+      +`<ul><li><b>What we get from ${label}:</b> an ID number. Not your name, email, contacts or password.</li>`
+      +`<li><b>What we save:</b> your profile, picks, bracket, and what you do in Talk and the Lounge.</li>`
+      +`<li><b>What others see:</b> your display name, profile, picks, takes and chat messages.</li>`
+      +`<li><b>Leaving:</b> delete your account any time from the person icon.</li></ul>`
+      +`<p>By continuing you confirm you are <b>13 or older</b> and agree to the <a href="legal.html#terms" target="_blank" rel="noopener">terms of use</a> and <a href="legal.html#google" target="_blank" rel="noopener">privacy notice</a>.</p>`
+      +`<div class="ageGateBtns"><button type="button" class="btmbtn ageYes">Agree and continue</button><button type="button" class="btmbtn ageNo">Not now</button></div>`;
+    wrap.querySelector('.ageYes').onclick=()=>{try{localStorage.setItem('matchday.signinAgreed','1');localStorage.setItem('matchday.age13','1')}catch(e){}done(true);rsCloseAll()};
+    wrap.querySelector('.ageNo').onclick=()=>{done(false);rsCloseAll()};
+    rsShowDialog('Before you sign in',[wrap],document.activeElement);
+    const dlg=document.getElementById('rsAllDialog');
+    const obs=new MutationObserver(()=>{if(dlg.hidden)done(false)});
+    obs.observe(dlg,{attributes:true,attributeFilter:['hidden']});
+  });
+}
 async function submitDraft(){
   const d=btmDraft(),ids=Object.keys(d);if(!ids.length||COMM_SUBMITTING)return;
   if(!await confirmAge13())return;
@@ -215,12 +239,17 @@ async function commFetch(action,comp,fresh=false){
 }
 function commLoad(comp){
   if(COMM_SUBMITTING)return; // read once the picks are in, not half-way through
+  // Startup draws this view on every page. Reading the community data there
+  // woke the database for each visitor who only came to read (2026-12-22).
+  if(VIEW!=='community')return;
   const stamp=comp+':'+Math.floor(Date.now()/60000);if(COMM_FETCHED===stamp&&!COMM_FRESH)return;COMM_FETCHED=stamp;
   const fresh=COMM_FRESH;COMM_FRESH=false;
   // A guest's picks used to reach the server's grader only when the browser
   // graded one itself, so a pick the browser settled earlier never counted on
   // the board. Sync on opening Pick 'Em (at most every ten minutes) first.
-  const synced=COMM_SYNCED&&Date.now()-COMM_SYNCED<6e5?Promise.resolve():(COMM_SYNCED=Date.now(),pushScore().catch(()=>{}));
+  // A browser with no account, profile or pick has nothing to sync.
+  const known=authToken()||(typeof myProfileId==='function'&&myProfileId())||Object.keys(btmLoad().picks||{}).length;
+  const synced=!known||COMM_SYNCED&&Date.now()-COMM_SYNCED<6e5?Promise.resolve():(COMM_SYNCED=Date.now(),pushScore().catch(()=>{}));
   synced.then(()=>Promise.all([commFetch('consensus',comp,fresh),commFetch('activity',comp,fresh),fetchLeaderboard(lbPeriod())])).then(([c,a,board])=>{
     COMM_CONSENSUS=c?.games||{};COMM_ACTIVITY=a?.items||[];COMM_BOARD=board;
     if(c&&c.ok)commForgetStalePicks(COMM_CONSENSUS);

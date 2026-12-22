@@ -5,8 +5,8 @@
 // (docs/PROVIDER_COMPLIANCE.md). Every visitor shares one stored board per
 // sport; at most one request a minute refreshes it. Without CFBD_API_KEY in
 // the Vercel project it answers ok:false and the site shows no live scores.
-import { isTrustedOrigin, newClient, setHeaders } from "./_accounts.js";
-import { LIVE_SOURCES, mayCall, refreshAfter, shapeBoard } from "./_live.js";
+import { isTrustedOrigin, newClient, recordAwake, setHeaders } from "./_accounts.js";
+import { boardHolds, LIVE_SOURCES, mayCall, refreshAfter, shapeBoard } from "./_live.js";
 
 let tableReady;
 function ensureLiveTable(db) {
@@ -57,6 +57,13 @@ async function readBoard(db, sport) {
   return row;
 }
 
+const memory = new Map();
+function answer(res, row, until) {
+  const seconds = Math.max(1, Math.round((until - Date.now()) / 1000));
+  res.setHeader("Cache-Control", `public, s-maxage=${seconds}`);
+  return res.status(200).json({ ok: !!row.board, at: Number(row.board_at), games: row.board?.games || {} });
+}
+
 export default async function handler(req, res) {
   setHeaders(req, res);
   if (req.method === "OPTIONS") return res.status(204).end();
@@ -65,12 +72,18 @@ export default async function handler(req, res) {
   const sport = String(req.query?.sport || "");
   if (!Object.hasOwn(LIVE_SOURCES, sport)) return res.status(400).json({ ok: false });
   if (!process.env.CFBD_API_KEY) return res.status(200).json({ ok: false });
+  // This server's own copy first: between refreshes nothing in the database
+  // has changed, and asking it anyway is what keeps it awake.
+  const kept = memory.get(sport);
+  if (kept && Date.now() < kept.until) return answer(res, kept.row, kept.until);
   const db = newClient();
   try {
     await db.connect();
+    await recordAwake(db);
     const row = await readBoard(db, sport);
-    res.setHeader("Cache-Control", "public, s-maxage=20");
-    return res.status(200).json({ ok: !!row.board, at: Number(row.board_at), games: row.board?.games || {} });
+    const until = Date.now() + boardHolds(row.board, Number(row.board_at));
+    memory.set(sport, { row, until });
+    return answer(res, row, until);
   } catch (error) {
     console.error("live", error?.message);
     return res.status(503).json({ ok: false });

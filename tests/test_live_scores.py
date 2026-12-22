@@ -38,7 +38,7 @@ class Rules(unittest.TestCase):
     def test_board_and_budget(self):
         script = """
         import assert from 'node:assert/strict';
-        import { shapeBoard, refreshAfter, mayCall, LIVE_SOURCES } from %s;
+        import { shapeBoard, refreshAfter, mayCall, boardHolds, LIVE_SOURCES } from %s;
         const now=Date.parse('2026-12-22T03:00:00Z'), at=h=>new Date(now+h*3600e3).toISOString();
         const g=(id,status,start,h,a,period,clock)=>({id,status,startDate:at(start),period,clock,venue:'x',homeTeam:{points:h},awayTeam:{points:a}});
         const b=shapeBoard('ncaam',[g(1,'in_progress',-1,32,23,1,'0:00'),g(2,'in_progress',-1,67,46,2,'8:02'),g(3,'in_progress',-2,80,80,3,'4:59'),
@@ -57,6 +57,11 @@ class Rules(unittest.TestCase):
         assert.equal(refreshAfter('ncaam',idle,0,now),900000);
         assert.equal(refreshAfter('ncaam',{playing:0,nextStart:null},0,now),900000);
         assert.equal(refreshAfter('ncaam',null,0,now),60000);
+        const M=60000, quiet=n=>({playing:0,nextStart:n});
+        assert.equal(boardHolds(b,now,now),20000); assert.equal(boardHolds(null,0,now),20000);
+        assert.equal(boardHolds(quiet(null),now,now),10*M); assert.equal(boardHolds(quiet(now+5*M),now,now),3*M);
+        assert.equal(boardHolds(quiet(now+M),now,now),20000); assert.equal(boardHolds(quiet(null),now-12*M,now),3*M);
+        assert.equal(boardHolds(quiet(null),now-16*M,now),20000);
         assert.equal(mayCall(null),true); assert.equal(mayCall(900),false); assert.equal(mayCall(29000),true);
         """ % json.dumps((ROOT / "api" / "_live.js").as_uri())
         subprocess.run(["node", "--input-type=module", "-e", script], check=True, timeout=20)

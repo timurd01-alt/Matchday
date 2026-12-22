@@ -150,6 +150,17 @@ def site_checks() -> list[Check]:
     return checks
 
 
+def plan_checks() -> list[Check]:
+    """How full the free plans are (pipeline/usage_check.py has the same rule)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
+    import usage_check
+    report = json.loads(usage_check.fetch(usage_check.URL)[1])
+    found = usage_check.problems(report)
+    return [Check("Live site", "Free plans", "warn" if found else "ok",
+                  "; ".join(found) + "." if found else
+                  f"About {report['awakeHours']:g} of {report['freeHours']} free database hours used this month.")]
+
+
 # ------------------------------------------------------------------ GitHub
 
 def repo_slug() -> str:
@@ -400,7 +411,7 @@ def checkout_checks() -> list[Check]:
 
 # -------------------------------------------------------------------- page
 
-COLLECTORS = (("Live site", site_checks), ("Publishing", github_checks), ("Publishing", ship_log_checks),
+COLLECTORS = (("Live site", site_checks), ("Live site", plan_checks), ("Publishing", github_checks), ("Publishing", ship_log_checks),
               ("Publishing", ballot_checks), ("Engine", engine_checks), ("This PC", windows_checks),
               ("Publishing", checkout_checks))
 SECTION_ORDER = ("Live site", "Publishing", "Engine", "This PC")

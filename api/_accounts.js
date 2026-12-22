@@ -194,6 +194,37 @@ export async function consumeLimit(db, key, windowMs, limit) {
   return Number(row.rows[0]?.request_count || 0) <= limit;
 }
 
+// ---- Database hours -------------------------------------------------------
+// Neon's free plan gives 100 CU-hours a month: 400 hours awake at the smallest
+// size. Past that the database stops until the 1st, and with it profiles,
+// Pick 'Em, Talk and sign-in. It sleeps after five quiet minutes, so the time
+// awake is each gap between requests, capped at five minutes. An estimate:
+// Neon's own figure needs a key this project does not keep.
+export const FREE_AWAKE_HOURS = 400;
+export const FREE_STORED_MB = 1000;
+const SLEEP_AFTER_MS = 5 * 60000;
+let awakeNotedAt = 0;
+export async function recordAwake(db, now = Date.now()) {
+  // Once per half minute per server is plenty and keeps this row uncontended.
+  if (now - awakeNotedAt < 30000) return;
+  awakeNotedAt = now;
+  try {
+    await db.query(
+      `INSERT INTO usage_meter(month, awake_ms, last_at) VALUES($1, $3, $2)
+       ON CONFLICT(month) DO UPDATE SET
+         awake_ms = usage_meter.awake_ms + LEAST($3::bigint, GREATEST(0, EXCLUDED.last_at - usage_meter.last_at)),
+         last_at = GREATEST(usage_meter.last_at, EXCLUDED.last_at)`,
+      [new Date(now).toISOString().slice(0, 7), now, SLEEP_AFTER_MS]
+    );
+  } catch (error) { console.error("usage meter", error?.message); }
+}
+export async function usageReport(db, now = Date.now()) {
+  const row = (await db.query("SELECT awake_ms FROM usage_meter WHERE month=$1", [new Date(now).toISOString().slice(0, 7)])).rows[0];
+  const hours = Number(row?.awake_ms || 0) / 3600000;
+  const mb = Number((await db.query("SELECT pg_database_size(current_database()) AS n")).rows[0].n) / 1e6;
+  return { ok: true, awakeHours: Math.round(hours * 10) / 10, freeHours: FREE_AWAKE_HOURS, storedMb: Math.round(mb), freeMb: FREE_STORED_MB };
+}
+
 let schemaPromise;
 export async function ensureSchema(db) {
   if (!schemaPromise) {
@@ -233,6 +264,11 @@ export async function ensureSchema(db) {
       // CFP bracket challenge: one bracket per owner per season, eleven seeds
       // in slot order (see _cfp_bracket.js). Scores are never stored; they are
       // worked out from published results on every read.
+      await db.query(`CREATE TABLE IF NOT EXISTS usage_meter(
+        month CHAR(7) PRIMARY KEY,
+        awake_ms BIGINT NOT NULL DEFAULT 0,
+        last_at BIGINT NOT NULL
+      )`);
       await db.query(`CREATE TABLE IF NOT EXISTS cfp_brackets(
         device_id VARCHAR(64) NOT NULL,
         season INT NOT NULL,
@@ -456,6 +492,8 @@ export const RETENTION_MS = 540 * 86400000; // 18 months
 export async function purgeDormantAccounts(db) {
   await sweepChat(db);
   const cutoff = Date.now() - RETENTION_MS;
+  // The longest window is a day, so a counter untouched for two is spent.
+  await db.query("DELETE FROM rate_limits WHERE bucket_start < $1", [Date.now() - 2 * 86400000]);
   const dormant = await db.query(
     // Capped so one unlucky request never pays for a huge sweep; a backlog
     // simply drains over the following days.

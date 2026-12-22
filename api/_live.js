@@ -63,6 +63,16 @@ export function refreshAfter(sport, board, spentToday, now = Date.now()) {
   return spentToday >= cap * 0.6 ? 2 * MINUTE : MINUTE;
 }
 
+// How long an answer may be reused without asking the database (memory and
+// edge). Twenty seconds while anything is on or about to be; with nothing on,
+// until two minutes before the next start, and never over ten minutes.
+export function boardHolds(board, boardAt, now = Date.now()) {
+  const short = 20000;
+  if (!board || board.playing > 0 || !(now - Number(boardAt) < 15 * MINUTE)) return short;
+  const next = board.nextStart === null || board.nextStart === undefined ? Infinity : board.nextStart - 2 * MINUTE - now;
+  return Math.max(short, Math.min(10 * MINUTE, 15 * MINUTE - (now - Number(boardAt)), next));
+}
+
 export function mayCall(remaining) {
   return remaining === null || remaining === undefined || Number(remaining) > LIVE_RESERVE;
 }

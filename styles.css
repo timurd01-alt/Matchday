@@ -4782,6 +4782,8 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 .rsTeamFilterLabel{font-family:var(--mono);font-size:var(--fs-2xs);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:var(--fw-bold);margin-right:4px}
 .ageGate p{margin:0 0 12px;line-height:1.55}
 .ageGate a{color:var(--signal)}
+.ageGate ul{margin:0 0 12px;padding-left:18px;line-height:1.55}
+.ageGate li{margin:0 0 6px}
 .ageGateBtns{display:flex;gap:10px;margin-top:16px}
 .ageGateBtns .btmbtn{flex:0 0 auto;padding:10px 16px}
 .ageGateBtns .ageYes{border-color:var(--signal);color:var(--text)}

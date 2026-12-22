@@ -2825,7 +2825,7 @@ const LEADERBOARD_URL = "https://matchday-lake-omega.vercel.app/api/leaderboard"
 // service is down the games simply read as awaiting a result.
 const LIVE_URL="https://matchday-lake-omega.vercel.app/api/live";
 const LIVE_BOX_URL=''; // No box-score polling: no licensed live box feed.
-const LIVE_POLL_MS=30000;
+const LIVE_POLL_MS=45000;
 function liveSportsNeeded(now=Date.now()){
   const need=new Set();
   for(const m of (DATA&&DATA.matches)||[]){
@@ -3049,7 +3049,7 @@ async function lbPost(action,body){
 // without the verifier, so a sign-in link finished by someone else (with
 // their own account) cannot sign this browser into it.
 async function signIn(provider){
-  if(!AUTH_BASE)return;
+  if(!AUTH_BASE||!await confirmSignIn(provider))return;
   let challenge='';
   try{
     const bytes=crypto.getRandomValues(new Uint8Array(32));
@@ -3077,7 +3077,7 @@ async function signOut(){
 // those words rather than the usual "are you sure?" -- the cost of the action
 // is the thing worth confirming, not the click.
 async function deleteAccount(){
-  const warning='Delete your account?\n\nThis removes your handle, your graded picks and your place on the leaderboard. It cannot be undone.\n\nSigning out instead keeps all of it.';
+  const warning='Delete your account?\n\nThis removes your profile, picture, badges, picks, bracket, Talk takes and Lounge look. It cannot be undone.\n\nSigning out instead keeps all of it.';
   if(!confirm(warning))return;
   const d=await lbPost('delete-account',{});
   if(!d||!d.ok){ACCOUNT_ERROR='Could not delete the account — please try again.';try{renderCommunity()}catch(e){};return;}
@@ -3169,7 +3169,7 @@ function renderAccountMenu(){
   const label={google:'Google',github:'GitHub'};
   const name=typeof myShownName==='function'?myShownName():(ACCOUNT.signedIn?(ACCOUNT.handle||myHandle()):myHandle());
   const who=ACCOUNT.signedIn
-    ?`<p class="acctState"><b>${esc(name||'Signed in')}</b><small>Signed in · your record is saved to your account</small></p><div class="acctBtns"><button type="button" class="btmbtn" onclick="signOut().then(renderAccountMenu)">Sign out</button></div>`
+    ?`<p class="acctState"><b>${esc(name||'Signed in')}</b><small>Signed in · your record is saved to your account</small></p><div class="acctBtns"><button type="button" class="btmbtn" onclick="signOut().then(renderAccountMenu)">Sign out</button><button type="button" class="btmbtn danger" onclick="deleteAccount().then(renderAccountMenu)">Delete account</button></div>${ACCOUNT_ERROR?`<p class="acctErr">${esc(ACCOUNT_ERROR)}</p>`:''}`
     :AUTH_PROVIDERS.length
       ?`<p class="acctState"><b>${esc(name||'Guest')}</b><small>Guest · sign in to keep your profile and picks on any device</small></p><div class="acctBtns">${AUTH_PROVIDERS.map(p=>`<button type="button" class="btmbtn" onclick="signIn(${q(p)})">Continue with ${esc(label[p]||p)}</button>`).join('')}</div>`
       :`<p class="acctState"><b>${esc(name||'Guest')}</b><small>Guest · your teams and picks are saved in this browser</small></p>`;

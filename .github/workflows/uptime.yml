@@ -49,11 +49,20 @@ jobs:
           echo "code=$?" >> "$GITHUB_OUTPUT"
           cat picks.txt
 
+      - name: Check the free plans
+        id: usage
+        run: |
+          set +e
+          python pipeline/usage_check.py > usage.txt
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat usage.txt
+
       - name: Open or close the issues
         env:
           GH_TOKEN: ${{ github.token }}
           SITE_CODE: ${{ steps.check.outputs.code }}
           PICKS_CODE: ${{ steps.picks.outputs.code }}
+          USAGE_CODE: ${{ steps.usage.outputs.code }}
         run: |
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           # report <title> <exit code> <result file> <message when it passes again>
@@ -73,4 +82,6 @@ jobs:
           }
           report "Site check failed" "$SITE_CODE" result.txt "Back up: every check passed"
           report "Picks are out of date" "$PICKS_CODE" picks.txt "Current again"
+          # A warning, not an outage: it opens an issue but never fails the run.
+          report "Free plan is filling up" "$USAGE_CODE" usage.txt "Back under half"
           [ "$SITE_CODE" = "0" ] && [ "$PICKS_CODE" = "0" ]

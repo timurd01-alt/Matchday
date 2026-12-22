@@ -38,12 +38,12 @@ def _api_ok(body):
         return False
 
 
-# (label, url, test on the body). The API check reaches the database too:
-# every API request connects to it and spends a rate-limit row.
+# (label, url, test on the body). The API check has to reach the database, and
+# `usage` does; `providers` answers without it since 2026-12-22.
 CHECKS = [
     ("Website", f"{SITE}/", _text_contains("Matchday")),
     ("Picks and ratings data", f"{SITE}/matchday-cfb-snapshot.js", _text_contains("MATCHDAY_TRDLAB_SCORECARD")),
-    ("Community API and database", f"{API}/api/leaderboard?action=providers", _api_ok),
+    ("Community API and database", f"{API}/api/leaderboard?action=usage", _api_ok),
 ]
 
 
