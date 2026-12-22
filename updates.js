@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223S",
+  "tag": "Fix",
+  "title": "Getting ready for sign-in",
+  "items": [
+   "Signing in with Google is being tested before it opens to everyone. It will be optional.",
+   "When it opens, your profile, picks and badges will move to your account, and a profile you've set up won't be replaced by an empty one.",
+   "Legal now explains what signing in stores, and the Roadmap is up to date."
+  ]
+ },
+ {
   "date": "Build 1223R",
   "tag": "Fix",
   "title": "Home: Last week fits smaller windows",

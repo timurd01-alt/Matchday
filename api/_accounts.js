@@ -14,7 +14,7 @@
 
 import crypto from "node:crypto";
 import { Client } from "pg";
-import { ensureProfileSchema } from "./_profiles.js";
+import { ensureProfileSchema, roleFor } from "./_profiles.js";
 import { ensureDebateSchema, eraseDebateOwner, moveDebateOwner } from "./_debates.js";
 import { ensureLoungeSchema } from "./_lounge.js";
 import { CHALLENGE_RE, verifierMatches, isLocalDevOrigin, newRecoveryCode, normalizeRecoveryCode, recoveryHash } from "./_signin.js";
@@ -502,7 +502,66 @@ export async function purgeDormantAccounts(db) {
 // so a guessed device id cannot lift someone else's graded history.
 export async function claimDevicePicks(db, ownerKey, deviceId, handle) {
   if (!OWNER_RE.test(String(ownerKey || "")) || !DEVICE_RE.test(String(deviceId || ""))) return 0;
-  return moveOwnerRows(db, ownerKey, deviceId, handle);
+  return inTransaction(db, async () => {
+    await settleProfiles(db, ownerKey, deviceId);
+    return moveOwnerRows(db, ownerKey, deviceId, handle);
+  });
+}
+
+// All of a sign-in's moves land or none do: a failure half way would leave
+// picks under one owner and the profile dropped under the other.
+async function inTransaction(db, work) {
+  await db.query("BEGIN");
+  try {
+    const out = await work();
+    await db.query("COMMIT");
+    return out;
+  } catch (error) {
+    try { await db.query("ROLLBACK"); } catch (_) {}
+    throw error;
+  }
+}
+
+// Whether a profile was ever made someone's own. Every visitor gets a row, so
+// having one means nothing by itself.
+export function profileIsOwn(p) {
+  return !!(p && (p.display_name || p.bio || p.card_line || p.favorite_team || p.has_picture
+    || p.rival_team || p.top_teams || p.home_country || p.fan_since || p.memories || p.potw || p.lounge_look
+    || (p.avatar || "mono-lime") !== "mono-lime" || (p.frame || "none") !== "none" || (p.backdrop || "terminal") !== "terminal"));
+}
+// The guest's profile takes the account's place only when the account's was
+// never touched (someone signed in on their phone first, then on the computer
+// that holds their real profile), or when it carries a role.
+export function guestProfileWins(account, guest) {
+  if (!account || !guest) return false;
+  const role = p => !!roleFor(String(p.public_id || "").trim());
+  if (role(account) !== role(guest)) return role(guest);
+  if (profileIsOwn(account) !== profileIsOwn(guest)) return profileIsOwn(guest);
+  return !profileIsOwn(account) && Number(guest.badges || 0) > Number(account.badges || 0);
+}
+// Two profiles meeting at a sign-in (Build 1223O): the losing one's trophies
+// and any block join the one that stays. moveOwnerRows then drops the guest's
+// or, once the account's is out of the way, moves it across.
+async function settleProfiles(db, ownerKey, deviceId) {
+  const rows = (await db.query(
+    `SELECT p.*, EXISTS(SELECT 1 FROM profile_pictures x WHERE x.public_id=p.public_id) AS has_picture,
+       (SELECT COUNT(*)::int FROM profile_badges b WHERE b.public_id=p.public_id) AS badges
+     FROM profiles p WHERE p.owner_id=$1 OR p.owner_id=$2`, [ownerKey, deviceId])).rows;
+  const account = rows.find(r => r.owner_id === ownerKey), guest = rows.find(r => r.owner_id === deviceId);
+  if (!account || !guest) return;
+  const guestWins = guestProfileWins(account, guest);
+  const [keep, drop] = guestWins ? [guest, account] : [account, guest];
+  await db.query(
+    `INSERT INTO profile_badges(public_id,badge,earned_at)
+     SELECT $1, badge, earned_at FROM profile_badges WHERE public_id=$2 ON CONFLICT DO NOTHING`,
+    [keep.public_id, drop.public_id]);
+  await db.query(
+    "UPDATE profiles SET debate_blocked=(debate_blocked OR $2::boolean), picture_blocked=(picture_blocked OR $3::boolean) WHERE public_id=$1",
+    [keep.public_id, !!drop.debate_blocked, !!drop.picture_blocked]);
+  if (guestWins) {
+    await db.query("DELETE FROM profile_badges WHERE public_id=$1", [account.public_id]);
+    await db.query("DELETE FROM profiles WHERE owner_id=$1", [ownerKey]);
+  }
 }
 
 // A browser restored with a guest's recovery code folds whatever it played
@@ -511,7 +570,7 @@ export async function claimDevicePicks(db, ownerKey, deviceId, handle) {
 export async function mergeGuestDevice(db, targetDevice, fromDevice, handle) {
   if (!DEVICE_RE.test(String(targetDevice || "")) || !DEVICE_RE.test(String(fromDevice || ""))) return 0;
   if (targetDevice === fromDevice) return 0;
-  return moveOwnerRows(db, targetDevice, fromDevice, handle);
+  return inTransaction(db, () => moveOwnerRows(db, targetDevice, fromDevice, handle));
 }
 
 async function moveOwnerRows(db, ownerKey, deviceId, handle) {

@@ -3105,7 +3105,13 @@ async function consumeSigninRedirect(){
   if(code==='cancelled'||code==='failed'){SIGNIN_ERROR=code==='cancelled'?'Sign-in cancelled.':'Sign-in failed — please try again.';return false;}
   let verifier='';try{verifier=localStorage.getItem('matchday.signinVerifier')||'';localStorage.removeItem('matchday.signinVerifier')}catch(e){}
   const d=await lbPost('session-exchange',{code,verifier,deviceId:deviceId()});
-  if(d&&d.ok){applyAccount(d);SIGNIN_CLAIMED=Number(d.claimed||0);return true;}
+  if(d&&d.ok){
+    SIGNIN_CLAIMED=Number(d.claimed||0);
+    // Lands on the profile it just opened, with this browser's old copy gone.
+    if(typeof applyRestore==='function')applyRestore(d,'You are signed in. Your profile and picks are saved to your account.');
+    else{setAuthToken(d.token||'');applyAccount(d)}
+    return true;
+  }
   SIGNIN_ERROR='Sign-in failed — please try again.';return false;
 }
 async function refreshSession(){
@@ -3113,10 +3119,18 @@ async function refreshSession(){
   const d=await lbPost('session',{});
   if(d&&d.ok){applyAccount(d);if(!d.signedIn)setAuthToken('');}
 }
+// Sign-in stays out of sight until it is opened for everyone; a browser that
+// opened the site once with ?signin=test can try it first.
+function signinTester(){
+  try{
+    if(new URLSearchParams(location.search).get('signin')==='test')localStorage.setItem('matchday.signinTest','1');
+    return localStorage.getItem('matchday.signinTest')==='1';
+  }catch(e){return false}
+}
 async function loadAuthProviders(){
   if(!LEADERBOARD_URL)return;
   try{const r=await fetch(LEADERBOARD_URL+'?action=providers');const d=await r.json();
-    if(d&&d.ok)AUTH_PROVIDERS=d.providers||[];}catch(e){}
+    if(d&&d.ok)AUTH_PROVIDERS=d.open||signinTester()?d.providers||[]:[];}catch(e){}
 }
 async function bootAccount(){
   if(!LEADERBOARD_URL)return;
@@ -3155,7 +3169,7 @@ function renderAccountMenu(){
   const who=ACCOUNT.signedIn
     ?`<p class="acctState"><b>${esc(name||'Signed in')}</b><small>Signed in · your record is saved to your account</small></p><div class="acctBtns"><button type="button" class="btmbtn" onclick="signOut().then(renderAccountMenu)">Sign out</button></div>`
     :AUTH_PROVIDERS.length
-      ?`<p class="acctState"><b>${esc(name||'Guest')}</b><small>Guest · sign in to keep your teams and record on any device</small></p><div class="acctBtns">${AUTH_PROVIDERS.map(p=>`<button type="button" class="btmbtn" onclick="signIn(${q(p)})">Continue with ${esc(label[p]||p)}</button>`).join('')}</div>`
+      ?`<p class="acctState"><b>${esc(name||'Guest')}</b><small>Guest · sign in to keep your profile and picks on any device</small></p><div class="acctBtns">${AUTH_PROVIDERS.map(p=>`<button type="button" class="btmbtn" onclick="signIn(${q(p)})">Continue with ${esc(label[p]||p)}</button>`).join('')}</div>`
       :`<p class="acctState"><b>${esc(name||'Guest')}</b><small>Guest · your teams and picks are saved in this browser</small></p>`;
   const err=SIGNIN_ERROR?`<p class="acctErr">${esc(SIGNIN_ERROR)}</p>`:'';
   panel.innerHTML=`<div class="acctHead"><span>You</span><button type="button" class="alertCenterClose" onclick="toggleAccountMenu(false)" aria-label="Close your account">&times;</button></div>`

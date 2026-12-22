@@ -777,7 +777,7 @@ async function restoreFromCode(){
   if(!d||!d.ok){R.restoreErr=(d&&d.error)||'Could not reach the server. Please try again.';renderProfile(true);return}
   applyRestore(d);
 }
-function applyRestore(d){
+function applyRestore(d,flash){
   if(d.token)setAuthToken(d.token);
   if(d.deviceId){try{localStorage.setItem('matchday.device',d.deviceId)}catch(e){}}
   applyAccount(d);
@@ -785,7 +785,7 @@ function applyRestore(d){
   // Everything cached belonged to the identity this browser just left.
   PROFILE_ME=null;PROFILE_SHOWN=null;PROFILE_RECOVERY=null;PROFILE_RECOVERY_AT=null;PLAYERS=null;PLAYERS_AT=0;
   if(typeof COMM_BOARD!=='undefined'){COMM_BOARD=null;COMM_FETCHED=''}
-  PROFILE_FLASH=`Welcome back, ${d.name||d.handle||'player'}. Your profile is restored.`;
+  PROFILE_FLASH=flash||`Welcome back, ${d.name||d.handle||'player'}. Your profile is restored.`;
   setProfileId('');delete VIEW_STAMPS.profile;
   if(VIEW==='profile')renderProfile();else setView('profile');
 }

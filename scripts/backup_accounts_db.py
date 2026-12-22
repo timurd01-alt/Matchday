@@ -193,7 +193,8 @@ def verify(path: Path) -> dict:
 
 
 # ---- Restore ----------------------------------------------------------------
-TYPE_MAP = {"character varying": "VARCHAR", "timestamp with time zone": "TIMESTAMPTZ",
+# "character" alone means CHAR(1): every ten-letter public id was refused.
+TYPE_MAP = {"character varying": "VARCHAR", "character": "BPCHAR", "timestamp with time zone": "TIMESTAMPTZ",
             "timestamp without time zone": "TIMESTAMP", "double precision": "DOUBLE PRECISION"}
 
 
@@ -209,11 +210,22 @@ def create_sql(table: str, data: dict) -> str:
     return f"CREATE TABLE IF NOT EXISTS {quote(table)} ({', '.join(cols)})"
 
 
+# Rows that others point at go in first, so a restore also works into a
+# database where the site has already made its tables (the usual case: point
+# the API at a new database, open the site once, then restore).
+PARENTS = ("accounts", "profiles")
+
+
+def restore_order(tables) -> list[str]:
+    return [t for t in PARENTS if t in tables] + [t for t in tables if t not in PARENTS]
+
+
 def restore(doc: dict, conn) -> dict:
     added = {}
     conn.run("BEGIN")
     try:
-        for table, data in doc["tables"].items():
+        for table in restore_order(doc["tables"]):
+            data = doc["tables"][table]
             conn.run(create_sql(table, data))
             names = [c["name"] for c in data["columns"]]
             params = ", ".join(f":p{i}" for i in range(len(names)))

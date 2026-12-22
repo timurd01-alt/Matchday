@@ -316,7 +316,7 @@ async function exchangeSignin(db, body) {
       ok: true, token, handle: collegeHandle(row.handle), signedIn: true,
       canReshuffle: true, claimed,
       ...await profileFields(db, row.owner_key, collegeHandle(row.handle)),
-      expiresAt: Date.now() + SESSION_TTL_MS, ...stats,
+      expiresAt: Date.now() + SESSION_TTL_MS, ...stats, openPicks: await openPicksFor(db, row.owner_key),
     },
   };
 }
@@ -1502,6 +1502,9 @@ export default async function handler(req, res) {
       return res.status(200).json({
         ok: true,
         providers: Object.keys(PROVIDERS).filter(providerConfigured),
+        // Until SIGNIN_OPEN=1 is set in Vercel, only a browser that opened
+        // the site with ?signin=test shows the sign-in button.
+        open: process.env.SIGNIN_OPEN === "1",
       });
     }
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
