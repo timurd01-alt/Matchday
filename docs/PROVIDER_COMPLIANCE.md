@@ -1,6 +1,6 @@
 # Matchday provider compliance
 
-Reviewed: 2026-12-15. Owner rule: Matchday and the TRDLab engine use only
+Reviewed: 2026-12-21. Owner rule: Matchday and the TRDLab engine use only
 providers whose published terms grant the right to show their data on a public
 website. No scraping, no unofficial or reverse-engineered endpoints, no relays
 of someone else's site, no RSS headlines, no photos, no broadcast listings, no
@@ -60,7 +60,13 @@ privately on the owner's PC.
 - `publish-snapshot.yml` runs the same gate over every published JSON file.
 - `TEAM_LOGO_AVAILABLE` in `app-1-core.js` is empty and
   `tests/test_cfb_snapshot.py` asserts it stays empty.
-- No live-score endpoint exists (`api/live.js` was deleted).
+- Live scores (`api/live.js`, 2026-12-21) read only the CFBD and CBBD
+  scoreboards, on the owner's Tier 2 plan. Section 5 bars operating a "raw feed"
+  or "proxy", so the endpoint answers only Matchday's own pages and returns only
+  score, period and clock, never the provider's response. Section 4 encourages
+  server-side caching: one stored board per sport, refreshed at most once a
+  minute, with a daily cap and a 5,000-call reserve. The key lives only in the
+  Vercel project's `CFBD_API_KEY`. `tests/test_live_scores.py` checks all of it.
 
 ## Before adding a source
 

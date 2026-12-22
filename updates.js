@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222D",
+  "tag": "New",
+  "title": "Live scores for games in play",
+  "items": [
+   "Games in play now show the score, period and clock, updated about once a minute, for college football and men's basketball.",
+   "The Games tab called Awaiting Results is now In Play. A game still moves to Results only when its final score is confirmed."
+  ]
+ },
+ {
   "date": "Build 1222C",
   "tag": "New",
   "title": "Two weeks of games and picks",

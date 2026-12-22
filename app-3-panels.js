@@ -2456,7 +2456,7 @@ function gameShareSpec(id){
     legend:[{text:'Matchday forecast · may change before kickoff'}]};
 }
 function details(m){
-  if(awaitingResult(m))return '<p class="hint">Awaiting a confirmed final score.</p>';
+  if(awaitingResult(m))return `<p class="hint">${liveScore(m)&&!liveScore(m).final?'In play. The score updates about once a minute.':'Awaiting a confirmed final score.'}</p>`;
   const bb=trdlabReadFor(m);
   const read=bb?trdlabModelRead(m,bb):(finishedPanel(m)||trdlabNoReadPanel());
   return `<div class="detailGrid v4Detail modernExpandedView">${typeof liveBoxHTML==='function'?liveBoxHTML(m):''}<div class="expandedDecision"><div class="readCard modelReadCard">${read}</div></div>${matchupTape(m)||matchProfilePanel(m)}</div>`;

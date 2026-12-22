@@ -120,7 +120,7 @@ class AnalysisModeTests(unittest.TestCase):
         self.assertIn("if(awaitingResult(m))return'<span class=\"pendingScore\"", core)
         self.assertIn("pending?'AWAITING RESULT'", cards)
         self.assertIn("pending?'score after final'", cards)
-        # ...and with one (api/live.js, live_ids.py) the live score comes first.
+        # ...and with one (api/live.js) the live score comes first.
         self.assertIn("function scoreText(m){const L=liveScore(m);if(L)return", core)
         self.assertNotIn("const timing=live?esc(live.label):", cards)
         self.assertIn("grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)", css)

@@ -174,8 +174,9 @@ function cardTeamName(name){return CARD_SHORT_NAMES[String(name||'').trim()]||na
 function cardHTML(m,opts){
   opts=opts||{};
   const pending=awaitingResult(m);
-  const displayStatus=pending?'AWAITING RESULT':m.status;
-  const statusClass=pending?'RESULT_PENDING':m.status;
+  const L=liveScore(m);
+  const displayStatus=L?(L.final?'FINAL':'IN PLAY'):pending?'AWAITING RESULT':m.status;
+  const statusClass=L?(L.final?'FINISHED':'LIVE'):pending?'RESULT_PENDING':m.status;
   const x=(m.markets&&m.markets['1x2'])||{};const hfl=teamFlagHTML(m.home),afl=teamFlagHTML(m.away,true);
   const probTop=!pending&&x.home_pct!=null&&x.away_pct!=null?`<div class="prob"><div class="problbl"><span>${esc(m.home.code||m.home.name)}</span><span>Market read</span><span>${esc(m.away.code||m.away.name)}</span></div>${bar1x2(x.home_pct,_isTwoWay(m)?null:x.draw_pct,x.away_pct)}</div>`:'';
   // One pick per card, and it is the model's. The card used to stack two rows
@@ -189,7 +190,7 @@ function cardHTML(m,opts){
   const livePick=opts.hidePick||pending?'':matchdayLivePickHTML(m);
   const pick=livePick;
   const probChanged=!!probabilityMovement(m);
-  const timing=pending?'score after final':m.status==='FINISHED'?'postgame':kickIn(m.kickoff);
+  const timing=L?esc(L.label):pending?'score after final':m.status==='FINISHED'?'postgame':kickIn(m.kickoff);
   const timingWatch=!pending&&m.status!=='FINISHED'?esc(watchTag(m)):'';
   return `<article class="card${SETTINGS.showDetails?'':' compactCard'}${probChanged?' probChanged':''}${isFavoriteMatch(m)?' favCard':''}" data-id="${esc(m.id)}"><div class="head" onclick="openMatchModal(this.closest('article').dataset.id)"><div class="metarow"><span class="stage">${esc(m.stage||'Fixture')}${timingWatch}</span>${m._comp&&!DATA_FILE?`<span class="compTag">${esc(m._comp)}</span>`:''}<button type="button" class="wstar${isFavoriteMatch(m)?' on':''}" onclick="event.stopPropagation();gameStarMenu(this,this.closest('article').dataset.id)" aria-label="Follow a team in this game" title="Follow a team">&#9733;</button>${Number.isFinite(m.weather?.temp_c)?`<a class="wxchip" href="${safeHref(m.weather.source_url,'https://open-meteo.com/')}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Weather data by Open-Meteo"><b>${Math.round(m.weather.temp_c*9/5+32)}&deg;F</b>${m.weather.wind_kph>=20?` ${Math.round(m.weather.wind_kph*0.621371)} mph`:''}${m.weather.rain_pct>=40?` &#9730;${m.weather.rain_pct}%`:''}<small> Open-Meteo</small></a>`:''}<span class="spacer"></span><span class="pill ${esc(statusClass)}">${esc(displayStatus)}</span></div><div class="fixture"><div class="side"><div class="tname">${teamMarkHTML(m.home)}<span class="teamNameText" title="${esc(m.home.name)}">${hfl}${esc(cardTeamName(m.home.name))}</span></div><div class="tsub"><span>${esc(m.home.code)}</span>${teamStandingsMeta(m.home,m._comp).map(p=>`<span>${esc(p)}</span>`).join('')}</div></div><div class="center"><div class="score">${scoreText(m)}</div><div class="kick">${timing}</div></div><div class="side away"><div class="tname"><span class="teamNameText" title="${esc(m.away.name)}">${esc(cardTeamName(m.away.name))}${afl}</span>${teamMarkHTML(m.away,'away')}</div><div class="tsub"><span>${esc(m.away.code)}</span>${teamStandingsMeta(m.away,m._comp).map(p=>`<span>${esc(p)}</span>`).join('')}</div></div></div>${probTop}${pick}<div class="expander"></div></div></article>`;
 }

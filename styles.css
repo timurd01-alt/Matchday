@@ -4724,6 +4724,10 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 .pendingAt,.pendingList small{color:var(--muted);font:var(--fs-xs)/1.5 var(--mono)}
 .pendingTeam .teamMark{width:30px;height:30px;flex:none}
 .pendingList small{justify-self:end}
+@media(min-width:721px){.pendingList li{grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr) 230px}.pendingAt,.pendingScoreline{text-align:center}}
+.pendingScoreline{font:var(--fw-bold) var(--fs-xl)/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pendingScoreline .sep{color:var(--muted);padding:0 4px}
+.pendingList small.isLive{color:var(--live)}
 @media(max-width:760px){
   .pendingList li{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
   .pendingList small{grid-column:1/-1;justify-self:start}

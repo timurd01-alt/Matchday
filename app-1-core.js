@@ -326,8 +326,8 @@ function staleMatchMinutes(m){return String(m?._comp||DATA?.comp_key||'').toLowe
 function isStaleUpcoming(m){const t=kickMs(m);if(m?.status!=='UPCOMING'||t<=0)return false;const L=liveScore(m);if(L&&!L.final)return false;const past=Date.now()-t,lim=staleMatchMinutes(m);return past>lim*60000&&(past>(24*60+lim)*60000||!kickoffTimeTbd(m))}
 // A LIVE game whose final never arrives must not sit on the board for good.
 function isStuckLive(m){const t=kickMs(m);return m?.status==='LIVE'&&t>0&&Date.now()-t>12*3600e3}
-// LegacyBoard's live feed saying final moves a game to Results at once; the
-// hourly build (which GitHub often runs hours late) then grades it.
+// The live board already says final. The game stays under In Play, marked
+// Final, until the build confirms the score and grades it.
 function isLiveFinal(m){return !!liveScore(m)?.final}
 function hasFinalScore(m){
   const valid=n=>(typeof n==='number'||typeof n==='string'&&n.trim()!=='')&&Number.isFinite(Number(n))&&Number(n)>=0;
@@ -336,6 +336,7 @@ function hasFinalScore(m){
 function isCompleteOrPast(m){return hasFinalScore(m)}
 function awaitingResult(m,now=Date.now()){
   if(m?.status==='LIVE'||(m?.status==='FINISHED'&&!hasFinalScore(m)))return true;
+  if(typeof liveScore==='function'&&liveScore(m))return true;
   const t=kickMs(m);
   return m?.status==='UPCOMING'&&t>0&&t<=now&&!kickoffTimeTbd(m);
 }
@@ -548,12 +549,15 @@ function teamStandingsMeta(team,comp,opts){
   if(opts.form&&form)parts.push(form);
   return parts;
 }
-// Live scores: api/live.js relays LegacyBoard's board; the build stamps each
-// fixture's LegacyBoard id as live_id (live_ids.py). `var` so the helpers below
-// are safe to call before the poller further down has run.
+// Live scores: api/live.js holds one CFBD/CBBD board per sport, keyed by the
+// same fixture ids the build uses. `var` so the helpers below are safe to call
+// before the poller further down has run.
 var LIVE_SCORES={};
-function liveLabel(x){if(x.s==='final')return 'Final';const p=String(x.p||'').trim().toUpperCase(),c=String(x.c||'').trim().replace(/^0(\d:)/,'$1');if(!p)return 'Live';if(/^HALF/.test(p))return 'Halftime';if(/^(END|FINAL)/.test(p))return p.charAt(0)+p.slice(1).toLowerCase();if(!c||/^0?0:00$/.test(c))return 'End '+p.toLowerCase();return p+' · '+c}
-function liveScore(m){if(!m||!m.live_id||m.status==='FINISHED'||!LIVE_SCORES)return null;const x=LIVE_SCORES[m.live_id];if(!x||!Number.isFinite(x.h)||!Number.isFinite(x.a))return null;const f=!!m.live_flip;return {home:f?x.a:x.h,away:f?x.h:x.a,final:x.s==='final',label:liveLabel(x)}}
+// A score nobody has refreshed for this long is no longer shown as live.
+const LIVE_STALE_MS=6*60000;
+function liveKey(m){const id=String(m?.id||'');return /^(cfbd|cbbd)-\d+$/.test(id)?id:''}
+function liveLabel(x){if(x.s==='final')return 'Final';const p=String(x.p||'').trim(),c=String(x.c||'').trim().replace(/^0(\d:)/,'$1');if(!p)return 'Live';if(/^HALF/i.test(p))return 'Halftime';if(!c)return p;return /^0:00$/.test(c)?'End '+p:p+' · '+c}
+function liveScore(m){if(!m||!liveKey(m)||m.status==='FINISHED'||!LIVE_SCORES)return null;const x=LIVE_SCORES[liveKey(m)];if(!x||!Number.isFinite(x.h)||!Number.isFinite(x.a))return null;if(x.s!=='final'&&!(Date.now()-x.at<LIVE_STALE_MS))return null;const f=!!m.live_flip;return {home:f?x.a:x.h,away:f?x.h:x.a,final:x.s==='final',label:liveLabel(x)}}
 function scoreText(m){const L=liveScore(m);if(L)return `<span class="liveScore${L.final?' liveFinal':''}">${L.home}<span class="sep">–</span>${L.away}</span>`;if(awaitingResult(m))return'<span class="pendingScore" aria-label="Score shown after final">—</span>';const done=m.status==='FINISHED';if(isStaleUpcoming(m))return'<span class="kick">Past kickoff</span>';return done?`${m.score?.home??'-'}<span class="sep">–</span>${m.score?.away??'-'}${m.score?.pens?`<span class="pensTag">(${m.score.pens.home}-${m.score.pens.away} pens)</span>`:''}`:`<span class="kick">${kickoffTimeTbd(m)?'Time TBA':(kickClock(m.kickoff)||'TBD')}</span>`}
 function scorePlainText(m){const L=liveScore(m);if(L)return `${L.home}–${L.away}`;if(m?.status==='LIVE')return '—';if(isStaleUpcoming(m))return 'Past kickoff';if(m?.status==='FINISHED'){const pens=m.score?.pens?` (${m.score.pens.home}-${m.score.pens.away} pens)`:'';return `${m.score?.home??'-'}–${m.score?.away??'-'}${pens}`;}return kickClock(m?.kickoff)||'TBD';}
 function statNum(v){const m=String(v??'').match(/-?\d+(\.\d+)?/);return m?Number(m[0]):0}
@@ -1868,10 +1872,11 @@ function homeYourTeamData(){
         .sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff)||(b.sides?.length||0)-(a.sides?.length||0));
       if(ahead[0])next=[ahead[0]];
     }
+    const inPlay=p=>(DATA.matches||[]).some(m=>homeSame(m.home?.name,p.home)&&homeSame(m.away?.name,p.away)&&liveScore(m)&&!liveScore(m).final);
     const cards=next.map(p=>{
       const opp=homeSame(p.home,name)?p.away:p.home,mkt=homeNum(p.market_pct);
       const ours=mkt==null||!p.pick_name?null:homeSame(p.pick_name,name)?mkt:100-mkt;
-      return {p,label:Date.parse(p.kickoff)<=Date.now()?'Awaiting result':'Next game',why:ours!=null&&ours>0&&ours<100?`Market gives ${esc(short)} ${modelPctLabel(ours)}.`:(p.sides?.length||p.model_pct!=null?'No market price yet.':'No model read yet.'),
+      return {p,label:Date.parse(p.kickoff)<=Date.now()?(inPlay(p)?'In play':'Awaiting result'):'Next game',why:ours!=null&&ours>0&&ours<100?`Market gives ${esc(short)} ${modelPctLabel(ours)}.`:(p.sides?.length||p.model_pct!=null?'No market price yet.':'No model read yet.'),
         teams:[name,opp].map(n=>({name:n,pct:p.sides?.length||p.model_pct!=null?side(p,n):null,meta:meta(n)}))};
     });
     // Games to watch: one game of each kind that applies, so the board never
@@ -2405,14 +2410,17 @@ function scheduleBoardChange(matches){
 function renderPending(){
   const games=DATA.matches||[],now=Date.now();
   scheduleBoardChange(games);
-  const waiting=games.filter(m=>hasTeams(m)&&awaitingResult(m,now)).sort((a,b)=>kickMs(b)-kickMs(a));
-  const rows=waiting.map(m=>{
+  const order=L=>L?(L.final?1:0):2;
+  const waiting=games.filter(m=>hasTeams(m)&&awaitingResult(m,now)).map(m=>({m,L:liveScore(m)}))
+    .sort((a,b)=>order(a.L)-order(b.L)||kickMs(b.m)-kickMs(a.m));
+  const rows=waiting.map(({m,L})=>{
     const scheduled=kickMs(m)&&!kickoffTimeTbd(m)?new Date(m.kickoff).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):'';
     const side=team=>`<span class="pendingTeam">${teamMarkHTML(team)}<strong>${esc(team.name)}</strong></span>`;
-    return `<li>${side(m.away)}<span class="pendingAt">${m.neutral===true?'vs':'at'}</span>${side(m.home)}${scheduled?`<small>Scheduled · ${esc(scheduled)}</small>`:''}</li>`;
+    return `<li>${side(m.away)}${L?`<span class="pendingScoreline">${L.away}<span class="sep">–</span>${L.home}</span>`:`<span class="pendingAt">${m.neutral===true?'vs':'at'}</span>`}${side(m.home)}${L?`<small class="${L.final?'':'isLive'}">${esc(L.label)}</small>`:scheduled?`<small>Scheduled · ${esc(scheduled)}</small>`:''}</li>`;
   }).join('');
-  $('#view-pending').innerHTML='<div class="vhead">Awaiting Results</div>'+
-    (rows?`<p class="hint">Scheduled start times have passed. Games move to Results when a final score is confirmed.</p><ul class="pendingList">${rows}</ul>`:'<p class="hint">No games are awaiting results.</p>');
+  const html='<div class="vhead">In Play</div>'+
+    (rows?`<p class="hint">${waiting.some(x=>x.L)?'Scores update about once a minute.':'Scheduled start times have passed.'} Games move to Results when a final score is confirmed.</p><ul class="pendingList">${rows}</ul>`:'<p class="hint">No games are in play.</p>');
+  const box=$('#view-pending');if(box.dataset.html!==html){box.innerHTML=html;box.dataset.html=html}
 }
 function renderMatches(){const M=DATA.matches||[];
   const now=Date.now();
@@ -2762,19 +2770,20 @@ document.addEventListener('click',e=>{const panel=$('#alertCenter');if(panel&&!p
 // ---- Tier 2 leaderboard (dormant until LEADERBOARD_URL is set) -----------
 const LEADERBOARD_URL = "https://matchday-lake-omega.vercel.app/api/leaderboard";
 // ---- Live scores ----------------------------------------------------------
-// While a game on the loaded board is past kickoff and not final, ask the
-// relay every 30 s for LegacyBoard's live board (edge-cached, so every visitor
-// shares one upstream read) and repaint just the score lines that changed.
-// Nothing polls when no game is in play or the tab is hidden; if the relay is
-// down the cards stay exactly as they were ("score after final").
-const LIVE_URL=''; // No scoreboard or box-score polling.
+// While a game on the loaded board is past kickoff and not final, ask
+// api/live.js every 30 s for the sport's board (shared by every visitor, and
+// refreshed from the provider at most once a minute) and repaint just the score lines that changed.
+// Nothing polls when no game is in play or the tab is hidden; if the
+// service is down the games simply read as awaiting a result.
+const LIVE_URL="https://matchday-lake-omega.vercel.app/api/live";
+const LIVE_BOX_URL=''; // No box-score polling: no licensed live box feed.
 const LIVE_POLL_MS=30000;
 function liveSportsNeeded(now=Date.now()){
   const need=new Set();
   for(const m of (DATA&&DATA.matches)||[]){
-    if(!m||!m.live_id||m.status==='FINISHED')continue;
+    if(!m||!liveKey(m)||m.status==='FINISHED')continue;
     const t=kickMs(m);if(!t||t>now+2*60e3||now-t>12*3600e3)continue;
-    if(LIVE_SCORES[m.live_id]?.s==='final')continue;
+    if(LIVE_SCORES[liveKey(m)]?.s==='final')continue;
     const comp=String(m._comp||DATA.comp_key||'').toLowerCase();
     if(comp==='ncaam'||comp==='ncaaf')need.add(comp);
   }
@@ -2784,7 +2793,7 @@ var LIVE_FINALS_SEEN=new Set();
 function paintLiveScores(){
   // A game that just went final leaves Games for Results: redraw the view once.
   let newFinal=false;
-  for(const m of (DATA&&DATA.matches)||[]){if(isLiveFinal(m)&&!LIVE_FINALS_SEEN.has(m.live_id)){LIVE_FINALS_SEEN.add(m.live_id);newFinal=true}}
+  for(const m of (DATA&&DATA.matches)||[]){if(isLiveFinal(m)&&!LIVE_FINALS_SEEN.has(liveKey(m))){LIVE_FINALS_SEEN.add(liveKey(m));newFinal=true}}
   if(newFinal&&typeof renderCurrent==='function'){try{renderCurrent()}catch(e){}}
   for(const m of (DATA&&DATA.matches)||[]){
     const L=liveScore(m);if(!L)continue;
@@ -2807,8 +2816,8 @@ function paintLiveScores(){
 // Hidden until the first read arrives, so a slow or missing feed leaves no
 // empty block behind.
 var LIVE_BOX={};
-// A game in progress, or any final the build linked to LegacyBoard (live_ids.py).
-function liveBoxWanted(m){return !!(LIVE_URL&&m&&m.live_id&&(m.status==='FINISHED'||liveScore(m)))}
+// A game in progress, or a final.
+function liveBoxWanted(m){return !!(LIVE_BOX_URL&&m&&liveKey(m)&&(m.status==='FINISHED'||liveScore(m)))}
 function liveBoxStats(m,b){
   const f=!!m.live_flip,h=f?b.away:b.home,a=f?b.home:b.away;
   const v=x=>x==null?'—':String(x),ma=(x,y)=>x==null||y==null?'—':`${x}-${y}`,pc=(x,y)=>x==null||!y?null:x/y;
@@ -2905,24 +2914,24 @@ function liveBoxPlayers(m,b){
 }
 function liveBoxHTML(m){
   if(!liveBoxWanted(m))return '';
-  const inner=liveBoxRows(m,LIVE_BOX[m.live_id]);
+  const inner=liveBoxRows(m,LIVE_BOX[liveKey(m)]);
   setTimeout(()=>{try{fetchLiveBox(m)}catch(e){}},0);
   return `<section class="mTape liveBox" data-live-box="${esc(String(m.id))}" aria-label="Box score"${inner?'':' hidden'}>${inner}</section>`;
 }
 function paintLiveBox(m){
-  const html=liveBoxRows(m,LIVE_BOX[m.live_id]);if(!html)return;
+  const html=liveBoxRows(m,LIVE_BOX[liveKey(m)]);if(!html)return;
   document.querySelectorAll(`[data-live-box="${CSS.escape(String(m.id))}"]`).forEach(el=>{el.innerHTML=html;el.hidden=false});
 }
 const LIVE_BOX_BUSY={};
 async function fetchLiveBox(m){
-  if(!LIVE_URL||!liveBoxWanted(m)||LIVE_BOX_BUSY[m.live_id]||LIVE_BOX[m.live_id]?.s==='final')return;
+  if(!LIVE_BOX_URL||!liveBoxWanted(m)||LIVE_BOX_BUSY[liveKey(m)]||LIVE_BOX[liveKey(m)]?.s==='final')return;
   const comp=String(m._comp||DATA?.comp_key||'').toLowerCase();if(comp!=='ncaam'&&comp!=='ncaaf')return;
-  LIVE_BOX_BUSY[m.live_id]=true;
+  LIVE_BOX_BUSY[liveKey(m)]=true;
   try{
-    const r=await fetch(`${LIVE_URL}?sport=${comp}&game=${encodeURIComponent(m.live_id)}`);if(!r.ok)return;
+    const r=await fetch(`${LIVE_BOX_URL}?sport=${comp}&game=${encodeURIComponent(liveKey(m))}`);if(!r.ok)return;
     const d=await r.json();if(!d||!d.ok)return;
-    LIVE_BOX[m.live_id]=d;paintLiveBox(m);
-  }catch(e){}finally{LIVE_BOX_BUSY[m.live_id]=false}
+    LIVE_BOX[liveKey(m)]=d;paintLiveBox(m);
+  }catch(e){}finally{LIVE_BOX_BUSY[liveKey(m)]=false}
 }
 let LIVE_BUSY=false;
 async function pollLiveScores(){
@@ -2935,13 +2944,15 @@ async function pollLiveScores(){
         const r=await fetch(`${LIVE_URL}?sport=${sport}`);if(!r.ok)continue;
         const d=await r.json();if(!d||!d.ok)continue;
         for(const [id,x] of Object.entries(d.games||{})){
-          const old=LIVE_SCORES[id];
-          if(!old||old.s!==x.s||old.p!==x.p||old.c!==x.c||old.h!==x.h||old.a!==x.a){LIVE_SCORES[id]=x;changed=true}
+          const old=LIVE_SCORES[id];x.at=Number(d.at)||0;
+          if(!old||old.s!==x.s||old.p!==x.p||old.c!==x.c||old.h!==x.h||old.a!==x.a){LIVE_SCORES[id]=x;changed=true}else old.at=x.at;
         }
       }catch(e){}
     }
   }finally{LIVE_BUSY=false}
   if(changed){try{paintLiveScores()}catch(e){}}
+  // Every pass, so a score that stopped updating also leaves the list.
+  if(VIEW==='pending'){try{renderPending()}catch(e){}}
   // The open match window's box score refreshes on the same clock.
   const modal=document.getElementById('matchModal'),key=modal?.dataset.matchId;
   if(modal&&key&&modal.classList.contains('show')){const m=BYID[key]||(DATA.matches||[]).find(x=>String(x.id)===String(key));if(m)fetchLiveBox(m)}

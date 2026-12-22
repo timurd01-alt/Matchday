@@ -1,0 +1,68 @@
+// Live scoreboard rules, kept apart from the request handler so they can be
+// tested without a network or a database.
+//
+// CFBD and CBBD (one shared monthly pool, 30,000 calls on Tier 2) are read at
+// most once a minute per sport for the whole site, never once per visitor.
+export const LIVE_SOURCES = {
+  ncaaf: { url: "https://api.collegefootballdata.com/scoreboard?classification=fbs", prefix: "cfbd", dailyCalls: 500 },
+  ncaam: { url: "https://api.collegebasketballdata.com/scoreboard", prefix: "cbbd", dailyCalls: 650 },
+};
+// Left for the engine and the hourly site build. If the plan ever drops back
+// to the free 1,000 calls, this alone switches live scores off.
+export const LIVE_RESERVE = 5000;
+const MINUTE = 60000;
+
+function periodLabel(sport, period, clock) {
+  const n = Number(period);
+  if (!Number.isInteger(n) || n < 1) return "";
+  const regulation = sport === "ncaaf" ? 4 : 2;
+  const over = /^0?0:00$/.test(String(clock || "").trim());
+  if (n === regulation / 2 && over) return "HALF";
+  if (n <= regulation) return ["1st", "2nd", "3rd", "4th"][n - 1];
+  return n === regulation + 1 ? "OT" : `${n - regulation}OT`;
+}
+
+// Only what a score line shows. Never the provider's response: their terms bar
+// passing raw data on, and a page has no use for the rest.
+export function shapeBoard(sport, rows, now = Date.now()) {
+  const games = {};
+  let playing = 0, nextStart = null;
+  for (const g of Array.isArray(rows) ? rows : []) {
+    const start = Date.parse(g?.startDate);
+    if (g?.status === "scheduled") {
+      // Still waiting on a late tipoff counts as due; hours later it is not.
+      if (Number.isFinite(start) && start > now - 180 * MINUTE && (nextStart === null || start < nextStart)) nextStart = start;
+      continue;
+    }
+    const final = g?.status === "final" || g?.status === "completed";
+    if (!final && g?.status !== "in_progress") continue;
+    if (final && !(start > now - 12 * 60 * MINUTE)) continue;
+    const h = g.homeTeam?.points, a = g.awayTeam?.points;
+    if (!/^\d+$/.test(String(g.id)) || !Number.isInteger(h) || !Number.isInteger(a)) continue;
+    const row = { s: final ? "final" : "live", h, a };
+    if (!final) {
+      playing += 1;
+      row.p = periodLabel(sport, g.period, g.clock);
+      const clock = String(g.clock || "").trim();
+      // College football overtime is untimed; a clock there means nothing.
+      row.c = /^\d{1,2}:\d{2}$/.test(clock) && !(sport === "ncaaf" && Number(g.period) > 4) ? clock : "";
+    }
+    games[`${LIVE_SOURCES[sport].prefix}-${g.id}`] = row;
+  }
+  return { games, playing, nextStart };
+}
+
+// How long the stored board stands before one visitor's request may refresh it.
+export function refreshAfter(sport, board, spentToday, now = Date.now()) {
+  const cap = LIVE_SOURCES[sport].dailyCalls;
+  if (spentToday >= cap) return Infinity;
+  const due = board && (board.playing > 0 || (board.nextStart !== null && board.nextStart <= now + 2 * MINUTE));
+  if (board && !due) return 15 * MINUTE;
+  // Past 60% of the day's calls, read every other minute so the late games
+  // are still covered.
+  return spentToday >= cap * 0.6 ? 2 * MINUTE : MINUTE;
+}
+
+export function mayCall(remaining) {
+  return remaining === null || remaining === undefined || Number(remaining) > LIVE_RESERVE;
+}
