@@ -253,7 +253,7 @@
       return `<button type="button" class="lnCard" onclick="window.__learnOpen('${l.id}')"><span class="lnTopic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[l.id]}"/></svg>${category}</span><strong>${esc(l.title)}</strong><span class="lnDescription">${esc(description)}</span><span class="lnRead">Explore topic <span aria-hidden="true">↗</span></span></button>`;
     }).join('');
     const terms=GLOSSARY.map(([t,d])=>`<div data-term="${esc((t+' '+d).toLowerCase())}"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('');
-    host.innerHTML=`<div class="lnIntro"><span class="lnEyebrow">THE MATCHDAY FIELD GUIDE</span><h1>Know what you’re looking at.</h1><p>The ratings, the probabilities, the record. Understand the numbers behind the game.</p></div>
+    host.innerHTML=`<div class="vhead pageHead" role="heading" aria-level="1">Learn<small class="pageTag">How to read the numbers</small></div>
       <div class="lnGrid">${cards}</div>
       <section class="lnFindings" aria-labelledby="lnFindLabel"><h2 class="seclbl" id="lnFindLabel">Matchday findings</h2><div class="lnFindGrid" id="lnFindGrid"${FINDINGS?'':' aria-busy="true"'}>${findingCards()}</div></section>
       <div class="lnGlossary"><input type="search" class="lnSearch" placeholder="Search the glossary" aria-label="Search the glossary" oninput="window.__learnFilter(this.value)"><dl class="learnGlossary">${terms}</dl></div>`;

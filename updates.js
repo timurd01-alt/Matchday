@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223D",
+  "tag": "Design",
+  "title": "One look across every tab",
+  "items": [
+   "Every tab now uses the same page titles, white section headings, rounded boxes and round filter buttons.",
+   "Research and Scorecard are cleaner: no numbered headings and no status tags on every box.",
+   "Explanations on Rankings and Standings moved into Methodology.",
+   "Long team names in Research's featured read fit on phones."
+  ]
+ },
+ {
   "date": "Build 1223C",
   "tag": "Design",
   "title": "Smoother walking and rounder heads in the Lounge",

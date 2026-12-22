@@ -596,7 +596,7 @@ function teamPageHTML(row,table){
   const whyAll=why+earlier;
   const nowRow=(why||form?`<section class="rsBlock rsSpan12 teamWeek"><div class="teamWeekGrid${why&&form?'':' teamWeekOne'}">${why?`<div>${whyAll}</div>`:''}${form?`<div class="teamWeekForm">${form}</div>`:''}</div></section>`:'')
     +(chart?`<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Rating this season</h3></div>${chart}</section>`:'');
-  const part=(num,label,body)=>body?`<div class="rsPart"><h2 class="rsPartHead"><span>${num}</span>${label}</h2>${body}</div>`:'';
+  const part=(num,label,body)=>body?`<div class="rsPart"><h2 class="rsPartHead">${label}</h2>${body}</div>`:'';
   const parts=[
     ['Rating',`${teamNextHTML(name,games.upcoming[0])}<div class="tpStatGrid teamStats">${tiles}</div>${nowRow}${currentSportKey()==='ncaam'?teamTourneyHTML(data.tourney,ex?.tourney_as_of):''}`],
     ['Games',teamGamesHTML(name,games)],

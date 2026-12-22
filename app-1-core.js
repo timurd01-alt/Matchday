@@ -2464,7 +2464,7 @@ function renderMatches(){const M=DATA.matches||[];
   const dueToday=m=>{const ms=kickMs(m);return m.status==='LIVE'||(ms>0&&(ms<=now||(kickoffTimeTbd(m)?easternDayKey(ms):boardDayKey(ms))<=todayKey))};
   const shown=active.filter((m,i)=>i<MATCH_VISIBLE||dueToday(m)),remaining=Math.max(0,active.length-shown.length);
   const missing=DATA._missing?`<div class="banner" style="grid-column:1/-1"><b>No ${esc(DATA.competition||'this sport')} data yet.</b> Check back when the schedule is available.</div>`:'';
-  const intro=`<div class="viewIntro gamesFixtureBoard"><div><div class="vhead">Games</div></div><span>${filtered?`${active.length} of ${all.length}`:active.length} to play</span></div>`;
+  const intro=`<div class="vhead pageHead">Games<small class="pageTag">${filtered?`${active.length} of ${all.length}`:active.length} to play</small></div>`;
   const empty=filtered&&all.length
     ?`<div class="empty" style="grid-column:1/-1">No upcoming games match these filters. <button type="button" class="actionbtn" onclick="setGameFilter({kind:'all',conf:''})">Clear filters</button></div>`
     :`<div class="empty" style="grid-column:1/-1">No upcoming games on the published schedule.</div>`;

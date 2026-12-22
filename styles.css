@@ -1,5 +1,5 @@
 
-:root{--bg:#070a0f;--bg2:#0c1118;--panel:#121821;--panel2:#172030;--glass:#0e141d;--line:#2c381c;--line2:#3c4a24;--text:#e7edf4;--muted:#7e8a9a;--faint:#8a96a7;--signal:#b4d62c;--brand:#defa10;--live:#ff4d5e;--win:#2bb366;--warn:#ffb02e;--loss:#ff5d6c;--home:#4cc2ff;--away:#a78bfa;--draw:#67738a;--r:6px;/* Typography tokens: one font per role, never mixed. --display = headers, team names, headline numbers; --mono = labels, tags, meta, data; --sans = body. */--sans:"Inter",system-ui,sans-serif;--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--fs-3xs:.69rem;--fs-2xs:.69rem;--fs-xs:.75rem;--fs-sm:.8rem;--fs-md:.875rem;--fs-lead:clamp(1rem,1.3vw,1.2rem);--fs-title:clamp(1.4rem,2.5vw,2rem);--fs-hero:clamp(2.25rem,5vw,3.6rem);--fs-base:.9rem;--fs-lg:1rem;--fs-xl:1.15rem;--fs-2xl:1.35rem;--fs-3xl:1.6rem;--fs-4xl:1.9rem;--fs-5xl:2.3rem;--fs-6xl:2.9rem;--fw-regular:400;--fw-medium:500;--fw-semibold:600;--fw-bold:700;--fw-heavy:800}
+:root{--bg:#070a0f;--bg2:#121821;--panel:#0c1118;--panel2:#172030;--glass:#0e141d;--line:#222c3a;--line2:#323e4f;--text:#e7edf4;--muted:#7e8a9a;--faint:#8a96a7;--signal:#b4d62c;--brand:#defa10;--live:#ff4d5e;--win:#2bb366;--warn:#ffb02e;--loss:#ff5d6c;--home:#4cc2ff;--away:#a78bfa;--draw:#67738a;--r:14px;--r2:10px;/* Typography tokens: one font per role, never mixed. --display = headers, team names, headline numbers; --mono = labels, tags, meta, data; --sans = body. */--sans:"Inter",system-ui,sans-serif;--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--fs-3xs:.69rem;--fs-2xs:.69rem;--fs-xs:.75rem;--fs-sm:.8rem;--fs-md:.875rem;--fs-lead:clamp(1rem,1.3vw,1.2rem);--fs-title:clamp(1.4rem,2.5vw,2rem);--fs-hero:clamp(2.25rem,5vw,3.6rem);--fs-base:.9rem;--fs-lg:1rem;--fs-xl:1.15rem;--fs-2xl:1.35rem;--fs-3xl:1.6rem;--fs-4xl:1.9rem;--fs-5xl:2.3rem;--fs-6xl:2.9rem;--fw-regular:400;--fw-medium:500;--fw-semibold:600;--fw-bold:700;--fw-heavy:800}
 *{box-sizing:border-box;margin:0;padding:0}/* Basis of the rem scale below -- must stay an absolute length, never a
    --fs-* token, since rem on the root element resolves against the
    browser default (16px) and would rescale the entire UI. */
@@ -2141,7 +2141,7 @@ body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}
 .commGameName{display:grid;gap:3px;min-width:0}.commGameName b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .commGameName small{color:var(--faint);font-size:var(--fs-2xs);line-height:1;font-family:var(--mono)}
 .commGame i{color:var(--faint);font-style:normal}
-.commMine{color:var(--text)}.commMine.locked{color:var(--signal)}.commMine.none{color:var(--home);font-weight:var(--fw-bold)}
+.commMine{color:var(--text)}.commMine.locked{color:var(--signal)}.commMine.none{color:var(--signal);font-weight:var(--fw-bold)}
 .commDetail{padding:12px 2px 14px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
 .commBars{display:grid;gap:6px;margin-bottom:12px}.commBars small,.commNote{color:var(--faint);font-size:var(--fs-xs)}
 .commBar{display:grid;grid-template-columns:minmax(0,1fr) 2fr 44px;gap:10px;align-items:center;font-size:var(--fs-sm)}
@@ -5085,5 +5085,34 @@ nav.srOnly:focus-within a{color:var(--text)}
 .scHeroCard>small{font-size:var(--fs-base);line-height:1.35}
 /* Phones: one-word names such as Manhattanville reached the kickoff time. */
 @media(max-width:400px){.fixture .tname .teamNameText{font-size:var(--fs-sm)}}
-/* Numbered section dividers: read as a break in the page, not a caption (1222Y). */
-:is(#view-score,#view-news,#view-teams) .rsPartHead{font-size:var(--fs-lg);line-height:1.2;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line2)}
+/* One look for every tab (1223D), taken from Home: big white section headings,
+   dark rounded boxes, round filters that fill lime when selected. */
+.view:is(#view-score,#view-news,#view-teams) .rsPartHead,.view [data-ranking-section],.view .lnFindings>.seclbl{display:block;margin:0 0 14px;padding:0;border:0;color:#fff;font:var(--fw-bold) var(--fs-4xl)/1.1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.view [data-ranking-section]{margin-top:28px}
+.view [data-ranking-section] .pageTag{float:right;margin-top:10px}
+.view .commHead{border-bottom:0;padding-inline:0}
+.view .matchupHead{margin:8px 0 10px}.view .matchupHead :is(.seclbl,.rsShareBtn){margin:0}
+/* Titles of one box, table or column. */
+.view .commHead h2,.view .matchupHead .seclbl,.view .groupHead,.view .cfpxSecHead .seclbl,.view .rsHead .seclbl{color:var(--text);font:var(--fw-bold) var(--fs-2xl)/1.2 var(--display);letter-spacing:.02em;text-transform:none}
+/* Labels over a number. */
+.view :is(.scHeroCard>.rsKicker,.tpStat .tpStatLbl){color:var(--signal);font:var(--fw-bold) var(--fs-md)/1.25 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+/* Filters. */
+.view:is(#view-score,#view-news,#view-teams) .rsFilterChip,.view :is(.chip,.lbTab,.rsFilterChip,.rsQuadTab,.matchupSite button,.rsShareBtn){border-radius:999px}
+.view:is(#view-score,#view-news,#view-teams) .rsFilterChip,.view .rsFilterChip{min-height:28px;padding:0 12px;font-family:var(--mono);font-weight:var(--fw-bold);letter-spacing:0}
+.view :is(.rsFilterChip,.rsQuadTab,.matchupSite button)[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--bg)}
+.view .rsQuadTab[aria-pressed="true"] b{color:inherit}
+.view .rsQuadTab{padding-inline:14px}
+.view .matchupSite{border-radius:999px;padding:3px;gap:2px}.view .matchupSite button{border:0;min-height:30px}
+/* Search boxes and menus. */
+.view :is(select,input[type=search],input[type=text]):not([class^=lg]){min-height:38px;border-radius:var(--r2)}
+/* Smaller boxes, and boxes inside a box. */
+.view :is(.tpStat,.tpScoutCard,.teamChip,.rsShot,.rsCompare,.playerCard,.playerMe,.playersTools,.bowlCard,.talkVoteBtn,.talkBtn,.talkInput,.rsMoreBtn,.rsQuadMore,.actionbtn,.commSubmit,.bowlMore,.learnGlossary>div){border-radius:var(--r2)}
+.view .talkRailBtn{border-radius:8px}
+.view .tpStat,.view .bowlCard,.view .tpScoutCard{background:var(--panel)}
+.view#view-news .rsLegend2{margin-bottom:14px;padding-bottom:0;border-bottom:0}
+body .view#view-news .rsLegend2 .rsMethod,body .view#view-news .rsLegend2 .rsMethod[open]{margin-left:0!important}
+.view :is(.rsBlock,.scHeroCard,.rsFeatured,.talkStartBar){border-color:var(--line)}
+.view .vhead{text-transform:uppercase}
+#view-matches>.vhead{grid-column:1/-1;margin:0}
+/* Phones: a long name in the featured read ran out of its box. */
+@media(max-width:600px){.rsFeatured .rsFeatTeams{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;justify-items:start}.rsFeatured .rsAt{display:none}}

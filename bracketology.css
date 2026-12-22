@@ -279,3 +279,14 @@ button.cfpxTeam:hover{border-color:var(--line2);background:color-mix(in srgb,var
 .cfpxScale dd{margin:3px 0 0;font:var(--fw-heavy) var(--fs-2xl)/1 var(--display);color:var(--text)}
 .cfpxScale dd small{font:var(--fw-medium) var(--fs-xs) var(--mono);color:var(--muted)}
 @container (max-width:560px){.cfpxScale{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* The same page title, round filters and box corners as every other tab (1223D). */
+:is(.bkHeader,.cfpHero) .vhead{margin:0;text-transform:uppercase}
+.cfpHero{padding:0 0 14px}.cfpShell{padding-top:0}
+.bkTabs button,.bkRegions button,.bkAsOf button{border-radius:999px;padding-inline:14px}
+.bkTabs button[aria-pressed="true"],.bkRegions button[aria-pressed="true"],.cfpxSwitch button[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--bg)}
+.cfpxSwitch,.cfpxSwitch button{border-radius:999px}.cfpxSwitch button{font-family:var(--mono);font-weight:var(--fw-bold)}
+.bkBadges span,.cfpxGhost,.bkPicker select{border-radius:var(--r2)}
+.bkGame,.cfpxGame,.cfpxBar,.cfpxScore,.cfpxPromo{border-radius:var(--r2)}
+.bkSupport,.cfpxStand,.cfpxChamps,.cfpxChamp{border-radius:var(--r)}
+.bkGame,.bkSupport,.cfpxBar,.cfpxStand,.cfpxChamps,.cfpxScore{background:var(--panel)}

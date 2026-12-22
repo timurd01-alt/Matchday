@@ -1016,13 +1016,12 @@ const PAGE_TAGS={
   news:()=>'Model · Team · Conference',
   learn:()=>'How to read the numbers',
   score:()=>'Public model record',
-  standings:()=>'Conference standings',
+  standings:()=>'Conference record first',
   groups:()=>{
     // Basketball seasons span two years and are labelled by the ending one.
     if(String(DATA?.comp_key||'').toUpperCase()==='NCAAM'){const s=Number(typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'&&MATCHDAY_NCAAM_RANKINGS?.season)||0;return `${s?`${s-1}-${String(s).slice(2)} `:''}team ratings`}
     const s=(typeof MATCHDAY_CFB_RANKINGS!=='undefined'&&MATCHDAY_CFB_RANKINGS?.season)||'';return `${s?s+' ':''}team ratings`},
   results:()=>'Final scores',
-  bracket:()=>'Playoff projection',
   talk:()=>'Debates in one tap',
   lounge:()=>'Take a seat',
   community:()=>'Picks & polls',
@@ -1979,9 +1978,9 @@ renderGroups=function(){
   const ballot=host.querySelector('.ballotSection');
   if(ballot&&!host.querySelector('[data-ranking-section="top25"]'))ballot.insertAdjacentHTML('beforebegin',`<div class="seclbl" data-ranking-section="top25">Top 25</div>`);
   const power=host.querySelector('.pollSection:not(.ballotSection):not(.officialPoll)');
-  if(power&&!host.querySelector('[data-ranking-section="power"]'))power.insertAdjacentHTML('beforebegin',`<div class="seclbl" data-ranking-section="power">Power Ratings</div><div class="hint" style="margin-bottom:8px">How good each team is now, not what it has earned, so a team can rate above one with a better record. Select a team for the games behind its move.</div>`);
+  if(power&&!host.querySelector('[data-ranking-section="power"]'))power.insertAdjacentHTML('beforebegin',`<div class="seclbl" data-ranking-section="power">Power Ratings</div>`);
   const conference=host.querySelector('.tablewrap:not(.officialPoll)');
-  if(conference&&!host.querySelector('[data-ranking-section="conferences"]'))conference.insertAdjacentHTML('beforebegin',`<div class="seclbl" data-ranking-section="conferences">Conferences</div><div class="hint" style="margin-bottom:8px">Ordered by conference record (games against conference opponents only), then head-to-head, overall record and model rating.</div>`);
+  if(conference&&!host.querySelector('[data-ranking-section="conferences"]'))conference.insertAdjacentHTML('beforebegin',`<div class="seclbl" data-ranking-section="conferences">Conferences</div>`);
   // Conference tables carry no caption: the rating/schedule description
   // belongs to the Power Ratings section, not to every conference.
   document.querySelectorAll('#view-groups .tablewrap:not(.officialPoll) .groupHead span').forEach(el=>el.remove());
@@ -2031,12 +2030,12 @@ renderGroups=function(){
   // they are moved into place here rather than relying on insertion order.
   // When the poll was last released, so a Sunday-morning visitor can tell
   // last week's poll from this week's (the AP releases Sunday afternoon).
-  const _apPollDate=()=>{const d=(typeof MATCHDAY_CFB_AP_POLL!=='undefined'&&MATCHDAY_CFB_AP_POLL.fetched_on)||'';const t=d&&new Date(d+'T12:00:00');return t&&!isNaN(t)?` Released ${t.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}; updated Sundays.`:''};
+  const _apPollDate=()=>{const d=(typeof MATCHDAY_CFB_AP_POLL!=='undefined'&&MATCHDAY_CFB_AP_POLL.fetched_on)||'';const t=d&&new Date(d+'T12:00:00');return t&&!isNaN(t)?` <small class="pageTag">Released ${t.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small>`:''};
   const apTable=[...host.querySelectorAll('.tablewrap.officialPoll:not(.ballotSection)')].find(el=>!/CFP committee/i.test(el.textContent));
   if(apTable){
     const stray=apTable.previousElementSibling;
     if(stray?.classList.contains('vhead')&&stray.textContent.trim()==='Rankings')stray.remove();
-    if(!host.querySelector('[data-ranking-section="ap"]'))apTable.insertAdjacentHTML('beforebegin',`<div class="seclbl" data-ranking-section="ap">AP Top 25</div><div class="hint" style="margin-bottom:8px">The official national media poll.${_apPollDate()}</div>`);
+    if(!host.querySelector('[data-ranking-section="ap"]'))apTable.insertAdjacentHTML('beforebegin',`<div class="seclbl" data-ranking-section="ap">AP Top 25${_apPollDate()}</div>`);
   }
   const cfpTable=[...host.querySelectorAll('.tablewrap.officialPoll')].find(el=>/CFP committee/i.test(el.querySelector('.groupHead')?.textContent||''));
   if(cfpTable&&!host.querySelector('[data-ranking-section="cfp"]'))cfpTable.insertAdjacentHTML('beforebegin','<div class="seclbl" data-ranking-section="cfp">CFP Committee Rankings</div>');
@@ -2049,7 +2048,7 @@ renderGroups=function(){
   decorateRankingTeamMarks(host);
   const standingsHost=$('#view-standings');
   const conferenceTables=[...host.querySelectorAll('.tablewrap:not(.officialPoll)')];
-  standingsHost.innerHTML='<div class="vhead">Conference Standings</div><div class="hint" style="margin-bottom:8px">Ordered by conference record, then head-to-head, overall record and model rating.</div>';
+  standingsHost.innerHTML='<div class="vhead">Conference Standings</div><details class="scMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div><p>Ordered by conference record (games against conference opponents only), then head-to-head, overall record and model rating.</p></div></details>';
   // 32 basketball conference tables, almost all below the fold, were laid out
   // and painted in full before the tab could show (~490ms of a first visit).
   // content-visibility:auto (styles.css) skips them until they near the
@@ -2387,7 +2386,7 @@ function trdlabNoReadPanel(){
 }
 function _bbNum(v){const n=Number(v);return Number.isFinite(n)?n:null;}
 function _bbPct(v,d=1){const n=_bbNum(v);return n==null?'\u2014':Math.min(99.9,n).toFixed(d)+'%';}
-function _bbStamp(v){const t=Date.parse(v||'');return Number.isFinite(t)?new Date(t).toLocaleString(uiLocale()):'';}
+function _bbStamp(v){const t=Date.parse(v||'');return Number.isFinite(t)?new Date(t).toLocaleString(uiLocale(),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';}
 /* TRDLab's projected final, oriented to this fixture by team name (the
    handoff's home/away can be the reverse of the board's). */
 function projectedPoints(m,p){

@@ -1273,7 +1273,7 @@ function rsTitleCase(t){return String(t).replace(/(^|[\s(/–-])([a-z])([a-z']*)
 // share: a research-share.js card kind; the chart gets a Share button.
 function rsTop(title,kind,aside,phoneTitle,share){
   const t=phoneTitle?`<span class="rsDeskTitle">${rsTitleCase(title)}</span><span class="rsPhoneTitle">${rsTitleCase(phoneTitle)}</span>`:rsTitleCase(title);
-  return `<div class="rsTop"><h3 class="rsTitle">${t}</h3><span class="rsTopAside">${aside?`<span class="rsAside">${aside}</span>`:''}${rsChip(kind)}${share&&typeof rsShareBtn==='function'?rsShareBtn(share):''}</span></div>`;
+  return `<div class="rsTop"><h3 class="rsTitle">${t}</h3><span class="rsTopAside">${aside?`<span class="rsAside">${aside}</span>`:''}${share&&typeof rsShareBtn==='function'?rsShareBtn(share):''}</span></div>`;
 }
 function rsTeamRow(name){
   const t=(collegeRankingTable()?.rankings||[]).find(r=>bbNameMatches(r.name,name));
@@ -1448,7 +1448,7 @@ function rsModelMarketWatch(){
     +`<div class="rsSplit"${hist?'':' style="grid-template-columns:1fr"'}><div class="rsSplitMain">`
     // One header row instead of a gray label under every number.
     +`<ul class="rsList rsWatchList"><li class="rsGapRow rsWatchHead"><span></span><span>Matchday</span><span>Market</span><span>Gap</span></li>${rows}</ul>${rows?'':'<p class="rsWaitingNote">No upcoming underdogs with a qualifying market price this week.</p>'}</div>`
-    +`<div class="rsSplitSide">${hist?`<div class="rsHistBars"><div class="rsHistHead"><span>How disagreement has graded</span>${rsChip('graded')}</div>${hist}</div>`:''}`
+    +`<div class="rsSplitSide">${hist?`<div class="rsHistBars"><div class="rsHistHead"><span>How disagreement has graded</span></div>${hist}</div>`:''}`
     +`</div></div></section>`;
 }
 function rsLongshots(){
@@ -2494,7 +2494,7 @@ function rsDefenceNotes(){
   return `<section class="rsBlock rsSpan4">${rsTop('Defense groups','current')}${rsQuadTabs('defense',groups,'Stop rate','EPA',12)}</section>`;
 }
 function rsPart(num,label,body){
-  return body?`<div class="rsPart"><h2 class="rsPartHead"><span>${num}</span>${label}</h2>${body}</div>`:'';
+  return body?`<div class="rsPart"><h2 class="rsPartHead">${label}</h2>${body}</div>`:'';
 }
 /* Basketball preseason: a panel with nothing to show keeps its place in the
    layout with a plain waiting note, so the page reads the same before and
@@ -2580,6 +2580,6 @@ function collegeResearchModules(){
   ].filter(([,body])=>body).map(([label,body],i)=>rsPart(String(i+1).padStart(2,'0'),label,body)).join('');
   if(!parts)return '';
   return `<section class="collegeResearch" aria-label="College research">`
-    +`<div class="rsLegend2"><span>${rsChip('live')} moves until ${football?'kickoff':'tipoff'}</span><span>${rsChip('current')} this season's games</span><span>${rsChip('blend')} power rating, includes last season</span><span>${rsChip('graded')} locked picks, scored after the final</span>${rsMethodology(football)}</div>`
+    +`<div class="rsLegend2">${rsMethodology(football)}</div>`
     +rsTeamFilterBar(football)+`${parts}</section>`;
 }

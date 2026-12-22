@@ -11,7 +11,7 @@
    Roles, as in the app: --display for titles and headline numbers, --mono for
    labels and data, --sans for names and body. Lime (--signal) is interface:
    links, section labels, focus. Green (--win) is results and percentages. */
-:root{--bg:#070a0f;--bg2:#0c1118;--panel:#121821;--glass:#0e141d;--line:#2c381c;--line2:#3c4a24;--text:#e7edf4;--muted:#7e8a9a;--faint:#8a96a7;--signal:#b4d62c;--win:#2bb366;--loss:#ff5d6c;--r:6px;--sans:"Inter",system-ui,sans-serif;--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--fs-2xs:.69rem;--fs-xs:.75rem;--fs-sm:.8rem;--fs-md:.875rem;--fs-lg:1rem;--fs-xl:1.15rem;--fs-4xl:1.9rem;--fs-5xl:2.3rem;--fw-regular:400;--fw-medium:500;--fw-semibold:600;--fw-bold:700}
+:root{--bg:#070a0f;--bg2:#121821;--panel:#0c1118;--glass:#0e141d;--line:#222c3a;--line2:#323e4f;--text:#e7edf4;--muted:#7e8a9a;--faint:#8a96a7;--signal:#b4d62c;--win:#2bb366;--loss:#ff5d6c;--r:14px;--r2:10px;--sans:"Inter",system-ui,sans-serif;--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--fs-2xs:.69rem;--fs-xs:.75rem;--fs-sm:.8rem;--fs-md:.875rem;--fs-lg:1rem;--fs-xl:1.15rem;--fs-4xl:1.9rem;--fs-5xl:2.3rem;--fw-regular:400;--fw-medium:500;--fw-semibold:600;--fw-bold:700}
 *{box-sizing:border-box;margin:0;padding:0}
 html{font-size:var(--fs-md);-webkit-text-size-adjust:100%}
 body{min-height:100vh;color:var(--text);background:var(--bg);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -38,6 +38,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--signal);outline-of
 
 .pgSection{margin-top:24px}
 .seclbl{margin-bottom:9px;color:var(--signal);font-family:var(--mono);font-size:var(--fs-2xs);font-weight:var(--fw-bold);text-transform:uppercase;letter-spacing:.1em}
+.pgSection>h2.seclbl{margin-bottom:14px;color:#fff;font:var(--fw-bold) var(--fs-4xl)/1.1 var(--display);letter-spacing:.02em}
 
 /* Stat strip: the app's .homeKpis -- joined cells, number first, label beside it. */
 .pgTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--line)}
