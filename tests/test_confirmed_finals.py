@@ -71,3 +71,19 @@ class FinalTests(unittest.TestCase):
         self.assertEqual(finals.trim_to_horizon(data, "ncaam", sunday), 1)
         self.assertEqual(len(data["matches"]), 1)
         self.assertEqual(finals.trim_to_horizon(data, "ncaaf", sunday), 0)
+
+    def test_a_played_bowl_missing_from_the_file_is_added_once(self):
+        row = dict(id=7, completed=True, seasonType="postseason", homeTeam="Texas", awayTeam="Boise State",
+                   homePoints=44, awayPoints=18, startDate="2026-12-12T20:30:00Z", neutralSite=False,
+                   homeClassification="fbs", awayClassification="fbs")
+        data = {"matches": []}
+        self.assertEqual(finals.add_bowl_finals(data, [row], self.now), 1)
+        self.assertEqual(finals.add_bowl_finals(data, [row], self.now), 0)
+        self.assertEqual((data["matches"][0]["status"], data["matches"][0]["score"]["home"]), ("FINISHED", 44))
+
+    def test_unplayed_regular_and_lower_division_games_are_not_added(self):
+        base = dict(id=7, completed=True, seasonType="postseason", homeTeam="A", awayTeam="B",
+                    homePoints=4, awayPoints=1, startDate="2026-12-12T20:30:00Z")
+        for change in (dict(completed=False), dict(seasonType="regular"), dict(homeClassification="fcs"),
+                       dict(homePoints=None), dict(startDate="2026-12-20T20:30:00Z")):
+            self.assertEqual(finals.add_bowl_finals({"matches": []}, [dict(base, **change)], self.now), 0)

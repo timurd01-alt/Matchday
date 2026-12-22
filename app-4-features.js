@@ -103,7 +103,7 @@ window.openMatchModal=function(id){
     const hmeta=t=>esc(teamStandingsMeta(t,m._comp,{form:true,hideStaleRecord:_v15CompetitionKey(m)==='NCAAF'}).join(' · '));
     const rawScore=scorePlainText(m).trim()||'TBD';
     const body=safeMatchDetails(m);
-    modal.innerHTML=`<section class="matchSheet modernMatchSheet" role="dialog" aria-modal="true" aria-label="Expanded matchup analysis"><div class="modalHero"><button class="modalClose" onclick="closeMatchModal()" aria-label="Close">×</button><div class="modalStage"><span>${esc(m.stage||'Matchup')}</span><b>${esc(liveScore(m)?(liveScore(m).final?'FINAL':'LIVE'):m.status==='LIVE'?'LIVE':m.status||'UPCOMING')}</b></div><div class="modalFixture"><div class="modalTeam"><div class="modalName">${teamMarkHTML(m.home)}<span>${esc(m.home?.name||'Home')}</span></div><div class="modalMeta">${hmeta(m.home)}</div></div><div class="modalScore"><div class="bigScore">${esc(rawScore)}</div><div class="modalStatus">${liveScore(m)?esc(liveScore(m).label):m.status==='LIVE'?'Final score pending':kickIn(m.kickoff)}${liveScore(m)?.final||m.status==='FINISHED'||!watchOf(m).length?'':` · Watch on ${esc(watchOf(m).join(', '))}`}</div></div><div class="modalTeam away"><div class="modalName"><span>${esc(m.away?.name||'Away')}</span>${teamMarkHTML(m.away,'away')}</div><div class="modalMeta">${hmeta(m.away)}</div></div></div></div><div class="modalBody">${body}</div></section>`;
+    modal.innerHTML=`<section class="matchSheet modernMatchSheet" role="dialog" aria-modal="true" aria-label="Expanded matchup analysis"><div class="modalHero"><button class="modalClose" onclick="closeMatchModal()" aria-label="Close">×</button><div class="modalStage"><span>${[m.stage||'Matchup',m.neutral===true?'Neutral site':'',typeof m.venue==='string'?m.venue:''].filter(Boolean).map(esc).join(' · ')}</span><b>${esc(liveScore(m)?(liveScore(m).final?'FINAL':'LIVE'):m.status==='LIVE'?'LIVE':m.status||'UPCOMING')}</b></div><div class="modalFixture"><div class="modalTeam"><div class="modalName">${teamMarkHTML(m.home)}<span>${esc(m.home?.name||'Home')}</span></div><div class="modalMeta">${hmeta(m.home)}</div></div><div class="modalScore"><div class="bigScore">${esc(rawScore)}</div><div class="modalStatus">${liveScore(m)?esc(liveScore(m).label):m.status==='LIVE'?'Final score pending':kickIn(m.kickoff)}${liveScore(m)?.final||m.status==='FINISHED'||!watchOf(m).length?'':` · Watch on ${esc(watchOf(m).join(', '))}`}</div></div><div class="modalTeam away"><div class="modalName"><span>${esc(m.away?.name||'Away')}</span>${teamMarkHTML(m.away,'away')}</div><div class="modalMeta">${hmeta(m.away)}</div></div></div></div><div class="modalBody">${body}</div></section>`;
     modal.dataset.matchId=key;
     modal.classList.add('show');
     document.body.classList.add('modalOpen');
@@ -138,10 +138,9 @@ function insightModelBlock(m){
 /* How much the model expects the pick to win by, in whole points: "by 5".
    Plain words, not a spread, and only when the margin agrees with the pick. */
 function pickMarginHTML(p){
-  // Same number as the projected score in the match window; the model's own
-  // margin only when there is no projected score.
-  const ps=p?.projected_score,h=Number(ps?.home),a=Number(ps?.away);
-  const mg=Number.isFinite(h)&&Number.isFinite(a)?h-a:Number(p?.model_line?.home_margin);
+  // The margin the win chance rests on. The projected score is written from
+  // the same line (trdlab_handoff.py), so the match window agrees.
+  const mg=Number(p?.model_line?.home_margin??NaN);
   if(!Number.isFinite(mg))return '';
   const by=Math.round(p.pick==='a'?-mg:mg);
   return by>=1?`<span class="pmargin">by ${by}</span>`:'';

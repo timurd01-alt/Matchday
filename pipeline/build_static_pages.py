@@ -748,9 +748,9 @@ def _team_page(site: Site, sport: Sport) -> None:
             ("Record", _esc(team.get("record") or ""), ""),
             ("Strength of schedule", _esc(_num(team.get("sos"), 2)),
              f"{_ordinal(sport.rank['sos'][name])} toughest" if name in sport.rank["sos"] else ""),
-            ("Adj. offense", _esc(_num(team.get("adj_o"))),
+            ("Offense vs average", _esc(_num(team.get("adj_o"))),
              f"{_ordinal(sport.rank['adj_o'][name])}" if name in sport.rank["adj_o"] else ""),
-            ("Adj. defense", _esc(_num(team.get("adj_d"))),
+            ("Defense vs average", _esc(_num(team.get("adj_d"))),
              f"{_ordinal(sport.rank['adj_d'][name])}" if name in sport.rank["adj_d"] else ""),
         ])
         body = "  " + tiles + "\n"

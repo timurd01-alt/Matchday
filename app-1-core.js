@@ -278,7 +278,8 @@ function dt(iso){try{return new Date(iso).toLocaleString(uiLocale(),{weekday:'sh
 // of dt() after its last comma, but Safari writes "Tue, Dec 15 at 8:00 PM"
 // with no comma before the time, so iPhones got the whole date on one
 // unbreakable line across both team names (1206E).
-function kickClock(iso){try{const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.toLocaleTimeString(uiLocale(),{hour:'numeric',minute:'2-digit'})}catch(e){return''}}
+// The visitor's own time, with its zone: Home's banner is in Eastern.
+function kickClock(iso){try{const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.toLocaleTimeString(uiLocale(),{hour:'numeric',minute:'2-digit',timeZoneName:'short'})}catch(e){return''}}
 function ago(iso){try{const s=(Date.now()-new Date(iso).getTime())/1000;if(!isFinite(s))return'';if(s<70)return relativeTime(0,'second');if(s<3600)return relativeTime(-Math.round(s/60),'minute');if(s<86400)return relativeTime(-Math.round(s/3600),'hour');return relativeTime(-Math.round(s/86400),'day')}catch(e){return''}}
 // Past kickoffs read "in play" (a game an hour old said "this minute"), and
 // anything older than a game lasts reads as time ago.
@@ -1248,19 +1249,21 @@ function spotLogo(t,size){
 }
 function spotPair(a,b,size,vs=true){return `<span class="spotPair">${spotLogo(a,size)}${vs?'<i>vs</i>':''}${spotLogo(b,size)}</span>`}
 function spotName(t){return `${t.rank?`<span class="spotRank">#${esc(t.rank)}</span> `:''}${esc(t.short)}`}
+// A neutral-site game has no host, so it reads "vs".
+function spotAt(g){return g.neutral===true?'vs':'at'}
 function spotPct(v){return v==null?'—':`${Number(v).toFixed(1)}%`}
 function spotGameSlide(g,kicker){
   const pickHome=g.pick===g.home.short,first=pickHome?g.home:g.away,second=pickHome?g.away:g.home;
-  const title=g.market_pct!=null?`${esc(first.short)} <em>vs ${esc(second.short)}</em>`:`${esc(g.away.short)} <em>at ${esc(g.home.short)}</em>`;
+  const title=g.market_pct!=null?`${esc(first.short)} <em>vs ${esc(second.short)}</em>`:`${esc(g.away.short)} <em>${spotAt(g)} ${esc(g.home.short)}</em>`;
   const lead=`The model gives ${esc(g.pick)} a ${spotPct(g.model_pct)} chance${g.market_pct!=null?`. The market's chance is ${spotPct(g.market_pct)}`:''}.`;
   const side=t=>`<div class="spotSide">${spotLogo(t,112)}<b>${spotName(t)}</b><small>${[t.record,t.power_rank?`Power #${t.power_rank}`:''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small></div>`;
   return {sport:g.sport,view:'matches',
     kicker:`${kicker} · ${spotWhen(g.kickoff)}`,title,lead,
     actions:[['Open the game','matches']],game:g,
-    panel:`<div class="spotPanel spotMatch"><div class="spotMatchRow">${g.market_pct!=null?side(first)+'<i>vs</i>'+side(second):side(g.away)+'<i>at</i>'+side(g.home)}</div>
+    panel:`<div class="spotPanel spotMatch"><div class="spotMatchRow">${g.market_pct!=null?side(first)+'<i>vs</i>'+side(second):side(g.away)+`<i>${spotAt(g)}</i>`+side(g.home)}</div>
       <div class="spotChance"><span><b>${esc(g.pick)}</b><b class="spotWin">${spotPct(g.model_pct)}</b></span><div class="spotBar"><b style="width:${Math.max(0,Math.min(100,+g.model_pct||0))}%"></b></div>${g.market_pct!=null?`<span class="spotMarket"><small>The market's chance</small><small>${spotPct(g.market_pct)}</small></span>`:''}</div></div>`,
     thumb:g.market_pct!=null?{art:spotPair(first,second,32),title:`${esc(first.short)} vs ${esc(second.short)}`,sub:spotWhen(g.kickoff)}
-      :{art:spotPair(g.away,g.home,32),title:`${spotName(g.away)} at ${spotName(g.home)}`,sub:spotWhen(g.kickoff)}};
+      :{art:spotPair(g.away,g.home,32),title:`${spotName(g.away)} ${spotAt(g)} ${spotName(g.home)}`,sub:spotWhen(g.kickoff)}};
 }
 function spotlightSlides(f){
   const out=[];if(!f)return out;
@@ -1339,7 +1342,7 @@ function spotlightHTML(){
 // more model reads beside it, and the graded record of the sport on screen.
 function spotGameTitle(g){
   const pickHome=g.pick===g.home.short,first=pickHome?g.home:g.away,second=pickHome?g.away:g.home;
-  return g.market_pct!=null?{first,second,text:`${esc(first.short)} vs ${esc(second.short)}`}:{first:g.away,second:g.home,text:`${esc(g.away.short)} at ${esc(g.home.short)}`};
+  return g.market_pct!=null?{first,second,text:`${esc(first.short)} vs ${esc(second.short)}`}:{first:g.away,second:g.home,text:`${esc(g.away.short)} ${spotAt(g)} ${esc(g.home.short)}`};
 }
 function spotlightFeaturedHTML(f){
   if(!f)return '';
@@ -1364,9 +1367,9 @@ function spotlightFeaturedHTML(f){
       <div class="spotFacts">${fact(t.first.short,t.first.record,sub(t.first))}${fact(t.second.short,t.second.record,sub(t.second))}${fact('Kickoff',day,time)}</div>
       <button type="button" class="spotBtn spotBtnSmall" ${spotGameAttrs(big)} onclick="spotlightOpenGame(this.dataset)">Open the game <span aria-hidden="true">→</span></button></div>
   </article>`;
-  const card=g=>`<button type="button" class="spotCard" onclick="spotlightGo('${g.sport}','matches')">${spotPair(g.away,g.home,40)}<span class="spotCardText"><b>${spotName(g.away)} at ${spotName(g.home)}</b><small>${esc(spotWhen(g.kickoff).replace(' ET',''))} · ${esc(g.pick)}</small></span><span class="spotCardPct">${spotPct(g.model_pct)}</span></button>`;
+  const card=g=>`<button type="button" class="spotCard" onclick="spotlightGo('${g.sport}','matches')">${spotPair(g.away,g.home,40)}<span class="spotCardText"><b>${spotName(g.away)} ${spotAt(g)} ${spotName(g.home)}</b><small>${esc(spotWhen(g.kickoff).replace(' ET',''))} · ${esc(g.pick)}</small></span><span class="spotCardPct">${spotPct(g.model_pct)}</span></button>`;
   const recHTML=rec?`<button type="button" class="spotRec" onclick="setView('score')"><b>${esc(rec.wins)}–${esc(rec.losses)}</b><span>${sport==='ncaam'?'Basketball':'Football'} model's graded record<br>${esc(rec.hit_rate_pct)}% of ${esc(rec.picks)} locked picks</span></button>`:'';
-  return `<section class="spotFeat" aria-labelledby="spotFeatTitle"><div class="spotFeatHead"><h2 id="spotFeatTitle">Featured this week</h2><small>Model reads · locked before the game</small></div>
+  return `<section class="spotFeat" aria-labelledby="spotFeatTitle"><div class="spotFeatHead"><h2 id="spotFeatTitle">Featured this week</h2><small>Model reads · lock an hour before kickoff</small></div>
     <div class="spotFeatGrid">${bigHTML}<div class="spotSideList">${side.length?side.map(card).join(''):recHTML}</div></div></section>`;
 }
 function spotlightShow(k,byHand){
@@ -2404,9 +2407,9 @@ function renderPending(){
   scheduleBoardChange(games);
   const waiting=games.filter(m=>hasTeams(m)&&awaitingResult(m,now)).sort((a,b)=>kickMs(b)-kickMs(a));
   const rows=waiting.map(m=>{
-    const scheduled=kickMs(m)&&!kickoffTimeTbd(m)?new Date(m.kickoff).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+    const scheduled=kickMs(m)&&!kickoffTimeTbd(m)?new Date(m.kickoff).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):'';
     const side=team=>`<span class="pendingTeam">${teamMarkHTML(team)}<strong>${esc(team.name)}</strong></span>`;
-    return `<li>${side(m.away)}<span class="pendingAt">at</span>${side(m.home)}${scheduled?`<small>Scheduled · ${esc(scheduled)}</small>`:''}</li>`;
+    return `<li>${side(m.away)}<span class="pendingAt">${m.neutral===true?'vs':'at'}</span>${side(m.home)}${scheduled?`<small>Scheduled · ${esc(scheduled)}</small>`:''}</li>`;
   }).join('');
   $('#view-pending').innerHTML='<div class="vhead">Awaiting Results</div>'+
     (rows?`<p class="hint">Scheduled start times have passed. Games move to Results when a final score is confirmed.</p><ul class="pendingList">${rows}</ul>`:'<p class="hint">No games are awaiting results.</p>');

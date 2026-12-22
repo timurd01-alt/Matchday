@@ -49,6 +49,12 @@ ratings and results the browser shows (`matchday-cfb-snapshot.js`).
 `fetch_data.py` still owns everything that is not a forecast: fixtures, scores,
 market odds, weather, injuries, news, standings and the game archive.
 
+`trdlab_handoff.load()` changes two things as it reads. The projected score is
+rewritten from the pick's own `model_line`, so a card's "by N" and its win
+chance agree. A pick graded on a wrong final is regraded from
+`scorecard_corrections.json`, which names the game, the verified final and its
+source, and does nothing once the engine regrades it. Locks are never changed.
+
 ### Where this season's data actually lives (read before any research)
 
 | Need | Source |

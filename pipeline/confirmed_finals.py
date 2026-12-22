@@ -160,6 +160,57 @@ def add_upcoming(data, rows, sport, now):
     return added
 
 
+def add_bowl_finals(data, rows, now):
+    """Add finished bowls the football file no longer lists.
+
+    The full refresh rebuilds data_ncaaf.json from the regular-season schedule,
+    so a bowl dropped out once it kicked off and its final had no game to land
+    on: on 2026-12-21 eleven played bowls, four of them playoff games, sat under
+    Awaiting Results while the CFP tab showed the winners."""
+    games = data["matches"]
+    have = {g.get("id") for g in games}
+    added = 0
+    for row in rows or []:
+        if not isinstance(row, dict) or not row.get("id") or row.get("seasonType") != "postseason":
+            continue
+        gid, home, away = f"cfbd-{row['id']}", row.get("homeTeam"), row.get("awayTeam")
+        h, a = row.get("homePoints"), row.get("awayPoints")
+        if gid in have or not home or not away or row.get("completed") is not True:
+            continue
+        if any(row.get(k, "fbs") != "fbs" for k in ("homeClassification", "awayClassification")):
+            continue
+        if any(type(v) is not int or v < 0 for v in (h, a)) or h == a:
+            continue
+        try:
+            kick = datetime.fromisoformat(str(row.get("startDate")).replace("Z", "+00:00")).astimezone(UTC)
+        except ValueError:
+            continue
+        if kick > now:
+            continue
+        games.append({
+            "id": gid, "provider_id": row["id"], "stage": "Postseason",
+            "venue": row.get("venue"), "neutral": bool(row.get("neutralSite")),
+            "kickoff": kick.strftime("%Y-%m-%dT%H:%M:%SZ"), "status": "FINISHED",
+            "score": normalized_score(h, a, True),
+            "home": _team(home, games), "away": _team(away, games),
+            "markets": {}, "lineups": None, "h2h": [], "injuries": {"home": [], "away": []},
+            "data_source": "CollegeFootballData",
+        })
+        have.add(gid)
+        added += 1
+    if added:
+        games.sort(key=lambda g: g.get("kickoff") or "")
+    return added
+
+
+def saved_postseason(path=POSTSEASON):
+    """The postseason rows already read today; no provider call."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))["rows"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
 def refresh(sport, data, now):
     due = [m for m in data["matches"] if pending(m, now)]
     flagged = [m for m in data["matches"] if m.get("_unlicensed")]
@@ -219,6 +270,12 @@ def main():
             print(f"::warning::{sport}: {type(exc).__name__}, keeping existing results")
             changed = 0
         print(f"{sport}: {changed} confirmed finals added")
+        if sport == "ncaaf":
+            rows = saved_postseason()
+            settled = merge_finals(data["matches"], rows, sport, now) + add_bowl_finals(data, rows, now)
+            if settled:
+                print(f"{sport}: {settled} bowl final(s) added from the saved postseason rows")
+            changed += settled
         trimmed = trim_to_horizon(data, sport, now)
         if trimmed:
             print(f"{sport}: {trimmed} game(s) past this week's slate held back until their picks")

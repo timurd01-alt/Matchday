@@ -170,10 +170,12 @@ jobs:
               try:
                   live = json.load(urllib.request.urlopen(f'https://matchdayterminal.com/{path.name}', timeout=30))
                   have = {str(m.get('id')) for m in data.get('matches') or []}
-                  kept = [m for m in live.get('matches') or [] if m.get('status') != 'FINISHED'
-                          and str(m.get('kickoff') or '') >= now and str(m.get('id')) not in have]
+                  # Bowls are kept after kickoff too, or their finals are lost.
+                  kept = [m for m in live.get('matches') or [] if str(m.get('id')) not in have
+                          and (m.get('stage') == 'Postseason' or (m.get('status') != 'FINISHED'
+                               and str(m.get('kickoff') or '') >= now))]
                   data.setdefault('matches', []).extend(kept)
-                  print(path.name, 'kept', len(kept), 'published upcoming game(s)')
+                  print(path.name, 'kept', len(kept), 'published game(s) this fetch does not list')
               except Exception as exc:
                   print(path.name, 'could not read the published copy:', exc)
               print(path.name, licensed_sources.sanitize(data), 'dropped', licensed_sources.drop_unlicensed(data))

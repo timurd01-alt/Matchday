@@ -27,11 +27,14 @@ It stamps `official_publication_eligible: False` on every pick it attaches.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import unicodedata
 from datetime import date, timedelta
 from typing import Any
+
+import scorecard_corrections
 
 # Handoff major versions this reader understands. A document outside this set
 # is refused whole: a partly-understood pick is worse than no pick.
@@ -275,7 +278,38 @@ def load(path: str = DEFAULT_HANDOFF_PATH,
         kept = [pick for pick in picks if not _is_withheld(pick, entries)]
         document["withheld_count"] = len(picks) - len(kept)
         document["picks"] = kept
+    for pick in document["picks"]:
+        _score_from_line(pick)
+    # Grades read against a wrong final are put right here, so every page that
+    # shows the record shows the same one.
+    scorecard_corrections.apply(document, os.path.join(os.path.dirname(path),
+                                                       scorecard_corrections.DEFAULT_PATH))
     return document
+
+
+def _score_from_line(pick: dict[str, Any]) -> None:
+    """Write the projected score from the model's own margin and total.
+
+    The engine's football score is one likely final out of 10,000 simulated
+    games, so its gap wandered from the margin the win chance rests on: on
+    2026-12-21 a 52.8% pick read "by 5" (margin 1.2) beside a 62.4% pick "by 1"
+    (margin 5.3). The two sides here always differ by the rounded margin.
+    """
+    score, line = pick.get("projected_score"), pick.get("model_line")
+    if not isinstance(score, dict) or not isinstance(line, dict):
+        return
+    try:
+        margin, total = float(line["home_margin"]), float(line["total"])
+    except (KeyError, TypeError, ValueError):
+        return
+    gap = int(math.floor(abs(margin) + 0.5))
+    if gap == 0:      # a game has a winner: give the favoured side the point
+        gap = 1
+    loser = int(math.floor((total - gap) / 2 + 0.5))
+    if loser < 0:
+        return
+    home_wins = pick.get("pick") == "h" if abs(margin) < 0.5 else margin > 0
+    score["home"], score["away"] = (loser + gap, loser) if home_wins else (loser, loser + gap)
 
 
 def rankings(document: dict[str, Any] | None, sport: str) -> dict[str, Any]:

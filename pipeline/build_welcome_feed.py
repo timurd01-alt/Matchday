@@ -23,6 +23,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scorecard_corrections  # noqa: E402
+import trdlab_handoff  # noqa: E402
 FEATURED_WINDOW_DAYS = 5
 # Four per sport: basketball has no game of the week, so its first featured
 # game becomes the big card and the other three fill the side list.
@@ -103,10 +106,27 @@ def _poll_ranks(snapshot):
     return {r.get("name"): r for r in rows if r.get("name")}
 
 
+def _is_neutral(game):
+    """Whether the published schedule marks this game neutral, so Home writes
+    "vs" for a bowl instead of "at"."""
+    day = str(game.get("kickoff"))[:10]
+    want = [trdlab_handoff._normalize(game[s].get("name")) for s in ("home", "away")]
+    same = trdlab_handoff._compatible
+    for m in (_load(f"data_{game['sport']}.json") or {}).get("matches") or []:
+        if m.get("neutral") is not True or str(m.get("kickoff"))[:10] != day:
+            continue
+        h, a = (trdlab_handoff._normalize((m.get(s) or {}).get("name")) for s in ("home", "away"))
+        if (same(h, want[0]) and same(a, want[1])) or (same(h, want[1]) and same(a, want[0])):
+            return True
+    return False
+
+
 def build(now=None):
     now = now or datetime.now(timezone.utc)
     tables = _logo_tables()
     picks_doc = _load("trdlab_picks.json") or {}
+    # The same corrected grades the Scorecard shows.
+    scorecard_corrections.apply(picks_doc, str(ROOT / scorecard_corrections.DEFAULT_PATH))
     ap = {"ncaam": _poll_ranks(_load("ap_poll_ncaam_snapshot.json")),
           "ncaaf": _poll_ranks(_load("cfp_poll_snapshot.json")) or _poll_ranks(_load("ap_poll_snapshot.json"))}
     feed = {"generated_at": now.isoformat(timespec="seconds")}
@@ -181,6 +201,9 @@ def build(now=None):
             "pick": team_identity(p.get("pick_name"), tables)[0], "model_pct": p.get("model_pct"),
         })
     feed["featured"] = featured
+    for game in [feed.get("game_of_the_week"), *featured]:
+        if game and _is_neutral(game):
+            game["neutral"] = True
 
     # CFP field and the bracket challenge
     cfp = _load("cfp_field_ncaaf.json")

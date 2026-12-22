@@ -977,7 +977,6 @@ function renderScore(){
     +(sc.caveat?`<p><b>Hit rate.</b> ${esc(scorecardCaveat(sc.caveat))}</p>`:'')
     +(scope.winner_note?`<p><b>It predicts ${esc(scope.predicts||'who wins')}.</b> ${esc(scope.winner_note)}</p>`:'')
     +(scope.spread_note?`<p><b>It does not predict ${esc(scope.does_not_predict||'the spread')}.</b> ${esc(scope.spread_note)}</p>`:'')
-    +(scope.conviction_note?`<p><b>Edge.</b> ${esc(scope.conviction_note)}</p>`:'')
     +(TEAM_PAGE_PATHS[String(DATA.comp_key||'').toLowerCase()]?`<p><b>Download.</b> <a class="tpPageLink" href="/${TEAM_PAGE_PATHS[String(DATA.comp_key||'').toLowerCase()]}/data/">Every graded pick and the ratings as CSV <span aria-hidden="true">→</span></a></p>`:'')
     +`</div></div></details>`;
   const reportable=sc.reportable===false

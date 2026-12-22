@@ -138,7 +138,7 @@ function teamsSort(v){TEAM_LIST.sort=v;renderTeams();stampView('teams')}
 /* ---- one team --------------------------------------------------------------- */
 function teamHistoryHTML(name,h){
   const pts=h?.points||[];if(pts.length<2)return '';
-  const label=i=>i===0&&h.preseason?'Preseason':tmDay(pts[i][0]);
+  const label=i=>i===0&&h.preseason?'Before opener':tmDay(pts[i][0]);
   const ratings=pts.map(p=>p[1]);let lo=Math.min(...ratings),hi=Math.max(...ratings);
   if(hi-lo<4){const pad=(4-(hi-lo))/2;lo-=pad;hi+=pad}
   // A full-width block on a desktop is two to three times a phone's width, so
@@ -152,7 +152,7 @@ function teamHistoryHTML(name,h){
   const first=pts[0],end=pts[pts.length-1];
   const best=pts.reduce((b,p,i)=>p[2]<pts[b][2]?i:b,0),worst=pts.reduce((b,p,i)=>p[2]>pts[b][2]?i:b,0);
   const change=end[1]-first[1],tone=change>0?'up':change<0?'down':'';
-  const summary=`${name} power rating by week, from ${first[1].toFixed(1)} (#${first[2]}) ${h.preseason?'in the preseason':'on '+label(0)} to ${end[1].toFixed(1)} (#${end[2]}) on ${label(pts.length-1)}.`;
+  const summary=`${name} power rating by week, from ${first[1].toFixed(1)} (#${first[2]}) ${h.preseason?'before the opener':'on '+label(0)} to ${end[1].toFixed(1)} (#${end[2]}) on ${label(pts.length-1)}.`;
   return `<figure class="teamChart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(summary)}"><g class="teamChartGrid">${grid}</g><polyline class="teamChartLine" points="${line}"/><g class="teamChartDots">${dots}</g><text class="teamChartEnd" x="${(x(pts.length-1)+10).toFixed(1)}" y="${(y(end[1])+4).toFixed(1)}">${end[1].toFixed(1)}</text><text class="teamChartAxis" x="${L}" y="${H-6}">${esc(label(0))}</text><text class="teamChartAxis" x="${W-R}" y="${H-6}" text-anchor="end">${esc(label(pts.length-1))}</text></svg></figure>
     <div class="tpStatGrid teamHistoryTiles">${tmTile('Start',`#${first[2]}`,`${esc(label(0))} · rating ${first[1].toFixed(1)}`)}${tmTile('Best rank',`#${pts[best][2]}`,best===pts.length-1&&pts[best][2]===end[2]?'now':`first on ${esc(label(best))}`)}${tmTile('Lowest rank',`#${pts[worst][2]}`,`first on ${esc(label(worst))}`)}${tmTile('Change',`<span class="${tone==='up'?'tpUp':tone==='down'?'tpDown':''}">${tmNum(change,1,true)}</span>`,h.preseason?'since the preseason':`since ${esc(label(0))}`)}</div>`;
 }
@@ -540,7 +540,7 @@ function teamExplainHTML(name,row,total){
     `A rating of ${tmNum(row.rating,2)} means ${esc(name)} would be expected to ${rating>=0?'beat':'lose to'} ${average} by about ${Math.abs(rating).toFixed(0)} points on a neutral field. ${tmLesson('rating','What a rating is')}`,
     row.sos!=null?`Its opponents so far average a rating of ${tmNum(row.sos,2)}. ${tmLesson('sos','Why schedule matters')}`:'',
     row.adj_o!=null?`Against an average opponent it would be expected to score about ${tmNum(row.adj_o)} points and allow about ${tmNum(row.adj_d)}.`:'',
-    Number(row.preseason_rank)>0?`It started the season ranked ${tmOrd(row.preseason_rank)} of ${total}. ${tmLesson('preseason','How preseason ratings are built')}`:'',
+    Number(row.preseason_rank)>0?`Its first preseason rank was ${tmOrd(row.preseason_rank)} of ${total}. ${tmLesson('preseason','How preseason ratings are built')}`:'',
     `A win chance is how often a team would win the same game played many times. ${tmLesson('probability','Reading a win probability')}`,
     `In the schedule, Matchday is the model's chance for this team: the pick locked before kickoff, or the current read for a game ahead. Market is the sportsbook price as a chance; a dash means no pick or no price.`,
     currentSportKey()==='ncaam'?`Four-factor ranks run from 1st, the best in Division I: the lowest turnover rate on offense, the most turnovers forced on defense. ${tmLesson('basketball','The four factors explained')}`
@@ -561,8 +561,8 @@ function teamPageHTML(row,table){
     +tmTile('Rank',`#${row.rank}`,`of ${total}${moved?` · ${moved}`:''}`)
     +tmTile('Record',esc(row.record||'—'),winRate)
     +tmTile('Schedule',tmNum(row.sos,2),ranks.sos?`${tmOrd(ranks.sos)} toughest`:'strength of schedule')
-    +tmTile('Adj. offense',tmNum(row.adj_o),ranks.adj_o?tmOrd(ranks.adj_o):'points scored vs average')
-    +tmTile('Adj. defense',tmNum(row.adj_d),ranks.adj_d?tmOrd(ranks.adj_d):'points allowed vs average');
+    +tmTile('Offense vs average',tmNum(row.adj_o),ranks.adj_o?tmOrd(ranks.adj_o):'points scored vs average')
+    +tmTile('Defense vs average',tmNum(row.adj_d),ranks.adj_d?tmOrd(ranks.adj_d):'points allowed vs average');
   const chart=ex?teamHistoryHTML(name,data.history):'<div class="teamLoading">Loading the rating line…</div>';
   // This week and form sit side by side in one block, and the chart gets a
   // full-width block of its own: beside the chart, the week's few lines left

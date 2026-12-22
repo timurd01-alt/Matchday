@@ -30,6 +30,20 @@ class WelcomeFeedTests(unittest.TestCase):
         if "cfp" in out:
             self.assertFalse(out["cfp"]["open"])
 
+    def test_a_bowl_is_marked_neutral(self):
+        game = {"sport": "ncaaf", "kickoff": "2026-12-23T01:30:00Z",
+                "home": {"name": "Washington Huskies"}, "away": {"name": "Arizona State Sun Devils"}}
+        row = {"neutral": True, "kickoff": "2026-12-23T01:30:00Z",
+               "home": {"name": "Washington"}, "away": {"name": "Arizona State"}}
+        real = feed._load
+        try:
+            feed._load = lambda name: {"matches": [row]}
+            self.assertTrue(feed._is_neutral(game))
+            row["neutral"] = False
+            self.assertFalse(feed._is_neutral(game))
+        finally:
+            feed._load = real
+
     def test_each_sport_gets_its_own_featured_games(self):
         # 2026-12-14: one shared cap let ranked bowls fill every slot, so
         # basketball Home showed a single game.
