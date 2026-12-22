@@ -4,6 +4,19 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222H",
+  "tag": "Improve",
+  "title": "Easier on phones, faster to the next game",
+  "items": [
+   "Team pages open with the next game: opponent, when it is, and the model's and the market's chance.",
+   "Team search covers both sports, so Gonzaga opens from the football side too.",
+   "On phones, Rankings shows every team name in full and scrolls with the page, and the Talk sort buttons stay on the screen.",
+   "Home's featured list fills up in weeks with few ranked games, and a week with nothing graded opens on the games ahead.",
+   "Every team name in Rankings and Standings works from the keyboard, the game window keeps the keyboard inside it until you close it, and pages have headings for screen readers.",
+   "Each visit downloads less: the site's build history no longer loads with every page."
+  ]
+ },
+ {
   "date": "Build 1222E",
   "tag": "Fix",
   "title": "Scores and schedules come first",

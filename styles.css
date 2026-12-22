@@ -5051,3 +5051,28 @@ button.ysBoard:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
    is on them, like a skip link, so focus never lands somewhere invisible. */
 nav.srOnly:focus-within{position:fixed;top:8px;left:8px;z-index:100;display:flex;flex-wrap:wrap;gap:12px;width:auto;height:auto;margin:0;padding:10px 14px;overflow:visible;clip-path:none;white-space:normal;background:var(--panel);border:1px solid var(--signal);border-radius:8px}
 nav.srOnly:focus-within a{color:var(--text)}
+
+/* Phone and keyboard fixes (1222H). */
+.teamNext{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;width:100%;margin:0 0 16px;padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--signal);border-radius:10px;background:var(--panel2);color:var(--text);font-family:var(--sans);font-size:var(--fs-md);text-align:left;box-sizing:border-box}
+button.teamNext{cursor:pointer}button.teamNext:hover{border-color:var(--signal)}
+.teamNext small{color:var(--signal);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.teamNextOpp{font-weight:var(--fw-bold)}
+.teamNextPct{color:var(--muted);font-family:var(--mono);font-size:var(--fs-xs)}.teamNextPct b{color:var(--text);font-size:var(--fs-md)}
+.teamNext .teamWhen+.teamNextPct{margin-left:auto}
+.teamClickable[role=link]:focus-visible,.teamClickable [role=link]:focus-visible,.teamNext:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+/* A 24px target or better around a small mark, without moving anything. */
+.wstar,.livestrip .ls-brand{position:relative}
+.wstar::after{content:"";position:absolute;inset:-6px -5px}
+@media(max-width:700px){
+  .livestrip .ls-brand::after{content:"";position:absolute;inset:-10px -6px}
+  .teamNext{gap:8px 14px;padding:12px}.teamNext .teamWhen+.teamNextPct{margin-left:0}
+}
+@media(max-width:640px){
+  /* The sort tabs wrap under the heading; the rating table is part of the page,
+     and a long team name takes a second line instead of being cut. */
+  .commHead{flex-wrap:wrap}.commHead .lbTabs{flex-wrap:wrap}
+  .pollSection>.pollScroll{max-height:none}
+  .powerTable .pollTeam,.powerTable .pollTeamInner{white-space:normal}
+  .powerTable .pollTeamInner,.powerTable .pollTeamInner>span:last-child{overflow:visible}
+  .powerTable .pollTeamInner>span{min-width:0;line-height:1.2;overflow-wrap:anywhere}
+}

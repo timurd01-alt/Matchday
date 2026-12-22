@@ -66,6 +66,22 @@ class WelcomeFeedTests(unittest.TestCase):
         self.assertEqual(sports.count("ncaaf"), feed.FEATURED_COUNT)
         self.assertEqual(sports.count("ncaam"), 3)
 
+    def test_unranked_games_fill_a_short_week_after_ranked_ones(self):
+        # Bowl week had one ranked game: Home showed a single card in a 387px column.
+        now = datetime(2026, 12, 22, tzinfo=timezone.utc)
+        picks = [{"sport": "ncaaf", "event_id": f"f{i}", "kickoff": (now + timedelta(hours=6 + i)).isoformat(),
+                  "home": f"F{i}", "away": f"G{i}", "pick_name": f"F{i}", "model_pct": 60} for i in range(6)]
+        polls = {"cfp_poll_snapshot.json": {"rankings": [{"name": "F5", "rank": 22}]},
+                 "trdlab_picks.json": {"picks": picks}}
+        real = feed._load
+        feed._load = lambda name: polls.get(name)
+        try:
+            out = feed.build(now=now)
+        finally:
+            feed._load = real
+        hours = [g["kickoff"][11:13] for g in out["featured"]]
+        self.assertEqual(hours, ["11", "06", "07", "08"])
+
 
 if __name__ == "__main__":
     unittest.main()

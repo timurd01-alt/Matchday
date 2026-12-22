@@ -42,9 +42,13 @@ class ReleaseNotesTests(unittest.TestCase):
             self.assertNotRegex(source, r"build 0\d{3}[A-Z]",
                                 f"{name} still hardcodes a build label")
 
-    def test_updates_js_is_loaded_before_the_app(self):
+    def test_updates_js_loads_only_with_the_updates_page(self):
+        # 136 KB that one page reads: it is not part of every visit's start.
         markup = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertLess(markup.index("updates.js"), markup.index("app-1-core.js"))
+        self.assertNotIn("updates.js", markup)
+        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
+        page = core[core.index("function renderSystemUpdates("):]
+        self.assertIn("loadSystemUpdates()", page[:300])
 
     def test_deploy_publishes_and_regenerates_updates(self):
         workflow = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")

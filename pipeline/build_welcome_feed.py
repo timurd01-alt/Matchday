@@ -170,7 +170,8 @@ def build(now=None):
             "model_pct": game.get("model_pct"), "market_pct": game.get("market_pct"),
         }
 
-    # featured: the upcoming games between ranked teams, best-ranked first
+    # featured: the upcoming games between ranked teams, best-ranked first; in a
+    # week with few of them (bowl season) the soonest other games fill the list
     pool = []
     for p in picks_doc.get("picks") or []:
         k = parse(p.get("kickoff"))
@@ -181,9 +182,7 @@ def build(now=None):
         sport = p.get("sport")
         hr, ar = rank_of(sport, p.get("home")), rank_of(sport, p.get("away"))
         ranked = [r for r in (hr, ar) if r]
-        if not ranked:
-            continue
-        pool.append((-len(ranked), min(ranked), k, p, hr, ar))
+        pool.append((-len(ranked), min(ranked, default=999), k, p, hr, ar))
     pool.sort(key=lambda r: (r[0], r[1], r[2]))
     # FEATURED_COUNT per sport: Home shows only the sport on screen, so one
     # shared cap let ranked bowl games take every slot and left basketball

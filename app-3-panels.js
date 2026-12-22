@@ -156,7 +156,7 @@ function pollSectionHTML(polls){
     return '<span class="pollMove unavailable" title="Previous AP rank unavailable">—</span>';
   };
   const rows=g=>{const hist=(g.teams||[]).some(t=>t.movement!=null);return (g.teams||[]).map((t,i)=>`<tr><td class="pollRank">${esc(t.pos??i+1)}</td><td class="pollMoveCell">${movement({...t,_pollHasHistory:hist})}</td>`
-    +`<td><div class="gteam teamClickable" data-team="${esc(t.name||'')}" onclick="openTeamModal(this.dataset.team)">`
+    +`<td><div class="gteam teamClickable" role="link" tabindex="0" data-team="${esc(t.name||'')}" onclick="openTeamModal(this.dataset.team)">`
     +`<span class="code">${esc(t.code||'')}</span>${esc(t.name||'')}</div></td></tr>`).join('')};
   return polls.map(g=>
     `<div class="tablewrap officialPoll"><div class="groupHead">${esc(g.group||'Ranking')}<span>${esc(pollTableNote(g))}</span></div>`
@@ -1033,6 +1033,9 @@ const PAGE_TAGS={
 };
 function tagPageHead(){
   const view=document.getElementById('view-'+VIEW),head=view?.querySelector('.vhead');
+  // The page's name and its section labels are headings to a screen reader.
+  if(head){head.setAttribute('role','heading');head.setAttribute('aria-level','1')}
+  view?.querySelectorAll('.groupHead').forEach(h=>{h.setAttribute('role','heading');h.setAttribute('aria-level','2')});
   const tag=PAGE_TAGS[VIEW]?.();
   if(!head||!tag||head.querySelector('.pageTag'))return;
   head.classList.add('pageHead');
@@ -1461,7 +1464,9 @@ function openTeamModal(name){
 /* modalModel removed */
 /* removed duplicate (openMatchModal) */
 function closeMatchModal(){const modal=document.getElementById('matchModal');if(modal)modal.classList.remove('show');document.body.classList.remove('modalOpen')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMatchModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMatchModal();closeTeamModal()}});
+// A team name in a table opens the team from the keyboard as it does from a click.
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target?.matches?.('.teamClickable[role=link],.teamClickable [role=link]')){e.preventDefault();e.target.click()}});
 /* removed duplicate (cardHTML) */
 
 
@@ -1700,7 +1705,7 @@ function rosterPanel(m){
 }
 function teamSnap(team,side,comp){return `<div class="teamSnap ${side==='away'?'away':''}"><div class="snapCode">${teamFlagHTML(team,side==='away')}${esc(team?.code||side)}</div><div class="snapName">${esc(team?.name||'TBD')}</div><div class="snapMeta">${esc(teamStandingsMeta(team,comp,{diff:true,form:true,hideStaleRecord:String(comp||'').toUpperCase()==='NCAAF'}).join(' · '))}</div></div>`}
 /* dedup */
-function _v15RenderLeagueTable(st,host){const seen=new Set(),teams=[];(st||[]).forEach(g=>(g.teams||[]).forEach(t=>{const key=String(t.name||t.code||'').toLowerCase();if(key&&!seen.has(key)){seen.add(key);teams.push(t)}}));teams.sort((a,b)=>(Number(a.pos)||999)-(Number(b.pos)||999)||(Number(b.pts)||0)-(Number(a.pts)||0)||(Number(b.gd)||0)-(Number(a.gd)||0));host.innerHTML=`<div class="vhead">Table</div><div class="tablewrap leagueTableWrap"><div class="groupHead">${esc(DATA.competition||'League table')}<span>${teams.length} clubs · full table</span></div><table class="gtable"><thead><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th><th>Form</th></tr></thead><tbody>${teams.map((t,i)=>{const q=t.qual?`<span class="qbadge ${esc(t.qual.status||'')}" title="${esc(t.qual.note||'')}">${esc(t.qual.status||t.qual.note||'')}</span>`:'';return `<tr><td><div class="gteam teamClickable" data-team="${esc(t.name||'')}" onclick="openTeamModal(this.dataset.team)"><span class="pos">${t.pos||i+1}</span><span class="code">${esc(t.code||'')}</span>${esc(t.name||'')} ${q}</div></td><td>${t.pld??'—'}</td><td>${t.w??'—'}</td><td>${t.d??'—'}</td><td>${t.l??'—'}</td><td>${t.gf??'—'}</td><td>${t.ga??'—'}</td><td>${t.gd??'—'}</td><td><b>${t.pts??'—'}</b></td><td class="form">${esc(String(t.form||'').slice(-5))}</td></tr>`}).join('')}</tbody></table></div>`}
+function _v15RenderLeagueTable(st,host){const seen=new Set(),teams=[];(st||[]).forEach(g=>(g.teams||[]).forEach(t=>{const key=String(t.name||t.code||'').toLowerCase();if(key&&!seen.has(key)){seen.add(key);teams.push(t)}}));teams.sort((a,b)=>(Number(a.pos)||999)-(Number(b.pos)||999)||(Number(b.pts)||0)-(Number(a.pts)||0)||(Number(b.gd)||0)-(Number(a.gd)||0));host.innerHTML=`<div class="vhead">Table</div><div class="tablewrap leagueTableWrap"><div class="groupHead">${esc(DATA.competition||'League table')}<span>${teams.length} clubs · full table</span></div><table class="gtable"><thead><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th><th>Form</th></tr></thead><tbody>${teams.map((t,i)=>{const q=t.qual?`<span class="qbadge ${esc(t.qual.status||'')}" title="${esc(t.qual.note||'')}">${esc(t.qual.status||t.qual.note||'')}</span>`:'';return `<tr><td><div class="gteam teamClickable" role="link" tabindex="0" data-team="${esc(t.name||'')}" onclick="openTeamModal(this.dataset.team)"><span class="pos">${t.pos||i+1}</span><span class="code">${esc(t.code||'')}</span>${esc(t.name||'')} ${q}</div></td><td>${t.pld??'—'}</td><td>${t.w??'—'}</td><td>${t.d??'—'}</td><td>${t.l??'—'}</td><td>${t.gf??'—'}</td><td>${t.ga??'—'}</td><td>${t.gd??'—'}</td><td><b>${t.pts??'—'}</b></td><td class="form">${esc(String(t.form||'').slice(-5))}</td></tr>`}).join('')}</tbody></table></div>`}
 function renderStandings(){renderGroups()}
 // Standings search: a team name keeps its row (and its conference table); the
 // conference picker shows one table. Rows are hidden, never re-rendered, so
@@ -1746,7 +1751,7 @@ function basketballAverageCells(){
    column of 0 / 0 / 0 beside an 8-1 record reads as data. */
 const _collegeTable=()=>['NCAAF','NCAAM'].includes(DATA.comp_key);
 const _tableLacksPoints=g=>_collegeTable()&&!(g?.teams||[]).every(t=>!(Number(t.pld)>0)||(Number(t.gf)||0)+(Number(t.ga)||0)>0);
-function renderGroups(){const _tables=deriveStandings(),polls=_tables.filter(isPollTable),st=_tables.filter(g=>!isPollTable(g)),host=$('#view-groups'),sc=DATA.scorers||[];if(!st.length&&!polls.length){host.innerHTML=`<div class="vhead">${['NCAAF','NCAAM'].includes(DATA.comp_key)?'Conferences':'Groups'}</div><div class="empty">No group data found yet.</div>`;return}if(navProfile()==='soccer_league'){_v15RenderLeagueTable(st,host);return}const averages=DATA.comp_key==='NCAAM'?basketballAverageCells():null;const groupsTwoWay=TWO_WAY_COMPETITIONS.has(String(DATA.comp_key||'').toLowerCase());const americanSport=['us_sport','college','college_basketball'].includes(navProfile());const ratingSorted=false;const US_SCORE_UNIT={ncaaf:['PF','PA'],ncaam:['PF','PA']};const[fLabel,aLabel]=US_SCORE_UNIT[String(DATA.comp_key||'').toLowerCase()]||['GF','GA'];const winPct=t=>t.pld?((Number(t.w)||0)/t.pld*100).toFixed(1)+'%':'—';host.innerHTML=pollSectionHTML(polls)+`<div class="vhead">${['NCAAF','NCAAM'].includes(DATA.comp_key)?'Conferences':americanSport?'Standings':'Groups'}</div>`+st.map(g=>`<div class="tablewrap"><div class="groupHead">${americanSport?esc(g.group||'Full table'):esc(g.group)}<span>${['NCAAF','NCAAM'].includes(DATA.comp_key)?'Conference record, then head-to-head':americanSport?(ratingSorted?'ranked by model rating':'ranked by win rate'):'Top 2 · 3rd'}</span></div><table class="gtable"><thead><tr><th>Team</th>${americanSport?'<th title="Power rating from TRDLab">Power</th>':''}${['NCAAF','NCAAM'].includes(DATA.comp_key)?'<th title="Conference record: games against teams in this table only">Conf</th><th title="Non-conference record: every other game">Non-con</th><th title="Overall record">Overall</th>':''}${_collegeTable()?'':`<th>P</th><th>W</th>${groupsTwoWay?'':'<th>D</th>'}<th>L</th>`}${averages?'<th title="Points per game">PPG</th><th title="Rebounds per game">RPG</th><th title="Assists per game">APG</th>':_tableLacksPoints(g)?'':`<th>${fLabel}</th><th>${aLabel}</th><th>${americanSport?'Diff':'GD'}</th>`}<th>${americanSport?'Win%':'Pts'}</th><th>Form</th></tr></thead><tbody>${(g.teams||[]).map(t=>{const fl=uiFlag(t.code);const q=t.qual?`<span class="qbadge ${esc(t.qual.status)}" title="${esc(t.qual.note)}">${esc(t.qual.note)}</span>`:'';return `<tr class="${americanSport?'':(t.pos<=2?'qual':t.pos===3?'third':'')}"><td><div class="gteam teamClickable" data-team="${esc(t.name||'')}" onclick="openTeamModal(this.dataset.team)"><span class="pos">${t.pos||''}</span>${esc(t.name)} ${t.live?'<span class="liveMark">*</span>':''}${q}</div></td>${americanSport?`<td>${t.rating!=null?Number(t.rating).toFixed(2):'—'}</td>`:''}${['NCAAF','NCAAM'].includes(DATA.comp_key)?`<td><b>${esc(t.conf_record||'0-0')}</b></td><td>${Math.max(0,(Number(t.w)||0)-(t.cw||0))}-${Math.max(0,(Number(t.l)||0)-(t.cl||0))}</td><td>${Number(t.w)||0}-${Number(t.l)||0}</td>`:''}${_collegeTable()?'':`<td>${t.pld??'—'}</td><td>${t.w??'—'}</td>${groupsTwoWay?'':`<td>${t.d??'—'}</td>`}<td>${t.l??'—'}</td>`}${averages?averages(t):_tableLacksPoints(g)?'':`<td>${t.gf??'—'}</td><td>${t.ga??'—'}</td><td>${t.gd??'—'}</td>`}<td><b>${americanSport?winPct(t):(t.pts??'—')}</b></td><td class="form">${esc(t.form||'')}</td></tr>`}).join('')}</tbody></table></div>`).join('')}
+function renderGroups(){const _tables=deriveStandings(),polls=_tables.filter(isPollTable),st=_tables.filter(g=>!isPollTable(g)),host=$('#view-groups'),sc=DATA.scorers||[];if(!st.length&&!polls.length){host.innerHTML=`<div class="vhead">${['NCAAF','NCAAM'].includes(DATA.comp_key)?'Conferences':'Groups'}</div><div class="empty">No group data found yet.</div>`;return}if(navProfile()==='soccer_league'){_v15RenderLeagueTable(st,host);return}const averages=DATA.comp_key==='NCAAM'?basketballAverageCells():null;const groupsTwoWay=TWO_WAY_COMPETITIONS.has(String(DATA.comp_key||'').toLowerCase());const americanSport=['us_sport','college','college_basketball'].includes(navProfile());const ratingSorted=false;const US_SCORE_UNIT={ncaaf:['PF','PA'],ncaam:['PF','PA']};const[fLabel,aLabel]=US_SCORE_UNIT[String(DATA.comp_key||'').toLowerCase()]||['GF','GA'];const winPct=t=>t.pld?((Number(t.w)||0)/t.pld*100).toFixed(1)+'%':'—';host.innerHTML=pollSectionHTML(polls)+`<div class="vhead">${['NCAAF','NCAAM'].includes(DATA.comp_key)?'Conferences':americanSport?'Standings':'Groups'}</div>`+st.map(g=>`<div class="tablewrap"><div class="groupHead">${americanSport?esc(g.group||'Full table'):esc(g.group)}<span>${['NCAAF','NCAAM'].includes(DATA.comp_key)?'Conference record, then head-to-head':americanSport?(ratingSorted?'ranked by model rating':'ranked by win rate'):'Top 2 · 3rd'}</span></div><table class="gtable"><thead><tr><th>Team</th>${americanSport?'<th title="Power rating from TRDLab">Power</th>':''}${['NCAAF','NCAAM'].includes(DATA.comp_key)?'<th title="Conference record: games against teams in this table only">Conf</th><th title="Non-conference record: every other game">Non-con</th><th title="Overall record">Overall</th>':''}${_collegeTable()?'':`<th>P</th><th>W</th>${groupsTwoWay?'':'<th>D</th>'}<th>L</th>`}${averages?'<th title="Points per game">PPG</th><th title="Rebounds per game">RPG</th><th title="Assists per game">APG</th>':_tableLacksPoints(g)?'':`<th>${fLabel}</th><th>${aLabel}</th><th>${americanSport?'Diff':'GD'}</th>`}<th>${americanSport?'Win%':'Pts'}</th><th>Form</th></tr></thead><tbody>${(g.teams||[]).map(t=>{const fl=uiFlag(t.code);const q=t.qual?`<span class="qbadge ${esc(t.qual.status)}" title="${esc(t.qual.note)}">${esc(t.qual.note)}</span>`:'';return `<tr class="${americanSport?'':(t.pos<=2?'qual':t.pos===3?'third':'')}"><td><div class="gteam teamClickable" role="link" tabindex="0" data-team="${esc(t.name||'')}" onclick="openTeamModal(this.dataset.team)"><span class="pos">${t.pos||''}</span>${esc(t.name)} ${t.live?'<span class="liveMark">*</span>':''}${q}</div></td>${americanSport?`<td>${t.rating!=null?Number(t.rating).toFixed(2):'—'}</td>`:''}${['NCAAF','NCAAM'].includes(DATA.comp_key)?`<td><b>${esc(t.conf_record||'0-0')}</b></td><td>${Math.max(0,(Number(t.w)||0)-(t.cw||0))}-${Math.max(0,(Number(t.l)||0)-(t.cl||0))}</td><td>${Number(t.w)||0}-${Number(t.l)||0}</td>`:''}${_collegeTable()?'':`<td>${t.pld??'—'}</td><td>${t.w??'—'}</td>${groupsTwoWay?'':`<td>${t.d??'—'}</td>`}<td>${t.l??'—'}</td>`}${averages?averages(t):_tableLacksPoints(g)?'':`<td>${t.gf??'—'}</td><td>${t.ga??'—'}</td><td>${t.gd??'—'}</td>`}<td><b>${americanSport?winPct(t):(t.pts??'—')}</b></td><td class="form">${esc(t.form||'')}</td></tr>`}).join('')}</tbody></table></div>`).join('')}
 
 /* Why a team sits where it does this week, in results rather than numbers.
    A power rating answers "how good is this team now", and fans read a
@@ -1839,9 +1844,9 @@ function ratingWhyHTML(row,table){
   const pre=Number(row.preseason_rank)>0?`preseason #${Number(row.preseason_rank)}`:'';
   const rows=games.map(g=>`<div class="tpRecentRow"><i class="tpDot ${g.won?'W':'L'}">${g.won?'W':'L'}</i><span class="tmOpp">${typeof teamMark==='function'?teamMark(g.opponent,'tmOppMark'):''}<span>${g.home||g.neutral?'vs':'@'} ${esc(g.opponent)}</span></span><b>${g.mine}-${g.theirs}</b><span class="tpFaint">${g.chance!=null?`model ${ratingChancePct(g.chance)}`:'no locked pick'}</span></div>`).join('');
   const quiet=!games.length&&Number.isFinite(m)&&m!==0?`<div class="tpWhyNote">Did not play this week; moved because teams around it did.</div>`:'';
-  const head=[move,pre].filter(Boolean).join(' · ');
+  const head=[move&&`${move} this week`,pre].filter(Boolean).join(' · ');
   if(!head&&!rows)return '';
-  return `<div class="tpSeclbl">This week <span class="tpFaint">· ${head}</span></div>${rows}${quiet}`;
+  return `<div class="tpSeclbl">Recent games <span class="tpFaint">· ${head}</span></div>${rows}${quiet}`;
 }
 
 /* The published power rating, on the Conferences tab.
@@ -1881,7 +1886,7 @@ function collegeRankingTableHTML(){
   const body=rows.map(r=>`<tr${r.rank<=25?' class="pollRanked"':''}>`
     +`<td class="pollRank">${r.rank}</td>`
     +(moved?`<td class="pollMove">${movementTag(r).replace(/title="[^"]*"/,`title="${esc(ratingWhyText(r,table))}"`)}</td>`:'')
-    +`<td class="pollTeam teamClickable" data-team="${esc(r.name)}" onclick="openTeamModal(this.dataset.team)"><span class="pollTeamInner">${teamMark(r.name)}<span>${esc(r.name)}</span>${r.tier&&r.tier!=='power'?' <i class="pollTier">G5</i>':''}</span></td>`
+    +`<td class="pollTeam teamClickable" data-team="${esc(r.name)}" onclick="openTeamModal(this.dataset.team)"><span class="pollTeamInner" role="link" tabindex="0">${teamMark(r.name)}<span>${esc(r.name)}</span>${r.tier&&r.tier!=='power'?' <i class="pollTier">G5</i>':''}</span></td>`
     +`<td>${esc(r.conference||'—')}</td>`
     +`<td class="pollNum">${num(r.rating)}</td>`
     +`<td class="pollNum">${num(r.sos)}</td>`
@@ -1904,7 +1909,7 @@ function collegeBallotTableHTML(){
   const b=typeof collegeBallot==='function'?collegeBallot():null;
   if(!b)return '';
   if(b.source==='personal'){
-    const rows=b.rankings.map(r=>`<tr${r.rank<=4?' class="pollRanked"':''}><td class="pollRank">${Number(r.rank)}</td><td class="pollTeam teamClickable" data-team="${esc(r.team_name)}" onclick="openTeamModal(this.dataset.team)"><span class="pollTeamInner">${teamMark(r.team_name)}<span>${esc(r.team_name)}</span></span></td></tr>`).join('');
+    const rows=b.rankings.map(r=>`<tr${r.rank<=4?' class="pollRanked"':''}><td class="pollRank">${Number(r.rank)}</td><td class="pollTeam teamClickable" data-team="${esc(r.team_name)}" onclick="openTeamModal(this.dataset.team)"><span class="pollTeamInner" role="link" tabindex="0">${teamMark(r.team_name)}<span>${esc(r.team_name)}</span></span></td></tr>`).join('');
     return `<section class="pollSection ballotSection personalBallot"><div class="groupHead">Matchday Terminal Poll<span>not the model · published ${esc(b.published_on||'')}</span></div>
       <div class="pollScroll"><table class="pollTable officialPollTable"><thead><tr><th>#</th><th>Team</th></tr></thead><tbody>${rows}</tbody></table></div>
     </section>`;
@@ -1920,7 +1925,7 @@ function collegeBallotTableHTML(){
     return '<span class="pollMove same" title="Unchanged">—</span>';
   };
   const body=b.rankings.map(r=>`<tr><td class="pollRank">${Number(r.rank)}</td><td class="pollMoveCell">${move(r)}</td>`
-    +`<td><div class="gteam teamClickable" data-team="${esc(r.team_name)}" onclick="openTeamModal(this.dataset.team)">`
+    +`<td><div class="gteam teamClickable" role="link" tabindex="0" data-team="${esc(r.team_name)}" onclick="openTeamModal(this.dataset.team)">`
     +`<span class="code"></span>${esc(r.team_name)}</div></td></tr>`).join('');
   return `<div class="tablewrap officialPoll ballotSection"><div class="groupHead">Matchday Terminal Poll<span>not the model · ${esc(b.published_on||'')} · ranked on résumé</span></div>`
     +`<table class="gtable officialPollTable"><thead><tr><th>#</th><th class="pollMoveCell">Move</th><th>Team</th></tr></thead>`

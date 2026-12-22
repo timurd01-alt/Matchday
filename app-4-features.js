@@ -849,8 +849,27 @@ window.addEventListener('popstate',()=>{
     const list=siblings(m),i=list.findIndex(x=>String(x.id)===String(m.id)),next=list[i+delta];
     if(next)window.openMatchModal(next.id);
   };
+  // The window takes the keyboard with it: focus moves to its close button, Tab
+  // stays inside, and closing goes back to whatever opened it.
+  let opener=null;
+  const close=window.closeMatchModal;
+  window.closeMatchModal=function(){
+    const was=document.querySelector('#matchModal.show');
+    close();
+    if(was&&opener?.isConnected)opener.focus({preventScroll:true});
+    if(was)opener=null;
+  };
+  document.addEventListener('keydown',e=>{
+    const modal=e.key==='Tab'&&document.querySelector('#matchModal.show');if(!modal)return;
+    const stops=[...modal.querySelectorAll('button:not([disabled]),a[href],input,select,textarea,summary,[tabindex="0"]')].filter(x=>x.offsetParent);
+    if(!stops.length)return;
+    const first=stops[0],last=stops[stops.length-1],on=document.activeElement;
+    if(!modal.contains(on)||(e.shiftKey?on===first:on===last)){e.preventDefault();(e.shiftKey?last:first).focus()}
+  });
   window.openMatchModal=function(id){
+    if(!document.querySelector('#matchModal.show'))opener=document.activeElement;
     open(id);
+    document.querySelector('#matchModal.show .modalClose')?.focus({preventScroll:true});
     const modal=document.getElementById('matchModal'),hero=modal?.querySelector('.modalHero'),key=modal?.dataset.matchId;
     const m=key&&(BYID[key]||(DATA.matches||[]).find(x=>String(x.id)===String(key)));
     if(!hero||!m||hero.querySelector('.modalNav'))return;

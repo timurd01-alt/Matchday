@@ -176,7 +176,8 @@ function teamGamesRows(name){
     const ms=Date.parse(p.kickoff);
     if(p.sport!==key||!(ms>now)||(p.home!==name&&p.away!==name)||p.model_pct==null)continue;
     if([...ahead.values()].some(g=>near(g.ms,ms)&&(g.home===p.home||g.home===p.away)))continue;
-    const side=(p.sides||[]).find(s=>s.selection===name);
+    // By side of the field, not by spelling: "Coppin St" is Coppin State here.
+    const side=(p.sides||[]).find(s=>s.model_pct!=null&&(s.selection===name||s.is_home===(p.home===name)));
     ahead.set(`${p.home}|${p.away}|${ms}`,{home:p.home,away:p.away,ms,model:side?side.model_pct:null,market:p.market_pct==null?null:(p.pick_name===name?p.market_pct:100-p.market_pct),locked:false});
   }
   const upcoming=[...ahead.values()].sort((a,b)=>a.ms-b.ms);
@@ -235,6 +236,15 @@ function teamGamesHTML(name,games){
     return `<tr><td>${teamGameCell(r.home,r.away,r.ms)}</td><td>${tmOpp(home||r.neutral?'vs':'at',home?r.away:r.home)}</td><td><span class="${won?'tmWin':'tmLoss'}">${won?'W':'L'}</span> ${Math.round(mine)}–${Math.round(theirs)}</td><td>${pct(r.model)}</td><td>${pct(r.market)}</td></tr>`}).join('');
   return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Schedule and results</h3><span class="rsAside">${upcoming.length?`${upcoming.length} ahead · `:''}${results.length} played</span></div>
     <div class="teamTableWrap"><table class="pollTable teamGames"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>Matchday</th><th>Market</th></tr></thead><tbody>${up}${done}</tbody></table></div></section>`;
+}
+// The next game, on the page's first line: it used to sit below the season's
+// results. Same row the schedule table has, with the model's and market's chance.
+function teamNextHTML(name,g){
+  if(!g)return '';
+  const home=g.home===name,m=(DATA.matches||[]).find(x=>bbNameMatches(x.home?.name,g.home)&&bbNameMatches(x.away?.name,g.away)&&Math.abs(Date.parse(x.kickoff)-g.ms)<36*3600e3);
+  const inner=`<small>Next game</small><span class="teamNextOpp">${tmOpp(home||(m?m.neutral===true:isFootballPostseason(null,g.ms))?'vs':'at',home?g.away:g.home)}</span><span class="teamWhen">${kickIn(new Date(g.ms).toISOString())}</span>`
+    +(g.model!=null?`<span class="teamNextPct">Matchday <b>${tmPct(g.model)}</b></span>`:'')+(g.market!=null?`<span class="teamNextPct">Market <b>${tmPct(g.market)}</b></span>`:'');
+  return m?`<button type="button" class="teamNext" data-mid="${esc(m.id)}" onclick="openMatchModal(this.dataset.mid)">${inner}</button>`:`<div class="teamNext">${inner}</div>`;
 }
 // Form comes from the same season list as the schedule table, so the strips
 // and the table can never disagree; neutral-site games count in Overall only.
@@ -585,7 +595,7 @@ function teamPageHTML(row,table){
     +(chart?`<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Rating this season</h3></div>${chart}</section>`:'');
   const part=(num,label,body)=>body?`<div class="rsPart"><h2 class="rsPartHead"><span>${num}</span>${label}</h2>${body}</div>`:'';
   const parts=[
-    ['Rating',`<div class="tpStatGrid teamStats">${tiles}</div>${nowRow}${currentSportKey()==='ncaam'?teamTourneyHTML(data.tourney,ex?.tourney_as_of):''}`],
+    ['Rating',`${teamNextHTML(name,games.upcoming[0])}<div class="tpStatGrid teamStats">${tiles}</div>${nowRow}${currentSportKey()==='ncaam'?teamTourneyHTML(data.tourney,ex?.tourney_as_of):''}`],
     ['Games',teamGamesHTML(name,games)],
     ['Style of play',teamStyleHTML(name,ranks,ex?.factors_ranked)],
     [`Last season${ex?.past_label?`, ${esc(ex.past_label)}`:''}`,teamPastHTML(data.past,ex?.past_label)],

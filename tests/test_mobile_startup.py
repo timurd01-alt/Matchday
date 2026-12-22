@@ -53,7 +53,7 @@ class MobileStartupTests(unittest.TestCase):
 
     def test_large_scripts_do_not_block_welcome_interaction(self):
         for filename in (
-            "translations.js", "updates.js", "matchday-cfb-snapshot.js",
+            "translations.js", "matchday-cfb-snapshot.js",
             "app-1-core.js", "app-2-views.js", "app-3-panels.js",
             "app-4-features.js", "research-signals.js",
         ):

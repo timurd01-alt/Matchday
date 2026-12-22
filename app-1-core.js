@@ -235,17 +235,28 @@ function syncSportChips(){
   document.querySelectorAll('.sportChips [data-sport]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sport===v)));
 }
 function teamFindNames(){return ((typeof teamsTable==='function'&&teamsTable()?.rankings)||[]).map(r=>r.name).filter(Boolean)}
+// The search covers both sports: "Gonzaga" typed on football opens basketball.
+function teamFindOtherNames(){
+  const t=currentSportKey()==='ncaam'?(typeof MATCHDAY_CFB_RANKINGS!=='undefined'?MATCHDAY_CFB_RANKINGS:null)
+    :(typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'?MATCHDAY_NCAAM_RANKINGS:null);
+  return (t?.rankings||[]).map(r=>r.name).filter(Boolean);
+}
 function teamFindFill(){
-  const list=$('#teamFindList'),names=teamFindNames();if(!list||list.dataset.n===String(names.length)+DATA_FILE)return;
+  const list=$('#teamFindList'),names=[...new Set([...teamFindNames(),...teamFindOtherNames()])].sort();if(!list||list.dataset.n===String(names.length)+DATA_FILE)return;
   list.innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');list.dataset.n=String(names.length)+DATA_FILE;
 }
 function teamFindGo(ev){
   ev?.preventDefault?.();
   const input=$('#teamFind'),q=String(input?.value||'').trim().toLowerCase();if(!q)return false;
-  const names=teamFindNames();
-  const hit=names.find(n=>n.toLowerCase()===q)||names.find(n=>n.toLowerCase().startsWith(q))||names.find(n=>n.toLowerCase().includes(q));
+  // The sport on screen wins a tie; an exact name beats a partial one anywhere.
+  const here=teamFindNames(),there=teamFindOtherNames();let hit='',other=false;
+  for(const fits of [n=>n===q,n=>n.startsWith(q),n=>n.includes(q)]){
+    hit=here.find(n=>fits(n.toLowerCase()));if(hit)break;
+    hit=there.find(n=>fits(n.toLowerCase()));if(hit){other=true;break}
+  }
+  if(other)pickSport(currentSportKey()==='ncaam'?'ncaaf':'ncaam');
   if(hit&&typeof openTeamPage==='function'&&openTeamPage(hit)){input.value='';input.blur()}
-  else{input.setCustomValidity('No team by that name in this sport');input.reportValidity();setTimeout(()=>input.setCustomValidity(''),2500)}
+  else{input.setCustomValidity('No team by that name');input.reportValidity();setTimeout(()=>input.setCustomValidity(''),2500)}
   return false;
 }
 function changeSport(v){DATA_FILE=/^(ncaaf|ncaam)$/.test(v)?('data_'+v+'.json'):DEFAULT_SPORT_FILE;MATCH_VISIBLE=FIXTURE_PAGE_SIZE;RESULT_VISIBLE=FIXTURE_PAGE_SIZE;try{localStorage.setItem('matchday.sport',DATA_FILE)}catch(e){};if(typeof syncViewLocation==='function')syncViewLocation(VIEW,'replace');const cached=SPORT_DATA_CACHE[DATA_FILE];if(cached){showSportData(cached,true)}else{applySportNav();showMatchLoading();clearCompetitionViewsForLoad()}load(true);}
@@ -1374,7 +1385,7 @@ function spotlightFeaturedHTML(f){
   const card=g=>`<button type="button" class="spotCard" onclick="spotlightGo('${g.sport}','matches')">${spotPair(g.away,g.home,40)}<span class="spotCardText"><b>${spotName(g.away)} ${spotAt(g)} ${spotName(g.home)}</b><small>${esc(spotWhen(g.kickoff).replace(' ET',''))} · ${esc(g.pick)}</small></span><span class="spotCardPct">${spotPct(g.model_pct)}</span></button>`;
   const recHTML=rec?`<button type="button" class="spotRec" onclick="setView('score')"><b>${esc(rec.wins)}–${esc(rec.losses)}</b><span>${sport==='ncaam'?'Basketball':'Football'} model's graded record<br>${esc(rec.hit_rate_pct)}% of ${esc(rec.picks)} locked picks</span></button>`:'';
   return `<section class="spotFeat" aria-labelledby="spotFeatTitle"><div class="spotFeatHead"><h2 id="spotFeatTitle">Featured this week</h2><small>Model reads · lock an hour before kickoff</small></div>
-    <div class="spotFeatGrid">${bigHTML}<div class="spotSideList">${side.length?side.map(card).join(''):recHTML}</div></div></section>`;
+    <div class="spotFeatGrid">${bigHTML}<div class="spotSideList">${side.map(card).join('')}${side.length<3?recHTML:''}</div></div></section>`;
 }
 function spotlightShow(k,byHand){
   const host=$('#view-home'),spot=host&&host.querySelector('.spot');if(!spot)return;
@@ -1461,7 +1472,13 @@ function homeWeekDefaultTab(now=Date.now()){
   return day<=3?'recap':'stakes';
 }
 // Someone who follows a team opens on it: Today is ordered around them.
-function homeWeekTab(){return HOME_WEEK_TAB||(homeFollowsHere()?'yours':homeWeekDefaultTab())}
+// A week with nothing graded opens on the games ahead, not on an empty recap.
+function homeWeekTab(){
+  if(HOME_WEEK_TAB)return HOME_WEEK_TAB;
+  if(homeFollowsHere())return 'yours';
+  const tab=homeWeekDefaultTab();
+  return tab==='recap'&&!homeRecapData().graded.length?'stakes':tab;
+}
 function homeFollowsHere(){const t=homeRankingTable(),favs=favoriteTeams();return !!(t&&favs.length)&&favs.some(f=>(t.rankings||[]).some(r=>homeSame(r.name||r.team_name,f)))}
 // The Saturday the recap is about: the most recent one that is over. On a
 // Saturday that is the previous one, because today's games are still going.
@@ -2536,10 +2553,20 @@ function renderThird(){const host=$('#view-third'),third=getThirdRace();if(!thir
 /* removed duplicate (renderNews) */
 
 // Release notes live one-per-file in updates/, assembled into updates.js by
-// build_updates.py and loaded before this script. They used to be a single
+// build_updates.py and loaded when the Updates page opens. They used to be a single
 // array literal right here, which made the same lines a guaranteed conflict
 // for every concurrent branch (see build_updates.py's docstring).
-const SYSTEM_UPDATES=Array.isArray(window.SYSTEM_UPDATES)?window.SYSTEM_UPDATES:[];
+// 136 KB that only the Updates page reads, so no other page downloads it.
+let SYSTEM_UPDATES=[],UPDATES_LOADING=false;
+function loadSystemUpdates(){
+  if(UPDATES_LOADING)return;
+  UPDATES_LOADING=true;
+  const script=document.createElement('script');
+  script.src=typeof matchdayAsset==='function'?matchdayAsset('updates.js'):'updates.js';
+  script.onload=()=>{SYSTEM_UPDATES=Array.isArray(window.SYSTEM_UPDATES)?window.SYSTEM_UPDATES:[];if(SYSTEM_UPDATES.length&&VIEW==='updates')renderSystemUpdates()};
+  script.onerror=()=>{UPDATES_LOADING=false};
+  document.body.appendChild(script);
+}
 // The displayed build label is whatever the newest release note says, so no
 // one hand-edits a build string in two places and leaves them disagreeing --
 // which is exactly what had happened: the strip said 0728B while the Updates
@@ -2554,6 +2581,7 @@ function toggleUpdatesHistory(){UPDATES_EXPANDED=!UPDATES_EXPANDED;renderSystemU
 function markUpdatesRead(){localStorage.setItem('matchday.updates.lastSeen',new Date().toISOString());renderSystemUpdates()}
 function renderSystemUpdates(){
   const host=$('#view-updates');if(!host)return;
+  if(!SYSTEM_UPDATES.length){loadSystemUpdates();host.replaceChildren();return}
   const seen=localStorage.getItem('matchday.updates.lastSeen');
   const el=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=String(text);return node};
   const shell=el('div','updatesShell'),hero=el('div','updatesHero'),intro=el('section','updatesIntro');
