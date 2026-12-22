@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223I",
+  "tag": "Search",
+  "title": "Shorter game titles in search results",
+  "items": [
+   "Every game page now has a short search title, such as \"Illinois vs North Carolina Prediction, Dec 26\". Finished games say \"Pick and Result\".",
+   "Team names with two-word nicknames read correctly in Research and on Home: Nevada, Maine and Evansville, not \"Nevada Wolf\", \"Maine Black\" and \"Evansville Purple\"."
+  ]
+ },
+ {
   "date": "Build 1223H",
   "tag": "Fix",
   "title": "Profile fixes",

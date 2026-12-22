@@ -50,6 +50,7 @@ HISTORY = pathlib.Path("rating_history.json")
 BRACKETOLOGY = pathlib.Path("bracketology_ncaam.json")
 ARCHIVE = pathlib.Path("archive/games")
 TALK_SOURCE = pathlib.Path("app-debates.js")
+NAMES_SOURCE = pathlib.Path("app-2-views.js")
 # The community API's public topic list: the same read the Talk tab makes.
 TALK_API = os.environ.get("MATCHDAY_TALK_API", "https://matchday-lake-omega.vercel.app/api/leaderboard")
 
@@ -234,6 +235,42 @@ def eastern(value: str) -> dt.datetime | None:
     return utc - dt.timedelta(hours=4 if begins <= utc < ends else 5)
 
 
+def load_name_rule(path: pathlib.Path = NAMES_SOURCE) -> tuple[re.Pattern, re.Pattern] | None:
+    """The app's own short-name patterns (rsShortName): two-word nicknames, and last words that are the school's."""
+    try:
+        source = path.read_text(encoding="utf-8")
+        body = source[source.index("function rsShortName("):]
+        two = re.search(r"const two=/(.+?)/;", body).group(1)
+        keep = re.search(r"if\(/(.+?)/\.test\(parts\[parts\.length-1\]\)\)return s;", body).group(1)
+        return re.compile(two), re.compile(keep)
+    except (OSError, ValueError, AttributeError, re.error):
+        return None
+
+
+def short_names(names, rule: tuple[re.Pattern, re.Pattern] | None) -> dict[str, str]:
+    """"Texas A&M Aggies" -> "Texas A&M" for page titles, by the app's rule.
+
+    Two teams that would share a short name both keep the full one.
+    """
+    def cut(name: str) -> str:
+        if rule is None:
+            return name
+        two, keep = rule
+        found = two.search(name)
+        if found:
+            return name[:found.start()].strip() or name
+        head, _, last = name.rpartition(" ")
+        return name if not head or keep.search(last) or head.endswith(".") else head
+    out = {name: cut(name) for name in {str(n) for n in names if n}}
+    # The bare school name and a second spelling ("Ragin Cajuns") are the same
+    # team, not a clash.
+    claims: dict[str, set[str]] = {}
+    for name, short in out.items():
+        if name != short:
+            claims.setdefault(short, set()).add(slug(name))
+    return {name: short if len(claims.get(short, ())) < 2 else name for name, short in out.items()}
+
+
 def _day(when: dt.datetime) -> str:
     return f"{when:%a}, {when:%b} {when.day}, {when.year}"
 
@@ -285,7 +322,8 @@ class Site:
 
     def write(self, path: str, *, title: str, description: str, crumbs: list[tuple[str, str]],
               heading: str, tag: str, body: str, schema: list[dict] | None = None, app: str = "/",
-              lastmod: str = "", changefreq: str = "daily", priority: str = "0.6") -> None:
+              lastmod: str = "", changefreq: str = "daily", priority: str = "0.6",
+              brand: str = "Matchday Terminal") -> None:
         url = BASE_URL + path
         trail = [("Matchday", "")] + crumbs
         graph = [{
@@ -301,7 +339,7 @@ class Site:
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>{_esc(title)} | Matchday Terminal</title>
+<title>{_esc(title)} | {_esc(brand)}</title>
 <meta name="description" content="{_esc(description)}">
 <link rel="canonical" href="{_esc(url)}">
 <meta property="og:type" content="website">
@@ -413,6 +451,8 @@ class Sport:
         self.tourney = _tourney_by_name(bracketology) if key == "ncaam" else {}
         self.tourney_as_of = str((bracketology or {}).get("as_of") or "")[:10]
         self.games = self._games(snap)
+        self.short = short_names([t["name"] for t in self.teams]
+                                 + [g[side] for g in self.games.values() for side in ("home", "away")], load_name_rule())
         self._upcoming = sorted((g for g in self.games.values() if "pick" in g and g["when"] > self.now),
                                 key=lambda g: g["when"])
         self._graded = sorted((g for g in self.games.values() if "locked" in g),
@@ -946,6 +986,10 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
     crumbs = [(sport.cfg["label"], f"{sport.path}/"), ("Games", f"{sport.path}/games/"),
               (f"{away} at {home}", path)]
     lock_rule = (sport.card.get("lock_policy") or {}).get("rule") or ""
+    # Search results cut a title near 60 characters, so it is the matchup in
+    # the names people type, what the page is, and the date.
+    matchup = f"{sport.short.get(away, away)} vs {sport.short.get(home, home)}"
+    date = f"{when:%b} {when.day}"
 
     if "locked" in game:
         row, res = game["locked"], game.get("result")
@@ -990,7 +1034,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
         outcome = "awaiting a final score" if pending else ("won" if won else "lost")
         site.write(
             path,
-            title=f"{away} at {home}, {_day(when)}: locked pick and result",
+            title=f"{matchup} {'Prediction' if pending else 'Pick and Result'}, {date}", brand="Matchday",
             description=(f"Matchday locked {row.get('selection')} at {_pct(row.get('probability_pct'))} before "
                          f"{away} at {home}. The pick {outcome}." + (f" Final: {away} {away_score}, {home} {home_score}." if final else "")),
             crumbs=crumbs, heading=f"{away} at {home}",
@@ -1028,7 +1072,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
              f'<a href="/?view=games&amp;sport={sport.key}">See this week\'s games in the app</a>.</p>\n')
     site.write(
         path,
-        title=f"{away} at {home} prediction, {_day(when)}: win probability and projected score",
+        title=f"{matchup} Prediction, {date}", brand="Matchday",
         description=(f"Matchday's live forecast for {away} at {home} on {_day(when)}: {favourite} "
                      f"{_pct(pick.get('model_pct'))} to win" +
                      (f", against a market price of {_pct(pick.get('market_pct'))}" if pick.get("market_pct") is not None else "") +

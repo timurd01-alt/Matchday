@@ -408,5 +408,27 @@ class StylesheetParses(unittest.TestCase):
         self.assertEqual(bad, [])
 
 
+class GameTitleTests(unittest.TestCase):
+    """Search titles are "Away vs Home Prediction, Mon D" in the app's short names (Build 1223I)."""
+
+    def test_short_names_follow_the_app_rule(self):
+        rule = bsp.load_name_rule()
+        self.assertIsNotNone(rule, "rsShortName's patterns moved; load_name_rule must follow them")
+        cases = {"Texas A&M Aggies": "Texas A&M", "Texas A&M": "Texas A&M", "Illinois Fighting Illini": "Illinois",
+                 "North Carolina Tar Heels": "North Carolina", "Miami (OH) RedHawks": "Miami (OH)",
+                 "Miami Hurricanes": "Miami", "Nevada Wolf Pack": "Nevada", "Maine Black Bears": "Maine",
+                 "Evansville Purple Aces": "Evansville", "Louisiana Ragin' Cajuns": "Louisiana",
+                 "Louisiana Ragin Cajuns": "Louisiana", "St. Bonaventure Bonnies": "St. Bonaventure"}
+        self.assertEqual(bsp.short_names(cases, rule), cases)
+
+    def test_two_schools_never_share_a_short_name(self):
+        names = ["Loyola Ramblers", "Loyola Greyhounds"]
+        self.assertEqual(bsp.short_names(names, bsp.load_name_rule()), {n: n for n in names})
+
+    def test_a_missing_rule_keeps_full_names(self):
+        self.assertIsNone(bsp.load_name_rule(ROOT / "no-such-file.js"))
+        self.assertEqual(bsp.short_names(["Duke Blue Devils"], None), {"Duke Blue Devils": "Duke Blue Devils"})
+
+
 if __name__ == "__main__":
     unittest.main()
