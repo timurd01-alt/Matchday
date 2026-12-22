@@ -2,111 +2,111 @@
 // Every number here comes from trdlab_picks.json, filtered to the
 // current playing week. Regenerate with: python social_export.py --js
 window.MATCHDAY_SOCIAL = {
-  "week": "WEEK OF DEC 21",
+  "week": "WEEK OF DEC 22",
   "season": "2026 SEASON",
-  "published": "2026-12-14",
-  "generated_at": "2026-12-21T01:40:48Z",
+  "published": "2026-12-21",
+  "generated_at": "2026-12-22T19:46:59Z",
   "logos": {},
   "top25": [
     [
       "Georgia Bulldogs",
-      45.05
+      44.81
     ],
     [
       "Notre Dame Fighting Irish",
-      41.23
+      41.07
     ],
     [
       "Ohio State Buckeyes",
-      38.2
+      37.95
     ],
     [
       "Wake Forest Demon Deacons",
-      37.89
-    ],
-    [
-      "Miami Hurricanes",
-      37.12
-    ],
-    [
-      "Indiana Hoosiers",
-      36.0
+      37.68
     ],
     [
       "Texas Longhorns",
-      35.94
+      36.69
+    ],
+    [
+      "Miami Hurricanes",
+      36.68
     ],
     [
       "Utah Utes",
-      35.56
+      35.67
+    ],
+    [
+      "Indiana Hoosiers",
+      34.87
     ],
     [
       "Alabama Crimson Tide",
-      35.37
+      34.53
     ],
     [
       "Oregon Ducks",
-      34.65
+      34.42
     ],
     [
       "Tennessee Volunteers",
-      34.12
+      33.56
     ],
     [
       "Texas Tech Red Raiders",
-      33.03
+      33.37
     ],
     [
       "Iowa Hawkeyes",
-      32.89
+      33.0
     ],
     [
       "LSU Tigers",
-      32.24
+      32.02
     ],
     [
       "Ole Miss Rebels",
-      32.11
-    ],
-    [
-      "USC Trojans",
-      31.1
+      31.97
     ],
     [
       "BYU Cougars",
-      30.27
+      31.27
     ],
     [
-      "Louisville Cardinals",
-      29.48
+      "USC Trojans",
+      30.97
     ],
     [
       "Arizona Wildcats",
+      29.49
+    ],
+    [
+      "Louisville Cardinals",
       29.35
     ],
     [
       "Oklahoma Sooners",
-      28.36
+      28.21
     ],
     [
       "Nebraska Cornhuskers",
-      27.22
+      26.99
     ],
     [
       "Missouri Tigers",
-      27.08
+      26.98
+    ],
+    [
+      "Houston Cougars",
+      26.73
     ],
     [
       "Auburn Tigers",
-      26.91
+      26.66
     ],
     [
       "Florida Gators",
-      26.86
-    ],
-    [
-      "Northwestern Wildcats",
-      26.81
+      26.63
     ]
   ],
   "upset": {
@@ -121,31 +121,38 @@ window.MATCHDAY_SOCIAL = {
   "slate": [
     {
       "rank": 1,
-      "away": "APP STATE",
-      "home": "MIDDLE TENNESSEE BLUE",
-      "time": "MON · 11:00 AM ET",
-      "hook": "MON KICKOFF"
+      "away": "MISSISSIPPI VALLEY STATE DELTA DEVILS",
+      "home": "OHIO STATE",
+      "time": "TUE · 4:00 PM ET",
+      "hook": "RANKED #3 AT HOME"
     },
     {
       "rank": 2,
-      "away": "WESTERN MICHIGAN",
-      "home": "TEXAS STATE",
-      "time": "MON · 2:30 PM ET",
-      "hook": "MON KICKOFF"
+      "away": "PRESBYTERIAN BLUE HOSE",
+      "home": "WAKE FOREST",
+      "time": "TUE · 4:00 PM ET",
+      "hook": "RANKED #4 AT HOME"
     },
     {
       "rank": 3,
-      "away": "HOWARD BISON",
-      "home": "UTEP MINERS",
-      "time": "SUN · 9:00 PM ET",
-      "hook": "MON KICKOFF"
+      "away": "SOUTHERN UTAH THUNDERBIRDS",
+      "home": "UTAH",
+      "time": "TUE · 9:00 PM ET",
+      "hook": "RANKED #7 AT HOME"
     },
     {
       "rank": 4,
-      "away": "UC IRVINE ANTEATERS",
-      "home": "HAWAI'I",
-      "time": "SUN · 10:00 PM ET",
-      "hook": "MON KICKOFF"
+      "away": "FAIRLEIGH DICKINSON",
+      "home": "INDIANA",
+      "time": "TUE · 7:00 PM ET",
+      "hook": "RANKED #8 AT HOME"
+    },
+    {
+      "rank": 5,
+      "away": "LOUISIANA RAGIN' CAJUNS",
+      "home": "LSU",
+      "time": "TUE · 6:00 PM ET",
+      "hook": "RANKED #14 AT HOME"
     }
   ]
 };
