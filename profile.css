@@ -881,3 +881,8 @@ button.profBadge{font:inherit;cursor:pointer}
 .prof .profCase.badges .profCaseHead h3 b{font:var(--fw-bold) var(--fs-sm)/1.2 var(--mono);letter-spacing:.06em;color:var(--faint)}
 .profCase.season .profWk b{color:#fff;font:var(--fw-bold) var(--fs-lg)/1 var(--mono);letter-spacing:-.03em}
 @container (max-width:760px){.profCase.season .profWk b{font-size:var(--fs-xs)}}
+/* The Save bar sits on the bottom edge of the screen (1223L). The page's own
+   bottom padding held it 40px up (28px on a phone), and the form showed
+   through underneath. */
+.profEditBar{bottom:-40px}
+@media (max-width:760px){.profEditBar{bottom:-28px}}

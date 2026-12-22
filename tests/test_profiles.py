@@ -161,6 +161,12 @@ class SectionsTests(unittest.TestCase):
 class TeamBannerTests(unittest.TestCase):
     """Build 1215G: the team-banner profile."""
 
+    def test_pin_a_pick_opens_on_the_pick_list(self):
+        # It opened at the Name box, with the list off screen below (1223L).
+        self.assertEqual(CLIENT.count("startProfileEdit(\\'#profPin\\')") + CLIENT.count("startProfileEdit('#profPin')"), 2)
+        self.assertIn('<select id="profPin"', CLIENT)
+        self.assertIn("if(served&&!(Number(x.ts)>(PROFILE_FETCHED.me||0)))continue;", CLIENT)
+
     def test_pinned_pick_must_be_the_players_own(self):
         save = PROFILES[PROFILES.index("export async function saveProfile"):]
         save = save[:save.index("if (fields.name_key)")]

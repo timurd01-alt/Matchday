@@ -422,8 +422,8 @@ function profileSideName(x){return x.pick==='h'?x.home:x.pick==='a'?x.away:'Draw
 function casePinned(p,st,mine){
   const x=st.potw;
   const head=(right,body,link)=>`<section class="profCase next pinned"><div class="profCaseHead"><h3>Pinned pick</h3>${link||(right?`<span>${esc(right)}</span>`:'')}</div><div class="profCaseBody">${body}</div></section>`;
-  const change=mine?`<button type="button" class="profCaseLink" onclick="startProfileEdit()">Change <span aria-hidden="true">→</span></button>`:'';
-  if(!x||!x.home||!x.away)return head('',`<div class="profPinEmpty"><p class="profEmpty">${mine?'Pin one of your picks to show it here: a call you are proud of, or one you are sweating.':'No pick pinned yet.'}</p>${mine?`<button type="button" class="profBtn" onclick="startProfileEdit()">Pin a pick</button>`:''}</div>`);
+  const change=mine?`<button type="button" class="profCaseLink" onclick="startProfileEdit('#profPin')">Change <span aria-hidden="true">→</span></button>`:'';
+  if(!x||!x.home||!x.away)return head('',`<div class="profPinEmpty"><p class="profEmpty">${mine?'Pin one of your picks to show it here: a call you are proud of, or one you are sweating.':'No pick pinned yet.'}</p>${mine?`<button type="button" class="profBtn" onclick="startProfileEdit('#profPin')">Pin a pick</button>`:''}</div>`);
   const sport=PROFILE_SPORT_NAMES[x.comp]||'';
   const kick=Number(x.kickoff)||0;
   const when=kick?new Date(kick).toLocaleString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'})+' · '+new Date(kick).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}):'';
@@ -440,7 +440,7 @@ function casePinned(p,st,mine){
   const call=backed?`<b>${esc(short(backed))}</b>`:side==='d'?'<b>Draw</b>':x.hidden&&!mine?'<b>Hidden until kickoff</b>':'';
   const body=`<div class="profNgRow">${tm(x.away,false)}<div class="profNgMid"><div class="k">${esc(when)}</div><div class="w">${esc(sport)}</div></div>${tm(x.home,true)}</div>
     <div class="profNgYou"><span class="q">${mine?'Your call':'Their call'}${call?` · ${call}`:''}</span><span class="q">${status}</span></div>`;
-  return head(sport,body,change);
+  return head('',body,change);
 }
 // What kind of fan: built from graded picks on the server (fanDna).
 function caseDna(p,st,mineDna=true){
@@ -806,7 +806,7 @@ function restoreOpenPicks(list){
 
 // ---- Editing -----------------------------------------------------------------
 let PROFILE_EDIT_FOCUS='';
-function startProfileEdit(){
+function startProfileEdit(focus){
   const p=PROFILE_ME||PROFILE_SHOWN;if(!p)return;
   PROFILE_RECOVERY=null;PROFILE_FLASH='';
   PROFILE_EDIT={name:p.chosenName?p.name:'',avatar:p.avatar,frame:p.frame,backdrop:p.backdrop,tagline:p.tagline,team:p.team||'',showcases:[...(p.showcases||[])],
@@ -814,7 +814,9 @@ function startProfileEdit(){
     taglines:profileTaglineList(p),homeCountry:p.homeCountry||'',homeRegion:p.homeRegion||'',rival:p.rival||'',topTeams:[...(p.topTeams||[])],potw:p.potw||'',bio:p.bio||'',cardLine:p.cardLine||'',
     fanSince:p.fanSince?String(p.fanSince):'',memories:[...(p.memories||[])],private:!!p.private};
   PROFILE_REVIEW=null;PROFILE_PICTURE_ERR='';
-  PROFILE_EDIT_ERR=null;PROFILE_EDIT_FOCUS='#profNameInput';renderProfile(true);
+  PROFILE_EDIT_ERR=null;PROFILE_EDIT_FOCUS=focus||'#profNameInput';renderProfile(true);
+  // "Pin a pick" lands on the pick list itself, not the top of the form.
+  if(focus)document.querySelector(focus)?.scrollIntoView({block:'center'});
 }
 function cancelProfileEdit(){PROFILE_EDIT=null;PROFILE_SHEET='';PROFILE_SHEET_WAS=null;PROFILE_PIC_ADJUST=null;PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';renderProfile(true)}
 function profileEditSet(key,value,focus){
@@ -897,8 +899,12 @@ function profileEditAutoShow(id){
 let PROFILE_PINNABLE=[];   // the owner's picks as the server holds them (1216ZE)
 function profileFanSinceYears(){const out=[];for(let y=new Date().getFullYear();y>=PROFILE_FAN_SINCE_MIN;y--)out.push(y);return out}
 // Games to remember: the owner's graded picks, as the server holds them.
+// "Dec 19 · Gonzaga at Michigan State": two games between the same teams, or
+// forty in a list, are told apart by their day.
+function profilePickLabel(o){const day=Number(o.kickoff)?profileDay(Number(o.kickoff)):'';return day?`${day} · ${o.label}`:o.label}
 function profileMemoryOptions(current){
-  const out=(PROFILE_PINNABLE||[]).filter(o=>o&&o.value&&o.graded).map(o=>({value:o.value,label:o.label}));
+  const out=(PROFILE_PINNABLE||[]).filter(o=>o&&o.value&&o.graded)
+    .map(o=>({value:o.value,label:profilePickLabel(o)}));
   if(current&&!out.some(o=>o.value===current))out.unshift({value:current,label:'Your chosen game'});
   return out;
 }
@@ -908,10 +914,14 @@ function profilePinOptions(current){
   const out=[],seen=new Set();
   for(const o of PROFILE_PINNABLE||[]){
     if(!o||!o.value||seen.has(o.value))continue;seen.add(o.value);
-    out.push({value:o.value,label:o.label,ts:Number(o.kickoff)||0});
+    out.push({value:o.value,label:profilePickLabel(o),ts:Number(o.kickoff)||0});
   }
+  const served=out.length>0;
   for(const [id,x] of Object.entries(picks)){
     const comp=x?.comp||'';if(!/^ncaa[fm]$/.test(comp)||!x.home||!x.away)continue;
+    // The server's list is the one it accepts. A pick kept only in this browser
+    // is offered when that list never came, or when it was made since.
+    if(served&&!(Number(x.ts)>(PROFILE_FETCHED.me||0)))continue;
     const value=`${comp}:${id}`;if(seen.has(value))continue;seen.add(value);
     out.push({value,label:`${x.away} at ${x.home}`,ts:Number(x.ts)||0});
   }
@@ -1082,7 +1092,7 @@ function profileEditorHTML(base){
         <label class="profField"><span>Fan of your team since</span><select onchange="profileEditSet('fanSince',this.value)"><option value="">Not shown</option>${profileFanSinceYears().map(y=>`<option value="${y}"${String(e.fanSince)===String(y)?' selected':''}>${y}</option>`).join('')}</select></label>${fieldErr('fanSince')}
         <div class="profField"><span>Stamps on your card</span><div class="profSlots">${[0,1,2].map(i=>`<select aria-label="Stamp ${i+1}" onchange="profileEditSlot('taglines',${i},this.value,PROFILE_TAGLINE_MAX)"><option value="">None</option>${Object.entries(PROFILE_TAGLINES).filter(([id])=>id!=='none').map(([id,label])=>`<option value="${esc(id)}"${(e.taglines||[])[i]===id?' selected':''}>${esc(label)}</option>`).join('')}</select>`).join('')}</div></div>
         ${profileShowcaseLock('memories',PROFILE_ME?.stats?.level?.level)?'':`<div class="profField"><span>Games I'll never forget</span><div class="profSlots">${[0,1,2].map(i=>`<select aria-label="Game to remember ${i+1}" onchange="profileEditSlot('memories',${i},this.value,PROFILE_MEMORIES_MAX)"><option value="">None</option>${profileMemoryOptions((e.memories||[])[i]).map(o=>`<option value="${esc(o.value)}"${(e.memories||[])[i]===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select>`).join('')}</div></div>${fieldErr('memories')}`}
-        <label class="profField"><span>Pinned pick</span><select onchange="profileEditSet('potw',this.value)"><option value="">None</option>${profilePinOptions(e.potw).map(o=>`<option value="${esc(o.value)}"${e.potw===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select></label>${fieldErr('potw')}
+        <label class="profField"><span>Pinned pick</span><select id="profPin" onchange="profileEditSet('potw',this.value,'#profPin')"><option value="">None</option>${profilePinOptions(e.potw).map(o=>`<option value="${esc(o.value)}"${e.potw===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select></label>${fieldErr('potw')}
         <p class="profHint">Your side stays hidden from others until kickoff.</p>
         <div class="profField"><span>My top 5</span><div class="profSlots five">${[0,1,2,3,4].map(i=>`<select aria-label="Top five, number ${i+1}" onchange="profileEditSlot('topTeams',${i},this.value,PROFILE_TOP_MAX)"><option value="">${i+1}. None</option>${teams.map(n=>`<option value="${esc(n)}"${(e.topTeams||[])[i]===n?' selected':''}>${i+1}. ${esc(n)}</option>`).join('')}</select>`).join('')}</div></div>${fieldErr('topTeams')}
       </div>

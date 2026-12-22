@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223L",
+  "tag": "Fix",
+  "title": "Pinning a pick works better",
+  "items": [
+   "Pin a pick and Change now open right on your list of picks.",
+   "Each pick in the list shows its date.",
+   "The Save bar sits at the bottom of the screen, with nothing showing underneath."
+  ]
+ },
+ {
   "date": "Build 1223K",
   "tag": "New",
   "title": "The Lounge gets a character creator, in testing",
