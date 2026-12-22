@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222P",
+  "tag": "Fix",
+  "title": "Picks that contradict themselves stay off the site",
+  "items": [
+   "A pick is held back when it does not have exactly two teams, when its chance does not fit its own projected margin, or, in football, when the schedule has the team playing somebody else.",
+   "This follows a Texas at Wake Forest forecast that was wrong for part of the evening of December 21. A game shows no pick until a correct one arrives, and the hourly check raises an alert."
+  ]
+ },
+ {
   "date": "Build 1222N",
   "tag": "New",
   "title": "The Lounge dresses for conference games",

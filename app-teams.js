@@ -178,7 +178,7 @@ function teamGamesRows(name){
     if([...ahead.values()].some(g=>near(g.ms,ms)&&(g.home===p.home||g.home===p.away)))continue;
     // By side of the field, not by spelling: "Coppin St" is Coppin State here.
     const side=(p.sides||[]).find(s=>s.model_pct!=null&&(s.selection===name||s.is_home===(p.home===name)));
-    ahead.set(`${p.home}|${p.away}|${ms}`,{home:p.home,away:p.away,ms,model:side?side.model_pct:null,market:p.market_pct==null?null:(p.pick_name===name?p.market_pct:100-p.market_pct),locked:false});
+    ahead.set(`${p.home}|${p.away}|${ms}`,{home:p.home,away:p.away,ms,model:side?side.model_pct:null,market:p.market_pct==null?null:((p.pick==='h')===(p.home===name)?p.market_pct:100-p.market_pct),locked:false});
   }
   const upcoming=[...ahead.values()].sort((a,b)=>a.ms-b.ms);
   const results=((typeof MATCHDAY_TRDLAB_RESULTS!=='undefined'?MATCHDAY_TRDLAB_RESULTS:[])||[])

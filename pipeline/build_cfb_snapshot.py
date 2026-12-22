@@ -299,10 +299,15 @@ def _stored(path: pathlib.Path) -> dict:
         return {}
 
 
+# This run's football schedule: a pick against another opponent is held back.
+DATA_FOOTBALL = pathlib.Path("data_ncaaf.json")
+
+
 def build(path: pathlib.Path = SNAPSHOT) -> str:
     document = trdlab_handoff.load()
     if not document:
         raise SystemExit("no TRDLab handoff found; nothing regenerated")
+    trdlab_handoff.hold_back(document, _stored(DATA_FOOTBALL).get("matches"))
 
     # Raw box totals are CBBD's data and stay private; the site shows the rates
     # derived from them (team profiles, and `box_rates` on each result).
@@ -490,6 +495,9 @@ def build(path: pathlib.Path = SNAPSHOT) -> str:
              and not p.get("official_pick")]
     blocks.append("  const MATCHDAY_TRDLAB_PICKS="
                   + json.dumps(picks, ensure_ascii=False) + ";")
+    # Picks that contradicted themselves or the schedule; picks_check.py reports them.
+    blocks.append("  const MATCHDAY_TRDLAB_HELD="
+                  + json.dumps(document.get("held") or [], ensure_ascii=False) + ";")
 
     # Which sports the engine actually covers. The expanded view needs it to
     # tell "TRDLab has not priced this fixture" apart from "this sport has

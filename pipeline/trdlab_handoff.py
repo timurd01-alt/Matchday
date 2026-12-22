@@ -21,6 +21,8 @@ module refuses, rather than merely labels:
   * any pick for a fixture that is not `UPCOMING`, so a live number can never
     be attached to a game whose result is already known.
 
+One bad pick is held back rather than refusing the document: see `hold_back`.
+
 It stamps `official_publication_eligible: False` on every pick it attaches.
 """
 
@@ -31,7 +33,8 @@ import math
 import os
 import re
 import unicodedata
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
+from statistics import NormalDist
 from typing import Any
 
 import scorecard_corrections
@@ -278,6 +281,7 @@ def load(path: str = DEFAULT_HANDOFF_PATH,
         kept = [pick for pick in picks if not _is_withheld(pick, entries)]
         document["withheld_count"] = len(picks) - len(kept)
         document["picks"] = kept
+    hold_back(document)
     for pick in document["picks"]:
         _score_from_line(pick)
     # Grades read against a wrong final are put right here, so every page that
@@ -285,6 +289,134 @@ def load(path: str = DEFAULT_HANDOFF_PATH,
     scorecard_corrections.apply(document, os.path.join(os.path.dirname(path),
                                                        scorecard_corrections.DEFAULT_PATH))
     return document
+
+
+# Points between a pick's win chance and the chance its own margin implies.
+# Over 2,481 published picks (Nov-Dec 2026) the widest honest gap was 12; the
+# pick that prompted this was off by 32.
+MAX_MARGIN_GAP = 20.0
+# Spread of real finals around the model's margin, in points.
+_FINAL_SPREAD = {"ncaaf": 16.5, "ncaam": 11.5}
+# A football team plays once in this many days, so another opponent is a mistake.
+_ONE_GAME_DAYS = 3
+
+
+def _self_contradiction(pick: dict[str, Any]) -> str | None:
+    """Why this pick cannot be right on its own evidence, or None.
+
+    Sides are read by home and away, never by name: the engine writes
+    "Hawaii" in one field and "Hawai'i" in another.
+    """
+    sides = pick.get("sides")
+    if sides:      # an empty list means "not supplied", as on a match card
+        if not isinstance(sides, list) or not all(isinstance(side, dict) for side in sides):
+            return "its list of teams cannot be read"
+        if len(sides) != 2 or any(side.get("model_pct") is None for side in sides):
+            return f"it lists {len(sides)} teams, or one without a chance, instead of two"
+        if {bool(side.get("is_home")) for side in sides} != {True, False}:
+            return "it does not list one home and one away team"
+    line, spread = pick.get("model_line"), _FINAL_SPREAD.get(str(pick.get("sport")))
+    if not isinstance(line, dict) or not spread or pick.get("pick") not in ("h", "a"):
+        return None
+    try:
+        margin, chance = float(line["home_margin"]), float(pick["model_pct"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if pick["pick"] == "a":
+        margin = -margin
+    implied = 100 * NormalDist(0, spread).cdf(margin)
+    if abs(implied - chance) > MAX_MARGIN_GAP:
+        return f"{chance:g}% does not fit its projected margin of {margin:+g} (about {implied:.0f}%)"
+    return None
+
+
+def _moment(value: object) -> datetime | None:
+    try:
+        moment = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+
+
+def _full_name(school: object, full_names: list[str]) -> str | None:
+    """The engine's name for a schedule's short one, or None when unsure.
+
+    "Texas" starts Texas Longhorns, Texas State Bobcats and Texas Tech Red
+    Raiders; the one adding the fewest words is the school itself. A tie
+    ("Louisiana") settles nothing.
+    """
+    def words(name):
+        text = unicodedata.normalize("NFKD", _team_name(name))
+        text = "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
+        return re.sub(r"[^a-z0-9&() ]", "", text).split()
+    short = words(school)
+    fits = sorted((len(words(name)), name) for name in full_names
+                  if short and words(name)[:len(short)] == short)
+    if not fits or (len(fits) > 1 and fits[0][0] == fits[1][0]):
+        return None
+    return fits[0][1]
+
+
+def _wrong_opponent(pick: dict[str, Any], fixtures: list[tuple[datetime, str, str]]) -> str | None:
+    kickoff, home, away = _moment(pick.get("kickoff")), pick.get("home"), pick.get("away")
+    if not kickoff:
+        return None
+    near = [(one, two) for when, one, two in fixtures
+            if abs(when - kickoff) <= timedelta(days=_ONE_GAME_DAYS)]
+    if any({home, away} == {one, two} for one, two in near):
+        return None
+    for one, two in near:
+        for team, other in ((one, two), (two, one)):
+            if team in (home, away):
+                return f"the schedule has {team} playing {other}"
+    return None
+
+
+def hold_back(document: dict[str, Any], football: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """Take picks that cannot be right off every page, and say which.
+
+    On 2026-12-21 the odds feed listed guessed playoff quarterfinals. The engine
+    merged them with the real games and published Wake Forest at 88.8% over
+    Texas (a chance worked out against Boise State) and Utah against a team it
+    was not playing. A game without a pick is better than either.
+
+    `football` is the football schedule; with it, a pick whose team is down to
+    play somebody else is held too. Basketball has no such rule: small schools
+    are named so differently between the two feeds that every "wrong opponent"
+    found on 2026-12-22 was the right game under another name.
+
+    Held picks are listed in `document["held"]`, which the snapshot publishes
+    and the hourly `picks_check.py` reports.
+    """
+    fixtures = []
+    if football:
+        ranked = ((document.get("rankings") or {}).get("ncaaf") or {}).get("rankings") or []
+        names = [str(row.get("name") or row.get("team_name")) for row in ranked]
+        for game in football:
+            if str(game.get("status") or "").upper() != ATTACHABLE_STATUS:
+                continue
+            when = _moment(game.get("kickoff"))
+            one, two = (_full_name(game.get(side), names) for side in ("home", "away"))
+            if when and one and two:
+                fixtures.append((when, one, two))
+    kept, held = [], document.setdefault("held", [])
+    for pick in document.get("picks") or []:
+        reason = _self_contradiction(pick)
+        if reason is None and pick.get("sport") == "ncaaf":
+            reason = _wrong_opponent(pick, fixtures)
+        if reason is None:
+            kept.append(pick)
+            continue
+        held.append({"sport": pick.get("sport"), "home": pick.get("home"), "away": pick.get("away"),
+                     "kickoff": pick.get("kickoff"), "event_id": pick.get("event_id"), "reason": reason})
+        print(f"::warning::pick held back: {pick.get('away')} vs {pick.get('home')}: {reason}")
+    document["picks"] = kept
+    # The featured game is a copy of a pick, so it goes with it.
+    gone = {row["event_id"] for row in held if row["event_id"]}
+    featured = document.get("game_of_the_week")
+    if isinstance(featured, dict) and (featured.get("game") or {}).get("event_id") in gone:
+        document["game_of_the_week"] = {"available": False, "reason": "held back"}
+    return held
 
 
 def _score_from_line(pick: dict[str, Any]) -> None:

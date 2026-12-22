@@ -7,10 +7,11 @@ import picks_check as pc
 NOW = dt.datetime(2026, 12, 22, 3, tzinfo=dt.timezone.utc)
 
 
-def snapshot(picks=(), made="2026-12-21T22:00:00+00:00", recent=()):
+def snapshot(picks=(), made="2026-12-21T22:00:00+00:00", recent=(), held=()):
     card = {"sports": {"ncaam": {"recent": list(recent)}}}
     return (f"  const MATCHDAY_TRDLAB_GENERATED_AT={json.dumps(made)};\n"
             f"  const MATCHDAY_TRDLAB_PICKS={json.dumps(list(picks))};\n"
+            f"  const MATCHDAY_TRDLAB_HELD={json.dumps(list(held))};\n"
             f"  const MATCHDAY_TRDLAB_SCORECARD={json.dumps(card, ensure_ascii=False)};\n")
 
 
@@ -52,6 +53,14 @@ class PicksCheck(unittest.TestCase):
 
     def test_a_missed_weekly_ship_is_reported(self):
         self.assertIn("11 days ago", pc.problems(snapshot(picks(5), made="2026-12-10T22:00:00+00:00"), games(5), NOW)[0])
+
+    def test_a_held_pick_is_reported_until_kickoff(self):
+        row = {"sport": "ncaaf", "home": "Wake Forest Demon Deacons", "away": "Texas Longhorns",
+               "kickoff": "2027-01-02T01:00:00Z", "reason": "it lists 3 teams"}
+        found = pc.problems(snapshot(held=[row]), {}, NOW)
+        self.assertEqual(len(found), 1)
+        self.assertIn("Texas Longhorns vs Wake Forest Demon Deacons was held back", found[0])
+        self.assertEqual(pc.problems(snapshot(held=[{**row, "kickoff": "2026-12-20T01:00:00Z"}]), {}, NOW), [])
 
     def test_a_blank_final_is_reported(self):
         row = {"event_name": "A at B", "score": "0–0", "result": "loss"}

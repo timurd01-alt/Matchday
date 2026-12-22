@@ -66,6 +66,11 @@ def problems(snapshot: str, schedules: dict[str, dict], now: dt.datetime) -> lis
                         or (len(missing) >= MISSING_GAMES and len(missing) / len(due) > MISSING_SHARE)):
             out.append(f"{label}: {len(missing)} of {len(due)} games in the next {AHEAD_HOURS} hours "
                        f"have no pick (first: {missing[0]})")
+    for held in _const(snapshot, "MATCHDAY_TRDLAB_HELD") or []:
+        kickoff = _when(held.get("kickoff"))
+        if kickoff and kickoff > now:
+            out.append(f"{SPORTS.get(held.get('sport'), held.get('sport'))}: the pick for {held.get('away')} vs "
+                       f"{held.get('home')} was held back: {held.get('reason')}")
     made = _when(_const(snapshot, "MATCHDAY_TRDLAB_GENERATED_AT"))
     if games_ahead and made and now - made > dt.timedelta(days=MAX_AGE_DAYS):
         out.append(f"The picks and ratings were made {(now - made).days} days ago ({made:%b %d})")
@@ -92,7 +97,8 @@ def main() -> int:
     print("Picks need attention:")
     for line in found:
         print(f"- {line}")
-    print("\nRun the weekly update on the PC to publish new picks.")
+    print("\nIf picks are missing or old, run the weekly update on the PC. A held pick stays off the site "
+          "until an update corrects it.")
     return 1
 
 
