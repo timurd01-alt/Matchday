@@ -347,6 +347,34 @@ class PageTests(unittest.TestCase):
     def test_nothing_hangs_from_a_ceiling_the_room_does_not_have(self):
         self.assertNotIn("function lamp(", CLIENT)
 
+    def test_chat_follows_the_talk_rules(self):
+        chat = (ROOT / "api" / "_lounge_chat.js").read_text(encoding="utf-8")
+        board = (ROOT / "api" / "leaderboard.js").read_text(encoding="utf-8")
+        accounts = (ROOT / "api" / "_accounts.js").read_text(encoding="utf-8")
+        self.assertIn("debate_blocked || await connectionStopped(db, ipKey, fpKey)", chat)
+        self.assertIn("founder ? null : await recordStrike(", chat)
+        self.assertIn("checkText(", chat)
+        self.assertIn("reports >= REPORTS_TO_HIDE", chat)
+        self.assertIn("KEEP_MS = 86400000,", chat)
+        # Rooms, not device ids, and no team or look for a fan who is hidden.
+        self.assertIn("!row.is_private && !row.lounge_hidden", chat)
+        self.assertNotIn("owner_id:", chat)
+        for call in ("eraseChatOwner(db, ownerKey)", "moveChatOwner(db, ownerKey, deviceId)", "sweepChat(db)"):
+            self.assertIn(call, accounts)
+        # Many fans in a room cost the server one read every few seconds.
+        self.assertIn('"public, s-maxage=3, stale-while-revalidate=3"', board)
+        backup = (ROOT / "scripts" / "backup_accounts_db.py").read_text(encoding="utf-8")
+        self.assertIn('NOT_KEPT = {"lounge_chat", "lounge_chat_reports"}', backup)
+        self.assertIn("deleted after a day", (ROOT / "legal.html").read_text(encoding="utf-8"))
+
+    def test_chat_shows_words_through_the_censor_and_rests_when_you_leave(self):
+        self.assertIn("const words=m=>SETTINGS.censor===false&&m.bodyRaw||m.body;", CLIENT)
+        self.assertEqual(CLIENT.count("bodyRaw"), 1)
+        self.assertIn("el('p','',words(m))", CLIENT)
+        self.assertIn("Date.now()-touchedAt>CHAT_REST", CLIENT)
+        self.assertIn("every(1000,chatTick)", CLIENT)
+        self.assertIn('role="log"', CLIENT)
+
     def test_no_betting_words(self):
         for word in ("wager", "odds", "spread", "price", "parlay"):
             self.assertNotIn(word, CLIENT.lower(), word)

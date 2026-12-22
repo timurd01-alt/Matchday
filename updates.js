@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223X",
+  "tag": "New",
+  "title": "Chat in the Lounge",
+  "items": [
+   "Talk to the other fans in your room. What you say shows over your fan's head and in the new Chat tab.",
+   "Each conference room has its own chat, and messages are gone after a day.",
+   "Mute or report anyone. The censor setting, strikes and blocked words work the same as in Talk."
+  ]
+ },
+ {
   "date": "Build 1223W",
   "tag": "Improved",
   "title": "A cleaner Lounge",

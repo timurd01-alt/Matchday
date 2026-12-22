@@ -3179,9 +3179,9 @@ function renderAccountMenu(){
     +`<section class="acctSec"><button type="button" class="acctLink" onclick="acctGo(()=>openMyProfile())"><b>Your profile <span class="betaTag" title="Accounts are in beta testing">Beta</span></b><small>Name, avatar, badges and showcases</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>setView('players'))"><b>Players</b><small>Every Matchday player</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>openRecovery())"><b>Recovery code</b><small>Save your profile, or restore it here</small><span aria-hidden="true">→</span></button></section>`
     +`<section class="acctSec"><h3>Your teams</h3><div class="favChips">${chips}</div>${picker}</section>`
     +`<section class="acctSec"><h3>Play</h3>${play}</section>`
-    +`<section class="acctSec"><h3>Settings</h3><label class="profSwitch acctSwitch"><span><b>Censor swearing</b><small>Stars out swearing in Talk. Slurs and hate are always blocked.</small></span><input type="checkbox"${SETTINGS.censor===false?'':' checked'} onchange="setCensor(this.checked)"><i aria-hidden="true"></i></label></section></div>`;
+    +`<section class="acctSec"><h3>Settings</h3><label class="profSwitch acctSwitch"><span><b>Censor swearing</b><small>Stars out swearing in Talk and the Lounge. Slurs and hate are always blocked.</small></span><input type="checkbox"${SETTINGS.censor===false?'':' checked'} onchange="setCensor(this.checked)"><i aria-hidden="true"></i></label></section></div>`;
 }
-function setCensor(on){SETTINGS.censor=!!on;saveSettings();if(VIEW==='talk'&&typeof renderTalk==='function')renderTalk(true)}
+function setCensor(on){SETTINGS.censor=!!on;saveSettings();if(VIEW==='talk'&&typeof renderTalk==='function')renderTalk(true);window.MatchdayLounge?.censor()}
 function toggleAccountMenu(force){
   const panel=$('#acctPanel'),btn=$('#acctBtn');if(!panel)return;
   const open=force===undefined?panel.hidden:!!force;

@@ -1414,7 +1414,7 @@ function draw(now){
  SEATS.forEach(s=>s.sofa||o.push([depth(s)-.005,()=>(!s.bar&&CHAIRS[inside().seat]||stool)(g,s)]));people.forEach(p=>o.push([depth(p),()=>person(g,p,now)]));if(me.seat)ORDERS.forEach(d=>{if(d.state!=='here')return;const q=setting(me.seat,d.drink),b=q.on;o.push([b.x+b.y+(b.w+b.d)/2+(d.drink?.004:.003),()=>dish(g,d,...iso(q.x,q.y,q.z))])});o.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
  flying(g,now);stroll(g,now);
  placed=[];const mb=bodyBox(me),mk=Math.max(1,.9/sc);g.font=S(11*mk,600);const mw=g.measureText(me.name).width+12*mk,mine=[mb,{x:mb.x+11-mw/2,y:mb.y-16*mk-2,w:mw,h:16*mk}];
- regulars.forEach(p=>nameTag(g,p,mine));nameTag(g,me);
+ regulars.forEach(p=>nameTag(g,p,mine));nameTag(g,me);const said=[];[me,...regulars].forEach(p=>sayBubble(g,p,now,said));
  if(dog.love&&now-dog.love<2600){const q=iso(dog.x,dog.y);icon(g,q[0],q[1]-24,"heart")}
  if(ring&&!ring.hidden)placeRing();if(fanUp)placeFan()}
 let last=0,ran=0,looping=false;
@@ -1438,7 +1438,7 @@ function tell(t){const s=$$('status');if(s)s.textContent=t}
 const label=t=>el('h3','lgLabel',t);
 function avatar(p){const c=el('canvas','lgFace'),f=sprite(p,false,false,false,0,'',false),[x0,y0,x1,y1]=f.head;c.width=c.height=80;c.setAttribute('aria-hidden','true');framed(c,f,x0-3,y0-5,x1+3,y1+5);return c}
 function fanRow(p){const r=el('li','lgFan');r.append(avatar(p));const n=p.pid?btn('lgName',p.name,()=>openProfile(p.pid)):el('b','lgName',p.name);r.append(n,el('small','',p.day?dayName(p.day).replace(/^./,c=>c.toUpperCase()):p.me?'You':''));return r}
-function showPane(k){if(root.classList.contains('noSide'))setSide(true);PANE=k;drawSide();root.querySelector(`[data-pane="${k}"]`)?.focus()}
+function showPane(k){if(root.classList.contains('noSide'))setSide(true);PANE=k;setDesk('room');root.querySelector(`[data-pane="${k}"]`)?.focus()}
 function pastCard(box){
   if(!PAST.length){box.append(el('p','lgText','No results yet.'));return box}
   const list=el('ul','lgPast');PAST.forEach(x=>{const r=el('li');r.append(el('small','',spotDay(new Date(x.at).toISOString())));
@@ -1476,6 +1476,87 @@ function drawSide(){
   if(had&&!p.contains(document.activeElement))$$('zone').focus();
   const h=$$('show');h.checked=!HIDDEN&&!PRIVATE;h.disabled=PRIVATE||!LEADERBOARD_URL;$$('showText').textContent=PRIVATE?'Your profile is private, so you are never shown':'Show me as a regular'}
 function setZone(){const z=me.seat?me.seat.z:'';if(z!==zone||!root)zone=z;drawSide()}
+/* ---------- chat: what is said in this room ---------- */
+// The page asks for new messages every few seconds, less often as the room goes
+// quiet, and stops while you are away; any touch starts it again. What someone
+// says shows over their head as well as in the panel.
+const SAY_MAX=200,CHAT_REST=600000;
+let DESK='chat',MSGS=[],MSGS_STATE='loading',MSGS_DRAWN='',MYPID='',MSG_OPEN='',UNREAD=0,chatAt=0,chatBusy=false,touchedAt=Date.now(),wordAt=0,sending=false;
+const muted=()=>new Set(g_(()=>JSON.parse(store.get('muted')||'[]'))||[]);
+const mute=pid=>{const s=muted();pid?s.add(pid):s.clear();store.set('muted',JSON.stringify([...s].slice(-200)));MSG_OPEN='';drawChat()};
+const words=m=>SETTINGS.censor===false&&m.bodyRaw||m.body;
+const mineToo=m=>!!m.pid&&(m.pid===MYPID||m.pid===g_(()=>myProfileId()));
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());
+const chatWait=()=>{const quiet=Date.now()-wordAt;return quiet<120000?4000:quiet<600000?8000:12000};
+function chatTick(){if(!LEADERBOARD_URL||chatBusy||Date.now()-chatAt<chatWait()||Date.now()-touchedAt>CHAT_REST)return;chatLoad()}
+async function chatLoad(){
+  const room=HALL;chatBusy=true;chatAt=Date.now();let d=null;
+  try{d=await(await fetch(LEADERBOARD_URL+'?action=lounge-chat&room='+encodeURIComponent(room))).json()}catch(e){}
+  chatBusy=false;if(room!==HALL){chatAt=0;return}
+  if(d?.ok)hear(d.messages||[]);else if(MSGS_STATE==='loading'){MSGS_STATE='failed';drawChat()}}
+// The list is the room as the server has it, a few seconds old: what you just
+// said stays until it turns up there.
+function hear(list){
+  const first=MSGS_STATE!=='ok',had=new Set(MSGS.map(m=>m.id)),ids=new Set(list.map(m=>m.id)),off=muted();MSGS_STATE='ok';
+  MSGS=[...list,...MSGS.filter(m=>!ids.has(m.id)&&mineToo(m)&&Date.now()-m.at<15000)].sort((a,b)=>a.at-b.at);
+  const fresh=MSGS.filter(m=>!had.has(m.id)&&!mineToo(m)&&!off.has(m.pid)&&(!first||Date.now()-m.at<20000));
+  seatTalkers();fresh.forEach(speak);
+  if(fresh.length&&!first)wordAt=Date.now();
+  if(fresh.length&&!first&&(DESK!=='chat'||root?.classList.contains('noSide')))UNREAD+=fresh.length;
+  drawChat()}
+// Whoever talks is in the room, so they get a seat if they are not in one.
+function seatTalkers(){
+  const last=new Map();MSGS.forEach(m=>{if(m.seen&&m.pid&&!mineToo(m))last.set(m.pid,m)});let came=0;
+  last.forEach(m=>{if(regulars.some(p=>p.pid===m.pid))return;const r=REGS.find(r=>r.pid===m.pid);REGS=REGS.filter(r=>r.pid!==m.pid);
+    if(seatOne({pid:m.pid,name:m.name,team:m.team,look:m.look,seat:r&&(r.room||'')===HALL?r.seat:'',room:HALL,day:today()}))came++});
+  if(came){people=[sully,dot,...regulars,me];kick();if(root&&DESK==='room')drawSide()}}
+function speak(m){const p=mineToo(m)?me:regulars.find(p=>p.pid===m.pid);if(p){p.say={text:words(m),t:performance.now()};kick()}}
+function foldText(g,text,w){
+  const out=[];let line='';
+  text.split(' ').forEach(word=>{while(g.measureText(word).width>w){let n=word.length;while(n>1&&g.measureText(word.slice(0,n)).width>w)n--;if(line){out.push(line);line=''}out.push(word.slice(0,n));word=word.slice(n)}
+    const next=line?line+' '+word:word;if(line&&g.measureText(next).width>w){out.push(line);line=word}else line=next});
+  if(line)out.push(line);if(out.length>4){out.length=4;out[3]=out[3].replace(/.{0,2}$/,'')+'...'}return out}
+function sayBubble(g,p,now,others){
+  const s=p.say;if(!s)return;if(now-s.t>4500+s.text.length*55){p.say=null;return}
+  const k=Math.max(1,.95/sc),f=S(12*k,600);g.font=f;if(s.k!==k){s.k=k;s.lines=foldText(g,s.text,170*k);s.w=Math.max(...s.lines.map(l=>g.measureText(l).width))+16*k}
+  const b=bodyBox(p),mid=b.x+b.w/2,w=s.w,h=s.lines.length*15*k+9*k,L=-cx/sc+6,R=(vw-cx)/sc-6,top=-cy/sc+6;
+  let y=(p.tag&&p.tag.y<b.y?p.tag.y:b.y)-h-8*k;const x=Math.max(L,Math.min(R-w,mid-w/2)),own=y;
+  for(let i=0;i<6;i++){const q=others.find(q=>hits({x,y,w,h},q));if(!q)break;y=q.y-h-5}
+  y=Math.max(top,y);others.push({x,y,w,h});const tone=p===me?'#defa10':'#f8f8f0',tip=Math.max(x+10*k,Math.min(x+w-10*k,mid));
+  rr(g,x-1.5,y-1.5,w+3,h+3,6*k,'#12160d');rr(g,x,y,w,h,5*k,tone);if(y===own)poly(g,[[tip-5*k,y+h-1],[tip+5*k,y+h-1],[tip,y+h+6*k]],tone);
+  s.lines.forEach((l,i)=>txt(g,l,x+8*k,y+(16+i*15)*k,f,'#12160d','left'))}
+const clock=at=>new Date(at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const OPENERS=['Who is here tonight?','What game is everyone watching?','Best win of the season so far?','Which team is better than its record?','Who has the loudest building in the league?'];
+function setDesk(k,focus){
+  DESK=k;$$('chat').hidden=k!=='chat';$$('panel').hidden=k!=='room';root.querySelectorAll('[data-desk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.desk===k)));
+  if(k==='chat'){UNREAD=0;drawChat();$$('log').scrollTop=1e9}else drawSide();if(focus&&k==='chat')$$('word').focus()}
+async function report(m){
+  if(!confirm('Report this message? Three reports hide it until it is reviewed.'))return;
+  const d=await lbPost('lounge-report',{...who(),id:m.id});MSG_OPEN='';if(d?.hidden)MSGS=MSGS.filter(x=>x.id!==m.id);chatNote(d?.ok?'':d?.error||'That did not send. Try again.');tell(d?.ok?'Reported. Thank you.':'');drawChat()}
+function chatNote(t){const e=$$('sayErr');e.textContent=t;e.hidden=!t}
+function drawChat(){
+  if(!root)return;const log=$$('log'),off=muted(),list=MSGS.filter(m=>!off.has(m.pid)),n=$$('unread');n.hidden=!UNREAD;n.textContent=UNREAD>99?'99+':UNREAD;
+  const key=JSON.stringify([MSGS_STATE,HALL,MSG_OPEN,SETTINGS.censor,off.size,MYPID,list.map(m=>m.id)]);if(key===MSGS_DRAWN)return;MSGS_DRAWN=key;
+  const low=log.scrollHeight-log.scrollTop-log.clientHeight<60,at=log.scrollTop;log.textContent='';log.classList.toggle('quiet',!list.length);
+  if(off.size){const r=el('li','lgMuted',`${off.size} ${off.size===1?'fan':'fans'} muted`);r.append(btn('lgLink','Unmute',()=>mute('')));log.append(r)}
+  if(!list.length){const r=el('li','lgQuiet');
+    if(MSGS_STATE==='ok'){r.append(el('b','','Quiet in here. Start something.'));OPENERS.forEach(t=>r.append(btn('lgBtn',t,()=>{$$('word').value=t;$$('word').focus()})))}
+    else r.append(el('b','',MSGS_STATE==='failed'||!LEADERBOARD_URL?'Chat could not load. Trying again.':'Loading…'));
+    log.append(r);return}
+  let was=null;list.forEach(m=>{
+    const own=mineToo(m),same=was&&was.pid===m.pid&&was.name===m.name&&m.at-was.at<300000;was=m;const r=el('li','lgMsg'+(own?' own':'')+(same?' same':''));
+    if(!same){const p=own?{...me,name:m.name}:regulars.find(p=>p.pid===m.pid)||mk(m.name,m.team,{look:cleanLook(m.look)||looksFor(m.pid||m.name)}),h=el('div','lgBy');h.append(avatar(p),m.pid?btn('lgName',m.name,()=>openProfile(m.pid)):el('b','lgName',m.name),el('time','',clock(m.at)));r.append(h)}
+    const line=el('div','lgLine');line.append(el('p','',words(m)));
+    if(!own){const open=MSG_OPEN===m.id,b=btn('lgDots','⋯',()=>{MSG_OPEN=open?'':m.id;drawChat();log.querySelector(`[data-id="${m.id}"]`)?.focus()});b.dataset.id=m.id;b.setAttribute('aria-label','Report or mute '+m.name);b.setAttribute('aria-expanded',String(open));line.append(b)}
+    r.append(line);if(MSG_OPEN===m.id){const two=el('div','lgRow');two.append(btn('lgBtn','Report',()=>report(m)),btn('lgBtn','Mute this fan',()=>mute(m.pid)));r.append(two)}
+    log.append(r)});
+  log.scrollTop=low?1e9:at}
+async function sendWord(){
+  const box=$$('word'),text=box.value.replace(/\s+/g,' ').trim();if(!text||sending)return;if(!LEADERBOARD_URL)return chatNote('Chat is unavailable right now.');
+  const room=HALL;sending=true;$$('send').disabled=true;const d=await lbPost('lounge-say',{...await talkWriter(),room,body:text});sending=false;$$('send').disabled=false;
+  if(!d?.ok){chatNote(d?.error||'That did not send. Try again.');if(d?.stopped)box.disabled=$$('send').disabled=true;return}
+  chatNote('');if(box.value.replace(/\s+/g,' ').trim()===text)box.value='';wordAt=touchedAt=Date.now();MYPID=d.message.pid||MYPID;if(room!==HALL)return;
+  if(!MSGS.some(m=>m.id===d.message.id))MSGS.push(d.message);speak(d.message);drawChat();$$('log').scrollTop=1e9}
 /* ---------- you, saved ---------- */
 let HIDDEN=false,PRIVATE=false,LEVEL=null,REG_STATE='loading',SAVED=null,seatSent='',seatTimer=0;
 const myName=()=>g_(()=>myShownName())||'You';
@@ -1486,16 +1567,17 @@ function tookSeat(s){tell('You sat down. '+zoneName(s.z)+'.');clearTimeout(seatT
 function wear(look){me.look={...look};pup=look.pet!=='none'?{...(pup||{x:me.x+.7,y:me.y+.3,dir:0,path:[],seat:null,ph:2}),coat:look.pet}:null;if(pup&&blocked(pup.x,pup.y)){pup.x=me.x;pup.y=me.y}}
 function seatRegulars(){
   regulars.forEach(p=>{if(p.seat)p.seat.by=null});const mine=g_(()=>myProfileId());regulars=[];
-  REGS.filter(r=>r&&r.pid!==mine&&(r.room||'')===HALL).slice(0,20).forEach(r=>{
-    const s=SEATS.find(s=>s.id===r.seat&&!s.by)||SEATS.find(s=>s.z===String(r.seat).split(':')[0]&&!s.by)||SEATS.find(s=>!s.by&&s.z!==me.seat?.z);if(!s)return;
-    const p=mk(r.name,r.team,{pid:r.pid,day:r.day,look:cleanLook(r.look)||looksFor(r.pid)});s.by=p;p.seat=s;p.x=s.x;p.y=s.y;p.dir=s.dir;
-    if(p.look.pet!=='none'){const q=[[.62,.1],[-.62,.1],[.1,.62],[.1,-.62]].find(o=>!blocked(s.x+o[0],s.y+o[1]));if(q)p.pal={x:s.x+q[0],y:s.y+q[1],dir:0,path:[],coat:p.look.pet,ph:p.ph}}
-    regulars.push(p)});
+  REGS.filter(r=>r&&r.pid!==mine&&(r.room||'')===HALL).slice(0,20).forEach(seatOne);seatTalkers();
   people=[sully,dot,...regulars,me]}
+function seatOne(r){
+  const s=SEATS.find(s=>s.id===r.seat&&!s.by)||SEATS.find(s=>s.z===String(r.seat).split(':')[0]&&!s.by)||SEATS.find(s=>!s.by&&s.z!==me.seat?.z);if(!s)return null;
+  const p=mk(r.name,r.team,{pid:r.pid,day:r.day,look:cleanLook(r.look)||looksFor(r.pid)});s.by=p;p.seat=s;p.x=s.x;p.y=s.y;p.dir=s.dir;
+  if(p.look.pet!=='none'){const q=[[.62,.1],[-.62,.1],[.1,.62],[.1,-.62]].find(o=>!blocked(s.x+o[0],s.y+o[1]));if(q)p.pal={x:s.x+q[0],y:s.y+q[1],dir:0,path:[],coat:p.look.pet,ph:p.ph}}
+  regulars.push(p);return p}
 // Walk into another room: its own look, screen, results, flags and fans.
 function enter(h,say){
   HALL=h;if(me.seat){me.seat.by=null;me.seat=null}clearTimeout(seatTimer);me.path=[];me.then=null;me.x=14.4;me.y=10.5;me.dir=1;if(pup){pup.x=me.x;pup.y=me.y;pup.path=[]}
-  ORDERS=[];if(root){fed();show(null)}zone='';PANE='game';GAME=bigGame();PAST=pastResults();redress();arrange();seatRegulars();dirty=true;if(!root)return;
+  MSGS=[];MSGS_STATE='loading';chatAt=0;wordAt=Date.now();UNREAD=0;MSG_OPEN='';me.say=null;ORDERS=[];if(root){fed();show(null);chatNote('');drawChat()}zone='';PANE='game';GAME=bigGame();PAST=pastResults();redress();arrange();seatRegulars();dirty=true;if(!root)return;
   showFan(null);$$('door').textContent='Room: '+hallName(h);drawSide();kick();if(say)tell(`You walked into the ${hallName(h)} Lounge.`)}
 function drawRooms(){
   const box=$$('roomList'),here=new Map(),on=new Set(),home=LEAGUE_OF.get(String(g_(()=>gameConference({name:me.team}))||'').toLowerCase());box.textContent='';
@@ -1814,7 +1896,7 @@ const inPass=p=>{const[a,b]=iso(kitX(),0,PASS.z+PASS.h),x=p.sx-a,y=p.sy-b-x*.5;r
 function click(e){if(!ring.hidden)return showRing(false);const p=spot(e),f=fanAt(p);if(f)return touch?showFan(f===fanUp?null:f):openProfile(f.pid);if(touch&&fanUp)return showFan(null);if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(onTv(p))return showPane('past');if(!p.s&&Math.hypot(p.sx-iso(sully.x,sully.y)[0],(p.sy-iso(sully.x,sully.y,30)[1])*.6)<18)return openTalk();if(!p.s&&inPass(p))return openTalk(1);if(inBox(p,JUKE,62))return go('juke');if(inBox(p,HOOP,70))return go('hoops');show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
 function build(host){
   host.innerHTML=`<div class="lg"><h2 class="srOnly">Lounge</h2>
-<div class="lgStage" data-lg="stage"><canvas data-lg="c" tabindex="0" role="application" aria-label="The Lounge. Arrow keys walk. Enter goes to the nearest seat or thing. Keys 1 to 5 are emotes."></canvas>
+<div class="lgStage" data-lg="stage"><canvas data-lg="c" tabindex="0" role="application" aria-label="The Lounge. Arrow keys walk. Enter goes to the nearest seat or thing. Keys 1 to 5 are emotes. T writes in the chat."></canvas>
  <div class="lgRing" data-lg="ring" role="group" aria-label="Emotes" hidden></div>
  <button type="button" class="lgBtn lgDoor" data-lg="door" aria-haspopup="true">Room: Matchday</button>
  <section class="lgTalk" data-lg="talk" aria-label="At the bar" hidden><canvas data-lg="face" aria-hidden="true"></canvas><div class="lgSay"><h3 data-lg="who"></h3><p data-lg="line" role="status"></p></div><button type="button" class="lgBtn" data-close>Close</button><div class="lgSaid" data-lg="said"></div></section>
@@ -1824,7 +1906,9 @@ function build(host){
  <section class="lgPop" data-lg="juke" aria-label="Jukebox" hidden><h3>Set the mood</h3><div class="lgRow" data-lg="moods"></div><div class="lgRow"><button type="button" class="lgBtn" data-close>Leave</button></div></section>
  <section class="lgPop lgRooms" data-lg="rooms" aria-label="Rooms" hidden><div class="lgRoomsHead"><h3>Pick a room</h3><button type="button" class="lgBtn" data-close>Close</button></div><div class="lgRoomList" data-lg="roomList"></div></section></div>
 <aside class="lgSide" aria-label="Lounge panel"><header class="lgHead"><h3 data-lg="zone" tabindex="-1"></h3><div class="lgHeadBtns"><button type="button" class="lgBtn" data-lg="stand">Stand up</button><button type="button" class="lgBtn" data-lg="sideHide">Hide</button></div></header>
- <div class="lgPanel" data-lg="panel"></div>
+ <div class="lgPanes lgDesk" role="group" aria-label="What the panel shows"><button type="button" class="lgPane" data-desk="chat" aria-pressed="true">Chat<b data-lg="unread" hidden></b></button><button type="button" class="lgPane" data-desk="room" aria-pressed="false">What's on</button></div>
+ <section class="lgChat" data-lg="chat" aria-label="Room chat"><ul class="lgLog" data-lg="log" role="log" tabindex="0" aria-label="Messages"></ul><form class="lgSend" data-lg="sendForm"><p class="lgErr" data-lg="sayErr" role="alert" hidden></p><div class="lgRow"><input data-lg="word" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Your message" placeholder="Say something"><button type="submit" class="lgBtn main" data-lg="send">Send</button></div></form></section>
+ <div class="lgPanel" data-lg="panel" hidden></div>
  <footer class="lgFoot"><label class="lgShow"><input type="checkbox" data-lg="show"><span data-lg="showText">Show me as a regular</span></label></footer></aside>
 <section class="lgLocker" data-lg="locker" aria-label="Locker room" hidden><div class="lgFit"><canvas data-lg="big" role="img" aria-label="Your fan"></canvas><div class="lgCard"><div><h3 data-lg="lname"></h3><p data-lg="lteam"></p></div><button type="button" class="lgBtn" data-lg="lturn">Turn around</button></div><dl class="lgLevel"><dt data-lg="llevel"></dt><dd data-lg="lnext"></dd></dl></div>
  <div class="lgWardrobe"><header class="lgHead"><h3>Locker room</h3><div class="lgHeadBtns"><button type="button" class="lgBtn" data-lg="lshuffle">Shuffle</button><button type="button" class="lgBtn" data-lg="lundo">Undo changes</button></div></header><div class="lgTabs" data-lg="ltabs" role="group" aria-label="What to change"></div><div class="lgBox" data-lg="lbox"></div><footer class="lgSave"><p data-lg="lnote" role="status"></p><button type="button" class="lgBtn" data-lg="lback">Cancel</button><button type="button" class="lgBtn main" data-lg="lsave">Save look</button></footer></div></section>
@@ -1833,12 +1917,14 @@ function build(host){
   EMOTES.forEach(([k,n],i)=>{const b=btn('','',()=>{emote(k);showRing(false);cv.focus({preventScroll:true})}),c=el('canvas');c.width=c.height=136;c.setAttribute('aria-hidden','true');const a=-Math.PI/2+i*Math.PI*2/5;b.style.left=Math.round(Math.cos(a)*78)+'px';b.style.top=Math.round(Math.sin(a)*78)+'px';b.append(c,el('span','',n));ring.append(b)});
   TABS.forEach(([k,n])=>{const b=btn('lgTab',n,()=>{TAB=k;drawLocker()});b.dataset.key='tab:'+k;$$('ltabs').append(b)});
   Object.keys(MOODS).forEach(m=>$$('moods').append(btn('lgBtn',m,()=>{mood=m;store.set('mood',m);dirty=true;drawMoods();kick()})));
+  root.querySelectorAll('[data-desk]').forEach(b=>b.addEventListener('click',()=>setDesk(b.dataset.desk)));$$('sendForm').addEventListener('submit',e=>{e.preventDefault();sendWord()});$$('word').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();cv.focus({preventScroll:true})}});
+  ['pointermove','pointerdown','keydown'].forEach(t=>root.addEventListener(t,()=>{touchedAt=Date.now()},{passive:true}));
   root.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>show(null)));
   $$('emote').addEventListener('click',()=>showRing(ring.hidden,true));$$('door').addEventListener('click',()=>{showRing(false);show($$('rooms').hidden?'rooms':null)});$$('openLocker').addEventListener('click',()=>openLocker(true));$$('lback').addEventListener('click',()=>openLocker(false)/* the draft is dropped: the saved look was never touched */);$$('lsave').addEventListener('click',saveLook);$$('lshuffle').addEventListener('click',shuffleLook);$$('lundo').addEventListener('click',()=>{TRY={...me.look};TURN=0;drawLocker()});$$('lturn').addEventListener('click',()=>{TURN=1-TURN;paintBig()});$$('shoot').addEventListener('click',shoot);$$('bite').addEventListener('click',bite);$$('stand').addEventListener('click',standUp);$$('sideHide').addEventListener('click',()=>setSide(false,true));$$('sideShow').addEventListener('click',()=>setSide(true,true));if(store.get('side')==='off')setSide(false);
   $$('show').addEventListener('change',async e=>{const hidden=!e.target.checked;HIDDEN=hidden;const d=await lbPost('lounge-save',{...who(),hidden});if(!d?.ok){HIDDEN=!hidden;tell('That did not save. Try again.')}else tell(hidden?'You are hidden from the regulars.':'You can be seen as a regular.');seatSent='';drawSide()});
   cv.addEventListener('pointerdown',e=>{touch=e.pointerType!=='mouse'});$$('stage').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')overFan(null)});$$('fan').addEventListener('pointerenter',()=>clearTimeout(fanTimer));
   cv.addEventListener('pointermove',e=>{const q=spot(e),f=fanAt(q),h=f?null:q.s;if(e.pointerType==='mouse'){overFan(f);cv.style.cursor='pointer'}if(h!==hover){hover=h;kick()}});cv.addEventListener('click',click);
-  cv.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.startsWith('Arrow')){keys[e.key]=true;if(!e.repeat)move(.07);e.preventDefault();kick()}else if(e.key==='Enter'){useNear();e.preventDefault()}else if(/^[1-5]$/.test(e.key)){emote(EMOTES[e.key-1][0]);e.preventDefault()}});
+  cv.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.startsWith('Arrow')){keys[e.key]=true;if(!e.repeat)move(.07);e.preventDefault();kick()}else if(e.key.toLowerCase()==='t'){setSide(true);setDesk('chat',true);e.preventDefault()}else if(e.key==='Enter'){useNear();e.preventDefault()}else if(/^[1-5]$/.test(e.key)){emote(EMOTES[e.key-1][0]);e.preventDefault()}});
   root.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ring.hidden)showRing(false,true);else if(!$$('hoops').hidden||!$$('juke').hidden||!$$('rooms').hidden||!$$('talk').hidden)show(null);else if(MODE==='locker')openLocker(false)});
   addEventListener('keyup',e=>{keys[e.key]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});document.addEventListener('visibilitychange',wake);
   new ResizeObserver(()=>{if(MODE==='room'&&VIEW==='lounge'){size();kick()}}).observe($$('stage'));
@@ -1850,11 +1936,12 @@ function build(host){
   every(11000,()=>{const q=pickSpot();if(q&&!dog.path.length&&!(dog.love&&performance.now()-dog.love<4000))dog.path=route(dog,{x:q[0],y:q[1]})});
   every(6500,()=>{if(!$$('talk').hidden)return;sully.path=[{x:COUNTER.x+.7+Math.random()*5,y:1.35}];sully.then=()=>{sully.dir=1}})}
   every(500,()=>{if(pup&&Math.hypot(pup.x-me.x,pup.y-me.y)>1.25){const q=[[.75,.2],[-.75,.2],[.2,.75],[.2,-.75]].map(o=>({x:me.x+o[0],y:me.y+o[1]})).find(q=>!blocked(q.x,q.y));if(q)pup.path=route(pup,q)}});
-  every(400,kitchenTick);every(30000,refreshGame);
+  every(400,kitchenTick);every(1000,chatTick);every(30000,refreshGame);
   wear(cleanLook(g_(()=>JSON.parse(store.get('look')||'null')))||looksFor(g_(()=>deviceId())));}
 window.MatchdayLounge={
   open(host){if(!root||!host.contains(root)){me.name=myName();build(host);size()}me.name=myName();load();wake()},
   live(){if(root&&VIEW==='lounge')refreshGame()},
   wake(){if(root){if(MODE==='room')size();wake()}},
+  censor(){if(root)drawChat()},
 };
 })();
