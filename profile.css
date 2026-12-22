@@ -912,3 +912,16 @@ button.profBadge{font:inherit;cursor:pointer}
   .profCard .profPlateText{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px 12px}
   .profCard .profPlateStars{margin-top:0}
 }
+
+/* Player cards (owner, 2026-12-22: "a bit plain", and the team name was cut):
+   team colour, a bigger picture, and the team on a line of its own. */
+.playersGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.playerCard{gap:14px 16px;padding:16px;background:linear-gradient(110deg,color-mix(in srgb,var(--card,#2a3442) 55%,var(--panel)),color-mix(in srgb,var(--card,#2a3442) 14%,var(--panel)) 55%,var(--panel) 80%)}
+.playerCard .profAv.md{--av:76px;padding:4px;border-radius:10px}
+.playerCard .playerWho{gap:5px;justify-items:start}
+.playerCard .playerWho b{max-width:100%;font-size:var(--fs-2xl);line-height:1.15}
+.playerCard .playerWho small{font:var(--fw-semibold) var(--fs-md)/1.2 var(--sans);color:var(--muted);white-space:normal}
+.playerCard .playerNums{gap:22px;padding-top:12px;border-top-color:rgba(255,255,255,.1);font-size:var(--fs-sm);color:var(--muted);align-items:baseline}
+.playerCard .playerNums b{font:var(--fw-bold) var(--fs-2xl)/1 var(--display)}
+/* Search, sort and count share one centre line. */
+.playersTools .lbTabs{margin:0;align-items:center}

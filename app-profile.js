@@ -1370,8 +1370,10 @@ function playersFiltered(){
 }
 function playerCardHTML(p){
   const me=p.pid&&p.pid===myProfileId();
-  return `<button type="button" class="playerCard${me?' me':''}" onclick="openProfile(${esc(JSON.stringify(p.pid))})">${profileAvatarHTML(p,'md')}
-    <span class="playerWho"><b>${esc(p.name)}</b><small>${profileRoleTag(p,'sm')}${esc(p.team||(PROFILE_ROLES[p.role]?'':'Matchday player'))}</small></span>
+  // The card takes the player's team colour, like the profile it opens (1224).
+  const color=p.team&&typeof teamColors==='function'?teamColors(p.team):null;
+  return `<button type="button" class="playerCard${me?' me':''}"${color?` style="--card:${esc(color.bg)}"`:''} onclick="openProfile(${esc(JSON.stringify(p.pid))})">${profileAvatarHTML(p,'md')}
+    <span class="playerWho">${profileRoleTag(p,'sm')}<b>${esc(p.name)}</b><small>${p.team?`${esc(homeShort(p.team))} Fan`:'Matchday player'}</small></span>
     ${profileLevelBadge(p.level)}
     <span class="playerNums"><span><b>${profileRecord(p)}</b> record</span><span><b class="win">${profilePct(p.hits,p.graded)}</b> hit rate</span></span></button>`;
 }
