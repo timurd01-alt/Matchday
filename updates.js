@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224E",
+  "tag": "Fix",
+  "title": "A better profile card in small windows",
+  "items": [
+   "In a smaller window your picture is much bigger, with your name beside it and your level on the right.",
+   "The big line on your card sits under the level box, so the card has no empty side."
+  ]
+ },
+ {
   "date": "Build 1224D",
   "tag": "Update",
   "title": "Help test sign-in",
