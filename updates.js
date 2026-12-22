@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223A",
+  "tag": "Design",
+  "title": "Smaller section headings",
+  "items": [
+   "The numbered section headings on Research, Scorecard and team pages are smaller, with a thinner line."
+  ]
+ },
+ {
   "date": "Build 1222Y",
   "tag": "Speed",
   "title": "A lighter Research page and clearer section dividers",

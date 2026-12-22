@@ -5086,4 +5086,4 @@ nav.srOnly:focus-within a{color:var(--text)}
 /* Phones: one-word names such as Manhattanville reached the kickoff time. */
 @media(max-width:400px){.fixture .tname .teamNameText{font-size:var(--fs-sm)}}
 /* Numbered section dividers: read as a break in the page, not a caption (1222Y). */
-:is(#view-score,#view-news,#view-teams) .rsPartHead{font-size:var(--fs-xl);line-height:1.2;gap:12px;padding-bottom:12px;border-bottom:2px solid var(--line2)}
+:is(#view-score,#view-news,#view-teams) .rsPartHead{font-size:var(--fs-lg);line-height:1.2;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line2)}
