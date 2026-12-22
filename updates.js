@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224D",
+  "tag": "Update",
+  "title": "Help test sign-in",
+  "items": [
+   "The Roadmap now says how to help test signing in with Google before it opens to everyone."
+  ]
+ },
+ {
   "date": "Build 1224C",
   "tag": "Improved",
   "title": "Both players show on Home",
