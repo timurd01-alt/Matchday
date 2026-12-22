@@ -154,6 +154,14 @@ at({shape:'a'.repeat(18),hat:'tophat'},false,false,0,'Cheer');at({shape:'0'.repe
 
 
 class PageTests(unittest.TestCase):
+    def test_seated_fans_bend_and_builds_stay_in_proportion(self):
+        # Sitting is its own pose (lap, knees, bent arms), not a shortened standing one.
+        self.assertIn("sit=p.seat?p.seat.bar?3:p.seat.sofa?2:1:0;", CLIENT)
+        self.assertIn("if(!sit)legs();", CLIENT)
+        self.assertIn("if(sit&&!back)lap();", CLIENT)
+        names = re.findall(r"\['(\w+)','[0-9a]{12}'\]", CLIENT[CLIENT.index("const PRESETS="):][:600])
+        self.assertEqual(names, ["Regular", "Slim", "Athletic", "Buff", "Stocky", "Big", "Tall", "Short"])
+
     def test_the_creator_has_a_cancel_beside_save(self):
         self.assertRegex(CLIENT, r'data-lg="lback">Cancel</button><button[^>]*data-lg="lsave">')
         self.assertIn("$$('lback').addEventListener('click',()=>openLocker(false)", CLIENT)

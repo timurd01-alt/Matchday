@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223P",
+  "tag": "Fix",
+  "title": "Better-looking fans in the Lounge",
+  "items": [
+   "Fans in the Lounge really sit now: on the couch, at the tables and on the bar stools.",
+   "Heads, bodies, arms and legs are in proportion, and the ready-made builds in the locker room are new: Athletic, Buff, Stocky, Big, Tall, Short and Slim."
+  ]
+ },
+ {
   "date": "Build 1223O",
   "tag": "Content",
   "title": "How it works covers the whole site",

@@ -827,12 +827,12 @@ function sprite(p,back,flip,sit,step,e,blink){
  const W1=pick(L.paintc,c1),W2=c2,A1=pick(L.earsc,c1),N1=pick(L.neckc,c1),N2=L.neckc==="trim"?c1:c2,K1=pick(L.backc,c2),K2=K1===c2?c1:c2;
  /* measurements */
  const M=Z.muscle,W=Z.weight,th=(step-1)/8*Math.PI*2,rise=step&&Math.abs(Math.cos(th))<.4?1:0;
- const LL=r(cl(26+Z.legs*2+Z.tall*1.6,11,46)),TL=r(cl(21+Z.tall*.9+Math.max(0,M)*.3,15,28)),HIP=FY-LL-rise,SY=HIP-TL;
- const chest=cl(10+Z.shoulder*.9+M*.75+W*.45,5.5,19),waist=cl(9+W*1.35+M*.15,5,20),hips=cl(8.6+W*.85+M*.1,5,17);
+ const LL=r(cl(30+Z.legs*1.1+Z.tall*1.3,20,43)),TL=r(cl(22+Z.tall*.7+M*.2,17,27)),HIP=FY-LL-rise,SY=HIP-TL;
+ const chest=cl(10+Z.shoulder*.5+M*.45+W*.35+Z.tall*.1,7,15.5),waist=cl(8.8+W*.8+M*.15+Z.tall*.08,6,14.5),hips=cl(8.6+W*.6+M*.12+Z.tall*.08,6,13);
  const mixn=(x,y,t)=>x+(y-x)*cl(t,0,1),half=t=>t<.14?chest*(.66+.34*Math.sqrt(t/.14)):t<.48?mixn(chest,(chest+waist)/2,(t-.1)/.38):t<.76?mixn((chest+waist)/2,waist,(t-.48)/.28):mixn(waist,hips,(t-.76)/.24);
- const AW=cl(5+M*.6+W*.22,3,9.5),AL=r(cl(19+Z.arms*1.3+Z.tall*.6,10,31)),LW=cl(7.4+W*.85+M*.35,4,14);
- const NL=r(2+Z.neck*1.6),NW=cl(3.6+M*.4+W*.2,2,7.5);
- const rx=cl(12*(1+Z.hsize*.11)+Z.hwide*1.1,6,26),HH=r(cl(22*(1+Z.hsize*.11)+Z.hlong*1.5,11,42)),k=rx/12,chin=SY-NL-1,top=chin-HH+1,mid=top+HH/2,fs=back?0:Math.max(1,r(rx*.1));
+ const AW=cl(5+M*.32+W*.18,3.6,7.6),AL=r(cl(22+Z.arms*.8+Z.tall*.75,16,31)),LW=cl(7.4+W*.5+M*.25,5.4,11);
+ const NL=r(cl(2+Z.neck*.7,-1,6)),NW=cl(3.7+M*.25+W*.18,2.8,6);
+ const rx=cl(11*(1+Z.hsize*.04)+Z.hwide*.5,8,15.5),HH=r(cl(20*(1+Z.hsize*.04)+Z.hlong*.7,15,28)),k=rx/12,chin=SY-NL-1,top=chin-HH+1,mid=top+HH/2,fs=back?0:Math.max(1,r(rx*.1));
  const nyOf=y=>(y-top+.5)/HH*2-1,se=n=>Math.pow(Math.max(0,1-Math.pow(Math.min(1,Math.abs(n)),2.4)),1/2.4),chinW=cl(.52+Z.jaw*.085,.12,.98);
  const skull=y=>{const n=nyOf(y);if(n<-1||n>1)return 0;if(n<0)return rx*se(n);let f=1-(1-chinW)*Math.pow(n,2.7+Z.jaw*.25)+Math.max(0,Z.jaw)*.03*Math.sin(n*Math.PI);if(n>.84)f*=1-Math.pow((n-.84)/.16,2)*.24;return rx*f};
  const ew=cl(3+r(Z.eyes*.45),1,6),eh=cl(4+r(Z.eyes*.55),1,8),ey=r(top+HH*(.55-Z.eyey*.028)),gap=cl(rx*(.4+Z.gap*.045),ew/2+.9,Math.max(ew/2+.9,rx-ew/2-1.5));
@@ -858,19 +858,41 @@ function sprite(p,back,flip,sit,step,e,blink){
   if(t==="slides"){box(x0,y+1,w,2,(i)=>i>w-3?sh(sk,.08):sk);box(x0+1,y,w-3,2,F);box(x0-1,y+3,w+1,1,sh(F,-.35));return}
   box(x0,y,w-(toe?1:0),1,F);box(x0,y+1,w,2,(i,j)=>tone4(F,(w/2-i)/w*1.1));
   if(t==="sneakers"){box(x0,y+3,w+(toe?1:0),1,"#cfcabc");if(!back){box(r(x)-1,y+1,3,1,sh(c1,0));P(x0+w-1,y+2,"#ffffff")}}else if(t==="hightops")box(x0,y+2,w+(toe?1:0),2,(i,j)=>j?"#cfcabc":"#f4f6ee");else{box(x0,y+3,w,1,sh(F,-.55));if(t==="western")box(x0+3,y+3,2,1,null)}};
- const leg=(s,fwd,lift,far)=>{const x0=C+s*leg0*(step?.72:1),fx=x0+fwd*7,fy=sit?HIP+7:FY-4+r((back?-2:2)*fwd)-r(5*lift),n=fy-HIP;
+ const leg=(s,fwd,lift,far)=>{const x0=C+s*leg0*(step?.72:1),fx=x0+fwd*7,fy=FY-4+r((back?-2:2)*fwd)-r(5*lift),n=fy-HIP;
   for(let j=0;j<n;j++){const q=j/n,x=x0+(fx-x0)*q+lift*3.4*Math.sin(q*Math.PI),cloth=q<LEND,h=LW/2*(1-.2*q)*(cloth?1:.82)+(cloth&&LEND<1?.7+q*1.6:0);
-   const K=cloth?G1:!sit&&q>.8&&(L.shoes==="sneakers"||L.shoes==="hightops")?"#eceae2":sk;
+   const K=cloth?G1:q>.8&&(L.shoes==="sneakers"||L.shoes==="hightops")?"#eceae2":sk;
    span(HIP+j,h,(dx,u)=>L.legs==="track"&&Math.abs(u-s*.62)<.2?G2:cloth&&LEND<1&&q>LEND-.07?G2:L.legs==="slacks"&&Math.abs(dx)<.6?sh(K,.1):L.legs==="jeans"&&q>.96?sh(K,.25):K,x,far?-.22:0)}
   shoe(fx,fy,far)};
- const legs=()=>{if(sit&&back)return;for(let j=0;j<4;j++)span(HIP+j,hips,G1);
-  if(step&&!sit){const ln=(s,t,far)=>leg(s,Math.cos(t),Math.max(0,-Math.sin(t)),far);const A=()=>ln(1,th+Math.PI,true),B=()=>ln(-1,th,false);if(back){B();A()}else{A();B()}}else{leg(1,0,0,true);leg(-1,0,0,false);if(!sit)for(let j=4;j<LL-4;j++){const x=r(C)-(j%1);if(leg0-LW/2<1)P(x,HIP+j,sh(j/LL<LEND?G1:sk,-.42))}}
-  if(L.legs==="skirt"){const n=sit?6:r(LL*.42);for(let j=0;j<n;j++)span(HIP+j,hips+1+j*.42,(dx)=>j>n-3?G2:((r(dx)%4)+4)%4===0?sh(G1,-.22):G1)}};
+ const legs=()=>{for(let j=0;j<4;j++)span(HIP+j,hips,G1);
+  if(step){const ln=(s,t,far)=>leg(s,Math.cos(t),Math.max(0,-Math.sin(t)),far);const A=()=>ln(1,th+Math.PI,true),B=()=>ln(-1,th,false);if(back){B();A()}else{A();B()}}else{leg(1,0,0,true);leg(-1,0,0,false);for(let j=4;j<LL-4;j++){const x=r(C)-(j%1);if(leg0-LW/2<1)P(x,HIP+j,sh(j/LL<LEND?G1:sk,-.42))}}
+  if(L.legs==="skirt"){const n=r(LL*.42);for(let j=0;j<n;j++)span(HIP+j,hips+1+j*.42,(dx)=>j>n-3?G2:((r(dx)%4)+4)%4===0?sh(G1,-.22):G1)}};
+ /* Sitting: thighs reach the way the fan faces, shins drop from the knee to the
+    floor (or hang, on a bar stool) and the arms bend into the lap. sit is 1 on a
+    chair, 2 on the couch, 3 at the bar; SEATED is how far the floor is below the hip. */
+ const SEATED=[0,18,17,27][sit||0],fwdY=back?-.42:.42;
+ // A bent round limb: each cell takes its shade from the nearest point of the line.
+ const tube=(pts,hw,col,o=0,rim)=>{const seg=[];let len=0;for(let i=1;i<pts.length;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i],n=Math.max(.01,Math.hypot(x1-x0,y1-y0));seg.push([x0,y0,x1-x0,y1-y0,n,len]);len+=n}
+  const m=LW+4,xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);
+  for(let y=r(Math.min(...ys)-m);y<=Math.max(...ys)+m;y++)for(let x=r(Math.min(...xs)-m);x<=Math.max(...xs)+m;x++){let d=1e9,q=0,dx=0,dy=0;
+   for(const[x0,y0,vx,vy,n,l]of seg){const t=cl(((x+.5-x0)*vx+(y+.5-y0)*vy)/n/n,0,1),ex=x+.5-x0-vx*t,ey=y+.5-y0-vy*t,e=Math.hypot(ex,ey);if(e<d){d=e;q=(l+t*n)/len;dx=ex;dy=ey}}
+   const h=hw(q);if(d<=h){const k=col(q,dx/h,dy/h);if(k)P(x,y,tone4(k,-(dx*.5+dy*.75)/h+o))}else if(rim&&d<=h+1&&at(x,y))P(x,y,sh(at(x,y),-.45))}};
+ const lapO=Math.min(leg0,hips*.62)*.86,TH=cl(LL*.46,7,17);
+ const knee=s=>[C+s*lapO+TH*.84,HIP-1-(back?-1:1)*s*lapO*.42+TH*fwdY];
+ const satLeg=(s,far)=>{const x0=C+s*lapO,y0=HIP-1-(back?-1:1)*s*lapO*.42,[kx,ky]=knee(s),n=Math.max(4,Math.min(LL*.5,SEATED-4)),fy=ky+n,end=L.legs==="skirt"?.4:LEND;
+  // From behind, the shins are under the table or the bar.
+  if(back){tube([[x0,y0],[mixn(x0,kx,.72),mixn(y0,ky,.72)]],()=>LW/2,()=>end>.3?G1:sk,far?-.3:0,!far);return}
+  tube([[x0,y0],[kx,ky],[kx+1,fy]],q=>q<end?LW/2*(1.06-.24*q)+(end<1?.5+q:0):LW/2*(1-.3*q),(q,u)=>{const cloth=q<end;return L.legs==="track"&&Math.abs(u-.5)<.2?G2:cloth&&end<1&&q>end-.05?G2:cloth?(L.legs==="jeans"&&q>.95?sh(G1,.25):G1):q>.84&&(L.shoes==="sneakers"||L.shoes==="hightops")?"#eceae2":sk},far?-.3:0,!far);
+  shoe(kx+1,fy,far)};
+ const lap=()=>{const far=back?-1:1;satLeg(far,true);if(L.legs==="skirt"){const[ax,ay]=knee(-1),[bx,by1]=knee(1);tube([[C,HIP-1],[(ax+bx)/2-1,(ay+by1)/2]],()=>lapO+LW/2-.5,(q)=>q>.93?G2:(r(q*14)%4)===0?sh(G1,-.2):G1)}satLeg(-far,false);
+  if(back)for(let j=0;j<5;j++)span(HIP-1+j,hips+1.4-j*j*.12,G1)};
+ // Shoulder, elbow, then the hand on the thigh.
+ const satArm=(s,part)=>{const x0=armX(s,5),y0=SY+3+AW/2,n=AL*.5,ex=x0+s*(back?.4:1.2),ey=y0+n-AW/2,[kx,ky]=knee(s),hx=back?ex+AL*.34:mixn(C+s*lapO,kx,.62),hy=back?ey-AL*.12:mixn(HIP,ky,.62)-LW/2-.5;
+  tube(part?[[x0,y0],[ex,ey]]:[[x0,y0],[ex,ey],[hx,hy]],q=>AW/2*(q>.86&&!part?1.02:1-.12*q),(q)=>{const v=part?q*.5:q;return v<SLV?cuff(v,r(y0+v*AL),r(x0)):v>.84?sh(sk,.06):sk},0,true)};
  /* the top */
  const torso=()=>{
   for(let j=0;j<TL+(kit==="tux"?0:1);j++){const t=Math.min(.999,j/TL),h=half(t),y=SY+j;if(kit==="tank"){span(y,h,sk);span(y,j<7?Math.min(h,chest*(.5+.02*j)):Math.min(h,chest*(.62+(j-7)*.09)),B1)}
    else span(y,h,(dx,u)=>{
-    if(kit==="stripe"&&j>=TL*.34&&j<TL*.56)return j<TL*.38||j>=TL*.52?sh(B2,-.12):B2;
+    if(kit==="stripe"&&!back&&j>=TL*.34&&j<TL*.56)return j<TL*.38||j>=TL*.52?sh(B2,-.12):B2;
     if(kit==="hoops"&&j>3&&(j-4)%6<3)return B2;
     if(kit==="sash"&&!back&&Math.abs(dx-(j-TL*.5)*.8)<3)return B2;if(kit==="sash"&&back&&Math.abs(dx+(j-TL*.5)*.8)<3)return B2;
     if(kit==="flannel")return plaid(dx+50,j,B1);
@@ -1007,12 +1029,12 @@ function sprite(p,back,flip,sit,step,e,blink){
  const both=e==="Cheer"||e==="Wave"||e==="Shoot",one=e==="High five"||e==="Raise a glass"||p.tray,sw=step?Math.cos(th):0,far=back?-1:1,sx=Math.max(chest+3,(chin>SY-AL*.6?rx+2.5*k:0))+AW/2;
  if(L.back==="wings")wings();if(L.back==="cape"&&!back)cape();
  if(!both&&!one&&e!=="Groan"&&step)down(far,back?-sw:sw,false);
- legs();
+ if(!sit)legs();else if(back){lap();if(!both&&!one&&e!=="Groan")satArm(-1,false)}
  if(long&&!back)for(let y=r(mid);y<chin+HH*(L.style==="long"?.4:.28);y++)span(y,rx*.96,sh(hr,-.3));
  for(let y=Math.min(chin-3,SY-1);y<SY+3;y++)span(y,NW,sh(sk,y<chin+3?-.34:-.18));
  if(M>1&&!["hoodie","tux"].includes(kit))for(let i=1;i<=Math.min(4,M);i++)span(SY-i,chest*.72-i*1.5,kit==="tank"?sk:B1);
- torso();digits();if(!back&&L.back==="pack")pack();
- if(!both&&e!=="Groan"){if(one)down(-1,0,true);else if(step)down(-far,back?sw:-sw,true);else{down(-1,0,true);down(1,0,true)}}
+ torso();digits();if(!back&&L.back==="pack")pack();if(sit&&!back)lap();
+ if(!both&&e!=="Groan"){if(sit){satArm(-1,back);if(!one)satArm(1,false)}else if(one)down(-1,0,true);else if(step)down(-far,back?sw:-sw,true);else{down(-1,0,true);down(1,0,true)}}
  if(back&&L.back==="cape")cape();if(back&&L.back==="pack")pack();
  if(L.neck!=="scarf")neckwear();
  head();if(L.neck==="scarf")neckwear();
@@ -1037,7 +1059,7 @@ function framed(cv,c,X0,Y0,X1,Y1){const n=cv.width,s=Math.max(1,Math.floor(n/Mat
 // How far someone has walked, in tiles. Steps follow it, so feet never slide.
 function gait(p){const d=p.gx==null?0:Math.hypot(p.x-p.gx,p.y-p.gy);if(d<.6)p.gait=(p.gait||0)+d;p.gx=p.x;p.gy=p.y;return p.gait||0}
 function person(g,p,now){
- const[sx,sy]=iso(p.x,p.y),going=p.path.length||p.keyed,back=p.dir>1,flip=p.dir===1||p.dir===2,sit=!!p.seat;
+ const[sx,sy]=iso(p.x,p.y),going=p.path.length||p.keyed,back=p.dir>1,flip=p.dir===1||p.dir===2,sit=p.seat?p.seat.bar?3:p.seat.sofa?2:1:0;
  const e=p.em&&now-p.em.t>=0&&now-p.em.t<1700?p.em.k:"",k=e?(now-p.em.t)/1700:0;
  const lift=sit?(p.seat.bar?15:p.seat.sofa?6:7):0,hop=e==="Cheer"&&!calm?Math.abs(Math.sin(k*9.4))*8:0,step=going&&!sit?1+(gait(p)*8/1.35|0)%8:0;gait(p);
  if(!(sit&&p.seat.sofa)){g.fillStyle="#0006";g.beginPath();g.ellipse(sx,sy,14,7,0,0,7);g.fill()}
@@ -1241,7 +1263,7 @@ const SLIDERS={
  eyes:[['eyes','Eye size','Small','Big'],['gap','Eye spacing','Close','Apart'],['eyey','Eye position','Low','High'],['brow','Eyebrows','Thin','Thick']],
  mouth:[['mouth','Mouth size','Small','Wide'],['nose','Nose size','Small','Big']]};
 // Body and head together, in slider order; the face keeps its own settings.
-const PRESETS=[['Regular','555555555555'],['Slim','631456545355'],['Buff','6a6955455845'],['Big','56a655685a45'],['Tall','a54579546575'],['Short','156543664645'],['Bobblehead','433344a86656'],['Pinhead','7a7965055644']];
+const PRESETS=[['Regular','555555555555'],['Slim','534455455455'],['Athletic','676755555555'],['Buff','695855565555'],['Stocky','367644566655'],['Big','669655566755'],['Tall','945566455555'],['Short','254544555555']];
 let TRY=null,TAB='body',TURN=0,SAVING=false;
 const picOf=(look,back=false,em='')=>sprite({...me,look,seat:null},back,false,false,0,em,false);
 function paintBig(){
