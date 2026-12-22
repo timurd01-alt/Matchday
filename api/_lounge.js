@@ -70,7 +70,8 @@ export const SEAT_RE = /^(t[1-4]:[0-5]|couch:[0-2]|bar:[0-4])$/;
 // The rooms: "" is the Matchday bar, the rest are the conferences. Keep in step
 // with LEAGUES in app-lounge.js; test_lounge.py compares the two.
 export const ROOMS = new Set(["", "SEC", "BIG TEN", "BIG 12", "ACC", "PAC-12", "BIG EAST", "AMERICAN", "MOUNTAIN WEST", "SUN BELT", "MAC", "CUSA", "A-10", "AMERICA EAST", "ASUN", "BIG SKY", "BIG SOUTH", "BIG WEST", "CAA", "HORIZON", "IVY LEAGUE", "MAAC", "MEAC", "MVC", "NEC", "OVC", "PATRIOT", "SOCON", "SOUTHLAND", "SUMMIT", "SWAC", "UAC", "WCC"]);
-export const REGULAR_DAYS = 14, REGULARS_MAX = 200;
+// A page in the room says so once a minute, so two missed calls means gone.
+export const HERE_MS = 150000, REGULARS_MAX = 200;
 
 export async function ensureLoungeSchema(db) {
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS lounge_look VARCHAR(80)");
@@ -139,22 +140,32 @@ export function lookLocked(look, worn, stats) {
   return null;
 }
 
-// Who has sat down lately. A private profile or one that turned this off is
-// never listed, and the time is given as a day, not a moment.
+// Who is in the rooms right now: everyone who pressed Join Lounge and has not
+// left. A private profile or one that turned this off is never listed.
+export async function loungeHere(db, ownerId, body, now = Date.now()) {
+  if (body?.left === true) {
+    await db.query("UPDATE profiles SET lounge_at=NULL, lounge_seat=NULL WHERE owner_id=$1", [ownerId]);
+    return { status: 200, payload: { ok: true } };
+  }
+  const seat = String(body?.seat ?? ""), room = String(body?.room ?? "");
+  if (seat && !SEAT_RE.test(seat)) return { status: 400, payload: { ok: false, field: "seat", error: "Pick a seat in the room." } };
+  if (!ROOMS.has(room)) return { status: 400, payload: { ok: false, field: "room", error: "Pick a room from the list." } };
+  await db.query("UPDATE profiles SET lounge_seat=$2, lounge_at=$3, lounge_room=$4 WHERE owner_id=$1", [ownerId, seat || null, now, room]);
+  return { status: 200, payload: { ok: true } };
+}
 export async function loungeRegulars(db, handleOf, now = Date.now()) {
   const rows = (await db.query(
     `SELECT p.public_id, p.display_name, p.handle, a.handle AS account_handle, p.favorite_team,
-            p.lounge_look, p.lounge_seat, p.lounge_room, p.lounge_at
+            p.lounge_look, p.lounge_seat, p.lounge_room
      FROM profiles p LEFT JOIN accounts a ON a.owner_key = p.owner_id
-     WHERE p.lounge_at > $1 AND p.lounge_seat IS NOT NULL AND NOT p.is_private AND NOT p.lounge_hidden
-     ORDER BY p.lounge_at DESC LIMIT ${REGULARS_MAX}`, [now - REGULAR_DAYS * 86400000]
+     WHERE p.lounge_at > $1 AND NOT p.is_private AND NOT p.lounge_hidden
+     ORDER BY p.lounge_at DESC LIMIT ${REGULARS_MAX}`, [now - HERE_MS]
   )).rows;
   return {
     ok: true,
     regulars: rows.filter(row => PUBLIC_ID_RE.test(row.public_id)).map(row => ({
       pid: row.public_id, name: shownName(row, handleOf(row.account_handle || row.handle)),
-      team: row.favorite_team || null, look: unpackLook(row.lounge_look), seat: row.lounge_seat, room: ROOMS.has(row.lounge_room) ? row.lounge_room : "",
-      day: new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(Number(row.lounge_at))),
+      team: row.favorite_team || null, look: unpackLook(row.lounge_look), seat: row.lounge_seat || "", room: ROOMS.has(row.lounge_room) ? row.lounge_room : "",
     })),
   };
 }
