@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223Z",
+  "tag": "Improved",
+  "title": "Memorabilia in the Lounge rooms",
+  "items": [
+   "The grills, stoves, fruit crates, hay and firewood are gone from the conference rooms.",
+   "In their place: a rivalry axe and jug, a painted cannon, a victory bell, a sousaphone, cut-down nets, an old signed court and a hand-turned scoreboard.",
+   "Shelves of helmets, framed jerseys and lockers use the colors of the schools in the room."
+  ]
+ },
+ {
   "date": "Build 1223Y",
   "tag": "Improved",
   "title": "Research, one topic at a time",

@@ -283,6 +283,13 @@ class PageTests(unittest.TestCase):
             self.assertIn(side, keys("SIDES"))
             self.assertIn(pot, keys("POTS") | {"fern"})
 
+    def test_rooms_show_memorabilia_not_cooking(self):
+        # Owner, 2026-12-22: no fire grill in the bar; show the region through
+        # design, decorations and memorabilia.
+        block = CLIENT[CLIENT.index("const CORNERS={"):CLIENT.index("const POTS={")]
+        for gone in ("smoker", "stove", "boil", "chile", "oven", "popcorn", "juice", "lobster", "hay", "logs", "crates", "pots"):
+            self.assertNotRegex(block, r"(?m)^ %s[:(]" % gone)
+
     def test_every_room_has_its_own_inside(self):
         block = CLIENT[CLIENT.index("const INSIDE={"):CLIENT.index("const inside=")]
         rows = re.findall(r"'([^']*)':room_\((\d),([^)]*)\)", block)
