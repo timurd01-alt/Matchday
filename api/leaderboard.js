@@ -30,6 +30,7 @@ import {
   conferenceMap, fanbasesFor,
 } from "./_debates.js";
 import { checkText } from "./_names.js";
+import { SEAT_RE, cleanLook, packLook, unpackLook, lookLocked, loungeRegulars, loungeMe } from "./_lounge.js";
 
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
 const MATCH_RE = /^[A-Za-z0-9:_-]{1,100}$/;
@@ -1330,6 +1331,39 @@ async function viewProfile(db, pid) {
   return { status: 200, payload: { ok: true, profile: publicProfile(row, collegeHandle(row.account_handle || row.handle), stats, await pictureRow(db, pid)) } };
 }
 
+// The Lounge (Build 1222A). Opening it reads; only sitting down, saving a look
+// or changing the setting writes.
+async function loungeMine(db, body) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const profile = await ensureProfile(db, owner.ownerId, owner.handle);
+  const stats = await profileStats(db, profile, await cfpForProfiles());
+  return { status: 200, payload: { ok: true, ...loungeMe(profile, stats) } };
+}
+async function loungeSave(db, body) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const profile = await ensureProfile(db, owner.ownerId, owner.handle);
+  if (body?.look !== undefined) {
+    const look = cleanLook(body.look);
+    if (!look) return { status: 400, payload: { ok: false, field: "look", error: "Pick your look from the lists." } };
+    const stats = await profileStats(db, profile, await cfpForProfiles());
+    const locked = lookLocked(look, unpackLook(profile.lounge_look), stats);
+    if (locked) return { status: 403, payload: { ok: false, ...locked } };
+    profile.lounge_look = packLook(look);
+    await db.query("UPDATE profiles SET lounge_look=$2 WHERE owner_id=$1", [owner.ownerId, profile.lounge_look]);
+  }
+  if (typeof body?.hidden === "boolean") {
+    profile.lounge_hidden = body.hidden;
+    await db.query("UPDATE profiles SET lounge_hidden=$2 WHERE owner_id=$1", [owner.ownerId, body.hidden]);
+  }
+  if (body?.seat !== undefined) {
+    if (!SEAT_RE.test(String(body.seat))) return { status: 400, payload: { ok: false, field: "seat", error: "Pick a seat in the room." } };
+    await db.query("UPDATE profiles SET lounge_seat=$2, lounge_at=$3 WHERE owner_id=$1", [owner.ownerId, String(body.seat), Date.now()]);
+  }
+  return { status: 200, payload: { ok: true, look: unpackLook(profile.lounge_look), hidden: !!profile.lounge_hidden } };
+}
+
 // Community: everyone who has played or named themselves, busiest first.
 async function players(db) {
   const rows = await db.query(
@@ -1366,7 +1400,7 @@ async function players(db) {
 }
 
 // POST actions that only read the caller's own data (see the rate limits).
-export const OWN_READS = new Set(["profile-mine", "session", "bracket-mine", "debate-topic", "debate-queue", "debate-mine"]);
+export const OWN_READS = new Set(["profile-mine", "session", "bracket-mine", "debate-topic", "debate-queue", "debate-mine", "lounge-mine"]);
 
 export default async function handler(req, res) {
   setHeaders(req, res);
@@ -1439,6 +1473,12 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
       return res.status(200).json(await bracketBoard(db));
     }
+    if (action === "lounge" && req.method === "GET") {
+      // Public names and looks, edge-cached like the players list.
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
+      return res.status(200).json(await loungeRegulars(db, collegeHandle));
+    }
     if ((action === "profile" || action === "players") && req.method === "GET") {
       // Public, credential-free and edge-cached like the board.
       res.setHeader("Access-Control-Allow-Origin", "*");
@@ -1496,6 +1536,8 @@ export default async function handler(req, res) {
       : action === "delete-account" && req.method === "POST" ? await removeAccount(db, body)
       : action === "profile-mine" && req.method === "POST" ? await ownProfile(db, body)
       : action === "profile-save" && req.method === "POST" ? await editProfile(db, body)
+      : action === "lounge-mine" && req.method === "POST" ? await loungeMine(db, body)
+      : action === "lounge-save" && req.method === "POST" ? await loungeSave(db, body)
       : action === "recovery-create" && req.method === "POST" ? await makeRecoveryCode(db, body)
       : action === "recovery-redeem" && req.method === "POST" ? await redeemRecoveryCode(db, body, req)
       : action === "picture-upload" && req.method === "POST" ? await uploadPicture(db, body, req)

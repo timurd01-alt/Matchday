@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222A",
+  "tag": "New",
+  "title": "The Lounge is open",
+  "items": [
+   "Community has a new tab: a sports bar you can walk around, with the next big game and the model's pick on the big screen.",
+   "Sit at a table to answer a debate from Talk in one tap. The bar has the Pick 'Em leaders.",
+   "Dress your fan in the locker room. More hats, jerseys, extras and pups open as you level up.",
+   "The fans in the seats are real players who visited in the last two weeks. You can turn yourself off."
+  ]
+ },
+ {
   "date": "Build 1222S882",
   "tag": "Data",
   "title": "Engine publication refreshed",

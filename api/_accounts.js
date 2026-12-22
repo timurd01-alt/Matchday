@@ -16,6 +16,7 @@ import crypto from "node:crypto";
 import { Client } from "pg";
 import { ensureProfileSchema } from "./_profiles.js";
 import { ensureDebateSchema, eraseDebateOwner, moveDebateOwner } from "./_debates.js";
+import { ensureLoungeSchema } from "./_lounge.js";
 import { CHALLENGE_RE, verifierMatches, isLocalDevOrigin, newRecoveryCode, normalizeRecoveryCode, recoveryHash } from "./_signin.js";
 
 export const PUBLIC_SITE_ORIGIN = process.env.PUBLIC_SITE_ORIGIN || "https://matchdayterminal.com";
@@ -292,6 +293,8 @@ export async function ensureSchema(db) {
       await ensureProfileSchema(db);
       // Talk (Build 1217Q): see _debates.js.
       await ensureDebateSchema(db);
+      // The Lounge (Build 1222A): columns on the profile row, see _lounge.js.
+      await ensureLoungeSchema(db);
     })().catch(error => { schemaPromise = null; throw error; });
   }
   return schemaPromise;

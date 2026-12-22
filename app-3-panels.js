@@ -1024,6 +1024,7 @@ const PAGE_TAGS={
   results:()=>'Final scores',
   bracket:()=>'Playoff projection',
   talk:()=>'Debates in one tap',
+  lounge:()=>'Take a seat',
   community:()=>'Picks & polls',
   players:()=>'Every player',
   profile:()=>PROFILE_PID?'Player':'Yours',
@@ -1058,7 +1059,23 @@ function viewIsReusable(v){
   return !!(stamp&&host&&host.firstChild&&stamp.epoch===VIEW_EPOCH&&stamp.data===DATA&&stamp.lang===LANG&&stamp.sport===DATA_FILE&&Date.now()-stamp.at<(VIEW_REUSE_MS[v]||VIEW_REUSE_DEFAULT_MS));
 }
 function renderViewChrome(){renderWelcome();highlightFavoriteRows();applyStaticI18n();tagPageHead()}
-const VIEW_RENDERERS={home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),pending:()=>renderPending(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),talk:()=>window.renderTalk?.(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile()};
+const VIEW_RENDERERS={home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),pending:()=>renderPending(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),talk:()=>window.renderTalk?.(),lounge:()=>renderLounge(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile()};
+// The Lounge is a page of its own weight, so its script and styles are fetched
+// on the first visit and never by any other page. Its picture stops drawing
+// when it leaves the screen; setView() wakes it again.
+let LOUNGE_LOADING=false;
+function renderLounge(){
+  const host=document.getElementById('view-lounge');if(!host)return;
+  if(window.MatchdayLounge)return window.MatchdayLounge.open(host);
+  if(LOUNGE_LOADING)return;LOUNGE_LOADING=true;
+  host.innerHTML='<div class="empty">Loading…</div>';
+  const css=document.createElement('link'),js=document.createElement('script');
+  css.rel='stylesheet';css.href=matchdayAsset('lounge.css');js.src=matchdayAsset('app-lounge.js');
+  const ready=file=>new Promise((ok,no)=>{file.onload=ok;file.onerror=no;document.head.appendChild(file)});
+  Promise.all([ready(css),ready(js)]).then(()=>{if(VIEW==='lounge')window.MatchdayLounge.open(host);else delete VIEW_STAMPS.lounge})
+    .catch(()=>{css.remove();js.remove();host.innerHTML='<div class="empty">The Lounge could not load.<br><button type="button" class="gamesTextLink" onclick="renderLounge()">Try again</button></div>'})
+    .finally(()=>{LOUNGE_LOADING=false});
+}
 function stampView(v){const stamp={epoch:VIEW_EPOCH,data:DATA,lang:LANG,sport:DATA_FILE,at:Date.now()};VIEW_STAMPS[v]=stamp;
   // renderGroups() builds Rankings and Conference standings together (it moves
   // the conference tables into #view-standings), so either visit builds both.
@@ -1162,6 +1179,7 @@ function setView(v,options={}){VIEW=safeView(v);v=VIEW;try{document.title=viewDo
   // A new view opens at its top. The scroll position used to carry over from
   // the previous view, so the CFP bracket opened scrolled to the bottom.
   const scroller=document.querySelector('.content');if(scroller)scroller.scrollTop=0;try{window.scrollTo(0,0)}catch(e){}
+  if(v==='lounge')window.MatchdayLounge?.wake();
   if(VIEW_PARK_DISPLAY!=='none')afterPaint(checkParkedViewsCollapse);}
 // There is no entrance motion on a switch. The fade and staggered card rise
 // cost 370-600ms on every return to Games or Results -- each card's

@@ -73,8 +73,8 @@ export function unlockKeys(frame, backdrop) {
   return [m ? `glow:${m[1]}` : `frame:${f}`, `backdrop:${backdrop || "terminal"}`];
 }
 // The reason an item is still locked for these stats, or null when it is open.
-export function lockedReason(key, stats) {
-  const rule = UNLOCKS[key];
+export function lockedReason(key, stats, rules = UNLOCKS) {
+  const rule = rules[key];
   if (!rule) return null;
   const level = Number(stats?.level?.level) || 0;
   const graded = Number(stats?.graded) || 0, hits = Number(stats?.hits) || 0;
