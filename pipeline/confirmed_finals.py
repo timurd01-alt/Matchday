@@ -248,7 +248,10 @@ def refresh(sport, data, now):
         if type(ledger.get(name, {}).get("remaining")) is not int:
             print(f"{sport}: missing quota receipt, keeping published results")
             return 0
-        provider_quota.check(name)
+        # Tier 1, as the /games read below is (provider_adapters.ENDPOINT_TIERS).
+        # Untiered, this counted as background data and the day's allowance
+        # refused final scores (2026-12-21). The reserve still applies.
+        provider_quota.check(name, tier=1)
     if sport == "ncaam":
         adapter = CollegeBasketballDataAdapter(key, today=now.date())
         params = {"season": adapter.season,
@@ -286,7 +289,7 @@ def main():
         try:
             changed = refresh(sport, data, now)
         except Exception as exc:
-            print(f"::warning::{sport}: {type(exc).__name__}, keeping existing results")
+            print(f"::warning::{sport}: {type(exc).__name__}: {str(exc)[:200] if isinstance(exc, provider_quota.QuotaExceededError) else ""}, keeping existing results")
             changed = 0
         print(f"{sport}: {changed} confirmed finals added")
         if sport == "ncaaf":

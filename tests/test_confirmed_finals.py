@@ -50,6 +50,16 @@ class FinalTests(unittest.TestCase):
             self.assertFalse(finals.pending(self.game, self.now))
             get.assert_not_called()
 
+    def test_finals_are_checked_at_the_priority_of_the_games_read(self):
+        ledger = {"cfbd": {"remaining": 132}, "cbbd": {"remaining": 132}}
+        with patch.dict("os.environ", {"CBBD_KEY": "fake"}), patch.object(
+                finals.provider_quota, "_load_state", return_value=ledger), patch.object(
+                finals.provider_quota, "check") as check, patch.object(
+                finals.CollegeBasketballDataAdapter, "_get", return_value=[]):
+            finals.refresh("ncaam", {"matches": [self.game]}, self.now)
+        self.assertEqual([(c.args, c.kwargs) for c in check.call_args_list],
+                         [(("cfbd",), {"tier": 1}), (("cbbd",), {"tier": 1})])
+
     def test_upcoming_games_are_added_once_from_the_same_read(self):
         data = {"matches": [dict(self.game, home={"name": "A", "record": "5-2"})]}
         rows = [dict(id=20, status="scheduled", homeTeam="A", awayTeam="C", startDate="2026-12-16T00:00:00.000Z",

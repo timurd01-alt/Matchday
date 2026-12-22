@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1222E",
+  "tag": "Fix",
+  "title": "Scores and schedules come first",
+  "items": [
+   "Final scores and new games are no longer held back by the daily limit on background data."
+  ]
+ },
+ {
   "date": "Build 1222D",
   "tag": "New",
   "title": "Live scores for games in play",
