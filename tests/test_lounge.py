@@ -164,6 +164,10 @@ class PageTests(unittest.TestCase):
         # A regular may not be here right now, so the card says when they last were.
         self.assertIn("fact('Last here',dayName(f.day)", CLIENT)
 
+    def test_the_wall_flies_every_team_in_the_conference(self):
+        self.assertIn("const T=wallTeams()", CLIENT)
+        self.assertIn("LEAGUE_OF.get(String(r.conference||'').toLowerCase())===ROOM.name", CLIENT)
+
     def test_nothing_hangs_from_a_ceiling_the_room_does_not_have(self):
         self.assertNotIn("function lamp(", CLIENT)
 

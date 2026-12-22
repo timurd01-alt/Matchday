@@ -268,9 +268,11 @@ function still(g){
  onRight(g,8.7,150,g=>{g.save();const sign=(ROOM.name||"MATCHDAY")+" LOUNGE";g.shadowColor=ROOM.glow;g.shadowBlur=16;fit(g,sign,103,24,204,31,ROOM.core,"center");fit(g,sign,103,24,204,31,ROOM.glow,"center");g.restore()});
  // leaders board
  onLeft(g,4.5,140,g=>{rr(g,0,0,112,92,3,"#5d3c25");rr(g,4,4,104,84,2,"#0c1118");txt(g,"PICK 'EM LEADERS",56,19,D(14),"#b4d62c","center");if(!LEADERS.length)txt(g,"Season starts here",56,54,S(10),"#94a0b0","center");LEADERS.slice(0,4).forEach((r,i)=>{let n=r.name;g.font=S(10);while(n.length>3&&g.measureText(n).width>66)n=n.slice(0,-1);txt(g,n,10,36+i*15,S(10),"#e7edf4");txt(g,String(r.points),102,36+i*15,M(10),"#2bb366","right")})});
- // pennants
- PENNANTS.forEach((t,i)=>{const c=teamCols(t)||HOUSE;onLeft(g,9.1-(i%2)*2.25,142-(i>>1)*36,g=>{g.beginPath();g.moveTo(0,0);g.lineTo(68,5);g.lineTo(68,23);g.lineTo(0,28);g.closePath();g.fillStyle=c[0];g.fill();g.fillStyle=c[1];g.fillRect(0,0,4,28);
-  let n=school(t).toUpperCase();g.font=D(9);if(g.measureText(n).width>56)n=teamColors(t)?.abbr||n;fit(g,n,36,18,56,14,c[1],"center")})});
+ // flags: they fill the wall between the hoop and the leaders board
+ {const T=wallTeams(),cols=T.length>12?4:T.length>8?3:2,rows=Math.ceil(T.length/cols)||1,gap=3,fw=(146-gap*(cols-1))/cols,fh=Math.min(28,(80-gap*(rows-1))/rows);
+  onLeft(g,9.2,157,g=>T.forEach((t,i)=>{const c=flagCols(t),r=i/cols|0,left=T.length-r*cols,x=(i%cols)*(fw+gap)+(left<cols?(cols-left)*(fw+gap)/2:0),y=r*(fh+gap);
+   poly(g,[[x,y],[x+fw,y+fh*.08],[x+fw,y+fh*.92],[x,y+fh]],c[0]);g.globalAlpha=.4;g.strokeStyle=c[1];g.lineWidth=.7;g.stroke();g.globalAlpha=1;g.fillStyle=c[1];g.fillRect(x,y,2.5,fh);
+   let n=school(t).toUpperCase();const z=Math.min(15,fh*.72),room=fw-8;g.font=D(Math.min(cols>2?11:9,z));if(cols>3||g.measureText(n).width>room)n=teamColors(t)?.abbr||n;fit(g,n,x+2.5+(fw-2.5)/2,y+fh/2+z*.36,room,z,c[1],"center")}))}
  // hoop board
  onLeft(g,11.2,146,g=>{rr(g,0,0,62,56,3,"#e7edf4");g.strokeStyle="#c8322f";g.lineWidth=2.5;g.strokeRect(20,20,22,18);g.strokeRect(3,3,56,50)});
  // light from the screen and the sign
@@ -282,6 +284,16 @@ function still(g){
 /* ---------- what the room shows, read from the site's own data ---------- */
 let LEADERS=[],PENNANTS=[],GAME=null;
 const g_=(n)=>{try{return n()}catch(e){return undefined}};
+// The flags: every team in the conference on the big screen. The regular bar
+// flies the teams fans here picked, then the top of the rankings.
+// A flag's name is read from across the room, so two close shades swap the
+// lettering for plain white or black.
+function flagCols(t){const c=teamCols(t)||HOUSE;return c.every(x=>/^#[0-9a-f]{6}$/i.test(x))&&Math.abs(bright(c[0])-bright(c[1]))<.38?[c[0],bright(c[0])>.55?'#101418':'#ffffff']:c}
+function wallTeams(){
+  const t=currentSportKey()==='ncaam'?g_(()=>MATCHDAY_NCAAM_RANKINGS):g_(()=>MATCHDAY_CFB_RANKINGS),rows=t?.rankings||t?.top25||[];
+  const home=ROOM.name?rows.filter(r=>LEAGUE_OF.get(String(r.conference||'').toLowerCase())===ROOM.name).map(r=>r.name):[];
+  return home.length?home.sort((a,b)=>a.localeCompare(b)).slice(0,20):[...new Set([...PENNANTS,...rows.map(r=>r.name)])].slice(0,12);
+}
 function ranksOf(sport){
   const t=sport==='ncaam'?g_(()=>MATCHDAY_NCAAM_RANKINGS):g_(()=>MATCHDAY_CFB_RANKINGS),m=new Map();
   (t?.rankings||t?.top25||[]).forEach(r=>m.set(r.name,Number(r.rank)));return m;
