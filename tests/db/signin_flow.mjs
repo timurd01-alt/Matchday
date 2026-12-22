@@ -60,12 +60,12 @@ async function signIn(deviceId, sub) {
   assert.equal(done.status, 200, JSON.stringify(done.body));
   return done.body;
 }
-let nextMatch = 1;
+let nextMatch = 1, nextFan = 1;
 async function guest({ own = true, pid = null, badges = [], matches = [`m${nextMatch++}`] } = {}) {
   const id = device();
   assert.equal((await api("sync", { deviceId: id })).status, 200);
   if (pid) await db.query("UPDATE profiles SET public_id=$1 WHERE owner_id=$2", [pid, id]);
-  if (own) await db.query("UPDATE profiles SET display_name=$1,name_key=$1,card_line='GO TEAM',bio='hello' WHERE owner_id=$2", [`fan${nextMatch}`, id]);
+  if (own) await db.query("UPDATE profiles SET display_name=$1,name_key=$1,card_line='GO TEAM',bio='hello' WHERE owner_id=$2", [`fan${nextFan++}`, id]);
   const p = await one("SELECT * FROM profiles WHERE owner_id=$1", [id]);
   for (const b of badges) await db.query("INSERT INTO profile_badges VALUES($1,$2,1)", [p.public_id, b]);
   for (const m of matches) {
@@ -83,12 +83,17 @@ const tests = {
   async "everything a guest has moves to the new account"() {
     const g = await guest({ badges: ["a", "b"], matches: ["c1", "c2"] });
     await db.query("INSERT INTO profile_pictures(public_id,jpeg,status,version,uploaded_at) VALUES($1,$2,'approved',1,1)", [g.pid, Buffer.from([255, 216, 1])]);
-    await db.query("INSERT INTO debate_stances(topic_id,owner_id,side,created_at,updated_at) VALUES('t1',$1,0,1,1)", [g.id]).catch(e => { console.log("stance skipped:", e.message); });
+    await db.query("INSERT INTO debate_stances(topic_id,owner_id,side,updated_at) VALUES('t1',$1,'yes',1)", [g.id]);
+    await db.query("INSERT INTO debate_takes(id,topic_id,owner_id,body,status,created_at) VALUES('k1','t1',$1,'take','live',1)", [g.id]);
+    await db.query("UPDATE profiles SET lounge_look='look' WHERE owner_id=$1", [g.id]);
     const code = (await api("recovery-create", { deviceId: g.id })).body.code;
     const d = await signIn(g.id, "s1");
     assert.equal(d.pid, g.pid); assert.equal(d.claimed, 2); assert.equal(d.openPicks.length, 2);
     const p = await profileOf("s1");
-    assert.equal(p.card_line, "GO TEAM"); assert.equal(p.bio, "hello");
+    assert.equal(p.card_line, "GO TEAM"); assert.equal(p.bio, "hello"); assert.equal(p.lounge_look, "look");
+    for (const table of ["debate_stances", "debate_takes"]) {
+      assert.equal((await one(`SELECT owner_id FROM ${table} WHERE topic_id='t1'`)).owner_id, await ownerOf("s1"), table);
+    }
     assert.deepEqual(await badgesOf(g.pid), ["a", "b"]);
     assert.equal(await count("SELECT COUNT(*) n FROM profile_pictures WHERE public_id=$1", [g.pid]), 1);
     assert.equal(await picksOf(g.id), 0);

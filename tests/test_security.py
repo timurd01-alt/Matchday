@@ -195,9 +195,6 @@ class PrivacyPromiseTests(unittest.TestCase):
             self.assertIn("When you lock a pick, the site sends", self.legal)
 
     def test_policy_matches_browser_only_profiles(self):
-        # 2026-12-16 (owner): no sign-in is offered yet, so the policy must not
-        # describe one. When sign-in launches, the policy has to say again what
-        # it stores (the provider's name and account identifier, never email).
         # Sign-in is optional, and what Google hands over is spelled out (1223O).
         self.assertIn("You can browse, make picks and keep a profile without an account", self.legal)
         self.assertIn("We don't ask for or receive your email address", self.legal)
