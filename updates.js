@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1221B",
+  "tag": "Ops",
+  "title": "An alert when picks run out",
+  "items": [
+   "The hourly site check now also looks at the picks. If upcoming games have no pick, the weekly update was missed, or a pick was graded on a blank score, it raises an alert."
+  ]
+ },
+ {
   "date": "Build 1221A",
   "tag": "Fix",
   "title": "Statements that did not match the data",

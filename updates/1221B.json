@@ -1,0 +1,1 @@
+{"rank": 879, "date": "Build 1221B", "tag": "Ops", "title": "An alert when picks run out", "items": ["The hourly site check now also looks at the picks. If upcoming games have no pick, the weekly update was missed, or a pick was graded on a blank score, it raises an alert."]}

@@ -5,6 +5,9 @@ name: Site check
 # A failure opens one "Site check failed" issue (GitHub emails the owner) and
 # fails the run; the next passing run closes it. GitHub's schedule fires only a
 # few times a day, so the PC's hourly refresh also dispatches this workflow.
+#
+# pipeline/picks_check.py runs beside it with its own "Picks are out of date"
+# issue: the site can be up while its picks have run out (2026-12-20).
 
 on:
   schedule:
@@ -38,24 +41,36 @@ jobs:
           echo "code=$?" >> "$GITHUB_OUTPUT"
           cat result.txt
 
-      - name: Open or close the issue
+      - name: Check the picks
+        id: picks
+        run: |
+          set +e
+          python pipeline/picks_check.py > picks.txt
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat picks.txt
+
+      - name: Open or close the issues
         env:
           GH_TOKEN: ${{ github.token }}
-          CODE: ${{ steps.check.outputs.code }}
+          SITE_CODE: ${{ steps.check.outputs.code }}
+          PICKS_CODE: ${{ steps.picks.outputs.code }}
         run: |
-          title="Site check failed"
-          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title \
-                 --jq ".[] | select(.title == \"$title\") | .number" | head -1)
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          if [ "$CODE" = "0" ]; then
-            if [ -n "$open" ]; then
-              gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "Back up: every check passed ($run_url)."
+          # report <title> <exit code> <result file> <message when it passes again>
+          report() {
+            title="$1"
+            open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title \
+                   --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+            if [ "$2" = "0" ]; then
+              if [ -n "$open" ]; then
+                gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "$4 ($run_url)."
+              fi
+            # Already open: stay quiet, so a long problem is one email, not one an hour.
+            elif [ -z "$open" ]; then
+              body=$(printf '%s\n\n%s\n' "$(cat "$3")" "Run: $run_url")
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
             fi
-            exit 0
-          fi
-          # Already open: stay quiet, so a long outage is one email, not one an hour.
-          if [ -z "$open" ]; then
-            body=$(printf '%s\n\n%s\n' "$(cat result.txt)" "Run: $run_url")
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
-          fi
-          exit 1
+          }
+          report "Site check failed" "$SITE_CODE" result.txt "Back up: every check passed"
+          report "Picks are out of date" "$PICKS_CODE" picks.txt "Current again"
+          [ "$SITE_CODE" = "0" ] && [ "$PICKS_CODE" = "0" ]
