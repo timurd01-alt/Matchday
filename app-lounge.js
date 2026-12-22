@@ -897,7 +897,6 @@ function bareTable(g,t){const f=TOPS[inside().table];if(f)return f(g,t);box(g,t.
  poly(g,[iso(t.x+.08,t.y+.08,27),iso(t.x+TWID-.08,t.y+.08,27),iso(t.x+TWID-.08,t.y+TDEP-.08,27),iso(t.x+.08,t.y+TDEP-.08,27)],"#966540")}
 function table(g,t){bareTable(g,t);const paper=inside().table==="news";
  mug(g,t.x+.45,t.y+.3,27);mug(g,t.x+1.9,t.y+.8,27);mug(g,t.x+1.2,t.y+.25,27);
- {const[a,b]=iso(t.x+2.05,t.y+.35,27);rr(g,a-6.5,b-15,13,15,1.5,"#f4f6ee");txt(g,String(t.n),a,b-3.5,D(13),"#12160d","center")}
  if(paper)return;const[x,y]=iso(t.x+1.15,t.y+.6,27);g.fillStyle="#e7edf4";g.beginPath();g.ellipse(x,y,11,5.5,0,0,7);g.fill();["#e6a21f","#f0bd3e","#d98a1b","#c8322f"].forEach((c,i)=>poly(g,[[x-7+i*3.5,y+1],[x-3+i*3.5,y+1],[x-5+i*3.5,y-6]],c))}
 function mug(g,x,y,z){const[a,b]=iso(x,y,z);g.strokeStyle="#fff6e2";g.lineWidth=1.5;g.beginPath();g.arc(a+4,b-5,2.8,-1.5,1.5);g.stroke();tumbler(g,a,b,8,10,"#c9772c",1)}
 /* ---------- the back bar and the kitchen ----------
@@ -1434,13 +1433,7 @@ function emote(k){act(k);if(k==='High five'||k==='Raise a glass')near(me,4).forE
 function placeRing(){const p=iso(me.x,me.y,34),half=112,x=Math.max(half,Math.min(vw-half,p[0]*sc+cx)),y=Math.max(half,Math.min(vh-half-48,p[1]*sc+cy));ring.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`}
 function showRing(on,focus){if(!on===ring.hidden)return;ring.hidden=!on;$$('emote').setAttribute('aria-expanded',String(on));if(on){[...ring.children].forEach((b,i)=>{const c=b.querySelector('canvas'),q=c.getContext('2d');q.clearRect(0,0,c.width,c.height);q.imageSmoothingEnabled=false;const f=sprite(me,false,false,false,0,EMOTES[i][0],false),m=f.fx+f.x0;framed(c,f,m-24,Math.min(f.head[1]-8,f.sy-26),m+24,f.sy+16)});placeRing();if(focus)ring.firstChild.focus()}else if(focus)$$('emote').focus()}
 /* ---------- the side panel ---------- */
-const topics=()=>{const c=talkComp(),l=TALK_TOPICS[c];return Array.isArray(l)?l.filter(t=>t.kind==='sides'&&(t.sides||[]).length<=5).slice(0,4):l===false?false:null};
-let TABLE_TOPICS=null,TABLE_COMP='';
-// A table keeps its topic while you are in the room, so an answer elsewhere
-// never swaps the question in front of you.
-function tableTopic(z){const c=talkComp(),l=topics();if(Array.isArray(l)&&(TABLE_COMP!==c||!TABLE_TOPICS)){TABLE_TOPICS=l.map(t=>t.id);TABLE_COMP=c}
-  const id=TABLE_COMP===c&&TABLE_TOPICS?TABLE_TOPICS[+z[1]-1]:null;return id?(TALK_TOPICS[c]||[]).find(t=>t.id===id)||null:null}
-const zoneName=z=>!z?'The room':z==='bar'?'The bar':z==='couch'?'The couch':'Table '+z[1];
+const zoneName=z=>!z?'The room':z==='bar'?'The bar':z==='couch'?'The couch':'Your table';
 function tell(t){const s=$$('status');if(s)s.textContent=t}
 const label=t=>el('h3','lgLabel',t);
 function avatar(p){const c=el('canvas','lgFace'),f=sprite(p,false,false,false,0,'',false),[x0,y0,x1,y1]=f.head;c.width=c.height=80;c.setAttribute('aria-hidden','true');framed(c,f,x0-3,y0-5,x1+3,y1+5);return c}
@@ -1462,17 +1455,6 @@ function gameCard(){
   const line=!x.pick?'':over?(x.hit?`The model had ${school(x.pick)} at ${Math.round(x.pct)}% and got it right.`:`The model had ${school(x.pick)} at ${Math.round(x.pct)}% and missed.`)
     :`The model gives ${school(x.pick)} a ${Math.round(x.pct)}% chance.`+(x.market!=null?` The market's chance is ${Math.round(x.market)}%.`:'');
   box.append(head,row(x.away,x.as),row(x.home,x.hs),...(x.pick?[el('p','lgText',line)]:[]),btn('lgBtn wide',over?'See results':x.state==='LIVE'?'See live scores':'See the games',()=>setView(over?'results':x.state==='LIVE'?'pending':'matches')));return box}
-function tableList(){
-  const box=el('section','lgBlock');box.append(label(zone[0]==='t'?'Other tables':'On the tables'));const l=topics();
-  if(!Array.isArray(l)){box.append(el('p','lgText',l===false||!LEADERBOARD_URL?'Table topics are unavailable right now.':'Loading…'));return box}
-  const list=el('div','lgTables');TABLES.filter(t=>t.id!==zone).forEach(t=>{const q=tableTopic(t.id),b=btn('lgTableBtn','',()=>go(t.id));b.append(el('i','',String(t.n)),el('span','',q?q.question:'Open table'));if(q&&talkMine()?.stances?.[q.id]!=null)b.append(el('small','','Answered'));list.append(b)});box.append(list);return box}
-function topicCard(z){
-  const box=el('section','lgBlock'),t=tableTopic(z);
-  if(!t){box.append(el('p','lgText',topics()===null&&LEADERBOARD_URL?'Loading…':'Nothing on this table yet.'),btn('lgBtn wide','Start a topic',()=>{setView('talk');talkStartOpen(true)}));return box}
-  box.append(el('p','lgQ',t.question));
-  if(talkMine()?.stances?.[t.id]!=null){const r=el('div','lgResult');r.innerHTML=talkResultHTML(t);box.append(r)}
-  else{const v=el('div','lgVote');v.setAttribute('role','group');v.setAttribute('aria-label','Your answer');if(t.format==='grade')v.classList.add('grade');t.sides.forEach((s,i)=>{const b=btn('lgBtn',s,async()=>{v.querySelectorAll('button').forEach(b=>b.disabled=true);await talkVote(t.id,i);const err=TALK_ERR;drawSide();if(err)tell(err);else{act('Cheer');tell('Answer saved.')}$$('panel').querySelector('.lgMore')?.focus()});v.append(b)});box.append(v);if(TALK_ERR)box.append(el('p','lgErr',TALK_ERR))}
-  const more=btn('lgBtn wide lgMore','Open in Talk',()=>talkOpen(t.id));box.append(more);return box}
 function leadersCard(){
   const box=el('section','lgBlock');box.append(label("Pick 'Em leaders"));
   if(!LEADERS.length)box.append(el('p','lgText',"No graded picks yet this season."));
@@ -1487,14 +1469,13 @@ function setSide(on,focus){root.classList.toggle('noSide',!on);$$('sideShow').hi
 function drawSide(){
   if(!root)return;const p=$$('panel'),had=p.contains(document.activeElement);p.textContent='';
   $$('zone').textContent=zoneName(zone);$$('stand').hidden=!me.seat;
-  if(!zone)p.append(gameCard(),barCard(),tableList(),crowdCard(''));
+  if(!zone)p.append(gameCard(),barCard(),crowdCard(''));
   else if(zone==='bar')p.append(barCard(),leadersCard(),crowdCard(zone),gameCard());
-  else if(zone==='couch')p.append(gameCard(),barCard(),crowdCard(zone),tableList());
-  else p.append(topicCard(zone),barCard(),crowdCard(zone),tableList());
+  else if(zone==='couch')p.append(gameCard(),barCard(),crowdCard(zone));
+  else p.append(barCard(),crowdCard(zone),gameCard());
   if(had&&!p.contains(document.activeElement))$$('zone').focus();
-  root.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',String(!!zone&&b.dataset.go===zone)));
   const h=$$('show');h.checked=!HIDDEN&&!PRIVATE;h.disabled=PRIVATE||!LEADERBOARD_URL;$$('showText').textContent=PRIVATE?'Your profile is private, so you are never shown':'Show me as a regular'}
-function setZone(){const z=me.seat?me.seat.z:'';if(z!==zone||!root)zone=z;TALK_ERR='';drawSide()}
+function setZone(){const z=me.seat?me.seat.z:'';if(z!==zone||!root)zone=z;drawSide()}
 /* ---------- you, saved ---------- */
 let HIDDEN=false,PRIVATE=false,LEVEL=null,REG_STATE='loading',SAVED=null,seatSent='',seatTimer=0;
 const myName=()=>g_(()=>myShownName())||'You';
@@ -1524,12 +1505,11 @@ function drawRooms(){
 let loadedAt=0;
 // Called on a timer, and by paintLiveScores() whenever the live board changes.
 function refreshGame(){const h=hallNow();if(h!==HALL)return enter(h);const p=pastResults();if(JSON.stringify(p)!==JSON.stringify(PAST)){PAST=p;kick();if(root&&PANE==='past'&&$$('panel').querySelector('.lgPast'))drawSide()}
-  const x=bigGame(),was=GAME;if(JSON.stringify(x)===JSON.stringify(was))return;GAME=x;redress();kick();if(!root)return;if(!zone||zone==='couch'||zone==='bar')drawSide();if(x&&was&&x.home===was.home&&x.hs!=null&&(x.hs!==was.hs||x.as!==was.as))act('Cheer',sully)}
+  const x=bigGame(),was=GAME;if(JSON.stringify(x)===JSON.stringify(was))return;GAME=x;redress();kick();if(!root)return;drawSide();if(x&&was&&x.home===was.home&&x.hs!=null&&(x.hs!==was.hs||x.as!==was.as))act('Cheer',sully)}
 async function load(){
   enter(hallNow());
   if(!LEADERBOARD_URL||Date.now()-loadedAt<60000){drawSide();return}loadedAt=Date.now();
   const again=()=>{dirty=true;drawSide();kick()};
-  talkLoad();const t0=Date.now(),wait=setInterval(()=>{const c=talkComp();if((TALK_TOPICS[c]!==undefined&&TALK_TOPICS[c]!==null&&TALK_MINE[c])||Date.now()-t0>15000){clearInterval(wait);again()}},250);
   fetch(LEADERBOARD_URL+'?action=lounge').then(r=>r.json()).then(d=>{if(!d?.ok)throw 0;REG_STATE='ok';REGS=d.regulars||[];seatRegulars();again()}).catch(()=>{if(!regulars.length)REG_STATE='failed';drawSide()});
   fetchLeaderboard('all').then(b=>{LEADERS=(b||[]).filter(r=>Number(r.points)>0).sort((x,y)=>y.points-x.points).slice(0,8).map(r=>({name:r.name||r.handle,pid:r.pid,points:r.points}));again()});
   loadPlayers().then(()=>{const n=new Map();(PLAYERS||[]).forEach(p=>{if(p.team)n.set(p.team,(n.get(p.team)||0)+1)});PENNANTS=[...n].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,4).map(x=>x[0]);again()});
@@ -1811,7 +1791,12 @@ let popped=null;
 function show(id){['hoops','juke','rooms','talk'].forEach(k=>$$(k).hidden=k!==id);if(id==='rooms')drawRooms();if(id==='hoops')newGame();if(id==='juke')drawMoods();if(id){popped=document.activeElement;($$(id).querySelector('[aria-pressed=true]')||$$(id).querySelector(id==='talk'?'.lgSaid button':'button'))?.focus()}else if(popped){popped=null;cv.focus({preventScroll:true})}}
 function pet(){show(null);dog.path=[];const q=[[.7,0,2],[-.7,0,0],[0,.7,3],[0,-.7,1]].find(o=>!blocked(dog.x+o[0],dog.y+o[1]));if(q)walk(me,dog.x+q[0],dog.y+q[1],()=>{me.dir=q[2];dog.love=performance.now();tell('Blitz wags his tail.');kick()})}
 function standUp(){if(!me.seat)return;const s=me.seat;walk(me,s.sofa?s.ax:s.x,s.sofa?s.ay+.2:s.dir===1?s.y-.5:s.y+.5)}
-function go(z){show(null);showRing(false);if(z==='dog')return pet();if(z==='talk'||z==='order')return openTalk(z==='order');if(z==='hoops')return walk(me,2.7,9.6,()=>{me.dir=2;show('hoops')});if(z==='juke')return walk(me,1.7,7.5,()=>{me.dir=2;show('juke')});if(me.seat&&me.seat.z===z)return;const s=SEATS.find(s=>s.z===z&&!s.by);if(s)sitAt(me,s);else tell('Every seat there is taken.')}
+function go(z){show(null);showRing(false);return z==='hoops'?walk(me,2.7,9.6,()=>{me.dir=2;show('hoops')}):walk(me,1.7,7.5,()=>{me.dir=2;show('juke')})}
+// Enter, for a keyboard: go to the nearest seat or thing.
+function useNear(){
+  if(me.seat){if(served())return bite();return me.seat.bar?openTalk():standUp()}
+  const d=(x,y)=>Math.hypot(me.x-x,me.y-y),near=[[d(2.7,9.6),()=>go('hoops')],[d(1.7,7.5),()=>go('juke')],[d(dog.x,dog.y),pet],...SEATS.filter(s=>!s.by).map(s=>[d(s.x,s.y),()=>sitAt(me,s)])].sort((a,b)=>a[0]-b[0])[0];
+  near[1]()}
 function drawMoods(){$$('moods').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===mood)))}
 /* pop-a-shot: stop the marker in the green */
 let shots=0,made=0,mt=0,live=false;
@@ -1826,10 +1811,10 @@ function spot(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-cx)/sc,y
 const inBox=(p,b,h)=>{const[a,c]=iso(b.x+b.w/2,b.y+b.d/2,h/2);return Math.abs(p.sx-a)<34&&Math.abs(p.sy-c)<h/2+16};
 const onTv=p=>{const[a,b]=iso(TV.x,0,TV.z),x=p.sx-a,y=p.sy-b-x*.5;return x>-3&&x<TV.w+3&&y>-3&&y<TV.h+3};
 const inPass=p=>{const[a,b]=iso(kitX(),0,PASS.z+PASS.h),x=p.sx-a,y=p.sy-b-x*.5;return x>0&&x<PASS.w*TW&&y>0&&y<PASS.h};
-function click(e){if(!ring.hidden)return showRing(false);const p=spot(e),f=fanAt(p);if(f)return touch?showFan(f===fanUp?null:f):openProfile(f.pid);if(touch&&fanUp)return showFan(null);if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(onTv(p)){if(zone&&zone!=='couch'&&zone!=='bar')standUp();return showPane('past')}if(!p.s&&Math.hypot(p.sx-iso(sully.x,sully.y)[0],(p.sy-iso(sully.x,sully.y,30)[1])*.6)<18)return openTalk();if(!p.s&&inPass(p))return openTalk(1);if(inBox(p,JUKE,62))return go('juke');if(inBox(p,HOOP,70))return go('hoops');show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
+function click(e){if(!ring.hidden)return showRing(false);const p=spot(e),f=fanAt(p);if(f)return touch?showFan(f===fanUp?null:f):openProfile(f.pid);if(touch&&fanUp)return showFan(null);if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(onTv(p))return showPane('past');if(!p.s&&Math.hypot(p.sx-iso(sully.x,sully.y)[0],(p.sy-iso(sully.x,sully.y,30)[1])*.6)<18)return openTalk();if(!p.s&&inPass(p))return openTalk(1);if(inBox(p,JUKE,62))return go('juke');if(inBox(p,HOOP,70))return go('hoops');show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
 function build(host){
   host.innerHTML=`<div class="lg"><h2 class="srOnly">Lounge</h2>
-<div class="lgStage" data-lg="stage"><canvas data-lg="c" tabindex="0" role="application" aria-label="The Lounge. Arrow keys walk, keys 1 to 5 are emotes. Every spot is also a button in the side panel."></canvas>
+<div class="lgStage" data-lg="stage"><canvas data-lg="c" tabindex="0" role="application" aria-label="The Lounge. Arrow keys walk. Enter goes to the nearest seat or thing. Keys 1 to 5 are emotes."></canvas>
  <div class="lgRing" data-lg="ring" role="group" aria-label="Emotes" hidden></div>
  <button type="button" class="lgBtn lgDoor" data-lg="door" aria-haspopup="true">Room: Matchday</button>
  <section class="lgTalk" data-lg="talk" aria-label="At the bar" hidden><canvas data-lg="face" aria-hidden="true"></canvas><div class="lgSay"><h3 data-lg="who"></h3><p data-lg="line" role="status"></p></div><button type="button" class="lgBtn" data-close>Close</button><div class="lgSaid" data-lg="said"></div></section>
@@ -1840,13 +1825,12 @@ function build(host){
  <section class="lgPop lgRooms" data-lg="rooms" aria-label="Rooms" hidden><div class="lgRoomsHead"><h3>Pick a room</h3><button type="button" class="lgBtn" data-close>Close</button></div><div class="lgRoomList" data-lg="roomList"></div></section></div>
 <aside class="lgSide" aria-label="Lounge panel"><header class="lgHead"><h3 data-lg="zone" tabindex="-1"></h3><div class="lgHeadBtns"><button type="button" class="lgBtn" data-lg="stand">Stand up</button><button type="button" class="lgBtn" data-lg="sideHide">Hide</button></div></header>
  <div class="lgPanel" data-lg="panel"></div>
- <footer class="lgFoot"><h3 class="lgLabel">Go to</h3><div class="lgGo" data-lg="go"></div><label class="lgShow"><input type="checkbox" data-lg="show"><span data-lg="showText">Show me as a regular</span></label></footer></aside>
+ <footer class="lgFoot"><label class="lgShow"><input type="checkbox" data-lg="show"><span data-lg="showText">Show me as a regular</span></label></footer></aside>
 <section class="lgLocker" data-lg="locker" aria-label="Locker room" hidden><div class="lgFit"><canvas data-lg="big" role="img" aria-label="Your fan"></canvas><div class="lgCard"><div><h3 data-lg="lname"></h3><p data-lg="lteam"></p></div><button type="button" class="lgBtn" data-lg="lturn">Turn around</button></div><dl class="lgLevel"><dt data-lg="llevel"></dt><dd data-lg="lnext"></dd></dl></div>
  <div class="lgWardrobe"><header class="lgHead"><h3>Locker room</h3><div class="lgHeadBtns"><button type="button" class="lgBtn" data-lg="lshuffle">Shuffle</button><button type="button" class="lgBtn" data-lg="lundo">Undo changes</button></div></header><div class="lgTabs" data-lg="ltabs" role="group" aria-label="What to change"></div><div class="lgBox" data-lg="lbox"></div><footer class="lgSave"><p data-lg="lnote" role="status"></p><button type="button" class="lgBtn" data-lg="lback">Cancel</button><button type="button" class="lgBtn main" data-lg="lsave">Save look</button></footer></div></section>
 <p class="srOnly" data-lg="status" role="status"></p></div>`;
   root=host.firstElementChild;cv=$$('c');g=cv.getContext('2d');bg=document.createElement('canvas');ring=$$('ring');
   EMOTES.forEach(([k,n],i)=>{const b=btn('','',()=>{emote(k);showRing(false);cv.focus({preventScroll:true})}),c=el('canvas');c.width=c.height=136;c.setAttribute('aria-hidden','true');const a=-Math.PI/2+i*Math.PI*2/5;b.style.left=Math.round(Math.cos(a)*78)+'px';b.style.top=Math.round(Math.sin(a)*78)+'px';b.append(c,el('span','',n));ring.append(b)});
-  [['bar','Bar'],['talk','Bartender'],['order','Order food'],['couch','Couch'],['hoops','Pop-a-shot'],['juke','Jukebox'],['dog','Pet Blitz'],['t','Free table']].forEach(([z,n])=>{const b=btn('lgBtn',n,()=>go(z==='t'?(TABLES.find(t=>t.id!==zone&&SEATS.some(s=>s.z===t.id&&!s.by))||TABLES[0]).id:z));b.dataset.go=z;$$('go').append(b)});
   TABS.forEach(([k,n])=>{const b=btn('lgTab',n,()=>{TAB=k;drawLocker()});b.dataset.key='tab:'+k;$$('ltabs').append(b)});
   Object.keys(MOODS).forEach(m=>$$('moods').append(btn('lgBtn',m,()=>{mood=m;store.set('mood',m);dirty=true;drawMoods();kick()})));
   root.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>show(null)));
@@ -1854,7 +1838,7 @@ function build(host){
   $$('show').addEventListener('change',async e=>{const hidden=!e.target.checked;HIDDEN=hidden;const d=await lbPost('lounge-save',{...who(),hidden});if(!d?.ok){HIDDEN=!hidden;tell('That did not save. Try again.')}else tell(hidden?'You are hidden from the regulars.':'You can be seen as a regular.');seatSent='';drawSide()});
   cv.addEventListener('pointerdown',e=>{touch=e.pointerType!=='mouse'});$$('stage').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')overFan(null)});$$('fan').addEventListener('pointerenter',()=>clearTimeout(fanTimer));
   cv.addEventListener('pointermove',e=>{const q=spot(e),f=fanAt(q),h=f?null:q.s;if(e.pointerType==='mouse'){overFan(f);cv.style.cursor='pointer'}if(h!==hover){hover=h;kick()}});cv.addEventListener('click',click);
-  cv.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.startsWith('Arrow')){keys[e.key]=true;if(!e.repeat)move(.07);e.preventDefault();kick()}else if(/^[1-5]$/.test(e.key)){emote(EMOTES[e.key-1][0]);e.preventDefault()}});
+  cv.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.startsWith('Arrow')){keys[e.key]=true;if(!e.repeat)move(.07);e.preventDefault();kick()}else if(e.key==='Enter'){useNear();e.preventDefault()}else if(/^[1-5]$/.test(e.key)){emote(EMOTES[e.key-1][0]);e.preventDefault()}});
   root.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ring.hidden)showRing(false,true);else if(!$$('hoops').hidden||!$$('juke').hidden||!$$('rooms').hidden||!$$('talk').hidden)show(null);else if(MODE==='locker')openLocker(false)});
   addEventListener('keyup',e=>{keys[e.key]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});document.addEventListener('visibilitychange',wake);
   new ResizeObserver(()=>{if(MODE==='room'&&VIEW==='lounge'){size();kick()}}).observe($$('stage'));

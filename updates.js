@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223W",
+  "tag": "Improved",
+  "title": "A cleaner Lounge",
+  "items": [
+   "The tables have lost their numbers and random topics. Debates stay in Talk.",
+   "The Go to buttons are gone. Click where you want to go, and click the bartender or the kitchen window to talk or order.",
+   "On a keyboard, the arrow keys walk and Enter goes to the nearest seat or thing."
+  ]
+ },
+ {
   "date": "Build 1223V",
   "tag": "New",
   "title": "Research: Rabbit holes",

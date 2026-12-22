@@ -71,14 +71,6 @@
 .lgChip{display:grid;place-items:center;height:28px;border-radius:4px;font:var(--fw-bold) var(--fs-xs)/1 var(--mono);font-style:normal}
 .lgTeam b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-md);font-weight:var(--fw-semibold)}
 .lgTeam span{color:var(--win);font:var(--fw-bold) var(--fs-lg)/1 var(--mono)}
-.lgTables{display:grid;gap:8px}
-.lgTableBtn{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:var(--gap);min-height:48px;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel2);color:var(--text);font:var(--fw-regular,400) var(--fs-sm)/1.35 var(--sans);text-align:left;cursor:pointer}
-.lgTableBtn:hover{border-color:var(--signal)}
-.lgTableBtn i{display:grid;place-items:center;width:28px;height:28px;border-radius:4px;background:var(--text);color:var(--bg);font:var(--fw-bold) var(--fs-md)/1 var(--display)}
-.lgTableBtn small{color:var(--win);font-size:var(--fs-xs)}
-.lgQ{margin:0;color:var(--text);font:var(--fw-bold) var(--fs-xl)/1.2 var(--display)}
-.lgVote{display:grid;gap:8px}.lgVote.grade{grid-template-columns:repeat(5,minmax(0,1fr))}.lgVote.grade .lgBtn{padding:0}
-.lgResult .talkBars{margin:0}.lgResult .talkBar{grid-template-columns:minmax(80px,120px) minmax(0,1fr) 40px}
 .lgFans,.lgLeaders{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .lgFan{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:var(--gap);min-height:40px}
 .lgFace{width:36px;height:36px;border-radius:4px;background:var(--panel2);image-rendering:pixelated}
@@ -88,7 +80,6 @@ button.lgName{cursor:pointer}button.lgName:hover{color:var(--signal)}
 .lgLeaders li{display:flex;align-items:center;justify-content:space-between;gap:var(--gap);border-bottom:1px solid var(--line);padding-bottom:7px}
 .lgLeaders span{color:var(--win);font:var(--fw-bold) var(--fs-sm)/1 var(--mono)}
 .lgFoot{display:grid;gap:var(--gap);padding:var(--pad);border-top:1px solid var(--line)}
-.lgGo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lgGo .lgBtn{padding:0 4px}
 .lgShow{display:flex;align-items:center;gap:8px;min-height:24px;color:var(--text);font-size:var(--fs-sm);cursor:pointer}
 .lgShow input{width:18px;height:18px;margin:0;accent-color:var(--signal)}
 .lgHeadBtns{display:flex;gap:8px}

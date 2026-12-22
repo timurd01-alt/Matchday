@@ -198,7 +198,7 @@ class PageTests(unittest.TestCase):
         self.assertNotRegex(block.replace("1939", "").replace("2025", ""), r"\b(19|20)\d\d\b")
 
     def test_food_is_ordered_served_and_cleared(self):
-        for part in ('data-lg="talk"', 'data-lg="bite"', "['order','Order food']", "every(400,kitchenTick)", "if(p===me)clearSeat();"):
+        for part in ('data-lg="talk"', 'data-lg="bite"', "openTalk(1)", "every(400,kitchenTick)", "if(p===me)clearSeat();"):
             self.assertIn(part, CLIENT)
 
     def test_the_creator_has_a_cancel_beside_save(self):
