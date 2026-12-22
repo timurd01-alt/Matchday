@@ -511,6 +511,7 @@ button.profBadge{font:inherit;cursor:pointer}
 .profCard .profWho{padding-top:0}
 .profSince{margin:6px 0 0;font:var(--fw-bold) var(--fs-2xl)/1.15 var(--display);letter-spacing:.01em}
 .profSince span{color:var(--muted);font-weight:600}
+.profSince+.profHome{margin-top:4px}.profHome{font-size:var(--fs-xl)}
 .profStamps{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .profStamp{font:var(--fw-bold) var(--fs-xs)/1 var(--display);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border:1.5px solid rgba(255,255,255,.7);border-radius:4px;color:var(--text)}
 .profStamp.lime{border-color:var(--signal);color:var(--signal)}
@@ -785,7 +786,8 @@ button.profBadge{font:inherit;cursor:pointer}
 
 /* Sizes read off the approved fan card at the same width (1217O). */
 .profCard{background:linear-gradient(110deg,color-mix(in srgb,var(--card,#b4d62c) 55%,transparent),color-mix(in srgb,var(--card,#b4d62c) 12%,transparent) 45%,rgba(12,17,24,.9) 70%)}
-.profCard .profAv{--av:112px;padding:4px;border-radius:10px}
+.profCard .profAv{--av:136px;padding:4px;border-radius:10px}
+@media (min-width:1101px){.profCard .profAv{--av:168px;padding:5px;border-radius:12px}}
 @media (max-width:760px){.profCard .profAv{--av:80px;padding:3px}}
 /* Team colors backdrop as on the approved card: a dark wash of the colour,
    lit from the top right. */
@@ -886,3 +888,18 @@ button.profBadge{font:inherit;cursor:pointer}
    through underneath. */
 .profEditBar{bottom:-40px}
 @media (max-width:760px){.profEditBar{bottom:-28px}}
+
+/* Narrow windows (1224B, owner 2026-12-22: "the minimized profile looks weird").
+   The level plate keeps its own size with the big line beside it; it used to
+   stretch across the card, mostly empty, with the line adrift underneath. */
+@media (min-width:601px) and (max-width:760px){
+  .profCard[data-mark]{grid-template-columns:80px auto minmax(0,1fr)}
+  .profCard[data-mark] .profWho{grid-column:2/-1}
+  .profCard[data-mark] .profLevelBox{grid-column:1/3;order:2}
+  .profCard[data-mark]::after{grid-column:3;order:3;align-self:center}
+}
+/* Phones: the plate has the row to itself, so its stars go to the far end. */
+@media (max-width:600px){
+  .profCard .profPlateText{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px 12px}
+  .profCard .profPlateStars{margin-top:0}
+}

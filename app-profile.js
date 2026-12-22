@@ -601,8 +601,9 @@ function renderProfile(fromFetch){
   // team's name as a watermark; the player's backdrop still frames the page.
   const cardColor=p.team&&typeof teamColors==='function'?teamColors(p.team):null;
   const stamps=profileTaglineList(p);
-  const sinceLine=p.team?`<b>${esc(homeShort(p.team))} Fan</b>${p.fanSince||hometown?` <span>${[p.fanSince?`since ${esc(String(p.fanSince))}`:'',hometown?esc(hometown):''].filter(Boolean).join(' · ')}</span>`:''}`
-    :[p.fanSince?`<b>Fan Since ${esc(String(p.fanSince))}</b>`:'',hometown?`<span>${esc(hometown)}</span>`:''].filter(Boolean).join(' <span>·</span> ');
+  // The hometown has its own line under the team (owner, 2026-12-22).
+  const sinceLine=p.team?`<b>${esc(homeShort(p.team))} Fan</b>${p.fanSince?` <span>since ${esc(String(p.fanSince))}</span>`:''}`
+    :p.fanSince?`<b>Fan Since ${esc(String(p.fanSince))}</b>`:'';
   // Account actions sit in a bar above the framed card (owner, 2026-12-17).
   const barInner=`${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All players</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.bio||p0.cardLine?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear text</button>`:''}`:''}</div>`}`;
   // The buttons sit in the page title row, so they take no row of their own
@@ -612,6 +613,7 @@ function renderProfile(fromFetch){
   h+=`<header class="profHead profCard${(lvl.level||0)>=PROFILE_FOIL_LEVEL?' foil':''}"${cardColor?` style="--card:${esc(cardColor.bg)}"`:''}${p.cardLine||p.team?` data-mark="${esc(p.cardLine||p.team)}"`:''}>${profileAvatarHTML(p,'xl')}
     <div class="profWho">${profileRoleTag(p)}${mine&&p0.private?'<span class="profPrivTag">Private</span>':''}<h2 class="profName">${esc(p.name)}</h2>
       ${sinceLine?`<p class="profSince">${sinceLine}</p>`:''}
+      ${hometown?`<p class="profSince profHome"><span>${esc(hometown)}</span></p>`:''}
       ${stamps.length||p.rival?`<p class="profStamps">${stamps.map((id,i)=>`<span class="profStamp${i===1?' lime':''}">${esc(PROFILE_TAGLINES[id])}</span>`).join('')}${p.rival?`<span class="profStamp">Rival: ${esc(homeShort(p.rival))}</span>`:''}</p>`:''}
       ${p.bio?`<p class="profBio">${esc(p.bio)}</p>`:''}</div>
     <div class="profLevelBox">${profilePlateHTML(lvl)}</div>

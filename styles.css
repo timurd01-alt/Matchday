@@ -4302,9 +4302,9 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .acctBtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .acctBtn:hover,.acctBtn[aria-expanded=true],.acctBtn.on{color:var(--signal);border-color:var(--signal);background:var(--panel2)}
 .acctBtn:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
-.acctPanel{position:fixed;right:14px;top:51px;z-index:71;width:min(360px,calc(100vw - 28px));max-height:min(620px,calc(100vh - 68px));overflow:auto;border:1px solid var(--line2);border-radius:16px;background:rgba(12,17,24,.98);box-shadow:0 24px 70px rgba(0,0,0,.58)}
+.acctPanel{position:fixed;right:14px;top:51px;z-index:71;width:min(360px,calc(100vw - 28px));max-height:min(620px,calc(100vh - 68px));overflow:auto;border:1px solid var(--line2);border-radius:16px;background:var(--panel);box-shadow:0 24px 70px rgba(0,0,0,.58)}
 .acctPanel[hidden]{display:none}
-.acctHead{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid var(--line)}
+.acctHead{position:sticky;top:0;z-index:2;background:var(--panel);display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid var(--line)}
 .acctHead>span,.acctSec h3{font:var(--fw-bold) var(--fs-3xs)/1 var(--mono);color:var(--signal);letter-spacing:.1em;text-transform:uppercase;margin:0}
 .acctSec{display:grid;gap:9px;padding:13px 14px;border-bottom:1px solid var(--line)}
 .acctSec:last-child{border-bottom:0}
