@@ -17,6 +17,7 @@ import { Client } from "pg";
 import { ensureProfileSchema, roleFor } from "./_profiles.js";
 import { ensureDebateSchema, eraseDebateOwner, moveDebateOwner } from "./_debates.js";
 import { ensureLoungeSchema } from "./_lounge.js";
+import { ensureChatSchema, eraseChatOwner, moveChatOwner, sweepChat } from "./_lounge_chat.js";
 import { CHALLENGE_RE, verifierMatches, isLocalDevOrigin, newRecoveryCode, normalizeRecoveryCode, recoveryHash } from "./_signin.js";
 
 export const PUBLIC_SITE_ORIGIN = process.env.PUBLIC_SITE_ORIGIN || "https://matchdayterminal.com";
@@ -295,6 +296,7 @@ export async function ensureSchema(db) {
       await ensureDebateSchema(db);
       // The Lounge (Build 1222A): columns on the profile row, see _lounge.js.
       await ensureLoungeSchema(db);
+      await ensureChatSchema(db);
     })().catch(error => { schemaPromise = null; throw error; });
   }
   return schemaPromise;
@@ -423,6 +425,7 @@ export async function deleteAccount(db, ownerKey) {
     await db.query("DELETE FROM verified_picks WHERE device_id=$1", [ownerKey]);
     await db.query("DELETE FROM cfp_brackets WHERE device_id=$1", [ownerKey]);
     await eraseDebateOwner(db, ownerKey);
+    await eraseChatOwner(db, ownerKey);
     await db.query(
       "DELETE FROM profile_badges WHERE public_id IN (SELECT public_id FROM profiles WHERE owner_id=$1)",
       [ownerKey]
@@ -451,6 +454,7 @@ export async function deleteAccount(db, ownerKey) {
 // midnight pays for the sweep and every other request skips it.
 export const RETENTION_MS = 540 * 86400000; // 18 months
 export async function purgeDormantAccounts(db) {
+  await sweepChat(db);
   const cutoff = Date.now() - RETENTION_MS;
   const dormant = await db.query(
     // Capped so one unlucky request never pays for a huge sweep; a backlog
@@ -595,6 +599,7 @@ async function moveOwnerRows(db, ownerKey, deviceId, handle) {
   await db.query("DELETE FROM cfp_brackets WHERE device_id=$1", [deviceId]);
   // Debates follow too; where both took a stance, the account's own wins.
   await moveDebateOwner(db, ownerKey, deviceId);
+  await moveChatOwner(db, ownerKey, deviceId);
   // The guest's profile (name, look, showcases) comes too, unless the account
   // already has one of its own; its public link stays the same.
   await db.query(

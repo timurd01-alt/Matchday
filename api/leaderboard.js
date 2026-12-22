@@ -30,6 +30,7 @@ import {
   conferenceMap, fanbasesFor,
 } from "./_debates.js";
 import { checkText, maskSwears } from "./_names.js";
+import { SAY_A_DAY, readRoom, sayIn, reportMessage, chatQueue, judgeMessage } from "./_lounge_chat.js";
 import { SEAT_RE, ROOMS, cleanLook, packLook, unpackLook, lookLocked, loungeRegulars, loungeMe } from "./_lounge.js";
 
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
@@ -664,7 +665,7 @@ function fingerprintKey(body) {
   const fp = String(body?.fp || "");
   return /^[0-9a-f]{32}$/.test(fp) ? opaqueKey(`fp:${fp}`) : null;
 }
-const STOPPED = "Writing in Talk is off for you: posts broke the fan code. You can still read and answer.";
+const STOPPED = "Writing in Talk and the Lounge is off for you: posts broke the fan code. You can still read and answer.";
 
 async function startTopic(db, body, req) {
   const owner = await resolveOwner(db, body);
@@ -870,13 +871,15 @@ async function debateQueue(db) {
             (SELECT MAX(created_at) FROM debate_strikes s WHERE s.owner_id = p.owner_id) AS last_at
      FROM profiles p WHERE p.debate_blocked ORDER BY last_at DESC NULLS LAST LIMIT 50`
   )).rows;
-  const people = await debatePeople(db, [...topics.map(r => r.owner_id), ...takes.map(r => r.owner_id), ...stopped.map(r => r.owner_id)]);
+  const chat = await chatQueue(db);
+  const people = await debatePeople(db, [...topics, ...takes, ...stopped, ...chat].map(r => r.owner_id));
   return {
     stopped: stopped.map(r => ({ pid: r.public_id, who: people.get(r.owner_id) || someone, strikes: r.strikes, severe: r.severe > 0,
       at: r.last_at ? Number(r.last_at) : null })),
     topics: topics.map(r => ({ ...topicFields(r), starter: people.get(r.owner_id) || someone })),
     takes: takes.map(r => ({ id: r.id, topicId: r.topic_id, question: r.question, body: r.body, reports: r.reports,
       author: people.get(r.owner_id) || someone, createdAt: Number(r.created_at) })),
+    chat: chat.map(r => ({ id: r.id, room: r.room, body: r.body, reports: r.reports, author: people.get(r.owner_id) || someone, createdAt: Number(r.created_at) })),
   };
 }
 
@@ -893,6 +896,8 @@ async function moderateDebate(db, body, listOnly) {
       await db.query("UPDATE debate_takes SET status=$2 WHERE id=$1", [id, takeActs[act]]);
       // A take the founder removes is a strike for its writer.
       if (act === "remove-take" && was && was.status !== "removed") await recordStrike(db, was.owner_id, "minor", "removed");
+    } else if ((act === "remove-chat" || act === "restore-chat") && isTopicId(id)) {
+      await judgeMessage(db, id, act === "remove-chat");
     } else if ((act === "block-writer" || act === "unblock-writer") && PUBLIC_ID_RE.test(id)) {
       const who = (await db.query("SELECT owner_id FROM profiles WHERE public_id=$1", [id])).rows[0];
       // Lifting a stop starts the writer again from zero strikes.
@@ -1375,6 +1380,23 @@ async function loungeSave(db, body) {
   return { status: 200, payload: { ok: true, look: unpackLook(profile.lounge_look), hidden: !!profile.lounge_hidden } };
 }
 
+// Lounge chat (Build 1223X): see _lounge_chat.js.
+async function loungeSay(db, body, req) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const profile = await ensureProfile(db, owner.ownerId, owner.handle);
+  return sayIn(db, {
+    owner, profile, founder: !!profile && roleFor(profile.public_id) === "founder", body,
+    ipKey: opaqueKey(requestIp(req)), fpKey: fingerprintKey(body), people: debatePeople,
+    allowed: () => consumeLimit(db, `lounge-say:${opaqueKey(owner.ownerId)}`, 86400000, SAY_A_DAY),
+  });
+}
+async function loungeReport(db, body) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  return reportMessage(db, { owner, founder: await isFounder(db, owner), id: String(body?.id || "") });
+}
+
 // Community: everyone who has played or named themselves, busiest first.
 async function players(db) {
   const rows = await db.query(
@@ -1430,6 +1452,15 @@ export default async function handler(req, res) {
     await ensureSchema(db);
     // Pictures have their own allowance: a Players page loads many at once.
     if (String(req.query.action || "") === "picture" && req.method === "GET") return await servePicture(db, req, res);
+    // So does Lounge chat: a page in a room asks every few seconds. The edge
+    // answers most of them, so one address has to be many rooms to meet this.
+    if (String(req.query.action || "") === "lounge-chat" && req.method === "GET") {
+      if (!await consumeLimit(db, `ip:${opaqueKey(requestIp(req))}:chat-read`, 60000, 120)) return res.status(429).json({ ok: false, error: "slow down" });
+      const payload = await readRoom(db, String(req.query.room ?? ""), debatePeople);
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Cache-Control", payload.ok ? "public, s-maxage=3, stale-while-revalidate=3" : "no-store");
+      return res.status(payload.ok ? 200 : 400).json(payload);
+    }
     // Reads and writes are counted separately. They used to share one bucket
     // with a lower ceiling for writes, so the page's own background reads
     // (consensus, activity and the leaderboard, every minute) used up the
@@ -1439,11 +1470,13 @@ export default async function handler(req, res) {
     // write it spent the connection's 500-a-day allowance and the owner's own
     // profile showed "daily limit reached" (2026-12-17).
     const reads = req.method === "GET" || OWN_READS.has(String(req.query.action || ""));
-    const ipKey = `ip:${opaqueKey(requestIp(req))}:${reads ? "read" : "write"}`;
+    // Chatting has its own daily allowance, so a talkative night never costs a pick.
+    const chatting = String(req.query.action || "") === "lounge-say";
+    const ipKey = `ip:${opaqueKey(requestIp(req))}:${reads ? "read" : chatting ? "chat" : "write"}`;
     if (!await consumeLimit(db, ipKey, 60000, reads ? 120 : 30)) {
       return res.status(429).json({ ok: false, error: "slow down" });
     }
-    if (!await consumeLimit(db, `${ipKey}:day`, 86400000, reads ? 5000 : 500)) {
+    if (!await consumeLimit(db, `${ipKey}:day`, 86400000, reads ? 5000 : chatting ? 1500 : 500)) {
       return res.status(429).json({ ok: false, error: "daily limit reached" });
     }
     // The retention sweep rides on the same durable counter the rate limiter
@@ -1517,14 +1550,14 @@ export default async function handler(req, res) {
     // a busy day of edits used it up and the owner's profile then refused to
     // load until the next day (2026-12-16). The per-minute guard above stays.
     const readOnly = OWN_READS.has(action);
-    if (DEVICE_RE.test(deviceId) && !readOnly && !await consumeLimit(db, `device:${opaqueKey(deviceId)}:day`, 86400000, 100)) {
+    if (DEVICE_RE.test(deviceId) && !readOnly && !chatting && !await consumeLimit(db, `device:${opaqueKey(deviceId)}:day`, 86400000, 100)) {
       return res.status(429).json({ ok: false, error: "daily limit reached" });
     }
     const token = String(body.token || "");
     if (token && !await consumeLimit(db, `session:${opaqueKey(token)}`, 60000, 20)) {
       return res.status(429).json({ ok: false, error: "slow down" });
     }
-    if (token && !readOnly && !await consumeLimit(db, `session:${opaqueKey(token)}:day`, 86400000, 200)) {
+    if (token && !readOnly && !chatting && !await consumeLimit(db, `session:${opaqueKey(token)}:day`, 86400000, 200)) {
       return res.status(429).json({ ok: false, error: "daily limit reached" });
     }
     if (action === "signout" && req.method === "POST") {
@@ -1552,6 +1585,8 @@ export default async function handler(req, res) {
       : action === "profile-save" && req.method === "POST" ? await editProfile(db, body)
       : action === "lounge-mine" && req.method === "POST" ? await loungeMine(db, body)
       : action === "lounge-save" && req.method === "POST" ? await loungeSave(db, body)
+      : action === "lounge-say" && req.method === "POST" ? await loungeSay(db, body, req)
+      : action === "lounge-report" && req.method === "POST" ? await loungeReport(db, body)
       : action === "recovery-create" && req.method === "POST" ? await makeRecoveryCode(db, body)
       : action === "recovery-redeem" && req.method === "POST" ? await redeemRecoveryCode(db, body, req)
       : action === "picture-upload" && req.method === "POST" ? await uploadPicture(db, body, req)
