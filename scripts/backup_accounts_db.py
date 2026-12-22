@@ -114,13 +114,17 @@ def quote(name: str) -> str:
 
 
 # ---- Backup -----------------------------------------------------------------
+# Lounge chat is deleted from the site after a day, so no copy of it is kept.
+NOT_KEPT = {"lounge_chat", "lounge_chat_reports"}
+
+
 def dump(conn) -> dict:
     conn.run("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
     try:
         tables = [r[0] for r in conn.run(
             "SELECT table_name FROM information_schema.tables "
             "WHERE table_schema='public' AND table_type='BASE TABLE' ORDER BY table_name"
-        )]
+        ) if r[0] not in NOT_KEPT]
         out = {}
         for table in tables:
             cols = conn.run(

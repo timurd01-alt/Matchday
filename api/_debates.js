@@ -463,7 +463,7 @@ export async function stopWriter(db, ownerId, ipKey, fpKey = null) {
   await db.query("UPDATE profiles SET debate_blocked=TRUE WHERE owner_id=$1", [ownerId]);
   const since = Date.now() - STOP_DAYS * 86400000, until = Date.now() + STOP_DAYS * 86400000;
   const keys = { ip: new Set(ipKey ? [ipKey] : []), fp: new Set(fpKey ? [fpKey] : []) };
-  for (const table of ["debate_takes", "debate_topics"]) {
+  for (const table of ["debate_takes", "debate_topics", "lounge_chat"]) {
     for (const row of (await db.query(
       `SELECT DISTINCT ip_key, fp_key FROM ${table} WHERE owner_id=$1 AND created_at > $2 LIMIT 40`, [ownerId, since]
     )).rows) {
@@ -484,7 +484,8 @@ export async function connectionStopped(db, ipKey, fpKey = null) {
   const shared = Number((await db.query(
     `SELECT COUNT(DISTINCT owner_id)::int AS n FROM (
        SELECT owner_id FROM debate_takes WHERE fp_key=$1 AND created_at > $2
-       UNION SELECT owner_id FROM debate_topics WHERE fp_key=$1 AND created_at > $2) w`, [fpKey, now - 90 * 86400000]
+       UNION SELECT owner_id FROM debate_topics WHERE fp_key=$1 AND created_at > $2
+       UNION SELECT owner_id FROM lounge_chat WHERE fp_key=$1 AND created_at > $2) w`, [fpKey, now - 90 * 86400000]
   )).rows[0]?.n || 0);
   return shared <= FP_SHARED_MAX;
 }
@@ -504,7 +505,7 @@ export async function recordStrike(db, ownerId, severity, reason, ipKey = null, 
 }
 export function strikeMessage(result, base) {
   if (!result) return base;
-  if (result.stopped) return "That breaks the fan code. You can no longer write in Talk.";
+  if (result.stopped) return "That breaks the fan code. You can no longer write in Talk or the Lounge.";
   const left = STRIKES_TO_STOP - result.strikes;
-  return `${base} That's strike ${result.strikes} of ${STRIKES_TO_STOP}; ${left === 1 ? "one more" : `${left} more`} and you can no longer write in Talk.`;
+  return `${base} That's strike ${result.strikes} of ${STRIKES_TO_STOP}; ${left === 1 ? "one more" : `${left} more`} and you can no longer write in Talk or the Lounge.`;
 }
