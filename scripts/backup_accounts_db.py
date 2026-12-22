@@ -19,6 +19,8 @@ Taking a backup only reads: one READ ONLY transaction, so every table is
 copied from the same moment. Restore writes to the --target database and
 refuses the live one; it creates any missing table from the backup's column
 list and inserts rows it does not already have (ON CONFLICT DO NOTHING).
+To bring the site back: point the API at a new database, open the site once so
+it makes its own tables (with their defaults and indexes), then restore.
 
 Needs pg8000 (pure Python): pip install pg8000
 """
@@ -214,6 +216,9 @@ def create_sql(table: str, data: dict) -> str:
 # database where the site has already made its tables (the usual case: point
 # the API at a new database, open the site once, then restore).
 PARENTS = ("accounts", "profiles")
+# The site puts its starter topics into a new database by itself; the backup's
+# copy of those (hidden or not, last answered) replaces them.
+SEEDED = {"debate_topics"}
 
 
 def restore_order(tables) -> list[str]:
@@ -231,6 +236,10 @@ def restore(doc: dict, conn) -> dict:
             params = ", ".join(f":p{i}" for i in range(len(names)))
             sql = (f"INSERT INTO {quote(table)} ({', '.join(quote(n) for n in names)}) "
                    f"VALUES ({params}) ON CONFLICT DO NOTHING")
+            if table in SEEDED and data["primary_key"]:
+                keys = ", ".join(quote(k) for k in data["primary_key"])
+                sets = ", ".join(f"{quote(n)}=EXCLUDED.{quote(n)}" for n in names)
+                sql = sql.replace("ON CONFLICT DO NOTHING", f"ON CONFLICT ({keys}) DO UPDATE SET {sets}")
             n = 0
             for row in data["rows"]:
                 conn.run(sql, **{f"p{i}": decode(v) for i, v in enumerate(row)})
