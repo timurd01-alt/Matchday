@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223M",
+  "tag": "Search",
+  "title": "Shorter team titles; plainer market wording",
+  "items": [
+   "Team pages have a short search title that names the sport, such as \"BYU Basketball Rating, Schedule and Predictions\".",
+   "Game pages now say \"the market's chance\", the same words as the rest of the site."
+  ]
+ },
+ {
   "date": "Build 1223L",
   "tag": "Fix",
   "title": "Pinning a pick works better",

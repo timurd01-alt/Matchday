@@ -873,7 +873,8 @@ def _team_page(site: Site, sport: Sport) -> None:
         conf = team.get("conference") or ""
         site.write(
             path,
-            title=f"{name}: {season} power rating, schedule and win probabilities",
+            title=f"{sport.short.get(name, name)} {sport.cfg['label'].split()[-1].capitalize()} Rating, Schedule and Predictions",
+            brand="Matchday",
             description=(f"{name} are rated {_num(rating, 2)}, #{rank} of {total}, at {team.get('record') or 'no record yet'}. "
                          f"Strength of schedule, offense and defense ratings, and a win probability for every upcoming game."),
             crumbs=[(sport.cfg["label"], f"{sport.path}/"), ("Teams", f"{sport.path}/teams/"), (name, path)],
@@ -985,7 +986,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
     path = f"{sport.path}/games/{game['slug']}/"
     crumbs = [(sport.cfg["label"], f"{sport.path}/"), ("Games", f"{sport.path}/games/"),
               (f"{away} at {home}", path)]
-    lock_rule = (sport.card.get("lock_policy") or {}).get("rule") or ""
+    lock_rule = str((sport.card.get("lock_policy") or {}).get("rule") or "").replace("the market price", "the market's chance")
     # Search results cut a title near 60 characters, so it is the matchup in
     # the names people type, what the page is, and the date.
     matchup = f"{sport.short.get(away, away)} vs {sport.short.get(home, home)}"
@@ -1001,7 +1002,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
         tiles = _tiles([
             ("Locked pick", _esc(row.get("selection") or ""), "frozen an hour before the start"),
             ("Model win chance", _green(_pct(row.get("probability_pct"))), "at the lock"),
-            ("Market", _esc(_pct(row.get("market_probability_pct"))), "no-vig price at the lock"),
+            ("Market's chance", _esc(_pct(row.get("market_probability_pct"))), "at the lock"),
             ("Result", "Awaiting final" if pending else
              f'<span class="{"win" if won else "loss"}">{"Won" if won else "Lost"}</span>', ""),
         ])
@@ -1052,7 +1053,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
     tiles = _tiles([
         (f"{away} win chance", _green(_pct(sport.side_pct(pick, away))), "model"),
         (f"{home} win chance", _green(_pct(sport.side_pct(pick, home))), "model"),
-        ("Market", _esc(_pct(pick.get("market_pct"))), f"{favourite}, no-vig price" if pick.get("market_pct") is not None else ""),
+        ("Market's chance", _esc(_pct(pick.get("market_pct"))), favourite if pick.get("market_pct") is not None else ""),
         ("Projected score", _esc(f"{score.get('away')}–{score.get('home')}") if score.get("home") is not None else "",
          f"{away} – {home}"),
         ("Projected margin", _esc(f"{home if margin >= 0 else away} by {abs(margin):.1f}") if margin is not None else "", ""),
@@ -1064,7 +1065,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
     body += _explain("How to read this forecast", [
         f"A win chance is how often a team would win if this game were played many times. It is not a promise. "
         f'<a href="/learn/win-probability/">Reading a win probability</a>.',
-        "The market number is the sportsbook price with the bookmaker's margin removed, read as a win probability. "
+        "The market's chance is the win probability the wider market gives the same team. "
         f'{_esc(NOT_ADVICE)} <a href="/learn/model-vs-market/">Model vs market</a>.',
         _esc(lock_rule),
     ])
@@ -1075,7 +1076,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
         title=f"{matchup} Prediction, {date}", brand="Matchday",
         description=(f"Matchday's live forecast for {away} at {home} on {_day(when)}: {favourite} "
                      f"{_pct(pick.get('model_pct'))} to win" +
-                     (f", against a market price of {_pct(pick.get('market_pct'))}" if pick.get("market_pct") is not None else "") +
+                     (f", against the market's chance of {_pct(pick.get('market_pct'))}" if pick.get("market_pct") is not None else "") +
                      ". Projected score, margin and both teams' ratings."),
         crumbs=crumbs, heading=f"{away} at {home}",
         tag=f"{_day(when)} · {_clock(when)} · " + ("live forecast" if when > sport.now else "forecast, awaiting result"),

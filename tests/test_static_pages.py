@@ -293,6 +293,21 @@ class BuiltSite(unittest.TestCase):
             canonicals.add(canonical)
         self.assertEqual(len(canonicals), len(self.pages))
 
+    def test_game_and_team_pages_say_the_markets_chance_not_a_price(self):
+        # Owner rule: no betting words. The "not as betting advice" line is a disclaimer and stays.
+        pages = {p: h for p, h in self.pages.items() if re.search(r"/(games|teams)/.", p)}
+        self.assertTrue(pages)
+        for path, html in pages.items():
+            self.assertNotRegex(html, r"(?i)no-vig|sportsbook|bookmaker|\bprice\b", path)
+
+    def test_team_titles_are_short_and_name_the_sport(self):
+        titles = [re.search(r"<title>([^<]+)</title>", h).group(1) for p, h in self.pages.items()
+                  if re.search(r"/teams/.", p)]
+        self.assertTrue(titles)
+        self.assertEqual(len(titles), len(set(titles)))
+        for title in titles:
+            self.assertRegex(title, r" (Football|Basketball) Rating, Schedule and Predictions \| Matchday$")
+
     def test_a_live_forecast_is_never_presented_as_a_locked_pick(self):
         forecasts = [h for h in self.pages.values()
                      if "live forecast</span>" in h or "forecast, awaiting result</span>" in h]
