@@ -157,8 +157,8 @@ class BracketologyHandoffTests(unittest.TestCase):
 
     def test_eliminated_tab_lists_teams_out_of_the_at_large_race(self):
         # The producer's auto_bid_only status decides membership; the page only
-        # groups it: multi-bid leagues as one ranked list, one-bid leagues as
-        # compact conference cards. Closed paths keep their own section.
+        # lists it for multi-bid leagues. One-bid leagues are left to Conferences:
+        # none of their teams has lost a path. Closed paths keep their own section.
         self.run_js("""
         const d=structuredClone(fixture);
         d.teams.bradley.status='auto_bid_only';d.teams.bradley.conference='Tiny League';
@@ -171,8 +171,7 @@ class BracketologyHandoffTests(unittest.TestCase):
         const html=host.innerHTML;
         assert.match(html,/Out of the at-large race<[/]h3><span><b>1<[/]b> team</);
         assert.match(html,/class="bkRaceRows">.*data-team="george-mason"/s);
-        assert.match(html,/One-bid leagues<[/]h3><span><b>1<[/]b> team</);
-        assert.match(html,/<h3>Tiny League<[/]h3><p class="bkRaceNames"><span>Bradley <b>/);
+        assert.doesNotMatch(html,/One-bid leagues|Tiny League|data-team="bradley"/);
         assert.match(html,/Eliminated teams.*data-team="cleveland-state"/s);
         assert.doesNotMatch(html,/No eliminated teams supplied/);
         """)

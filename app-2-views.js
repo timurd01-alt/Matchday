@@ -1531,13 +1531,7 @@ function rsTeamFilterBar(football){
 }
 function rsTeamFilterSet(v){
   RS_TEAM_FILTER={sport:currentSportKey(),v:v||'all'};
-  // Scoped: the Scorecard carries the same class and sits first in the page, so
-  // once it had been drawn the filter replaced it and left Research unfiltered (1223V).
-  const el=document.querySelector('#view-news .collegeResearch');if(!el)return;
-  const y=scrollY;
-  el.outerHTML=collegeResearchModules();
-  scrollTo(0,y);
-  if(typeof rsFitLongshots==='function')requestAnimationFrame(rsFitLongshots);
+  if(!rsResearchRedraw())return;
   document.querySelector('#view-news .rsTeamFilter .rsFilterChip[aria-pressed="true"],#view-news .rsTeamFilter .rsFilterConf')?.focus({preventScroll:true});
 }
 /* Risers & fallers data, shared by the block and its share card. up/down are
@@ -2563,30 +2557,24 @@ function rsBasketballDefense(){
   return chart
     +`<section class="rsBlock rsSpan4">${rsTop('Defensive rebounding','current')}${rsQuadTabs('hoopsDefense',groups,'DREB%','Games')}</section>`;
 }
-// Quick links: one per kind of finding, in page order. Each names the panel
-// titles it can open; a panel the page is not showing gets no link.
-const RS_JUMPS=[
-  ['Risers & fallers','Risers & fallers'],['Rating vs schedule','Rating vs schedule'],
-  ['Contender zone','Contender zone'],['Heat index','Heat index'],
-  ['Efficiency','Efficiency vs net points per success','Efficiency per 100 possessions'],['Pace','Pace'],['Play calling','Play calling'],
-  ['Schedules','Toughest schedules'],['Defense','Defense against a real zero','Shooting defense & turnovers'],
-  ['Luck','Luck chart','Luck'],['Close games','Close games'],['Poll vs rating','Poll vs rating'],
-  ['Win chains','We beat a team that beat a team'],['Circle of chaos','Circle of chaos'],['Final scores','Every final score'],
-  ['Weather','Weather games'],['Style twins','Style twins']
-];
-function rsJumpKey(t){return String(t).replace(/&amp;/g,'&').trim().toLowerCase()}
-function rsJumpLinks(html){
-  const shown=new Set([...html.matchAll(/<h3 class="rsTitle">(.*?)<\/h3>/g)].flatMap(m=>[m[1],...[...m[1].matchAll(/<span[^>]*>(.*?)<\/span>/g)].map(x=>x[1])]).map(rsJumpKey));
-  const links=RS_JUMPS.map(([label,...titles],i)=>titles.some(t=>shown.has(rsJumpKey(t)))?`<button type="button" onclick="rsJump(${i})">${esc(label)}</button>`:'').join('');
-  return links?`<nav class="rsJumps" aria-label="Jump to a Research section">${links}</nav>`:'';
+/* Research is read one topic at a time (1223Y). Only the open topic is built;
+   the choice is kept while the visitor moves between sports and tabs. */
+const RS_TOPICS=[['week','This week'],['strength','Strength'],['style','Playing style'],['luck','Luck'],['fun','Just for fun']];
+let RS_TOPIC='week';
+function rsResearchRedraw(){
+  // Scoped: the Scorecard carries the same class and sits first in the page, so
+  // once it had been drawn the filter replaced it and left Research unfiltered (1223V).
+  const el=document.querySelector('#view-news .collegeResearch');if(!el)return false;
+  const y=scrollY;
+  el.outerHTML=collegeResearchModules();
+  scrollTo(0,y);
+  requestAnimationFrame(()=>{rsFitLongshots();rsFitChartRows()});
+  return true;
 }
-function rsJump(i){
-  // On phones a group panel stands in for its chart, so only visible titles count.
-  const want=RS_JUMPS[i].slice(1).map(rsJumpKey);
-  const title=[...document.querySelectorAll('#view-news .rsTitle')].find(h=>h.getClientRects().length&&want.includes(rsJumpKey(h.innerText)));
-  if(!title)return;
-  (title.closest('.rsBlock')||title).scrollIntoView({block:'start',behavior:prefersReducedMotion()?'auto':'smooth'});
-  title.tabIndex=-1;title.focus({preventScroll:true});
+function rsTopicSet(key){
+  if(!RS_TOPICS.some(t=>t[0]===key))return;
+  RS_TOPIC=key;
+  if(rsResearchRedraw())document.querySelector('#view-news .rsTopics [aria-pressed="true"]')?.focus({preventScroll:true});
 }
 function collegeResearchModules(){
   if(!['NCAAF','NCAAM'].includes(String(DATA?.comp_key||'').toUpperCase()))return '';
@@ -2601,16 +2589,27 @@ function collegeResearchModules(){
   const football=String(DATA?.comp_key||'').toUpperCase()==='NCAAF';
   // Under a filter, a panel left without enough teams keeps its place.
   const F=(html,title,chip,span)=>html||(rsTeamFilterOn()?rsWaiting(title,chip,span,'None of these teams has anything here yet.'):'');
-  const parts=[
-    ['This week',grid(rsFeatured(),rsModelMarketWatch())],
-    ['What the model is finding',grid(F(rsStat(),'Risers & fallers','blend',4),F(rsLongshots(),'Longshots that won','current',8))+grid(F(rsScatter(),'Rating vs schedule','blend',8),F(rsScatterNotes(),'Schedule groups','blend',4))
-      +(football?grid(F(rsEfficiency(),'Efficiency vs net points per success','current',8),F(rsEfficiencyNotes(),'Efficiency groups','current',4))+grid(rsFootballTempo()):grid(F(rsContender(),'Contender zone','blend',8),F(rsContenderNotes(),'Zone record','',4))+grid(F(rsHeat(),'Heat index','current',8),F(rsHeatNotes(),'Does heat last?','',4))+grid(rsBasketballTempo()))],
-    ['The bigger picture',grid(F(rsSchedules(),'Toughest schedules','current',5),rsConferences())
-      +(football?grid(F(rsDefence(),'Defense against a real zero','current',8),F(rsDefenceNotes(),'Defense groups','current',4)):grid(rsBasketballDefense()))],
-    ['Results vs reality',grid(F(rsLuckChart(),'Luck chart','current',8),F(rsLuck(),'Luck','current',4))+grid(F(rsCloseGames(),'Close games','current',5),F(rsQualityWins(),'Quality wins','current',7))+grid(F(rsConsistency(),'Consistency','current',5),F(rsPollGap(),'Poll vs rating','blend',7))],
-    ['Rabbit holes',typeof rsGraphics==='function'?rsGraphics():''],
-  ].filter(([,body])=>body).map(([label,body],i)=>rsPart(String(i+1).padStart(2,'0'),label,body)).join('');
-  if(!parts)return '';
+  // Two panels share a row evenly; one without its neighbour takes the whole row.
+  const span=(html,n)=>html.replace(/\brsSpan\d+\b/,'rsSpan'+n);
+  const pair=(a,b)=>a&&b?grid(span(a,6),span(b,6)):grid(span(a||b,12));
+  const topics={
+    week:()=>grid(rsFeatured(),rsModelMarketWatch())
+      +grid(F(rsStat(),'Risers & fallers','blend',4),F(rsLongshots(),'Longshots that won','current',8))
+      +(football?'':grid(F(rsHeat(),'Heat index','current',8),F(rsHeatNotes(),'Does heat last?','',4))),
+    strength:()=>grid(F(rsScatter(),'Rating vs schedule','blend',8),F(rsScatterNotes(),'Schedule groups','blend',4))
+      +(football?'':grid(F(rsContender(),'Contender zone','blend',8),F(rsContenderNotes(),'Zone record','',4)))
+      +grid(F(rsSchedules(),'Toughest schedules','current',5),rsConferences())
+      +pair(F(rsQualityWins(),'Quality wins','current',6),F(rsPollGap(),'Poll vs rating','blend',6)),
+    style:()=>(football?grid(F(rsEfficiency(),'Efficiency vs net points per success','current',8),F(rsEfficiencyNotes(),'Efficiency groups','current',4))
+        +grid(F(rsDefence(),'Defense against a real zero','current',8),F(rsDefenceNotes(),'Defense groups','current',4))+grid(rsFootballTempo())
+      :grid(rsBasketballTempo())+grid(rsBasketballDefense()))+(typeof rsGraphics==='function'?rsGraphics('twins'):''),
+    luck:()=>grid(F(rsLuckChart(),'Luck chart','current',8),F(rsLuck(),'Luck','current',4))
+      +pair(F(rsCloseGames(),'Close games','current',6),F(rsConsistency(),'Consistency','current',6)),
+    fun:()=>typeof rsGraphics==='function'?rsGraphics('fun'):''
+  };
+  const label=RS_TOPICS.find(t=>t[0]===RS_TOPIC)[1];
+  const body=topics[RS_TOPIC]()||grid(rsWaiting(label,'',12,'Nothing here yet. It fills in as games are played.'));
+  const tabs=`<div class="rsTopics" role="group" aria-label="Research topics">${RS_TOPICS.map(([key,name])=>`<button type="button" aria-pressed="${key===RS_TOPIC}" onclick="rsTopicSet('${key}')">${name}</button>`).join('')}</div>`;
   return `<section class="collegeResearch" aria-label="College research">`
-    +`<div class="rsLegend2">${rsTeamFilterBar(football)}${rsMethodology(football)}</div>${rsJumpLinks(parts)}${parts}</section>`;
+    +`<div class="rsLegend2">${rsTeamFilterBar(football)}${rsMethodology(football)}</div>${tabs}<div class="rsPart"><h2 class="srOnly">${label}</h2>${body}</div></section>`;
 }

@@ -1,4 +1,4 @@
-"""Research's Rabbit holes section (research-graphics.js)."""
+"""Research's topics, and its Just for fun graphics (research-graphics.js)."""
 import unittest
 from pathlib import Path
 
@@ -25,10 +25,19 @@ class ResearchGraphics(unittest.TestCase):
         self.assertIn("function rsGfxLoop(teams,beat,limit=20000)", self.src)
         self.assertIn("if(++steps>limit)return false;", self.src)
 
-    def test_every_panel_can_be_jumped_to(self):
-        for title in ("We beat a team that beat a team", "Circle of chaos", "Every final score", "Weather games", "Style twins"):
-            self.assertIn(f"rsTop('{title}'", self.src)
-            self.assertIn(f"'{title}']", self.views)
+    def test_research_opens_one_topic_and_keeps_every_panel(self):
+        for label in ("This week", "Strength", "Playing style", "Luck", "Just for fun"):
+            self.assertIn(f"'{label}']", self.views)
+        body = self.views[self.views.index("const topics={"):self.views.index("const label=RS_TOPICS")]
+        for panel in ("rsFeatured", "rsModelMarketWatch", "rsStat", "rsLongshots", "rsHeat", "rsHeatNotes", "rsScatter", "rsScatterNotes",
+                      "rsContender", "rsContenderNotes", "rsSchedules", "rsConferences", "rsQualityWins", "rsPollGap", "rsEfficiency",
+                      "rsEfficiencyNotes", "rsDefence", "rsDefenceNotes", "rsFootballTempo", "rsBasketballTempo", "rsBasketballDefense",
+                      "rsLuckChart", "rsLuck", "rsCloseGames", "rsConsistency"):
+            self.assertIn(f"{panel}()", body)
+        for panel in ("rsGfxChain(D)", "rsGfxCircle(D,6)", "rsGfxScores(D,", "rsGfxWeather(12)", "rsGfxTwins(D,12)"):
+            self.assertIn(panel, self.src)
+        self.assertIn("rsGraphics('fun')", body)
+        self.assertIn("rsGraphics('twins')", body)
 
     def test_final_names_no_prefix_reaches_match_the_page_builder(self):
         import sys

@@ -1,4 +1,4 @@
-/* Research: Rabbit holes. Win chains, conference loops, every final score,
+/* Research: Just for fun, and Style twins under Playing style. Win chains, conference loops, every final score,
    weather games and style twins. Everything is read from finals already on the
    page (team-form-history.js), the team profiles in the snapshot, and
    research_weather_ncaaf.json (pipeline/weather_games.py). Nothing here is a
@@ -123,7 +123,7 @@ function rsGfxScores(D,span){
   const hoops=D.sport==='ncaam',q=(vals,p)=>vals.slice().sort((a,b)=>a-b)[Math.min(vals.length-1,Math.floor(vals.length*p))];
   const x0=hoops?Math.floor(q(games.map(g=>g.ws),.005)/10)*10:0,x1=Math.ceil((q(games.map(g=>g.ws),.99)+1)/10)*10;
   const y0=hoops?Math.floor(q(games.map(g=>g.ls),.005)/10)*10:0,y1=Math.ceil((q(games.map(g=>g.ls),.995)+1)/10)*10;
-  const W=560,H=446,L=40,B=40,T=22,sx=(W-L-4)/(x1-x0),sy=(H-B-T)/(y1-y0),X=v=>L+(v-x0)*sx,Y=v=>H-B-(v-y0+1)*sy;
+  const W=span===12&&!RS_TALL.matches?1140:560,H=446,L=40,B=40,T=22,sx=(W-L-4)/(x1-x0),sy=(H-B-T)/(y1-y0),X=v=>L+(v-x0)*sx,Y=v=>H-B-(v-y0+1)*sy;
   let g='';
   for(let v=x0;v<x1;v+=10)g+=`<text class="rsGfxAxis" x="${(X(v)+sx/2).toFixed(1)}" y="${H-B+16}" text-anchor="middle">${v}</text>`;
   for(let v=y0;v<y1;v+=10)g+=`<text class="rsGfxAxis" x="${L-7}" y="${(Y(v)+sy/2+4).toFixed(1)}" text-anchor="end">${v}</text>`;
@@ -158,9 +158,9 @@ function rsGfxWeather(span){
   const side=(g,home)=>{const won=home?g.hs>g.as:g.as>g.hs;return `<span class="${won?'rsWxWon':''}">${esc(home?g.home:g.away)} ${home?g.hs:g.as}</span>`};
   return `<section class="rsBlock rsSpan${span}" data-gfx-block="weather">${rsTop('Weather games','current',`${d.season} season`)}`
     +`<div class="rsGfxBar" role="group" aria-label="Weather">${tabs.map(t=>`<button type="button" class="rsFilterChip" data-gfx="weather" data-value="${t[0]}" aria-pressed="${t===tab}" onclick="rsGfxSet(this)">${t[1]}</button>`).join('')}</div>`
-    +`<ol class="rsWx">${d[tab[0]].map(g=>`<li><b class="rsNum">${tab[2](g)}</b><span class="rsWxGame">${side(g,false)}<i>at</i>${side(g,true)}</span><span class="rsNum rsMuted">${day(g.date)}</span></li>`).join('')}</ol>`
-    +`<h4 class="rsWxHead">Points per game by wind, since ${d.since}</h4>`
-    +`<ul class="rsWxBands">${bands.map(b=>`<li><span>${esc(b.label)} mph</span><i class="rsBar" aria-hidden="true"><b style="width:${(b.points/max*100).toFixed(1)}%"></b></i><b class="rsNum">${b.points.toFixed(1)}</b><span class="rsNum rsMuted">${b.games.toLocaleString('en-US')} games</span></li>`).join('')}</ul></section>`;
+    +`<div class="rsWxCols"><ol class="rsWx">${d[tab[0]].map(g=>`<li><b class="rsNum">${tab[2](g)}</b><span class="rsWxGame">${side(g,false)}<i>at</i>${side(g,true)}</span><span class="rsNum rsMuted">${day(g.date)}</span></li>`).join('')}</ol>`
+    +`<div class="rsWxWind"><h4 class="rsWxHead">Points per game by wind, since ${d.since}</h4>`
+    +`<ul class="rsWxBands">${bands.map(b=>`<li><span>${esc(b.label)} mph</span><i class="rsBar" aria-hidden="true"><b style="width:${(b.points/max*100).toFixed(1)}%"></b></i><b class="rsNum">${b.points.toFixed(1)}</b><span class="rsNum rsMuted">${b.games.toLocaleString('en-US')} games</span></li>`).join('')}</ul></div></div></section>`;
 }
 function rsGfxStyleTeams(sport){
   const P=sport==='ncaam'?(typeof MATCHDAY_TRDLAB_NCAAM_PROFILES!=='undefined'?MATCHDAY_TRDLAB_NCAAM_PROFILES:null):(typeof MATCHDAY_TRDLAB_TEAM_PROFILES!=='undefined'?MATCHDAY_TRDLAB_TEAM_PROFILES:null);
@@ -190,21 +190,18 @@ function rsGfxTwins(D,span){
     +`<ol class="rsTwinKey">${F.map((f,i)=>`<li><b>${i+1}</b>${f[0]}</li>`).join('')}</ol>`
     +`<div class="rsTwins">${show.map((t,i)=>`<figure${i?'':' class="rsTwinMe"'}>${shape(t)}<figcaption>${teamMark(t.name)}<span><b>${esc(rsShortName(t.name))}</b><small>${i?`Twin ${i} · `:''}PR #${t.rank}</small></span></figcaption></figure>`).join('')}</div></section>`;
 }
-function rsGraphics(){
+// part: 'fun' (chain, loop, scores, weather) or 'twins'.
+function rsGraphics(part){
   const D=rsGfxData();if(!D)return '';
   const row=(...c)=>{const x=c.filter(Boolean);return x.length?`<div class="rsRow">${x.join('')}</div>`:''};
-  // Two panels a row; a panel left alone takes the whole row.
-  const loop=!!rsGfxCircle(D,6),football=D.sport==='ncaaf';
-  const weather=football?rsGfxWeather(6):'';
-  const twins=!!rsGfxTwins(D,6);
-  let rows;
-  if(football||loop)rows=row(loop&&rsGfxCircle(D,6),rsGfxScores(D,loop?6:12))+row(weather&&(twins?weather:rsGfxWeather(12)),twins&&rsGfxTwins(D,weather?6:12));
-  else rows=row(rsGfxScores(D,twins?6:12),twins&&rsGfxTwins(D,6));
-  return `<div class="rsGfx">${row(rsGfxChain(D))}${rows}</div>`;
+  // The score grid takes the whole row when no conference has a loop to sit beside it.
+  const loop=part==='fun'?rsGfxCircle(D,6):'';
+  const body=part==='twins'?row(rsGfxTwins(D,12))
+    :row(rsGfxChain(D))+row(loop,rsGfxScores(D,loop?6:12))+(D.sport==='ncaaf'?row(rsGfxWeather(12)):'');
+  return body?`<div class="rsGfx" data-part="${part}">${body}</div>`:'';
 }
 function rsGfxRedraw(){
-  const el=document.querySelector('#view-news .rsGfx');if(!el)return;
-  el.outerHTML=rsGraphics();
+  document.querySelectorAll('#view-news .rsGfx').forEach(el=>{el.outerHTML=rsGraphics(el.dataset.part)});
 }
 function rsGfxSet(el){
   const kind=el.dataset.gfx,sport=currentSportKey(),value=el.dataset.value??el.value;

@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223Y",
+  "tag": "Improved",
+  "title": "Research, one topic at a time",
+  "items": [
+   "Five buttons at the top of Research: This week, Strength, Playing style, Luck and Just for fun.",
+   "Every chart is still here, now beside the ones it belongs with, instead of one very long page.",
+   "Bracketology's Eliminated tab no longer lists the one-bid leagues: those teams are still alive, and their chances are under Conferences."
+  ]
+ },
+ {
   "date": "Build 1223X",
   "tag": "New",
   "title": "Chat in the Lounge",
