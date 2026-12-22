@@ -71,15 +71,34 @@ def postseason_due(now, path=POSTSEASON):
 
 
 AHEAD = timedelta(days=8)
+FURTHEST = timedelta(days=15)
+PICKS = Path("trdlab_picks.json")
+
+
+def last_pick(sport, path=None):
+    """Kickoff of the furthest published pick for a sport, None without one."""
+    try:
+        picks = json.loads((path or PICKS).read_text(encoding="utf-8"))["picks"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    times = [start(p) for p in picks if isinstance(p, dict) and p.get("sport") == sport]
+    return max((t for t in times if t is not None), default=None)
 
 
 def horizon(sport, now):
     """Last kickoff the published schedule lists.
 
-    Basketball picks are made once a week for the Monday-Sunday slate, so the
-    schedule stops at the end of that week (Monday 08:00 UTC, after the last
-    Pacific tip-off on Sunday): a later game would show with no prediction
-    until the next Monday run. Football's picks cover the bowls ahead."""
+    The schedule reaches as far as the published picks (at most 15 days), and
+    never less than the usual window below."""
+    usual, last = _usual_horizon(sport, now), last_pick(sport)
+    return usual if last is None else max(usual, min(last, now + FURTHEST))
+
+
+def _usual_horizon(sport, now):
+    """Basketball picks are normally made once a week for the Monday-Sunday
+    slate, so the schedule stops at the end of that week (Monday 08:00 UTC,
+    after the last Pacific tip-off on Sunday): a later game would show with no
+    prediction until the next Monday run. Football's picks cover the bowls."""
     if sport != "ncaam":
         return now + AHEAD
     end = now.replace(hour=8, minute=0, second=0, microsecond=0) + timedelta(days=(7 - now.weekday()) % 7)
@@ -116,7 +135,7 @@ def _team(name, games):
 
 
 def add_upcoming(data, rows, sport, now):
-    """Add the provider's own upcoming games for the next eight days.
+    """Add the provider's own upcoming games, as far ahead as the picks go.
 
     The same /games read that confirms finals lists them, so this costs no
     extra call. Ids and team names are the provider's, exactly as
@@ -234,7 +253,7 @@ def refresh(sport, data, now):
         adapter = CollegeBasketballDataAdapter(key, today=now.date())
         params = {"season": adapter.season,
                   "startDateRange": (now - timedelta(days=11)).strftime("%Y-%m-%dT00:00:00Z"),
-                  "endDateRange": (now + AHEAD).strftime("%Y-%m-%dT%H:%M:%SZ")}
+                  "endDateRange": max(now + AHEAD, horizon(sport, now)).strftime("%Y-%m-%dT%H:%M:%SZ")}
     else:
         adapter = CollegeFootballDataAdapter(key, today=now.date())
         year = now.year - int(now.month < 3)

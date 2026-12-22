@@ -29,7 +29,9 @@ param(
     # Ship the handoff already on disk; skip the TRDLab refresh.
     [switch]$SkipRefresh,
     # Run even if this week was already shipped (the desktop button uses this).
-    [switch]$Force
+    [switch]$Force,
+    # Forecast this many days ahead for both sports instead of the usual week.
+    [ValidateRange(0,21)][int]$ForecastDays = 0
 )
 . (Join-Path $PSScriptRoot 'engine_paths.ps1')
 $TRDLab = Resolve-TRDLabRoot -Root $TRDLab
@@ -83,7 +85,9 @@ if ($Force -and -not $SkipRefresh) {
 function RunForecastSlate([string]$sportKey) {
     $days = 8
     $cutoff = if ($sportKey -eq 'ncaam' -and $null -ne $hoopsCutoffUtc) { $hoopsCutoffUtc } else { $forecastCutoffUtc }
-    if ($null -ne $cutoff) {
+    if ($ForecastDays -gt 0) {
+        $days = $ForecastDays
+    } elseif ($null -ne $cutoff) {
         $days = ($cutoff - [DateTime]::UtcNow).TotalDays
         if ($days -le 0) { Say "current week ended; skipping $sportKey forecast slate"; return }
     }

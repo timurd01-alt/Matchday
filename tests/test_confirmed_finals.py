@@ -1,11 +1,21 @@
 import unittest
+import json
+import tempfile
 from datetime import datetime, timezone
+from pathlib import Path
 from unittest.mock import patch
 from pipeline import confirmed_finals as finals
 
 
 class FinalTests(unittest.TestCase):
     def setUp(self):
+        # The repository's real picks must not move these tests' dates.
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.picks = Path(folder.name) / "picks.json"
+        swap = patch.object(finals, "PICKS", self.picks)
+        swap.start()
+        self.addCleanup(swap.stop)
         self.now = datetime(2026, 12, 13, 22, tzinfo=timezone.utc)
         self.game = dict(id="cbbd-12", status="UPCOMING", kickoff="2026-12-13T16:00Z",
                          home={"name": "A"}, away={"name": "B"})
@@ -71,6 +81,23 @@ class FinalTests(unittest.TestCase):
         self.assertEqual(finals.trim_to_horizon(data, "ncaam", sunday), 1)
         self.assertEqual(len(data["matches"]), 1)
         self.assertEqual(finals.trim_to_horizon(data, "ncaaf", sunday), 0)
+
+    def test_schedule_reaches_as_far_as_the_picks(self):
+        monday = datetime(2026, 12, 14, 9, tzinfo=timezone.utc)
+        usual = datetime(2026, 12, 21, 8, tzinfo=timezone.utc)
+        save = lambda *kicks: self.picks.write_text(json.dumps(
+            {"picks": [{"sport": "ncaam", "kickoff": k} for k in kicks]}), encoding="utf-8")
+        save("2026-12-15T00:00:00Z", "2026-12-28T01:00:00Z")
+        self.assertEqual(finals.horizon("ncaam", monday), datetime(2026, 12, 28, 1, tzinfo=timezone.utc))
+        # Another sport's picks change nothing.
+        self.assertEqual(finals.horizon("ncaaf", monday), monday + finals.AHEAD)
+        save("2027-02-01T00:00:00Z")
+        self.assertEqual(finals.horizon("ncaam", monday), monday + finals.FURTHEST)
+        # Old, missing or broken picks leave the usual week.
+        for write in (lambda: save("2026-12-01T00:00:00Z"), lambda: save(),
+                      lambda: self.picks.write_text("{", encoding="utf-8")):
+            write()
+            self.assertEqual(finals.horizon("ncaam", monday), usual)
 
     def test_a_played_bowl_missing_from_the_file_is_added_once(self):
         row = dict(id=7, completed=True, seasonType="postseason", homeTeam="Texas", awayTeam="Boise State",
