@@ -4,7 +4,7 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
-  "date": "Build 1223Z",
+  "date": "Build 1224A",
   "tag": "Update",
   "title": "Sign-in notice, and room for more fans",
   "items": [
@@ -12,6 +12,16 @@ window.SYSTEM_UPDATES=[
    "Legal has a new Accounts section, and Delete account is now in the menu under the person icon too.",
    "Fans sharing one connection, such as a dorm or campus, are far less likely to be told they reached the daily limit.",
    "Pages you only read no longer load Pick 'Em's data in the background."
+  ]
+ },
+ {
+  "date": "Build 1223Z",
+  "tag": "Improved",
+  "title": "Memorabilia in the Lounge rooms",
+  "items": [
+   "The grills, stoves, fruit crates, hay and firewood are gone from the conference rooms.",
+   "In their place: a rivalry axe and jug, a painted cannon, a victory bell, a sousaphone, cut-down nets, an old signed court and a hand-turned scoreboard.",
+   "Shelves of helmets, framed jerseys and lockers use the colors of the schools in the room."
   ]
  },
  {
