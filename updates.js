@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1223V",
+  "tag": "New",
+  "title": "Research: Rabbit holes",
+  "items": [
+   "Win chains: pick a team and follow its wins, team by team, to No. 1.",
+   "Circle of chaos: conferences where every team beat the next one, all the way around.",
+   "Every final score this season on one grid, plus the coldest, windiest and wettest football games.",
+   "Style twins: each team's playing style as a shape, beside the three teams most like it.",
+   "The team filter on Research now always filters Research."
+  ]
+ },
+ {
   "date": "Build 1223U",
   "tag": "New",
   "title": "The Lounge bar opens its kitchen",

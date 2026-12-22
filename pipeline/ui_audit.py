@@ -51,7 +51,7 @@ AUDITED_CSS = ("styles.css", "content.css", "research-signals.css", "pages.css",
 # runtime in an order this cannot know.
 AUDITED_JS = ("app-1-core.js", "app-2-views.js", "app-3-panels.js",
               "app-4-features.js", "content.js",
-              "research-signals.js")
+              "research-signals.js", "research-graphics.js")
 
 # WCAG 2.2 AA: 4.5:1 for body text, 3:1 for large text. Without layout we
 # cannot know which rules render large, so the lower bar is applied and only
@@ -579,7 +579,8 @@ SEVERITY_ORDER = {"blocker": 0, "warn": 1}
 # <script> tags, not modules, so all nine share one global lexical scope.
 INDEX_BUNDLE = ("translations.js", "updates.js", "app-1-core.js",
                 "official-selections.js", "app-2-views.js",
-                "app-3-panels.js", "app-4-features.js", "research-signals.js")
+                "app-3-panels.js", "app-4-features.js", "research-signals.js",
+                "research-graphics.js")
 
 
 def audit_js_globals(root: str | Path = ".",

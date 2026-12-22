@@ -49,7 +49,7 @@ def _refresh_cfbd_quota_free(headers, timeout=25):
 # Budget tier by endpoint for the shared CFBD/CBBD pool (quota_budget.json):
 # games and box scores feed lock, grading and every score on the site, so they
 # are never paced out; slow reference data waits first.
-ENDPOINT_TIERS = {"/games": 1, "/games/teams": 1, "/scoreboard": 1, "/lines": 2, "/rankings": 3,
+ENDPOINT_TIERS = {"/games": 1, "/games/teams": 1, "/games/weather": 4, "/scoreboard": 1, "/lines": 2, "/rankings": 3,
                   "/teams": 4, "/teams/fbs": 4, "/teams/roster": 4, "/records": 4, "/talent": 4,
                   "/recruiting": 4, "/stats": 4, "/ratings": 4, "/draft": 4, "/coaches": 4, "/calendar": 4}
 

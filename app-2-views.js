@@ -1531,12 +1531,14 @@ function rsTeamFilterBar(football){
 }
 function rsTeamFilterSet(v){
   RS_TEAM_FILTER={sport:currentSportKey(),v:v||'all'};
-  const el=document.querySelector('.collegeResearch');if(!el)return;
+  // Scoped: the Scorecard carries the same class and sits first in the page, so
+  // once it had been drawn the filter replaced it and left Research unfiltered (1223V).
+  const el=document.querySelector('#view-news .collegeResearch');if(!el)return;
   const y=scrollY;
   el.outerHTML=collegeResearchModules();
   scrollTo(0,y);
   if(typeof rsFitLongshots==='function')requestAnimationFrame(rsFitLongshots);
-  document.querySelector('.rsTeamFilter .rsFilterChip[aria-pressed="true"],.rsTeamFilter .rsFilterConf')?.focus({preventScroll:true});
+  document.querySelector('#view-news .rsTeamFilter .rsFilterChip[aria-pressed="true"],#view-news .rsTeamFilter .rsFilterConf')?.focus({preventScroll:true});
 }
 /* Risers & fallers data, shared by the block and its share card. up/down are
    the full sorted lists; the block shows three of each, the card five, and
@@ -2240,6 +2242,23 @@ function rsSchedules(){
    school names; each is matched to the rating table by whole-word prefix
    ("Texas" never claims "Texas Tech"), and a name two rated teams could both
    claim is left unmatched rather than guessed. */
+// Provider short name -> rated row, for every name in `finals` one team can claim.
+// Two teams' finals use a name no prefix reaches (as ARCHIVE_ALIASES in build_static_pages.py).
+const RS_FINAL_ALIASES={'St. Thomas Tommies':'St. Thomas-Minnesota','LSU New Orleans Privateers':'New Orleans'};
+function rsFinalNameMap(R,finals){
+  const norm=s=>String(s).toLowerCase().replace(/[.'’]/g,'').replace(/&/g,'and').replace(/\s+/g,' ').trim();
+  const shorts=[...new Set(finals.flatMap(g=>[g?.home?.name,g?.away?.name]).filter(Boolean))];
+  const cand=new Map();
+  for(const t of R){
+    const full=norm(t.name),alias=RS_FINAL_ALIASES[t.name];let best=shorts.includes(alias)?alias:null,bestLen=best?Infinity:0;
+    for(const s of shorts){const n=norm(s);if((full===n||full.startsWith(n+' '))&&n.length>bestLen){best=s;bestLen=n.length}}
+    if(best){if(!cand.has(best))cand.set(best,[]);cand.get(best).push(t)}
+  }
+  const words=t=>t.name.split(' ').length;
+  const map=new Map();
+  for(const [s,ts] of cand){ts.sort((a,b)=>words(a)-words(b));if(ts.length===1||words(ts[0])<words(ts[1]))map.set(s,ts[0])}
+  return map;
+}
 const RS_RESUME_CACHE=new Map();
 function rsResumeData(){
   const D=rsResumeDataAll();if(!D||!rsTeamFilterOn())return D;
@@ -2254,17 +2273,7 @@ function rsResumeDataAll(){
   const key=`${sport}|${finals.length}|${R.length}|${table?.published_on||''}`;
   if(RS_RESUME_CACHE.has(key))return RS_RESUME_CACHE.get(key);
   const hoops=sport==='ncaam';
-  const norm=s=>String(s).toLowerCase().replace(/[.'’]/g,'').replace(/&/g,'and').replace(/\s+/g,' ').trim();
-  const shorts=[...new Set(finals.flatMap(g=>[g?.home?.name,g?.away?.name]).filter(Boolean))];
-  const cand=new Map();
-  for(const t of R){
-    const full=norm(t.name);let best=null,bestLen=0;
-    for(const s of shorts){const n=norm(s);if((full===n||full.startsWith(n+' '))&&n.length>bestLen){best=s;bestLen=n.length}}
-    if(best){if(!cand.has(best))cand.set(best,[]);cand.get(best).push(t)}
-  }
-  const words=t=>t.name.split(' ').length;
-  const map=new Map();
-  for(const [s,ts] of cand){ts.sort((a,b)=>words(a)-words(b));if(ts.length===1||words(ts[0])<words(ts[1]))map.set(s,ts[0])}
+  const map=rsFinalNameMap(R,finals);
   // Pythagorean exponents: ~11.5 for college basketball, ~2.37 for football.
   // Close: one possession-ish in basketball, one score in football.
   const K=hoops?11.5:2.37,CLOSE=hoops?5:8,HOME=hoops?3:2.5;
@@ -2561,7 +2570,9 @@ const RS_JUMPS=[
   ['Contender zone','Contender zone'],['Heat index','Heat index'],
   ['Efficiency','Efficiency vs net points per success','Efficiency per 100 possessions'],['Pace','Pace'],['Play calling','Play calling'],
   ['Schedules','Toughest schedules'],['Defense','Defense against a real zero','Shooting defense & turnovers'],
-  ['Luck','Luck chart','Luck'],['Close games','Close games'],['Poll vs rating','Poll vs rating']
+  ['Luck','Luck chart','Luck'],['Close games','Close games'],['Poll vs rating','Poll vs rating'],
+  ['Win chains','We beat a team that beat a team'],['Circle of chaos','Circle of chaos'],['Final scores','Every final score'],
+  ['Weather','Weather games'],['Style twins','Style twins']
 ];
 function rsJumpKey(t){return String(t).replace(/&amp;/g,'&').trim().toLowerCase()}
 function rsJumpLinks(html){
@@ -2597,6 +2608,7 @@ function collegeResearchModules(){
     ['The bigger picture',grid(F(rsSchedules(),'Toughest schedules','current',5),rsConferences())
       +(football?grid(F(rsDefence(),'Defense against a real zero','current',8),F(rsDefenceNotes(),'Defense groups','current',4)):grid(rsBasketballDefense()))],
     ['Results vs reality',grid(F(rsLuckChart(),'Luck chart','current',8),F(rsLuck(),'Luck','current',4))+grid(F(rsCloseGames(),'Close games','current',5),F(rsQualityWins(),'Quality wins','current',7))+grid(F(rsConsistency(),'Consistency','current',5),F(rsPollGap(),'Poll vs rating','blend',7))],
+    ['Rabbit holes',typeof rsGraphics==='function'?rsGraphics():''],
   ].filter(([,body])=>body).map(([label,body],i)=>rsPart(String(i+1).padStart(2,'0'),label,body)).join('');
   if(!parts)return '';
   return `<section class="collegeResearch" aria-label="College research">`

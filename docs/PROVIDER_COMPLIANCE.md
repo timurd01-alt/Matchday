@@ -1,6 +1,6 @@
 # Matchday provider compliance
 
-Reviewed: 2026-12-21. Owner rule: Matchday and the TRDLab engine use only
+Reviewed: 2026-12-22. Owner rule: Matchday and the TRDLab engine use only
 providers whose published terms grant the right to show their data on a public
 website. No scraping, no unofficial or reverse-engineered endpoints, no relays
 of someone else's site, no RSS headlines, no photos, no broadcast listings, no
@@ -16,7 +16,7 @@ Terms were read on 2026-12-14. Quotes are short; follow the links for the text.
 
 | Provider | Used for | What the terms allow | Attribution | Limits that bind us |
 |---|---|---|---|---|
-| CollegeFootballData (`api.collegefootballdata.com`), [terms](https://collegefootballdata.com/terms) | NCAAF schedules, final scores, teams, venues, bowl names (`notes`), AP Top 25 and CFP rankings, 247Sports Team Talent Composite, engine inputs | Section 4: use in "free or paid websites"; display "reasonable portions of factual API Data"; derived models, predictions and rankings may be published | Not required (Section 6); we credit "Data provided by CollegeFootballData.com" | No standalone dataset, bulk download, raw feed or mirror; no raw responses given to others; key never in client code; never presented as official NCAA/conference/school data; Section 8 grants **no rights to names, logos or photos** |
+| CollegeFootballData (`api.collegefootballdata.com`), [terms](https://collegefootballdata.com/terms) | NCAAF schedules, final scores, teams, venues, bowl names (`notes`), AP Top 25 and CFP rankings, game weather (eight games a list on Research; full rows stay in the private archive cache), 247Sports Team Talent Composite, engine inputs | Section 4: use in "free or paid websites"; display "reasonable portions of factual API Data"; derived models, predictions and rankings may be published | Not required (Section 6); we credit "Data provided by CollegeFootballData.com" | No standalone dataset, bulk download, raw feed or mirror; no raw responses given to others; key never in client code; never presented as official NCAA/conference/school data; Section 8 grants **no rights to names, logos or photos** |
 | CollegeBasketballData (`api.collegebasketballdata.com`), [terms](https://collegebasketballdata.com/terms) | NCAAM schedules, final scores, teams, AP Top 25, engine inputs | Same text as CFBD | Same; "Data provided by CollegeBasketballData.com" | Same. Shares CFBD's monthly call pool |
 | The Odds API, [terms](https://the-odds-api.com/terms-and-conditions.html) | Bookmaker prices, shown only as "the market's chance" | "Displaying our data in a UI, website, or mobile app" and "displaying values you derive from our data" | Not required | Never resell or redistribute as a standalone data product, API, feed or download; key private |
 | Open-Meteo, [terms](https://open-meteo.com/en/terms), [licence](https://open-meteo.com/en/licence) | Game-day weather | Free API for non-commercial sites with no subscriptions or advertising (Matchday qualifies) | **Required**: "Weather data by Open-Meteo.com" linked to open-meteo.com next to the data, CC BY 4.0 | Under 10,000 calls a day; becomes paid if the site ever carries ads or subscriptions |

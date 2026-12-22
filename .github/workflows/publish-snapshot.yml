@@ -115,7 +115,9 @@ jobs:
         env:
           CFBD_KEY: ${{ secrets.CFBD_KEY }}
           CBBD_KEY: ${{ secrets.CBBD_KEY }}
-        run: python pipeline/private_archive.py || echo "::warning::archive not updated; team form keeps what the cache holds"
+        run: |
+          python pipeline/private_archive.py || echo "::warning::archive not updated; team form keeps what the cache holds"
+          python pipeline/weather_games.py refresh
       - name: Persist the private CFBD postseason rows
         if: always() && hashFiles('cfbd_postseason.json') != ''
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -163,7 +165,7 @@ jobs:
           python pipeline/build_welcome_feed.py _site/welcome_feed.json || echo "::warning::welcome feed was not built; Home simply opens without its Spotlight"
           if [ -f bracketology_ncaam.json ]; then cp bracketology_ncaam.json _site/; fi
           cp team_history_ncaaf.json team_history_ncaam.json _site/
-          cp app-bracketology.js profile-backdrops.js app-profile.js app-1-core.js app-2-views.js app-3-panels.js app-teams.js app-4-features.js app-debates.js app-lounge.js research-signals.js research-share.js app-learn.js learn-findings.json matchday-cfb-snapshot.js team-colors.js _site/
+          cp app-bracketology.js profile-backdrops.js app-profile.js app-1-core.js app-2-views.js app-3-panels.js app-teams.js app-4-features.js app-debates.js app-lounge.js research-signals.js research-graphics.js research-share.js app-learn.js learn-findings.json matchday-cfb-snapshot.js team-colors.js _site/
           cp favicon.ico favicon-16.png favicon-32.png matchday.ico _site/
           cp icon-180.png icon-192.png icon-512.png _site/
           mkdir -p _site/assets/welcome _site/assets/fonts _site/assets/badges
@@ -190,6 +192,8 @@ jobs:
           # Bowl season from CFBD's postseason rows (saved privately by
           # confirmed_finals.py); without them the CFP tab omits the section.
           if [ -f cfbd_postseason.json ]; then python pipeline/bowl_slate.py _site cfbd_postseason.json; fi
+          # Research's weather games, from rows kept in the private archive cache.
+          python pipeline/weather_games.py _site
           python - <<'PY'
           import json, pathlib, sys
           sys.path.insert(0, 'pipeline')
