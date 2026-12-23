@@ -2136,16 +2136,6 @@ function sportClassMeta(pr,m){
    Strength of schedule sits next to every rating here for the same reason it
    does everywhere else: a rating without the schedule behind it flatters
    whoever played nobody. */
-function trdlabTeamRow(name){
-  const key=String(DATA.comp_key||'').toUpperCase()==='NCAAM'
-    ?(typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'?MATCHDAY_NCAAM_RANKINGS:null)
-    :(typeof MATCHDAY_CFB_RANKINGS!=='undefined'?MATCHDAY_CFB_RANKINGS:null);
-  const want=teamKey(name);
-  return (key?.rankings||[]).find(r=>{
-    const rk=teamKey(r.name);
-    return rk===want||rk.startsWith(want+' ')||want.startsWith(rk+' ');
-  })||null;
-}
 /* The head to head below the forecast: every comparison in one place, in the
    same three columns as the forecast above it -- home value, what the row
    is, away value -- so a reader never has to match a number to a team.
@@ -2166,7 +2156,9 @@ function tapeRow(label,left,right,lv,rv,higher){
 function tapeGroup(title,rows){return rows?`<div class="tapeGroup" role="rowgroup"><h4>${esc(title)}</h4>${rows}</div>`:''}
 function matchupTape(m){
   const homeName=m?.home?.name||'Home',awayName=m?.away?.name||'Away';
-  const h=trdlabTeamRow(homeName),a=trdlabTeamRow(awayName);
+  // The header's own lookup. A looser one here took the first name that began
+  // the same way: San Diego showed San Diego State's numbers (fixed 2026-12-22).
+  const h=teamRatedRow(homeName,m?._comp,teamRecordText(m?.home)),a=teamRatedRow(awayName,m?._comp,teamRecordText(m?.away));
   const n=v=>v==null||v===''||!Number.isFinite(Number(v))?null:Number(v);
   const f=(v,d)=>n(v)==null?'\u2014':n(v).toFixed(d);
   const ratings=h||a?tapeGroup('Ratings',[

@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZI",
+  "tag": "Improvement",
+  "title": "A new look for the game window",
+  "items": [
+   "Open any game and the top now shows both teams in big letters over a soft glow of their own colors, with the date of finished games.",
+   "Head to Head now always shows the right school's numbers. Some basketball teams, such as San Diego and Michigan, were showing those of a school with a similar name."
+  ]
+ },
+ {
   "date": "Build 1224ZH",
   "tag": "Improvement",
   "title": "Livelier streets around the Lounge",

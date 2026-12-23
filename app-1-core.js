@@ -517,8 +517,9 @@ function teamRecordText(team){
 // key too, so a list grown in place (a late-arriving row) is never answered
 // from a cache built before the row existed.
 function listCache(store,list,make){let hit=store.get(list);if(!hit||hit.length!==list.length){hit={length:list.length,value:make()};store.set(list,hit)}return hit.value}
-const TEAM_POWER_RANK_CACHE=new WeakMap();
-function teamPowerRank(name,comp,record){
+const TEAM_RATED_ROW_CACHE=new WeakMap();
+// The one rated team a fixture's name means, or null when that is unclear.
+function teamRatedRow(name,comp,record){
   const key=String(comp||DATA.comp_key||currentSportKey()).toLowerCase();
   const table=key==='ncaam'
     ?(typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'?MATCHDAY_NCAAM_RANKINGS:null)
@@ -526,7 +527,7 @@ function teamPowerRank(name,comp,record){
   const rows=table?.rankings||[];
   // Asked twice per fixture card, each a scan of every ranked team; the answer
   // is a pure function of the table and the name, so it is kept per table.
-  let cache=listCache(TEAM_POWER_RANK_CACHE,rows,()=>new Map());
+  let cache=listCache(TEAM_RATED_ROW_CACHE,rows,()=>new Map());
   const label=String(name||'')+'|'+String(record||'');if(cache.has(label))return cache.get(label);
   const exact=rows.find(row=>teamKey(row.name)===teamKey(name));
   let matches=exact?[exact]:rows.filter(row=>bbNameMatches(row.name,name));
@@ -546,9 +547,12 @@ function teamPowerRank(name,comp,record){
     matches=matches.filter(row=>extra(row)===fewest);
     if(matches.length>1&&record)matches=matches.filter(row=>String(row.record||'')===String(record));
   }
-  const rank=matches.length===1?Number(matches[0].rank):NaN;
-  const answer=Number.isInteger(rank)&&rank>0?rank:null;
+  const answer=matches.length===1?matches[0]:null;
   cache.set(label,answer);return answer;
+}
+function teamPowerRank(name,comp,record){
+  const rank=Number(teamRatedRow(name,comp,record)?.rank);
+  return Number.isInteger(rank)&&rank>0?rank:null;
 }
 function teamStandingsMeta(team,comp,opts){
   opts=opts||{};
