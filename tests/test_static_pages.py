@@ -187,7 +187,9 @@ class BuiltSite(unittest.TestCase):
             self.assertEqual(extras["sport"], key)
             rated = {t["name"] for t in (self.snap.get(cfg["rankings"]) or {}).get("rankings") or []}
             self.assertTrue(set(extras["teams"]) <= rated, key)
-            # The Odds API allows a derived price on a page, not in a data file.
+            # The Odds API allows a derived price on a page, not in a data file. The
+            # one chance a season_games row may end with is CollegeBasketballData's
+            # (market_lines.py), whose terms allow showing derived values.
             self.assertNotIn("market", json.dumps(extras).lower(), key)
             sport = bsp.Sport(key, self.snap, history=bsp._load_json(bsp.HISTORY))
             for name, row in list(extras["teams"].items())[:20]:

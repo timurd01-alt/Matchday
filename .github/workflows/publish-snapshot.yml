@@ -117,6 +117,7 @@ jobs:
           CBBD_KEY: ${{ secrets.CBBD_KEY }}
         run: |
           python pipeline/private_archive.py || echo "::warning::archive not updated; team form keeps what the cache holds"
+          python pipeline/market_lines.py || echo "::warning::market lines not updated; team pages keep what the cache holds"
           python pipeline/weather_games.py refresh
       - name: Persist the private CFBD postseason rows
         if: always() && hashFiles('cfbd_postseason.json') != ''

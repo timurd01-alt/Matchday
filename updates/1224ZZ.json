@@ -1,0 +1,10 @@
+{
+  "rank": 978,
+  "date": "Build 1224ZZ",
+  "tag": "Fix",
+  "title": "More market numbers on basketball team pages",
+  "items": [
+    "Hundreds of basketball games that had a dash under Market on a team's page now show the market's chance from before the game.",
+    "Some neutral-site games stay blank, because the source can mix up the two teams there."
+  ]
+}

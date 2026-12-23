@@ -219,7 +219,21 @@ function teamGamesRows(name){
     results.push({home,away,ms,home_score:hs,away_score:as,winner:hs>as?home:as>hs?away:'',neutral:false});
   }
   results.sort((a,b)=>b.ms-a.ms);
-  for(const r of results){const l=lockFor(r.home,r.away,r.ms);r.model=lockedPct(l,'probability_pct');r.market=lockedPct(l,'market_probability_pct')}
+  // A game locked without a market number shows the pregame line's chance
+  // instead (team_extras, pipeline/market_lines.py). The lock itself is unchanged.
+  const lined=(TEAM_EXTRAS[key]?.season_games||[]).filter(g=>g[5]!=null&&(g[1]===name||g[2]===name));
+  for(const r of results){
+    const l=lockFor(r.home,r.away,r.ms);r.model=lockedPct(l,'probability_pct');r.market=lockedPct(l,'market_probability_pct');
+    const g=r.market==null&&lined.find(x=>same(r,x[1],x[2],Date.parse(x[0])));
+    if(g)r.market=g[1]===name?g[5]:100-g[5];
+  }
+  const lineAhead=TEAM_EXTRAS[key]?.line_ahead||{};
+  for(const g of upcoming){
+    if(g.market!=null)continue;
+    const m=(DATA.matches||[]).find(x=>near(Date.parse(x.kickoff),g.ms)&&nm(x.home?.name,g.home)&&nm(x.away?.name,g.away));
+    const pct=m&&lineAhead[String(m.id).replace(/^\D+/,'')];
+    if(pct!=null)g.market=g.home===name?pct:100-pct;
+  }
   return {upcoming,results};
 }
 function teamGameCell(home,away,ms){
@@ -558,7 +572,7 @@ function teamExplainHTML(name,row,total){
     row.adj_o!=null?`Against an average opponent it would be expected to score about ${tmNum(row.adj_o)} points and allow about ${tmNum(row.adj_d)}.`:'',
     Number(row.preseason_rank)>0?`Its first preseason rank was ${tmOrd(row.preseason_rank)} of ${total}. ${tmLesson('preseason','How preseason ratings are built')}`:'',
     `A win chance is how often a team would win the same game played many times. ${tmLesson('probability','Reading a win probability')}`,
-    `In the schedule, Matchday is the model's chance for this team: the pick locked before kickoff, or the current read for a game ahead. Market is the sportsbook price as a chance; a dash means no pick or no price.`,
+    `In the schedule, Matchday is the model's chance for this team: the pick locked before kickoff, or the current read for a game ahead. Market is the sportsbook price as a chance${currentSportKey()==='ncaam'?': the one saved with the pick, or the pregame line from CollegeBasketballData when none was saved. Some neutral-site games stay blank because that source can mix up the two teams':''}. A dash means no pick or no price.`,
     currentSportKey()==='ncaam'?`Four-factor ranks run from 1st, the best in Division I: the lowest turnover rate on offense, the most turnovers forced on defense. ${tmLesson('basketball','The four factors explained')}`
       :`Efficiency is expected points added per play and the share of plays that succeed, adjusted for the opponents faced. ${tmLesson('efficiency','Efficiency explained')}`,
     currentSportKey()==='ncaam'?`Program history counts NCAA tournament appearances and results; a Final Four or title the NCAA later vacated may still be listed. Records are compiled from Wikipedia's list pages (CC BY-SA), facts only. The written history above the numbers is Matchday's own, drawn from each program's Wikipedia article and public school history.`

@@ -40,6 +40,7 @@ import shutil
 import sys
 import unicodedata
 
+import market_lines
 from post_layout import BASE_URL, SOCIAL_IMAGE_URL, _esc
 
 SNAPSHOT = pathlib.Path("matchday-cfb-snapshot.js")
@@ -723,7 +724,7 @@ def load_archive_season(key: str, label: str, teams: list[dict], archive: pathli
             if not name:
                 continue
             games.setdefault(name, []).append({
-                "date": (r.get("date_utc") or "")[:10], "kickoff": r.get("date_utc") or "", "home": side == "home",
+                "id": r.get("game_id") or "", "date": (r.get("date_utc") or "")[:10], "kickoff": r.get("date_utc") or "", "home": side == "home",
                 "opponent": full_for.get(r[f"{other}_name"]) or r[f"{other}_name"],
                 "for": int(float(r[f"{side}_score"])), "against": int(float(r[f"{other}_score"])),
                 "post": (r.get("stage") or "").lower() == "postseason",
@@ -1601,8 +1602,12 @@ def team_extras(sport: "Sport") -> dict:
     # This season's finals, once per game. The app's own results list is the
     # engine's latest 1,200 games across both sports, which in basketball
     # reaches back only a couple of weeks; the archive keeps every final.
-    season = load_archive_season(sport.key, _current_label(sport.key, sport.table.get("season")), sport.teams)
-    seen, games = set(), []
+    label = _current_label(sport.key, sport.table.get("season"))
+    season = load_archive_season(sport.key, label, sport.teams)
+    # The home side's chance from CollegeBasketballData's pregame line, for
+    # games whose lock holds no market number (market_lines.py).
+    lines = market_lines.load(label) if sport.key == "ncaam" and label else {}
+    seen, games, finished = set(), [], set()
     for name, rows in (season.get("games") or {}).items():
         for g in rows:
             home, away = (name, g["opponent"]) if g["home"] else (g["opponent"], name)
@@ -1611,9 +1616,14 @@ def team_extras(sport: "Sport") -> dict:
             # sources; one pairing on one day is one game.
             if (g["date"], frozenset((home, away))) not in seen:
                 seen.add((g["date"], frozenset((home, away))))
-                games.append([g["kickoff"] or g["date"], home, away, *score])
+                number = market_lines.provider_id(g["id"])
+                finished.add(number)
+                chance = lines.get(number)
+                games.append([g["kickoff"] or g["date"], home, away, *score] + ([chance] if chance is not None else []))
     games.sort()
     return {"sport": sport.key, "edition": sport.table.get("published_on") or "", "season_games": games,
+            # Games still ahead, by the provider's game number.
+            "line_ahead": {k: v for k, v in sorted(lines.items()) if k not in finished},
             "past_label": (sport.past or {}).get("label") or "", "tourney_as_of": sport.tourney_as_of,
             "factors_ranked": len(sport.factor_rank.get("efg") or {}), "teams": teams}
 
