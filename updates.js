@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224W",
+  "tag": "Improved",
+  "title": "More games to root for",
+  "items": [
+   "On Home, the Root for box in Your team now always fills. When few past opponents play soon, it adds games of teams you play next and your own games."
+  ]
+ },
+ {
   "date": "Build 1224V",
   "tag": "Improved",
   "title": "Team colors on the Teams tab",

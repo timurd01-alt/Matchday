@@ -2224,7 +2224,7 @@ function homeRooting2HTML(key,data,name){
     +`<ol class="rgSeeds" aria-label="Chance of each seed">${bars}</ol><div class="rgFacts">${facts}</div></div>`;
   // Root for: three kinds of game, each row one plain sentence and a number.
   const picks=typeof bbSportRows==='function'&&typeof MATCHDAY_TRDLAB_PICKS!=='undefined'?bbSportRows(MATCHDAY_TRDLAB_PICKS):[];
-  const now=Date.now(),soon=now+7*86400000,same=(a,b)=>typeof bbNameMatches==='function'?bbNameMatches(a,b):homeSame(a,b);
+  const now=Date.now(),soon=now+14*86400000,same=(a,b)=>typeof bbNameMatches==='function'?bbNameMatches(a,b):homeSame(a,b);
   const upcoming=picks.filter(p=>{const t=Date.parse(p.kickoff);return t>now&&t<soon});
   const chanceOf=(p,team)=>{const m=Number(p.model_pct);if(!Number.isFinite(m))return null;return same(p.pick_name,team)?m:100-m};
   const rows=[];
@@ -2240,7 +2240,7 @@ function homeRooting2HTML(key,data,name){
     const opp=same(g.home,w.opponent)?g.away:g.home,c=chanceOf(g,w.opponent);
     const head=`${short(w.opponent)} over ${short(opp)}`;if(seen.has(head))continue;seen.add(head);
     rows.push({kind:'past',mark:w.opponent,head,sub:`${day(g.kickoff)} · you beat them ${day(w.date).replace(/^\w+, /,'')}`,num:c==null?'':modelPctLabel(c),why:'their win makes yours worth more'});
-    if(rows.filter(r=>r.kind==='past').length>=4)break;
+    if(rows.filter(r=>r.kind==='past').length>=5)break;
   }
   if(!(odds.make_field>=0.9)){
     const bub=data.bubble||{},label={last_four_in:'last four in',first_four_out:'first four out',next_four_out:'next four out',last_four_byes:'last four byes'};
@@ -2252,9 +2252,25 @@ function homeRooting2HTML(key,data,name){
       if(rows.filter(r=>r.kind==='bubble').length>=3)break;}
       if(rows.filter(r=>r.kind==='bubble').length>=3)break;}
   }
-  const groups=[['swing','This week','Odds in the field: if it goes the other way → your way'],['past','Teams you beat','Their chance to win'],['bubble','Bubble','Chance the bubble team loses']]
+  // The box is always full (owner, 2026-12-22): short of five rows, it adds the
+  // other games of teams this one plays next, then this team's own games.
+  const mine=upcoming.filter(p=>same(p.home,me.team_name)||same(p.away,me.team_name)).sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff));
+  const against=g=>same(g.home,me.team_name)?g.away:g.home,FULL=5;
+  for(const g of mine){
+    if(rows.length>=FULL)break;
+    const foe=against(g),o=upcoming.find(p=>p!==g&&Date.parse(p.kickoff)<Date.parse(g.kickoff)&&(same(p.home,foe)||same(p.away,foe)));if(!o)continue;
+    const vs=same(o.home,foe)?o.away:o.home,c=chanceOf(o,foe),head=`${short(foe)} over ${short(vs)}`;
+    if(same(vs,me.team_name)||seen.has(head))continue;seen.add(head);
+    rows.push({kind:'next',mark:foe,head,sub:`${day(o.kickoff)} · you play them ${day(g.kickoff).replace(/^\w+, /,'')}`,num:c==null?'':modelPctLabel(c)});
+  }
+  for(const g of mine){
+    if(rows.length>=FULL)break;
+    const foe=against(g),c=chanceOf(g,me.team_name),head=`Beat ${short(foe)}`;if(seen.has(head))continue;seen.add(head);
+    rows.push({kind:'own',mark:foe,head,sub:`${day(g.kickoff)} · ${same(g.home,me.team_name)?'home':'away'}`,num:c==null?'':modelPctLabel(c)});
+  }
+  const groups=[['swing','This week','Odds in the field: if it goes the other way → your way'],['past','Teams you beat','Their chance to win'],['bubble','Bubble','Chance the bubble team loses'],['next','Teams you play next','Their chance to win'],['own','Your games','Your chance to win']]
     .map(([k,t,n])=>{const rs=rows.filter(r=>r.kind===k);if(!rs.length)return '';
-      return `<div class="rgGroup"><div class="rgGroupHead"><em>${t}</em><small>${n}</small></div><ul>${rs.map(r=>`<li><span class="rgMark">${teamMark(r.mark)}</span><span class="rgText"><b>${r.head}</b><small>${r.sub}</small></span><strong>${r.num}</strong></li>`).join('')}</ul></div>`}).join('');
+      return `<div class="rgGroup" style="--rows:${rs.length}"><div class="rgGroupHead"><em>${t}</em><small>${n}</small></div><ul>${rs.map(r=>`<li><span class="rgMark">${teamMark(r.mark)}</span><span class="rgText"><b>${r.head}</b><small>${r.sub}</small></span><strong>${r.num}</strong></li>`).join('')}</ul></div>`}).join('');
   const root=`<div class="rgRoot"><div class="rgPicHead"><em>Root for</em></div>${groups||`<p class="rgNone">No games this week change ${short(name)}'s picture.</p>`}</div>`;
   return `<div class="rgPanel">${picture}${root}</div>`;
 }
