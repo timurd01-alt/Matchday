@@ -342,8 +342,9 @@ the app down.
   `matchday-cfb-snapshot.js`, the file the app renders, so a page cannot
   disagree with the app. Lesson and glossary copy is read from `app-learn.js`
   for the same reason. Edit the copy there, not in the generator.
-- **A live forecast is never shown as a locked pick.** Forecast pages carry the
-  pick's own `integrity_note`; `test_static_pages.py` enforces it.
+- **A live forecast is never shown as a locked pick.** Forecast pages say
+  which forecast is graded; `test_static_pages.py` enforces it. The "not locked
+  yet" wording was removed site-wide (owner, 2026-12-22): don't bring it back.
 - **A hit rate never appears without the expected rate beside it**, per the
   scorecard's own caveat.
 - **Every live Talk topic has a page** under `/talk/`, read at deploy from the

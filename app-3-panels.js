@@ -993,7 +993,7 @@ function renderScore(){
   // Two fixed columns, not CSS columns: flowed text split wherever it
   // balanced, so a column could open on an unlabelled paragraph.
   const method=`<details class="scMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div class="scMethodGrid"><div class="scMethodCol">`
-    +`<p><b>Locking.</b> The latest forecast at or before 60 minutes to kickoff, and the market price then, are recorded and never changed. Only verified final results are graded.</p>`
+    +`<p><b>Locking.</b> Forecasts are published about once a week, and most stay the same until the game. The model can run a game again closer to kickoff. Its last forecast at least 60 minutes before, and the market price then, are recorded and never changed. Only verified final results are graded.</p>`
     +(unpriced?`<p><b>Missing prices.</b> A basketball card sometimes locks without a market price: the odds feed did not list the game, or had no price for it an hour before tip-off. ${unpriced.missing} of ${unpriced.total} graded picks have none. They count in the model record but not in Against the price or Against the market.</p>`:'')
     +`<p><b>Model record</b> is wins over graded picks. <b>Expected</b> is the average probability the model gave its picks; the gap between the two is calibration.</p>`
     +`<p><b>Against the price</b> is how often the model's probability beat the locked market price${Number.isFinite(priced)?` across ${priced} priced selections`:''}${bm&&bm.wins!=null?` <span class="nowrap">(${bm.wins}–${bm.losses}${bm.ties?`, ${bm.ties} tied`:''})</span>`:''}. Two forecasters on the same games are a coin flip at 50%.${vm.basis?` Price: ${esc(vm.basis)}.`:''}</p>`
@@ -2542,8 +2542,8 @@ function trdlabModelRead(m,p){
   // The market's book count lives in the help text with the rest of the basis.
   const x=m.markets?.['1x2']||{};
   const books=hm!=null&&num(x.books)?` It is the consensus of ${num(x.books)} books.`:'';
-  return `<section class="analystPanel h2hPanel"><div class="analystTop"><div class="analystTitle">Live forecast<small>Not locked yet</small></div>`
-    +`${hp!=null&&ap!=null&&typeof rsShareBtn==='function'?rsShareBtn('game',{match:m.id}):''}<details class="readHelp"><summary aria-label="About this forecast">?</summary><p>${esc(engine)}${when?` · ${esc(when)}`:''}${p.model_version?` · ${esc(p.model_version)}`:''}. ${esc(p.integrity_note||'This read may change before kickoff and is not a locked, graded pick.')}${hm!=null?` Market is the sportsbook price with its margin removed, read as a win chance.${books}`:''}</p></details></div>`
+  return `<section class="analystPanel h2hPanel"><div class="analystTop"><div class="analystTitle">Live forecast</div>`
+    +`${hp!=null&&ap!=null&&typeof rsShareBtn==='function'?rsShareBtn('game',{match:m.id}):''}<details class="readHelp"><summary aria-label="About this forecast">?</summary><p>${esc(engine)}${when?` · ${esc(when)}`:''}${p.model_version?` · ${esc(p.model_version)}`:''}. The model's last forecast at least an hour before kickoff is the one graded.${hm!=null?` Market is the sportsbook price with its margin removed, read as a win chance.${books}`:''}</p></details></div>`
     +`<div class="h2h" role="table" aria-label="Head to head: win chance, projected score and market">${rows}</div>`
     +`</section>`;
 }
@@ -2561,7 +2561,7 @@ function gameShareSpec(id){
   const short=n=>typeof rsShortName==='function'?rsShortName(n):n;
   return {title:`${short(f.homeName)} vs ${short(f.awayName)}`,sub:[when,venue,m.neutral?'Neutral site':''].filter(Boolean).join(' · '),
     home:{name:f.homeName,meta:meta(m.home),pct:f.hp,pts:f.pts?.home},away:{name:f.awayName,meta:meta(m.away),pct:f.ap,pts:f.pts?.away},
-    legend:[{text:'Matchday forecast · may change before kickoff'}]};
+    legend:[{text:'Matchday forecast'}]};
 }
 function details(m){
   if(awaitingResult(m))return `<p class="hint">${liveScore(m)&&!liveScore(m).final?'In play. The score updates about once a minute.':'Awaiting a confirmed final score.'}</p>`;

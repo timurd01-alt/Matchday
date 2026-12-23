@@ -313,7 +313,7 @@ class BuiltSite(unittest.TestCase):
                      if "live forecast</span>" in h or "forecast, awaiting result</span>" in h]
         self.assertTrue(forecasts, "no upcoming game produced a forecast page")
         for html in forecasts:
-            self.assertIn("not a frozen card", html)
+            self.assertIn("is the one graded", html)
             self.assertNotIn("Locked pick", html)
 
     def test_a_hit_rate_is_always_shown_with_what_was_expected(self):

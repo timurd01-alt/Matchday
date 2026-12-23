@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZW",
+  "tag": "Improvement",
+  "title": "Round badges on Home and clearer forecast wording",
+  "items": [
+   "Team badges on Home are round again, like the rest of the site.",
+   "The \"Not locked yet\" label is gone. Methodology and How it works now explain that forecasts come out about once a week, usually stay the same, and which one is graded.",
+   "The Roadmap has a new goal: updating forecasts more often than once a week."
+  ]
+ },
+ {
   "date": "Build 1224ZV",
   "tag": "Fix",
   "title": "Faster tabs, smoother scrolling",

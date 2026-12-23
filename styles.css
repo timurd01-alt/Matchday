@@ -5116,12 +5116,6 @@ nav.srOnly:focus-within a{color:var(--text)}
 .ipTeam strong{flex:1;min-width:0;font-size:var(--fs-lg);font-weight:var(--fw-bold);line-height:1.25}
 .ipTeam b{font:var(--fw-bold) var(--fs-4xl)/1 var(--display);font-variant-numeric:tabular-nums}
 .ipTeam.ipLost strong,.ipTeam.ipLost b{color:var(--muted);font-weight:var(--fw-semibold)}
-/* Home's team badges are slanted colour tiles, not circles (owner, 2026-12-22). */
-#view-home .teamMark.teamMark.teamMark{width:46px;height:28px;flex:0 0 46px;border:0!important;border-radius:4px!important;clip-path:polygon(13% 0,100% 0,87% 100%,0 100%);box-shadow:none!important}
-#view-home .teamMark.teamMark.tc{background:color-mix(in srgb,var(--tm-bg) 85%,#0c1118)!important}
-#view-home .teamMark.teamMark .teamMonogramText{font:var(--fw-heavy) 17px/1 var(--display);color:#fff!important}
-#view-home .homeStakesGrid>button.homeStakesGame:only-of-type>ul>li .teamMark.teamMark{width:78px;height:46px;flex:0 0 78px}
-#view-home .homeStakesGrid>button.homeStakesGame:only-of-type>ul>li .teamMark.teamMark .teamMonogramText{font-size:28px}
 /* Teams: a slanted colour tag on every card and a colour banner on a team's
    own page, in place of the round badge (owner, 2026-12-22). */
 .teamsGrid .teamChip{gap:14px;padding:0 14px 0 0;align-items:stretch;overflow:hidden}
@@ -5517,7 +5511,6 @@ nav.srOnly:focus-within a{color:var(--text)}
 /* Forecast header: title on the left, two matching round buttons on the right. */
 .h2hPanel .analystTop{flex-flow:row nowrap;align-items:center;gap:8px}
 .h2hPanel .analystTop>.analystTitle{flex:1 1 auto;min-width:0}
-.h2hPanel .analystTitle small{display:block;margin-top:5px;color:var(--muted);font:500 var(--fs-sm)/1.2 var(--sans);letter-spacing:0;text-transform:none}
 .h2hPanel .analystTop .rsShareBtn{min-height:36px;margin:0;padding:0 14px;border-radius:999px}
 .h2hPanel .readHelp summary{width:36px;height:36px}
 @media(max-width:520px){

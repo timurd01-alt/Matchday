@@ -1060,7 +1060,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
         ("Projected total", _esc(_num(line.get("total"))), "points"),
     ])
     body = "  " + tiles + "\n"
-    body += f'  <p class="pgNote">{_esc(pick.get("integrity_note") or "")}</p>\n' if pick.get("integrity_note") else ""
+    body += '  <p class="pgNote">The model\'s last forecast at least an hour before the start is the one graded.</p>\n'
     body += _section("The two teams", _compare(sport, game))
     body += _explain("How to read this forecast", [
         f"A win chance is how often a team would win if this game were played many times. It is not a promise. "
