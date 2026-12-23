@@ -2934,7 +2934,6 @@ body{font-variant-numeric:tabular-nums}
 .matchupBar i{display:block;height:100%;background:var(--win)}
 .matchupMethod{margin:10px 0 0}
 /* Sized to its text, link on the last line: no empty right half or spare row. */
-.matchupMethod>div{width:fit-content;max-width:100%}
 .matchupMethod .tpPageLink{min-height:32px;margin:0 0 0 10px;vertical-align:middle}
 @media(max-width:760px){
   .matchupCard{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"a b" "mid mid";padding:14px;gap:12px 14px}
@@ -4716,6 +4715,10 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 body .rsLegend2{position:relative}
 body .rsLegend2 .rsMethod[open]{flex-basis:auto!important;margin-left:auto!important}
 body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;margin:0;background:var(--panel);box-shadow:0 18px 40px rgba(0,0,0,.55)}
+/* Every other Methodology opens over the page the same way, instead of pushing
+   it down (owner, 2026-12-22). */
+.scMethod:not(.rsMethod){position:relative}
+.scMethod.scMethod[open]:not(.rsMethod)>div{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;width:auto;margin:0;box-shadow:0 18px 40px rgba(0,0,0,.55)}
 .tpScoutLine.noKey{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 
 /* Waiting games use only the fields available before a confirmed final. */

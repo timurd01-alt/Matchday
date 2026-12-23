@@ -209,7 +209,8 @@ function sectionViews(sec){
 function goSection(sec){
   const views=sectionViews(sec);if(!views.length)return;
   const last=SECTION_LAST[sec];
-  if(sec==='teams'&&typeof setTeamSlug==='function'&&VIEW!=='teams'&&last!=='teams')setTeamSlug('');
+  // Teams always opens the full list, never the team looked at last.
+  if(sec==='teams'&&typeof setTeamSlug==='function')setTeamSlug('');
   setView(views.includes(last)?last:views[0]);
 }
 function syncNavState(v){

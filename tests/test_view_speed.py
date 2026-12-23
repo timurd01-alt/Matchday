@@ -18,6 +18,10 @@ class ViewSpeedTests(unittest.TestCase):
         self.assertIn("expireViews('talk')", talk)
         self.assertNotIn("invalidateViewStamps", talk)
 
+    def test_the_teams_button_always_opens_the_list(self):
+        # It used to reopen the last team after a visit and a press of back.
+        self.assertIn("if(sec==='teams'&&typeof setTeamSlug==='function')setTeamSlug('');", read("app-1-core.js"))
+
     def test_storing_the_same_value_keeps_the_built_views(self):
         # The browser's own id, which no view shows, is the one other exception.
         self.assertIn("if(!same&&!(method==='setItem'&&args[0]==='matchday.device'))invalidateViewStamps()",

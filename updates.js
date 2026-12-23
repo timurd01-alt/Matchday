@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1225F",
+  "tag": "Fix",
+  "title": "Teams opens the full list, and Methodology opens over the page",
+  "items": [
+   "The Teams tab always opens the full list of teams. It used to go back to the last team you looked at.",
+   "Every Methodology panel now opens over the page, the way Research's does, instead of pushing the page down."
+  ]
+ },
+ {
   "date": "Build 1225E",
   "tag": "Fix",
   "title": "Cleaner table endings",
