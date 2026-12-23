@@ -77,7 +77,7 @@ console.log('CFP path, result, order and empty-state checks passed');
         script = r"""
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const s=fs.readFileSync('app-4-features.js','utf8');
-const context={DATA:{},esc:String,teamMark:n=>'['+n+']'};vm.createContext(context);
+const context={DATA:{},esc:String,teamMark:n=>'['+n+']',teamRowColour:n=>'colour of '+n};vm.createContext(context);
 vm.runInContext(s.slice(s.indexOf('function _v11TeamName'),s.indexOf('function _v11TeamCode'))+s.slice(s.indexOf('function _cfpRoundKey'),s.indexOf('function renderBracket(){')),context);
 const near=(a,b,msg)=>assert.ok(Math.abs(a-b)<1e-6,msg+': '+a+' vs '+b);
 near(context._cfpNormCdf(0),0.5,'cdf 0');near(context._cfpNormCdf(0.5),0.6914625,'cdf .5');near(context._cfpNormCdf(-1.96),0.0249979,'cdf -1.96');
@@ -117,6 +117,7 @@ context.DATA.comp_key='NCAAF';
 context.MATCHDAY_CFB_RANKINGS={rankings:[{name:'Top',rating:30,rank:1},{name:'Next',rating:20,rank:2},{name:'Unrated',rating:null,rank:3}]};
 let html=context.matchupBlockHTML();
 assert.ok(html.includes('Top by 8.5'),'neutral by default, top two teams');
+assert.ok(html.includes('--c:colour of Top')&&html.includes('--c:colour of Next'),'each side carries its own team colour');
 assert.ok(!html.includes('Unrated'),'a team without a rating is not offered');
 assert.ok(html.includes('>'+Math.round(100*context._cfpNormCdf(0.5))+'<small>'),'win chance shown');
 context.DATA.comp_key='NCAAM';assert.equal(context.matchupBlockHTML(),'');
