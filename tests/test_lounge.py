@@ -197,6 +197,24 @@ class PageTests(unittest.TestCase):
             self.assertNotRegex(line, r"\b(19|20)\d\d\b")
             self.assertNotRegex(line.lower(), r"\b(bet|odds|spread|wager|beer|whiskey|wine)\b")
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_every_bartender_knows_their_own_league(self):
+        def table(name):
+            start = CLIENT.index("const %s={" % name)
+            return CLIENT[start:CLIENT.index("\n", CLIENT.index("]};" if name == "VOICE" else "]]};", start))]
+        out = subprocess.run([shutil.which("node"), "-"], input=table("VOICE") + "\n" + table("STORIES") + "\nconsole.log(JSON.stringify([VOICE,STORIES]))",
+                             capture_output=True, text=True, encoding="utf-8", check=True)
+        voices, stories = json.loads(out.stdout)
+        rooms = re.findall(r"'([^']*)':room_\(", CLIENT)
+        self.assertEqual(sorted(voices), sorted(rooms))
+        self.assertEqual(sorted(stories), sorted(rooms))
+        for room, told in stories.items():
+            self.assertGreaterEqual(len(told), 3, room)
+            for title, *parts in told:
+                self.assertTrue(title and len(parts) >= 2 and all(len(part) > 40 for part in parts), (room, title))
+        titles = [s[0] for told in stories.values() for s in told]
+        self.assertEqual(len(titles), len(set(titles)), "two bartenders tell the same story")
+
     def test_bartender_facts_come_from_the_team_history_files(self):
         self.assertIn("fetch(`team_history_${k}.json`", CLIENT)
         block = CLIENT[CLIENT.index("function factsOf(n){"):CLIENT.index("const ASKED=")]
@@ -277,16 +295,54 @@ class PageTests(unittest.TestCase):
             start = CLIENT.index("const %s={" % name)
             return set(re.findall(r"^ (\w+)(?:\(|:\[)", CLIENT[start:CLIENT.index("\nconst ", start + 5)], re.M))
         lands = CLIENT[CLIENT.index("const LANDS={"):CLIENT.index("const land=")]
-        rows = re.findall(r"""land_\("(\w+)","(\w+)",(?:\w+|\[[^\]]*\]),"(\w+)","(\w*)",.*?"#[0-9a-f]{6}","#[0-9a-f]{6}","(\w+)","(\w+)","(\w+)\"""", lands)
+        rows = re.findall(r"""land_\("(\w+)","(\w+)",(?:\w+|\[[^\]]*\]),"(\w+)","(\w*)",.*?"#[0-9a-f]{6}","#[0-9a-f]{6}","(\w+)\"""", lands)
         self.assertEqual(len(rows), 32)
-        for ground, tree, mark, yard, corner, side, pot in rows:
+        for ground, tree, mark, yard, pot in rows:
             self.assertIn(ground + ":[", CLIENT)
             self.assertIn(tree, keys("TREES"))
             self.assertIn(mark, keys("MARKS"))
             self.assertIn(yard, keys("YARDS") | {""})
-            self.assertIn(corner, keys("CORNERS"))
-            self.assertIn(side, keys("SIDES"))
             self.assertIn(pot, keys("POTS") | {"fern"})
+
+    def test_every_town_is_laid_out_differently(self):
+        # Owner, 2026-12-22: "The outdoors of every town looks the same."
+        def keys(name):
+            start = CLIENT.index("const %s={" % name)
+            return set(re.findall(r"^ (\w+)\(", CLIENT[start:CLIENT.index("\nconst ", start + 5) if name == "EDGES" else CLIENT.index("\nlet T_", start)], re.M))
+        block = CLIENT[CLIENT.index("const TOWNS={"):CLIENT.index("// A canopy on four posts")]
+        rows = re.findall(r"'([^']*)':\['(\w+)','(\w+)','(\w+)'\]", block)
+        self.assertEqual({r[0] for r in rows}, set(re.findall(r"'([^']*)':room_\(", CLIENT)))
+        self.assertEqual(len({r[1:] for r in rows}), 33, "two towns share a layout")
+        for _, behind, ahead, beside in rows:
+            self.assertIn(behind, keys("BEHINDS"))
+            self.assertIn(ahead, keys("EDGES"))
+            self.assertIn(beside, keys("EDGES"))
+
+    def test_every_room_has_its_own_feature_and_only_the_wall_is_shared(self):
+        # Owner, 2026-12-22: the flags, the screens and the leaders board are in
+        # every lounge; the hoop, arcade, shelves and the rest only where they fit.
+        block = CLIENT[CLIENT.index("const EXTRAS={"):CLIENT.index("const SIZE={")]
+        rows = re.findall(r"'([^']*)':\['(\w+)','(\w*)','(\w*)',([\d.]+)[\d.,]*\]", block)
+        self.assertEqual({r[0] for r in rows}, set(re.findall(r"'([^']*)':room_\(", CLIENT)))
+        self.assertEqual(len({r[1] for r in rows}), 33, "two rooms share a feature")
+        corners = [r[2] for r in rows if r[2]]
+        self.assertEqual(len(corners), len(set(corners)), "two rooms share a keepsake")
+        features = CLIENT[CLIENT.index("const FEATURES={"):CLIENT.index("/* the restroom")]
+        sides = CLIENT[CLIENT.index("const SIDES={"):CLIENT.index("const POTS={")]
+        pieces = CLIENT[CLIENT.index("const CORNERS={"):CLIENT.index("/* ---------- the one big thing")]
+        for _, big, corner, side, _ in rows:
+            if big not in ("games", "cabs", "hoop"):
+                self.assertIn("\n %s:[" % big, features)
+            if corner:
+                self.assertIn("\n %s:[" % corner, pieces)
+            if side:
+                self.assertIn("\n %s(g,b)" % side, sides)
+        still = CLIENT[CLIENT.index("function still(g){"):CLIENT.index("/* ---------- what the room shows")]
+        for shared in ("wallTeams()", "PICK 'EM LEADERS", "restroom(g);"):
+            self.assertIn(shared, still)
+        self.assertIn("screen(g);smallTv(g,now);", CLIENT)
+        for gone in ("trophies", "gameballs"):
+            self.assertNotIn(gone, CLIENT)
 
     def test_rooms_show_memorabilia_not_cooking(self):
         # Owner, 2026-12-22: no fire grill in the bar; show the region through
@@ -297,30 +353,106 @@ class PageTests(unittest.TestCase):
 
     def test_every_room_has_its_own_inside(self):
         block = CLIENT[CLIENT.index("const INSIDE={"):CLIENT.index("const inside=")]
-        rows = re.findall(r"'([^']*)':room_\((\d),([^)]*)\)", block)
+        rows = re.findall(r"'([^']*)':room_\(([^)]*)\)", block)
         self.assertEqual(len(rows), 33)
-        self.assertEqual(len({(plan, rest) for _, plan, rest in rows}), 33, "two rooms share an interior")
+        self.assertEqual(len({rest for _, rest in rows}), 33, "two rooms share an interior")
 
-    def test_nothing_overlaps_in_any_floor_plan(self):
-        block = CLIENT[CLIENT.index("const PLANS=["):CLIENT.index("const LIGHT=")]
-        number = r"-?\d*\.?\d+"
-        plans = [[float(n) for n in re.findall(number, line.split("{", 1)[1])] for line in block.splitlines() if "{bar:" in line]
-        self.assertEqual(len(plans), 6)
-        for n in plans:
-            bar, tables, couch, corner = n[0], [n[1:3], n[3:5], n[5:7], n[7:9]], n[9:11], n[11:13]
-            solid = [(x, y, 2.4, 1.1) for x, y in tables] + [(bar, 2.2, 6.3, .8), (bar - .5, 0, 7.8, 2.4), (*couch, 3.1, .85),
-                     (couch[0] + .65, couch[1] + 1.9, 1.7, .7), (*corner, 1.8, .9), (.15, 6.9, .8, 1.2), (.1, 9.5, 2, 1.5), (.12, 4.35, .6, 1.95)]
-            seats = [(x + o, y + side) for x, y in tables for o in (.35, 1.2, 2.05) for side in (-.55, 1.65)] + [(bar + .7 + i * 1.2, 3.65) for i in range(5)]
-            for i, a in enumerate(solid):
-                self.assertTrue(a[0] >= 0 and a[1] >= 0 and a[0] + a[2] <= 16 and a[1] + a[3] <= 12, a)
-                for b in solid[i + 1:]:
-                    if {a, b} == {solid[4], solid[5]}:
-                        continue  # the counter stands in front of the space behind it
-                    apart = a[0] + a[2] <= b[0] + .001 or b[0] + b[2] <= a[0] + .001 or a[1] + a[3] <= b[1] or b[1] + b[3] <= a[1]
-                    self.assertTrue(apart, (a, b))
-            for x, y in seats:
-                for sx, sy, w, d in solid:
-                    self.assertFalse(sx - .28 < x < sx + w + .28 and sy - .28 < y < sy + d + .28, ("seat blocked", x, y, (sx, sy, w, d), n))
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_every_room_is_laid_out_like_a_real_bar(self):
+        # Owner, 2026-12-22: nothing in front of the exit, no couch stranded in
+        # the middle, and no two rooms on the same plan.
+        block = CLIENT[CLIENT.index("const row=(xs,a,b)"):CLIENT.index("const LIGHT={")]
+        inside = CLIENT[CLIENT.index("const INSIDE={"):CLIENT.index("const inside=")]
+        backs = re.findall(r"""'([^']*)':room_\("\w+","\w+","\w+","(?:chair|rattan)\"""", inside)
+        script = block + "const BACKS=%s;" % json.dumps(backs) + r"""
+const B=(x,y,w,d,n)=>({x,y,w,d,n}),bad=[],plans=new Set();
+const hit=(a,b,m=0)=>a.x<b.x+b.w-.001+m&&b.x<a.x+a.w-.001+m&&a.y<b.y+b.d-.001+m&&b.y<a.y+a.d-.001+m;
+// The outline of a piece as it is seen, and whether two outlines cross.
+const P=(x,y,z)=>[(x-y)*32,(x+y)*16-z],sil=b=>{const m=.05,x=b.x+m,y=b.y+m,X=b.x+b.w-m,Y=b.y+b.d-m;return[P(x,Y,0),P(X,Y,0),P(X,y,0),P(X,y,b.h),P(x,y,b.h),P(x,Y,b.h)]};
+const cross=(a,b)=>![a,b].some(o=>o.some((p,i)=>{const q=o[(i+1)%6],n=[q[1]-p[1],p[0]-q[0]];if(Math.hypot(...n)<1e-6)return false;const f=v=>v.map(t=>t[0]*n[0]+t[1]*n[1]),u=f(a),w=f(b);return Math.max(...u)<=Math.min(...w)+.01||Math.max(...w)<=Math.min(...u)+.01}));
+for(const[name,[side,groups,[cx,cy,face],[gx,gy]]]of Object.entries(FLOORS)){
+  const E=EXTRAS[name],right=side==='R',bar=right?8.7:.9,T=setTables(groups),say=(...m)=>bad.push([name,...m].join(' '));
+  plans.add(JSON.stringify([side,groups,cx]));
+  const sofa=face?B(cx,cy,3.1,.85,'sofa'):B(cx,cy,.85,3.1,'sofa'),coffee=face?B(cx+.65,cy+1.9,1.7,.7,'coffee'):B(cx+1.9,cy+.65,.7,1.7,'coffee');
+  const fixed=[B(bar,2.2,6.3,.8,'bar'),B(bar-.5,0,7.8,2.199,'back bar'),...setExtras(E).map(([n,...p])=>B(...p,n)),...(E[1]?[B(gx,gy,1.8,.9,'corner')]:[])];
+  const solid=[...T.pieces.map(t=>({...t,n:t.kind})),sofa,coffee,...fixed];
+  solid.forEach((a,i)=>{if(a.x<0||a.y<0||a.x+a.w>16||a.y+a.d>12)say(a.n,'leaves the room');solid.slice(i+1).forEach(b=>{if(hit(a,b))say(a.n,'overlaps',b.n)})});
+  const door=B(12.6,9.4,3.4,2.6,'door');solid.forEach(b=>{if(hit(b,door))say(b.n,'blocks the door')});
+  if(face?cy>.6:cx>.6)say('sofa has no wall behind it');
+  // Owner, 2026-12-22: "No overlaps!!!" Nothing may touch the sofa, its table
+  // or its rug, on the floor or on screen.
+  const rug=face?B(cx,cy+1.1,3.1,2):B(cx+1.1,cy,2,3.1),sit=Object.values(T.seats).flat().map(s=>{const back=s.dir<2;if(!s.on.booth)return Object.assign(B(s.x-.32,s.y-.32,.64,.64,'seat'),{h:back&&BACKS.includes(name)?34:18});return Object.assign(s.dir%2?B(s.x-.425,s.y-(back?.42:.26),.85,.68,'booth back'):B(s.x-(back?.42:.26),s.y-.425,.68,.85,'booth back'),{h:back?43:30})});
+  const around=[...sit,...T.pieces.map(t=>({...t,n:t.kind,h:36})),...fixed.filter(b=>b.n!=='back bar').map(b=>({...b,h:56}))];
+  [{...sofa,h:44},{...coffee,h:28},{...rug,h:0,n:'rug'}].forEach(a=>around.forEach(b=>{if(cross(sil(a),sil(b)))say(b.n,'covers the',a.n)}));
+  const way=B(0,E[3]-.05,1.25,1.35,'restroom door');solid.forEach(b=>{if(hit(way,b))say(b.n,'blocks the restroom')});if(E[3]<4&&!right)say('restroom is behind the bar');
+  const seats=[...Object.values(T.seats).flat(),...[0,1,2,3,4].map(i=>({x:bar+.7+i*1.2,y:3.65})),...[0,1,2].map(i=>face?{x:cx+.7+i*.85,y:cy+1.35}:{x:cx+1.35,y:cy+.7+i*.85})];
+  if(seats.length!==32)say('has',seats.length,'seats');
+  seats.forEach(s=>solid.forEach(b=>{if(s.x>b.x-.25&&s.x<b.x+b.w+.25&&s.y>b.y-.25&&s.y<b.y+b.d+.25)say('seat',s.x,s.y,'is inside',b.n)}));
+  // Walk from the door: every seat and every game has to be reachable.
+  const u=.1,free=(i,j)=>{const x=i*u,y=j*u;return x>.2&&y>.2&&x<15.8&&y<11.8&&!solid.some(b=>x>b.x-.2&&x<b.x+b.w+.2&&y>b.y-.2&&y<b.y+b.d+.2)},seen=new Set(['144,105']),todo=[[144,105]];
+  while(todo.length){const[i,j]=todo.pop();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const k=(i+a)+','+(j+b);if(!seen.has(k)&&free(i+a,j+b)){seen.add(k);todo.push([i+a,j+b])}})}
+  const near=(x,y)=>{for(let i=-3;i<4;i++)for(let j=-3;j<4;j++)if(seen.has((Math.round(x/u)+i)+','+(Math.round(y/u)+j)))return true;return false};
+  [...seats,{x:.8,y:E[3]+.62}].forEach(s=>{if(!near(s.x,s.y))say('cannot walk to',s.x,s.y)})}
+console.log(JSON.stringify({rooms:Object.keys(FLOORS).length,plans:plans.size,bad}))"""
+        out = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", check=True)
+        got = json.loads(out.stdout)
+        self.assertEqual(got["bad"], [])
+        self.assertEqual((got["rooms"], got["plans"]), (33, 33))
+        names = re.findall(r"'([^']*)':room_\(", CLIENT)
+        for name in names:
+            self.assertIn("'%s':['" % name, block, "no floor plan for this room")
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_no_two_lounges_share_a_layout_or_a_wall_set(self):
+        block = CLIENT[CLIENT.index("const row=(xs,a,b)"):CLIENT.index("/* ---------- end of floor plans")]
+        decor = CLIENT[CLIENT.index("const DECOR={"):CLIENT.index("const signs=(g,p")]
+        script = block + decor + r"""
+const zone=(x,y)=>(x<5?'left':x<11?'middle':'right')+(y<4?' back':' front'),seen={},bad=[];
+for(const[n,[side,groups,[cx,cy]]]of Object.entries(FLOORS)){
+  const big=setExtras(EXTRAS[n])[0],k=[side,zone(big[1]+big[3]/2,big[2]+big[4]/2),zone(cx+1,cy+1),groups.map(g=>g[0]).sort().join()].join('|');
+  if(seen[k]!==undefined)bad.push(n+' is laid out like '+seen[k]);seen[k]=n}
+const used={};for(const[n,d]of Object.entries(DECOR)){if(n!=='MAC'&&d.length!==4)bad.push(n+' has no wall set');
+  for(const v of[d[0]&&d[0][1],d[1]&&d[1][0],d[2]&&d[2].join()].filter(Boolean)){if(used[v])bad.push(n+' repeats '+used[v]);used[v]=n}}
+console.log(JSON.stringify({rooms:Object.keys(DECOR).sort().join()===Object.keys(FLOORS).sort().join(),bad}))"""
+        done = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", check=True)
+        self.assertEqual(json.loads(done.stdout), {"rooms": True, "bad": []})
+
+    def test_the_arcade_games_can_be_played_and_lost(self):
+        block = CLIENT[CLIENT.index("/* ---------- the arcade ----------"):CLIENT.index("/* ---------- the cabinet's screen")]
+        script = block + r"""
+const out={};for(const[k,g]of Object.entries(GAMES)){const s=g.start(),i={dir:0,x:null};let n=0;
+ while(!s.over&&s.t<240){if(n++%45===0){g.press&&g.press(s)}else if(n%45===20)g.release&&g.release(s);g.step(s,1/60,i)}
+ out[k]={over:!!s.over,ok:Number.isFinite(s.score)&&s.score>=0,sport:g.sport,named:!!(g.name&&g.unit&&g.how),first:g.level(g.start()),later:g.level({...g.start(),score:90,made:40,t:90,wall:6})}}
+console.log(JSON.stringify(out))"""
+        out = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", check=True)
+        got = json.loads(out.stdout)
+        self.assertEqual(set(got), {"kick", "run", "buzz", "board", "stars", "brick", "burger", "plane"})
+        for name, game in got.items():
+            self.assertTrue(game["over"] and game["ok"] and game["named"], (name, game))
+            self.assertEqual(game["first"], 1, name)
+            self.assertGreater(game["later"], 3, (name, "never gets harder"))
+        self.assertEqual({g["sport"] for g in got.values()}, {"Football", "Basketball", "Arcade"})
+        self.assertIn("'arcade'", re.search(r"const POPS=\[[^\]]*\]", CLIENT).group(0))
+        self.assertIn("arcade.", block + CLIENT[CLIENT.index("/* ---------- the cabinet's screen"):])
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_new_fans_do_not_all_share_one_face(self):
+        # Owner, 2026-12-22: "everyone just has the same smile and eyes".
+        block = CLIENT[CLIENT.index("const LOOKS={"):CLIENT.index("const mk=(name,team")]
+        script = block + r"""
+const L=Array.from({length:300},(_,i)=>looksFor('device-'+i)),n=f=>new Set(L.map(f)).size;
+console.log(JSON.stringify({bad:L.filter(l=>!cleanLook(l)).length,steady:JSON.stringify(looksFor('a'))===JSON.stringify(looksFor('a')),eyes:n(l=>l.eyesh),mouths:n(l=>l.mouthsh),faces:n(l=>[l.eyesh,l.eyec,l.browsh,l.nosesh,l.mouthsh,l.shape].join())}))"""
+        out = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", check=True)
+        got = json.loads(out.stdout)
+        self.assertEqual((got["bad"], got["steady"], got["eyes"], got["mouths"]), (0, True, 8, 6))
+        self.assertGreater(got["faces"], 290)
+
+    def test_the_restroom_can_be_used(self):
+        self.assertIn("if(inWc(p))return toWc();", CLIENT)
+        self.assertIn("[d(.8,WC.y+.62),toWc]", CLIENT)
+        self.assertIn("if(!p.away)o.push([depth(p)", CLIENT)
+        self.assertIn("me.away=0;me.x=.8", CLIENT)
 
     def test_a_small_tv_plays_past_results_beside_the_big_screen(self):
         self.assertIn("screen(g);smallTv(g,now);", CLIENT)
