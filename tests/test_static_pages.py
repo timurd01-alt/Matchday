@@ -447,5 +447,22 @@ class GameTitleTests(unittest.TestCase):
         self.assertEqual(bsp.short_names(["Duke Blue Devils"], None), {"Duke Blue Devils": "Duke Blue Devils"})
 
 
+
+class BadLinkPageTests(unittest.TestCase):
+    """A mistyped or old address gets Matchday's own page, not GitHub's (1226C)."""
+
+    def test_both_publishers_ship_it(self):
+        root = pathlib.Path(__file__).resolve().parents[1]
+        for name in ("deploy.yml", "publish-snapshot.yml"):
+            self.assertIn("cp 404.html _site/", (root / ".github" / "workflows" / name).read_text(encoding="utf-8"))
+
+    def test_its_links_work_from_any_address(self):
+        import re
+        page = (pathlib.Path(__file__).resolve().parents[1] / "404.html").read_text(encoding="utf-8")
+        for link in re.findall(r'(?:href|src)="([^"]+)"', page):
+            self.assertRegex(link, r"^(/|https://)")
+        self.assertIn('content="noindex"', page)
+
+
 if __name__ == "__main__":
     unittest.main()

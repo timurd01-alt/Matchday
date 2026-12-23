@@ -162,6 +162,7 @@ jobs:
           python pipeline/build_team_form.py _site
           cp index.html styles.css bracketology.css profile.css lounge.css research-signals.css article-links.js translations.js updates.js legal.html qa.html roadmap.html manifest.json _site/
           cp robots.txt sitemap.xml _site/
+          cp 404.html _site/
           cp cfp_field_ncaaf.json _site/
           python pipeline/build_welcome_feed.py _site/welcome_feed.json || echo "::warning::welcome feed was not built; Home simply opens without its Spotlight"
           if [ -f bracketology_ncaam.json ]; then cp bracketology_ncaam.json _site/; fi

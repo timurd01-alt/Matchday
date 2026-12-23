@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1226C",
+  "tag": "New",
+  "title": "A page for bad links",
+  "items": [
+   "An old or mistyped link now opens a Matchday page with links to Games, both team lists and Pick 'Em."
+  ]
+ },
+ {
   "date": "Build 1226B",
   "tag": "New",
   "title": "The Lounge moves better and looks solid",
