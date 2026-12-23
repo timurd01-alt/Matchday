@@ -400,17 +400,17 @@ class Wiring(unittest.TestCase):
         self.assertLess(workflow.index("cp robots.txt sitemap.xml _site/"),
                         workflow.index("python pipeline/build_static_pages.py _site"))
 
-    def test_the_four_site_links_live_in_the_top_bar_and_the_phone_menu(self):
-        # 1211G: the owner removed the footer. Roadmap, How it works, Legal and
-        # Contact sit in the top bar's utility row, and at the foot of the
-        # phone's More sheet. The hub pages stay discoverable through the
+    def test_the_site_links_live_in_the_top_bar_and_under_profile_on_a_phone(self):
+        # 1211G: the owner removed the footer. How it works, Legal and
+        # Contact sit in the top bar's utility row and, since 1226F, under your
+        # profile on a phone. The hub pages stay discoverable through the
         # sitemap, which build_static_pages.py extends at deploy.
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertNotIn('<footer class="siteFoot">', html)
-        want = ["roadmap.html", "qa.html", "legal.html", "https://x.com/MatchdayTRM"]
-        for start in ('<nav class="utilLinks"', '<div class="navSite"'):
+        want = ["qa.html", "legal.html", "https://x.com/MatchdayTRM"]
+        for start in ('<nav class="utilLinks"', '<nav class="phoneSite"'):
             block = html[html.index(start):]
-            block = block[:block.index("</nav>" if start.startswith("<nav") else "</div>")]
+            block = block[:block.index("</nav>")]
             self.assertEqual(re.findall(r'<a href="([^"]+)"', block), want)
 
 class StylesheetParses(unittest.TestCase):

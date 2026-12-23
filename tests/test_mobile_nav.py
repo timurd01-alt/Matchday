@@ -7,78 +7,65 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class MobileNavigationTests(unittest.TestCase):
-    def test_more_trigger_is_phone_only(self):
-        css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        self.assertRegex(css, r"\.navMore\s*\{\s*display:none\s*\}")
-        phone_rules = re.findall(
-            r"@media\(max-width:700px\)\s*\{(.*?)(?=\n\})",
-            css,
-            flags=re.DOTALL,
-        )
-        self.assertTrue(
-            any(re.search(r"\.sidebar\s+\.navMore\s*\{\s*display:flex\s*\}", block)
-                for block in phone_rules),
-            "the More trigger must remain available in the phone navigation",
-        )
-        desktop_rules = re.findall(
-            r"@media\(min-width:701px\)\s*\{(.*?)(?=\n\})",
-            css,
-            flags=re.DOTALL,
-        )
-        self.assertTrue(any(".sidebar .navMore{display:none!important}" in block
-                            for block in desktop_rules))
+    def setUp(self):
+        self.html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
 
-    def test_rail_is_eight_named_pages(self):
-        """Every rail button is one page, named for it, so people can tell
-        them apart; four of them fit the phone bar, the rest sit under More."""
-        html = (ROOT / "index.html").read_text(encoding="utf-8")
-        rail = re.findall(
-            r'<button class="navbtn" ((?:data-primary )?(?:data-mobile-primary )?)data-section="([^"]+)"[^>]*>.*?'
-            r'<span class="lbl">([^<]+)</span>',
-            html,
-            flags=re.DOTALL,
-        )
-        self.assertEqual(
-            [(key, label) for _, key, label in rail],
-            [("home", "Home"), ("matches", "Games"), ("groups", "Rankings"), ("standings", "Standings"), ("teams", "Teams"),
-             ("news", "Research"), ("bracket", "Bracket"), ("score", "Scorecard"), ("community", "Community")],
-        )
-        phone = [key for attrs, key, _ in rail if "data-mobile-primary" in attrs]
-        self.assertEqual(phone, ["home", "matches", "groups", "news"])
-        self.assertEqual(html.count('class="navbtn navMore"'), 1)
-        css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        self.assertIn(".sidebar .navbtn:not([data-mobile-primary]):not(.navMore){display:none}", css)
-        self.assertIn(".sidebar.navSheet .navbtn:not(.navMore){display:flex}", css)
-        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
-        self.assertIn("document.querySelector('#nav .navMore')?.focus()", core)
+    def bar(self, hidden):
+        nav = self.html[self.html.index('id="nav"'):]
+        nav = nav[:nav.index("</nav>")]
+        buttons = re.findall(r'<button class="([^"]+)".*?<span class="lbl">([^<]+)</span>', nav, flags=re.DOTALL)
+        return [label for cls, label in buttons if hidden not in cls.split()]
 
-    def test_only_close_pairs_share_a_button(self):
-        html = (ROOT / "index.html").read_text(encoding="utf-8")
-        tabs = re.findall(r'class="subtab" data-section="([^"]+)" data-v="([^"]+)"', html)
-        views = [v for _, v in tabs]
-        self.assertEqual(len(views), len(set(views)))
+    def panel(self, name):
+        block = self.html[self.html.index(f'id="{name}"'):]
+        block = block[:block.index("\n")]
+        return re.findall(r'class="navLink" data-v="([^"]+)"', block)
+
+    def test_main_menu_is_the_owners_pick(self):
+        """Owner, 2026-12-23: five places, with Profile in the phone's bar
+        where a wide screen has the Workshop."""
+        self.assertEqual(self.bar("navPhone"), ["Home", "Games", "Explore", "Community", "Workshop"])
+        self.assertEqual(self.bar("navDesk"), ["Home", "Games", "Explore", "Community", "Profile"])
+        self.assertIn(".navPhone,.navPanel .navPhone{display:none}", self.css)
+        self.assertIn(".sidebar .navDesk,", self.css)
+
+    def test_every_page_is_named_in_the_menu(self):
+        """The five-section rail of 1211A was undone because it hid page
+        names, so each page is a named link in a panel or a tab of Games."""
+        self.assertEqual(self.panel("navExplore"),
+                         ["teams", "standings", "groups", "news", "score", "learn", "bracket", "workshop"])
+        self.assertEqual(self.panel("navCommunity"), ["community", "talk", "lounge", "players"])
+        views = set(re.search(r"const VIEWS=new Set\(\[(.*?)\]", self.core).group(1).replace("'", "").split(","))
+        named = set(self.panel("navExplore") + self.panel("navCommunity"))
+        self.assertEqual(views - named, {"home", "reactions", "matches", "pending", "results", "profile"})
+
+    def test_panels_close_and_say_whether_they_are_open(self):
+        for name in ("explore", "community"):
+            self.assertRegex(self.html, rf'data-menu="{name}" aria-expanded="false" aria-controls="nav{name.title()}"')
+        self.assertIn("e.key==='Escape'&&navSheetOpen()", self.core)
+
+    def test_tabs_match_the_sections(self):
+        tabs = re.findall(r'class="subtab" data-section="([^"]+)" data-v="([^"]+)"', self.html)
         shared = {}
         for sec, v in tabs:
             shared.setdefault(sec, []).append(v)
+        line = re.search(r"const NAV_SECTIONS=\{(.*?)\};", self.core).group(1)
+        sections = {k: v.replace("'", "").split(",") for k, v in re.findall(r"(\w+):\[([^\]]*)\]", line)}
+        self.assertEqual(shared, sections)
         self.assertEqual(shared["matches"], ["matches", "pending", "results"])
-        # Standings has its own link in the top bar since 1211C.
-        self.assertEqual(shared["groups"], ["groups"])
-        self.assertEqual(shared["standings"], ["standings"])
-        self.assertEqual(shared["news"], ["news", "learn"])
-        for sec in ("teams", "score", "bracket"):
-            self.assertEqual(shared[sec], [sec])
-        # One Community button (owner, 2026-12-14). Since 1217Q it opens on
-        # Talk (debates and what's happening, one page, owner's pick of
-        # 2026-12-17), then Pick 'Em, Players and profiles.
-        self.assertEqual(shared["community"], ["talk", "lounge", "community", "players", "profile"])
-        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
-        self.assertIn("const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],"
-                      "groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],"
-                      "bracket:['bracket'],community:['talk','lounge','community','players','profile']};", core)
-        # the old public names still resolve, so bookmarks keep working
-        self.assertIn("games:'matches'", core)
-        self.assertIn("rankings:'groups'", core)
-        self.assertIn("research:'news'", core)
+        self.assertEqual(shared["community"], ["community", "talk", "lounge", "players"])
+
+    def test_old_addresses_still_open(self):
+        for alias in ("games:'matches'", "rankings:'groups'", "research:'news'", "fans:'players'", "roadmap:'workshop'"):
+            self.assertIn(alias, self.core)
+
+    def test_the_phone_keeps_what_the_account_button_held(self):
+        """The account button leaves the phone's top bar, so Profile opens the
+        same panel (teams, sign-in, settings)."""
+        self.assertIn('class="acctOpen" onclick="toggleAccountMenu()"', self.html)
+        self.assertIn("#acctPanel,#acctBtn,.acctOpen", self.core)
 
     def test_account_menu_keeps_your_teams_and_games(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")

@@ -89,6 +89,7 @@ OLD_ROOT_PAGES = {
     "tactics-hockey.html": "",
     "content.html": "",
     "mini.html": "",
+    "roadmap.html": "?view=workshop",
 }
 
 
@@ -169,7 +170,6 @@ def write_sitemap():
         (BASE_URL, "hourly", "1.0"),
         (BASE_URL + "legal.html", "monthly", "0.3"),
         (BASE_URL + "qa.html", "monthly", "0.5"),
-        (BASE_URL + "roadmap.html", "monthly", "0.4"),
     ]
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for loc, freq, priority in urls:

@@ -8,7 +8,7 @@
    browser default (16px) and would rescale the entire UI. */
 html{font-size:var(--fs-md);-webkit-text-size-adjust:100%}body{height:100vh;overflow:hidden;color:var(--text);font-family:var(--sans);background:var(--bg);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button,select,input{font:inherit}::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px}::-webkit-scrollbar-track{background:transparent}
 .app{display:grid;grid-template-columns:62px 1fr 340px;grid-template-rows:46px 1fr;grid-template-areas:"strip strip strip" "side main insight";height:100vh}.app.noinsight{grid-template-columns:62px 1fr 0}.app.noinsight .insight{display:none}.livestrip{grid-area:strip;display:flex;align-items:center;gap:16px;padding:0 18px;background:var(--glass);border-bottom:1px solid var(--line);font-size:var(--fs-md);white-space:nowrap;overflow:hidden;z-index:12}.ls-brand{font-family:var(--sans);letter-spacing:.04em;text-transform:uppercase;font-size:var(--fs-md);color:var(--text);display:flex;align-items:center;gap:8px;padding-right:8px;border-right:1px solid var(--line);font-weight:var(--fw-bold)}.ls-brand .pip{width:8px;height:8px;border-radius:50%;background:var(--signal);box-shadow:0 0 10px var(--signal)}@keyframes pulse{50%{opacity:.35}}.ls-next{color:var(--muted);font-family:var(--mono);font-size:var(--fs-sm)}.ls-next b{color:var(--text)}.ls-upd{margin-left:auto;color:var(--faint);font-family:var(--mono);font-size:var(--fs-xs)}
-.sidebar{grid-area:side;display:flex;flex-direction:column;gap:3px;padding:10px 0;width:62px;overflow:hidden;background:var(--glass);border-right:1px solid var(--line);z-index:11}.navGroup{display:flex;flex-direction:column;gap:3px}.navGroup[hidden]{display:none}.navGroup+.navGroup{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}.navbtn{position:relative;display:flex;align-items:center;gap:15px;height:44px;padding:0 19px;width:198px;border:none;background:none;color:var(--muted);cursor:pointer;transition:color .14s,background .14s;flex:0 0 auto}.navMore{display:none}.navbtn svg{width:22px;height:22px;flex:0 0 22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.navbtn .lbl{font-size:var(--fs-base);font-weight:var(--fw-semibold);white-space:nowrap;opacity:0}.navbtn:hover{color:var(--text);background:rgba(255,255,255,.04)}.navbtn[aria-pressed=true]{color:var(--signal)}.navbtn[aria-pressed=true]::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;background:var(--signal);border-radius:0 3px 3px 0;box-shadow:0 0 10px var(--signal)}
+.sidebar{grid-area:side;display:flex;flex-direction:column;gap:3px;padding:10px 0;width:62px;overflow:hidden;background:var(--glass);border-right:1px solid var(--line);z-index:11}.navbtn{position:relative;display:flex;align-items:center;gap:15px;height:44px;padding:0 19px;width:198px;border:none;background:none;color:var(--muted);cursor:pointer;transition:color .14s,background .14s;flex:0 0 auto}.navbtn svg{width:22px;height:22px;flex:0 0 22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.navbtn .lbl{font-size:var(--fs-base);font-weight:var(--fw-semibold);white-space:nowrap;opacity:0}.navbtn:hover{color:var(--text);background:rgba(255,255,255,.04)}.navbtn[aria-pressed=true]{color:var(--signal)}.navbtn[aria-pressed=true]::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;background:var(--signal);border-radius:0 3px 3px 0;box-shadow:0 0 10px var(--signal)}
 .content{grid-area:main;overflow-y:auto;padding:16px 18px 40px}.insight{grid-area:insight;overflow-y:auto;padding:16px;background:var(--glass);border-left:1px solid var(--line)}.banner{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--signal);border-radius:10px;padding:10px 13px;margin-bottom:14px;font-size:var(--fs-md);color:var(--muted)}
 
 .banner b{color:var(--signal)}.banner code{font-family:var(--mono);color:var(--text)}.empty{text-align:center;color:var(--muted);padding:55px 20px;font-family:var(--mono);font-size:var(--fs-md);line-height:1.7}.seclbl{font-size:var(--fs-2xs);text-transform:uppercase;color:var(--signal);font-weight:var(--fw-bold);margin:0 0 9px;font-family:var(--mono);letter-spacing:.1em}.seclbl:not(:first-child){margin-top:16px}.faintline{font-size:var(--fs-md);color:var(--faint);font-family:var(--mono)}.view{display:none}
@@ -1079,18 +1079,6 @@ body.modalOpen{overflow:hidden}.matchModal{position:fixed;inset:0;z-index:99;dis
 }
 @media(prefers-reduced-motion:reduce){.gamesFeaturedButton{transition:none}.gamesFeaturedButton:hover{transform:none}}
 
-/* The same four primary destinations plus More now define the desktop rail as
-   well as the phone bar. Secondary tools expand in place instead of competing
-   with the product's main information architecture on every screen. */
-@media(min-width:701px){
-  .sidebar .navbtn:not([data-primary]):not(.navMore){display:none}
-  .sidebar .navMore{display:flex}
-  .sidebar.navSheet{width:198px;overflow-y:auto;box-shadow:16px 0 38px rgba(0,0,0,.48)}
-  .sidebar.navSheet .navbtn{width:198px}
-  .sidebar.navSheet .navbtn .lbl{display:block;max-width:130px;opacity:1;text-align:left}
-  .sidebar.navSheet .navbtn:not([data-primary]):not(.navMore){display:flex}
-}
-
 /* Session welcome — a deliberate front door before the analysis desk. */
 .welcomeGate{position:fixed;inset:0;z-index:1000;overflow-y:auto;background:var(--bg);color:var(--text);display:grid;place-items:center;padding:clamp(20px,5vw,72px)}.welcomeGate[hidden]{display:none}.welcomeBrand{max-width:660px}.welcomeLogo{width:76px;height:76px;border-radius:18px;margin:28px 0 22px;box-shadow:0 18px 55px rgba(0,0,0,.38)}.welcomeBrand h1{font-family:var(--display);font-size:var(--fs-hero);line-height:.92;letter-spacing:.02em;max-width:720px}.welcomePreview{border:1px solid var(--line2);border-radius:20px;background:linear-gradient(180deg,rgba(18,24,33,.9),rgba(10,14,20,.96));padding:20px;box-shadow:0 28px 80px rgba(0,0,0,.34)}.welcomeMatchMeta{display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:var(--mono);font-size:var(--fs-3xs);letter-spacing:.12em;color:var(--faint);font-weight:var(--fw-bold)}.welcomeNext{margin:16px 0 20px;padding:17px;border:1px solid var(--line);border-left:3px solid var(--signal);border-radius:13px;background:rgba(0,0,0,.18)}.welcomeTeams{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin:22px 0}.welcomeTeams>div{min-width:0}.welcomeTeams .away{text-align:right}.welcomeTeams small{display:block;color:var(--signal);font-family:var(--mono);font-size:var(--fs-2xs);margin-bottom:5px}.welcomeTeams b{display:block;font-family:var(--sans);font-size:var(--fs-xl);line-height:1.1}.welcomeTeams em{font-family:var(--mono);font-style:normal;color:var(--faint)}.welcomeOpen .app{visibility:hidden}
 @media(max-width:760px){.welcomeGate{display:block;padding:28px 20px 34px}.welcomeGate[hidden]{display:none}.welcomeLogo{width:62px;height:62px;margin:22px 0 18px}.welcomeBrand h1{font-size:var(--fs-hero)}.welcomePreview{padding:15px}.welcomeTeams b{font-size:var(--fs-lg)}.welcomeOpen .app{display:none}}
@@ -1260,7 +1248,7 @@ body.modalOpen{overflow:hidden}.matchModal{position:fixed;inset:0;z-index:99;dis
   .app{grid-template-columns:112px minmax(0,1fr) clamp(288px,22vw,320px)}
   .app.noinsight{grid-template-columns:112px minmax(0,1fr) 0}
   .sidebar{width:112px;padding:8px 0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}.navbtn{width:112px;height:42px;padding:0 12px;gap:9px}.navbtn svg{width:18px;height:18px;flex-basis:18px}.navbtn .lbl{display:block;min-width:0;max-width:68px;opacity:1;font-size:var(--fs-xs);line-height:1.1;overflow:hidden;text-overflow:ellipsis}
-  .navGroup+.navGroup{margin-top:6px;padding-top:6px}
+  
   .navbtn[aria-pressed=true]::before{top:6px;bottom:6px}
 }
 
@@ -1291,8 +1279,8 @@ body.modalOpen{overflow:hidden}.matchModal{position:fixed;inset:0;z-index:99;dis
 
 @media(max-width:700px){
   .sidebar{overscroll-behavior-x:contain}
-  .navGroup{height:64px;flex:0 0 auto;flex-direction:row;gap:0}
-  .navGroup+.navGroup{margin-top:0;padding-top:0;border-top:0;border-left:1px solid var(--line)}.navbtn{width:76px;min-width:76px;height:64px;padding:7px 4px 6px;display:flex;flex-direction:column;justify-content:center;gap:4px}.navbtn svg{width:21px;height:21px;flex-basis:21px}.navbtn .lbl{display:block;max-width:70px;opacity:1;font-size:var(--fs-3xs);line-height:1.1;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  
+  .navbtn{width:76px;min-width:76px;height:64px;padding:7px 4px 6px;display:flex;flex-direction:column;justify-content:center;gap:4px}.navbtn svg{width:21px;height:21px;flex-basis:21px}.navbtn .lbl{display:block;max-width:70px;opacity:1;font-size:var(--fs-3xs);line-height:1.1;overflow:hidden;text-overflow:ellipsis;text-align:center}
   .viewIntro{align-items:flex-start;padding:11px 12px}
   .viewIntro>span{display:none}
   .viewIntro p{font-size:var(--fs-sm)}
@@ -1329,8 +1317,8 @@ html{color-scheme:dark}
 }
 @media(min-width:701px) and (max-height:820px){
   .sidebar{padding-top:4px;padding-bottom:4px;gap:1px}
-  .sidebar .navGroup{gap:1px}
-  .sidebar .navGroup+.navGroup{margin-top:3px;padding-top:3px}.sidebar .navbtn{height:35px}
+  
+  .sidebar .navbtn{height:35px}
 }
 
 .bracketWideShell{
@@ -1458,28 +1446,11 @@ html{color-scheme:dark}
 .boardHorizon span{font-family:var(--mono);font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.1em;text-transform:uppercase;color:var(--text)}
 .boardHorizon i{font-family:var(--mono);font-size:var(--fs-2xs);font-style:normal;color:var(--faint)}
 
-/* ---- Phone navigation: five destinations, the rest in a sheet ----
-   Nineteen items in a 375px bar produced 8px labels and a horizontal scroll
-   that hid fifteen of them. The bar keeps four primary views plus More; the
-   sheet opens over it with everything. Desktop keeps the full sidebar. */
+/* ---- Phone navigation: five destinations, every other page in Explore's sheet. */
 @media(max-width:700px){
   .sidebar{overflow-x:hidden}
-  /* let the bar lay the buttons out directly, so the grouping borders that
-     make sense in a vertical rail don't turn into stray dividers in a row */
-  .sidebar .navGroup{display:contents}.sidebar .navbtn:not([data-primary]):not(.navMore){display:none}
   .sidebar .navbtn{width:20%;min-width:0;flex:1 1 20%}
   .sidebar .navbtn .lbl{font-size:var(--fs-md);max-width:none;font-weight:var(--fw-semibold)}
-  .sidebar .navMore{display:flex}
-
-  .sidebar.navSheet{
-    position:fixed;left:0;right:0;bottom:0;z-index:40;
-    height:auto;max-height:78dvh;overflow-y:auto;
-    display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
-    padding:12px 8px calc(12px + env(safe-area-inset-bottom,0px));
-    background:var(--bg);border-top:1px solid var(--line);
-    box-shadow:0 -14px 34px rgba(0,0,0,.45);
-  }.sidebar.navSheet .navbtn:not([data-primary]):not(.navMore){display:flex}.sidebar.navSheet .navbtn{width:auto;min-width:0;flex:0 0 auto;height:66px;border-radius:9px;text-decoration:none}
-  .sidebar.navSheet .navMore{color:var(--signal)}
   body.navSheetOpen{overflow:hidden}
 }
 
@@ -1932,11 +1903,8 @@ html{color-scheme:dark}
    desktop canvas to the primary content. */
 .insight,.railToggle{display:none!important}
 
-/* Desktop has room for every destination; only the phone uses More. */
 @media(min-width:701px){
   .app,.app.noinsight,.app.gamesWide{grid-template-columns:62px minmax(0,1fr);grid-template-areas:"strip strip" "side main"}
-  .sidebar .navbtn:not([data-primary]):not(.navMore){display:flex}
-  .sidebar .navMore{display:none!important}
 }
 /* The wide-desktop rail is 112px (see the navigation breakpoint above), so
    its grid track must grow with it instead of covering the first 50px of main.
@@ -1961,14 +1929,11 @@ html{color-scheme:dark}
 .homeKpis strong{font-family:var(--mono);font-size:var(--fs-2xl);font-weight:var(--fw-bold);color:var(--text)}
 .homeKpis span{font-size:var(--fs-sm);color:var(--muted)}
 
-/* Four primary phone destinations plus More. The sheet reveals everything. */
 /* Seven columns will not sit on a phone. The interval is the first thing to
    go: the gap beside it already says whether the sample means anything. */
 
 @media(max-width:700px){
   .app,.app.noinsight,.app.gamesWide{grid-template-columns:1fr;grid-template-rows:46px minmax(0,1fr) 64px;grid-template-areas:"strip" "main" "side"}
-  .sidebar .navbtn:not([data-mobile-primary]):not(.navMore){display:none}
-  .sidebar.navSheet .navbtn:not(.navMore){display:flex}
   .homeKpis{grid-template-columns:1fr;margin:16px 0 22px}
   .homeKpis>div{padding:12px 15px}
 }
@@ -4466,7 +4431,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
    menu bar sits over its tabs. Same elements and ids as before, laid out
    differently, so every script that drives the rail and the strip keeps
    working. Phones keep the strip and the bottom bar. */
-.sportChips,.teamFind,.ls-promise,.utilLinks,.navSite{display:none}
+.sportChips,.teamFind,.ls-promise,.utilLinks{display:none}
 .tier2Left{display:contents}
 @media(min-width:701px){
   body{--topPad:max(24px,calc((100vw - 1360px) / 2));--utilH:48px;--pageH:64px;--findW:0px}
@@ -4497,13 +4462,11 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   body .app .teamFind svg{width:18px;height:18px;fill:none;stroke:#0b0f06;stroke-width:2.4;stroke-linecap:round}
   body .app .sidebar{grid-area:strip;grid-row:2;align-self:center;justify-self:start;margin-left:var(--topPad);max-width:calc(100vw - 2 * var(--topPad) - var(--findW) - 32px);width:auto;height:auto;flex-direction:row;align-items:center;gap:28px;padding:0;border:0;background:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;z-index:13}
   body .app .sidebar::-webkit-scrollbar{display:none}
-  body .app .sidebar .navGroup{display:contents}
   body .app .sidebar .navbtn{display:flex;width:auto;height:auto;min-height:40px;padding:8px 0;gap:0;border:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-radius:0;background:none;color:#c9d2dc;font:var(--fw-bold) var(--fs-3xl)/1 var(--display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
   body .app .sidebar .navbtn .lbl{font:inherit;letter-spacing:inherit;text-transform:inherit;opacity:1;width:auto;max-width:none;overflow:visible;text-overflow:clip}
   body .app .sidebar .navbtn svg,body .app .sidebar .navbtn::before{display:none}
   body .app .sidebar .navbtn[aria-pressed=true]{color:var(--signal);border-bottom-color:var(--signal);background:none}
   body .app .sidebar .navbtn:hover{color:#fff;background:none}
-  body .app .sidebar .navbtn[data-section="home"],body .app .sidebar .navMore{display:none}
   body .app .sidebar .navbtn:focus-visible,body .app .sportChips button:focus-visible,body .app .utilLinks a:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 }
 /* The search sits in the utility row, so the pages keep the whole page row;
@@ -4576,11 +4539,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 
 
 
-/* The footer's four links (1211G): the utility row on wider screens, the
-   foot of the More sheet on phones. */
-.sidebar.navSheet .navSite{display:flex;grid-column:1/-1;justify-content:space-around;gap:8px;margin-top:6px;padding:12px 4px 4px;border-top:1px solid var(--line)}
-.sidebar.navSheet .navSite a{display:inline-flex;align-items:center;min-height:40px;padding:0 6px;color:var(--muted);font:var(--fw-semibold) var(--fs-sm)/1 var(--sans);text-decoration:none}
-.sidebar.navSheet .navSite a:hover,.sidebar.navSheet .navSite a:focus-visible{color:var(--signal)}
 /* Lower cards without holes (1211G). The card's link moves into its header
    line, so no button sits in a strip of its own, and each card holds the same
    shape of content -- four stat tiles, two call tiles, four seed rows -- so
@@ -5001,18 +4959,8 @@ button.ysBoard:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
   .ysAlso ul{grid-template-columns:1fr}
 }
 
-/* Phone polish (1218C).
-   The More sheet used to rebuild the whole bar as a four-column grid that
-   covered a third of a phone. It is now the bar plus one row above it: the
-   pages the bar has no room for, with the site links in a slim strip on top,
-   so the bar's own row stays exactly where it was. */
+/* Phone polish (1218C). */
 @media(max-width:700px){
-  .sidebar.navSheet{grid-template-columns:repeat(5,minmax(0,1fr));gap:0;max-height:none;padding:4px 2px calc(2px + env(safe-area-inset-bottom,0px))}
-  .sidebar.navSheet .navbtn{height:58px}
-  .sidebar.navSheet .navbtn:not([data-mobile-primary]):not(.navMore){order:-1}
-  .sidebar.navSheet .navbtn:not([data-mobile-primary]):not(.navMore) .lbl{font-size:var(--fs-xs);letter-spacing:-.02em;white-space:nowrap}
-  .sidebar.navSheet .navSite{order:-2;margin:0 0 6px;padding:0 4px 4px;border-top:0;border-bottom:1px solid var(--line)}
-  .sidebar.navSheet .navSite a{min-height:36px;font-size:var(--fs-xs)}
   /* The "Next" game never fit beside the sport picker and the account
      buttons; it was always cut to "Next ·…". The Games tab lists it. */
   #strip .ls-next,.livestrip .ls-next{display:none}
@@ -5618,3 +5566,104 @@ nav.srOnly:focus-within a{color:var(--text)}
 .gamePickNote{grid-column:1/-1;margin:8px 0 0;color:var(--text);font-size:var(--fs-sm)}
 .gamePickNote:empty{display:none}
 @media(max-width:600px){.gamePick{gap:0 8px;margin-top:12px}.gamePickBtn{min-height:36px;padding:2px 10px;gap:7px;font-size:var(--fs-sm)}.gamePickFull{display:none}.gamePickShort{display:inline}}
+
+/* ---- Main menu (1226F) ----------------------------------------------------
+   Home, Games, Explore, Community, Workshop on a wide screen; Home, Games,
+   Explore, Community, Profile in the phone's bar. Explore and Community open
+   .navPanel: a box under the button, or a sheet above the phone's bar. */
+.navPanel[hidden],.navSet[hidden],.navLink[hidden],.phoneAcct,.phoneSite{display:none}
+.navSet h2{margin:0;font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.navLink{border:0;background:none;color:var(--text);font:var(--fw-semibold) var(--fs-xl)/1.1 var(--sans);text-align:left;white-space:nowrap;cursor:pointer}
+.navLink:hover{color:#fff}
+.navLink[aria-current=page]{color:var(--signal)}
+.navLink:focus-visible{outline:2px solid var(--signal);outline-offset:2px;border-radius:6px}
+@media(min-width:701px){
+  body .app .sidebar .navPhone,.navPanel .navPhone{display:none}
+  body .app .sidebar .navbtn[aria-current=true]{color:var(--signal);border-bottom-color:var(--signal)}
+  body .app .sidebar .navbtn[aria-expanded=true]{color:#fff}
+  body .app .sidebar .navbtn .navChev{display:block;width:12px;height:12px;flex:0 0 12px;margin-left:7px;stroke-width:2.2}
+  .navPanel{position:fixed;z-index:60;left:max(12px,calc(var(--navX) - 24px));top:calc(var(--utilH) + var(--pageH) - 4px);display:flex;gap:44px;padding:22px 24px 16px;border:1px solid var(--line2);border-radius:14px;background:#0f1620;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .navSet{display:grid;align-content:start;justify-items:start}
+  .navSet h2{display:flex;align-items:center;height:28px}
+  .navLink{min-height:40px;min-width:96px;padding:0}
+  /* Teams (2 pages) over Postseason (1), beside Analysis (4): the second
+     heading and its 12px gap equal one link, so both columns end level. */
+  #navExplore:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:12px 52px}
+  #navExplore .navSet:nth-child(2){grid-column:2;grid-row:1/3}
+  #navCommunity{padding:12px 24px}
+}
+@media(max-width:700px){
+  .sidebar .navDesk,.sidebar .navChev,.topActions .acctBtn{display:none}
+  .sidebar .navbtn:is([aria-current=true],[aria-expanded=true],.navHolds){color:var(--signal)}
+  .navPanel{position:fixed;z-index:60;left:0;right:0;bottom:var(--navB,64px);max-height:calc(100dvh - 130px);overflow-y:auto;display:grid;gap:18px;padding:20px 16px 18px;border-top:1px solid var(--line2);border-radius:16px 16px 0 0;background:#0f1620;box-shadow:0 -14px 34px rgba(0,0,0,.45)}
+  .navSet{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .navSet h2,.navLink:only-of-type{grid-column:1/-1}
+  .navLink{min-height:46px;padding:0 14px;border:1px solid #243245;border-radius:12px}
+  .navLink[aria-current=page]{border-color:var(--signal)}
+  .phoneAcct:not([hidden]){display:block;margin:0 0 14px}
+  .acctOpen{width:100%;min-height:46px;padding:0 14px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--text);font:var(--fw-semibold) var(--fs-lg)/1.1 var(--sans);text-align:left;cursor:pointer}
+  .acctOpen:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+}
+/* The top bar's site links have no room below 960px; they close your profile. */
+@media(max-width:960px){
+  .phoneSite:not([hidden]){display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 18px;margin-top:22px;border-top:1px solid var(--line)}
+  .phoneSite a{display:inline-flex;align-items:center;min-height:48px;color:var(--muted);font:var(--fw-semibold) var(--fs-md)/1 var(--sans)}
+  .phoneSite a:is(:hover,:focus-visible){color:var(--signal)}
+}
+
+/* ---- Workshop (1226F) ----------------------------------------------------- */
+#view-workshop>*+*{margin-top:36px}
+#view-workshop>.wsLead{margin:-4px 0 0;color:#c3ccd8;font-size:var(--fs-xl);line-height:1.5}
+#view-workshop ul{list-style:none}
+.wsH{margin:0 0 14px;font:var(--fw-bold) var(--fs-3xl)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}
+.wsThree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.wsTwo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wsHelp{display:flex;flex-direction:column;align-items:flex-start;min-height:216px;padding:22px;border-radius:14px}
+.wsHelp.ws-idea{background:linear-gradient(125deg,#4d6410,#26330a 60%,#10160c)}
+.wsHelp.ws-test{background:linear-gradient(125deg,#1f5fb0,#123463 60%,#0d1726)}
+.wsHelp.ws-art{background:linear-gradient(125deg,#a8430b,#6b2413 60%,#22100f)}
+.wsHelp h3{margin:0 0 10px;font:var(--fw-bold) var(--fs-4xl)/1 var(--display);letter-spacing:.02em;text-transform:uppercase;color:#fff}
+.wsHelp p{margin:0 0 18px;color:#eef2f6;font-size:var(--fs-xl);line-height:1.45}
+.wsBtn{display:inline-flex;align-items:center;min-height:44px;margin-top:auto;padding:0 18px;border:0;border-radius:999px;background:var(--signal);color:#0b0f06;font:var(--fw-bold) var(--fs-md)/1 var(--mono);text-decoration:none;cursor:pointer}
+.wsBtn:hover{background:#c8ea3c}
+.wsBtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.wsBox{display:flex;flex-direction:column;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.wsStage{margin:0 0 6px;font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--signal)}
+.wsBox ul{flex:1;display:flex;flex-direction:column}
+.wsBox li{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding:13px 0;border-top:1px solid #1e2836}
+.wsBox li:first-child{border-top:0}
+.wsBox li b,.wsParts b{display:block;color:var(--text);font-size:var(--fs-xl);font-weight:var(--fw-semibold);line-height:1.3}
+.wsBox li small,.wsParts small{display:block;margin-top:4px;color:#93a0b0;font-size:var(--fs-lg);line-height:1.4}
+.wsBox h2{margin:0 0 8px;color:#fff;font-size:var(--fs-xl);font-weight:var(--fw-bold)}
+.wsBox p{margin:0;color:#c3ccd8;font-size:var(--fs-lg);line-height:1.5}
+.wsLaunch{display:grid;grid-template-columns:1fr 1.05fr;gap:34px;align-items:center;padding:30px;border:1px solid #3b2f73;border-radius:14px;background:radial-gradient(90% 130% at 100% 0,#4a2bb0 0,#1d1745 48%,#10141f 90%)}
+.wsSoon{display:inline-block;margin-bottom:12px;padding:7px 12px;border:1px solid #8f7be0;border-radius:999px;color:#d9d0ff;font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.wsLaunch h2{margin:0;font:var(--fw-bold) var(--fs-6xl)/1 var(--display);letter-spacing:.02em;text-transform:uppercase;color:#fff}
+.wsLaunch p{margin:12px 0 0;color:#d4d5e4;font-size:var(--fs-xl);line-height:1.5}
+.wsParts{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+#view-workshop .wsParts{margin-top:20px}
+.wsParts small{color:#c3bfdc}
+.wsWin{overflow:hidden;border:1px solid #4a4270;border-radius:12px;background:var(--panel);box-shadow:0 24px 50px rgba(0,0,0,.5);color:#fff;font-weight:var(--fw-semibold);font-size:var(--fs-sm);line-height:1}
+.wsBar{display:flex;align-items:center;gap:7px;padding:11px 14px;background:#161d29;color:#b3bfcc}
+.wsBar i{width:10px;height:10px;border-radius:50%;background:#46536a}
+.wsBar span{margin-left:8px}
+.wsBody{display:grid;grid-template-columns:112px 1fr}
+.wsSide{display:grid;align-content:start;gap:15px;padding:16px 14px;border-right:1px solid #1e2836;color:#93a0b0}
+.wsSide b{color:var(--signal)}
+.wsTiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.wsTiles>div{position:relative;height:112px;padding:12px;overflow:hidden;border-radius:10px}
+.wsTiles b{position:absolute;left:12px;bottom:11px}
+.wsTiles .ws-score{display:flex;gap:6px;background:linear-gradient(120deg,#1d4a86,#7a1020)}
+.wsTiles em{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:rgba(5,7,11,.7);font:var(--fw-heavy) var(--fs-4xl)/1 var(--display)}
+.wsTiles .ws-rank{background:#143a2a}
+.wsTiles u{display:block;width:92%;height:9px;margin-bottom:6px;border-radius:5px;background:#2fbf71}
+.wsTiles u:nth-child(2){width:74%}.wsTiles u:nth-child(3){width:60%}.wsTiles u:nth-child(4){width:44%}
+.wsTiles .ws-room{background:linear-gradient(0deg,rgba(5,7,11,.9),transparent 60%),#0c1118 url(assets/welcome/workshop-room.webp) 50% 45%/cover}
+.wsTiles .ws-theme{background:linear-gradient(0deg,rgba(5,7,11,.55),transparent 55%),conic-gradient(from 210deg at 70% 30%,#ff7300,#ba0c2f,#7a3cff,#1d6ad6,#ff7300)}
+@media(max-width:900px){.wsLaunch{grid-template-columns:1fr;padding:20px 16px;gap:22px}}
+@media(max-width:700px){
+  #view-workshop>*+*{margin-top:28px}
+  .wsThree,.wsTwo{grid-template-columns:1fr;gap:12px}
+  .wsHelp{min-height:190px}
+  .wsBody{grid-template-columns:1fr}.wsSide{display:none}
+}

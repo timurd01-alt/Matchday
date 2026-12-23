@@ -1,0 +1,12 @@
+{
+  "rank": 995,
+  "date": "Build 1226F",
+  "tag": "New",
+  "title": "A simpler menu, and the Workshop",
+  "items": [
+    "The menu is now Home, Games, Explore, Community and Workshop. Explore and Community open a panel that lists every page inside.",
+    "On a phone, Profile has its own button in the bar, and Explore opens every other page.",
+    "The Workshop shows what's being built and how you can help. It replaces the Roadmap; what the site can't do yet, and why, is on How it works.",
+    "The Players page is now called Fans."
+  ]
+}

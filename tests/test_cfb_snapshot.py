@@ -221,9 +221,9 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         for banned in ("m.prediction", "_v10OfficialPick", "officialPrediction"):
             self.assertNotIn(banned, read)
 
-    def test_research_is_the_primary_home_for_analysis(self):
+    def test_research_is_the_home_for_analysis(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn('data-primary data-mobile-primary data-section="news"', html)
+        self.assertIn('class="navLink" data-v="news"', html)
         self.assertIn('<span class="lbl">Research</span>', html)
         views = (ROOT / "app-2-views.js").read_text(encoding="utf-8")
         panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")

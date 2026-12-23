@@ -1052,8 +1052,8 @@ const PAGE_TAGS={
   talk:()=>'Debates in one tap',
   lounge:()=>'Take a seat',
   community:()=>'Picks & polls',
-  players:()=>'Every player',
-  profile:()=>PROFILE_PID?'Player':'Yours',
+  players:()=>'Every fan',
+  profile:()=>PROFILE_PID?'Fan':'Yours',
   insights:()=>'Model recaps',
   customize:()=>'Saved in this browser',
 };
@@ -1100,7 +1100,7 @@ function viewIsReusable(v){
   return !!(stamp&&host&&host.firstChild&&stamp.epoch===VIEW_EPOCH&&stamp.data===DATA&&stamp.lang===LANG&&stamp.sport===DATA_FILE&&Date.now()-stamp.at<viewReuseMs(v));
 }
 function renderViewChrome(){renderWelcome();highlightFavoriteRows();applyStaticI18n();tagPageHead()}
-const VIEW_RENDERERS={home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),pending:()=>renderPending(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),talk:()=>window.renderTalk?.(),lounge:()=>renderLounge(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile()};
+const VIEW_RENDERERS={home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),pending:()=>renderPending(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),talk:()=>window.renderTalk?.(),lounge:()=>renderLounge(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile(),workshop:()=>window.renderWorkshop?.()};
 // The Lounge is a page of its own weight, so its script and styles are fetched
 // on the first visit and never by any other page. Its picture stops drawing
 // when it leaves the screen; setView() wakes it again.
@@ -1145,7 +1145,7 @@ btmGrade(); // settles any of the fan's picks whose game has finished
 if(next)parts.push(`<span class="ls-next ls-clickable" data-mid="${esc(next.id)}" onclick="openMatchModal(this.dataset.mid)" role="button" tabindex="0" title="Open expanded view">Next · <b>${esc(next.home.code)} v ${esc(next.away.code)}</b> ${kickIn(next.kickoff)}</span>`);else parts.push(`<span class="ls-next">No upcoming fixtures</span>`);parts.push(`<span class="ls-upd">${fallback&&syncedAt?`Predictions synced ${ago(syncedAt)}<span class="ls-extra"> · </span>`:fallback?`<b class="stale">data source ${ago(freshness.last_successful_at||DATA.updated)}</b><span class="ls-extra"> · </span>`:(()=>{try{const a=(Date.now()-new Date(DATA.updated))/60000;if(a>360)return `<b class="stale">data ${ago(DATA.updated)}</b><span class="ls-extra"> · </span>`;}catch(e){}return 'Updated '+ago(DATA.updated)+'<span class="ls-extra"> · </span>';})()}<span class="ls-extra">${t("Scorecard & Research update Sundays")} · ${t("independent · built for fans")} · <b style="color:var(--signal)">build ${currentBuild()}</b></span></span>`);$('#strip').innerHTML=parts.join('')}
 /* removed duplicate (diverseNews) */
 /* removed duplicate (renderInsight) */
-const VIEW_PUBLIC_NAMES={home:'home',matches:'games',groups:'rankings',news:'research'};
+const VIEW_PUBLIC_NAMES={home:'home',matches:'games',groups:'rankings',news:'research',players:'fans'};
 function syncViewLocation(v,mode='push'){
   if(!window.history?.pushState)return;
   const url=new URL(window.location.href),publicName=VIEW_PUBLIC_NAMES[safeView(v)]||safeView(v),sport=currentSportKey();

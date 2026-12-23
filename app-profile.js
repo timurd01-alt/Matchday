@@ -629,7 +629,7 @@ function renderProfile(fromFetch){
   const sinceLine=p.team?`<b>${esc(homeShort(p.team))} Fan</b>${p.fanSince?` <span>since ${esc(String(p.fanSince))}</span>`:''}`
     :p.fanSince?`<b>Fan Since ${esc(String(p.fanSince))}</b>`:'';
   // Account actions sit in a bar above the framed card (owner, 2026-12-17).
-  const barInner=`${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All players</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.bio||p0.cardLine?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear text</button>`:''}`:''}</div>`}`;
+  const barInner=`${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All fans</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.bio||p0.cardLine?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear text</button>`:''}`:''}</div>`}`;
   // The buttons sit in the page title row, so they take no row of their own
   // (owner, 2026-12-17: "wasted space").
   h=h.replace('\u0000BAR\u0000','');
@@ -1433,22 +1433,22 @@ function playerNumsHTML(p){
 function renderPlayersList(){
   const box=document.getElementById('playersGrid');if(!box)return;
   const list=playersFiltered();
-  box.innerHTML=list.length?list.map(playerCardHTML).join(''):`<div class="empty">${PLAYERS_QUERY?'No players match that search.':'No players yet. Make a pick to join.'}</div>`;
-  const count=document.getElementById('playersCount');if(count)count.textContent=`${list.length} player${list.length===1?'':'s'}`;
+  box.innerHTML=list.length?list.map(playerCardHTML).join(''):`<div class="empty">${PLAYERS_QUERY?'No fans match that search.':'No fans yet. Make a pick to join.'}</div>`;
+  const count=document.getElementById('playersCount');if(count)count.textContent=`${list.length} fan${list.length===1?'':'s'}`;
 }
 function renderPlayers(fromFetch){
   const host=$('#view-players');if(!host)return;
   if(!fromFetch)loadPlayers();
   if(!PROFILE_ME&&!PROFILE_LOADING)loadProfileQuietly();
   const me=PROFILE_ME,sortBtn=(id,label)=>`<button type="button" class="lbTab${PLAYERS_SORT===id?' on':''}" aria-pressed="${PLAYERS_SORT===id}" onclick="setPlayersSort('${id}')">${esc(label)}</button>`;
-  let h=`<div class="vhead">Players${ACCOUNTS_BETA_TAG}</div>`;
+  let h=`<div class="vhead">Fans${ACCOUNTS_BETA_TAG}</div>`;
   h+=`<div class="playersTop">`;
   h+=me
     ?`<button type="button" class="playerMe" onclick="openMyProfile()">${profileAvatarHTML(me,'md')}<span class="playerWho"><small>You</small><b>${esc(me.name)}</b></span>${profileLevelBadge(me.stats?.level?.level||0)}<span class="playerMeGo">Your profile →</span></button>`
     :`<button type="button" class="playerMe" onclick="openMyProfile()"><span class="playerWho"><small>You</small><b>${esc(myShownName()||'Guest')}</b></span><span class="playerMeGo">Your profile →</span></button>`;
-  h+=`<div class="playersTools"><input type="search" class="playersSearch" placeholder="Search players or teams" aria-label="Search players" value="${esc(PLAYERS_QUERY)}" oninput="setPlayersQuery(this.value)"><div class="lbTabs" role="group" aria-label="Sort players">${sortBtn('level','Level')}${sortBtn('rate','Hit rate')}${sortBtn('new','Newest')}</div><span id="playersCount" class="playersCount"></span></div></div>`;
+  h+=`<div class="playersTools"><input type="search" class="playersSearch" placeholder="Search fans or teams" aria-label="Search fans" value="${esc(PLAYERS_QUERY)}" oninput="setPlayersQuery(this.value)"><div class="lbTabs" role="group" aria-label="Sort fans">${sortBtn('level','Level')}${sortBtn('rate','Hit rate')}${sortBtn('new','Newest')}</div><span id="playersCount" class="playersCount"></span></div></div>`;
   if(!LEADERBOARD_URL)h+=`<div class="empty">Community is unavailable right now.</div>`;
-  else if(PLAYERS===null)h+=PLAYERS_FAILED?`<div class="empty">Players could not load.<br><button type="button" class="gamesTextLink" onclick="loadPlayers(true)">Try again</button></div>`:`<div class="empty">Loading…</div>`;
+  else if(PLAYERS===null)h+=PLAYERS_FAILED?`<div class="empty">Fans could not load.<br><button type="button" class="gamesTextLink" onclick="loadPlayers(true)">Try again</button></div>`:`<div class="empty">Loading…</div>`;
   else h+=`<div id="playersGrid" class="playersGrid"></div>`;
   host.innerHTML=h;
   renderPlayersList();

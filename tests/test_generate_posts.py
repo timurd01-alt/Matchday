@@ -43,11 +43,11 @@ class RenderAndSitemapTests(unittest.TestCase):
         private = dict(POST, id="internal", slug="internal", comp="internal")
         self._write_posts([POST, private])
         n = gp.regenerate_sitemap()
-        self.assertEqual(n, 4)  # index, legal, qa, roadmap
+        self.assertEqual(n, 3)  # index, legal, qa
         with open("sitemap.xml", encoding="utf-8") as f:
             xml = f.read()
         self.assertIn("qa.html", xml)
-        self.assertIn("roadmap.html", xml)
+        self.assertNotIn("roadmap.html", xml)  # forwards to the Workshop
         self.assertNotIn("posts/", xml)
         page = os.path.join(gp.POSTS_DIR, f"{POST['slug']}.html")
         with open(page, encoding="utf-8") as f:
@@ -76,7 +76,7 @@ class RenderAndSitemapTests(unittest.TestCase):
             self.assertNotIn('pathlib.Path("posts") / f"', text)
 
     def test_an_empty_post_list_still_writes_a_valid_sitemap(self):
-        self.assertEqual(gp.regenerate_sitemap(), 4)
+        self.assertEqual(gp.regenerate_sitemap(), 3)
         import xml.etree.ElementTree as ET
         with open("sitemap.xml", encoding="utf-8") as f:
             ET.fromstring(f.read())

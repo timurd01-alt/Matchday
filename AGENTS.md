@@ -364,7 +364,7 @@ the app down.
   (2026-11-16). `ui_audit.py` audits the file.
 - **One name per thing, one link per place.** The lessons are "Learn"
   everywhere, as in the app's tab. The welcome footer is one short row (the two
-  sport hubs, Learn, How it works, Roadmap, Legal); the cards above it already
+  sport hubs, Learn, How it works, Workshop, Legal); the cards above it already
   open the app's views. "Open the app" on a page lands on the matching view,
   and a link that names a `?view=` skips the welcome page.
 

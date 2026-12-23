@@ -148,15 +148,15 @@ const NAV_DEF={
   // Matchday covers college football and men's college basketball only. Every
   // profile exposes the same destinations. The established route keys remain
   // in place so saved preferences and bookmarks continue to work.
-  college:           ['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','lounge','community','players','profile'].filter(viewOpen),
-  college_basketball:['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','lounge','community','players','profile'].filter(viewOpen)
+  college:           ['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','lounge','community','players','profile','workshop'].filter(viewOpen),
+  college_basketball:['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','lounge','community','players','profile','workshop'].filter(viewOpen)
 };
 // The only views that exist after the college pivot. A stored defaultView or a
 // bookmarked hash can still name a removed one (Customize let people save
 // 'news' or 'updates' for years), so every entry point clamps through this
 // rather than trusting what it was handed and rendering into a null host.
-const VIEWS=new Set(['home','reactions','matches','pending','results','groups','teams','standings','bracket','score','news','learn','talk','lounge','community','players','profile'].filter(viewOpen));
-const VIEW_ALIASES={games:'matches',rankings:'groups',research:'news'};
+const VIEWS=new Set(['home','reactions','matches','pending','results','groups','teams','standings','bracket','score','news','learn','talk','lounge','community','players','profile','workshop'].filter(viewOpen));
+const VIEW_ALIASES={games:'matches',rankings:'groups',research:'news',fans:'players',roadmap:'workshop'};
 function safeView(v){v=VIEW_ALIASES[v]||v;return VIEWS.has(v)?v:'home';}
 const SPORT_KIND={ncaaf:'college',ncaam:'college_basketball'};
 function currentSportKey(){const m=(DATA_FILE||'').match(/data_(\w+)\.json/);return m?m[1]:'';}
@@ -175,31 +175,28 @@ function applySportNav(){syncSportChips();
     // Only the bracket's tab takes the sport's own name; the others keep the
     // tab names in the markup (the rail button already says "Games").
     if(l){const en=l.getAttribute('data-en')||l.textContent.trim();l.setAttribute('data-en',en);l.textContent=(b.dataset.v==='bracket'&&labels.bracket)||t(en);}});
-  // A section with no page left for this sport drops out of the rail.
-  document.querySelectorAll('.navbtn[data-section]').forEach(b=>{
-    b.style.display=sectionViews(b.dataset.section).length?'':'none';
+  // The panels list the same pages; a page this sport doesn't have, and a
+  // heading left with no page under it, drop out.
+  document.querySelectorAll('.navLink[data-v]').forEach(b=>{
+    b.hidden=!allowed.includes(b.dataset.v)||(b.dataset.v==='bracket'&&!hasBracket);
     const l=b.querySelector('.lbl');
-    // data-en is what the translation pass reads, so it carries the sport's
-    // own label; the markup's label is kept apart as the fallback.
     if(l){if(!b.dataset.base)b.dataset.base=l.textContent.trim();
-      const en=(SECTION_LABELS[prof]||{})[b.dataset.section]||b.dataset.base;
-      l.setAttribute('data-en',en);l.textContent=t(en);
-      // rail icons carry no visible label on narrow screens, so a native
-      // tooltip is the only way to tell them apart on hover
-      b.title=l.textContent;}});
+      // data-en is what the translation pass reads, so it carries the sport's own label.
+      const en=(b.dataset.v==='bracket'&&labels.bracket)||b.dataset.base;l.setAttribute('data-en',en);l.textContent=t(en)}});
+  document.querySelectorAll('.navSet').forEach(s=>{s.hidden=!s.querySelector('.navLink:not([hidden])')});
   const reachable=VIEW==='community'||sectionViews(sectionOf(VIEW)).includes(VIEW);
   if(!allowed.includes(VIEW)||!reachable)setView('matches');
   else syncNavState(VIEW);
 }
-// ---- Rail: one button per page, with close pairs merged ------------------
-// The rail listed eleven pages. Pages that answer the same question now share
-// a button, and its pages sit as tabs along the top of the content: Games holds
-// upcoming games and results, Rankings holds standings, Research holds Learn.
-// Every other button is still one page, named for that page, so people can
-// tell them apart (owner, 2026-12-11, after a five-section rail hid them).
+// ---- Main menu (1226F, owner's pick of 2026-12-23) -------------------------
+// Home, Games, Explore, Community, Workshop. Explore and Community open a
+// panel that names every page inside, so no page is hidden behind a section
+// name (the five-section rail of 1211A was undone the same day for that). On a
+// phone Explore is a sheet, Community opens Pick 'Em with its tabs, and
+// Profile takes Workshop's place in the bar.
 // Every page keeps its own view key and URL, so bookmarks and links still land.
-const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],groups:['groups'],standings:['standings'],teams:['teams'],news:['news','learn'],score:['score'],bracket:['bracket'],community:['talk','lounge','community','players','profile']};
-const SECTION_LABELS={college:{bracket:'CFP Playoff'},college_basketball:{bracket:'Bracketology'}};
+const NAV_SECTIONS={home:['home','reactions'],matches:['matches','pending','results'],groups:['groups'],standings:['standings'],teams:['teams'],news:['news'],learn:['learn'],score:['score'],bracket:['bracket'],community:['community','talk','lounge','players'],workshop:['workshop'],profile:['profile']};
+const NAV_MENUS={explore:['teams','standings','groups','news','score','learn','bracket'],community:['community']};
 const SECTION_LAST={};
 function sectionOf(v){for(const [k,views] of Object.entries(NAV_SECTIONS))if(views.includes(v))return k;return ''}
 function sectionViews(sec){
@@ -215,7 +212,12 @@ function goSection(sec){
 }
 function syncNavState(v){
   const sec=sectionOf(v);if(sec)SECTION_LAST[sec]=v;
-  document.querySelectorAll('.navbtn[data-section]').forEach(b=>{const on=b.dataset.section===sec;b.setAttribute('aria-pressed',String(on));if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+  // Someone else's profile was reached through the community; only your own is "Profile".
+  const own=v==='profile'&&!(typeof PROFILE_PID!=='undefined'&&PROFILE_PID),lit=v==='profile'&&!own?'community':sec;
+  document.querySelectorAll('.navbtn[data-section]').forEach(b=>{const on=b.dataset.section===lit;b.setAttribute('aria-pressed',String(on));if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+  document.querySelectorAll('.navTop').forEach(b=>{if(NAV_MENUS[b.dataset.menu].includes(lit))b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');b.classList.toggle('navHolds',b.dataset.menu==='explore'&&sec==='workshop')});
+  document.querySelectorAll('.navLink').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  ['phoneAcct','phoneSite'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=!own});
   const bar=document.getElementById('subnav');if(!bar)return;
   const visible=sec?sectionViews(sec):[];
   bar.querySelectorAll('.subtab').forEach(b=>{
@@ -224,7 +226,7 @@ function syncNavState(v){
     if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   // A one-page section needs no tab row.
   bar.hidden=visible.length<2;
-  const acct=document.getElementById('acctBtn');if(acct)acct.classList.toggle('on',v==='community'||v==='profile');
+  const acct=document.getElementById('acctBtn');if(acct)acct.classList.toggle('on',own);
 }
 function loadingBoardHTML(){return '<div class="loadingBoard" aria-label="Loading matches"><span></span><span></span><span></span><span></span></div>'}
 function showMatchLoading(){if(typeof invalidateViewStamps==='function')invalidateViewStamps();const host=$('#view-matches');if(host)host.innerHTML=loadingBoardHTML()}
@@ -675,16 +677,16 @@ function enterMatchday(targetView='',startWithTour=false){
 const TOUR_STEPS=[
   {target:'#sportSel',title:'Start here',body:'Switch between College Football and Men’s College Basketball. Each has its own predictions, accuracy tracking and playoff picture.'},
   {target:'.navbtn[data-section="matches"]',title:'Games',body:'Every game with the model’s locked pregame pick, and the results once they are final.'},
-  {target:'.navbtn[data-section="groups"]',title:'Rankings',body:'The power rating and the standings, side by side.'},
-  {target:'.navbtn[data-section="score"]',title:'Scorecard',body:'Every locked pick, tracked in public. Nothing gets rewritten after the fact — good calls or bad ones.'},
-  {target:'.navbtn[data-section="bracket"]',title:'Bracket',body:'Explore the playoff field and follow each team’s path through the bracket.'},
-  {target:'.navbtn[data-section="community"]',title:'Community',body:"Every Matchday player, plus Pick 'Em against the model and your own profile."},
+  {target:'.navTop[data-menu="explore"]',title:'Explore',body:'Teams, standings, rankings and research, the playoff picture, and the Scorecard, where every locked pick is tracked in public.'},
+  {target:'.navTop[data-menu="community"],.navPhone[data-section="community"]',title:'Community',body:"Pick 'Em against the model, debates in Talk, the Lounge, and every Matchday fan."},
+  {target:'.navPhone[data-section="profile"]',title:'You',body:"Your fan card, the teams you follow and your settings."},
   {target:'#acctBtn',title:'You',body:"Follow your teams, play Pick 'Em against the model, and sign in to keep your record."}
 ];
 let TOUR_I=0;
 function tourSeen(){try{return localStorage.getItem('matchday.tourSeen')==='1'}catch(e){return true}}
 function tourMarkSeen(){try{localStorage.setItem('matchday.tourSeen','1')}catch(e){}}
-function tourVisibleSteps(){return TOUR_STEPS.filter(s=>{const el=document.querySelector(s.target);return el&&el.offsetParent!==null;});}
+function tourTarget(s){return [...document.querySelectorAll(s.target)].find(el=>el.offsetParent!==null)}
+function tourVisibleSteps(){return TOUR_STEPS.filter(tourTarget)}
 function startTour(){
   const steps=tourVisibleSteps();
   if(!steps.length)return;
@@ -708,7 +710,7 @@ function tourRenderStep(){
   const steps=window._tourSteps||[];
   const step=steps[TOUR_I];if(!step){tourEnd();return;}
   document.querySelectorAll('.tourHighlight').forEach(el=>el.classList.remove('tourHighlight'));
-  const target=document.querySelector(step.target);
+  const target=tourTarget(step);
   if(!target){tourNext();return;}
   target.classList.add('tourHighlight');
   target.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
@@ -2708,7 +2710,7 @@ function renderSystemUpdates(){
   const build=el('aside','buildCard');
   build.append(el('div','tiny','Current build'),el('div','build','build '+currentBuild()),el('div','hint',`Last viewed: ${seen?ago(seen):'not marked yet'}`));
   const actions=el('div','updateActions'),mark=el('button','miniBtn','Mark as read'),status=el('button','miniBtn','Open Status');
-  const roadmap=el('a','miniBtn','Roadmap & limits');roadmap.href='roadmap.html';
+  const roadmap=el('button','miniBtn','Workshop');roadmap.type='button';roadmap.addEventListener('click',()=>setView('workshop'));
   mark.type=status.type='button';mark.addEventListener('click',markUpdatesRead);status.addEventListener('click',()=>setView('status'));actions.append(mark,status,roadmap);build.append(actions);hero.append(intro,build);
   const timeline=el('section','timeline'),head=el('div','timelineHead');head.append(el('h3','','Release notes'),el('span','',`${SYSTEM_UPDATES.length} entries`));timeline.append(head);
   const visibleUpdates=UPDATES_EXPANDED?SYSTEM_UPDATES:SYSTEM_UPDATES.slice(0,UPDATES_PAGE_SIZE);
@@ -2868,28 +2870,28 @@ function computeSignalAlerts(){
 }
 function openAlertMatch(id,view){toggleAlertCenter(false);if(id&&(BYID[id]||(DATA.matches||[]).some(m=>String(m.id)===String(id)))){openMatchModal(id);return}if(view)setView(view)}
 function markAlertsRead(alerts=computeSignalAlerts(),render=true){try{const keys=alerts.map(_alertKey),kept=[..._alertSeen()].filter(k=>!keys.includes(k));localStorage.setItem('matchday.alertsSeen',JSON.stringify(kept.concat(keys).slice(-200)))}catch(e){}if(render)renderSignalAlerts()}
-// Phone nav. Nineteen destinations in a 375px bar meant four were reachable and
-// the labels sat at 8px; the rest were behind a horizontal scroll nobody finds.
-// The bar now carries four primary views plus this trigger, and everything else
-// lives in a sheet that opens over it. Desktop is untouched -- the sidebar has
-// the room for the full list and always did.
-function navSheetOpen(){return !!document.getElementById('nav')?.classList.contains('navSheet')}
-function closeNavSheet(){
-  const nav=document.getElementById('nav');if(!nav||!nav.classList.contains('navSheet'))return;
-  nav.classList.remove('navSheet');
-  nav.querySelector('.navMore')?.setAttribute('aria-expanded','false');
-  document.body.classList.remove('navSheetOpen');
+// The menu's panels: a box under its button on a wide screen, a sheet above
+// the bar on a phone. One is open at a time.
+function navSheetOpen(){return !!document.querySelector('.navPanel:not([hidden])')}
+function closeNavSheet(refocus){
+  const panel=document.querySelector('.navPanel:not([hidden])');if(!panel)return;
+  panel.hidden=true;document.body.classList.remove('navSheetOpen');
+  const btn=document.querySelector(`#nav [aria-controls="${panel.id}"]`);btn?.setAttribute('aria-expanded','false');
+  if(refocus===true)btn?.focus();
 }
-function toggleNavSheet(){
-  const nav=document.getElementById('nav');if(!nav)return;
-  if(nav.classList.contains('navSheet')){closeNavSheet();return}
-  nav.classList.add('navSheet');
-  nav.querySelector('.navMore')?.setAttribute('aria-expanded','true');
-  document.body.classList.add('navSheetOpen');
-  nav.querySelector('.navbtn[data-section]:not([data-mobile-primary]):not([style*="display: none"])')?.focus();
+function toggleNavMenu(name){
+  const btn=document.querySelector(`#nav .navTop[data-menu="${name}"]`),panel=btn&&document.getElementById(btn.getAttribute('aria-controls'));if(!panel)return;
+  const open=panel.hidden;closeNavSheet();if(!open)return;
+  const r=btn.getBoundingClientRect(),bar=document.getElementById('nav').getBoundingClientRect();
+  panel.style.setProperty('--navX',Math.round(r.left)+'px');panel.style.setProperty('--navB',Math.round(window.innerHeight-bar.top)+'px');
+  panel.hidden=false;btn.setAttribute('aria-expanded','true');document.body.classList.add('navSheetOpen');
+  panel.querySelector('.navLink:not([hidden])')?.focus({preventScroll:true});
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&navSheetOpen()){closeNavSheet();document.querySelector('#nav .navMore')?.focus()}});
-document.addEventListener('click',e=>{if(navSheetOpen()&&!e.target.closest('#nav'))closeNavSheet()});
+function navGo(v){closeNavSheet();if(v==='teams'&&typeof setTeamSlug==='function')setTeamSlug('');setView(v)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&navSheetOpen())closeNavSheet(true)});
+document.addEventListener('click',e=>{if(navSheetOpen()&&!e.target.closest('.navPanel,.navTop'))closeNavSheet()});
+document.addEventListener('focusout',e=>{const p=e.target.closest?.('.navPanel');if(p&&e.relatedTarget&&!e.relatedTarget.closest('.navPanel,.navTop'))closeNavSheet()});
+window.addEventListener('resize',()=>closeNavSheet());
 function toggleAlertCenter(force){
   const panel=$('#alertCenter'),bell=$('#alertBell');if(!panel)return;
   const open=force===undefined?panel.hidden:!!force;panel.hidden=!open;
@@ -3282,7 +3284,7 @@ function renderAccountMenu(){
   const err=SIGNIN_ERROR?`<p class="acctErr">${esc(SIGNIN_ERROR)}</p>`:ACCOUNT_DELETED&&!ACCOUNT.signedIn?'<p class="acctMuted" role="status">Your account was deleted.</p>':'';
   panel.innerHTML=`<div class="acctHead"><span>You</span><button type="button" class="alertCenterClose" onclick="toggleAccountMenu(false)" aria-label="Close your account">&times;</button></div>`
     +`<div class="acctBody"><section class="acctSec">${who}${err}</section>`
-    +`<section class="acctSec"><button type="button" class="acctLink" onclick="acctGo(()=>openMyProfile())"><b>Your profile <span class="betaTag" title="Accounts are in beta testing">Beta</span></b><small>Name, avatar, badges and showcases</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>setView('players'))"><b>Players</b><small>Every Matchday player</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>openRecovery())"><b>Recovery code</b><small>Save your profile, or restore it here</small><span aria-hidden="true">→</span></button></section>`
+    +`<section class="acctSec"><button type="button" class="acctLink" onclick="acctGo(()=>openMyProfile())"><b>Your profile <span class="betaTag" title="Accounts are in beta testing">Beta</span></b><small>Name, avatar, badges and showcases</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>setView('players'))"><b>Fans</b><small>Every Matchday fan</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>openRecovery())"><b>Recovery code</b><small>Save your profile, or restore it here</small><span aria-hidden="true">→</span></button></section>`
     +`<section class="acctSec"><h3>Your teams</h3><div class="favChips">${chips}</div>${picker}</section>`
     +`<section class="acctSec"><h3>Play</h3>${play}</section>`
     +`<section class="acctSec"><h3>Settings</h3><label class="profSwitch acctSwitch"><span><b>Censor swearing</b><small>Stars out swearing in Talk and the Lounge. Slurs and hate are always blocked.</small></span><input type="checkbox"${SETTINGS.censor===false?'':' checked'} onchange="setCensor(this.checked)"><i aria-hidden="true"></i></label></section></div>`;
@@ -3298,7 +3300,7 @@ function toggleAccountMenu(force){
   if(open)panel.querySelector('.alertCenterClose')?.focus();
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#acctPanel')?.hidden){toggleAccountMenu(false);$('#acctBtn')?.focus()}});
-document.addEventListener('click',e=>{const p=$('#acctPanel');if(p&&!p.hidden&&!e.target.closest('#acctPanel,#acctBtn'))toggleAccountMenu(false)});
+document.addEventListener('click',e=>{const p=$('#acctPanel');if(p&&!p.hidden&&!e.target.closest('#acctPanel,#acctBtn,.acctOpen'))toggleAccountMenu(false)});
 // ---- Community identity: assigned names, never free text -----------------
 // A free-text handle on a shared public board is an open door for offensive
 // or trolling names. Rather than moderate input, there's no input at all --

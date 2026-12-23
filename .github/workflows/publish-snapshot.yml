@@ -160,18 +160,18 @@ jobs:
           rm -f config_keys.py
           mkdir -p _site
           python pipeline/build_team_form.py _site
-          cp index.html styles.css bracketology.css profile.css lounge.css research-signals.css article-links.js translations.js updates.js legal.html qa.html roadmap.html manifest.json _site/
+          cp index.html styles.css bracketology.css profile.css lounge.css research-signals.css article-links.js translations.js updates.js legal.html qa.html manifest.json _site/
           cp robots.txt sitemap.xml _site/
           cp 404.html _site/
           cp cfp_field_ncaaf.json _site/
           python pipeline/build_welcome_feed.py _site/welcome_feed.json || echo "::warning::welcome feed was not built; Home simply opens without its Spotlight"
           if [ -f bracketology_ncaam.json ]; then cp bracketology_ncaam.json _site/; fi
           cp team_history_ncaaf.json team_history_ncaam.json _site/
-          cp app-bracketology.js profile-backdrops.js app-profile.js app-1-core.js app-2-views.js app-3-panels.js app-teams.js app-4-features.js app-debates.js app-lounge.js research-signals.js research-graphics.js research-share.js app-learn.js learn-findings.json matchday-cfb-snapshot.js team-colors.js _site/
+          cp app-bracketology.js profile-backdrops.js app-profile.js app-1-core.js app-2-views.js app-3-panels.js app-teams.js app-4-features.js app-debates.js app-lounge.js research-signals.js research-graphics.js research-share.js app-learn.js app-workshop.js learn-findings.json matchday-cfb-snapshot.js team-colors.js _site/
           cp favicon.ico favicon-16.png favicon-32.png matchday.ico _site/
           cp icon-180.png icon-192.png icon-512.png _site/
           mkdir -p _site/assets/welcome _site/assets/fonts _site/assets/badges
-          cp assets/welcome/college-athletes-illustrated.webp _site/assets/welcome/
+          cp assets/welcome/college-athletes-illustrated.webp assets/welcome/workshop-room.webp _site/assets/welcome/
           cp assets/fonts/oxanium-700.ttf assets/fonts/Oxanium-OFL.txt _site/assets/fonts/
           cp assets/badges/*.webp _site/assets/badges/
           mkdir -p _site/assets/nsfw/model
@@ -207,7 +207,7 @@ jobs:
 
       - name: Stamp asset URLs with this commit's SHA (cache-busting)
         run: |
-          sed -i "s|href=\"legal.html\"|href=\"legal.html?v=${GITHUB_SHA::8}\"|g" _site/index.html _site/qa.html _site/roadmap.html
+          sed -i "s|href=\"legal.html\"|href=\"legal.html?v=${GITHUB_SHA::8}\"|g" _site/index.html _site/qa.html
           sed -i "s/__BUILD__/${GITHUB_SHA::8}/g" _site/index.html
 
       - name: Strip comments from the shipped stylesheets
