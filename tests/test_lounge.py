@@ -572,7 +572,7 @@ console.log(JSON.stringify({heads,bad:bad.slice(0,5),crossings,chats,undrawn:use
         self.assertIn("let JOINED=false", CLIENT)
         self.assertEqual(CLIENT.count("JOINED=true"), 1)
         self.assertIn("$$('joinGo').addEventListener('click',join)", CLIENT)
-        self.assertIn('<div class="lg out">', CLIENT)
+        self.assertIn('<div class="lgPage out">', CLIENT)
         self.assertIn("!left&&(!JOINED||HIDDEN||PRIVATE)", CLIENT)
         self.assertIn("function chatTick(){if(!JOINED||", CLIENT)
         self.assertIn("if(VIEW!=='lounge'||", CLIENT[CLIENT.index("function presence(){"):])
@@ -638,6 +638,17 @@ console.log(JSON.stringify({heads,bad:bad.slice(0,5),crossings,chats,undrawn:use
         self.assertNotRegex(CSS, r"\b(animation|transition)\s*:")
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+
+    def test_lounge_styles_reach_only_the_lounge(self):
+        # Its page was once plain "lg", also the "large" of the level ring and
+        # profile picture: a visit to the Lounge pushed every level number out
+        # of its ring until the site was reloaded (2026-12-23).
+        bare = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
+        for name in set(re.findall(r"\.([A-Za-z][\w-]*)", re.sub(r"\{[^{}]*\}", "{}", bare))):
+            if name == "lg":
+                self.fail("lounge.css styles the shared class .lg")
+        self.assertIn('class="lgPage out"', (ROOT / "app-lounge.js").read_text(encoding="utf-8"))
+
     def test_the_script_parses(self):
         result = subprocess.run(["node", "--check", str(ROOT / "app-lounge.js")], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)

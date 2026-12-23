@@ -875,10 +875,13 @@ export function fanDna(rows, favoriteTeam, crowd = []) {
 // The model's chance for the side picked, read on the server from the
 // published slate, so a player cannot send their own (Build 1218G).
 export function pickChance(match, pick) {
+  if (pick !== "h" && pick !== "a") return null;
+  // pick_pct is on every upcoming game the model has read (see
+  // pipeline/build_public_payload.py); trdlab_pick only on some.
   const sides = match?.trdlab_pick?.sides;
-  if (!Array.isArray(sides) || (pick !== "h" && pick !== "a")) return null;
-  const side = sides.find(s => !!s?.is_home === (pick === "h"));
-  const pct = Number(side?.model_pct);
+  const raw = match?.pick_pct?.[pick]
+    ?? (Array.isArray(sides) ? sides.find(s => !!s?.is_home === (pick === "h"))?.model_pct : null);
+  const pct = raw == null ? NaN : Number(raw);
   return Number.isFinite(pct) ? Math.min(99, Math.max(1, pct)) : null;
 }
 

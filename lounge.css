@@ -1,11 +1,11 @@
 /* The Lounge (Build 1222A). Loaded with app-lounge.js on the first visit to
    the tab. One spacing step (12px) between every block, 16px inside panels,
    and every control 40px high, so the edges line up. */
-.lg{--gap:12px;--pad:16px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--gap);height:clamp(560px,calc(100vh - 220px),820px)}
-.lg [hidden]{display:none!important}
+.lgPage{--gap:12px;--pad:16px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--gap);height:clamp(560px,calc(100vh - 220px),820px)}
+.lgPage [hidden]{display:none!important}
 .lgStage{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
 .lgStage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
-.lg :focus-visible{outline:2px solid var(--brand);outline-offset:2px}.lgStage>canvas:focus-visible{outline-offset:-3px}
+.lgPage :focus-visible{outline:2px solid var(--brand);outline-offset:2px}.lgStage>canvas:focus-visible{outline-offset:-3px}
 .lgBtn{min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel2);color:var(--text);font:var(--fw-semibold) var(--fs-sm)/1.2 var(--sans);cursor:pointer}
 .lgBtn:hover{border-color:var(--signal)}
 .lgBtn[aria-pressed=true]{border-color:var(--signal);color:var(--signal)}
@@ -91,9 +91,9 @@ button.lgName{cursor:pointer}button.lgName:hover{color:var(--signal)}
 .lgShow{display:flex;align-items:center;gap:8px;min-height:24px;color:var(--text);font-size:var(--fs-sm);cursor:pointer}
 .lgShow input{width:18px;height:18px;margin:0;accent-color:var(--signal)}
 .lgHeadBtns{display:flex;gap:8px}
-.lg.noSide,.lg.out{grid-template-columns:minmax(0,1fr)}.lg.noSide .lgSide,.lg.out .lgSide,.lg.out .lgCorner,.lg.out .lgDoor{display:none}
+.lgPage.noSide,.lgPage.out{grid-template-columns:minmax(0,1fr)}.lgPage.noSide .lgSide,.lgPage.out .lgSide,.lgPage.out .lgCorner,.lgPage.out .lgDoor{display:none}
 .lgJoin{text-align:center}.lgJoin p{color:var(--faint)}.lgJoin p:empty{display:none}.lgJoin .main{min-height:48px;font-size:var(--fs-md)}
-.lg.inLocker .lgStage,.lg.inLocker .lgSide{display:none}
+.lgPage.inLocker .lgStage,.lgPage.inLocker .lgSide{display:none}
 .lgLocker{grid-column:1/-1;display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:var(--gap);min-height:0}
 .lgFit,.lgWardrobe{display:grid;min-width:0;min-height:0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
 .lgFit{grid-template-rows:minmax(0,1fr) auto auto}
@@ -128,11 +128,11 @@ button.lgName{cursor:pointer}button.lgName:hover{color:var(--signal)}
 .lgTile.locked canvas{opacity:.45}.lgTile.locked small{color:var(--warn)}
 .lgSave{display:flex;align-items:center;justify-content:space-between;gap:var(--gap);min-height:64px;padding:0 var(--pad);border-top:1px solid var(--line)}
 .lgSave p{flex:1;min-width:0;margin:0;color:var(--text);font-size:var(--fs-sm)}.lgSave .lgBtn{flex:none;min-width:120px}
-@media(max-width:1100px){.lg{grid-template-columns:minmax(0,1fr) 300px}}
+@media(max-width:1100px){.lgPage{grid-template-columns:minmax(0,1fr) 300px}}
 @media(max-width:820px){
- .lg{grid-template-columns:minmax(0,1fr);height:auto}
+ .lgPage{grid-template-columns:minmax(0,1fr);height:auto}
  .lgStage{height:max(46vh,min(70vh,78vw))}
- .lg.noSide .lgStage,.lg.out .lgStage{height:max(46vh,calc(100vh - 210px))}
+ .lgPage.noSide .lgStage,.lgPage.out .lgStage{height:max(46vh,calc(100vh - 210px))}
  .lgSide{grid-template-rows:auto;overflow:visible}.lgPanel{overflow:visible}
  .lgLog{max-height:44vh;min-height:220px}
  .lgLocker{grid-template-columns:minmax(0,1fr)}.lgFit>canvas{height:300px;min-height:0}.lgWardrobe{overflow:visible}

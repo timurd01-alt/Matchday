@@ -13,6 +13,37 @@ import argparse
 import json
 from pathlib import Path
 
+import trdlab_handoff
+
+
+def add_pick_chances(payload: dict, buckets: dict) -> int:
+    """Give each upcoming game the model's chance for each side, as ``pick_pct``.
+
+    The community API saves this with a fan's pick at the moment it is made. It
+    read ``trdlab_pick``, which football's public copy does not carry and which
+    a basketball game added after the fetch's own attach step never had, so
+    those picks were saved without a chance (2026-12-23).
+    """
+    added = 0
+    for match in payload.get("matches") or []:
+        if not isinstance(match, dict) or match.get("status") != "UPCOMING":
+            continue
+        pick = trdlab_handoff.find(buckets, match.get("home"), match.get("away"), match.get("kickoff"))
+        if not pick:
+            continue
+        chance = {bool(side.get("is_home")): side.get("model_pct")
+                  for side in pick.get("sides") or [] if isinstance(side, dict)}
+        home, away = chance.get(True), chance.get(False)
+        if home is None or away is None:
+            continue
+        # A neutral-site feed can list the teams the other way round.
+        if not trdlab_handoff._compatible(trdlab_handoff._pick_team(pick, "home"),
+                                          trdlab_handoff._normalize(match.get("home"))):
+            home, away = away, home
+        match["pick_pct"] = {"h": home, "a": away}
+        added += 1
+    return added
+
 
 def public_payload(payload: dict, competition: str) -> dict:
     scorecard = payload.get("scorecard")
@@ -31,6 +62,12 @@ def public_payload(payload: dict, competition: str) -> dict:
 def build(source: Path, destination: Path, competition: str) -> None:
     payload = json.loads(source.read_text(encoding="utf-8"))
     public_payload(payload, competition)
+    try:
+        document = trdlab_handoff.load()
+        if document:
+            add_pick_chances(payload, trdlab_handoff.index(document))
+    except Exception as error:  # a bad handoff must not stop the fixtures going out
+        print(f"::warning::pick chances were not added: {error}")
     destination.write_text(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",

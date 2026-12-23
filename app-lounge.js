@@ -3369,7 +3369,7 @@ const inPass=p=>{const[a,b]=iso(kitX(),0,PASS.z+PASS.h),x=p.sx-a,y=p.sy-b-x*.5;r
 const onDot=p=>{const b=bodyBox(dot),m=touch?10/sc:2;return p.sx>b.x-m&&p.sx<b.x+b.w+m&&p.sy>b.y-m&&p.sy<b.y+b.h+m};
 function click(e){if(!JOINED||me.away)return;if(!ring.hidden)return showRing(false);const p=spot(e),f=fanAt(p);if(f)return touch?showFan(f===fanUp?null:f):openProfile(f.pid);if(touch&&fanUp)return showFan(null);if(onDot(p))return openDot();if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(onTv(p))return showPane('past');if(!p.s&&Math.hypot(p.sx-iso(sully.x,sully.y)[0],(p.sy-iso(sully.x,sully.y,30)[1])*.6)<18)return openTalk();if(!p.s&&inPass(p))return openTalk(1);if(inWc(p))return toWc();if(PLAYS[extras()[0]]&&BIG.x<p.x+1&&inBig(p))return go(PLAYS[extras()[0]]);const t=[[JUKE,62,'juke'],[CAB,70,'arcade'],[HOOP,70,'hoops']].filter(([b,h])=>b.x>0&&inBox(p,b,h)).map(([b,,k])=>[Math.abs(p.sx-iso(b.x+b.w/2,b.y+b.d/2)[0]),k]).sort((a,b)=>a[0]-b[0])[0];if(t)return go(t[1]);if(oldCabs()&&inBox(p,FOOS,58))return go('arcade',[FOOS.x+.9,FOOS.y+1.3],3);show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
 function build(host){
-  host.innerHTML=`<div class="lg out"><h2 class="srOnly">Lounge</h2>
+  host.innerHTML=`<div class="lgPage out"><h2 class="srOnly">Lounge</h2>
 <div class="lgStage" data-lg="stage"><canvas data-lg="c" tabindex="0" role="application" aria-label="The Lounge. Arrow keys walk. Enter goes to the nearest seat or thing. Keys 1 to 5 are emotes. T writes in the chat."></canvas>
  <div class="lgRing" data-lg="ring" role="group" aria-label="Emotes" hidden></div>
  <button type="button" class="lgBtn lgDoor" data-lg="door" aria-haspopup="true">Room: Matchday</button>

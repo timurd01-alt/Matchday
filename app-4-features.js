@@ -819,6 +819,7 @@ load().then(()=>{
   if(requestedSafeView==='talk'&&/^[a-z0-9]{4,32}$/.test(requestedTopic)&&typeof talkOpen==='function')talkOpen(requestedTopic);
 });
 window.addEventListener('popstate',()=>{
+  if(window.matchWindowOnPop?.())return;
   const params=new URLSearchParams(window.location.search),target=safeView(params.get('view')||'matches');
   const sport=String(params.get('sport')||'').toLowerCase();
   if(Object.prototype.hasOwnProperty.call(SPORT_LABELS,sport)&&currentSportKey()!==sport){
@@ -853,11 +854,49 @@ window.addEventListener('popstate',()=>{
   // stays inside, and closing goes back to whatever opened it.
   let opener=null;
   const close=window.closeMatchModal;
-  window.closeMatchModal=function(){
+  const shut=()=>{
     const was=document.querySelector('#matchModal.show');
     close();
     if(was&&opener?.isConnected)opener.focus({preventScroll:true});
     if(was)opener=null;
+    return !!was;
+  };
+  // An open game has an address (?match=), so it can be linked, and the phone's
+  // Back button closes it. Back used to change the page underneath and leave
+  // the window up (2026-12-23). `ours` is true while the top history entry is
+  // the one the window added; `leaving` marks the Back that closing it sends.
+  let ours=false,leaving=false;
+  const gameUrl=key=>{const url=new URL(location.href);if(key)url.searchParams.set('match',key);else url.searchParams.delete('match');return url};
+  const setAddress=key=>{
+    if(!window.history?.pushState)return;
+    const url=gameUrl(key),state=history.state||{};
+    if(url.href===location.href)return;
+    if(ours||new URLSearchParams(location.search).has('match')){history.replaceState(state,'',url);return}
+    history.pushState({...state,i:(state.i||0)+1},'',url);ours=true;
+  };
+  window.closeMatchModal=function(){
+    if(!shut())return;
+    // A window closed on the way to another page leaves that page's address be.
+    if(!new URLSearchParams(location.search).has('match')){ours=false;return}
+    if(!ours){history.replaceState(history.state,'',gameUrl(''));return}
+    ours=false;
+    // A link in the window closes it and then opens another page. Only a plain
+    // close steps back; otherwise Back from that page returns to the game.
+    const page=()=>[VIEW,window.TEAM_SLUG||''].join('|'),from=page();
+    setTimeout(()=>{
+      if(page()!==from||document.querySelector('#matchModal.show')||!new URLSearchParams(location.search).has('match'))return;
+      leaving=true;history.back();
+    },0);
+  };
+  window.matchWindowOnPop=()=>{
+    if(leaving){leaving=false;return true}
+    const mine=ours,was=shut(),key=new URLSearchParams(location.search).get('match');
+    ours=false;
+    if(!key)return was&&mine;
+    if(!BYID[key])return false;
+    // Forward again: put the page back first, then the game over it.
+    setTimeout(()=>window.openMatchModal(key),0);
+    return false;
   };
   document.addEventListener('keydown',e=>{
     const modal=e.key==='Tab'&&document.querySelector('#matchModal.show');if(!modal)return;
@@ -869,6 +908,8 @@ window.addEventListener('popstate',()=>{
   window.openMatchModal=function(id){
     if(!document.querySelector('#matchModal.show'))opener=document.activeElement;
     open(id);
+    const shown=document.querySelector('#matchModal.show');
+    if(shown)setAddress(shown.dataset.matchId);
     document.querySelector('#matchModal.show .modalClose')?.focus({preventScroll:true});
     const modal=document.getElementById('matchModal'),hero=modal?.querySelector('.modalHero'),key=modal?.dataset.matchId;
     const m=key&&(BYID[key]||(DATA.matches||[]).find(x=>String(x.id)===String(key)));

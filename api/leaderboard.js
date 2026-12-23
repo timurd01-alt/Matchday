@@ -35,6 +35,9 @@ import { cleanLook, packLook, unpackLook, lookLocked, loungeHere, loungeRegulars
 
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
 const MATCH_RE = /^[A-Za-z0-9:_-]{1,100}$/;
+// What one device or account may send. Below the shared-address limits, so one
+// person can never use up a dorm's allowance alone.
+export const PERSON_A_MINUTE = 90, PERSON_A_DAY = 600;
 
 // A guest with no name of their own gets a stable one derived from the device
 // id. Signed-in accounts carry a real handle row instead. The legacy pool, so
@@ -1572,22 +1575,26 @@ export default async function handler(req, res) {
     }
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     // Per-identity throttles, on whichever identity the caller presented.
+    // Each pick is its own request, so these must fit a full Saturday slate:
+    // at ten a minute the eleventh pick of a submit was refused, and a hundred
+    // a day ended it with over a hundred games open (2026-12-23). Topics,
+    // takes, uploads and codes keep their own far tighter limits.
     const deviceId = String(body.deviceId || "");
-    if (DEVICE_RE.test(deviceId) && !await consumeLimit(db, `device:${opaqueKey(deviceId)}`, 60000, 10)) {
+    if (DEVICE_RE.test(deviceId) && !await consumeLimit(db, `device:${opaqueKey(deviceId)}`, 60000, PERSON_A_MINUTE)) {
       return res.status(429).json({ ok: false, error: "slow down" });
     }
     // Reading your own profile or session never spends the daily allowance:
     // a busy day of edits used it up and the owner's profile then refused to
     // load until the next day (2026-12-16). The per-minute guard above stays.
     const readOnly = OWN_READS.has(action);
-    if (DEVICE_RE.test(deviceId) && !readOnly && !chatting && !present && !await consumeLimit(db, `device:${opaqueKey(deviceId)}:day`, 86400000, 100)) {
+    if (DEVICE_RE.test(deviceId) && !readOnly && !chatting && !present && !await consumeLimit(db, `device:${opaqueKey(deviceId)}:day`, 86400000, PERSON_A_DAY)) {
       return res.status(429).json({ ok: false, error: "daily limit reached" });
     }
     const token = String(body.token || "");
-    if (token && !await consumeLimit(db, `session:${opaqueKey(token)}`, 60000, 20)) {
+    if (token && !await consumeLimit(db, `session:${opaqueKey(token)}`, 60000, PERSON_A_MINUTE)) {
       return res.status(429).json({ ok: false, error: "slow down" });
     }
-    if (token && !readOnly && !chatting && !present && !await consumeLimit(db, `session:${opaqueKey(token)}:day`, 86400000, 200)) {
+    if (token && !readOnly && !chatting && !present && !await consumeLimit(db, `session:${opaqueKey(token)}:day`, 86400000, PERSON_A_DAY)) {
       return res.status(429).json({ ok: false, error: "daily limit reached" });
     }
     if (action === "signout" && req.method === "POST") {

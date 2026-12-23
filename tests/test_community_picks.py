@@ -1,4 +1,5 @@
 import pathlib
+import re
 import unittest
 
 
@@ -89,6 +90,20 @@ class CommunityPickAvailabilityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FullSlateFitsTheLimitsTests(unittest.TestCase):
+    """Each pick is its own request, so one submit must fit the limits (1226A)."""
+
+    def test_one_person_can_submit_a_full_slate(self):
+        api = (ROOT / "api" / "leaderboard.js").read_text(encoding="utf-8")
+        minute, day = map(int, re.search(r"PERSON_A_MINUTE = (\d+), PERSON_A_DAY = (\d+)", api).groups())
+        self.assertGreaterEqual(minute, 60)
+        self.assertGreaterEqual(day, 300)
+        self.assertLess(minute, 120)  # the shared-address limit
+        for kind in ("device", "session"):
+            self.assertRegex(api, kind + r":\$\{opaqueKey\(\w+\)\}`, 60000, PERSON_A_MINUTE")
+            self.assertRegex(api, kind + r":\$\{opaqueKey\(\w+\)\}:day`, 86400000, PERSON_A_DAY")
 
 
 class RolledOffPicksAreGradedTests(unittest.TestCase):

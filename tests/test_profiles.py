@@ -266,6 +266,7 @@ const base='file://'+process.cwd().replace(/\\/g,'/')+'/';
 const p=await import(new URL('./api/_profiles.js', base).href);
 const m={trdlab_pick:{sides:[{is_home:true,model_pct:100},{is_home:false,model_pct:0}]}};
 assert.equal(p.pickChance(m,'h'),99); assert.equal(p.pickChance(m,'a'),1);
+assert.equal(p.pickChance({pick_pct:{h:58.2,a:41.8}},'a'),41.8); assert.equal(p.pickChance({pick_pct:{h:null}},'h'),null);
 assert.equal(p.pickChance({},'h'),null); assert.equal(p.pickChance(m,'d'),null);
 const text='x\n  const MATCHDAY_TRDLAB_SCORECARD={"sports":{"ncaaf":{"recent":[{"event_name":"Army Black Knights at Navy Midshipmen","starts_at":"2026-12-12T20:00:00Z","selection":"Navy Midshipmen","probability_pct":56}]}}};\n';
 const games=p.scorecardChances(text); assert.equal(games.length,1);
