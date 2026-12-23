@@ -1,0 +1,9 @@
+{
+  "rank": 982,
+  "date": "Build 1225D",
+  "tag": "Fix",
+  "title": "Power rating header",
+  "items": [
+    "The header strip on the power rating table now reaches both edges of the box."
+  ]
+}

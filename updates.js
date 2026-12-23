@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1225D",
+  "tag": "Fix",
+  "title": "Power rating header",
+  "items": [
+   "The header strip on the power rating table now reaches both edges of the box."
+  ]
+ },
+ {
   "date": "Build 1225C",
   "tag": "Improvement",
   "title": "A calmer game poster on Home",
