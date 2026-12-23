@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224T",
+  "tag": "Improved",
+  "title": "Three fresh games in Featured this week",
+  "items": [
+   "Featured this week on Home now shows three games in calm team colors, and no longer repeats the ones in the poster above.",
+   "Click a game to open its full breakdown."
+  ]
+ },
+ {
   "date": "Build 1224S",
   "tag": "New",
   "title": "The Lounge: 33 different bars and an arcade",

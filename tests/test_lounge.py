@@ -403,7 +403,6 @@ console.log(JSON.stringify({rooms:Object.keys(FLOORS).length,plans:plans.size,ba
             self.assertIn("'%s':['" % name, block, "no floor plan for this room")
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
-    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
     def test_no_two_lounges_share_a_layout_or_a_wall_set(self):
         block = CLIENT[CLIENT.index("const row=(xs,a,b)"):CLIENT.index("/* ---------- end of floor plans")]
         decor = CLIENT[CLIENT.index("const DECOR={"):CLIENT.index("const signs=(g,p")]
@@ -418,6 +417,7 @@ console.log(JSON.stringify({rooms:Object.keys(DECOR).sort().join()===Object.keys
         done = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", check=True)
         self.assertEqual(json.loads(done.stdout), {"rooms": True, "bad": []})
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
     def test_the_arcade_games_can_be_played_and_lost(self):
         block = CLIENT[CLIENT.index("/* ---------- the arcade ----------"):CLIENT.index("/* ---------- the cabinet's screen")]
         script = block + r"""

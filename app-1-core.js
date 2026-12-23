@@ -1404,8 +1404,9 @@ function spotlightHTML(){
     <div class="spotThumbs" role="tablist" aria-label="Spotlight" style="--n:${slides.length}">${slides.map((s,k)=>`<button type="button" role="tab" class="spotThumb" aria-selected="${k===i}" onclick="spotlightShow(${k},true)">${s.thumb.art}<span class="spotThumbText"><b>${s.thumb.title}</b><small>${esc(s.thumb.sub)}</small></span></button>`).join('')}</div>
   </section>`+spotlightFeaturedHTML(SPOT_FEED);
 }
-// "Featured this week" under the banner: the game of the week large, three
-// more model reads beside it, and the graded record of the sport on screen.
+// "Featured this week" under the banner: three more model reads for the sport on
+// screen, in muted team colours so the poster above stays the loud one (owner,
+// 2026-12-22). A game the poster already shows is not repeated here.
 function spotGameTitle(g){
   const pickHome=g.pick===g.home.short,first=pickHome?g.home:g.away,second=pickHome?g.away:g.home;
   return g.market_pct!=null?{first,second,text:`${esc(first.short)} vs ${esc(second.short)}`}:{first:g.away,second:g.home,text:`${esc(g.away.short)} ${spotAt(g)} ${esc(g.home.short)}`};
@@ -1416,27 +1417,16 @@ function spotlightFeaturedHTML(f){
   // week beside basketball's featured games, and Army-Navy used to lead
   // basketball Home too.
   const sport=(DATA_FILE.match(/data_(\w+)\.json/)||['',''])[1]==='ncaam'?'ncaam':'ncaaf';
-  const pool=[f.game_of_the_week,...(f.featured||[])].filter(g=>g&&g.sport===sport);
-  const big=pool[0];if(!big)return '';
-  const side=pool.slice(1,4);
+  const shown=[f.game_of_the_week,(f.featured||[])[0]];
+  const games=(f.featured||[]).filter(g=>g&&g.sport===sport&&!shown.some(x=>x&&x.kickoff===g.kickoff&&x.home.short===g.home.short)).slice(0,3);
+  if(!games.length)return '';
   const rec=(f.record||{})[sport];
-  const t=spotGameTitle(big),d=new Date(big.kickoff);
-  const day=isNaN(d)?'':d.toLocaleDateString('en-US',{timeZone:SPOT_TZ,weekday:'short'});
-  const time=isNaN(d)?'':d.toLocaleTimeString('en-US',{timeZone:SPOT_TZ,hour:'numeric',minute:'2-digit'})+' ET';
-  const sub=x=>x.power_rank?`Power #${x.power_rank}`:x.rank?`AP #${x.rank}`:'';
-  const fact=(label,value,note)=>`<div><small>${esc(label)}</small><b>${esc(value||'—')}</b><span>${esc(note||'')}</span></div>`;
-  const bigHTML=`<article class="spotBig">
-    <div class="spotBigArt">${spotPair(t.first,t.second,130)}</div>
-    <div class="spotBigBody"><p class="spotKicker">${big===f.game_of_the_week?'Game of the week':'Featured game'} · ${esc(spotWhen(big.kickoff))}</p>
-      <h3>${t.text}</h3>
-      <div class="spotChance"><span><b>${esc(big.pick)}</b><b class="spotWin">${spotPct(big.model_pct)}</b></span><div class="spotBar"><b style="width:${Math.max(0,Math.min(100,+big.model_pct||0))}%"></b></div>${big.market_pct!=null?`<span class="spotMarket"><small>The market's chance</small><small>${spotPct(big.market_pct)}</small></span>`:''}</div>
-      <div class="spotFacts">${fact(t.first.short,t.first.record,sub(t.first))}${fact(t.second.short,t.second.record,sub(t.second))}${fact('Kickoff',day,time)}</div>
-      <button type="button" class="spotBtn spotBtnSmall" ${spotGameAttrs(big)} onclick="spotlightOpenGame(this.dataset)">Open the game <span aria-hidden="true">→</span></button></div>
-  </article>`;
-  const card=g=>`<button type="button" class="spotCard" onclick="spotlightGo('${g.sport}','matches')">${spotPair(g.away,g.home,40)}<span class="spotCardText"><b>${spotName(g.away)} ${spotAt(g)} ${spotName(g.home)}</b><small>${esc(spotWhen(g.kickoff).replace(' ET',''))} · ${esc(g.pick)}</small></span><span class="spotCardPct">${spotPct(g.model_pct)}</span></button>`;
-  const recHTML=rec?`<button type="button" class="spotRec" onclick="setView('score')"><b>${esc(rec.wins)}–${esc(rec.losses)}</b><span>${sport==='ncaam'?'Basketball':'Football'} model's graded record<br>${esc(rec.hit_rate_pct)}% of ${esc(rec.picks)} locked picks</span></button>`:'';
+  const colour=t=>(teamColors(t.name||t.short)||{bg:'#2f3b4c'}).bg;
+  const card=g=>`<button type="button" class="spotCard" ${spotGameAttrs(g)} onclick="spotlightOpenGame(this.dataset)"><span class="spotSplit" style="--a:${colour(g.away)};--b:${colour(g.home)}" aria-hidden="true"><i>${esc(teamLetters(g.away.name||g.away.short))}</i><i>${esc(teamLetters(g.home.name||g.home.short))}</i></span>
+    <span class="spotCardBody"><span class="spotCardText"><b>${spotName(g.away)} ${spotAt(g)} ${spotName(g.home)}</b><small>${esc(spotWhen(g.kickoff))} · ${esc(g.pick)}</small></span><span class="spotCardPct">${spotPct(g.model_pct)}</span></span></button>`;
+  const recHTML=rec&&games.length<3?`<button type="button" class="spotRec" onclick="setView('score')"><b>${esc(rec.wins)}–${esc(rec.losses)}</b><span>${sport==='ncaam'?'Basketball':'Football'} model's graded record<br>${esc(rec.hit_rate_pct)}% of ${esc(rec.picks)} locked picks</span></button>`:'';
   return `<section class="spotFeat" aria-labelledby="spotFeatTitle"><div class="spotFeatHead"><h2 id="spotFeatTitle">Featured this week</h2><small>Model reads · lock an hour before kickoff</small></div>
-    <div class="spotFeatGrid">${bigHTML}<div class="spotSideList">${side.map(card).join('')}${side.length<3?recHTML:''}</div></div></section>`;
+    <div class="spotFeatGrid" style="--n:${games.length+(recHTML?1:0)}">${games.map(card).join('')}${recHTML}</div></section>`;
 }
 function spotlightShow(k,byHand){
   const host=$('#view-home'),spot=host&&host.querySelector('.spot');if(!spot)return;

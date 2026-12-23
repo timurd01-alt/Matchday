@@ -4361,12 +4361,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .spotMono{display:grid;place-items:center;border-radius:50%;background:#172030;color:#c9d2dc;font:var(--fw-bold) var(--fs-xs)/1 var(--mono)}
 #view-home .spotPair{display:inline-flex;align-items:center;gap:var(--spot-pair);flex:0 0 auto}
 #view-home .spotPair i{font:var(--fw-bold) var(--fs-3xs)/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#7b8798}
-#view-home .spotChance{display:grid;gap:10px}
-#view-home .spotChance>span{display:flex;justify-content:space-between;align-items:baseline;font:var(--fw-bold) var(--fs-base)/1 var(--mono);color:#e7edf4}
-#view-home .spotChance .spotWin{color:var(--win)}
-#view-home .spotBar{height:10px;border-radius:5px;background:#26303d;overflow:hidden}
-#view-home .spotBar b{display:block;height:100%;background:var(--win)}
-#view-home .spotMarket small{font:var(--fw-semibold) var(--fs-sm)/1 var(--mono);color:var(--muted)}
 #view-home .spotThumbs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--spot-gap)}
 #view-home .spotThumb{min-height:68px;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;background:#0c1118;border:1px solid #222c3a;border-radius:10px;color:#e7edf4;cursor:pointer;touch-action:manipulation}
 #view-home .spotThumb[aria-selected="true"]{border-color:var(--signal);background:#16201a}
@@ -4409,25 +4403,16 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .spotFeatHead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px}
 #view-home .spotFeatHead h2{margin:0;font:var(--fw-heavy) var(--fs-4xl)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}
 #view-home .spotFeatHead small{font:var(--fw-semibold) var(--fs-sm)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-#view-home .spotFeatGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--spot-gap,16px)}
-#view-home .spotBig{display:grid;grid-template-columns:1fr 1fr;background:#0c1118;border:1px solid #222c3a;border-radius:14px;overflow:hidden}
-#view-home .spotBigArt{display:grid;place-items:center;padding:28px;background:radial-gradient(circle at 30% 40%,#1b2a14,transparent 70%),#172030}
-#view-home .spotBigArt .spotPair{gap:26px}
-#view-home .spotBigArt .spotPair i{font:var(--fw-heavy) var(--fs-5xl)/1 var(--display);color:#5d6878;letter-spacing:0}
-#view-home .spotBigBody{padding:28px 30px;display:flex;flex-direction:column;gap:14px}
-#view-home .spotBig h3{margin:0;font:var(--fw-heavy) var(--fs-6xl)/.95 var(--display);text-transform:uppercase;color:#fff}
-#view-home .spotFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#view-home .spotFacts div{background:#0c1118;border:1px solid #222c3a;border-radius:9px;padding:12px;min-width:0}
-#view-home .spotFacts small{display:block;font:var(--fw-bold) var(--fs-3xs)/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#view-home .spotFacts b{display:block;margin:6px 0 2px;font:var(--fw-heavy) var(--fs-4xl)/1.1 var(--display);color:#fff}
-#view-home .spotFacts span{font:var(--fw-semibold) var(--fs-xs)/1 var(--mono);color:var(--muted)}
-#view-home .spotBtnSmall{min-height:40px;padding:0 14px;font-size:var(--fs-xs);align-self:flex-start;margin-top:auto}
-#view-home .spotSideList{display:grid;gap:12px;align-content:start}
-#view-home .spotCard,#view-home .spotRec{display:flex;align-items:center;gap:14px;padding:16px 18px;background:#0c1118;border:1px solid #222c3a;border-radius:12px;color:#e7edf4;text-align:left;cursor:pointer;min-height:72px}
+#view-home .spotRec{display:flex;align-items:center;gap:14px;padding:16px 18px;background:#0c1118;border:1px solid #222c3a;border-radius:12px;color:#e7edf4;text-align:left;cursor:pointer;min-height:72px}
 #view-home .spotCard:hover,#view-home .spotRec:hover,#view-home .spotThumb:hover{border-color:#3c4a24}
 #view-home .spotCard:focus-visible,#view-home .spotRec:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
-#view-home .spotCardText{display:grid;gap:5px;min-width:0}
+#view-home .spotFeatGrid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--spot-gap,16px)}
+#view-home .spotCard{container-type:inline-size;display:flex;flex-direction:column;padding:0;overflow:hidden;background:#0c1118;border:1px solid #222c3a;border-radius:14px;color:#e7edf4;text-align:left;cursor:pointer}
+#view-home .spotSplit{align-self:stretch;height:104px;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;background:linear-gradient(104deg,color-mix(in srgb,var(--a) 58%,#0c1118) calc(50% - 3px),#0c1118 calc(50% - 3px) calc(50% + 3px),color-mix(in srgb,var(--b) 58%,#0c1118) calc(50% + 3px))}
+#view-home .spotSplit i{font:var(--fw-heavy) min(62px,14cqi)/1 var(--display);font-style:normal;color:#f3f6fa}
+#view-home .spotCardBody{align-self:stretch;flex:1;display:flex;align-items:center;gap:14px;padding:16px 18px 18px}
 #view-home .spotCardText b{font:var(--fw-bold) var(--fs-lg)/1.25 var(--sans)}
+#view-home .spotCardText{display:grid;gap:5px;min-width:0}
 #view-home .spotCardText b .spotRank{color:var(--muted);font-weight:var(--fw-semibold)}
 #view-home .spotCardText small{font:var(--fw-semibold) var(--fs-xs)/1 var(--mono);color:var(--muted)}
 #view-home .spotCardPct{margin-left:auto;font:var(--fw-bold) var(--fs-xl)/1 var(--mono);color:var(--win)}
@@ -4451,11 +4436,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   #view-home .spotSlide{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
   #view-home .spotTitle{font-size:calc(var(--fs-6xl) * 1.35)}
   #view-home .spotPanel{padding:18px 18px}
-  #view-home .spotFeatGrid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
-  #view-home .spotBig{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
-  #view-home .spotBigArt .spotLogo{width:clamp(64px,7vw,96px);height:clamp(64px,7vw,96px)}
-  #view-home .spotBigArt{padding:20px}
-  #view-home .spotBigArt .spotPair{gap:14px}
   #view-home .spotHero,#view-home .spotSlide{min-height:460px}
 }
 /* Game slides: a poster in both teams' colours (owner, 2026-12-22). Small
@@ -4468,7 +4448,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .spotClash .spotShade{fill:#05070b;fill-opacity:.45}
 .spotClash .spotClashSub{font-family:var(--mono);font-weight:600;font-size:15px;text-transform:none;fill:#fff;fill-opacity:.86}
 @media(max-width:1300px){.spotClash .spotClashSub{font-size:18px}}
-@media(max-width:700px){.spotClash .spotClashSub{font-size:25px;transform:translateY(5px)}}
+@media(max-width:700px){#view-home .spotFeatGrid{grid-template-columns:1fr}#view-home .spotSplit{height:84px}.spotClash .spotClashSub{font-size:25px;transform:translateY(5px)}}
 @media(min-width:701px) and (max-width:960px){#view-home .spotPanel.spotClash{max-width:none}}
 /* No. 1 seeds panel: as large as the game slides' panel beside it (owner,
    2026-12-22: "looks too small"). Phones keep their own sizes above. */
@@ -4492,14 +4472,8 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 @media(min-width:701px) and (max-width:960px){
   #view-home .spotSlide{grid-template-columns:1fr;padding:32px 0 90px}
   #view-home .spotTitle{font-size:var(--fs-6xl)}
-  #view-home .spotFeatGrid,#view-home .spotBig{grid-template-columns:1fr}
 }
 @media(max-width:700px){
-  #view-home .spotFeatGrid,#view-home .spotBig{grid-template-columns:1fr}
-  #view-home .spotBigArt .spotLogo{width:84px;height:84px}
-  #view-home .spotBig h3{font-size:var(--fs-5xl)}
-  #view-home .spotBigBody{padding:20px}
-  #view-home .spotFacts b{font-size:var(--fs-2xl)}
 }
 
 /* Top bar (1211C, two rows since 1211F): a thin utility row -- the mark,
@@ -4565,7 +4539,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 
 /* Home, alignment pass (1211D): the featured side cards share the big
    card's height, and the three blocks below are cards like everything above. */
-#view-home .spotSideList{grid-auto-rows:1fr;align-content:stretch}
 
 
 
@@ -4786,10 +4759,6 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 .rsZDiscTxt{font-family:var(--mono);font-weight:700;pointer-events:none}
 /* The game-of-the-week pair shrinks to its column: at 130px fixed it spilled
    into the text beside it between ~960 and ~1150px wide. */
-#view-home .spotBigArt{min-width:0}
-#view-home .spotBigArt .spotPair{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;gap:clamp(8px,3vw,26px)}
-#view-home .spotBigArt .spotLogo{flex:0 1 130px;width:auto!important;height:auto!important;aspect-ratio:1;min-width:44px}
-@media(max-width:700px){#view-home .spotBigArt .spotLogo{flex-basis:84px}}
 /* Results vs reality: Quality wins has three record columns. */
 .rsSchedHead.rsTierCols,.rsSchedRow.rsTierCols{grid-template-columns:24px minmax(140px,1.2fr) repeat(3,minmax(64px,.6fr));min-width:400px}
 .rsSchedHead.rsTierCols span:nth-child(n+3){display:block;text-align:right}
