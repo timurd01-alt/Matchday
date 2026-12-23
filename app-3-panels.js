@@ -1003,14 +1003,14 @@ function renderScore(){
   const grid=(...cells)=>{const c=cells.filter(Boolean);return c.length?`<div class="rsRow">${c.join('')}</div>`:''};
   const part=typeof rsPart==='function'?rsPart:(n,l,b)=>b;
   // Redesign (owner, 2026-12-16): headline cards first, then the season's
-  // shape, then the record and the market; Methodology closes the page.
-  host.innerHTML=`<div class="vhead">Scorecard</div>`+reportable
+  // shape, then the record and the market. Methodology sits under the page title, as
+  // on the other tabs (owner, 2026-12-22).
+  host.innerHTML=`<div class="vhead">Scorecard</div>`+method+reportable
     +`<section class="collegeResearch scorecardPage">`
     +_scHero(rec,vm,sc.by_confidence)
     +part('01','The season',grid(_scWeeks(sc.recent||[]),_scBands(sc.by_confidence)))
     +part('02','The record',grid(record,price)+grid(_scRecent(sc.recent||[])))
     +part('03','Against the market',grid(_scMarket(vm,sc.conviction,rec))+grid(_scMovement(lineMovement())))
-    +`<div class="scIntro scMethodEnd">${method}</div>`
     +`</section>`;
 }
 function highlightFavoriteRows(){if(!favoriteTeam())return;document.querySelectorAll('.gtable .gteam').forEach(cell=>{if(teamKey(cell.dataset.team||cell.textContent).includes(teamKey(favoriteTeam())))cell.closest('tr')?.classList.add('favoriteTeamRow')})}

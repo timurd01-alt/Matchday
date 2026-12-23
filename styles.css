@@ -4866,7 +4866,6 @@ button.homeYourHero:focus-visible{outline:2px solid var(--signal);outline-offset
 .scWeekTrack em{position:absolute;left:0;right:0;height:2px;background:var(--text);opacity:.9}
 .scWeek small{font:var(--fs-xs)/1 var(--mono);color:var(--faint);white-space:nowrap}
 .scKeyFill{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--win)}
-.scMethodEnd{margin-top:16px}
 @media (max-width:900px){.scHero{grid-template-columns:repeat(2,minmax(0,1fr))}.scWeeks{height:150px;gap:6px}.scWeek small{font-size:var(--fs-3xs)}}
 .scGames.scGamesWide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
 @media (max-width:900px){.scGames.scGamesWide{grid-template-columns:1fr}}

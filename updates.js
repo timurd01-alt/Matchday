@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZL",
+  "tag": "Improvement",
+  "title": "Methodology at the top of Scorecard",
+  "items": [
+   "Methodology on the Scorecard now sits under the page title, as on Standings."
+  ]
+ },
+ {
   "date": "Build 1224ZK",
   "tag": "Improvement",
   "title": "A clearer Final Summary",
