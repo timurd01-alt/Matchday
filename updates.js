@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1225B",
+  "tag": "Design",
+  "title": "Round team badges on Rankings and Standings",
+  "items": [
+   "Rankings, Standings, the AP Top 25 and the game lists on team pages use round team badges again."
+  ]
+ },
+ {
   "date": "Build 1225A",
   "tag": "Fix",
   "title": "Tabs stay ready after your first visit to Talk",

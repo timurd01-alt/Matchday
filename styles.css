@@ -5124,9 +5124,7 @@ nav.srOnly:focus-within a{color:var(--text)}
    365 of them made the browser lay the list out one tag at a time. */
 .teamsGrid .teamChip .teamMark.teamMark{container-type:normal;width:82px;height:auto;flex:0 0 82px;border:0!important;border-radius:0!important;box-shadow:none!important;clip-path:polygon(0 0,100% 0,84% 100%,0 100%);background:#2f3b4c}
 .teamsGrid .teamChip .teamMark.teamMark .teamMonogramText{font:var(--fw-heavy) 25px/1 var(--display);transform:translateX(-5px);color:#fff!important}
-.teamsGrid .teamChip .teamMark.tc.tc,.tmOpp .teamMark.tc.tc{background:color-mix(in srgb,var(--tm-bg) 84%,#0c1118)!important}
-.tmOpp .teamMark.teamMark{width:42px;height:25px;flex:0 0 42px;border:0!important;border-radius:3px!important;box-shadow:none!important;clip-path:polygon(13% 0,100% 0,87% 100%,0 100%)}
-.tmOpp .teamMark.teamMark .teamMonogramText{font:var(--fw-heavy) 15px/1 var(--display);color:#fff!important}
+.teamsGrid .teamChip .teamMark.tc.tc{background:color-mix(in srgb,var(--tm-bg) 84%,#0c1118)!important}
 .view .teamHead.teamHead{container-type:inline-size;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-height:170px;margin:12px 0 26px;padding:20px 36% 20px 34px;border:0;border-radius:14px;background:linear-gradient(104deg,color-mix(in srgb,var(--c) 82%,#0c1118) calc(66% - 3px),#0c1118 calc(66% - 3px) calc(66% + 3px),color-mix(in srgb,var(--c) 48%,#0c1118) calc(66% + 3px))}
 .view .teamHead .teamHeadName{font-size:clamp(26px,6.9cqi,58px);line-height:1;color:#fff}
 .view .teamHead .pageTag{margin:0;font-size:var(--fs-sm);line-height:1.3;color:rgba(255,255,255,.82)}
@@ -5350,6 +5348,14 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-groups .officialPollTable tbody tr:first-child{grid-area:1/1/2/4}
   #view-groups .officialPollTable .gteam{font-size:15px;gap:11px}
 }
+/* Rankings and Standings: round team badges on a plain row (owner, 2026-12-22). */
+:is(#view-groups .powerTable,#view-standings .collegeConferenceTable) tbody tr{--cardTag:linear-gradient(var(--card),var(--card))}
+#view-groups .officialPollTable tbody .gteam.gteam{background:var(--card)}
+:is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable) .teamMark.teamMark.teamMark{align-self:center;width:28px;height:28px;flex:0 0 28px;margin-left:12px;border-radius:50%!important;box-shadow:inset 0 0 0 1.5px var(--tm-ring,rgba(255,255,255,.22))!important}
+:is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable) .teamMark.teamMark.tc{background:var(--tm-bg)!important}
+:is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable) .teamMark.teamMark.teamMark .teamMonogramText{font:var(--fw-bold) 11.5px/1 var(--mono);color:var(--tm-fg,#fff)!important}
+:is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable) .teamMark.teamMark.l4 .teamMonogramText{font-size:9px}
+@media(max-width:640px){:is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable) .teamMark.teamMark.teamMark{width:26px;height:26px;flex-basis:26px;margin-left:8px}}
 @media(max-width:640px){
   :is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable){border-spacing:0 4px;margin-top:-4px;--card:#111822}
   :is(#view-groups .powerTable,#view-standings .collegeConferenceTable) tbody td:not(.x):not(.y){height:36px;border:1px solid #263140;border-width:1px 0}
