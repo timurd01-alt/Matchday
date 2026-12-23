@@ -5099,9 +5099,11 @@ nav.srOnly:focus-within a{color:var(--text)}
 /* Phones: a long name in the featured read ran out of its box. */
 @media(max-width:600px){.rsFeatured .rsFeatTeams{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;justify-items:start}.rsFeatured .rsAt{display:none}}
 /* In Play: a card a game, live games apart from finished ones (1223E). */
-.ipGroup{margin:0 0 28px}
-.ipGroup h2{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;color:#fff;font:var(--fw-bold) var(--fs-4xl)/1.1 var(--display);letter-spacing:.02em;text-transform:uppercase}
-.ipGroup h2 small{color:var(--muted);font:var(--fw-bold) var(--fs-md)/1 var(--mono)}
+/* Its groups are headed like the days on Upcoming: a small line, the count at
+   its far end, so nothing competes with the page title (owner, 2026-12-22). */
+.ipGroup{margin:0 0 20px}
+.ipGroup h2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px;padding-bottom:5px;border-bottom:1px solid var(--line);color:var(--text);font:var(--fw-bold) var(--fs-xs)/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.ipGroup h2 small{color:#aab6c5;font:400 12px/1.5 var(--mono);letter-spacing:0;text-transform:none}
 .ipGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .ipCard{display:grid;gap:10px;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--text);font-family:var(--sans);text-align:left;cursor:pointer}
 .ipCard:hover{border-color:var(--signal)}.ipCard:focus-visible{outline:2px solid var(--signal);outline-offset:2px}

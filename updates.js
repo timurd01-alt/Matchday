@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZP",
+  "tag": "Fix",
+  "title": "Clearer In Play headings",
+  "items": [
+   "Live now, Just finished and Waiting for a final score are small headings under the In Play title, with the number of games lined up on the right."
+  ]
+ },
+ {
   "date": "Build 1224ZO",
   "tag": "Improvement",
   "title": "Clearer results",

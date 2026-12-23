@@ -2519,7 +2519,7 @@ function renderPending(){
     const label=L?L.label:started?`Started ${started}`:'Time not listed';
     return `<button type="button" class="ipCard" onclick="openMatchModal('${esc(String(m.id))}')"><span class="ipState${L&&!L.final?' isLive':''}">${esc(label)}</span>${row(m.away,L?.away,L?.home)}${row(m.home,L?.home,L?.away)}</button>`;
   };
-  const group=(title,list,empty='')=>list.length||empty?`<section class="ipGroup"><h2>${title}${list.length?`<small>${list.length}</small>`:''}</h2>${list.length?`<div class="ipGrid">${list.map(card).join('')}</div>`:`<p class="hint">${empty}</p>`}</section>`:'';
+  const group=(title,list,empty='')=>list.length||empty?`<section class="ipGroup"><h2>${title}${list.length?`<small>${list.length} game${list.length===1?'':'s'}</small>`:''}</h2>${list.length?`<div class="ipGrid">${list.map(card).join('')}</div>`:`<p class="hint">${empty}</p>`}</section>`:'';
   const live=waiting.filter(x=>x.L&&!x.L.final),done=waiting.filter(x=>x.L?.final),noScore=waiting.filter(x=>!x.L);
   const underway=noScore.filter(x=>now-kickMs(x.m)<staleMatchMinutes(x.m)*60000),over=noScore.filter(x=>!underway.includes(x));
   const html=`<div class="vhead pageHead">In Play${waiting.length?'<small class="pageTag">Updates every minute</small>':''}</div>`+
