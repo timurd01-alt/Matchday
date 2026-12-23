@@ -4444,9 +4444,10 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 @media(min-width:701px){
   #view-home .spot{margin-top:-16px}
   #view-home .spotHero{margin:0 calc(-1 * var(--topPad));padding:0 var(--topPad);min-height:500px;border:0;border-radius:0}
-  /* Both athletes show, heads included; the art is dark enough to read over (owner, 2026-12-22). */
+  /* Both athletes show, heads included; the headline's side is darker so the text
+     reads over the player (owner, 2026-12-22). */
   #view-home .spotHero::before{background-position:center 5%;opacity:1}
-  #view-home .spotHero::after{background:linear-gradient(90deg,rgba(7,10,15,.3) 0%,rgba(7,10,15,.45) 30%,rgba(7,10,15,.35) 64%,rgba(7,10,15,.45) 100%),linear-gradient(0deg,rgba(7,10,15,.85) 0%,transparent 35%)}
+  #view-home .spotHero::after{background:linear-gradient(90deg,rgba(7,10,15,.62) 0%,rgba(7,10,15,.7) 30%,rgba(7,10,15,.35) 64%,rgba(7,10,15,.45) 100%),linear-gradient(0deg,rgba(7,10,15,.85) 0%,transparent 35%)}
   #view-home .spotSlide{min-height:500px;grid-template-columns:minmax(0,620px) minmax(0,1fr);padding:0 0 58px}
   #view-home .spotTitle{font-size:calc(var(--fs-6xl) * 1.85);margin:18px 0}
   #view-home .spotPanel{max-width:600px;padding:22px 24px}
