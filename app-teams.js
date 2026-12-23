@@ -610,7 +610,7 @@ function teamPageHTML(row,table){
   const conf=row.conference?`${esc(row.conference)} · `:'';
   const page=TEAM_PAGE_PATHS[currentSportKey()]?`/${TEAM_PAGE_PATHS[currentSportKey()]}/teams/${teamPageSlug(name)}/`:'';
   return `<div class="teamNav"><button type="button" class="rsFilterChip teamBack" onclick="teamBack()"><span aria-hidden="true">←</span> ${back}</button></div>
-    <div class="vhead pageHead teamHead"><span class="teamHeadName">${teamMark(name)}${esc(name)}</span><small class="pageTag">${conf}${esc(teamSeasonLabel(table.season))} team rating</small></div>
+    <div class="vhead pageHead teamHead" style="--c:${(teamColors(name)||{bg:'#2f3b4c'}).bg}"><span class="teamHeadName">${esc(name)}</span><span class="teamHeadLetters" aria-hidden="true">${esc(teamLetters(name))}</span><small class="pageTag">${conf}${esc(teamSeasonLabel(table.season))} team rating</small></div>
     <section class="collegeResearch teamPage">${parts.map((x,i)=>part(String(i+1).padStart(2,'0'),x[0],x[1])).join('')}
     ${teamExplainHTML(name,row,total)}
     ${page?`<p class="teamFoot">This team also has a page of its own for sharing: <a class="tpPageLink" href="${page}">${esc(name)} <span aria-hidden="true">→</span></a></p>`:''}</section>`;

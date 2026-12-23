@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224V",
+  "tag": "Improved",
+  "title": "Team colors on the Teams tab",
+  "items": [
+   "Every team in the Teams list now has a slanted tag in its own color with big letters.",
+   "A team's own page opens with a banner in its color."
+  ]
+ },
+ {
   "date": "Build 1224U",
   "tag": "Improved",
   "title": "Home matches the new poster look",

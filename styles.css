@@ -5124,3 +5124,17 @@ nav.srOnly:focus-within a{color:var(--text)}
 #view-home .teamMark.teamMark .teamMonogramText{font:var(--fw-heavy) 17px/1 var(--display);color:#fff!important}
 #view-home .homeStakesGrid>button.homeStakesGame:only-of-type>ul>li .teamMark.teamMark{width:78px;height:46px;flex:0 0 78px}
 #view-home .homeStakesGrid>button.homeStakesGame:only-of-type>ul>li .teamMark.teamMark .teamMonogramText{font-size:28px}
+/* Teams: a slanted colour tag on every card and a colour banner on a team's
+   own page, in place of the round badge (owner, 2026-12-22). */
+.teamsGrid .teamChip{gap:14px;padding:0 14px 0 0;align-items:stretch;overflow:hidden}
+.teamsGrid .teamChipText{align-self:center}
+.teamsGrid .teamChip .teamMark.teamMark{width:82px;height:auto;flex:0 0 82px;border:0!important;border-radius:0!important;box-shadow:none!important;clip-path:polygon(0 0,100% 0,84% 100%,0 100%);background:#2f3b4c}
+.teamsGrid .teamChip .teamMark.teamMark .teamMonogramText{font:var(--fw-heavy) 25px/1 var(--display);transform:translateX(-5px);color:#fff!important}
+.teamsGrid .teamChip .teamMark.tc.tc,.tmOpp .teamMark.tc.tc{background:color-mix(in srgb,var(--tm-bg) 84%,#0c1118)!important}
+.tmOpp .teamMark.teamMark{width:42px;height:25px;flex:0 0 42px;border:0!important;border-radius:3px!important;box-shadow:none!important;clip-path:polygon(13% 0,100% 0,87% 100%,0 100%)}
+.tmOpp .teamMark.teamMark .teamMonogramText{font:var(--fw-heavy) 15px/1 var(--display);color:#fff!important}
+.view .teamHead.teamHead{container-type:inline-size;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-height:170px;margin:12px 0 26px;padding:20px 36% 20px 34px;border:0;border-radius:14px;background:linear-gradient(104deg,color-mix(in srgb,var(--c) 82%,#0c1118) calc(66% - 3px),#0c1118 calc(66% - 3px) calc(66% + 3px),color-mix(in srgb,var(--c) 48%,#0c1118) calc(66% + 3px))}
+.view .teamHead .teamHeadName{font-size:clamp(26px,6.9cqi,58px);line-height:1;color:#fff}
+.view .teamHead .pageTag{margin:0;font-size:var(--fs-sm);line-height:1.3;color:rgba(255,255,255,.82)}
+.teamHeadLetters{position:absolute;right:0;top:50%;width:34%;transform:translateY(-50%);text-align:center;font:var(--fw-heavy) min(124px,19cqi)/1 var(--display);color:#fff}
+@media(max-width:700px){.view .teamHead.teamHead{min-height:124px;padding:16px 41% 16px 18px}}
