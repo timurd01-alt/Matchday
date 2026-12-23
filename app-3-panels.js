@@ -1971,7 +1971,11 @@ function decorateRankingTeamMarks(host){
     if(cell.querySelector('.teamMark'))return;
     const anchor=cell.querySelector('.code,.flagIcon,.pos');
     if(anchor)anchor.insertAdjacentHTML('afterend',teamMark(cell.dataset.team));
-    if(cell.closest('.officialPollTable'))cell.style.setProperty('--c',spotColour({name:cell.dataset.team}));
+    if(cell.closest('.officialPollTable')){
+      cell.style.setProperty('--c',spotColour({name:cell.dataset.team}));
+      const text=[...cell.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
+      if(text){const el=document.createElement('span');el.className='pollName';el.innerHTML=powerName(text.textContent.trim());text.replaceWith(el)}
+    }
   });
   const power=String(DATA.comp_key||'').toUpperCase()==='NCAAM'
     ?(typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'?MATCHDAY_NCAAM_RANKINGS:null)

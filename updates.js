@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZN",
+  "tag": "Improvement",
+  "title": "Shorter Rankings and Standings",
+  "items": [
+   "Rankings and Standings rows are shorter, so more teams fit on the screen.",
+   "The polls fill their box: No. 1 across the top, the rest in even columns.",
+   "On phones, each list has a heading bar and small team cards."
+  ]
+ },
+ {
   "date": "Build 1224ZM",
   "tag": "Improvement",
   "title": "Smaller Matchup box",

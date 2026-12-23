@@ -5279,6 +5279,90 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-standings .collegeConferenceTable tbody .gteam .pos{right:auto;left:-35px}
   #view-standings .confScroll .collegeConferenceTable thead th:first-child{padding-left:34px}
 }
+/* Rankings and Standings, smaller (owner, 2026-12-22: "inflated", "a lot of
+   scrolling and hard to read"): shorter rows, larger column labels, brighter grey. */
+@media(min-width:641px){
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable){--tag:60px;border-spacing:0 4px}
+  #view-groups .powerTable{margin-top:-4px}
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable) tbody td,#view-standings .collegeConferenceTable tbody td:first-child{height:38px;font-size:14px}
+  #view-standings .collegeConferenceTable tbody .gteam,#view-groups .officialPollTable .gteam{min-height:38px;gap:11px;font-size:15px;border-radius:9px}
+  #view-standings .collegeConferenceTable tbody .gteam,#view-groups .powerTable tbody td.pollTeam{border-radius:9px 0 0 9px}
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable) tbody td:last-child{border-radius:0 9px 9px 0}
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable) .teamMark.teamMark .teamMonogramText{font-size:19px}
+  #view-groups .powerTable .pollTeamInner{gap:11px}
+  #view-groups .powerTable .pollTeamInner>span:last-child{font-size:15px}
+  #view-groups .powerTable tbody td.pollRank,#view-standings .collegeConferenceTable tbody .gteam .pos,#view-groups .officialPollTable tbody td:first-child{font-size:18px}
+  #view-groups .powerTable tbody td.pollMove i,#view-groups .officialPollTable td.pollMoveCell .pollMove{font-size:15px}
+  #view-standings .collegeConferenceTable .ratingCol{line-height:1.15}
+}
+@media(min-width:641px) and (max-width:999px){#view-groups .powerTable tbody td{font-size:13px}}
+:is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable) thead th{font-size:12px;color:#aab6c5}
+#view-groups .powerTable tbody td.pollTeam+td{color:#aab6c5}
+/* 25 teams fill the block: No. 1 across the top of two twelves, or of three
+   eights on a wide screen. */
+@media(min-width:760px){
+  #view-groups .officialPollTable .nick{display:none}
+  #view-groups .officialPollTable tbody{grid-template-rows:repeat(13,auto);gap:4px 18px;padding:12px 14px}
+  #view-groups .officialPollTable tbody tr{grid-template-columns:28px 36px minmax(0,1fr)}
+  #view-groups .officialPollTable tbody tr:first-child{grid-area:1/1/2/3}
+}
+/* Phones: a roof over each list and a line to close it. Never a box: the
+   sides stay open. */
+@media(max-width:640px){
+  #view-groups :is(.pollSection,.tablewrap.officialPoll),#view-standings .tablewrap{--roof:#18212d;margin:0 -10px 30px;padding:0 10px 12px;border-bottom:2px solid #2b3747}
+  #view-groups :is(.pollSection,.tablewrap.officialPoll)>.groupHead,#view-standings .tablewrap>.groupHead{margin:0 -10px;padding:12px 10px 6px;background:var(--roof);border-top:2px solid #3a485b}
+  #view-groups .powerScroll{margin:0 -10px;padding:0 10px}
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable){margin-top:-7px}
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable) thead th{background:var(--roof);padding-top:6px;padding-bottom:10px;color:#aab6c5}
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable) thead th:first-child{box-shadow:-10px 0 0 var(--roof)}
+  :is(#view-groups .powerTable thead th:last-child,#view-groups .officialPollTable thead th:last-child,#view-standings .collegeConferenceTable thead th:nth-child(4)){box-shadow:10px 0 0 var(--roof)}
+}
+@media(max-width:640px){
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable){--tag:46px}
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable) .teamMark.teamMark .teamMonogramText{font-size:16px}
+  #view-groups :is(.pollSection,.tablewrap.officialPoll),#view-standings .tablewrap{padding-bottom:0}
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable){border-spacing:0;margin-top:0;--card:var(--bg)}
+  #view-groups .powerTable tbody td:not(.x),#view-standings .collegeConferenceTable tbody td:not(.x),#view-groups .officialPollTable tbody td:not(.x){border:0;border-bottom:1px solid #263140;border-radius:0;height:38px}
+  #view-standings .collegeConferenceTable tbody .gteam.gteam,#view-groups .officialPollTable tbody .gteam.gteam{border:0;border-radius:0;min-height:37px;--card:var(--bg)}
+  #view-groups .powerTable tbody td:first-child:not(.x),#view-standings .collegeConferenceTable tbody td:first-child:not(.x),#view-groups .officialPollTable tbody td:first-child:not(.x){box-shadow:-10px 1px 0 #0000}
+}
+/* The power rating's scroll box ends between two rows, never through one. */
+#view-groups .powerScroll{--step:42px;--top:32px;max-height:calc(round(down,min(660px,70vh) - var(--top),var(--step)) + var(--top))}
+@media(min-width:641px){#view-groups .powerScroll:last-child{margin-bottom:12px}}
+@media(max-width:640px){
+  #view-groups .powerScroll{--step:38px}
+  #view-standings .collegeConferenceTable tbody .gteam .pos{left:-34px}
+  #view-groups .powerTable thead th,#view-groups .officialPollTable thead th{letter-spacing:.02em}
+}
+/* The look the owner picked (2026-12-22): one joined list on a big screen, small
+   separate cards on a phone. */
+@media(min-width:641px){
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable){border-spacing:0;margin-top:0}
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable) tbody td:not(.x){border-width:0 0 1px;border-color:#263140;border-radius:0;height:36px}
+  #view-standings .collegeConferenceTable tbody .gteam.gteam{border:0;border-bottom:1px solid #263140;border-radius:0;min-height:36px}
+  #view-standings .collegeConferenceTable tbody .gteam .pos{left:-44px}
+  #view-groups .powerScroll{--step:36px}
+}
+@media(min-width:1000px){
+  #view-groups .officialPollTable{--tag:60px}
+  #view-groups .officialPollTable tbody{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(9,auto);grid-auto-flow:column}
+  #view-groups .officialPollTable tbody tr{grid-template-columns:28px 36px minmax(0,1fr)}
+  #view-groups .officialPollTable tbody tr:first-child{grid-area:1/1/2/4}
+  #view-groups .officialPollTable .gteam{font-size:15px;gap:11px}
+}
+@media(max-width:640px){
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable){border-spacing:0 4px;margin-top:-4px;--card:#111822}
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable) tbody td:not(.x):not(.y){height:36px;border:1px solid #263140;border-width:1px 0}
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable) tbody td:not(.pollTeam):not(.x):not(.y){background:#111822}
+  #view-groups .officialPollTable tbody td:not(.x):not(.y){height:36px;border:0}
+  #view-groups .powerTable tbody td:is(.pollRank,.pollMove):not(.x):not(.y),#view-standings .collegeConferenceTable tbody td:first-child:not(.x):not(.y){border:0;background:none}
+  :is(#view-standings .collegeConferenceTable,#view-groups .officialPollTable) tbody .gteam.gteam{min-height:36px;border:1px solid #263140;border-radius:8px;--card:#111822}
+  #view-standings .collegeConferenceTable tbody .gteam.gteam{border-right:0;border-radius:8px 0 0 8px}
+  #view-standings .collegeConferenceTable tbody .gteam .pos{left:-35px!important}
+  #view-groups .powerTable tbody td.pollTeam:not(.x):not(.y){border-left-width:1px;border-radius:8px 0 0 8px}
+  #view-groups .powerTable tbody td:last-child:not(.x):not(.y),#view-standings .collegeConferenceTable tbody td:nth-child(4):not(.x):not(.y){border-right-width:1px;border-radius:0 8px 8px 0}
+  #view-groups .powerScroll{--step:40px}
+}
 /* Games, smaller (owner, 2026-12-22: "same goes for games"): shorter cards, four
    across on a wide screen, small labels a step larger so they stay readable. */
 #view-matches{grid-template-columns:repeat(auto-fill,minmax(min(318px,100%),1fr));gap:9px}
