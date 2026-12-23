@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1225G",
+  "tag": "Design",
+  "title": "Lines reach the edges of their boxes",
+  "items": [
+   "Divider lines and shaded table headings now run the full width of their box on Home, Research, Scorecard, the brackets, team pages and the game window.",
+   "On phones, a team's schedule fits the screen without sliding sideways."
+  ]
+ },
+ {
   "date": "Build 1225F",
   "tag": "Fix",
   "title": "Teams opens the full list, and Methodology opens over the page",

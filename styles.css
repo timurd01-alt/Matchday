@@ -5263,7 +5263,7 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-standings .collegeConferenceTable tbody td:nth-child(4){border-right-width:1px;border-radius:0 9px 9px 0}
   #view-standings .collegeConferenceTable tbody td{font-size:14px}
   #view-standings .collegeConferenceTable thead th{padding-top:4px;padding-bottom:4px;border-bottom:0}
-  #view-news .rsBlock:not(.rsFeatured){padding-left:0;padding-right:0;border:0;border-radius:0;background:none}
+  #view-news .rsBlock:not(.rsFeatured){--gut:0px;padding-left:0;padding-right:0;border:0;border-radius:0;background:none}
   #view-groups .pollProvisional{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
 }
 /* The place numbers start on the same line as the heading above them, and the
@@ -5556,3 +5556,31 @@ nav.srOnly:focus-within a{color:var(--text)}
 .scGame.hit .scGamePick>b{color:var(--win)}.scGame.miss .scGamePick>b{color:var(--loss)}
 .resCard .favoriteTag{display:none}
 @media(max-width:640px){.scGame .scTeam{min-height:36px}.scGame .scGamePick{min-height:32px}}
+/* Lines and shaded rows run from one edge of their box to the other; the text
+   keeps its place (owner, 2026-12-22). --gut is the box's own side padding. */
+.rsBlock,.h2hPanel{--gut:22px}
+.mTape,.tpScoutCard{--gut:18px}
+@media(max-width:600px){.rsBlock{--gut:16px}}
+@media(max-width:560px){.mTape{--gut:12px}}
+.rsBlock :is(.rsQuadHead,.rsQuadList>li,.rsMovers,.rsPath,.scCalRow,.tpMilesOne .tpMile),
+.rsBlock>:is(.rsSchedHead,.rsConfHead,.rsDivHead),.rsBlock>:is(ol,ul)>:is(.rsSchedRow,.rsConfRow,.rsDivRow),
+.h2hPanel :is(.h2hScore,.h2hMarket),.mTape :is(.tapeRow,.tapeGroup>h4),.tpScoutLine{margin-inline:calc(-1*var(--gut));padding-inline:var(--gut)!important}
+.rsBlock :is(.rsScrollX,.teamTableWrap){margin-inline:calc(-1*var(--gut))}
+.rsBlock .rsScrollX :is(.rsSchedHead,.rsConfHead,.rsSchedRow,.rsConfRow){padding-inline:var(--gut)!important}
+.rsBlock .teamTableWrap .pollTable :is(th,td):first-child{padding-left:var(--gut)}
+.rsBlock .teamTableWrap .pollTable :is(th,td):last-child{padding-right:var(--gut)}
+@container rsmove (max-width:420px){.rsBlock .rsMovers li{margin-inline:calc(-1*var(--gut));padding-inline:var(--gut)!important}}
+@media(max-width:900px){.rsBlock .tpMiles .tpMile,.rsBlock .rsSplitSide .scVs{margin-inline:calc(-1*var(--gut));padding-inline:var(--gut)!important}}
+@media(max-width:1100px){.rsBlock :is(.teamWeekGrid,.teamPastGames) :is(.tpRecentRow,.tpFormRow){margin-inline:calc(-1*var(--gut));padding-inline:var(--gut)!important}}
+.rsBlock .teamWeekOne :is(.tpRecentRow,.tpFormRow){margin-inline:calc(-1*var(--gut));padding-inline:var(--gut)!important}
+#view-home .spotCardFoot{margin-inline:-16px;padding-inline:16px}
+/* Two columns in one box: each row reaches the edge on its own side, and both
+   edges once the columns stack. */
+.rsBlock .teamWeekGrid>div:first-child .tpRecentRow,#view-news .rsWatchList .rsGapRow{margin-left:calc(-1*var(--gut));padding-left:var(--gut)}
+.rsBlock .teamWeekForm .tpFormRow,.rsBlock .teamPastGames .tpRecentRow,#view-news .rsHistBars :is(.rsHistHead,.rsSplitBar),.scorecardPage .rsSplitSide .scVs{margin-right:calc(-1*var(--gut));padding-right:var(--gut)}
+@media(max-width:900px){#view-news .rsWatchList .rsGapRow{margin-right:calc(-1*var(--gut));padding-right:var(--gut)}#view-news .rsHistBars :is(.rsHistHead,.rsSplitBar){margin-left:calc(-1*var(--gut));padding-left:var(--gut)}}
+@media(min-width:901px){@container (max-width:1180px){#view-news .rsWatchList .rsGapRow{margin-right:calc(-1*var(--gut));padding-right:var(--gut)}#view-news .rsHistBars :is(.rsHistHead,.rsSplitBar){margin-left:calc(-1*var(--gut));padding-left:var(--gut)}}}
+/* Phones: the schedule's five columns fit the box without sliding sideways. */
+@media(max-width:640px){.rsBlock .teamTableWrap .pollTable.teamGames :is(th,td){padding-left:4px;padding-right:4px}.rsBlock .teamTableWrap .pollTable.teamGames :is(th,td):first-child{padding-left:12px}.rsBlock .teamTableWrap .pollTable.teamGames :is(th,td):last-child{padding-right:10px}.rsBlock .teamTableWrap .pollTable.teamGames th{letter-spacing:0}}
+.rsHeatCol:first-child :is(.rsHeatHead,.rsHeatRow){margin-left:calc(-1*var(--gut));padding-left:var(--gut)}
+.rsHeatCol:last-child :is(.rsHeatHead,.rsHeatRow){margin-right:calc(-1*var(--gut));padding-right:var(--gut)}

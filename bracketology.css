@@ -288,3 +288,6 @@ button.cfpxTeam:hover{border-color:var(--line2);background:color-mix(in srgb,var
 .bkGame,.cfpxGame,.cfpxBar,.cfpxScore,.cfpxPromo{border-radius:var(--r2)}
 .bkSupport,.cfpxStand,.cfpxChamps,.cfpxChamp{border-radius:var(--r)}
 .bkGame,.bkSupport,.cfpxBar,.cfpxStand,.cfpxChamps,.cfpxScore{background:var(--panel)}
+/* Lines reach both edges of their box, as everywhere else (owner, 2026-12-22). */
+.cfpxRow{margin-inline:-14px;padding-inline:20px}
+.bkSupport .bkConferenceTeam{margin-inline:-12px;padding-inline:12px}
