@@ -5586,3 +5586,14 @@ nav.srOnly:focus-within a{color:var(--text)}
 @media(max-width:640px){.rsBlock .teamTableWrap .pollTable.teamGames :is(th,td){padding-left:4px;padding-right:4px}.rsBlock .teamTableWrap .pollTable.teamGames :is(th,td):first-child{padding-left:12px}.rsBlock .teamTableWrap .pollTable.teamGames :is(th,td):last-child{padding-right:10px}.rsBlock .teamTableWrap .pollTable.teamGames th{letter-spacing:0}}
 .rsHeatCol:first-child :is(.rsHeatHead,.rsHeatRow){margin-left:calc(-1*var(--gut));padding-left:var(--gut)}
 .rsHeatCol:last-child :is(.rsHeatHead,.rsHeatRow){margin-right:calc(-1*var(--gut));padding-right:var(--gut)}
+/* Rankings and Standings: the rank and movement cells carry the same line and
+   shade as the rest of the row, so a line starts at the box's left edge. */
+@media(min-width:641px){
+  #view-groups .powerTable tbody :is(td.pollRank,td.pollMove):not(.x):not(.y):not(.z){border-bottom:1px solid #263140;background:var(--bg2)}
+  #view-standings .collegeConferenceTable tbody td:first-child:not(.x):not(.y):not(.z){border-bottom:1px solid #263140;background:var(--bg2)}
+  #view-standings .collegeConferenceTable tbody td:first-child .gteam.gteam.gteam{border-bottom:0}
+  #view-standings .collegeConferenceTable tbody tr:last-child td:first-child:not(.x):not(.y):not(.z){border-bottom-color:transparent}
+  #view-groups .powerScroll+.pollProvisional .pollScroll{margin:0 -14px}
+  #view-groups .powerScroll+.pollProvisional .pollTable :is(th,td):first-child{padding-left:14px}
+  #view-groups .powerScroll+.pollProvisional .pollTable :is(th,td):last-child{padding-right:26px}
+}

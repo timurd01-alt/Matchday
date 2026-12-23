@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1225I",
+  "tag": "Fix",
+  "title": "Rankings and Standings lines cover the whole row",
+  "items": [
+   "On a computer, the lines and shading in the power ratings and conference standings now start at the rank number and run the full width of the box."
+  ]
+ },
+ {
   "date": "Build 1225H",
   "tag": "Fix",
   "title": "Full-width lines on Standings and Rankings",
