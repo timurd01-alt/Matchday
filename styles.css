@@ -4465,6 +4465,25 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   #view-home .spotBigArt .spotPair{gap:14px}
   #view-home .spotHero,#view-home .spotSlide{min-height:460px}
 }
+/* No. 1 seeds panel: as large as the game slides' panel beside it (owner,
+   2026-12-22: "looks too small"). Phones keep their own sizes above. */
+@media(min-width:701px){
+  #view-home .spotPanel:has(.spotSeeds){max-width:690px;padding:26px;gap:20px}
+  #view-home .spotPanel:has(.spotSeeds) .spotPanelHead{font-size:var(--fs-base)}
+  #view-home .spotSeeds{gap:14px}
+  #view-home .spotSeed{grid-template-rows:auto 1fr auto;align-items:center;gap:14px;padding:24px 8px 20px}
+  #view-home .spotSeed .spotLogo{width:clamp(72px,5.8vw,100px)!important;height:clamp(72px,5.8vw,100px)!important}
+  #view-home .spotSeed b{font-size:clamp(1.15rem,1.4vw,1.5rem);line-height:1.05}
+  #view-home .spotSeed small{font-size:var(--fs-sm);letter-spacing:0}
+}
+@media(min-width:961px) and (max-width:1180px){
+  #view-home .spotPanel:has(.spotSeeds){padding:18px}
+  #view-home .spotSeeds{gap:10px}
+  #view-home .spotSeed{padding:18px 4px 16px}
+  #view-home .spotSeed .spotLogo{width:68px!important;height:68px!important}
+  #view-home .spotSeed small{font-size:var(--fs-3xs)}
+}
+@media(min-width:701px) and (max-width:960px){#view-home .spotPanel:has(.spotSeeds){max-width:none}}
 @media(min-width:701px) and (max-width:960px){
   #view-home .spotSlide{grid-template-columns:1fr;padding:32px 0 90px}
   #view-home .spotTitle{font-size:var(--fs-6xl)}
