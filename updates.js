@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZU",
+  "tag": "Improvement",
+  "title": "Bracketology next to Research",
+  "items": [
+   "In the menu, Bracketology now comes right after Research. For football, CFP Playoff takes the same spot."
+  ]
+ },
+ {
   "date": "Build 1224ZT",
   "tag": "Improvement",
   "title": "Team badges are back in the brackets",

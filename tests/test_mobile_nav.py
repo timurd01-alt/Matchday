@@ -41,7 +41,7 @@ class MobileNavigationTests(unittest.TestCase):
         self.assertEqual(
             [(key, label) for _, key, label in rail],
             [("home", "Home"), ("matches", "Games"), ("groups", "Rankings"), ("standings", "Standings"), ("teams", "Teams"),
-             ("news", "Research"), ("score", "Scorecard"), ("bracket", "Bracket"), ("community", "Community")],
+             ("news", "Research"), ("bracket", "Bracket"), ("score", "Scorecard"), ("community", "Community")],
         )
         phone = [key for attrs, key, _ in rail if "data-mobile-primary" in attrs]
         self.assertEqual(phone, ["home", "matches", "groups", "news"])
