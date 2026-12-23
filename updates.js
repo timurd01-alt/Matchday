@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224N",
+  "tag": "Fix",
+  "title": "Weekly chart and playoff bracket fixes",
+  "items": [
+   "Week by Week on the Scorecard no longer turns Sunday night's last games into a week of their own. A week appears once it is over.",
+   "The playoff bracket shows each team's colors and proper letters, with shorter names.",
+   "The bracket challenge drops its methodology box, which stretched the standings when opened."
+  ]
+ },
+ {
   "date": "Build 1224M",
   "tag": "Improved",
   "title": "A cleaner profile card",

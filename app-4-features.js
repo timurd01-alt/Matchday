@@ -378,11 +378,6 @@ function _cfpBracketTree(){
   semis.forEach(n=>{const actual=title.teams.findIndex(t=>t.name===_cfpWinner(n.m,n.label).name);if(actual>=0)n.nextRow=actual});
   return nodes;
 }
-function _cfpLogoFallback(img){
-  const rest=(img.getAttribute('data-fallback')||'').split('|').filter(Boolean);
-  if(rest.length){img.setAttribute('data-fallback',rest.slice(1).join('|'));img.setAttribute('href','team-logos/'+rest[0])}
-  else{img.style.display='none';img.nextElementSibling.style.display='block'}
-}
 function _cfpSvgCard(n){
   const final=n.id==='final',status=String(n.m?.status||'').toUpperCase();
   const score=side=>status==='FINISHED'?n.m?.score?.[side]:null;
@@ -391,12 +386,11 @@ function _cfpSvgCard(n){
   const rows=n.teams.map((t,i)=>{
     const path=_cfpPlaceholder(t),y=28+i*44,sc=score(i?'away':'home');
     const won=settled&&(i?Number(a)>Number(h):Number(h)>Number(a));
-    const logos=!path&&typeof teamLogoCandidates==='function'?teamLogoCandidates(t.name):[];
-    const file=logos.shift();
-    const initials=t.name.split(/\s+/).slice(0,2).map(w=>w[0]).join('');
-    const mark=path?`<text x="42" y="${y+27}" class="cfpSvgSlot">—</text>`:`<rect x="29" y="${y+7}" width="30" height="30" rx="5" class="cfpLogoTile"/>${file?`<image href="team-logos/${esc(file)}" data-fallback="${esc(logos.join('|'))}" x="32" y="${y+10}" width="24" height="24" onerror="_cfpLogoFallback(this)"/>`:''}<text x="44" y="${y+26}" text-anchor="middle" class="cfpMonogram" ${file?'style="display:none"':''}>${esc(initials)}</text>`;
+    // The same coloured disc and letters as every other tab.
+    const tc=teamColors(t.name),letters=teamLetters(t.name),short=path?t.name:homeShort(t.name);
+    const mark=path?`<text x="42" y="${y+27}" class="cfpSvgSlot">—</text>`:`<circle cx="44" cy="${y+22}" r="15" class="cfpDisc"${tc?` style="fill:${tc.bg};stroke:${tc.ring}"`:''}/><text x="44" y="${y+22}" text-anchor="middle" dominant-baseline="central" class="cfpMonogram${letters.length>3?' l4':''}"${tc?` style="fill:${tc.fg}"`:''}>${esc(letters)}</text>`;
     const limit=sc!=null?11:14,width=sc!=null?74:88;
-    const words=t.name.split(/\s+/),lines=[''];
+    const words=short.split(/\s+/),lines=[''];
     words.forEach(w=>{const last=lines.length-1;if((lines[last]+' '+w).trim().length>limit&&lines[last])lines.push(w);else lines[last]+=(lines[last]?' ':'')+w});
     const label=lines.length<=2?lines:[lines[0],lines.slice(1).join(' ')];
     return `<g class="cfpSvgTeam ${path?'cfpSvgPath':''} ${won?'cfpSvgWinner':''}"><title>${esc((t.seed?'Seed '+t.seed+': ':'')+t.name+(sc!=null?', score '+sc:'')+(won?', winner':''))}</title>${won?`<rect x="1" y="${y}" width="178" height="44" class="cfpWinFill"/>`:''}<text x="15" y="${y+27}" text-anchor="middle" class="cfpSvgSeed">${t.seed||'–'}</text>${mark}<text x="66" y="${y+(label.length>1?19:27)}" class="cfpSvgName">${label.map((line,j)=>`<tspan x="66" dy="${j?15:0}" ${line.length>limit?`textLength="${width}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(line)}</tspan>`).join('')}</text>${sc!=null?`<text x="168" y="${y+27}" text-anchor="end" class="cfpSvgScore">${esc(sc)}</text>`:''}</g>`;
@@ -1106,13 +1100,15 @@ function cfpxBoardHTML(r){
     +(count?'':`<p class="cfpxEmpty">No brackets saved yet. Yours can be the first on the board.</p>`)
     +`<dl class="cfpxScale" aria-label="Points per correct pick">${[['First round',1],['Quarterfinal',2],['Semifinal',4],['Champion',8]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}<small> pt${v>1?'s':''}</small></dd></div>`).join('')}</dl></section>`
     +`<section class="cfpxChamps" aria-labelledby="cfpx-champs"><div class="cfpxSecHead"><h3 class="seclbl" id="cfpx-champs">${bars?'Champion picks':'Title chances'}</h3><span>${bars?`${total} bracket${total===1?'':'s'}`:'Model'}</span></div>`
-    +(bars?`<ol class="cfpxBars">${bars}</ol>`:cfpxOddsBars())
-    +`<details class="scMethod cfpxMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div><p>Pick a winner for all 11 games. Correct picks earn 1 point in the first round, 2 in the quarterfinals, 4 in the semifinals and 8 for the champion, 28 in all. <b>Max</b> is the most a bracket can still reach.</p><p>Brackets lock at the first kickoff, ${esc(cfpxWhen(f.lockAt))}, and are public after that. Ties go to the closest guess of the title game's total points.</p><p>The model's bracket takes the likelier winner of every game from the Matchday power rating${f.modelOn?`, frozen on ${esc(f.modelOn)}`:''}. It is shown for comparison and isn't ranked. The percentage beside each team is the model's chance in that game.</p></div></details></section></div>`;
+    +(bars?`<ol class="cfpxBars">${bars}</ol>`
+      // A short list leaves the panel half empty: the model's title chances fill it.
+      +(champList.length<3?`<div class="cfpxSecHead cfpxSub"><h3 class="seclbl">Title chances</h3><span>Model</span></div>${cfpxOddsBars(4-champList.length)}`:''):cfpxOddsBars())
+    +`</section></div>`;
 }
 // Until anyone has saved a bracket, the panel shows the model's own title
 // chances instead of an empty list.
-function cfpxOddsBars(){
-  const odds=(_cfpOdds(_cfpBracketTree())?.teams||[]).slice(0,5);
+function cfpxOddsBars(n=5){
+  const odds=(_cfpOdds(_cfpBracketTree())?.teams||[]).slice(0,n);
   if(!odds.length)return `<p class="cfpxEmpty">Champion picks show here once brackets are saved.</p>`;
   const top=odds[0].title||1;
   return `<ol class="cfpxBars">${odds.map(t=>`<li>${teamMark(t.name,'cfpxLogo')}<span class="cfpxBarName">${esc(homeShort(t.name))}</span><span class="cfpxBarTrack"><i style="width:${Math.max(4,Math.round(t.title/top*100))}%"></i></span><b>${cfpxPct(t.title)}<small>%</small></b></li>`).join('')}</ol>`;

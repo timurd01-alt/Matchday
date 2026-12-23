@@ -895,13 +895,17 @@ function _scHero(rec,vm,bands){
   ].filter(Boolean);
   return `<div class="scHero" style="--n:${cards.length}">${cards.join('')}</div>`;
 }
-// Week by week from the graded picks the page holds (Monday-start weeks).
+// Week by week from the graded picks the page holds (Monday-start weeks). The
+// game day is the US one, as on Home: read in UTC, Sunday night's last six games
+// became a week of their own at 100% (owner, 2026-12-22). A week shows once it is over.
 function _scWeeks(rows){
   const graded=(rows||[]).filter(r=>['win','loss'].includes(String(r.result||'').toLowerCase())&&r.starts_at);
   const weeks=new Map();
+  const monday=day=>{const d=new Date(day+'T12:00:00Z');if(isNaN(d))return '';d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)};
+  const now=monday(centralDayKey(Date.now()));
   for(const r of graded){
-    const d=new Date(String(r.starts_at).slice(0,10)+'T12:00:00Z');if(isNaN(d))continue;
-    d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));const k=d.toISOString().slice(0,10);
+    const at=String(r.starts_at),ms=Date.parse(at);
+    const k=monday(at.length>10&&Number.isFinite(ms)?centralDayKey(ms):at.slice(0,10));if(!k||(now&&k>=now))continue;
     const w=weeks.get(k)||{n:0,won:0,exp:0};w.n++;w.exp+=Number(r.probability_pct)||0;if(String(r.result).toLowerCase()==='win')w.won++;weeks.set(k,w);
   }
   const list=[...weeks].sort((a,b)=>a[0]<b[0]?-1:1).filter(([,w])=>w.n>=3).slice(-8);

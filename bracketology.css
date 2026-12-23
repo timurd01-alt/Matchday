@@ -244,7 +244,6 @@ button.cfpxTeam:hover{border-color:var(--line2);background:color-mix(in srgb,var
 .cfpxBarTrack i{display:block;height:100%;border-radius:inherit;background:var(--win)}
 .cfpxBars b{font:var(--fw-bold) var(--fs-sm) var(--mono);color:var(--win);text-align:right}
 .cfpxBars small{font-size:var(--fs-3xs)}
-.cfpxMethod{margin:4px 0 0}
 .cfpxPromo{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--signal) 45%,var(--line2));border-radius:10px;background:radial-gradient(80% 160% at 0% 50%,color-mix(in srgb,var(--signal) 12%,transparent),transparent 70%),var(--bg2);color:var(--text);text-align:left;cursor:pointer}
 .cfpxPromo>span:nth-child(2){flex:1;display:grid;gap:2px;min-width:0}
 .cfpxPromo b{font:var(--fw-bold) var(--fs-md) var(--sans)}
