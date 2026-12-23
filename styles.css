@@ -5329,6 +5329,27 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-groups .matchupSide.isB{padding:14px 12px 14px 20px}
   #view-groups .matchupMid{padding:12px}
 }
+/* Smaller (owner, 2026-12-22: "way too big"): letters, picker and chance on one
+   line per team, the venue and margin on one line below. */
+#view-groups .matchupSide .teamMark.teamMark .teamMonogramText{font-size:28px}
+#view-groups .matchupPct{font-size:28px}
+#view-groups .matchupLine b{font-size:20px}
+#view-groups .matchupSide{gap:6px 8px;padding:10px 20px 10px 12px}
+#view-groups .matchupSide.isB{padding:10px 12px 10px 20px}
+#view-groups .matchupMid{padding:8px 12px}
+@media(min-width:760px){
+  #view-groups .matchupSide{grid-template-columns:86px minmax(0,1fr) auto;gap:2px 14px;padding:10px 32px 10px 14px}
+  #view-groups .matchupSide.isB{grid-template-columns:auto minmax(0,1fr) 86px;padding:10px 14px 10px 32px}
+  #view-groups .matchupSide .teamMark.teamMark{grid-area:1/1/3/2;align-self:center}
+  #view-groups .matchupSide.isB .teamMark.teamMark{grid-area:1/3/3/4}
+  #view-groups .matchupSide .teamMark.teamMark .teamMonogramText{font-size:38px}
+  #view-groups .matchupPct{grid-area:1/3/3/4;font-size:34px}
+  #view-groups .matchupSide.isB .matchupPct{grid-area:1/1/3/2}
+  #view-groups .matchupSide select{grid-area:1/2;min-height:32px;padding:2px 8px;max-width:320px}
+  #view-groups .matchupMeta{grid-area:2/2}
+  #view-groups .matchupSide.isB :is(select,.matchupMeta){justify-self:end}
+  #view-groups .matchupMid{padding:7px 14px}
+}
 /* Power ratings in a mid-size window: every column fits, so the record is
    never pushed off the edge and "12-1" stays on one line. */
 @media(min-width:641px) and (max-width:999px){

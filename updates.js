@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZM",
+  "tag": "Improvement",
+  "title": "Smaller Matchup box",
+  "items": [
+   "The Matchup box on Rankings takes less room: each team's picker and chance share one line on larger screens."
+  ]
+ },
+ {
   "date": "Build 1224ZL",
   "tag": "Improvement",
   "title": "Methodology at the top of Scorecard",
