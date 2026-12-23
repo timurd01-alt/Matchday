@@ -5327,11 +5327,6 @@ nav.srOnly:focus-within a{color:var(--text)}
 }
 /* The power rating's scroll box ends between two rows, never through one. */
 #view-groups .powerScroll{--step:42px;--top:32px;max-height:calc(round(down,min(660px,70vh) - var(--top),var(--step)) + var(--top))}
-/* The header strip reaches both edges of the box, not just the first and last column. */
-@media(min-width:641px){
-  #view-groups .powerTable thead th:first-child{box-shadow:-14px 0 0 var(--bg2)}
-  #view-groups .powerTable thead th:last-child{box-shadow:14px 0 0 var(--bg2)}
-}
 @media(max-width:640px){
   #view-groups .powerScroll{--step:38px}
   #view-standings .collegeConferenceTable tbody .gteam .pos{left:-34px}
@@ -5345,9 +5340,16 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-standings .collegeConferenceTable tbody .gteam.gteam{border:0;border-bottom:1px solid #263140;border-radius:0;min-height:36px}
   #view-standings .collegeConferenceTable tbody .gteam .pos{left:-44px}
   #view-groups .powerScroll{--step:36px}
+  /* Rows and header run the full width of the box; the outer cells hold the
+     14px that used to sit beside the table and cut every line short. */
+  #view-groups .powerScroll{padding:0}
+  #view-groups .powerTable :is(thead th,tbody td):first-child:not(.x):not(.y){padding-left:14px}
+  #view-standings .collegeConferenceTable :is(thead th,tbody td):first-child:not(.x):not(.y){padding-left:58px}
+  #view-groups .powerTable :is(thead th,tbody td):last-child:not(.x):not(.y){padding-right:26px}
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable) tbody td:last-child:not(.x):not(.y){border-radius:0}
   /* The list ends at the box's own edge: no line and no gap under the last row.
      The power rating can stop between any two rows, so its last line lies on the edge. */
-  #view-standings .confScroll{padding-bottom:0}
+  #view-standings .confScroll{padding:0}
   #view-groups .powerScroll{margin-bottom:-1px}
   #view-groups .powerScroll+.pollProvisional{position:relative;margin:0;padding:0 14px 8px;background:var(--panel)}
   #view-standings .collegeConferenceTable tbody tr:last-child td:not(.x):not(.y),#view-standings .collegeConferenceTable tbody tr:last-child .gteam.gteam{border-bottom-color:transparent}

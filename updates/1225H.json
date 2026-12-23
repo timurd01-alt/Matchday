@@ -1,0 +1,9 @@
+{
+  "rank": 986,
+  "date": "Build 1225H",
+  "tag": "Fix",
+  "title": "Full-width lines on Standings and Rankings",
+  "items": [
+    "Header and row lines on Standings and the power rating now run all the way to the edge of the box."
+  ]
+}
