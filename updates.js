@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1225A",
+  "tag": "Fix",
+  "title": "Tabs stay ready after your first visit to Talk",
+  "items": [
+   "Opening Talk for the first time no longer makes every other tab load again."
+  ]
+ },
+ {
   "date": "Build 1224ZZ",
   "tag": "Fix",
   "title": "More market numbers on basketball team pages",

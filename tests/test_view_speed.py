@@ -19,7 +19,9 @@ class ViewSpeedTests(unittest.TestCase):
         self.assertNotIn("invalidateViewStamps", talk)
 
     def test_storing_the_same_value_keeps_the_built_views(self):
-        self.assertIn("if(!same)invalidateViewStamps()", read("app-3-panels.js"))
+        # The browser's own id, which no view shows, is the one other exception.
+        self.assertIn("if(!same&&!(method==='setItem'&&args[0]==='matchday.device'))invalidateViewStamps()",
+                      read("app-3-panels.js"))
 
     def test_an_unchanged_refresh_does_not_rebuild_the_tabs(self):
         self.assertIn("if(unchanged){refreshUnchanged();return}", read("app-3-panels.js"))

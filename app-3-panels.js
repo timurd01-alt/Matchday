@@ -1134,7 +1134,8 @@ function renderCurrent(){invalidateViewStamps();paintCurrentView()}
 // A write that stores what is already there changes nothing on any view.
 try{for(const method of ['setItem','removeItem','clear']){const original=Storage.prototype[method];Storage.prototype[method]=function(...args){
   let same=false;try{same=method!=='clear'&&this.getItem(args[0])===(method==='setItem'?String(args[1]):null)}catch(e){}
-  if(!same)invalidateViewStamps();return original.apply(this,args)}}}catch(e){}
+  // No view shows the browser's own id, made on the first visit to Talk.
+  if(!same&&!(method==='setItem'&&args[0]==='matchday.device'))invalidateViewStamps();return original.apply(this,args)}}}catch(e){}
 function renderStrip(){const M=DATA.matches||[],next=M.filter(isVisibleUpcoming).sort((a,b)=>(a.kickoff||'').localeCompare(b.kickoff||''))[0];const parts=[];
 const isSample=(DATA.source_note||'').toLowerCase().includes('sample');
 const freshness=DATA.source_freshness||{},fallback=freshness.state==='fallback';
