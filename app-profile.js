@@ -35,7 +35,7 @@ const PROFILE_UNLOCKS={'frame:silver':{level:1},'frame:bronze':{level:2},'frame:
   'backdrop:fiftyyard':{sport:{ncaaf:25}},'backdrop:centercourt':{sport:{ncaam:25}},'backdrop:topspin':{both:10},
   'backdrop:flowstate':{badges:6},'backdrop:finallap':{days:30},'backdrop:netripple':{bracket:true},'backdrop:redstitch':{streak:10},
   'backdrop:varsity':{level:2},'backdrop:alpine':{level:4},'backdrop:rafters':{level:7},
-  'backdrop:lotnine':{days:45,sport:{ncaaf:50}},'backdrop:pregame':{badges:10,sport:{ncaam:50}},'backdrop:runout':{streak:6,sport:{ncaaf:75}},'backdrop:raincheck':{streak:6,sport:{ncaam:75}},'backdrop:flyover':{badges:12,sport:{ncaaf:125}},'backdrop:grudge':{both:50,streak:10}};
+  'backdrop:lotnine':{days:90,sport:{ncaaf:100}},'backdrop:pregame':{badges:12,sport:{ncaam:100}},'backdrop:runout':{streak:12,sport:{ncaaf:150}},'backdrop:raincheck':{streak:12,sport:{ncaam:150}},'backdrop:flyover':{badges:14,sport:{ncaaf:250}},'backdrop:grudge':{both:200,streak:15}};
 // How rare the hardest backdrops are.
 const PROFILE_RARITY={lotnine:'Rare',pregame:'Rare',runout:'Epic',raincheck:'Epic',flyover:'Legendary',grudge:'Legendary'};
 // Short label of what still has to happen, or '' when the item is open. What

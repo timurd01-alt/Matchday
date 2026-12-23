@@ -69,12 +69,12 @@ export const UNLOCKS = {
   "backdrop:netripple": { bracket: true }, "backdrop:redstitch": { streak: 10 },
   "backdrop:varsity": { level: 2 }, "backdrop:alpine": { level: 4 }, "backdrop:rafters": { level: 7 },
   // The hardest to earn (owner, 2026-12-22): every condition must be met.
-  "backdrop:lotnine": { days: 45, sport: { ncaaf: 50 } },
-  "backdrop:pregame": { badges: 10, sport: { ncaam: 50 } },
-  "backdrop:runout": { streak: 6, sport: { ncaaf: 75 } },
-  "backdrop:raincheck": { streak: 6, sport: { ncaam: 75 } },
-  "backdrop:flyover": { badges: 12, sport: { ncaaf: 125 } },
-  "backdrop:grudge": { both: 50, streak: 10 },
+  "backdrop:lotnine": { days: 90, sport: { ncaaf: 100 } },
+  "backdrop:pregame": { badges: 12, sport: { ncaam: 100 } },
+  "backdrop:runout": { streak: 12, sport: { ncaaf: 150 } },
+  "backdrop:raincheck": { streak: 12, sport: { ncaam: 150 } },
+  "backdrop:flyover": { badges: 14, sport: { ncaaf: 250 } },
+  "backdrop:grudge": { both: 200, streak: 15 },
 };
 export function unlockKeys(frame, backdrop) {
   const f = String(frame || "none"), m = /^neon-([a-z]+)$/.exec(f);

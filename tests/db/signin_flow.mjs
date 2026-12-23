@@ -126,10 +126,10 @@ const tests = {
       SELECT $1,$2::varchar,$2::text||'-rare-'||i,'x','h','h',i,1 FROM generate_series($3::int,$4::int) i`, [g.id, comp, from, from + n - 1]);
     const wear = () => api("profile-save", { deviceId: g.id, name: "", backdrop: "grudge" });
     const worn = async () => (await one("SELECT backdrop FROM profiles WHERE owner_id=$1", [g.id])).backdrop;
-    await grade("ncaaf", 1, 50); await grade("ncaam", 1, 49);
+    await grade("ncaaf", 1, 200); await grade("ncaam", 1, 199);
     const no = await wear();
     assert.equal(no.status, 403, JSON.stringify(no.body)); assert.equal(no.body.field, "backdrop"); assert.equal(await worn(), "terminal");
-    await grade("ncaam", 50, 1);
+    await grade("ncaam", 200, 1);
     const yes = await wear();
     assert.equal(yes.status, 200, JSON.stringify(yes.body)); assert.equal(await worn(), "grudge");
   },

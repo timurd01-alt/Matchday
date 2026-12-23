@@ -291,9 +291,9 @@ class RareBackdropTests(unittest.TestCase):
 import assert from 'node:assert/strict';
 import * as p from './api/_profiles.js';
 const day=86400000,st=(f,b,run,badges,days)=>({graded:f+b,hits:0,bySport:{ncaaf:{graded:f},ncaam:{graded:b}},bestRun:run,badges:Array(badges).fill('x'),createdAt:Date.now()-days*day-1000});
-const cases={lotnine:[[50,0,0,0,45],[49,0,0,0,45],[50,0,0,0,44]],pregame:[[0,50,0,10,0],[0,49,0,10,0],[0,50,0,9,0]],
- runout:[[75,0,6,0,0],[74,99,6,0,0],[75,0,5,0,0]],raincheck:[[0,75,6,0,0],[99,74,6,0,0],[0,75,5,0,0]],
- flyover:[[125,0,0,12,0],[124,0,0,12,0],[125,0,0,11,0]],grudge:[[50,50,10,0,0],[49,50,10,0,0],[50,49,10,0,0],[50,50,9,0,0]]};
+const cases={lotnine:[[100,0,0,0,90],[99,0,0,0,90],[100,0,0,0,89]],pregame:[[0,100,0,12,0],[0,99,0,12,0],[0,100,0,11,0]],
+ runout:[[150,0,12,0,0],[149,999,12,0,0],[150,0,11,0,0]],raincheck:[[0,150,12,0,0],[999,149,12,0,0],[0,150,11,0,0]],
+ flyover:[[250,0,0,14,0],[249,0,0,14,0],[250,0,0,13,0]],grudge:[[200,200,15,0,0],[199,200,15,0,0],[200,199,15,0,0],[200,200,14,0,0]]};
 for(const [id,[ok,...short]] of Object.entries(cases)){
   assert.ok(p.BACKDROPS.includes(id),id);
   assert.equal(p.lockedReason('backdrop:'+id,st(...ok)),null,id);

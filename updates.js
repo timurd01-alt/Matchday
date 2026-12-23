@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZD",
+  "tag": "Improvement",
+  "title": "The rare backdrops are now much harder to earn",
+  "items": [
+   "Rare: Lot Nine takes 100 graded football picks and 90 days as a member; Before Tipoff takes 100 graded basketball picks and 12 trophies.",
+   "Epic: Run Out and Rain Delay take 150 graded picks in their sport and 12 right in a row.",
+   "Legendary: Flyover takes 250 graded football picks and 14 trophies; Rivalry Week takes 200 graded picks in each sport and 15 right in a row."
+  ]
+ },
+ {
   "date": "Build 1224ZC",
   "tag": "New",
   "title": "Six rare backdrops to earn",
