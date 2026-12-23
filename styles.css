@@ -1271,7 +1271,6 @@ body.modalOpen{overflow:hidden}.matchModal{position:fixed;inset:0;z-index:99;dis
 .heroSlim{min-height:42px;padding:8px 12px;margin-bottom:0;gap:12px}
 .heroSlimLink{display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding:5px 0;border:0;background:none;color:var(--signal);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);cursor:pointer;white-space:nowrap}
 .heroSlimLink span{transition:transform .14s ease}.heroSlimLink:hover span{transform:translateX(4px)}
-.card .expander::before{content:"View matchup"}
 
 .welcomeMeter{height:4px;margin-top:10px;border-radius:999px;background:var(--bg2);overflow:hidden}
 .welcomeMeter i{display:block;width:var(--welcome-p);height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--signal),var(--home));animation:welcomeMeterIn .65s cubic-bezier(.2,.8,.2,1) both}
@@ -5281,6 +5280,29 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-standings .collegeConferenceTable tbody .gteam .pos{right:auto;left:-35px}
   #view-standings .confScroll .collegeConferenceTable thead th:first-child{padding-left:34px}
 }
+/* Games, smaller (owner, 2026-12-22: "same goes for games"): shorter cards, four
+   across on a wide screen, small labels a step larger so they stay readable. */
+#view-matches{grid-template-columns:repeat(auto-fill,minmax(min(318px,100%),1fr));gap:9px}
+#view-matches .gameSplit .head{padding-top:7px;padding-bottom:7px}
+#view-matches .gameSplit .metarow{margin-bottom:4px}
+#view-matches .gameSplit .metarow .stage{font-size:11px}
+#view-matches .gameSplit .gameTime{font-size:14px}
+#view-matches .gameSplit .fixture{min-height:62px;margin:0 -14px}
+#view-matches .gameSplit .side{padding:3px 20px 3px 14px}
+#view-matches .gameSplit .side.away{padding:3px 14px 3px 20px}
+#view-matches .gameSplit .fixture .tname{gap:1px}
+#view-matches .gameSplit .fixture .teamMark.teamMark.teamMark .teamMonogramText{font-size:28px!important}
+#view-matches .gameSplit .fixture .tname .teamNameText{font-size:14px;line-height:1.25;-webkit-line-clamp:2}
+/* The model line runs edge to edge like the colors above it: team left, chance right. */
+#view-matches .gameSplit .pick{margin:0 -14px -7px;padding:7px 14px;gap:7px;border-width:1px 0 0;border-radius:0}
+#view-matches .gameSplit .pick .pn{flex:1 1 0;min-width:0}
+#view-matches .gameSplit .pick .pl{font-size:11px}
+#view-matches .gameSplit .pick .pn{font-size:13px}
+#view-matches .gameSplit .pick .nick{display:none}
+#view-matches .gameSplit .pick .pc{font-size:13px}
+#view-matches .gameSplit .pick .pmargin{font-size:12px;color:#aab6c5}
+#view-matches .boardHorizon{margin:12px 0 0;padding-bottom:5px}
+#view-matches .boardHorizon i{font-size:12px;color:#aab6c5}
 /* Matchup box: one slanted half per team in its own
    colour, with big letters (owner, 2026-12-22). */
 #view-groups .matchupCard{gap:0;padding:0;overflow:hidden;border-radius:14px}

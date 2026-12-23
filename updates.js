@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZJ",
+  "tag": "Improvement",
+  "title": "More games on the screen",
+  "items": [
+   "Game cards on the Games tab are shorter, so more games fit at once: four across on a wide screen and two on a tablet.",
+   "The model's team and chance now run across the bottom of each card."
+  ]
+ },
+ {
   "date": "Build 1224ZI",
   "tag": "Improvement",
   "title": "A new look for the game window",
