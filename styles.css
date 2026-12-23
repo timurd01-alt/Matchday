@@ -5163,3 +5163,24 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-groups .powerTable tbody td{font-size:15px}
   #view-groups .powerTable .pollTeamInner>span:last-child{font-size:19px}
 }
+/* Standings: the Rankings' solid team-colour rows under a banner in the
+   conference's own colour (owner, 2026-12-22). */
+#view-standings .tablewrap>.groupHead{display:flex;align-items:center;height:64px;padding:0 22px;border:0;background:var(--conf);color:#fff;font:var(--fw-heavy) 36px/1 var(--display);text-transform:uppercase}
+#view-standings .collegeConferenceTable{border-collapse:separate;border-spacing:0 4px}
+#view-standings .collegeConferenceTable thead th:first-child{box-shadow:none}
+#view-standings .collegeConferenceTable tbody td{height:50px;padding-top:0;padding-bottom:0;border:0;background:var(--c);box-shadow:1px 0 0 var(--c);color:#fff;font-size:15px;font-weight:var(--fw-bold)}
+#view-standings .collegeConferenceTable tbody td:first-child{background:var(--c);box-shadow:1px 0 0 var(--c)}
+#view-standings .collegeConferenceTable tbody td:last-child{box-shadow:none}
+#view-standings .collegeConferenceTable tbody tr:hover td{background:var(--c);filter:brightness(1.12)}
+#view-standings .collegeConferenceTable tbody td :is(b,i,span){color:#fff}
+#view-standings .collegeConferenceTable .gteam{gap:10px;color:#fff;font-size:19px;font-weight:var(--fw-bold);white-space:normal;line-height:1.1}
+#view-standings .collegeConferenceTable tbody .gteam .pos{flex:0 0 34px;width:34px;margin:0;text-align:right;color:#fff;font:var(--fw-heavy) 26px/1 var(--display)}
+#view-standings .collegeConferenceTable .teamMark.teamMark{container-type:normal;width:84px;height:auto;flex:0 0 84px;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+#view-standings .collegeConferenceTable .teamMark.teamMark .teamMonogramText{font:var(--fw-heavy) 32px/1 var(--display);color:#fff!important}
+@media(max-width:1100px){
+  #view-standings .tablewrap>.groupHead{height:52px;padding:0 14px;font-size:28px}
+  #view-standings .collegeConferenceTable .gteam{gap:7px;font-size:15px}
+  #view-standings .collegeConferenceTable tbody .gteam .pos{flex-basis:22px;width:22px;font-size:20px}
+  #view-standings .collegeConferenceTable .teamMark.teamMark{width:50px;flex-basis:50px}
+  #view-standings .collegeConferenceTable .teamMark.teamMark .teamMonogramText{font-size:21px}
+}

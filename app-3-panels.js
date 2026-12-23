@@ -2060,9 +2060,12 @@ renderGroups=function(){
   // and painted in full before the tab could show (~490ms of a first visit).
   // content-visibility:auto (styles.css) skips them until they near the
   // viewport; the placeholder height is the table's real height at desktop
-  // width -- 75px of header plus 45px a team -- so the scrollbar stays honest,
+  // width -- 100px of header plus 54px a team -- so the scrollbar stays honest,
   // and 'auto' keeps the measured height once a table has been drawn.
-  conferenceTables.forEach(table=>{table.style.containIntrinsicSize=`auto ${75+45*table.querySelectorAll('tbody tr').length}px`;standingsHost.appendChild(table)});
+  conferenceTables.forEach(table=>{
+    table.style.containIntrinsicSize=`auto ${100+54*table.querySelectorAll('tbody tr').length}px`;
+    table.style.setProperty('--conf',conferenceColour(table.querySelector('.groupHead')?.textContent.trim()));
+    table.querySelectorAll('tbody tr').forEach(tr=>tr.style.setProperty('--c',teamRowColour(tr.querySelector('.gteam')?.dataset.team)));standingsHost.appendChild(table)});
   if(!conferenceTables.length)standingsHost.insertAdjacentHTML('beforeend','<div class="empty">No conference standings available yet.</div>');
   else{
     const confs=conferenceTables.map(t=>t.querySelector('.groupHead')?.textContent.trim()).filter(Boolean);
