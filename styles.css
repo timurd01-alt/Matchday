@@ -4449,8 +4449,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .spotPanel.spotClash{max-width:690px;padding:0;gap:0;display:block;overflow:hidden;border:0;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
 .spotClash svg{display:block;width:100%;height:auto}
 .spotClash text{font-family:var(--display);font-weight:800;text-transform:uppercase}
-.spotClash .spotEcho{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:2}
-.spotClash .spotEcho.far{stroke-opacity:.22}
 .spotClash .spotShade{fill:#05070b;fill-opacity:.45}
 .spotClash .spotClashSub{font-family:var(--mono);font-weight:600;font-size:15px;text-transform:none;fill:#fff;fill-opacity:.86}
 @media(max-width:1300px){.spotClash .spotClashSub{font-size:18px}}
