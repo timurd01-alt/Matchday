@@ -1805,6 +1805,7 @@ function standingsApplyFilter(){
     let rows=0;
     w.querySelectorAll('tbody tr').forEach(tr=>{const name=(tr.querySelector('.gteam')?.dataset.team||tr.textContent).toLowerCase(),on=!q||name.includes(q);tr.hidden=!on;if(on)rows++});
     const on=(!STANDINGS_FILTER.conf||conf===STANDINGS_FILTER.conf)&&rows>0;w.hidden=!on;if(on)shown++;
+    w.style.setProperty('--rows',rows);
   });
   const none=host.querySelector('.standingsNone');if(none)none.hidden=shown>0;
 }
@@ -2153,7 +2154,7 @@ renderGroups=function(){
   else{
     const confs=conferenceTables.map(t=>t.querySelector('.groupHead')?.textContent.trim()).filter(Boolean);
     if(STANDINGS_FILTER.conf&&!confs.includes(STANDINGS_FILTER.conf))STANDINGS_FILTER.conf='';
-    standingsHost.querySelector('.hint')?.insertAdjacentHTML('afterend',`<div class="teamsTools standingsTools"><label class="teamsSearch"><span class="srOnly">Find a team</span><input type="search" placeholder="Find a team" value="${esc(STANDINGS_FILTER.q)}" oninput="standingsFilter('q',this.value)" autocomplete="off"></label><label><span class="srOnly">Conference</span><select onchange="standingsFilter('conf',this.value)"><option value="">All conferences</option>${confs.map(c=>`<option value="${esc(c)}"${c===STANDINGS_FILTER.conf?' selected':''}>${esc(c)}</option>`).join('')}</select></label></div>`);
+    standingsHost.querySelector('.scMethod').insertAdjacentHTML('afterend',`<div class="teamsTools standingsTools"><label class="teamsSearch"><span class="srOnly">Find a team</span><input type="search" placeholder="Find a team" value="${esc(STANDINGS_FILTER.q)}" oninput="standingsFilter('q',this.value)" autocomplete="off"></label><label><span class="srOnly">Conference</span><select onchange="standingsFilter('conf',this.value)"><option value="">All conferences</option>${confs.map(c=>`<option value="${esc(c)}"${c===STANDINGS_FILTER.conf?' selected':''}>${esc(c)}</option>`).join('')}</select></label></div>`);
     standingsHost.insertAdjacentHTML('beforeend','<p class="empty standingsNone" hidden>No team matches.</p>');
     standingsApplyFilter();
   }

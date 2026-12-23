@@ -28,6 +28,13 @@ class ViewSpeedTests(unittest.TestCase):
         self.assertIn("setProperty('--rows'", read("app-3-panels.js"))
         self.assertEqual(read("styles.css").count("px*var(--rows,12)"), 2)
 
+    def test_standings_search_hangs_on_something_the_page_has(self):
+        # It hung on the old hint line, and vanished when that line went (1223D).
+        page = read("app-3-panels.js")
+        head = re.search(r"standingsHost\.innerHTML='(.*)';", page).group(1)
+        self.assertIn('class="scMethod"', head)
+        self.assertIn("standingsHost.querySelector('.scMethod').insertAdjacentHTML('afterend',`<div class=\"teamsTools standingsTools\">", page)
+
 
 if __name__ == "__main__":
     unittest.main()
