@@ -1435,8 +1435,10 @@ function spotlightFeaturedHTML(f){
   const games=(f.featured||[]).filter(g=>g&&g.sport===sport&&!shown.some(x=>x&&x.kickoff===g.kickoff&&x.home.short===g.home.short)).slice(0,3);
   if(!games.length)return '';
   const rec=(f.record||{})[sport];
+  // School names only: with mascots they wrapped to four lines beside the chance.
+  const line=(at,t)=>{const lead=[at,t.rank?`#${esc(t.rank)}`:''].filter(Boolean).join(' ');return `${lead?`<em>${lead}</em> `:''}${esc(homeShort(t.short))}`};
   const card=g=>`<button type="button" class="spotCard" ${spotGameAttrs(g)} onclick="spotlightOpenGame(this.dataset)">${spotSplit(g.away,g.home)}
-    <span class="spotCardBody"><span class="spotCardText"><b>${spotName(g.away)} ${spotAt(g)} ${spotName(g.home)}</b><small>${esc(spotWhen(g.kickoff))} · ${esc(g.pick)}</small></span><span class="spotCardPct">${spotPct(g.model_pct)}</span></span></button>`;
+    <span class="spotCardBody"><span class="spotCardTeams"><span>${line('',g.away)}</span><span>${line(spotAt(g),g.home)}</span></span><span class="spotCardFoot"><small>${esc(spotWhen(g.kickoff))}</small><span class="spotCardPick"><i>${esc(teamLetters(g.pick))}</i><b>${spotPct(g.model_pct)}</b></span></span></span></button>`;
   const recHTML=rec&&games.length<3?`<button type="button" class="spotRec" onclick="setView('score')"><b>${esc(rec.wins)}–${esc(rec.losses)}</b><span>${sport==='ncaam'?'Basketball':'Football'} model's graded record<br>${esc(rec.hit_rate_pct)}% of ${esc(rec.picks)} locked picks</span></button>`:'';
   return `<section class="spotFeat" aria-labelledby="spotFeatTitle"><div class="spotFeatHead"><h2 id="spotFeatTitle">Featured this week</h2><small>Model reads · lock an hour before kickoff</small></div>
     <div class="spotFeatGrid" style="--n:${games.length+(recHTML?1:0)}">${games.map(card).join('')}${recHTML}</div></section>`;

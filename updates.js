@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZA",
+  "tag": "Improvement",
+  "title": "Game cards in team colors",
+  "items": [
+   "Upcoming games on the Games tab show both teams in their own colors with big letters, and the time at the top.",
+   "Featured cards on Home use school names only, with the pick beside its win chance, so nothing wraps in a small window.",
+   "The power ratings fit every column in a mid-size window."
+  ]
+ },
+ {
   "date": "Build 1224Z",
   "tag": "Improved",
   "title": "Matchup box in team colors on phones",

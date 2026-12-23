@@ -4414,12 +4414,15 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .spotThumb .spotSplit{flex:0 0 96px;width:96px;height:38px;align-self:center;border-radius:7px;background:linear-gradient(104deg,color-mix(in srgb,var(--a) 72%,#0c1118) calc(50% - 1.5px),#0c1118 calc(50% - 1.5px) calc(50% + 1.5px),color-mix(in srgb,var(--b) 72%,#0c1118) calc(50% + 1.5px))}
 #view-home .spotThumb .spotSplit i{font-size:19px}
 @media(max-width:700px){#view-home .spotThumb .spotSplit{display:none}}
-#view-home .spotCardBody{align-self:stretch;flex:1;display:flex;align-items:center;gap:14px;padding:16px 18px 18px}
-#view-home .spotCardText b{font:var(--fw-bold) var(--fs-lg)/1.25 var(--sans)}
-#view-home .spotCardText{display:grid;gap:5px;min-width:0}
-#view-home .spotCardText b .spotRank{color:var(--muted);font-weight:var(--fw-semibold)}
-#view-home .spotCardText small{font:var(--fw-semibold) var(--fs-xs)/1 var(--mono);color:var(--muted)}
-#view-home .spotCardPct{margin-left:auto;font:var(--fw-bold) var(--fs-xl)/1 var(--mono);color:var(--win)}
+#view-home .spotCardBody{align-self:stretch;flex:1;display:grid;gap:14px;align-content:space-between;padding:16px 16px 14px}
+#view-home .spotCardTeams{display:grid;gap:4px;font:var(--fw-heavy) 25px/1.05 var(--display);text-transform:uppercase;color:#fff}
+#view-home .spotCardTeams>span{min-width:0;text-wrap:balance}
+#view-home .spotCardTeams em{font-style:normal;font-size:.72em;color:var(--muted)}
+#view-home .spotCardFoot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding-top:12px;border-top:1px solid #222c3a}
+#view-home .spotCardFoot small{font:var(--fw-semibold) var(--fs-xs)/1.3 var(--mono);color:var(--muted)}
+#view-home .spotCardPick{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+#view-home .spotCardPick i{font:var(--fw-heavy) 19px/1 var(--display);font-style:normal;color:#fff}
+#view-home .spotCardPick b{font:var(--fw-bold) var(--fs-xl)/1 var(--mono);color:var(--win)}
 #view-home .spotRec{align-items:baseline}
 #view-home .spotRec b{font:var(--fw-heavy) var(--fs-5xl)/1 var(--display);color:#fff}
 #view-home .spotRec span{font:var(--fw-semibold) var(--fs-sm)/1.4 var(--mono);color:var(--muted)}
@@ -5209,3 +5212,32 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-groups .matchupSide.isB{padding:14px 12px 14px 20px}
   #view-groups .matchupMid{padding:12px}
 }
+/* Power ratings in a mid-size window: every column fits, so the record is
+   never pushed off the edge and "12-1" stays on one line. */
+@media(min-width:641px) and (max-width:999px){
+  #view-groups .powerTable .teamMark.teamMark{width:50px;flex-basis:50px}
+  #view-groups .powerTable .teamMark.teamMark .teamMonogramText{font-size:21px}
+  #view-groups .powerTable tbody td.pollRank{font-size:20px}
+  #view-groups .powerTable .pollTeamInner{gap:8px;white-space:normal;line-height:1.15}
+  #view-groups .powerTable .pollTeamInner>span:last-child{font-size:15px}
+  #view-groups .powerTable :is(th,td){padding-left:6px;padding-right:6px}
+  #view-groups .powerTable tbody td{font-size:13px}
+  #view-groups .powerTable td.pollTeam{white-space:normal}
+  #view-groups .powerTable tbody td:last-child{white-space:nowrap}
+}
+/* Upcoming game cards: two team colours meeting at a slanted cut. */
+.gameSplit .gameTime{color:#e7edf4;font-size:15px;letter-spacing:0;white-space:nowrap}
+#view-matches .gameSplit .gameTime .kick,.gameSplit .gameTime .kick{font:inherit;color:inherit}
+.gameSplit .gameTime .kickZone{display:inline;font-size:inherit}
+.gameSplit .fixture{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;min-height:104px;margin:2px -14px 12px;align-items:stretch;overflow:hidden}
+.gameSplit .side{position:relative;isolation:isolate;justify-content:center;padding:8px 24px 8px 16px}
+.gameSplit .side.away{padding:8px 16px 8px 24px}
+.gameSplit .side::before{content:"";position:absolute;z-index:-1;inset:0 -9px 0 0;background:var(--c);clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,0 100%)}
+.gameSplit .side.away::before{inset:0 0 0 -9px;clip-path:polygon(22px 0,100% 0,100% 100%,0 100%)}
+.gameSplit .fixture .tname{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;width:100%}
+.gameSplit .fixture .away .tname{flex-direction:column-reverse;align-items:flex-end}
+.gameSplit .fixture .teamMark.teamMark.teamMark{container-type:normal;width:auto;height:auto;flex:none;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+.gameSplit .fixture .teamMark.teamMark.teamMark .teamMonogramText{font:var(--fw-heavy) 40px/1 var(--display)!important;color:#fff!important}
+.gameSplit .fixture .tname .teamNameText{flex:none;max-width:100%;color:#fff;font-size:15px;line-height:1.1;-webkit-line-clamp:3}
+#view-matches .gameSplit .tsub,.gameSplit .tsub{color:#fff}
+.gameSplit .tsub>span:first-child{display:none}
