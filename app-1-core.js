@@ -1281,16 +1281,53 @@ function spotName(t){return `${t.rank?`<span class="spotRank">#${esc(t.rank)}</s
 // A neutral-site game has no host, so it reads "vs".
 function spotAt(g){return g.neutral===true?'vs':'at'}
 function spotPct(v){return v==null?'—':`${Number(v).toFixed(1)}%`}
+// The game slides' poster (owner picked "Lightning", 2026-12-22): both teams'
+// colours split by a bolt, their letters across it, and a tag with the model's
+// chance above its pick. One is on the page at a time, so the ids are fixed.
+function spotClashHTML(l,r,at,pick,pct){
+  const side=(t,right)=>{
+    const c=teamColors(t.name||t.short)||{bg:'#2f3b4c',fg:'#ffffff'},letters=teamLetters(t.name||t.short);
+    // Fits the letters to their half: I is narrow, M and W are wide.
+    const em=[...letters].reduce((n,ch)=>n+(ch==='I'?.27:/[MW]/.test(ch)?.68:.47),0),size=Math.min(262,Math.round(285/em));
+    const x=right?692:46,anchor=right?'end':'start',y=Math.round(128+size*.36),d=right?1:-1;
+    const word=(dx,attrs)=>`<text x="${x+dx}" y="${y}" text-anchor="${anchor}" font-size="${size}" transform="skewX(-9)" ${attrs}>${esc(letters)}</text>`;
+    const name=`${t.rank?`#${t.rank} `:''}${t.short}`,nx=right?666:24,room=right?320:256;
+    // A long name takes two lines instead of running into the bolt.
+    const one=Math.min(34,Math.floor(room/(name.length*.46))),words=name.split(' ');
+    let lines=[name],fit=one;
+    if(one<27&&words.length>1){
+      let best=1,least=1e9;for(let k=1;k<words.length;k++){const m=Math.max(words.slice(0,k).join(' ').length,words.slice(k).join(' ').length);if(m<least){least=m;best=k}}
+      lines=[words.slice(0,best).join(' '),words.slice(best).join(' ')];fit=Math.min(30,Math.floor(room/(least*.46)));
+    }
+    const sub=[t.record,t.power_rank?`Power #${t.power_rank}`:''].filter(Boolean).join(' · ');
+    return {c,art:word(d*26,'class="spotEcho far"')+word(d*13,'class="spotEcho"')+word(5,'class="spotShade"')+word(0,`style="fill:${c.fg}"`),
+      two:lines.length>1,name:`${lines.map((line,k)=>`<text x="${nx}" y="${334-(lines.length-1-k)*29}" text-anchor="${anchor}" font-size="${fit}" fill="#fff">${esc(line)}</text>`).join('')}${sub?`<text class="spotClashSub" x="${nx}" y="360" text-anchor="${anchor}">${esc(sub)}</text>`:''}`};
+  };
+  const a=side(l,false),b=side(r,true),onRight=pick===r.short,bolt='M412 -10L334 158L388 172L292 390';
+  const grad=(id,c,x1,x2)=>`<linearGradient id="${id}" x1="${x1}" y1="0" x2="${x2}" y2="1"><stop style="stop-color:color-mix(in srgb,${c} 88%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,${c} 55%,#05070b)"/></linearGradient>`;
+  const tag=pct==null?'':`<g transform="translate(${onRight?538:24} ${(onRight?b:a).two?228:250})"><path d="M10 0H128L118 44H0Z" fill="var(--signal)"/><text x="64" y="34" text-anchor="middle" font-size="34" fill="#0b0f06">${spotPct(pct)}</text></g>`;
+  const label=`${l.short} ${at} ${r.short}${pct==null?'':`. The model gives ${pick} a ${spotPct(pct)} chance`}`;
+  return `<div class="spotPanel spotClash"><svg viewBox="0 0 690 380" role="img" aria-label="${esc(label)}"><defs>
+      <pattern id="spotDots" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><circle cx="4" cy="4" r="2.6" fill="#000"/></pattern>
+      ${grad('spotLeft',a.c.bg,0,1)}${grad('spotRight',b.c.bg,1,0)}
+      <linearGradient id="spotFoot" x2="0" y2="1"><stop offset=".5" stop-color="#05070b" stop-opacity="0"/><stop offset="1" stop-color="#05070b" stop-opacity=".88"/></linearGradient>
+      <linearGradient id="spotFade"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <mask id="spotEdges"><rect width="690" height="380" fill="url(#spotFade)"/></mask>
+      <filter id="spotGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+      <clipPath id="spotClipL"><path d="M0 0H407L334 158L388 172L296 380H0Z"/></clipPath><clipPath id="spotClipR"><path d="M690 0H407L334 158L388 172L296 380H690Z"/></clipPath></defs>
+    <g clip-path="url(#spotClipL)"><rect width="690" height="380" fill="url(#spotLeft)"/><rect width="690" height="380" fill="url(#spotDots)" opacity=".26" mask="url(#spotEdges)"/>${a.art}</g>
+    <g clip-path="url(#spotClipR)"><rect width="690" height="380" fill="url(#spotRight)"/><rect width="690" height="380" fill="url(#spotDots)" opacity=".26" mask="url(#spotEdges)"/>${b.art}</g>
+    <rect width="690" height="380" fill="url(#spotFoot)"/><path d="${bolt}" fill="none" stroke="var(--signal)" stroke-width="22" filter="url(#spotGlow)"/><path d="${bolt}" fill="none" stroke="#fff" stroke-width="7"/>
+    ${a.name}${b.name}${tag}</svg></div>`;
+}
 function spotGameSlide(g,kicker){
   const pickHome=g.pick===g.home.short,first=pickHome?g.home:g.away,second=pickHome?g.away:g.home;
   const title=g.market_pct!=null?`${esc(first.short)} <em>vs ${esc(second.short)}</em>`:`${esc(g.away.short)} <em>${spotAt(g)} ${esc(g.home.short)}</em>`;
   const lead=`The model gives ${esc(g.pick)} a ${spotPct(g.model_pct)} chance${g.market_pct!=null?`. The market's chance is ${spotPct(g.market_pct)}`:''}.`;
-  const side=t=>`<div class="spotSide">${spotLogo(t,112)}<b>${spotName(t)}</b><small>${[t.record,t.power_rank?`Power #${t.power_rank}`:''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small></div>`;
   return {sport:g.sport,view:'matches',
     kicker:`${kicker} · ${spotWhen(g.kickoff)}`,title,lead,
     actions:[['Open the game','matches']],game:g,
-    panel:`<div class="spotPanel spotMatch"><div class="spotMatchRow">${g.market_pct!=null?side(first)+'<i>vs</i>'+side(second):side(g.away)+`<i>${spotAt(g)}</i>`+side(g.home)}</div>
-      <div class="spotChance"><span><b>${esc(g.pick)}</b><b class="spotWin">${spotPct(g.model_pct)}</b></span><div class="spotBar"><b style="width:${Math.max(0,Math.min(100,+g.model_pct||0))}%"></b></div>${g.market_pct!=null?`<span class="spotMarket"><small>The market's chance</small><small>${spotPct(g.market_pct)}</small></span>`:''}</div></div>`,
+    panel:g.market_pct!=null?spotClashHTML(first,second,'vs',g.pick,g.model_pct):spotClashHTML(g.away,g.home,spotAt(g),g.pick,g.model_pct),
     thumb:g.market_pct!=null?{art:spotPair(first,second,32),title:`${esc(first.short)} vs ${esc(second.short)}`,sub:spotWhen(g.kickoff)}
       :{art:spotPair(g.away,g.home,32),title:`${spotName(g.away)} ${spotAt(g)} ${spotName(g.home)}`,sub:spotWhen(g.kickoff)}};
 }

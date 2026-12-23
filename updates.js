@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224R",
+  "tag": "New",
+  "title": "A bolder game poster on Home",
+  "items": [
+   "The featured games at the top of Home are now posters in both teams' colors, split by a lightning bolt, with big team letters and the model's win chance."
+  ]
+ },
+ {
   "date": "Build 1224Q",
   "tag": "Fix",
   "title": "Home's top games keep moving",

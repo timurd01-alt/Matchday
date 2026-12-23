@@ -4360,12 +4360,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .spotLogo{display:block;object-fit:contain;flex:0 0 auto}
 #view-home .spotMono{display:grid;place-items:center;border-radius:50%;background:#172030;color:#c9d2dc;font:var(--fw-bold) var(--fs-xs)/1 var(--mono)}
 #view-home .spotPair{display:inline-flex;align-items:center;gap:var(--spot-pair);flex:0 0 auto}
-#view-home .spotPair i,#view-home .spotMatchRow>i{font:var(--fw-bold) var(--fs-3xs)/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#7b8798}
-#view-home .spotMatchRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--spot-gap)}
-#view-home .spotMatchRow>i{font-size:var(--fs-lg)}
-#view-home .spotSide{display:grid;justify-items:center;gap:8px;text-align:center}
-#view-home .spotSide b{font:var(--fw-bold) var(--fs-3xl)/1 var(--display);text-transform:uppercase;color:#fff}
-#view-home .spotSide small{font:var(--fw-semibold) var(--fs-xs)/1.2 var(--mono);color:var(--muted)}
+#view-home .spotPair i{font:var(--fw-bold) var(--fs-3xs)/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#7b8798}
 #view-home .spotChance{display:grid;gap:10px}
 #view-home .spotChance>span{display:flex;justify-content:space-between;align-items:baseline;font:var(--fw-bold) var(--fs-base)/1 var(--mono);color:#e7edf4}
 #view-home .spotChance .spotWin{color:var(--win)}
@@ -4401,8 +4396,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   #view-home .spotSeed small{font-size:var(--fs-3xs)}
   #view-home .spotRest{gap:6px}
   #view-home .spotRest .spotLogo{width:28px;height:28px}
-  #view-home .spotSide .spotLogo{width:72px;height:72px}
-  #view-home .spotSide b{font-size:var(--fs-2xl)}
   #view-home .spotThumbs{grid-template-columns:1fr 1fr}
   #view-home .spotThumb{padding:12px;gap:10px}
   #view-home .spotThumb .spotPair{display:none}
@@ -4465,6 +4458,18 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   #view-home .spotBigArt .spotPair{gap:14px}
   #view-home .spotHero,#view-home .spotSlide{min-height:460px}
 }
+/* Game slides: a poster in both teams' colours (owner, 2026-12-22). Small
+   screens shrink the drawing, so its small line grows to stay readable. */
+#view-home .spotPanel.spotClash{max-width:690px;padding:0;gap:0;display:block;overflow:hidden;border:0;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.spotClash svg{display:block;width:100%;height:auto}
+.spotClash text{font-family:var(--display);font-weight:800;text-transform:uppercase}
+.spotClash .spotEcho{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:2}
+.spotClash .spotEcho.far{stroke-opacity:.22}
+.spotClash .spotShade{fill:#05070b;fill-opacity:.45}
+.spotClash .spotClashSub{font-family:var(--mono);font-weight:600;font-size:15px;text-transform:none;fill:#fff;fill-opacity:.86}
+@media(max-width:1300px){.spotClash .spotClashSub{font-size:18px}}
+@media(max-width:700px){.spotClash .spotClashSub{font-size:25px;transform:translateY(5px)}}
+@media(min-width:701px) and (max-width:960px){#view-home .spotPanel.spotClash{max-width:none}}
 /* No. 1 seeds panel: as large as the game slides' panel beside it (owner,
    2026-12-22: "looks too small"). Phones keep their own sizes above. */
 @media(min-width:701px){
