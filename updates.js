@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224Q",
+  "tag": "Fix",
+  "title": "Home's top games keep moving",
+  "items": [
+   "The games at the top of Home now switch every 10 seconds. They no longer freeze when the mouse rests on the banner, and they start moving again 20 seconds after you pick one."
+  ]
+ },
+ {
   "date": "Build 1224P",
   "tag": "Improved",
   "title": "Bigger No. 1 seeds on Home",

@@ -1407,21 +1407,22 @@ function spotlightShow(k,byHand){
   SPOT_SLIDE=((k%slides.length)+slides.length)%slides.length;
   spot.querySelector('.spotSlide').innerHTML=spotlightSlideHTML(slides[SPOT_SLIDE],SPOT_SLIDE,slides.length);
   spot.querySelectorAll('.spotThumb').forEach((b,j)=>b.setAttribute('aria-selected',String(j===SPOT_SLIDE)));
-  if(byHand){spot.dataset.held='1';clearInterval(SPOT_TIMER)}
+  if(byHand)spot.dataset.held=String(Date.now()+20000);
 }
 function spotlightHydrate(host){
   clearInterval(SPOT_TIMER);
   if(SPOT_FEED===undefined){spotlightFeed().then(()=>{if(host.isConnected&&VIEW==='home')renderHome()});return}
   const spot=host.querySelector('.spot');if(!spot||spot.classList.contains('spotWaiting'))return;
   // Steps on its own only for visitors who have not asked for reduced motion,
-  // pauses while pointed at or focused, and stops for good once a thumbnail
-  // is chosen by hand.
+  // every ten seconds. It waits while a button in it is pointed at or reached
+  // by keyboard, and twenty seconds after a thumbnail is chosen by hand. A mouse
+  // merely resting on the banner no longer freezes it (owner, 2026-12-22).
   if(prefersReducedMotion())return;
   SPOT_TIMER=setInterval(()=>{
     if(!spot.isConnected||VIEW!=='home'||document.hidden){if(!spot.isConnected)clearInterval(SPOT_TIMER);return}
-    if(spot.dataset.held||spot.matches(':hover')||spot.contains(document.activeElement))return;
+    if(Date.now()<Number(spot.dataset.held||0)||spot.querySelector('button:hover,button:focus-visible'))return;
     spotlightShow(SPOT_SLIDE+1,false);
-  },8000);
+  },10000);
 }
 function renderHome(){
   const host=$('#view-home'),active=(DATA.matches||[]).filter(isVisibleUpcoming).sort(favoriteFixtureSort);
