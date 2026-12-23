@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZQ",
+  "tag": "New",
+  "title": "The Lounge comes alive",
+  "items": [
+   "You can talk to Dot, the waitress, and order from her. Dot and the bartenders have 18 new everyday conversations that follow your answers and bring them up again later. Your answers stay on your device.",
+   "Skating, shooting hoops, throwing, eating, drinking, pouring, cooking, talking and more each have their own movement, and people ease into their seats.",
+   "The SWAC lounge is rebuilt around the marching band, with a parade out front, drum tables and a giant bass drum.",
+   "Streets are less crowded, and people outside use small emotes instead of speech bubbles."
+  ]
+ },
+ {
   "date": "Build 1224ZP",
   "tag": "Fix",
   "title": "Clearer In Play headings",

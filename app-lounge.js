@@ -59,7 +59,7 @@ const LEAGUES={
  'MAAC':['#004fa3','#e03a3e','Metro','Metro Conference','Metro Atlantic Athletic Conference'],'MEAC':['#342a7a','#fdbf57','Mid-Eastern Athletic Conference'],
  'MVC':['#003976','#c8102e','Missouri Valley Conference'],'NEC':['#006ba3','#ffffff','Northeast Conference'],'OVC':['#9c243f','#d0a675','Ohio Valley Conference'],
  'PATRIOT':['#15366f','#ed192d','Patriot League'],'SOCON':['#001489','#da291c','Southern Conference'],'SOUTHLAND':['#000000','#c2a553','Southland Conference'],
- 'SUMMIT':['#003494','#7e868c','Summit League'],'SWAC':[null,null,'Southwestern Athletic Conference'],'UAC':['#001f5f','#e40032','United Athletic Conference'],'WCC':['#24cad2','#000000','West Coast Conference']};
+ 'SUMMIT':['#003494','#7e868c','Summit League'],'SWAC':['#8c2434','#f0b63c','Southwestern Athletic Conference'],'UAC':['#001f5f','#e40032','United Athletic Conference'],'WCC':['#24cad2','#000000','West Coast Conference']};
 const LEAGUE_OF=new Map();for(const [k,v] of Object.entries(LEAGUES))[k,...v.slice(2)].forEach(n=>LEAGUE_OF.set(n.toLowerCase(),k));
 const rgbOf=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const bright=c=>{const[r,g,b]=rgbOf(c);return(.3*r+.59*g+.11*b)/255},tone=c=>{const v=rgbOf(c);return Math.max(...v)-Math.min(...v)};
@@ -180,7 +180,7 @@ const INSIDE={
  'SOCON':room_("logs","log","plank","bench","settle","braid","amber"),
  'SOUTHLAND':room_("tin","tin","news","crate","settle","serape","teal"),
  'SUMMIT':room_("pine","log","slab","bench","booth","plaid","blue"),
- 'SWAC':room_("paint","chrome","cloth","chair","booth","dance","gold"),
+ 'SWAC':room_("paint","chrome","drum","stool","booth","dance","gold"),
  'UAC':room_("adobe","tin","barrel","keg","settle","hide","amber"),
  'WCC':room_("bamboo","tile","mosaic","rattan","rattan","round","teal")};
 const inside=()=>INSIDE[ROOM.name]||INSIDE[''],extras=()=>EXTRAS[ROOM.name]||EXTRAS[''];
@@ -239,7 +239,7 @@ const FLOORS={
  'OVC':['R',[['tall',2.4,6.8],['tall',9.9,5.6],['ledge',15.2,4.8],['rail',7.1,11.2]],[3.9,0.3,1],[4.4,10.6]],
  'SOCON':['L',[['long',8.6,1.2],['spine',4.4,4.6],['long',8,6.2],['long',11.7,6.2]],[12.4,0.3,1],[5,10.6]],
  'SUMMIT':['L',[['long',8.7,1.2],['long',12.7,1.2],['feast',5.9,6.2],['rail',6.6,11.2]],[0.3,5.9,0],[3.2,10.7]],
- 'SWAC':['L',[['long',8.6,1.2],['tall',4.8,5.7],['tall',9.2,5.7],['ledge',15.2,4.8]],[12.4,0.3,1],[5,10.6]]
+ 'SWAC':['L',[['card',9.4,1.2],['card',5,5.7],['card',9.7,6.6],['ledge',15.2,4.8]],[12.4,0.3,1],[4.9,10.5]]
 };
 // Beside the flags, the screens and the leaders board, a room only has what suits
 // it: one big thing that no other room has, then a keepsake, a piece for the
@@ -251,7 +251,7 @@ const EXTRAS={
  'BIG SKY':['gondola','skis','',4.5,5.4,14],'BIG SOUTH':['race','tires','',4.5,.25],'BIG WEST':['pipe','cruiser','',4.5],'CAA':['deck','lighthouse','',4.5],'HORIZON':['pinball','hockey','',4.5],
  'IVY LEAGUE':['chess','oars','books',2.1,5.7,6.2],'MAAC':['billiards','scorer','',4,5.6,5.6],'MEAC':['dj','drums','',4.5],'MVC':['trains','luggage','',4,5.3,6.2],'NEC':['skee','papers','books',2.1],
  'OVC':['records','guitars','barrels',2.1,5.7,6.4],'PATRIOT':['shuffle','snare','',4.5,.25],'SOCON':['falls','banjo','',4.5],'SOUTHLAND':['parade','lockers','',4.5,4.9,13.8],'SUMMIT':['zam','stones','',4,4.9,13.8],
- 'SWAC':['risers','megaphone','',4.5],'UAC':['pumps','wagon','',4.5,.25],'WCC':['van','boards','',4,4.9,13.8]};
+ 'SWAC':['risers','bassdrum','',4.5],'UAC':['pumps','wagon','',4.5,.25],'WCC':['van','boards','',4,4.9,13.8]};
 const SIZE={porch:[1.9,3.8],sled:[1.9,3.4],bull:[2,2.4],climb:[1.6,3.8],stage:[1.9,3.8],mine:[1.95,3.7],airboat:[1.8,3.7],lanes:[1.95,4.5],shoes:[1.9,3.8],ring:[2,2.7],sleigh:[1.9,3.4],tank:[.9,3.8],gondola:[1.5,2.4],race:[1.9,3.9],pipe:[1.9,3.9],
  deck:[1.9,3.8],pinball:[1.4,3.7],chess:[1.95,2.6],billiards:[1.35,2.6],dj:[1.6,3.6],trains:[1.9,3.6],skee:[1.9,3.7],records:[1.4,2.6],shuffle:[1.35,3.8],falls:[1.9,3.8],parade:[1.8,3.9],zam:[1.85,3.7],risers:[1.95,3.8],pumps:[1.75,3.7],van:[1.8,3.9]};
 // Where those things stand: [name, x, y, w, d] for each.
@@ -389,7 +389,7 @@ const TOWNS={
  'BIG SKY':['woods','dirt','creek'],'BIG SOUTH':['homes','market','park'],'BIG WEST':['main','boardwalk','court'],'CAA':['harbor','quay','plaza'],'HORIZON':['main','quay','rail'],
  'IVY LEAGUE':['square','quad','tram'],'MAAC':['el','quay','market'],'MEAC':['square','plaza','road'],'MVC':['main','plaza','rail'],'NEC':['homes','rink','tram'],
  'OVC':['stadium','quay','road'],'PATRIOT':['square','park','market'],'SOCON':['woods','creek','dirt'],'SOUTHLAND':['harbor','quay','market'],'SUMMIT':['woods','rink','dirt'],
- 'SWAC':['stadium','gridiron','tailgate'],'UAC':['main','desert','rail'],'WCC':['homes','beach','court']};
+ 'SWAC':['main','parade','tailgate'],'UAC':['main','desert','rail'],'WCC':['homes','beach','court']};
 // A canopy on four posts, a parasol, a fountain, a low wall lamp and a rail car.
 const canopy=(g,x,y,w,d,h,c)=>{const z=GZ+h,X=x+w,Y=y+d,t=iso(x+w/2,y+d/2,z+15);[[x,y],[X,y],[x,Y],[X,Y]].forEach(([a,b])=>rod(g,[a,b,GZ],[a,b,z],1.8,"#c9ced6"));poly(g,[iso(x,y,z),iso(X,y,z),t],mix(c,-.3));poly(g,[iso(x,y,z),iso(x,Y,z),t],mix(c,-.2));poly(g,[iso(x,Y,z),iso(X,Y,z),t],mix(c,.12));poly(g,[iso(X,Y,z),iso(X,y,z),t],mix(c,-.18));for(let i=0;i<4;i+=2)poly(g,[iso(x+w*i/4,Y,z),iso(x+w*(i+1)/4,Y,z),t],nt("#efe6d2",.1))};
 const parasol=(g,x,y,c)=>{const[a,b]=iso(x,y,GZ);g.fillStyle="#0003";g.beginPath();g.ellipse(a,b,17,7,0,0,7);g.fill();limb(g,a,b,a,b-34,2,"#e7edf4");for(let i=0;i<6;i++){g.fillStyle=i%2?nt("#f4f1e6",.08):c;g.beginPath();g.moveTo(a,b-43);g.lineTo(a-21+i*7,b-29+Math.sin((i+.0)/6*Math.PI)*5);g.lineTo(a-14+i*7,b-29+Math.sin((i+1)/6*Math.PI)*5);g.fill()}};
@@ -399,6 +399,11 @@ const railCar=(g,x,y,w,d,h,c,win,z=GZ+5)=>{ob(g,x,y,w,d,z,h,c);const X=x+w,Y=y+d
 const lawnRow=(g,x,y,k)=>{const[a,b]=iso(x,y,GZ);g.fillStyle=mix(k,-.15);g.beginPath();g.ellipse(a,b-4,9,6,0,0,7);g.fill();g.fillStyle=mix(k,.12);g.beginPath();g.ellipse(a-2,b-7,6,4,0,0,7);g.fill()};
 /* the front and the right side. u runs along the wall and t away from it */
 const EDGES={
+ parade(e){const{s}=e;s(-40,1.7,50,5,e.road);for(let i=-30;i<40;i++)s(i,5,i+.06,6.6,e.joint);s(-40,5,50,6.6,nt("#a9a39a"));for(let i=-14;i<22;i++)s(i,5,i+.06,6.6,e.joint);[1.95,4.7].forEach(t=>s(-40,t,50,t+.08,nt("#f0ece2",.15)));for(let i=-30;i<40;i+=1.6)s(i,3.3,i+.8,3.42,nt("#e8d9a0",.2));
+  const C=[ROOM.key,ROOM.glow,"#f4f6ee","#7b3f98"];for(let i=0;i<150;i++){const u=-13+(i*4.73)%30,t=1.85+(i*1.37)%3;s(u,t,u+.13,t+.1,nt(C[i%4],.05))}
+  // team-coloured banners on poles along the far side
+  for(let u=-9,i=0;u<17;u+=2.9,i++)e.put(u,5.5,()=>{const[x,y]=e.at(u,5.5),p=iso(x,y,GZ);limb(T_,p[0],p[1],p[0],p[1]-66,3,"#2a2e37");T_.fillStyle="#e0b13a";T_.beginPath();T_.arc(p[0],p[1]-68,3.4,0,7);T_.fill();const c=nt(C[i%2],.06);poly(T_,[[p[0]+2,p[1]-62],[p[0]+20,p[1]-53],[p[0]+20,p[1]-20],[p[0]+11,p[1]-31],[p[0]+2,p[1]-29]],c);poly(T_,[[p[0]+6,p[1]-52],[p[0]+16,p[1]-47],[p[0]+16,p[1]-43],[p[0]+6,p[1]-48]],nt(C[(i+1)%2],.06))});
+  [[3.2,6],[7.6,5.9]].forEach(([u,t],i)=>e.put(u,t,()=>local(...e.at(u,t),nt(i?"#f0b63c":"#7b3f98",.08))));[-7,-2,3,8,13].forEach((u,i)=>e.tree(u,8+i%2,i));[-5,1,6].forEach(u=>e.lamp(u,6.4))},
  road(e){const{s,L}=e;s(-40,1.7,50,5,e.road);for(let i=-30;i<40;i++)[[1.7,1.76],[5,5.06]].forEach(([a])=>s(i,a===1.7?0:5,i+.06,a===1.7?1.7:6.6,e.joint));for(let i=-30;i<40;i+=1.6)if(i<e.cross-1||i>e.cross+1.7)s(i,3.28,i+.8,3.42,nt("#e8d9a0",.2));for(let i=0;i<6;i++)s(e.cross,1.9+i*.52,e.cross+1.6,2.16+i*.52,nt("#f0ece2",.15));
   const c=e.front?["#c8322f","#e6a21f","#e7edf4"]:["#335ea8","#2f7d4a"];(e.front?[3.4,8.2,-3.6]:[-1.2,5.2]).forEach((u,i)=>e.put(u+1,4,()=>car(T_,...e.at(u,3.6),e.front,nt(c[i],.2))));[-3.8,2.8,9.8].forEach(u=>e.lamp(u,5.6));[-6,-2.6,.8,4.8,8.2,11.8].forEach((u,i)=>e.tree(u,7.6+i%2,i))},
  dirt(e){const{s}=e,c=nt(e.L.snow?"#a99c8c":"#a8845c",.22);s(-40,1.9,50,4.9,c);[2.5,3.9].forEach(t=>s(-40,t,50,t+.34,mix(c,-.2)));for(let i=0;i<40;i++)s(-14+(i*1.7)%34,2+(i*.83)%2.7,-13.8+(i*1.7)%34,2.15+(i*.83)%2.7,mix(c,i%2?.16:-.14));e.fence(-12,18,5.5);
@@ -425,7 +430,7 @@ const EDGES={
  court(e){const{s}=e,c=nt("#3f6f9a",.24),k=nt("#b8643c",.2),w=nt("#f4f6ee",.08);s(-40,1.7,50,60,nt(mix(e.L.ground[0],.03)));s(-6,2.2,10.6,9.4,nt("#59627a",.3));s(-5.4,2.6,10,9,c);[[-5.4,-2.4],[7,10]].forEach(([a,b])=>s(a,4.5,b,7.1,k));const l=(a,b,d,f)=>s(a,b,d,f,w);l(-5.4,2.6,10,2.7);l(-5.4,8.9,10,9);l(-5.4,2.6,-5.3,9);l(9.9,2.6,10,9);l(2.25,2.6,2.35,9);[[-2.45,-2.35],[6.95,7.05]].forEach(([a,b])=>l(a,4.5,b,7.1));const o=iso(...e.at(2.3,5.8),GZ);T_.strokeStyle=w;T_.lineWidth=2;T_.beginPath();T_.ellipse(o[0],o[1],32,16,0,0,7);T_.stroke();
   [[-5.9,1],[10.5,-1]].forEach(([u,k])=>e.put(u,5.8,()=>{const a=e.at(u,5.8),b=e.at(u+k*1.1,5.8);rod(T_,[...a,GZ],[...a,GZ+56],4,"#59627a");rod(T_,[...a,GZ+54],[...b,GZ+54],3,"#59627a");const m=e.at(u+k*1.1,5.2),n=e.at(u+k*1.1,6.4);poly(T_,[iso(...m,GZ+70),iso(...n,GZ+70),iso(...n,GZ+46),iso(...m,GZ+46)],nt("#f4f6ee",.06));disc(T_,...e.at(u+k*1.4,5.8),GZ+48,7,"#ff7a2e",.4)}));[[.4,4.6,"#c8322f"],[4.4,6.6,"#f0bd3e"],[-3.4,6.4,"#e7edf4"],[7.4,4.4,"#c8322f"]].forEach(([u,t,c],i)=>e.put(u,t,()=>local(...e.at(u,t),nt(c,.06))));[-8.6,12.4].forEach((u,i)=>{e.tree(u,3,i);e.tree(u,8,i+1)});[-6.8,11.4].forEach(u=>e.lamp(u,2.6))},
  gridiron(e){const{s,L}=e,w=nt("#f4f6ee",.12);s(-40,1.7,50,60,nt(mix(L.ground[0],.02)));for(let i=0;i<10;i++)s(-9+i*2.2,2.3,-6.8+i*2.2,10,nt(i%2?"#3f8a4c":"#479556",.2));[[-9,-6.8],[10.8,13]].forEach(([a,b])=>s(a,2.3,b,10,nt(ROOM.key,.1)));for(let i=0;i<9;i++)s(-6.84+i*2.2,2.3,-6.74+i*2.2,10,w);s(-9,2.3,13,2.42,w);s(-9,9.9,13,10,w);for(let u=-6.6;u<10.8;u+=.44)[4.6,7.6].forEach(t=>s(u,t,u+.07,t+.24,w));
-  [-9.2,13.2].forEach(u=>e.put(u,6.2,()=>{const c="#f0c93e",a=e.at(u,6.15),m=e.at(u,4.9),n=e.at(u,7.4);rod(T_,[...a,GZ],[...a,GZ+22],4,c);rod(T_,[...m,GZ+22],[...n,GZ+22],3,c);[m,n].forEach(q=>rod(T_,[...q,GZ+22],[...q,GZ+66],3,c))}));[[-3,4],[-2.4,5.2],[-3,6.4],[-1,4.4],[-1,5.8],[2,5],[5,7.6]].forEach(([u,t],i)=>e.put(u,t,()=>local(...e.at(u,t),nt(i<3?"#e7edf4":ROOM.glow,.08),nt(i<3?"#c8322f":ROOM.key,.06))));[-10.6,1.8,14.4].forEach(u=>e.lamp(u,2))},
+  [-9.2,13.2].forEach(u=>e.put(u,6.2,()=>{const c="#f0c93e",a=e.at(u,6.15),m=e.at(u,4.9),n=e.at(u,7.4);rod(T_,[...a,GZ],[...a,GZ+22],4,c);rod(T_,[...m,GZ+22],[...n,GZ+22],3,c);[m,n].forEach(q=>rod(T_,[...q,GZ+22],[...q,GZ+66],3,c))}));[[5,5.4],[8.2,3.6]].forEach(([u,t],i)=>e.put(u,t,()=>local(...e.at(u,t),nt(i%2?"#e7edf4":ROOM.glow,.08),nt(i%2?"#c8322f":ROOM.key,.06))));[-10.6,1.8,14.4].forEach(u=>e.lamp(u,2))},
  rink(e){const{s}=e;s(-40,1.7,50,60,nt("#dbe6f1",.24));s(-6.6,2.3,11.2,9,nt("#f4f8fc",.12));s(-6.3,2.6,10.9,8.7,nt("#b4d8ec",.2));for(let i=0;i<22;i++){const u=-6+(i*3.1)%15.6,t=2.9+(i*1.7)%5.4;s(u,t,u+1.1,t+.06,nt("#eef7fc",.1))}s(2.2,2.6,2.36,8.7,nt("#c8322f",.12));[-2.6,7].forEach(u=>s(u,2.6,u+.14,8.7,nt("#335ea8",.12)));const o=iso(...e.at(2.3,5.6),GZ);T_.strokeStyle=nt("#c8322f",.12);T_.lineWidth=2;T_.beginPath();T_.ellipse(o[0],o[1],30,15,0,0,7);T_.stroke();
   [[-5.8,1],[10.2,-1]].forEach(([u])=>e.put(u,5.8,()=>{const[x,y,w,d]=e.box(u,5.1,.6,1.2);[[0,0],[w,d],[0,d],[w,0]].forEach(([a,b])=>rod(T_,[x+a,y+b,GZ],[x+a,y+b,GZ+15],2.4,"#c8322f"));rod(T_,[x,y+d,GZ+15],[x+w,y+d,GZ+15],2.4,"#c8322f");rod(T_,[x+w,y,GZ+15],[x+w,y+d,GZ+15],2.4,"#c8322f")}));["#c8322f","#335ea8","#2f7d4a","#e6a21f","#e65c7a","#24808a"].forEach((c,i)=>{const u=-4.4+i*2.6,t=3.4+(i*1.9)%4.6;e.put(u,t,()=>local(...e.at(u,t),nt(c,.08),nt(i%2?"#f4f6ee":c,.1)))});[-8,.6,9.4].forEach(u=>e.lamp(u,2));[-9,-5,0,5,9.6,13].forEach((u,i)=>e.tree(u,10+(i%2),i))},
  creek(e){const{s,L}=e,c=L.snow?"#8fbcd2":"#3f8fa8";s(-40,1.7,50,60,nt(mix(L.ground[0],.02)));for(let i=-16;i<22;i+=.5){const t=4.6+Math.sin(i*.45)*1.1;s(i,t-.25,i+.52,t+2.25,nt("#8a8578",.24));s(i,t,i+.52,t+2,nt(c,.22));if(i%2===0)s(i,t+.6+(i%3)*.2,i+.7,t+.7+(i%3)*.2,nt("#e4f3f8",.2))}[[-7.6,4],[-3.4,6.6],[-1.2,3.6],[6.4,6.9],[8,4.2],[12,6.6]].forEach(([u,t],i)=>e.put(u,t,()=>{const[a,b]=iso(...e.at(u,t),GZ),k=nt(i%2?"#8a8f9a":"#767b86",.16);T_.fillStyle=k;T_.beginPath();T_.ellipse(a,b-4,13+i%3*3,9,0,0,7);T_.fill();T_.fillStyle=mix(k,.2);T_.beginPath();T_.ellipse(a-3,b-8,8,4,0,0,7);T_.fill()}));
@@ -503,85 +508,41 @@ function town(g,mid,fore){T_=g;LOCALS=[];const L=land(),[behind,ahead,beside]=TO
  if(beside==="road"&&(behind==="main"||behind==="el"))for(let i=0;i<6;i++)slab(RW+1.9+i*.52,-3.1,RW+2.16+i*.52,-1.7,nt("#f0ece2",.15));
  const tiers=[g,mid,fore];it.sort((a,b)=>a[0]-b[0]).forEach(i=>{T_=tiers[i[2]];i[1]()});T_=g;
  tiers.forEach((q,i)=>{q.save();if(i)q.globalCompositeOperation="source-atop";q.fillStyle="#0b123030";q.fillRect(-MX-4,-MY-4,W+2*MX+8,H+2*MY+8);q.restore()})}
-/* What people say outside. They are scenery: one bubble at a time, in a cooler
-   colour than fan chat, and only ever small talk. */
-const BEAT=4400,TALK=[
- ["You coming in or just reading the sign?","I'm waiting on my brother.","So we've got an hour."],
- ["Who picked this place?","You did.","Well, I've got great taste."],
- ["I'm not nervous.","You're wearing two jerseys.","It's cold out."],
- ["My voice is gone already.","It's not even halftime.","I peaked in warmups."],
- ["We're sitting in the lucky booth.","We lost there last week.","It's due."],
- ["Did you bring the good hat?","I brought the winning hat.","That's the same hat."],
- ["Dad says he's five minutes out.","He said that at noon.","He's parking."],
- ["Tell me you didn't record it.","I didn't look at the score.","You're smiling."],
- ["One more lap, then wings.","You said that last lap.","And I meant it."],
- ["I called that play.","You call every play.","Then I'm never wrong."],
- ["Is that a new jersey?","It's from 1998.","So it's vintage."],
- ["I'll only stay for one quarter.","You say that every week.","Four times, usually."],
- ["Where's everybody sitting?","By the big screen.","So, standing."],
- ["You washed the lucky socks?","My roommate did.","We're doomed."],
- ["Do you even like this team?","I like the bus rides.","Fair enough."],
- ["What's the band playing?","Same song.","It's a good song."],
- ["I told my boss I was sick.","Your boss is inside.","Then we're both sick."],
- ["Rank the snacks.","Wings, nachos, everything else.","Pretzels heard that."],
- ["Overtime or a clean win?","Clean win.","You're no fun at all."],
- ["My kid wants to play point guard.","How tall?","He's four."],
- ["I drew up a play on a napkin.","Did it work?","I wiped my hands on it."],
- ["Who's the best you ever saw live?","My cousin, eighth grade.","Be serious.","I am."],
- ["Zone or man?","Whichever one stops them.","Spoken like a coach."],
- ["We should've left at halftime.","We're not inside yet.","Exactly."],
- ["You know the fight song?","The loud parts.","Those are the good parts."],
- ["Did you see that ending last night?","I fell asleep.","I'm not telling you."],
- ["How many screens in there?","Enough.","There's no such number."],
- ["Go for two or kick it?","Go for two.","That's why you're not the coach."],
- ["My phone's at three percent.","So watch the TV.","What a concept."],
- ["Save me a seat?","I saved you a coaster.","I'll take it."],
- ["You're walking fast.","Tipoff's soon.","Tipoff's always soon."],
- ["Grandpa still keeps score by hand.","Is he ever off?","The scoreboard is."],
- ["Are we early?","We're never early.","Then the clock's wrong."],
- ["I'm done with this team.","See you Saturday?","Obviously."],
- ["Foul or no foul?","Depends who did it.","There it is."],
- ["What'd the ref say?","Nothing I can repeat.","So, a good call."],
- ["I can't watch the free throws.","So look at the floor.","I know that floor very well."],
- ["I'm wearing neutral colors.","You're wearing a mascot head.","A neutral one."],
- ["Split a basket of fries?","Split means half.","We'll see."],
- ["Punting is a skill.","Nobody said it wasn't.","You sighed."],
- ["You're loud for a Tuesday.","There's a game on.","There's always a game on.","Exactly."],
- ["Remember when we stormed the field?","I lost a shoe.","I found a shoe!"],
- ["My bracket's in pen this year.","Bold.","I couldn't find a pencil."],
- ["Home or road uniforms?","Home. Always.","The road ones look faster."],
- ["How's the new coach?","He claps a lot.","Good clapping?","Great clapping."],
- ["We drove six hours for this.","To see the game?","To see it with you lot."],
- ["Hold my jacket.","Why?","I'm about to do the wave.","Alone?"],
- ["I learned the rules this week.","All of them?","Except targeting.","Same."],
- ["Did you eat?","I had a pretzel.","That's an accessory."],
- ["You always pick the underdog.","They always need me."],
- ["Rivalry week's my favorite holiday.","It isn't a holiday.","I took the day off."],
- ["What time's kickoff?","Whenever the TV says.","So, eight minutes after that."],
- ["Bartender knows my order.","You order water.","He knows it, though."],
- ["Can I borrow a scarf?","In whose colors?","Never mind."]];
-const HERE={
- road:[["Wait for the light.","There's no light.","Then wait for the car."],["Parking took longer than the first half.","Where'd you end up?","Basically the next town."],["That car's lapped us twice.","He's looking for parking.","Send him our best."]],
- dirt:[["That truck's older than me.","Runs better, too.","Hey."],["Mind the puddle.","What puddle?","That one."],["Long walk from the farm?","Shorter when they win."]],
- rail:[["You can set your watch by that train.","It's late.","So is my watch."],["Night train's loaded.","With what?","Visiting fans, I hope."],["Did you feel that rumble?","Train or crowd?","Give it a second."]],
- tram:[["We could've taken the tram.","We'd have missed the walk.","We'd have missed the rain."],["Which stop's the arena?","Follow the jerseys.","Works every time."],["I missed two trams.","Talking?","Talking."]],
- quay:[["Catch anything today?","A cold.","Better than last week."],["Is that your boat?","I wish.","Wave like it is."],["The fog's rolling in.","Good. Hides my face.","You wore the other team's hat?"]],
- beach:[["Beach first, game second.","The game's on now.","Fine. Sandy booth it is."],["There's sand in my shoes.","There's sand in your fries.","Crunchy."],["Sunset or second half?","Both have a big finish."]],
- boardwalk:[["Fries or funnel cake?","It's a long season.","Both, then."],["I won a stuffed bear.","How many tries?","We don't talk about it."],["That gull took my lunch.","Good hands.","Better than our receivers."]],
- plaza:[["Did you make a wish in that fountain?","Fourth and short. Every time.","That was my quarter."],["Meet you at the fountain.","I'm at the fountain.","The other side of it."],["Pigeons love game day.","Pigeons love popcorn."]],
- park:[["The ducks look calm.","The ducks don't have a team.","Lucky ducks."],["Nice night for a loop.","You brought a football.","A loop with a football."],["That squirrel's got hands.","Sign him up."]],
- quad:[["I had a class in that building.","Did you go?","I had a class in that building."],["Finals are over.","How'd it go?","They're over."],["Students get in first.","I'm a student.","Of the game?"]],
- market:[["Six apples and a foam finger.","That's not on the list.","It's on my list."],["Peaches or peppers?","What goes with nachos?","Peppers."],["He gave me a discount.","For what?","Right jersey."]],
- tailgate:[["Whose tent is this?","No idea. Great chili, though.","Act like you belong."],["Pass me the foil.","What's in it?","Doesn't matter. It's warm."],["You've been here since dawn?","Since yesterday.","Respect."]],
- court:[["Winner gets the couch.","You've never won.","I've never sat down, either."],["Call your own fouls.","Then I never foul.","That's the problem."],["First to eleven.","Win by two?","Win by dinner."]],
- gridiron:[["I could still play.","You pulled something waving.","I waved hard."],["Those lines are fresh.","Smells like Saturday.","It's just paint.","Same thing."],["Who's the kid at quarterback?","No idea. Big arm.","Tiny helmet."]],
- rink:[["Can you skate?","I can fall in a direction.","That counts."],["Bring gloves?","I brought one glove.","We'll take turns."],["Ice looks fast tonight.","So will my fall."]],
- creek:[["Hear that? Just the creek.","And your phone.","It's a score. It's allowed."],["Skip a stone?","Mine just sink.","Put some spin on it."],["Water's high this week.","So are hopes."]],
- desert:[["It cools off at night.","It's still ninety.","Cooler than ninety-one."],["Hear the coyotes?","They heard the score.","They sound upset."],["Big sky tonight.","Good night for a long pass."]]};
-const ALONE={beach:["Water's perfect.","Tide's coming in!"],boardwalk:["Smells like fries out here."],plaza:["Best seat in town.","I'll take the shade."],park:["Don't feed them all of it.","What a night for a walk."],quad:["I'm late for something.","This statue's seen some seasons."],
- market:["Fresh today!","Two for one!","Try the peaches."],tailgate:["Good toss!","Chili's ready!","Who's got the tongs?"],court:["Next!","Ball!","And one!","That's off you."],gridiron:["Go long!","Hut!","I'm open!","Again. From the top."],rink:["Coming through!","Whoa, whoa, whoa!","On your left!"]};
-function smallTalk(S){const near=[...(HERE[S.ahead]||[]),...(HERE[S.beside]||[])];if(GAME)near.push(["Who's on in there?",`${school(GAME.away)} and ${school(GAME.home)}.`,"Save me a stool."],["You here for the game?",`${school(GAME.home)}, all day.`,"Bold thing to say out loud."],[`${school(GAME.away)} travels well.`,"They brought a tuba.","I heard the tuba."]);const l=(S.chats=(S.chats??S.seed)+1)%2?near:TALK;const b=l.length?l:TALK;return b[(S.chats>>1)%b.length]}
-function murmur(S,p,text,now){if(S.talker)S.talker.say=null;p.out=1;p.say={text,t:now};S.talker=p}
+/* People outside talk in little pictures. They are scenery, so it stays small:
+   one emote at a time, never a word. */
+const BEAT=1900,TALK=[["dots","laugh"],["question","dots","bulb"],["note","note","heart"],["laugh","laugh"],["burger","heart"],["question","burger","laugh"],["wow","dots","laugh"],["heart","blush"],["zzz","coffee"],["coffee","heart"],["sad","heart","blush"],["bulb","wow"],["paw","heart"],["question","note","laugh"],["moon","zzz"],["dots","question","dots","laugh"]];
+const HERE={parade:["note","wow"],road:["car","wow"],dirt:["car","dots"],rail:["train","wow"],tram:["train","coffee"],quay:["fish","laugh"],beach:["wave","heart"],boardwalk:["wave","burger"],plaza:["coffee","heart"],park:["paw","heart"],quad:["bulb","zzz"],market:["burger","heart"],tailgate:["football","burger"],court:["ball","wow"],gridiron:["football","wow"],rink:["snow","laugh"],creek:["fish","dots"],desert:["moon","wow"]};
+const ALONE={parade:["note","wow","heart"],beach:["wave","heart"],boardwalk:["burger","note"],plaza:["coffee","note"],park:["paw","note"],quad:["dots","bulb"],market:["burger","heart"],tailgate:["football","burger","laugh"],court:["ball","wow"],gridiron:["football","wow"],rink:["snow","wow","laugh"]};
+function smallTalk(S){const near=[HERE[S.ahead],HERE[S.beside]].filter(Boolean),b=(S.chats=(S.chats??S.seed)+1)%2&&near.length?near:TALK;return b[(S.chats>>1)%b.length]}
+function murmur(S,p,mote,now){S.talker=p;S.mote={k:mote,t:now}}
+const MOTE={
+ face(g,c="#ffcf4a"){E(g,0,0,6.4,6.4,"#7a4a12");E(g,0,0,5.5,5.5,c)},
+ eyes(g){E(g,-2,-1.2,.9,1.3,"#2a1a10");E(g,2,-1.2,.9,1.3,"#2a1a10")},
+ line(g,d,c="#2a1a10",w=1.2){g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin="round";g.stroke(new Path2D(d))},
+ fill(g,d,c){g.fillStyle=c;g.fill(new Path2D(d))},
+ laugh(g){MOTE.face(g);MOTE.line(g,"M-3.4 -1L-2.2 -2.2L-1 -1M1 -1L2.2 -2.2L3.4 -1");MOTE.fill(g,"M-3 .8H3C2.8 4.6 -2.8 4.6 -3 .8Z","#7a1f1a")},
+ blush(g){MOTE.face(g);MOTE.eyes(g);E(g,-3.6,1.2,1.2,.8,"#f0866a");E(g,3.6,1.2,1.2,.8,"#f0866a");MOTE.line(g,"M-1.8 2Q0 3.6 1.8 2")},
+ wow(g){MOTE.face(g);MOTE.eyes(g);E(g,0,2.6,1.4,1.8,"#7a1f1a")},
+ sad(g){MOTE.face(g,"#8fc4f2");MOTE.eyes(g);MOTE.line(g,"M-1.8 3.4Q0 1.6 1.8 3.4")},
+ heart(g){MOTE.fill(g,"M0 5.6C-9 -.4 -5.4 -6.6 0 -2.8C5.4 -6.6 9 -.4 0 5.6Z","#e0394a");E(g,-2.6,-2.2,1.1,.8,"#ff9aa2",-.6)},
+ note(g){E(g,-2.6,3.6,2.4,1.8,"#3d5bd9",-.3);E(g,3.4,2.4,2.4,1.8,"#3d5bd9",-.3);MOTE.line(g,"M-.6 3.4V-4.4L5.4 -5.6V2.2","#3d5bd9",1.6);MOTE.fill(g,"M-.6 -5L5.4 -6.2V-3.6L-.6 -2.4Z","#3d5bd9")},
+ dots(g){[-4,0,4].forEach(x=>E(g,x,.5,1.4,1.4,"#3c4658"))},
+ question(g){MOTE.line(g,"M-2.6 -2.6C-2.6 -6.6 3 -6.4 2.8 -2.8C2.6 -.8 0 -.8 0 1.6","#2f7fc4",2.1);E(g,0,5,1.2,1.2,"#2f7fc4")},
+ bulb(g){E(g,0,-1.6,4.4,4.4,"#f2b72c");E(g,-1.4,-3,1.2,1,"#fff3c0");g.fillStyle="#7d8794";g.fillRect(-1.9,2.6,3.8,3.2)},
+ zzz(g){MOTE.line(g,"M-5 .4H-1.4L-5 4.8H-1.4","#6a5bd0",1.5);MOTE.line(g,"M.6 -5H5L.6 .2H5","#6a5bd0",1.7)},
+ coffee(g){MOTE.line(g,"M3.4 -.4C7 -1 7 3.6 3 3.4","#a8562c",1.4);MOTE.fill(g,"M-4.4 -1.6H3.6L3 5.4H-3.8Z","#c8693a");g.fillStyle="#fff3df";g.fillRect(-4.4,-2.2,8,1.5);MOTE.line(g,"M-1.8 -3.8Q-3 -5 -1.8 -6.2M1.2 -3.8Q0 -5 1.2 -6.2","#8b95a3",1)},
+ burger(g){MOTE.fill(g,"M-5.8 -.8C-5.6 -7 5.6 -7 5.8 -.8Z","#d98a3a");g.fillStyle="#4c9a3f";g.fillRect(-6.2,-.6,12.4,1.6);g.fillStyle="#6b3519";g.fillRect(-5.6,1,11.2,2);MOTE.fill(g,"M-5.6 3.2H5.6C5.4 6 -5.4 6 -5.6 3.2Z","#d98a3a");[[-2.4,-3.6],[.4,-4.4],[2.8,-3]].forEach(([x,y])=>E(g,x,y,.6,.45,"#fff0cc"))},
+ paw(g){E(g,0,2.4,3.2,2.6,"#8a5a34");[[-4.2,-.6],[-1.6,-3.4],[1.6,-3.4],[4.2,-.6]].forEach(([x,y])=>E(g,x,y,1.3,1.7,"#8a5a34"))},
+ football(g){E(g,0,0,7,4.2,"#5a2c14",-.5);E(g,0,0,6.2,3.4,"#a4552a",-.5);MOTE.line(g,"M-2.6 1.4L2.6 -1.4M-1.6 -.4L-.6 1.4M-.4 -1L.6 .8M.8 -1.7L1.8 .1","#fff",.9)},
+ ball(g){E(g,0,0,6,6,"#7a3510");E(g,0,0,5.3,5.3,"#e07a2c");MOTE.line(g,"M-5 0H5M0 -5V5M-3.6 -3.8Q-.6 0 -3.6 3.8M3.6 -3.8Q.6 0 3.6 3.8","#4a2008",.9)},
+ car(g){MOTE.fill(g,"M-6.6 3V-.2L-3.8 -.8L-2 -4H2.6L4.6 -.8L6.6 0V3Z","#d9433c");MOTE.fill(g,"M-2.4 -.9L-1.4 -3H2.2L3.2 -.9Z","#cfe6f2");[-3.6,3.6].forEach(x=>{E(g,x,3.2,1.8,1.8,"#1d2230");E(g,x,3.2,.7,.7,"#e9edf2")})},
+ train(g){rr(g,-4.6,-6,9.2,10,2,"#2f7a5a");g.fillStyle="#cfe6f2";g.fillRect(-3.2,-4.2,6.4,3.4);E(g,-2.4,1.8,.9,.9,"#ffe08a");E(g,2.4,1.8,.9,.9,"#ffe08a");MOTE.line(g,"M-3 4.4L-4.6 6.4M3 4.4L4.6 6.4","#3c4658",1.3)},
+ fish(g){MOTE.fill(g,"M2.6 0L6.8 -3.4V3.4Z","#e08a2c");E(g,-1.2,0,5,3.3,"#f2a13c");E(g,-3.8,-.8,.8,.8,"#2a1a10");MOTE.line(g,"M-1.8 -2Q-.6 0 -1.8 2","#c46f1c",1)},
+ wave(g){MOTE.fill(g,"M-6.6 5C-6 -5 2.4 -7.4 5 -2.4C2 -3.6 .4 -1.6 1.4 .6C2.6 3 5 3 6.6 2.4V5Z","#2f8fc4");MOTE.line(g,"M-5 1C-3.4 -4.4 1.6 -6 4.4 -3","#e8f6ff",1.1)},
+ snow(g){MOTE.line(g,"M0 -6V6M-5.2 -3L5.2 3M-5.2 3L5.2 -3M-1.6 -5L0 -3.4L1.6 -5M-1.6 5L0 3.4L1.6 5","#3f9bd6",1.3)},
+ moon(g){MOTE.fill(g,"M2.4 -5.8C-7.6 -6.4 -8 6 2.6 5.6C-2 3 -2.2 -3 2.4 -5.8Z","#e0a92c");E(g,4,-1.4,.9,.9,"#e0a92c")}};
+function moteBubble(g,p,m,now){const age=now-m.t;if(age>1700||!MOTE[m.k])return;const b=bodyBox(p),k=Math.max(1,.95/sc)*Math.min(1,.5+age/160),x=b.x+b.w/2,y=b.y-12*k;
+ g.save();g.translate(x,y);g.scale(k,k);g.globalAlpha=Math.min(1,(1700-age)/250);rr(g,-10.5,-10.5,21,20,7,"#12160d");poly(g,[[-3.4,8.5],[3.4,8.5],[0,13.5]],"#12160d");rr(g,-9.5,-9.5,19,18,6,"#f8f8f0");poly(g,[[-2.2,8],[2.2,8],[0,11.6]],"#f8f8f0");MOTE[m.k](g);g.restore()}
 /* ---------- life on the street ----------
    Nobody here is a real fan. They keep to the sidewalk, cross only at a crosswalk
    and wait for the car, which waits for them. */
@@ -590,6 +551,14 @@ const local=(x,y,c,hat)=>LOCALS.push({x,y,c,hat});
 const legsOf=pts=>{let n=0;return pts.slice(1).map((b,i)=>{const a=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),o={a,b,d,at:n};n+=d;return o})};
 // Where a route is after k tiles, and which way it faces there.
 function along(R,k){const l=R.find(l=>k<=l.at+l.d)||R[R.length-1],t=(k-l.at)/l.d,dx=l.b[0]-l.a[0],dy=l.b[1]-l.a[1];return{x:l.a[0]+dx*t,y:l.a[1]+dy*t,dir:Math.abs(dx)>Math.abs(dy)?dx>0?0:2:dy>0?1:3,nx:-dy/l.d,ny:dx/l.d}}
+/* How many people a town has out. ROOMY is how many tiles of sidewalk each
+   person gets beside each kind of place, so a city block is busier than a creek.
+   A street takes the middle of its two sides and divides its sidewalk by that,
+   which also means a phone, seeing less sidewalk, sees fewer people. STAY is the
+   most who hang about in one place. */
+const ROOMY={parade:16,market:8,road:9,plaza:9,boardwalk:9,tailgate:9,tram:10,court:11,quad:11,park:11,rink:11,beach:12,gridiron:12,quay:12,rail:13,dirt:15,creek:17,desert:17},STAY={rink:3};
+const headcount=(a,b,len)=>Math.max(3,Math.min(7,Math.round(len/((ROOMY[a]+ROOMY[b])/2))));
+function thin(l){const o=[];[1,0].forEach(front=>{const kind=STREET[front?'ahead':'beside'],q=l.filter(o=>(o.y>RD+1.6?1:0)===front).sort((a,b)=>front?a.x-b.x:a.y-b.y),n=Math.min(q.length,STAY[kind]||2),k=[...Array(n)].map((_,i)=>q[n>1?Math.round(i*(q.length-1)/(n-1)):0]);k.forEach((q,m)=>{q.n=m;o.push(q)})});o.thin=1;return o}
 function newStreet(){
  const[behind,ahead,beside]=TOWNS[ROOM.name]||TOWNS[''],seed=ROOM.name||'home',n=[...seed].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
  const way=(L,b)=>[[-13,RD+L],[RW+L,RD+L],[RW+L,b],[30,b]],out=()=>legsOf(way(1.3,-2.1)),back=()=>legsOf(way(.65,-2.75).reverse());
@@ -598,20 +567,23 @@ function newStreet(){
  let who=0;const one=(o={})=>{const i=who++;return{...mk(seed+' local '+i,null),cl:COAT_[(n+i*3)%8].split(' '),path:[],...o}};
  const run=one();run.look={...run.look,kit:'tank',legs:'gym',shoes:'sneakers',hat:'none',back:'none',beard:'none'};
  // who, how far apart, the route, where they start, their pace, where they stop and what for
- const groups=[
-  {in:[one(),one()],gap:.8,R:out(),k:.16,v:.8,stop:[18.5,6,'look']},
-  {in:[one()],dog:1,gap:1,R:back(),k:.6,v:.9,stop:[37,4,'dog']},
-  {in:[one(),one(),one()],gap:.85,R:out(),k:.1,v:.72,stop:[14.2,0,'chat']},
-  {in:[run],gap:1,R:back(),k:.2,v:2.3},
-  {in:[one()],gap:1,R:out(),k:.55,v:.86},
-  {in:[one(),one()],gap:.8,R:back(),k:.34,v:.7,stop:[24,0,'chat']},
-  {in:[one(),one()],gap:.8,R:ahead==='road'?legsOf(overFront):back(),k:ahead==='road'?.24:.74,v:.85,zebra:ahead==='road'?'x':'',stop:ahead==='road'?null:[41,0,'chat']},
-  {in:[one(),...(n%2?[one()]:[])],gap:.8,R:beside==='road'?legsOf(overSide):out(),k:beside==='road'?.2:.42,v:.95,zebra:beside==='road'?'y':''}];
- groups.forEach(q=>{const l=q.R[q.R.length-1];q.len=l.at+l.d;q.k=(q.k+n%17/17)%1*q.len;const z=q.zebra==='x'?q.R[1]:q.zebra==='y'?q.R[2]:null;if(z)q.z=[z.at,z.at+z.d]});
+ const party=n=>[...Array(n)].map(()=>one()),kinds=[
+  ()=>({in:party(2),gap:.8,R:out(),v:.7,stop:[14.2,0,'chat']}),
+  ()=>({in:party(1),dog:1,gap:1,R:back(),v:.9,stop:[37,4,'dog']}),
+  ()=>({in:party(1),gap:1,R:back(),v:.86}),
+  ()=>({in:party(2),gap:.8,R:out(),v:.8,stop:[18.5,6,'look']}),
+  ()=>({in:[run],gap:1,R:back(),v:2.3}),
+  ()=>({in:party(3),gap:.85,R:back(),v:.72,stop:[24,0,'chat']})],turn=n%kinds.length;
+ const groups=[],size=[2,1,1,2,1,3],total=headcount(ahead,beside,57);let left=total;const add=(q,m)=>{groups.push(q);left-=m};
+ if(ahead==='road')add({in:party(2),gap:.8,R:legsOf(overFront),v:.85,zebra:'x'},2);if(beside==='road'&&left>1)add({in:party(1),gap:.8,R:legsOf(overSide),v:.95,zebra:'y'},1);
+ for(let i=0;i<kinds.length&&left>0;i++){const k=(turn+i)%kinds.length;if(size[k]<=left)add(kinds[k](),size[k])}
+ groups.forEach((q,i)=>{const l=q.R[q.R.length-1];q.len=l.at+l.d;q.k=((i+.5)/groups.length+n%17/170)%1*q.len;const z=q.zebra==='x'?q.R[1]:q.zebra==='y'?q.R[2]:null;if(z)q.z=[z.at,z.at+z.d]});
  const lanes=[];if(ahead==='road'||ahead==='dirt')lanes.push({ax:'x',at:RD+(ahead==='road'?1.95:2.8),v:ahead==='road'?5:3.4,z:ahead==='road'?[12.6,14.2]:null,c:ahead==='road'?null:'#8a5a34'});
  if(beside==='road'&&(behind==='main'||behind==='el'))lanes.push({ax:'y',at:RW+1.95,v:4.6,z:[8.4,10]});
  lanes.forEach((l,i)=>{l.p=-16-i*14;l.s=l.v;l.n=n+i});
- return{name:ROOM.name,seed:n%90,groups,lanes,ahead,beside,t:0,locals:new Map()}}
+ // The band: a drum major out front, then brass, sousaphones and drums, two by two.
+ const band=ahead==='parade'?['major','horn','horn','sousa','sousa','snare','snare'].map((k,i)=>({...mk('band '+i,null),band:k,cl:[ROOM.key,ROOM.glow],path:[],ph:0,dir:0,row:i?(i+1>>1)*1.95+.2:0,side:i?i%2?2.5:4.1:3.3})):[];band.forEach((p,i)=>p.look={...p.look,skin:String(4+i%3),kit:'plain',legs:'track',shoes:'sneakers',hat:'none',style:'short',hair:'black',back:'none',neck:'none',eyew:'none',beard:'none'});
+ return{name:ROOM.name,seed:n%90,groups,band,at:5,lanes,ahead,beside,t:0,locals:new Map()}}
 const onZebra=(q,l)=>q.zebra===l.ax&&q.k>q.z[0]-.35&&q.k-q.gap*(q.in.length-1)<q.z[1]+.2;
 function streetMoves(S,dt,now){
  S.lanes.forEach(l=>{const nose=l.p+2.5,want=l.z&&nose<l.z[0]-.3&&nose>l.z[0]-4.5&&S.groups.some(q=>onZebra(q,l))?Math.max(0,(l.z[0]-.6-nose)*1.8):l.v;l.s+=(want-l.s)*Math.min(1,dt*(want<l.s?9:1.6));l.p+=l.s*dt;if(l.p>44){l.p=-24-(l.n*7%30);l.n++}});
@@ -620,23 +592,39 @@ function streetMoves(S,dt,now){
   if(q.till>now){q.wait=2;return}
   q.k+=q.v*dt;if(q.k-q.gap*q.in.length>q.len){q.k=0;q.done=0}})}
 function street(g,now){
- if(!STREET||STREET.name!==ROOM.name)STREET=newStreet();const S=STREET,dt=calm?0:Math.min(.12,(now-(S.t||now))/1000);S.t=now;if(dt)streetMoves(S,dt,now);
+ if(!STREET||STREET.name!==ROOM.name)STREET=newStreet();if(!LOCALS.thin)LOCALS=thin(LOCALS);const S=STREET,dt=calm?0:Math.min(.12,(now-(S.t||now))/1000);S.t=now;if(dt)streetMoves(S,dt,now);
  const near=[],far=[],put=(x,y,f)=>(Math.max(x-RW,y-RD)<5.2&&(x<RW+5.2)?near:far).push([x+y,f]);
- S.groups.forEach((q,gi)=>q.in.forEach((p,i)=>{const k=q.k-i*q.gap;if(k<0||k>q.len)return;const a=along(q.R,k),side=q.in.length>1?(i%2?.24:-.1):0;p.x=a.x+a.nx*side;p.y=a.y+a.ny*side;p.dir=a.dir;p.path=q.wait||calm?[]:[1];
-   if(q.wait===2){const w=q.stop[2];if(w==='look')p.dir=3;if(w==='chat'){if(!i)p.dir=(a.dir+2)%4;if(q.talk&&!i){const m=(now-q.from)/BEAT|0;if(m!==q.said&&q.talk[m]){q.said=m;q.in.forEach(o=>o.say=null);murmur(S,q.in[m%q.in.length],q.talk[m],now)}}}}else if(p.say)p.say=null;
+ S.groups.forEach((q,gi)=>q.in.forEach((p,i)=>{const k=q.k-i*q.gap;if(k<0||k>q.len)return;const a=along(q.R,k),side=q.in.length>1?(i%2?.24:-.1):0;p.x=a.x+a.nx*side;p.y=a.y+a.ny*side;p.dir=a.dir;p.path=q.wait||calm?[]:[1];p.act=q.wait===2&&q.stop[2]==='look'?'Peek':S.talker===p&&S.mote&&now-S.mote.t<1700?'Talk':q.dog&&!i?'Leash':q.v>2&&!q.wait?'Jog':'';
+   if(q.wait===2){const w=q.stop[2];if(w==='look')p.dir=3;if(w==='chat'){if(!i)p.dir=(a.dir+2)%4;if(q.talk&&!i){const m=(now-q.from)/BEAT|0;if(m!==q.said&&q.talk[m]){q.said=m;murmur(S,q.in[m%q.in.length],q.talk[m],now)}}}}
    put(p.x,p.y,()=>person(g,p,now));
-   if(q.dog){const d=q.pal=q.pal||{dog:1,coat:Object.keys(COAT)[gi%3],path:[],ph:2},b=along(q.R,Math.min(q.len,k+.95));d.x=b.x;d.y=b.y;d.dir=b.dir;d.path=p.path;put(d.x,d.y,()=>{const u=iso(p.x,p.y),v=iso(d.x,d.y);g.strokeStyle="#e0394a";g.lineWidth=1.4;g.beginPath();g.moveTo(u[0]+(v[0]>u[0]?6:-6),u[1]-24);g.quadraticCurveTo((u[0]+v[0])/2,Math.max(u[1],v[1])-10,v[0],v[1]-13);g.stroke();drawDog(g,now,d)})}}));
+   if(q.dog){const d=q.pal=q.pal||{dog:1,coat:Object.keys(COAT)[gi%3],path:[],ph:2},b=along(q.R,Math.min(q.len,k+.95));d.x=b.x;d.y=b.y;d.dir=b.dir;d.path=p.path;if(q.wait)d.love=now;put(d.x,d.y,()=>{const u=iso(p.x,p.y),v=iso(d.x,d.y);g.strokeStyle="#e0394a";g.lineWidth=1.4;g.beginPath();g.moveTo(u[0]+(v[0]>u[0]?6:-6),u[1]-24);g.quadraticCurveTo((u[0]+v[0])/2,Math.max(u[1],v[1])-10,v[0],v[1]-13);g.stroke();drawDog(g,now,d)})}}));
+ S.at+=dt*.95;if(S.at>30)S.at=-13;S.band.forEach(p=>{const k=S.at-p.row;p.x=k;p.y=RD+p.side;p.path=calm?[]:[1];p.act='March';if(k>-13&&k<24)put(p.x,p.y,()=>person(g,p,now))});
  if(!calm)S.lanes.forEach(l=>{const x=l.ax==='x',c=l.c||["#335ea8","#c8322f","#e7edf4","#2f7d4a","#e6a21f"][l.n%5];near.push([(x?l.p+1.2:l.p+1.2)+l.at+.6,()=>{g.save();g.translate(0,-14);car(g,x?l.p:l.at,x?l.at:l.p,x,nt(c,.2));g.restore()}])});
  // skaters circle, players run, everyone else hangs about
  LOCALS.forEach((o,i)=>{let p=S.locals.get(i);if(!p){p={...mk((S.name||'home')+' out '+i,null),path:[],dir:i%4===3?2:i%2};S.locals.set(i,p)}p.cl=[o.c,o.hat||mix(o.c,.35)];const front=o.y>RD+1.6,kind=front?S.ahead:S.beside;let x=o.x,y=o.y;
-  if(!calm&&kind==='rink'){const a=now/1000*.34+i*1.05,u=2.3+Math.cos(a)*(5.4+i%3*.7),t=5.65+Math.sin(a)*(1.6+i%3*.45),du=-Math.sin(a)*5.4,dt_=Math.cos(a)*1.6;x=front?u:RW+t;y=front?RD+t:u;const dx=front?du:dt_,dy=front?dt_:du;p.dir=Math.abs(dx)>Math.abs(dy)?dx>0?0:2:dy>0?1:3;p.path=[]}
-  else if(!calm&&/court|gridiron/.test(kind)){const w=(now/1000*.55+i*1.7)%8,k=w<2?w*1.1:w<4?2.2:w<6?2.2-(w-4)*1.1:0,m=i%2?-1:1;if(front)x+=k*m;else y+=k*m;p.path=w<2||w>=4&&w<6?[1]:[];const f=(w<4)===(m>0);p.dir=front?f?0:2:f?1:3;if(w>2.1&&w<2.2)p.em={k:kind==='court'?'Shoot':'Cheer',t:now}}
-  else if(!calm&&(now/1000+i*4.3)%17<.1&&!(p.em&&now-p.em.t<2000))p.em={k:['Wave','Cheer','Raise a glass'][i%3],t:now};
+  if(!calm&&kind==='rink'){const a=now/1000*.34+i*1.05,u=2.3+Math.cos(a)*(5.4+i%3*.7),t=5.65+Math.sin(a)*(1.6+i%3*.45),du=-Math.sin(a)*5.4,dt_=Math.cos(a)*1.6;x=front?u:RW+t;y=front?RD+t:u;const dx=front?du:dt_,dy=front?dt_:du;p.dir=Math.abs(dx)>Math.abs(dy)?dx>0?0:2:dy>0?1:3;p.path=[];p.skates=1;p.act='Skate';const[u0,v0]=iso(x-dx*.13,y-dy*.13),[u1,v1]=iso(x,y);g.strokeStyle='#ffffff55';g.lineWidth=1.2;[-3,3].forEach(o=>{g.beginPath();g.moveTo(u0,v0+14+o);g.lineTo(u1,v1+14+o);g.stroke()})}
+  else if(!calm&&kind==='court'){
+   // Dribble up, shoot at the nearest hoop, fetch it, dribble back.
+   const w=(now/1000+i*2.3)%9,run=w<2?w/2:w<5.2?1:w<7.2?1-(w-5.2)/2:0,o0=front?o.x:o.y,h=o0<2.2?-4.5:9.1,v=h+(h<o0?1:-1)*(4.6-run*1.8),back=w>=5.2&&w<7.2,on=w<2||back;if(front)x=v;else y=v;p.path=on?[1]:[];p.act=on||w>=7.2||w>4.6?'Dribble':'';
+   const to=(h<o0)!==back;p.dir=front?to?2:0:to?3:1;if(w>=2&&w<2.6&&!(p.em&&now-p.em.t<1500))p.em={k:'Shoot',t:now-(w-2)*1000};
+   const at=p.em&&p.em.k==='Shoot'?(now-p.em.t-300)/800:9,hoop=front?iso(h,RD+5.8,48):iso(RW+5.8,h,48),me_=iso(x,y);
+   if(at>=0&&at<1.45&&w<5)far.push([x+y+.4,()=>{const a=[me_[0],me_[1]-84];if(at<1)ball(g,a[0]+(hoop[0]-a[0])*at,a[1]+(hoop[1]-a[1])*at-Math.sin(at*Math.PI)*34);else ball(g,hoop[0],hoop[1]+Math.min(48,(at-1)*(at-1)*260))}]);
+   else if(at>=1.45&&w<=4.6&&w>2){const k=Math.min(1,(w-3.45)/1.1);far.push([x+y+.4,()=>ball(g,hoop[0]+(me_[0]+14-hoop[0])*k,hoop[1]+48+(me_[1]-5-hoop[1]-48)*k-Math.abs(Math.sin(k*9.4))*14*(1-k))])}
+   else if(p.act)far.push([x+y+(p.dir>1?-.01:.01),()=>ball(g,me_[0]+(p.dir===1||p.dir===2?-14:14),me_[1]-5-Math.abs(Math.cos((now+p.ph*310)/380*Math.PI))*22)])}
+  else if(!calm&&kind==='gridiron'){
+   // Two by two: one runs out, the other throws; then the ball comes back.
+   const j=o.n^1,q=LOCALS.find(z=>z!==o&&z.n===j&&(z.y>RD+1.6)===front)||null,w=(now/1000+(o.n>>1)*2.1)%8,odd=o.n%2,ease=w<1.4?w/1.4:w<4.8?1:w<6.2?1-(w-4.8)/1.4:0,run=(odd||!q)&&(w<1.4||w>=4.8&&w<6.2);
+   if(odd||!q){const k=ease*2;if(front)x+=k;else y+=k}p.path=run?[1]:[];p.act=run?'Jog':'';
+   if(run)p.dir=front?w<2?0:2:w<2?1:3;else if(q){const a=front?q.x+(j%2?ease*2:0)-x:q.x-x,b=front?q.y-y:q.y+(j%2?ease*2:0)-y;p.dir=Math.abs(a)>=Math.abs(b)?a>0?0:2:b>0?1:3}
+   if(q){const cue=(k,t0)=>{if(w>=t0&&w<t0+.5&&!(p.em&&now-p.em.t<600))p.em={k,t:now-(w-t0)*1000}};cue(odd?'Catch':'Throw',odd?2.5:1.6);cue(odd?'Throw':'Catch',odd?3.5:4.4);
+    const f=w>=1.95&&w<2.75?(w-1.95)/.8:w>=3.85&&w<4.65?(w-3.85)/.8:-1;if(!odd&&f>=0){const a=iso(x,y),b=iso(q.x+(front?ease*2:0),q.y+(front?0:ease*2)),[m,n]=w<3?[a,b]:[b,a];far.push([x+y+1.2,()=>{g.save();g.translate(m[0]+(n[0]-m[0])*f,m[1]-64+(n[1]-m[1])*f-Math.sin(f*Math.PI)*30);g.rotate((n[0]<m[0]?1:-1)*(.5-f)*1.1);E(g,0,0,6.4,3.7,"#4a2310");E(g,0,0,5.4,2.8,"#a4552a");g.fillStyle="#fff";g.fillRect(-2,-.6,4,1.2);g.restore()}])}}}
+  else if(!calm&&(now/1000+i*4.3)%17<.1&&!(p.em&&now-p.em.t<2000))p.em={k:['Wave','Drink','Cheer','Eat'][i%4],t:now};
+  if(kind!=='rink'&&kind!=='court'&&kind!=='gridiron')p.act=S.talker===p&&S.mote&&now-S.mote.t<1700?'Talk':'';
   p.x=x;p.y=y;p.o=o;p.kind=kind;far.push([x+y,()=>person(g,p,now)])});
- if(!calm&&LOCALS.length&&now>(S.next||(S.next=now+2500))){S.next=now+9500;const seen=LOCALS.map((o,i)=>S.locals.get(i)).filter(p=>{const[x,y]=iso(p.x,p.y),X=x*sc+cx,Y=(y+14)*sc+cy;return X>70&&X<vw-70&&Y>150&&Y<vh-8});if(seen.length&&!S.groups.some(q=>q.wait===2&&q.talk)){const p=seen[S.turn=((S.turn||0)+1)%seen.length],l=ALONE[p.kind];if(l)murmur(S,p,l[(S.turn*3+(S.alone=(S.alone||0)+1))%l.length],now)}}
+ if(!calm&&LOCALS.length&&now>(S.next||(S.next=now+2500))){S.next=now+6000;const seen=LOCALS.map((o,i)=>S.locals.get(i)).filter(p=>{const[x,y]=iso(p.x,p.y),X=x*sc+cx,Y=(y+14)*sc+cy;return X>70&&X<vw-70&&Y>150&&Y<vh-8});if(seen.length&&!S.groups.some(q=>q.wait===2&&q.talk)){const p=seen[S.turn=((S.turn||0)+1)%seen.length],l=ALONE[p.kind];if(l)murmur(S,p,l[(S.turn*3+(S.alone=(S.alone||0)+1))%l.length],now)}}
  const paint=l=>{g.save();g.translate(0,14);l.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());g.restore()};
  paint(near);if(OVER.length)over(g,OVER[0]);paint(far);if(OVER.length)over(g,OVER[1]);
- const T=S.talker,tx=T?iso(T.x,T.y)[0]*sc+cx:0;if(T?.say&&tx>12&&tx<vw-12){g.save();g.translate(0,14);sayBubble(g,S.talker,now,[]);g.restore()}}
+ const T=S.talker;if(T&&S.mote)moteBubble(g,T,S.mote,now)}
 /* ---------- extra furniture ---------- */
 const flat=(g,b,z,c,m=.08)=>poly(g,[iso(b.x+m,b.y+m,z),iso(b.x+b.w-m,b.y+m,z),iso(b.x+b.w-m,b.y+b.d-m,z),iso(b.x+m,b.y+b.d-m,z)],c);
 const shade=(g,b,k=.28)=>poly(g,[iso(b.x-.06,b.y-.06),iso(b.x+b.w+k,b.y-.06),iso(b.x+b.w+k,b.y+b.d+k),iso(b.x-.06,b.y+b.d+k)],"#0005");
@@ -682,6 +670,11 @@ const CORNERS={
  megaphone:[(g,b)=>{ob(g,b.x,b.y+.1,b.w,.7,0,9,"#4a2e1c");Yf(g,b.x+.1,b.x+b.w-.1,b.y+.805,2,7,"#e0b13a");const c="#c8322f",[a,q]=iso(b.x+.75,b.y+.45,9);
  g.save();g.translate(a,q-17);g.rotate(.2);const l=g.createLinearGradient(0,-17,0,17);l.addColorStop(0,mix(c,.3));l.addColorStop(.45,c);l.addColorStop(1,mix(c,-.45));g.fillStyle=l;g.beginPath();g.moveTo(-27,-4.5);g.lineTo(17,-17);g.lineTo(17,17);g.lineTo(-27,4.5);g.closePath();g.fill();g.fillStyle="#f4f1e6";g.beginPath();g.moveTo(-10,-9.3);g.lineTo(-1,-11.9);g.lineTo(-1,11.9);g.lineTo(-10,9.3);g.fill();g.fillStyle="#f4f1e6";rr(g,-32,-5.4,6,10.8,2,"#f4f1e6");g.strokeStyle="#2a1a10";g.lineWidth=2.6;g.beginPath();g.arc(4,-15,6,Math.PI*1.02,Math.PI*1.9);g.stroke();g.fillStyle="#f4f1e6";g.beginPath();g.ellipse(17,0,8.6,17.6,0,0,7);g.fill();g.fillStyle="#6b1512";g.beginPath();g.ellipse(17.6,0,6.8,15,0,0,7);g.fill();g.fillStyle="#2c0a08";g.beginPath();g.ellipse(15.4,0,3.4,8,0,0,7);g.fill();g.restore();
  [[.2,.95,"#e0b13a"],[1.62,.62,"#6b3f98"]].forEach(([i,j,k])=>{const[u,v]=iso(b.x+i,b.y+j,i<1?0:9);for(let n=0;n<44;n++){const t=n*2.4,r=4+(n*7)%10;limb(g,u,v-10,u+Math.cos(t)*r*1.15,v-10+Math.sin(t)*r*.9,2.2,mix(k,[-.35,0,.3,-.15][n%4]))}})},()=>{}],
+ bassdrum:[(g,b)=>{const c=ROOM.key,G="#e0b13a",R=31;ob(g,b.x,b.y,b.w,b.d,0,5,"#3a2418");[.35,1.45].forEach(i=>{rod(g,[b.x+i,b.y+.1,5],[b.x+i,b.y+.85,5],4,"#2a2e37");rod(g,[b.x+i,b.y+.45,5],[b.x+.9,b.y+.45,16],4,"#2a2e37")});
+  // the shell, back to front, then the head the band plays on
+  for(let i=0;i<=16;i++){const[a,q]=iso(b.x+.9,b.y+.05+i*.05,41);g.save();g.translate(a,q);g.transform(1,.5,0,1,0,0);g.fillStyle=i<3||i>13?(i>13?G:mix(G,-.3)):mix(c,-.12);g.beginPath();g.arc(0,0,R,0,7);g.fill();g.restore()}
+  const[a,q]=iso(b.x+.9,b.y+.86,41);g.save();g.translate(a,q);g.transform(1,.5,0,1,0,0);[[R,mix(G,.15)],[R-3,"#8a6414"],[R-4.5,"#f6f1e2"]].forEach(([n,k])=>{g.fillStyle=k;g.beginPath();g.arc(0,0,n,0,7);g.fill()});g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.arc(0,0,R-9,0,7);g.stroke();fit(g,"SWAC",0,1,40,17,c,"center");g.restore();
+  const[u,v]=iso(b.x+1.75,b.y+.7,5);limb(g,u-3,v,u+7,v-30,2.6,"#c9a27a");disc(g,b.x+1.75,b.y+.7,5,0,c);g.fillStyle="#f4f1e6";g.beginPath();g.arc(u+8,v-33,6,0,7);g.fill();g.fillStyle="#d6cfba";g.beginPath();g.arc(u+9.5,v-31.5,3.6,0,7);g.fill()},()=>{}],
  wagon:[(g,b)=>{ob(g,b.x+.1,b.y+.35,1.6,.5,0,8,"#5c3a24");const c="#9a6a3c";wheel(g,b.x+.95,b.y+.42,24,mix(c,-.35));wheel(g,b.x+.95,b.y+.52,24,c);const[a,q]=iso(b.x+.25,b.y+.8,8);limb(g,a,q,a,q-20,5,"#3f8a4a");limb(g,a,q-9,a-7,q-10,4,"#3f8a4a");limb(g,a-7,q-10,a-7,q-16,4,"#3f8a4a")},()=>{}],
  boards:[(g,b)=>{ob(g,b.x,b.y+.25,b.w,.3,0,7,"#7a5230");ob(g,b.x,b.y+.12,b.w,.08,30,3,"#7a5230");[0,1.7].forEach(i=>ob(g,b.x+i,b.y+.12,.1,.1,0,33,"#7a5230"));[["#f0bd3e","#e65c7a"],["#24a0a8","#f4f6ee"],["#e65c7a","#f0bd3e"],["#f4f6ee","#335ea8"]].forEach(([c,k],i)=>{const[a,q]=iso(b.x+.25+i*.43,b.y+.4,5);g.save();g.translate(a,q-27);g.rotate(.08);g.fillStyle=mix(c,-.35);g.beginPath();g.ellipse(1.6,.8,6.4,28,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(0,0,6.2,28,0,0,7);g.fill();g.fillStyle=k;g.fillRect(-5.4,-8,10.8,4);g.fillRect(-5.6,-1,11.2,2.4);g.fillStyle="#0004";g.fillRect(-.5,-26,1,52);g.restore()})},()=>{}],
  balls:[(g,b)=>{const{x,y,w,d}=b,K=['#c8322f','#335ea8','#e6a21f','#2f7d4a','#7b3f98','#24808a','#e8812c','#2a2c36'];[.02,w-.12].forEach(i=>ob(g,x+i,y+.1,.1,d-.2,0,46,'#3a2a20'));[6,29].forEach((z,r)=>{ob(g,x+.1,y+.15,w-.2,d-.3,z,3,'#8a5a34');for(let i=0;i<4;i++){const[a,q]=iso(x+.35+i*.37,y+d/2,z+3),c=K[r*4+i];g.fillStyle=mix(c,-.35);g.beginPath();g.arc(a+1,q-6,7,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(a,q-7,6.3,0,7);g.fill();g.fillStyle='#fff9';g.fillRect(a-4,q-11,3,2);g.fillStyle='#0009';g.fillRect(a+1,q-10,1.6,1.6);g.fillRect(a+3.4,q-9,1.6,1.6)}})},()=>{}],
@@ -978,7 +971,7 @@ function cleanLook(raw){
   return l&&LOOK_KEYS.every(k=>LOOKS[k][l[k]]!=null)&&SHAPE_RE.test(l.shape)&&SHOW_RE.test(l.show)&&Number.isInteger(Number(l.num))&&l.num>=0&&l.num<=99&&!NUMBERS_OFF.includes(Number(l.num))?{...Object.fromEntries(LOOK_KEYS.map(k=>[k,String(l[k])])),num:Number(l.num),shape:l.shape,show:l.show}:null}
 const mk=(name,team,o={})=>({name,team,look:looksFor(name),x:0,y:0,dir:0,path:[],seat:null,ph:(name.length*1.7)%9,...o});
 const sully=mk('Sully',null,{x:11.2,y:1.35,dir:1,staff:1,look:{...BASE,style:'spiky',hair:'silver',beard:'mustache',legs:'slacks',legc:'black',shoec:'black',num:1}});
-const dot=mk('Dot',null,{x:7.4,y:7.2,dir:0,staff:1,tray:1,look:{...BASE,...faceFor('Dot'),style:'pony',hair:'auburn',skin:'3',legc:'black',num:2}});
+const dot=mk('Dot',null,{x:7.4,y:7.2,dir:0,staff:1,tray:1,look:{...BASE,...faceFor('Dot'),mouthsh:'smile',style:'pony',hair:'auburn',skin:'3',legc:'black',num:2}});
 const me=mk('You',null,{x:14.4,y:10.5,dir:1,me:1});
 let regulars=[],people=[sully,dot];
 const cols=p=>p.staff?p.cl||['#1c2417','#defa10']:p.cl||teamCols(p.team)||HOUSE;
@@ -1137,9 +1130,10 @@ function route(a,b){
   for(let dx=-1;dx<2;dx++)for(let dy=-1;dy<2;dy++){if(!dx&&!dy)continue;const u=i+dx,v=j+dy;if(u<0||v<0||u>=GW||v>=GD)continue;const c=ctr(u,v);if(blocked(c.x,c.y)||!clear(ctr(i,j),c))continue;const nd=dist[me0]+Math.hypot(dx,dy),q=id(u,v);if(!(q in dist)||nd<dist[q]){dist[q]=nd;prev[q]=[i,j];open.push([nd+Math.hypot(u-e[0],v-e[1]),u,v])}}}
  let c=e,pts=[b,ctr(...e)];while(prev[id(...c)]){c=prev[id(...c)];pts.push(ctr(...c))}pts.reverse();
  const out=[];let at=a,i=0;while(i<pts.length){let k=i;for(let n=pts.length-1;n>i;n--)if(clear(at,pts[n])){k=n;break}out.push(pts[k]);at=pts[k];i=k+1}return out}
-function stand(p){if(p.seat){if(p===me)clearSeat();p.seat.by=null;if(p.seat.sofa){p.x=p.seat.ax;p.y=p.seat.ay}p.seat=null;if(p===me)setZone()}}
+const easeTo=(p,l)=>{p.hx=p.x;p.hy=p.y;p.hl=l;p.hopAt=performance.now()};
+function stand(p){if(p.seat){easeTo(p,p.seat.bar?15:p.seat.sofa?6:7);if(p===me)clearSeat();p.seat.by=null;if(p.seat.sofa){p.x=p.seat.ax;p.y=p.seat.ay}p.seat=null;if(p===me)setZone()}}
 function walk(p,x,y,then){stand(p);p.path=route(p,{x,y});p.then=then||null;kick()}
-function sitAt(p,s){if(s.by===p)return;walk(p,s.ax||s.x,s.ay||s.y,()=>{if(s.by)return;s.by=p;p.seat=s;p.x=s.x;p.y=s.y;p.dir=s.dir;if(p===me){setZone();tookSeat(s)}})}
+function sitAt(p,s){if(s.by===p)return;walk(p,s.ax||s.x,s.ay||s.y,()=>{if(s.by)return;easeTo(p,0);s.by=p;p.seat=s;p.x=s.x;p.y=s.y;p.dir=s.dir;if(p===me){setZone();tookSeat(s)}})}
 function face(p,dx,dy){p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3)}
 const keys={};
 function move(dt){
@@ -1345,6 +1339,9 @@ function board(g,t,c,rows=4){
 // One long table with round ends.
 function oval(t,z,k=0){const m=Math.min(t.w,t.d)/2,r=m-k,L=Math.abs(t.w-t.d)/2,X=t.x+t.w/2,Y=t.y+t.d/2,u=t.w>=t.d,o=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2,c=Math.cos(a),q=Math.sin(a);o.push(iso(X+c*r+(u?Math.sign(c)*L:0),Y+q*r+(u?0:Math.sign(q)*L),z))}return o}
 const TOPS={
+ drum(g,t){const f=oval(t,0),X=f.map(q=>q[0]),a=Math.min(...X),b=Math.max(...X),[c,y]=iso(t.x+t.w/2,t.y+t.d/2,0),w=(b-a)/2,l=g.createLinearGradient(a,0,b,0),k=ROOM.key,G="#e0b13a",ring=(z,h,q)=>{g.fillStyle=q;g.beginPath();g.ellipse(c,y-z,w+1.5,w/2+.8,0,0,Math.PI);g.lineTo(c-w-1.5,y-z-h);g.ellipse(c,y-z-h,w+1.5,w/2+.8,0,Math.PI,0,true);g.closePath();g.fill()};
+  [[0,mix(k,-.2)],[.3,mix(k,.22)],[.62,k],[1,mix(k,-.45)]].forEach(q=>l.addColorStop(...q));g.fillStyle=l;g.beginPath();g.ellipse(c,y,w,w/2,0,0,Math.PI);g.lineTo(a,y-26);g.lineTo(b,y-26);g.closePath();g.fill();
+  for(let i=1;i<8;i++){const u=i/8*Math.PI,x=c-Math.cos(u)*w,v=y+Math.sin(u)*w/2;limb(g,x,v-4,x,v-22,1.6,"#f0d489")}ring(0,4,mix(G,-.2));ring(21,5,G);g.fillStyle=mix(G,.2);g.beginPath();g.ellipse(c,y-27,w+1.5,w/2+.8,0,0,7);g.fill();g.fillStyle="#f6f1e2";g.beginPath();g.ellipse(c,y-27.4,w-2,w/2-1.2,0,0,7);g.fill()},
  cloth(g,t){trestle(g,t,"#5a3a24");box(g,t.x,t.y,t.w,t.d,19,8,"#f4efe4","#e2dccd","#bdb7a8");const n=Math.round(t.w/.2),m=Math.round(t.d/.18),u=t.w/n;for(let i=0;i<n;i++)for(let j=0;j<m;j++)if((i+j)%2)quad(g,t.x+i*u,t.y+j*t.d/m,u,t.d/m,27.2,mix(ROOM.key,.08)+"d9");for(let i=0;i<n;i+=2)poly(g,[iso(t.x+i*u,t.y+t.d,27),iso(t.x+i*u+u,t.y+t.d,27),iso(t.x+i*u+u,t.y+t.d,19),iso(t.x+i*u,t.y+t.d,19)],mix(ROOM.key,-.1)+"b0")},
  slab(g,t){trestle(g,t,"#3a2316",.2);board(g,t,"#7a4a2c",3);for(let i=0;i<9;i++){const x=t.x+.12+(i*.71)%(t.w-.3),y=t.y+.12+(i*.37)%(t.d-.25);rod(g,[x,y,27.4],[x+.12,y+.05*(i%3),27.4],1,"#3b2114")}},
  round(g,t){const d=mix(ROOM.key,-.35);(t.w>1.8?[[.62,t.d/2],[t.w-.62,t.d/2]]:t.d>1.8?[[t.w/2,.62],[t.w/2,t.d-.62]]:[[t.w/2,t.d/2]]).forEach(([i,j])=>{const[a,b]=iso(t.x+i,t.y+j,0);g.fillStyle="#2a2e37";g.beginPath();g.ellipse(a,b,14,7,0,0,7);g.fill();g.fillStyle="#454b57";g.beginPath();g.ellipse(a,b-2,11,5.4,0,0,7);g.fill();g.fillStyle="#2a2e37";g.fillRect(a-3,b-24,6,22);g.fillStyle="#6b7480";g.fillRect(a-3,b-24,2,22)});
@@ -1352,7 +1349,7 @@ const TOPS={
  barrel(g,t){(t.d>1.8?[[t.w-.45,.6],[t.w-.45,t.d-.5]]:t.w>1.3?[[.55,t.d-.28],[t.w-.55,t.d-.28]]:[[t.w/2+.05,t.d/2+.05]]).forEach(([i,j])=>{const[a,b]=iso(t.x+i,t.y+j,0);g.save();g.translate(a,b);g.scale(1.45,1.12);g.translate(-a,-b);barrel(g,t.x+i,t.y+j,0,"#a8622e");g.restore()});board(g,t,"#d0a060",4);[.3,t.w-.38].forEach(i=>quad(g,t.x+i,t.y,.07,t.d,27.2,"#4a505c"))},
  news(g,t){[[.15,.12],[t.w-.27,.12],[.15,t.d-.24],[t.w-.27,t.d-.24]].forEach(([i,j])=>ob(g,t.x+i,t.y+j,.12,.12,0,22,"#7a8a90"));box(g,t.x,t.y,t.w,t.d,22,5,"#d9d4c6","#8a8f86","#6b7068");const u=Math.max(1,Math.round(t.w/.8)),v=Math.max(1,Math.round(t.d/1)),pw=t.w/u,pd=t.d/v;for(let i=0;i<u;i++)for(let j=0;j<v;j++){quad(g,t.x+i*pw+.04,t.y+j*pd+.05,pw-.08,pd-.1,27.3,"#eeeadd");for(let k=0;k<5&&.12+k*.15<pd-.1;k++)rod(g,[t.x+i*pw+.12,t.y+j*pd+.14+k*.15,27.5],[t.x+(i+1)*pw-.12,t.y+j*pd+.14+k*.15,27.5],1,"#a8a598")}for(let i=0;i<(t.w*t.d>2?15:6);i++){const q=iso(t.x+t.w/2-.37+(i*.23)%.75,t.y+t.d/2-.23+(i*.31)%.5,28+(i%4)*2.4);g.fillStyle=i%5===4?"#e6c14a":i%2?"#d9402f":"#b8301f";g.fillRect(q[0]-3,q[1]-2,6,4)}},
  mosaic(g,t){trestle(g,t,"#4a505c",.12);box(g,t.x,t.y,t.w,t.d,22,5,"#5c3a20","#4a2c18","#38200f");const C=["#1f8a94","#efe6d2","#e6b84a","#c8523c"];for(let i=0;.1+i*.2<t.w-.15;i++)for(let j=0;.06+j*.2<t.d-.12;j++)quad(g,t.x+.1+i*.2,t.y+.06+j*.2,.18,.18,27.3,C[(i*i+j*3)%4])}};
-function bareTable(g,t){const f=TOPS[t.round?'round':t.kind==='rail'||t.kind==='ledge'?'':inside().table];if(f)return f(g,t);const thin=t.w<.6||t.d<.6;trestle(g,t,"#5a3a24",thin?.1:.15);if(thin){box(g,t.x,t.y,t.w,t.d,22,5,"#bd8a54",mix("#bd8a54",-.42),mix("#bd8a54",-.58));rod(g,[t.x,t.y+t.d,27],[t.x+t.w,t.y+t.d,27],1.3,"#ddb98f");rod(g,[t.x+t.w,t.y,27],[t.x+t.w,t.y+t.d,27],1.3,"#ddb98f")}else board(g,t,"#bd8a54",Math.max(3,Math.round(t.d/.3)))}
+function bareTable(g,t){const f=TOPS[t.round&&inside().table!=='drum'?'round':t.kind==='rail'||t.kind==='ledge'?'':inside().table];if(f)return f(g,t);const thin=t.w<.6||t.d<.6;trestle(g,t,"#5a3a24",thin?.1:.15);if(thin){box(g,t.x,t.y,t.w,t.d,22,5,"#bd8a54",mix("#bd8a54",-.42),mix("#bd8a54",-.58));rod(g,[t.x,t.y+t.d,27],[t.x+t.w,t.y+t.d,27],1.3,"#ddb98f");rod(g,[t.x+t.w,t.y,27],[t.x+t.w,t.y+t.d,27],1.3,"#ddb98f")}else board(g,t,"#bd8a54",Math.max(3,Math.round(t.d/.3)))}
 // What is out on a table: a plate and mugs for every stretch of it.
 function squad(g,t){bareTable(g,t);const tall=t.d>t.w,L=Math.max(t.w,t.d),n=Math.max(1,Math.round(L/2.3)),paper=inside().table==="news"&&!t.round,small=L<1.2,at=(u,v)=>{const a=u*L,b=v*Math.min(t.w,t.d);return tall?[t.x+b,t.y+a]:[t.x+a,t.y+b]};
  for(let i=0;i<n;i++){const P=(u,v)=>at((i+u)/n,v),m=(small?[[.3,.3]]:t.round?[[.3,.3],[.72,.68]]:[[.19,.3],[.5,.3],[.79,.7]]).map(q=>P(...q)).sort((a,b)=>a[0]+a[1]-b[0]-b[1]);m.forEach(q=>mug(g,...q,27));
@@ -1584,8 +1581,18 @@ const blend=(a,b,q)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(
 const tone4=(k,l,s=1)=>l>.5?sh(k,.15*s):l>-.26?k:l>-.62?sh(k,-.15*s):sh(k,-.3*s);
 const shapeOf=t=>Object.fromEntries(SHAPE_KEYS.map((k,i)=>[k,parseInt((t||SHAPE0)[i],11)-5]));
 const PLAIN_HAT={cowboy:"#b0783f",tophat:"#2c2f3d",hardhat:"#f2c230",crown:"#f0bd3e"},PLAIN_LEGS={jeans:"#3b5480",slacks:"#b99a6b",track:"#2a2f40"},PLAIN_SHOES={sneakers:"#eceae2",boots:"#a8703f",western:"#7a4526"};
+// Skating: [how far the foot is forward, how high it is lifted], right foot then
+// left. Push off, glide on both, push with the other foot, glide.
+const GLIDE=[[[.45,0],[-1.5,.5]],[[.3,0],[-.35,0]],[[-1.9,.55],[1,0]],[[-.35,0],[.5,0]]];
+// Which picture of an action to show t milliseconds in; -1 is when it is over.
+const MOVES={Wave:t=>[0,1,2,1][(t/130|0)%4],Cheer:t=>(t/170|0)%2,'High five':t=>t<170?0:1,'Raise a glass':t=>t<600?0:t<1300?1:0,Groan:t=>(t/260|0)%2,Shoot:t=>t<170?0:t<300?1:t<1100?2:-1,
+ Eat:t=>t<220?0:t<620?1:t<900?2:t<1250?1:2,Drink:t=>t<250?0:t<1350?1:0,Throw:t=>t<330?0:t<480?1:t<800?2:-1,Catch:t=>t<650?0:-1,Serve:t=>t<1200?(t/600|0):-1,Pet:t=>(t/190|0)%2,
+ Talk:t=>[0,1,0,2,1,0,2,0][(t/210|0)%8],Pour:t=>(t/420|0)%2,Polish:t=>(t/260|0)%2,Cook:t=>(t/170|0)%4,Play:t=>(t/150|0)%2,Skate:t=>(t/330|0)%4,Dribble:t=>(t/190|0)%2,March:t=>(t/240|0)%2,Peek:()=>0,Leash:()=>0,Jog:()=>0};
+const LEAN={Skate:.13,Jog:.09,Pet:.2,Dribble:.05};
 function sprite(p,back,flip,sit,step,e,blink){
- const [c1,c2]=cols(p),L=p.look,key=[c1,c2,LOOK_KEYS.map(k=>L[k]).join(),L.num,L.shape,!!p.tray,!!p.staff,back,flip,sit,step,e,blink].join("|");let out=SP.get(key);if(out)return out;
+ const [c1,c2]=cols(p),L=p.look,key=[c1,c2,LOOK_KEYS.map(k=>L[k]).join(),L.num,L.shape,!!p.tray,!!p.staff,!!p.skates,p.band||'',back,flip,sit,step,e,blink].join("|");let out=SP.get(key);if(out){SP.delete(key);SP.set(key,out);return out}
+ // "Wave:2" is the third picture of a wave; a bare name is its best-looking one.
+ let fr={Shoot:1,'High five':1}[e]||0;if(e.includes(":")){const q=e.split(":");e=q[0];fr=+q[1]}if(e==="Raise a glass"&&fr)e="Drink";
  const a=new Array(FW*FH).fill(null),r=Math.round,cl=(v,x,y)=>Math.max(x,Math.min(y,v)),C=FW/2,Z=shapeOf(L.shape);
  const P=(x,y,k)=>{x=r(x);y=r(y);if(x>=0&&y>=0&&x<FW&&y<FH&&k)a[y*FW+x]=k},at=(x,y)=>a[r(y)*FW+r(x)];
  const box=(x,y,w,h,k)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)P(x+i,y+j,typeof k==="function"?k(i,j):k)};
@@ -1626,7 +1633,8 @@ function sprite(p,back,flip,sit,step,e,blink){
   for(let j=0;j<n;j++){const q=.25+j/n*.75;limb(r(y0+AW-1-j),X,AW/2*(q>.86?1:.92),q,q>.84)}return[X,to]};
  /* legs and shoes */
  const LEND={jeans:1,slacks:1,track:1,shorts:.45,gym:.6,skirt:.02}[L.legs],leg0=Math.max(LW/2+.4,hips-LW/2);
- const shoe=(x,y,far)=>{const h=Math.max(3.6,LW*.46),F=far?sh(F1,-.16):F1,t=L.shoes,toe=back?0:2,x0=r(x-h),w=r(h*2)+toe;
+ const shoe=(x,y,far)=>{if(p.skates){const h=Math.max(3.6,LW*.46),x0=r(x-h),w=r(h*2),K=far?"#c9ced8":"#f4f6ee";for(let j=0;j<8;j++)span(y-6+j,j>5?h+.6:h*.92,j===0?c1:K,x);if(!back)for(let j=0;j<4;j+=2)box(r(x),y-4+j,2,1,"#5b6478");box(x0+1,y+2,2,2,"#8f98a8");box(x0+w-3,y+2,2,2,"#8f98a8");box(x0-1,y+4,w+3,1,"#dfe6ee");return}
+  const h=Math.max(3.6,LW*.46),F=far?sh(F1,-.16):F1,t=L.shoes,toe=back?0:2,x0=r(x-h),w=r(h*2)+toe;
   const upper=(rows)=>{for(let j=0;j<rows;j++)span(y-rows+j+1,h*.94,F,x)};
   if(t==="hightops"){upper(5);if(!back)for(let j=0;j<5;j+=2)box(r(x),y-3+j,2,1,"#f4f6ee")}if(t==="boots"){upper(7);box(x0,y-6,r(h*2),1,sh(F,.2))}if(t==="western"){upper(10);if(!back){P(x,y-9,sh(F,-.4));box(r(x)-1,y-6,2,3,sh(F,.28))}}
   if(t==="slides"){box(x0,y+1,w,2,(i)=>i>w-3?sh(sk,.08):sk);box(x0+1,y,w-3,2,F);box(x0-1,y+3,w+1,1,sh(F,-.35));return}
@@ -1638,7 +1646,7 @@ function sprite(p,back,flip,sit,step,e,blink){
    span(HIP+j,h,(dx,u)=>L.legs==="track"&&Math.abs(u-s*.62)<.2?G2:cloth&&LEND<1&&q>LEND-.07?G2:L.legs==="slacks"&&Math.abs(dx)<.6?sh(K,.1):L.legs==="jeans"&&q>.96?sh(K,.25):K,x,far?-.22:0)}
   shoe(fx,fy,far)};
  const legs=()=>{for(let j=0;j<4;j++)span(HIP+j,hips,G1);
-  if(step){const ln=(s,t,far)=>leg(s,Math.cos(t),Math.max(0,-Math.sin(t)),far);const A=()=>ln(1,th+Math.PI,true),B=()=>ln(-1,th,false);if(back){B();A()}else{A();B()}}else{leg(1,0,0,true);leg(-1,0,0,false);for(let j=4;j<LL-4;j++){const x=r(C)-(j%1);if(leg0-LW/2<1)P(x,HIP+j,sh(j/LL<LEND?G1:sk,-.42))}}
+  if(e==="Skate"){const[a,b]=GLIDE[fr],A=()=>leg(1,a[0],a[1],true),B=()=>leg(-1,b[0],b[1],false);if(back){B();A()}else{A();B()}}else if(step){const ln=(s,t,far)=>leg(s,Math.cos(t),Math.max(0,-Math.sin(t)),far);const A=()=>ln(1,th+Math.PI,true),B=()=>ln(-1,th,false);if(back){B();A()}else{A();B()}}else{leg(1,0,0,true);leg(-1,0,0,false);for(let j=4;j<LL-4;j++){const x=r(C)-(j%1);if(leg0-LW/2<1)P(x,HIP+j,sh(j/LL<LEND?G1:sk,-.42))}}
   if(L.legs==="skirt"){const n=r(LL*.42);for(let j=0;j<n;j++)span(HIP+j,hips+1+j*.42,(dx)=>j>n-3?G2:((r(dx)%4)+4)%4===0?sh(G1,-.22):G1)}};
  /* Sitting: thighs reach the way the fan faces, shins drop from the knee to the
     floor (or hang, on a bar stool) and the arms bend into the lap. sit is 1 on a
@@ -1760,7 +1768,7 @@ function sprite(p,back,flip,sit,step,e,blink){
   // mouth
   const ms=L.mouthsh,own=L.mouthc!=="auto",lip=own?PAL[L.mouthc]:L.paint==="halves"?INK:sh(sk,-.5),mx=r(C+fs-mw/2),line=(x,y,w,q=lip)=>box(x,y,w,1,q);
   const teeth=()=>{line(mx-1,my-1,mw+2,"#ffffff");box(mx-1,my,mw+2,2,"#8f2430");line(mx,my+2,mw,"#c8505a");if(own){line(mx-1,my-2,mw+2);line(mx,my+3,mw)}};
-  if(happy||ms==="open"&&e!=="Groan")teeth();else if(e==="Groan"||ms==="frown"){const q=own||ms==="frown"?lip:"#5a2028";line(mx,my,mw,q);P(mx-1,my+1,q);P(mx+mw,my+1,q)}
+  if(e==="Talk"&&fr%2){box(mx,my-1,Math.max(4,mw),3,(i,j)=>j===2?"#c8505a":"#6b1a24")}else if(happy||ms==="open"&&e!=="Groan")teeth();else if(e==="Groan"||ms==="frown"){const q=own||ms==="frown"?lip:"#5a2028";line(mx,my,mw,q);P(mx-1,my+1,q);P(mx+mw,my+1,q)}
   else if(ms==="smile"||ms==="tongue"){line(mx,my,mw);P(mx-1,my-1,lip);P(mx+mw,my-1,lip);if(ms==="tongue")box(mx+(mw>>1),my+1,Math.max(2,mw>>1),3,(i,j)=>j===2&&i===0?null:j===0?"#b83a52":"#e8687e")}
   else if(ms==="grin"){line(mx-1,my-1,mw+2);box(mx-1,my,mw+2,2,(i,j)=>i===0||i===mw+1?lip:j&&i%2?"#d9dce4":"#ffffff");line(mx,my+2,mw)}
   else if(ms==="lips"){const q=own?lip:blend(sk,"#a83248",.55);line(mx+1,my-1,Math.max(1,mw-2),sh(q,-.12));line(mx,my,mw,sh(q,-.45));line(mx,my+1,mw,q);if(mw>3)line(mx+1,my+2,mw-2,sh(q,.1))}
@@ -1806,25 +1814,53 @@ function sprite(p,back,flip,sit,step,e,blink){
   if(t==="medal"){if(back){box(C-R*.7,SY,r(R*1.4),2,N1);return}const n=r(TL*.5);for(let j=0;j<n;j++)[-1,1].forEach(s=>{const x=C+s*R*.8*(1-j/n);box(x-1,SY+j,3,1,i=>i===1?N2:N1)});for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++)if(x*x+y*y<18)P(C+x,SY+n+2+y,x*x+y*y>10?"#c98a1b":tone4("#f5c744",-(x+y)/6,1.4))}
   if(t==="scarf"){const h=7,y0=Math.min(SY-2,chin-1),w=Math.min(chest+1,Math.max(NW+4.5,8)),st=(x,y)=>(((r(x+y*.6)%8)+8)%8)<4?N1:N2;for(let j=0;j<h;j++)span(y0+j,w-(j===0||j===h-1?1.4:0),dx=>j===4&&dx<w*.4?sh(st(dx,j),-.3):st(dx,j),C,j<2?.25:j>4?-.25:0);if(!back){const n=r(TL*.62);for(let j=0;j<n;j++)for(let i=0;i<7;i++){const q=(j>>2)%2?N1:N2;if(j>n-3){if(i%2===0)P(C-w*.62+i,y0+h+j,N2);continue}P(C-w*.62+i,y0+h-1+j,i===6?sh(q,-.3):i===0?sh(q,.14):q)}for(let j=0;j<n;j++)P(C-w*.62+7,y0+h-1+j,sh(B1,-.4))}}};
  /* put it together */
- const both=e==="Cheer"||e==="Wave"||e==="Shoot",one=e==="High five"||e==="Raise a glass"||p.tray,sw=step?Math.cos(th):0,far=back?-1:1,sx=Math.max(chest+3,(chin>SY-AL*.6?rx+2.5*k:0))+AW/2;
+ const both=e==="Cheer"||e==="Shoot"&&fr>0,one=e==="Wave"||e==="High five"||e==="Raise a glass"||e==="Throw"&&!fr||p.tray&&e!=="Serve",sw=e==="Skate"?[.95,.25,-.95,-.25][fr]:step?Math.cos(th):0,far=back?-1:1,sx=Math.max(chest+3,(chin>SY-AL*.6?rx+2.5*k:0))+AW/2,moving=step||e==="Skate";
+ // Where the hands go for everything done in front of the body: [left, right],
+ // null for an arm that just hangs. Points are on the picture, y down.
+ const low=SY+AL*.64,by_=my+3,grip=({Eat:()=>[null,fr===1?[C+fs+5,by_]:[C+chest*.75,low]],Drink:()=>[null,fr?[C+fs+6,by_]:[C+chest*.8,low]],
+  Polish:()=>[[C-1,low+1],[C+4+fr*2,low-5+fr*3]],Pour:()=>[[C-2,low+2],[C+chest+4,SY+AL*.24+fr*3]],Cook:()=>[[C-5,low+1],[C+8+[3,0,-3,0][fr],low-1+[0,2,0,-2][fr]]],
+  Talk:()=>p.tray?[[C-chest-3,low-[0,5,2][fr]],null]:[fr===2?[C-chest-2,low-3]:null,[C+chest+[1,4,2][fr],low-[0,7,3][fr]]],
+  Play:()=>[[C-5,low+1-fr*2],[C+6,low-1+fr*2]],Pet:()=>[null,[C+chest+5,HIP+7-fr*3]],Peek:()=>[null,[C+rx*.72,ey-3]],Leash:()=>[null,[C+chest+4,low+2]],
+  Jog:()=>[[C-chest*.72,low-3-sw*5],[C+chest*.82,low-3+sw*5]],Dribble:()=>[[C-chest*.7,low-1],[C+chest+4,low+fr*4]],
+  March:()=>p.band==='major'?[[C-chest*.8,low+1],[C+chest+8,SY+AL*.3-fr*7]]:p.band==='horn'?[[C+1,my+5],[C+7,my+5]]:p.band==='sousa'?[[C-4,low],[C+5,low-3]]:[[C-7,low+fr*4],[C+8,low+4-fr*4]],
+  Catch:()=>[[C+4,SY+4],[C+chest+5,SY+2]],Serve:()=>p.tray?[[C+chest*.2,low-1],[C+chest+6,low-1]]:[null,[C+chest+6,low-2-fr*2]]})[e]?.()||(e==="Shoot"&&!fr?[[C+2,low-4],[C+chest*.8,low-4]]:e==="Throw"&&fr?[null,fr===1?[C+chest+16,SY+7]:[C+chest*.6,low+2]]:null);
+ const bend=(s,[hx,hy])=>{const x0=armX(s,4),y0=SY+3+AW/2,D=Math.hypot(hx-x0,hy-y0)||1,n=AL*.52,m=Math.min(D,n*1.96),ux=(hx-x0)/D,uy=(hy-y0)/D;hx=x0+ux*m;hy=y0+uy*m;const o=Math.min(e==="Jog"||e==="Dribble"?AL*.2:99,Math.sqrt(Math.max(0,n*n-m*m/4)));let px=-uy,py=ux;if(py<-.25||py<.25&&px*s<0){px=-px;py=-py}
+  tube([[x0,y0],[x0+ux*m/2+px*o,y0+uy*m/2+py*o],[hx,hy]],q=>AW/2*(q>.86?1.04:1-.12*q),q=>q<SLV?cuff(q,r(y0+q*AL),r(x0)):q>.84?sh(sk,.06):sk,0,true);return[r(hx),r(hy)]};
+ const cup=(x,y)=>{box(x-4,y-9,8,10,(i,j)=>j<3?(i+j)%4===0?"#e9dfc4":"#fff8e6":i===0?"#f2b04a":i>5?"#a85c1c":"#d98a2c");box(x+4,y-6,3,6,(i,j)=>i===2||j===0||j===5?"#fff1d0":null)},orb=(x,y,R,c)=>{for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++)if(i*i+j*j<=R*R+1)P(x+i,y+j,i===0||j===0?"#5c2a10":tone4(c,-(i+j)/R*.6))},egg=(x,y)=>{for(let j=-3;j<=3;j++)span(y+j,5.5*Math.sqrt(1-j*j/12),j===0?"#f4f6ee":"#8f4822",x)},plate=(x,y)=>{for(let j=0;j<3;j++)span(y-2+j,j===1?10:8.5,j===0?"#e4e8ee":"#9aa3b2",x);box(x-7,y-10,5,8,(i,j)=>j<2?"#fff8e6":i>3?"#a85c1c":"#d98a2c");box(x+1,y-5,8,3,(i,j)=>j===0?(i%3?"#e6b84a":"#c8322f"):"#f4f6ee")};
  if(L.back==="wings")wings();if(L.back==="cape"&&!back)cape();
- if(!both&&!one&&e!=="Groan"&&step)down(far,back?-sw:sw,false);
- if(!sit)legs();else if(back){lap();if(!both&&!one&&e!=="Groan")satArm(-1,false)}
+ if(back&&grip)grip.forEach((q,i)=>q&&bend(i?1:-1,q));
+ if(!both&&!one&&!grip&&e!=="Groan"&&moving)down(far,back?-sw:sw,false);
+ if(!sit)legs();else if(back){lap();if(!both&&!one&&!grip&&e!=="Groan")satArm(-1,false)}
  if(long&&!back)for(let y=r(mid);y<chin+HH*(L.style==="long"?.4:.28);y++)span(y,rx*.96,sh(hr,-.3));
  for(let y=Math.min(chin-3,SY-1);y<SY+3;y++)span(y,NW,sh(sk,y<chin+3?-.34:-.18));
  if(M>1&&!["hoodie","tux"].includes(kit))for(let i=1;i<=Math.min(4,M);i++)span(SY-i,chest*.72-i*1.5,kit==="tank"?sk:B1);
- torso();digits();if(!back&&L.back==="pack")pack();if(sit&&!back)lap();
- if(!both&&e!=="Groan"){if(sit){satArm(-1,back);if(!one)satArm(1,false)}else if(one)down(-1,0,true);else if(step)down(-far,back?sw:-sw,true);else{down(-1,0,true);down(1,0,true)}}
+ torso();if(!p.band)digits();else if(!back){const h=HIP-SY-4;for(let j=0;j<h;j++){const q=(j/h-.5)*chest*1.5;box(C+q-2,SY+3+j,4,1,"#f4f6ee");box(C-q-2,SY+3+j,4,1,"#f4f6ee")}[0,1,2].forEach(j=>box(C-1,SY+5+j*7,2,2,"#e0b13a"));[-1,1].forEach(i=>box(C+i*(chest-2)-4,SY+1,8,3,"#e0b13a"))}if(!back&&L.back==="pack")pack();if(sit&&!back)lap();
+ if(grip){if(!back)[-1,1].forEach((s,i)=>{if(!grip[i]&&!(i&&one)){if(sit)satArm(s,false);else down(s,moving?s*sw:0,true)}})}else if(!both&&e!=="Groan"){if(sit){satArm(-1,back);if(!one)satArm(1,false)}else if(one)down(-1,0,true);else if(moving)down(-far,back?sw:-sw,true);else{down(-1,0,true);down(1,0,true)}}
  if(back&&L.back==="cape")cape();if(back&&L.back==="pack")pack();
  if(L.neck!=="scarf")neckwear();
  head();if(L.neck==="scarf")neckwear();
- const reach=SY-r(AL*.62);let hand=null;if(both){up(-1,reach,sx);hand=up(1,reach,sx)}else if(one)hand=up(1,p.tray?SY-r(AL*.3):reach,sx);else if(e==="Groan"){up(-1,ey+1,rx+AW*.3);up(1,ey+1,rx+AW*.3)}
+ // A tall band hat with a plume, and what each one plays.
+ if(p.band){const b=r(ey-8*k),h=r(17*k),w=rx*.8;for(let j=0;j<h;j++)span(b-j,w*(1+j/h*.12),j<4?"#e0b13a":j>h-3?"#f4f6ee":c1);box(C-3,b-h*.62,6,6,(i,j)=>(i===0||i===5)&&(j===0||j===5)?null:"#e0b13a");for(let j=0;j<4;j++)span(b+1+j*.8,w*(1.05-j*.12),"#14161c");for(let j=0;j<13;j++)span(b-h-j,3.6*Math.sin((j+2)/15*Math.PI)+1,j<3?c2:"#f4f6ee");
+  if(!back&&p.band==='sousa'){const G="#e0b13a";for(let q=0;q<64;q++){const u=q/64*6.283,X=C+Math.cos(u)*(chest+6),Y=SY+15+Math.sin(u)*21;if(Y<SY+1&&X<C)continue;box(X-2,Y-2,5,5,(i,j)=>i===0||j===0?"#ffe08a":i>3||j>3?"#8a6414":G)}const X=C+chest+3,Y=SY-19;box(X-3,Y+6,7,14,(i)=>i<2?"#ffe08a":i>4?"#8a6414":G);for(let j=-13;j<=13;j++)span(Y+j,16*Math.sqrt(1-j*j/180),Math.abs(j)>10?"#ffe08a":G,X);for(let j=-8;j<=8;j++)span(Y+j,10*Math.sqrt(1-j*j/70),"#9c7414",X);for(let j=-4;j<=4;j++)span(Y+j,5*Math.sqrt(1-j*j/20),"#5a3e0c",X)}
+  if(!back&&p.band==='snare'){const y=r(low+3),w=13;for(let j=0;j<15;j++)span(y+j,w,j<3||j>12?"#f4f6ee":j%4===1?"#b98a2a":"#e0b13a");for(let j=-3;j<=3;j++)span(y+j,w*Math.sqrt(1-j*j/14),"#f6f1e2")}}
+ const reach=SY-r(AL*.62);let hand=null;if(both){const n=e==="Cheer"?fr*6:0;up(-1,reach+n,sx);hand=up(1,reach+n,sx)}else if(one)hand=up(1,p.tray?SY-r(AL*.3):e==="High five"&&!fr?reach+11:e==="Throw"?reach+4:reach,sx+(e==="Wave"?[-1,2,5][fr]:0));else if(e==="Groan"){up(-1,ey+1+fr*3,rx+AW*.3);up(1,ey+1+fr*3,rx+AW*.3)}
+ if(grip&&!back){const h=grip.map((q,i)=>q&&!(i&&one)?bend(i?1:-1,q):null),[a,b]=h;
+  if(p.band==='snare')h.forEach((q,i)=>{if(q)for(let j=0;j<9;j++)P(q[0]+(i?-j:j)*.7,q[1]-3+j*.7,"#f0d9a8")});
+  if(p.band==='horn'){const y=my+1;box(C-1,y,20,3,(i,j)=>j===0?"#ffe08a":"#e0b13a");box(C+4,y+3,8,4,(i,j)=>j===3||i===0||i===7?"#e0b13a":null);for(let i=0;i<8;i++)box(C+18+i,y+1-i*.9,1,2+i*1.8,i>5?"#ffe08a":"#c99a2a")}
+  if(p.band==='major'&&b){for(let j=-20;j<34;j++)box(b[0]-1,b[1]+j,3,1,j%6<2?c2:"#f4f6ee");for(let j=-6;j<=6;j++)span(b[1]-25+j,6*Math.sqrt(1-j*j/40),"#e0b13a",b[0]+.5)}
+  if(e==="Drink")cup(b[0]+3,b[1]+1);if(e==="Eat"&&fr<2){box(b[0]-1,b[1]-5,8,2,"#d98a3a");box(b[0]-2,b[1]-3,10,1,"#4c9a3f");box(b[0]-1,b[1]-2,8,2,"#6b3519");box(b[0]-1,b[1],8,1,"#d98a3a")}
+  if(e==="Polish"){box(a[0]-3,a[1]-9,7,9,(i,j)=>i===0||i===6||j===8?"#e8f4ff":i===2?"#ffffff":"#a9c6da");box(b[0]-3,b[1]-2,7,5,(i,j)=>(i+j)%4===0?"#c9ced8":"#f4f6ee")}
+  if(e==="Pour"){box(a[0]-3,a[1]-9,8,10,(i,j)=>j<8-fr*3?(i===0||i===7?"#e8f4ff":null):"#d98a2c")}
+  if(e==="Cook"){for(let j=0;j<11;j++)P(b[0]+2+j*.3,b[1]-2+j,"#9aa3b2");box(b[0]+4,b[1]+8,5,3,"#c9ced8")}
+  if(e==="Serve"){if(p.tray)plate(b[0]+2,b[1]);else box(b[0]-3,b[1]-3,11,3,(i,j)=>j===0?(i%3?"#e6b84a":"#c8322f"):"#f4f6ee")}
+  if(e==="Shoot")orb((a[0]+b[0])/2+2,b[1]-5,5,"#e07a2c")}
+ if(hand&&!back){if(e==="Shoot"&&fr===1)orb(C,hand[1]-5,5,"#e07a2c");if(e==="Throw")egg(hand[0]+2,hand[1]-3)}
  if(hand){const[x,y]=hand;
-  if(e==="Raise a glass"){box(x-4,y-9,8,10,(i,j)=>j<3?(i+j)%4===0?"#e9dfc4":"#fff8e6":i===0?"#f2b04a":i>5?"#a85c1c":"#d98a2c");box(x+4,y-6,3,6,(i,j)=>i===2||j===0||j===5?"#fff1d0":null)}
+  if(e==="Raise a glass")cup(x,y);
   if(e==="Cheer"&&L.num%2){box(x-5,y-8,11,11,(i,j)=>(i===0||i===10)&&(j===0||j===10)?null:tone4(c1,(5-i)/7-.05));box(x-3,y-18,5,11,(i,j)=>j===0&&(i===0||i===4)?null:tone4(c1,(2-i)/3));box(x-2,y-5,6,5,(i,j)=>j===0||j===4||i===0?c2:null)}
-  if(p.tray){for(let j=0;j<3;j++)span(y-2+j,j===1?10:8.5,j===0?"#e4e8ee":"#9aa3b2",x);box(x-7,y-10,5,8,(i,j)=>j<2?"#fff8e6":i>3?"#a85c1c":"#d98a2c");box(x+1,y-5,8,3,(i,j)=>j===0?(i%3?"#e6b84a":"#c8322f"):"#f4f6ee")}}
+  if(p.tray)plate(x,y)}
  out=bake(a,FW,FH,C,sit?HIP+11:FY,flip);out.head=[C-rx,top,C+rx,chin];out.hip=HIP;out.sy=SY;
- if(SP.size>400)SP.clear();SP.set(key,out);return out}
+ while(SP.size>520)SP.delete(SP.keys().next().value);SP.set(key,out);return out}
 // Outline the cells in a dark shade of what they border, trim, and note where
 // the feet are (fx, fy) so every fan stands on the same spot.
 function bake(a,w,h,fx,fy,flip){
@@ -1839,13 +1875,16 @@ function framed(cv,c,X0,Y0,X1,Y1){const n=cv.width,s=Math.max(1,Math.floor(n/Mat
 // How far someone has walked, in tiles. Steps follow it, so feet never slide.
 function gait(p){const d=p.gx==null?0:Math.hypot(p.x-p.gx,p.y-p.gy);if(d<.6)p.gait=(p.gait||0)+d;p.gx=p.x;p.gy=p.y;return p.gait||0}
 function person(g,p,now){
- const[sx,sy]=iso(p.x,p.y),going=p.path.length||p.keyed,back=p.dir>1,flip=p.dir===1||p.dir===2,sit=p.seat?p.seat.bar?3:p.seat.sofa?2:1:0;
- const e=p.em&&now-p.em.t>=0&&now-p.em.t<1700?p.em.k:"",k=e?(now-p.em.t)/1700:0;
- const lift=sit?(p.seat.bar?15:p.seat.sofa?6:7):0,hop=e==="Cheer"&&!calm?Math.abs(Math.sin(k*9.4))*8:0,step=going&&!sit?1+(gait(p)*8/1.35|0)%8:0;gait(p);
- if(!(sit&&p.seat.sofa)){g.fillStyle="#0006";g.beginPath();g.ellipse(sx,sy,14,7,0,0,7);g.fill()}
+ let[sx,sy]=iso(p.x,p.y);const going=p.path.length||p.keyed,back=p.dir>1,flip=p.dir===1||p.dir===2,sit=p.seat?p.seat.bar?3:p.seat.sofa?2:1:0;
+ const lively=p.em&&now-p.em.t>=0&&now-p.em.t<1700,t=lively?now-p.em.t:now+p.ph*310,name=lively?p.em.k:!calm&&p.act||"",f=name?calm?-2:(MOVES[name]||(()=>-2))(t):-1,e=f===-1?"":f===-2?name:name+":"+f,k=lively?t/1700:0;
+ let lift=sit?(p.seat.bar?15:p.seat.sofa?6:7):0;const slow=gait(p);
+ // Getting onto a seat, or off it, takes a moment instead of a jump.
+ if(p.hopAt&&!calm){const q=Math.max(0,(now-p.hopAt)/300);if(q<1){const[u,v]=iso(p.hx+(p.x-p.hx)*q,p.hy+(p.y-p.hy)*q);sx=u;sy=v;lift=(p.hl||0)*(1-q)+lift*q+Math.sin(q*Math.PI)*5}else p.hopAt=0}
+ const hop=calm?0:name==="Cheer"&&e?Math.abs(Math.sin(k*9.4))*8:name==="Shoot"&&e&&t<520?Math.sin(t/520*Math.PI)*9:name==="Jog"?Math.abs(Math.sin(slow*4.6))*4:0,step=going&&!sit&&name!=="Skate"?1+(slow*8/(name==="Jog"?1.9:1.35)|0)%8:0,lean=calm||!e?0:(LEAN[name]||0)*(flip?1:-1);
+ if(!(sit&&p.seat.sofa)){g.fillStyle="#0006";g.beginPath();g.ellipse(sx,sy,14-hop*.4,7-hop*.2,0,0,7);g.fill()}
  if(p===me){g.strokeStyle="#defa10";g.lineWidth=2;g.beginPath();g.ellipse(sx,sy,17,8.5,0,0,7);g.stroke()}
- const c=sprite(p,back,flip,sit,step,e,!e&&(now+p.ph*900)%4200<170);
- p.fig=[c.cw*PQ,c.fy*PQ];blit(g,c,sx,sy-lift-hop,PQ)}
+ const c=sprite(p,back,flip,sit,step,e,!lively&&(now+p.ph*900)%4200<170);
+ p.fig=[c.cw*PQ,c.fy*PQ];if(lean){g.save();g.transform(1,0,lean,1,sx,sy-lift-hop);blit(g,c,0,0,PQ);g.restore()}else blit(g,c,sx,sy-lift-hop,PQ)}
 // The room has no ceiling, so its light comes from a candle on each table.
 const SHINE=new Map();
 function shine(){let c=SHINE.get(mood);if(!c){c=document.createElement("canvas");c.width=c.height=104;const q=c.getContext("2d");q.scale(2,2);glow(q,26,26,26,MOODS[mood],.5);SHINE.set(mood,c)}return c}
@@ -1900,7 +1939,11 @@ const PC=new Map();
 /* each piece of furniture is painted once and reused, so a frame stays cheap */
 function furn(g,b,now){let c=PC.get(b);const k=sc*dpr;if(!c){const l=Math.floor((iso(b.x,b.y+b.d)[0]-22)*k)/k,t=Math.floor((iso(b.x,b.y,b.top||b.h||30)[1]-26)*k)/k,rt=iso(b.x+b.w,b.y)[0]+22,bt=iso(b.x+b.w,b.y+b.d)[1]+20,v=document.createElement("canvas");v.width=Math.ceil((rt-l)*k);v.height=Math.ceil((bt-t)*k);const q=v.getContext("2d");q.setTransform(k,0,0,k,-l*k,-t*k);shade(q,b);b.draw(q,b);c={v,l,t,w:v.width/k,h:v.height/k};PC.set(b,c)}g.drawImage(c.v,c.l,c.t,c.w,c.h);if(b.live)b.live(g,b,now)}
 const pets=()=>[...regulars.filter(p=>p.pal).map(p=>p.pal),...(pup&&JOINED?[pup]:[])];
-function draw(now){
+// What people inside are busy with when nothing else is going on.
+function habits(now){
+ const open=k=>root&&!$$(k).hidden,talk=open('talk');sully.act=talk&&WHO==='keep'?'Talk':ORDERS.some(o=>o.state==='pour')?'Pour':!sully.path.length&&(now/5200|0)%3?'Polish':'';dot.act=talk&&WHO==='dot'?'Talk':'';cook.act=cook.path.length?'':'Cook';me.act=open('arcade')||open('juke')?'Play':'';
+ if(!calm)regulars.forEach((p,i)=>{if(p.seat&&!p.seat.sofa&&(now+i*5300)%23000<40&&!(p.em&&now-p.em.t<2500))p.em={k:'Drink',t:now}})}
+function draw(now){habits(now);
  if(dirty){dirty=false;PC.clear();const k=sc*dpr;bg.width=Math.ceil((W+2*MX)*k);bg.height=Math.ceil((H+2*MY)*k);const b=bg.getContext("2d");b.setTransform(k,0,0,k,MX*k,MY*k);still(b)}
  camera();g.setTransform(1,0,0,1,0,0);g.fillStyle="#070a0f";g.fillRect(0,0,cv.width,cv.height);g.drawImage(bg,Math.round((cx-MX*sc)*dpr),Math.round((cy-MY*sc)*dpr));g.setTransform(sc*dpr,0,0,sc*dpr,cx*dpr,cy*dpr);
  kitchenLive(g,now);screen(g);smallTv(g,now);bulbs(g,now);
@@ -2013,7 +2056,7 @@ function sayBubble(g,p,now,others){
   const b=bodyBox(p),mid=b.x+b.w/2,w=s.w,h=s.lines.length*15*k+9*k,L=-cx/sc+6,R=(vw-cx)/sc-6,top=-cy/sc+6;
   let y=(p.tag&&p.tag.y<b.y?p.tag.y:b.y)-h-8*k;const x=Math.max(L,Math.min(R-w,mid-w/2)),own=y;
   for(let i=0;i<6;i++){const q=others.find(q=>hits({x,y,w,h},q));if(!q)break;y=q.y-h-5}
-  y=Math.max(top,y);others.push({x,y,w,h});const tone=p===me?'#defa10':p.out?'#c5d2e4':'#f8f8f0',tip=Math.max(x+10*k,Math.min(x+w-10*k,mid));
+  y=Math.max(top,y);others.push({x,y,w,h});const tone=p===me?'#defa10':'#f8f8f0',tip=Math.max(x+10*k,Math.min(x+w-10*k,mid));
   rr(g,x-1.5,y-1.5,w+3,h+3,6*k,'#12160d');rr(g,x,y,w,h,5*k,tone);if(y===own)poly(g,[[tip-5*k,y+h-1],[tip+5*k,y+h-1],[tip,y+h+6*k]],tone);
   s.lines.forEach((l,i)=>txt(g,l,x+8*k,y+(16+i*15)*k,f,'#12160d','left'))}
 const clock=at=>new Date(at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
@@ -2331,11 +2374,11 @@ function tale(n,at=0){const s=String(LORE.b[n]?.story&&(!LORE.f[n]?.story||talkC
 let CHAT=null;
 // One turn of the conversation: what they say, then what you can say back.
 function say(t,choices,cls=''){CHAT={t,choices};const b=$$('talk');$$('line').textContent=t;const c=$$('said');c.className='lgSaid '+cls;c.replaceChildren(...choices.map(([n,f,o])=>{const x=btn('lgBtn'+(o?.main?' main':''),n,f);if(o?.pic)x.prepend(o.pic);return x}));if(!b.hidden)c.querySelector('button')?.focus({preventScroll:true})}
-const topicsMenu=()=>{const l=[['Order something',menu,{main:1}],[HALL?'State of the league':'State of the season',()=>state()],['Break down a team',()=>pickSchool()],['Settle an argument',()=>compare(null)],['Give me a take',()=>take()],['Tell me a story',()=>story()],['Quiz me',()=>quiz()]];
+const topicsMenu=()=>{if(WHO==='dot')return dotMenu();const l=[['Order something',menu,{main:1}],["Let's talk",deep],[HALL?'State of the league':'State of the season',()=>state()],['Break down a team',()=>pickSchool()],['Settle an argument',()=>compare(null)],['Give me a take',()=>take()],['Tell me a story',()=>story()],['Quiz me',()=>quiz()]];
   if(me.team)l.push([`What about ${school(me.team)}?`,()=>about(me.team)]);if(GAME)l.push(['Who wins this one?',bigCall]);l.push([ROOM.name?`Why the ${league()}?`:'Which league is best?',()=>brag()],['The other leagues',()=>others()],['See you',()=>show(null)]);return l};
-const back=['Something else',()=>say(draw1('back',["Go ahead.","What else you got?","I'm listening.","I've got all night."]),topicsMenu())];
+const back=['Something else',()=>say(WHO==='dot'?draw1('dback',["Shoot.","Make it quick, table two's staring.","I've got a minute.","Talk while I stack these."]):draw1('back',["Go ahead.","What else you got?","I'm listening.","I've got all night."]),topicsMenu())];
 const need=f=>(...a)=>{if(LORE)return f(...a);say("Give me a second, I'm thinking.",[back]);const at=CHAT;lore().then(l=>{if($$('talk').hidden||CHAT!==at)return;if(l)f(...a);else say("My memory's gone foggy. Ask me again in a minute.",[back])})};
-function greet(){const mine=me.team&&HALL&&LORE&&ours().includes(me.team);const n=myName(),hi=draw1('hi',keeper()[4]);say(mine?`${hi} And a ${school(me.team)} fan. That's family in here.`:n!=='You'&&Math.random()<.35?`${n}! ${hi}`:hi,topicsMenu())}
+function greet(){const r=recall();if(r)return say(r,topicsMenu());const mine=me.team&&HALL&&LORE&&ours().includes(me.team);const n=myName(),hi=draw1('hi',keeper()[4]);say(mine?`${hi} And a ${school(me.team)} fan. That's family in here.`:n!=='You'&&Math.random()<.35?`${n}! ${hi}`:hi,topicsMenu())}
 function brag(){say(draw1('why',keeper()[5]),[["You're right",()=>{act('Raise a glass');say(retort()[0],[['Go on',brag],back])}],["I'm not buying it",()=>say(draw1('no',retort().slice(1)),[['Prove it',()=>tellFact(true)],['Fine, go on',brag],back])],back])}
 function others(){say(draw1('them',keeper()[6]),[['Ha, true',()=>say(retort()[0],[['Who else?',others],back])],["That's cold",()=>say(draw1('no',retort().slice(1)),[['Who else?',others],back])],back])}
 const tellFact=need(proof=>{const T=ours(),l=[];if(proof||Math.random()<.25)l.push(...boasts());if(!l.length)some(T,40).forEach(n=>{const f=factsOf(n);if(f.length)l.push(...some(f,2))});
@@ -2634,15 +2677,483 @@ const STORIES={
  'WCC':[['Hank and Bo',"1990. Loyola Marymount scores 122 a game, most ever. Hank Gathers dies on the floor in our tournament. Two weeks later his friend Bo Kimble shoots his first free throw left-handed, for him. It goes in.","They beat Michigan, the defending champions, 149\u2013115. Reached the regional final. Kimble shot his first one lefty in every game of it, and they kept going in. I don't tell this story fast. I don't tell it every night."],
   ['Nash and Santa Clara',"1993. Santa Clara, fifteen seed, beats Arizona 64\u201361. A skinny freshman from Canada makes six free throws in the last minute. Steve Nash.","He'd written to dozens of schools and one wrote back. One. Arizona scored 25 in a row in that game and still lost. Think about that. Then he went and won most valuable player in the pros, twice. Write people back."],
   ["Russell's Dons","San Francisco, 1955 and '56. Back-to-back titles. Bill Russell and K.C. Jones. Sixty wins in a row.","They had no gym of their own, so they called themselves the homeless Dons. One school offered Russell a scholarship. After him they widened the lane and wrote a rule about touching a shot on its way down. They changed the game to slow down one of ours."]]};
+/* ---------- real conversations ----------
+   Branching talk about everyday life, written here and picked from by the fan.
+   "@who id" starts one, "name: text" is what they say, "> label = name" is an
+   answer, and "#key.value" remembers it. "? key.value: text" is how they bring
+   it up the next time. What a fan answered stays on their own device. */
+const SCRIPT=`
+@dot laundry
+start: I live over a laundromat. Every night at eleven somebody runs one single towel. One. I've started timing my life by it.
+> Have you gone down to look? = look
+> Maybe it's a really good towel = towel
+> Doesn't the noise bother you? = noise
+look: Once. Older fella, suit and tie, reading the paper. He nodded at me like we were both at the office. I went back upstairs and I've thought about him ever since.
+> What do you think his story is? = story
+> You should've said hello = hello
+towel: That's what I said! My sister thinks he's lonely. I think he's found the one warm thing in his day and he's protecting it.
+> I've got something like that = mine
+> Your sister might be right = hello
+noise: It did for a month. Then I went to stay at my cousin's, dead quiet, and I couldn't sleep. You don't notice what's holding you up till it stops.
+> That's kind of beautiful = story
+> Buy a noise machine = machine
+machine: I did. It has a setting called Dryer. I felt so seen I nearly cried in the shop.
+story: I decided he's retired and never told anybody. Leaves the house at eight, comes home at six. The towel's his overtime. Don't take that from me, I'm attached to it.
+hello: I know. I had the words and everything. Then the dryer buzzed and he folded that towel like it was a flag. You don't interrupt a man doing that.
+mine: Yeah? Go on, what is it?
+> Coffee before anyone's awake = coffee #warm.coffee
+> A long drive with no reason = drive #warm.drive
+> One show I've seen ten times = show #warm.show
+coffee: That's the best hour there is. The day hasn't asked you for anything yet.
+drive: Windows down, no map? I respect it. That's thinking with your hands full.
+show: Because you know nobody gets hurt who wasn't hurt the last time. That's not lazy. That's rest.
+? warm.coffee: Did you get your quiet coffee this morning, or did somebody wake up?
+? warm.drive: Been on any of those drives to nowhere lately?
+? warm.show: Still on your eleventh time through that show?
+
+@dot locks
+start: I'm taking a night class. Locksmithing. Don't laugh. I got locked out in the rain in October and swore never again.
+> Can you pick one yet? = pick
+> Why not just hide a key? = key
+> I'd love to take a class = class
+pick: A padlock. Took me forty minutes. Then I sat there with it open in my hand and nobody to show, so I locked it and did it again.
+> I'd have wanted to see it = see
+> What does it feel like? = feel
+key: I did hide a key. I hid it so well that I took a class.
+> That's fair = feel
+> Where was it? = where
+where: In the rain boots. Which were inside.
+feel: You push one little pin at a time and every one of them lies to you. Then the last one gives, and it's like somebody finally telling you the truth.
+> Sounds like people = people
+> Sounds stressful = stress
+people: That's what the teacher says! Except he says it about his ex-wife, and then we all look at our locks.
+stress: It's the only two hours a week nobody can ask me for ketchup. I'd do it with my eyes shut. That's week nine, actually.
+see: Next time I'll bring it in. You'll have to act amazed, though. I need the full forty minutes of amazed.
+class: In what?
+> Cooking = cook #class.cooking
+> A language = lang #class.language
+> Something with my hands = hands #class.workshop
+cook: Good one. You get to eat your homework. Just don't start with bread. Bread knows when you're new.
+lang: Pick the one your favorite food comes from. You'll have a reason to get the words right.
+hands: Wood, clay, engines, doesn't matter. There's nothing like pointing at a thing and saying that wasn't there this morning.
+? class.cooking: Did you ever look into that cooking class?
+? class.language: So how do you say 'more fries' in your new language?
+? class.workshop: Have you made anything yet? I want to see something lopsided.
+
+@dot speech
+start: You're good with words, right? My little brother's getting married and I have to give a speech. I've got one line and it's his name.
+> Start with something funny = funny #speech.funny
+> Start with something true = true #speech.true
+> Keep it under a minute = short #speech.short
+funny: I've got funny. When he was six he ran away from home. He made it to the porch. He took a lamp.
+> Use the lamp = lamp
+> Why a lamp? = why
+true: The true thing is he used to wait up for me. I'd come home from a double shift and he'd be asleep on the stairs with his shoes on, in case I needed something.
+> Say exactly that = exactly
+> You'll cry = cry
+short: A minute! I like you. My uncle spoke at my cousin's wedding for so long the cake had a birthday.
+> What would you say in a minute? = exactly
+> What did he talk about? = uncle
+uncle: Drainage. I wish I was joking. There was a diagram.
+why: I asked him that. He said, 'So you could see me leaving.' Six years old. I've never recovered.
+> That's your opening line = lamp
+> That's your closing line = exactly
+lamp: Oh, that's good. And then I hand them a lamp. That's the gift. That's the whole speech. I've got to write this down.
+exactly: Just say it plain? Yeah. Every time I dress it up it starts to sound like somebody else's brother.
+cry: I'll cry at the parking. I've made my peace with it. I'm wearing the cheap mascara so it at least looks like a decision.
+? speech.funny: I opened with the lamp. The whole room lost it, and then he lost it. Thank you for that.
+? speech.true: I told them about the stairs. Plain, like you said. You could hear the ice in the glasses.
+? speech.short: Fifty-two seconds, that speech. My uncle asked if I was unwell.
+
+@dot ruth
+start: Some man keeps leaving messages on my phone for a Ruth. He tells her about his garden. I'm not Ruth.
+> Did you tell him? = tell
+> What does he say? = says
+> Block the number = block
+tell: I tried. He's got one of those machines that picks up. So now I've left a message telling him he's leaving messages. We're basically pen pals.
+> What did he say back? = back
+> Is he all right? = right
+says: The beans are up. The neighbor's cat is a criminal. Then he always says, 'Well, that's all from here.' It gets me every time.
+> Keep the messages = keep
+> Who do you think Ruth is? = who
+block: I had my thumb on it. Then he said the tomatoes finally came in, and I'd been worried about those tomatoes.
+> So you're Ruth now = who
+> That's sweet, honestly = keep
+back: He said, 'Well, whoever you are, you've got a kind voice, and the beans are up.' He still calls on Sundays.
+right: I wondered. So I called at a time he'd be in. He's fine. He said he knew it was the wrong number by the second week. He just liked that somebody was listening.
+who: His sister, I think. He talks to her like somebody who knew him when he was small. You can hear it. The voice gets younger.
+keep: I have. All eleven. On a bad day I play the one about the scarecrow. It has his good hat on, and he's furious about how well it wears it.
+
+@dot nine
+start: Quick one, and don't think about it. When you were nine, what were you going to be?
+> An astronaut = space #nine.astronaut
+> Something with animals = vet #nine.vet
+> Famous = famous #nine.famous
+> I never knew = never #nine.never
+space: And when did you stop looking up?
+> I didn't = still
+> When the bills started = bills
+vet: Everybody loves the puppies. Nobody at nine thinks about the goat.
+> I'd have been great with the goat = still
+> I thought about the goat = bills
+famous: For what?
+> Singing = still
+> I hadn't got that far = bills
+never: Me neither. Teacher made us draw it. I drew a big blank window and she wrote 'very imaginative.' It was a blank window.
+> What would you draw now? = window
+> I like the window = window
+still: Good. Hold on to a bit of that. The nine-year-old's usually the one who had the right idea and the wrong shoes.
+bills: Yeah. That's how it goes. But you know, nobody's checked on that kid in a while. You could let them pick what you do on Saturday.
+window: Honestly? The same window. But there'd be somebody waving in it. That's about all I ever wanted, turns out.
+? nine.astronaut: Clear sky tonight, astronaut. I looked up on the way in and thought of you.
+? nine.vet: Blitz limped at me for a whole shift. You're the nearly-vet. It was for a fry, wasn't it?
+? nine.famous: There you are, superstar. I told the kitchen somebody famous was coming.
+? nine.never: I drew it, you know. The window. I put somebody waving in it. It's on my fridge.
+
+@dot plant
+start: I've got a plant named Gerald. He's dying, but he's been dying for four years, so at this point it's a personality.
+> How often do you water him? = water
+> Why Gerald? = why
+> Maybe let Gerald go = go
+water: When he looks sad. But he always looks sad, so I was drowning him. Now I water him when I look sad.
+> Is that working? = working
+> Who waters you? = who
+why: He came with the name. There was a little card. Somebody left him on the bus with a note: 'His name is Gerald. I'm sorry.'
+> Sorry for what? = sorry
+> You had to take him = working
+sorry: That's what I've been trying to find out for four years.
+go: I tried. I put him out by the bins. I got to the corner, went back, and apologized to a plant out loud, in front of a jogger.
+> The jogger gets it = working
+> You're a good person = who
+working: He put out a leaf on Tuesday. One leaf. I called my mother. She said, 'That's nice, are you seeing anybody?'
+who: Huh. You just come in here for fries and say a thing like that? I'd better go check on table four before I answer you.
+
+@dot box
+start: Want to know what's in the lost and found? One glove, a trophy for third place in something, and a wedding ring.
+> A wedding ring? = ring
+> Third place in what? = third
+> One glove. Always one glove = glove
+ring: Eight months now. I polish it. I figure somebody either lost it and is heartbroken, or left it and isn't. I can't tell which from the ring.
+> Which do you hope? = hope
+> Is there writing inside it? = inside
+inside: 'Took you long enough.' That's all. No names. I laughed for a day and then I got a bit quiet.
+> I love them already = hope
+> They'll come back for it = hope
+hope: I hope they're old, and they've got the same argument about it every night, and one of them knows exactly where it is and is waiting to be asked.
+third: It doesn't say! Just 'Third Place, 1' and then it's snapped off. So it's one of something. I tell the new kids it's mine.
+> What do you say you won it for? = won
+> Third's respectable = won
+won: Changes every time. Last week it was ballroom. The week before, it was pie. Nobody's ever asked a follow-up question. You'd be the first.
+glove: Where do the other ones go? I think there's a person out there with two hundred left hands' worth of gloves, living well.
+
+@dot road
+start: I nearly left once, you know. Packed the car, drove till the radio stations changed, and pulled in for pie.
+> And then? = then
+> What were you leaving? = leaving
+> What kind of pie? = pie
+pie: Rhubarb. And see, you asked the right question, because the pie's what did it.
+> The pie turned you around? = then
+then: The woman pouring coffee looked at me and said, 'Running to or running from?' And I didn't have an answer, so I had another slice.
+> Which was it? = which
+> She sounds wise = wise
+leaving: Nothing bad. That was the trouble. If it had been bad I'd have had a direction.
+> So what brought you back? = then
+> I know that feeling = feeling
+which: From, I think. You can tell because you check the mirror more than the road.
+wise: She'd had practice. It's on a highway. Everybody who sits at that counter's in the middle of something. That's when I thought, I could do that. I could be the counter.
+feeling: Do you? Are you staying or going?
+> Staying = stay #road.staying
+> Going, I think = going #road.going
+> Ask me tomorrow = tomorrow #road.deciding
+stay: Then stay on purpose. It's a whole different thing from just not leaving.
+going: Then eat first. Nobody ever made a good decision on an empty tank or an empty stomach.
+tomorrow: That's the most honest thing anybody's said to me all week. Come sit when you know.
+? road.staying: Still here, I see. On purpose?
+? road.going: Hey, I half thought you'd be three states away. Did you go, or are you still packing?
+? road.deciding: You said to ask you tomorrow. It's tomorrow. Staying or going?
+
+@bar day
+start: You sat down like somebody putting down groceries. Long day?
+> The longest = long #day.long
+> Good one, actually = good #day.good
+> It was just a day = plain
+long: Do you want to talk about it, or do you want me to talk about something else until it goes away?
+> Talk about it = work
+> Something else, please = else
+work: Work, people, or your own head?
+> Work = job
+> People = people
+> My own head = head
+job: Here's what I've learned from this side of the counter. Nobody ever sits down and says, 'I wish I'd answered that email faster.'
+people: People are ninety percent tired and ten percent whatever they said to you. It doesn't make it right. It makes it smaller.
+head: That's the worst neighborhood to be in after dark. Stay where the lights are on for a while. No charge for the lights.
+else: All right. A man came in once and ordered a glass of milk and a map. Studied the map, finished the milk, said, 'Well, that explains it,' and walked out. I think about him weekly.
+> Explains what? = map
+> What was the map of? = map
+map: Ohio! Just Ohio! I've been over it with a magnifying glass.
+good: Then tell me the best minute of it. Not the day. The minute.
+> Somebody laughed at my joke = laugh
+> I finished something = finish
+> It was quiet = quiet
+laugh: That'll carry you a week. I've lived on worse.
+finish: And did you stop and look at it? Go on, look at it now. I'll wait. That's the bit everybody skips.
+quiet: Now that's rich living. People save up all year for one of those.
+plain: I like those. Nobody writes songs about them, but add them up and that's your life. How'd you spend it?
+> Mostly at a screen = screen
+> Mostly outside = outside
+screen: Then look at something far away for a minute. That neon over there's yours. Take your time.
+outside: I can tell. You've got weather on you. It suits you.
+? day.long: You had a long one last time you were in. Did it let up?
+? day.good: Last time you'd had a good day. I've been hoping you'd have another.
+
+@bar sleep
+start: Do you sleep? I've been asking everybody. I'm up at three every night like I've got an appointment.
+> Same here = same #sleep.badly
+> Like a stone = stone #sleep.well
+> What do you do at three? = three
+same: So that's you, me, the baker, and whoever that is with the light on across the street. We should have a newsletter.
+> What would be in it? = letter
+> What do you think about? = three
+letter: Page one, everything you said wrong in second grade. Page two, is that noise the fridge. Back page, a puzzle.
+stone: Don't say that so loud. There are people in here who'd follow you home to learn how.
+> No secret, just tired = tired
+> I leave my phone in the kitchen = phone
+tired: Good tired or worn-out tired? There's a difference. One of them you earn and one of them gets charged to you.
+phone: In the kitchen! Like an animal that isn't allowed on the bed. That's genius. I'm doing that tonight.
+three: I reorganize the spice rack in my head. By cumin I'm usually gone. Paprika, if I'm worried.
+> What are you worried about? = worried
+> I count backward = count
+worried: The usual. If I've been a decent friend. If I left the back light on. They weigh exactly the same at three in the morning, have you noticed that?
+> Go check the light = light
+> You're a decent friend = friend
+light: It's always off. It's never once been on. And I've never once regretted checking.
+friend: You've known me ten minutes. But I'll take it. I'll have that one with the paprika.
+count: From what? Because I tried a thousand once and got to one, and then I was awake and proud of myself.
+? sleep.badly: Any better at three in the morning? I got as far as oregano.
+? sleep.well: Here's the good sleeper. Don't look so rested, you'll start something.
+
+@bar friend
+start: Here's one that's been following me around. Is there somebody you used to talk to every day, and now you don't, and nothing even happened?
+> Yeah. One in particular = one #friend.call
+> Everybody, honestly = every
+> We picked it back up = back
+one: And whose turn is it?
+> Mine = mine
+> Theirs = theirs
+> We both think it's the other = both
+mine: Then you've got the easy half. You don't need a reason. 'I saw a dog that looked like you' has worked since the telephone.
+theirs: Maybe. Or they're sitting in some other bar saying it's yours. I've poured for both sides of that one on the same night.
+both: That's how you lose ten years, politely. One of you has to be rude enough to say hello.
+every: It's not you. Nobody tells you that friends take the same work as a garden, and by the time you find out you're looking at a lot of weeds.
+> So where do I start? = start2
+> Some of them were weeds = weeds
+start2: One. Not the whole garden. One, on a Tuesday, with no occasion. Occasions scare people.
+weeds: Ha! Fair. Then you've got more room than you thought.
+back: Did you? How'd that go?
+> Like no time had passed = time
+> Awkward, then good = awkward
+time: That's how you know. It's like finding money in a coat, except the money's glad to see you, too.
+awkward: Awkward's just the door sticking. You push, and then you're in the kitchen again.
+? friend.call: So, did you ever call them? The one you told me about?
+
+@bar dish
+start: Everybody can cook one thing. I don't care how helpless they are. What's yours?
+> Eggs. Only eggs = eggs #dish.eggs
+> Something my family makes = family #dish.family
+> I can burn water = burn
+eggs: Then you'll never go hungry and you'll always have breakfast company. How do you do them?
+> Low and slow = slow
+> Fast and loud = fast
+slow: Patience in a pan. You'd make a good bartender.
+fast: Crispy edges? Good. An egg should know something happened to it.
+family: And did they write it down, or was it 'until it looks right'?
+> Until it looks right = right
+> There's a card somewhere = card
+right: That's not a recipe, that's a haunting. You make it for years and one day it tastes like the kitchen you grew up in, and you have to go stand outside for a minute.
+card: Find that card. Take a picture of it. The stains are half the recipe.
+> I should make it this week = week
+> Nobody makes it like they did = nobody
+week: Do. And make too much. That's the rule with those. It isn't the same dish if there's none left over.
+nobody: No. They don't. But somebody's going to say that about yours one day, and you won't even have known you were doing it.
+burn: I had a roommate who set fire to a salad. I still don't know. He didn't either. We just both looked at it.
+> How is that possible? = salad
+> I feel better now = salad
+salad: Croutons. It's always the croutons. Point is, he's got a restaurant now. There's hope for you.
+? dish.eggs: Had any good eggs lately? I tried it with the crispy edges. I'm a changed person.
+? dish.family: Did you make it? The family one? Tell me there was too much.
+
+@bar chess
+start: Those two that used to sit at the end there. Every Thursday for years, a chessboard, hardly a word between them. One week one of them says, 'Sorry, I've never asked. What's your name?'
+> No! After all that time? = years
+> What did the other one say? = say
+> What happened to them? = happened
+years: Years! They knew how the other one took his coffee. They knew he hummed when he was losing. They'd just gone past the point where you can ask.
+> I've done that with a neighbor = neighbor
+> So what did he say? = say
+say: He said, 'I was hoping you wouldn't. I've forgotten yours, too.' And they'd never told each other to begin with. They laughed so hard they knocked the board over.
+> Who was winning? = win
+> And then? = happened
+win: Nobody knows! It's the great unsolved case of this establishment. They both say they had it.
+neighbor: How long?
+> Two years = neighbor2
+> I've got them saved as 'Dog Guy' = dog
+neighbor2: That's nothing. Bring over something baked and say, 'I'm terrible with names.' Everybody's terrible with names. It's the one thing we all are.
+dog: And he's got you down as something, too. You'd better find out what. For all you know, you're 'Recycling.'
+happened: One of them moved to be near his daughter. They play by mail now. The other one still comes in Thursdays, sets up the board, and opens the envelope right there at the counter.
+> That's friendship = end
+> Does he still hum? = hum
+hum: Louder. I think it's so the other one can hear.
+end: I think so, too. No fuss, no speeches. Just, 'Knight to f3,' and a stamp.
+
+@bar advice
+start: I collect bad advice. Somebody told me once, 'Never fix a roof when it isn't raining.' What's the worst you've ever been given?
+> Just be yourself = self
+> Follow your passion = passion
+> Sleep on it = sleep
+self: Which one, though? There's the one that sings in the car and the one that says 'no worries' when there are several worries.
+> The car one = car
+> The several worries one = several
+car: Then more people should ride with you.
+several: I know that one. Pours a lot of drinks, that one. You're allowed to put a worry on the counter in here, you know. We've got coasters.
+passion: Mine was the accordion. If I'd followed it, I'd be alone on a hill, and everybody would be glad of the hill.
+> Do you still play? = play
+> What should people follow? = follow
+play: Once a year. The neighbors get a card in advance.
+follow: Whatever you do when you're supposed to be doing something else. Nobody has to tell you to do that one. It's just sitting there, being obvious.
+sleep: I've slept on things. You wake up, and it's the same thing with a crease in it.
+> What works better? = walk
+> Sometimes it helps = helps
+walk: Say it out loud to somebody who won't fix it. Halfway through you hear yourself, and there's your answer. That's what this counter's for. I don't do a thing.
+helps: It does. Sometimes what you had was a big problem, and sometimes what you had was no dinner.
+
+@bar song
+start: Do you have a song you can't hear in public? One comes on in a shop and suddenly you're very interested in the soup?
+> Oh, absolutely = yes
+> I'm the soup person = yes
+> Not one. I'm solid = solid
+yes: Who's in it? You don't have to say the name. Just who.
+> Somebody I miss = miss
+> An old version of me = old
+> A summer, more than a person = summer
+miss: Then let it play one time, all the way through, at home with the lights on. It's not a trap. It's just the only way they've got of knocking.
+old: Were you happier, or just younger? People mix those up. I did for about ten years.
+> Younger = younger
+> Happier, I think = happier
+younger: Right. You had better knees and worse ideas. Keep the song. Let the haircut go.
+happier: Then something in there's worth going back for. Not all of it. One thing. What did you do then that you don't do now?
+> Saw people more = more
+> Made things = made
+more: Well, look at you. You came out tonight. That's a start, and I'll swear to it.
+made: Then make a bad one this week. A really poor one. You've got to run the rust out of the tap first.
+summer: Those are the worst. You can call a person. You can't call a July.
+solid: Everybody says that. And then they're in a dentist's waiting room and the oboe comes in. I'll be here.
+
+@bar dinner
+start: Slow-night question. One dinner, one empty chair, anybody at all. Who sits down?
+> Someone I've lost = lost
+> A complete stranger = stranger
+> Me, twenty years from now = future
+lost: Yeah. Mine too. I wouldn't even ask them anything big. I'd just want to hear them complain about the parking.
+> What would you cook? = cook
+> I'd ask the big things = big
+big: Would you? I think I'd get as far as 'Pass the salt' and that would be the best sentence of my life.
+cook: Whatever they always sent back. I'd finally get it right, and they'd say it needed salt, and I'd be so happy.
+stranger: Oh, brave. You could get anybody. You could get a tax man.
+> I'd take my chances = chances
+> A tax man has stories = tax
+chances: That's my whole job, you know. Every night the door opens and I get another one. I've only been disappointed twice, and one of those was a magician.
+tax: You're not wrong. A man like that knows who bought the boat.
+future: What's the first thing you'd look at?
+> If I look happy = happy
+> My hair = hair
+> Who I came with = who
+happy: I'd put a pie on it that you do. You don't strike me as somebody who stops halfway.
+hair: Honest. I'd have looked at mine first, too, and then asked for the window seat.
+who: That's the one, isn't it? Everything else on the menu's a side dish.
+
+@bar small
+start: I'm keeping a list of small wins. This week, the good scissors were where they're supposed to be. What have you got?
+> I hit every green light = green
+> I said no to something = no #win.no
+> I've got nothing = nothing
+green: All of them? That's not a small win. That's the universe holding the door.
+no: Out loud? To their face?
+> By text = text
+> To their face = face
+text: Still counts. Did you add three excuses?
+> Only two = two
+> None = none
+two: That's progress. Next time, one. I'm working up to just 'No, thank you,' like some kind of duke.
+none: None! Put that at the top of the list. I'm underlining it.
+face: And did the sky fall in?
+> Not even a little = none
+> A bit, yes = bit
+bit: It does that for about a day. Then it turns out to be the right size for a sky again.
+nothing: Did you eat today? Did you make it here? Did you hold a door?
+> I held a door = door
+> I made it here = here
+door: Then somebody else has you on their list. That's how it works. It's a pyramid scheme, but for nice.
+here: Well, then. That's one. I'll write it down next to the scissors.
+? win.no: Said no to anybody lately? I told a man 'No, thank you' on Monday. Like a duke.
+`;
+const SCENES={},RECALL={};
+SCRIPT.trim().split('\n\n').forEach(b=>{const[h,...l]=b.split('\n'),[,who,id]=h.match(/^@(\w+) (\w+)$/),N={};let n=null;l.forEach(x=>{let m;if(m=x.match(/^> (.+?) = (\w+)(?: #(\S+))?$/))n.go.push([m[1],m[2],m[3]||'']);else if(m=x.match(/^\? (\S+): (.+)$/))RECALL[m[1]]=m[2];else{m=x.match(/^(\w+): (.+)$/);n=N[m[1]]={t:m[2],go:[]}}});(SCENES[who]=SCENES[who]||{})[id]=N});
+// What this fan told each of them, and which talks they have had. It never leaves the device.
+const minds=(()=>{try{const v=JSON.parse(store.get('talks'));return v&&typeof v==='object'?v:{}}catch(e){return{}}})();
+const mindOf=()=>{const k=WHO==='dot'?'dot':'bar:'+ROOM.name,v=minds[k];return minds[k]=v&&Array.isArray(v.had)&&v.told&&typeof v.told==='object'?v:{had:[],told:{}}};
+const keepMind=()=>store.set('talks',JSON.stringify(minds));
+function deep(){const L=SCENES[WHO==='dot'?'dot':'bar'],m=mindOf();let l=Object.keys(L).filter(k=>!m.had.includes(k));if(!l.length){const last=m.had[m.had.length-1];m.had=[last];l=Object.keys(L).filter(k=>k!==last)}const id=some(l,1)[0];m.had.push(id);keepMind();step(L[id],'start')}
+function step(N,at){const n=N[at];say(n.t,[...n.go.map(([t,to,note])=>[t,()=>{if(note){const[k,v]=note.split('.');mindOf().told[k]={v,at:Date.now()};keepMind()}step(N,to)}]),...(n.go.length?[]:[["Keep talking",deep]]),back])}
+// Something you said last time comes up again, once, on a later visit.
+function recall(){const T=mindOf().told,k=Object.keys(T).find(k=>!T[k].used&&Date.now()-T[k].at>6e5&&RECALL[k+'.'+T[k].v]);if(!k)return'';T[k].used=1;keepMind();return RECALL[k+'.'+T[k].v]}
+/* ---------- Dot, who waits tables in every room ----------
+   The bartender argues; Dot notices things. She is a character, so what she says
+   is small talk, and the only facts she gives are the ones on the screens. */
+const DOT={
+ hi:["Hey, you. Hungry, or just holding up my floor?","Careful, hot plates. What do you need?","There you are. I had you down as a corner-table person.","If you want an argument, that's the bar. If you want fries, that's me.","Two seconds. Okay, one second. Hi."],
+ gossip:[["The cook sings when he thinks the fan's on.","Is he good?",["He's loud. That's most of it.","He only knows one song, and he only knows half of it."],"What does he sing?",["The fight song of whoever's losing. He's soft.","Something about onions. I think he wrote it."]],
+  ["Blitz has a favorite table and it isn't the one you'd think.","Which one?",["Whoever drops things. He's not sentimental.","The one with the smallest kid. Pure strategy."],"It's me, isn't it?",["You dropped a fry once. He remembers.","Don't tell the others."]],
+  ["Somebody's been winning at the games and won't leave a name.","Was it you?",["I have never once been on break.","I plead the tray."],"I'll find out",["Check who's got butter on their thumbs.","Good. Then tell me, I want a rematch."]],
+  ["Two people came in wearing rival jerseys and left sharing a pie.","That's sweet",["It was pecan. Anybody would.","They still argued. Just with their mouths full."],"That's wrong",["The bartender said the same. Had to sit down.","Take it up with the pie."]],
+  ["There's one stool that wobbles. I'm not saying which.","Tell me",["It's the one everybody fights over.","Where's the fun in that?"],"Fix it",["It's got character. And a folded coaster.","It's on the list. The list wobbles, too."]]],
+ rather:[["Know how every movie ends, or never finish another one?","Know the end","You'd still cry. Knowing never helped anybody.","Never finish","So everyone's still alive in there somewhere. I like you."],
+  ["A house by the sea with bad plumbing, or a perfect one by a highway?","The sea","Bring a bucket and a good attitude.","The highway","You can call the traffic an ocean. I've done it."],
+  ["Talk to animals, or speak every language?","Animals","Blitz would never shut up. I've seen his face.","Languages","You'd find out what the cook says about us."],
+  ["Always ten minutes late, or always an hour early?","Late","But you'd have the best excuses in town.","Early","An hour's a whole book chapter. You win."],
+  ["Give up cheese, or give up music?","Cheese","A moment of silence for the nachos.","Music","That's the coldest thing anybody's said at my table."],
+  ["One wish now, or three wishes when you're seventy?","One now","Go on, then. Don't tell me. It's all over your face.","Three later","You'd spend one on your knees. Trust me."],
+  ["Be the funniest person in the room, or the kindest?","Funniest","Then you'd better be kind about it.","Kindest","They're the ones people save a seat for."],
+  ["Read minds, or never be misheard again?","Read minds","You'd learn about a lot of songs stuck in heads.","Never misheard","I once brought a man a wrench. He'd said ranch."],
+  ["Snow every winter, or summer all year?","Snow","For the first hour. Then it's just a wet chore with good lighting.","Summer","You'd miss sweaters. Everybody misses sweaters."],
+  ["Lose your keys every day, or your place in every book?","Keys","Come see me. I'm nearly a locksmith.","My place","So every book's a surprise twice. That's not even bad."]]};
+const pair=k=>{const i=draw1('d'+k,DOT[k].map((_,i)=>i));return DOT[k][i]};
+// She says something, you pick a comeback, she gets the last word.
+function chat(k){const[t,a,A,b,B]=pair(k),on=l=>()=>say(draw1('d'+t+l[0],l),[['Go on',()=>chat(k)],back]);say(t,[[a,on(A)],[b,on(B)],back])}
+function rather(){const[q,a,A,b,B]=pair('rather'),on=(t,e)=>()=>{act(e,dot);say(t,[['Ask me another',rather],back])};say(q,[[a,on(A,'High five')],[b,on(B,'Raise a glass')],back])}
+// She guesses your order; right or wrong, you can have it.
+function guess(n=0){const l=[...foods().map(([name,kind])=>({name,kind})),...drinks().map(([name,c])=>({name,c,drink:1}))],i=draw1('dguess',l.map((_,i)=>i)),o=l[i],nm=[...MENU,...DRINKS].some(m=>m[0]===o.name)?o.name.toLowerCase():o.name;
+  say(n>2?`You're hard to read. Last try. Is it ${nm}?`:draw1('dg',[`Don't tell me. I'm hearing ${nm}.`,`Let me see. You want ${nm}. Final answer.`,`You've got a face that says ${nm}.`]),[["That's it",()=>{act('Cheer',dot);order(o)},{main:1}],n>2?['Not even close',()=>say("Then you're ordering off the menu like everybody else.",[['Show me the menu',menu],back])]:['Nope',()=>guess(n+1)],back])}
+function dotGame(){const x=GAME;if(!x)return say("Nothing on the big screen this minute. Best time to order, honestly.",[['Order something',menu],back]);const a=school(x.away),h=school(x.home);
+  say(x.hs==null?`${a} at ${h} is next up. Get your food in before it starts, or you'll be waving at me all night.`:x.state==='FINAL'?`That one's done. ${x.hs>x.as?h:a}, ${Math.max(x.hs,x.as)}\u2013${Math.min(x.hs,x.as)}. I was carrying plates for most of it.`:x.hs===x.as?`Tied at ${x.hs}, ${a} and ${h}. Nobody's ordered in ten minutes.`:`${x.hs>x.as?h:a} up ${Math.max(x.hs,x.as)}\u2013${Math.min(x.hs,x.as)} last I walked past.`,[[`I'm for ${a}`,()=>{act('High five');say(draw1('dfor',["I'll put you near the friendly tables.","Noted. I'll bring extra napkins.","Loud or quiet about it? I seat by volume."]),[back])}],[`I'm for ${h}`,()=>{act('High five');say(draw1('dfor',["I'll put you near the friendly tables.","Noted. I'll bring extra napkins.","Loud or quiet about it? I seat by volume."]),[back])}],back])}
+function dotGood(){const f=foods()[0],d=drinks()[0],go=(name,o)=>[name,()=>order(o),{pic:picture(o)}];say(draw1('dgood',[`The ${f[0]}. I've watched people go quiet over it.`,`${f[0]} and a ${d[0]}. That's what I'd have, if I ever sat down.`,`Everybody asks. It's the ${f[0]}. It's always the ${f[0]}.`]),[go(f[0],{name:f[0],kind:f[1]}),go(d[0],{name:d[0],c:d[1],drink:1}),['The whole menu',menu],back],'food')}
+function dotCrowd(){const n=regulars.length;say(n?`${n===1?'One other fan':`${n} other fans`} in here right now. ${draw1('dcrowd',["Go say hi, they don't bite. The wings are for that.","Good ones, too. Nobody's stacked a glass on the dog.","Pull up a chair. That's what the chairs are for."])}`:draw1('dnone',["Just you, me and the bartender. Best service you'll ever get.","It's quiet. I like it, but don't tell the owner.","Nobody yet. You get to pick the good seat."]),[back])}
+function dotKeeper(){const k=keeperName();say(draw1('dkeep',[`${k}? All bark. Tips me in pretzels.`,`Ask ${k} one question about the ${HALL?league():'old days'} and you'll need a second drink.`,`${k} polishes that same glass when the game's close. Watch.`,`${k} says I never watch the games. I watch the tables. The tables are better.`]),[['Should I go ask?',()=>say("Go. I'll bring your food over there. It'll be cold by the end of the story.",[[`Talk to ${k}`,()=>openTalk()],back])],back])}
+const dotMenu=()=>[['Order something',menu,{main:1}],["What's good here?",dotGood],['Guess my order',()=>guess()],["Let's talk",deep],['Any gossip?',()=>chat('gossip')],["What's the score?",dotGame],['Would you rather',rather],["Who's in tonight?",dotCrowd],[`What's ${keeperName()} like?`,dotKeeper],['See you',()=>show(null)]];
+// Walk up to her; if you are sitting down, she comes to you.
+function openDot(){
+  show(null);showRing(false);const beside=p=>[[.8,0,0],[-.8,0,2],[0,.8,3],[0,-.8,1]].filter(o=>!blocked(p.x+o[0],p.y+o[1])).sort((a,b)=>{const f=p===me?dot:me,D=o=>Math.hypot(p.x+o[0]-f.x,p.y+o[1]-f.y);return D(a)-D(b)})[0];
+  const open=()=>{talkFace('dot','Dot',dot);say(recall()||draw1('dhi',DOT.hi),dotMenu())};
+  if(me.seat){const q=beside(me);if(q&&!calm&&Math.hypot(dot.x-me.x,dot.y-me.y)>1.5&&!ORDERS.some(o=>o.state==='carry'))walk(dot,me.x+q[0],me.y+q[1],()=>{dot.dir=q[2];kick()});return open()}
+  dot.path=[];dot.then=null;const q=beside(dot);if(!q)return open();walk(me,dot.x+q[0],dot.y+q[1],()=>{me.dir=q[2];dot.dir=(q[2]+2)%4;open()})}
 /* ---------- ordering ---------- */
 const picture=o=>{const c=el('canvas','lgDish');c.width=c.height=72;c.setAttribute('aria-hidden','true');const q=c.getContext('2d');q.scale(2,2);dish(q,o,18,o.drink?28:25);return c};
 const foods=()=>[[keeper()[2][0],keeper()[2][1]],...MENU],drinks=()=>[keeper()[3],...DRINKS];
 function menu(){say(draw1('menu',["Kitchen's open. What'll it be?","Pick something. It's all on the house.","The first one's what we're known for.","You look hungry. What sounds good?"]),
   [...foods().map(([name,kind])=>{const o={name,kind};return[name,()=>order(o),{pic:picture(o)}]}),...drinks().map(([name,c])=>{const o={name,c,drink:1};return[name,()=>order(o),{pic:picture(o)}]}),back],'many food')}
 function order(o){
-  if(!me.seat){const s=SEATS.find(s=>s.bar&&!s.by)||SEATS.find(s=>!s.by);if(!s)return say('Every seat is taken. Grab one when it opens and I\'ll feed you.',[back]);sitAt(me,s)}
+  if(!me.seat){const s=(WHO==='dot'&&SEATS.find(s=>!s.bar&&!s.sofa&&!s.by))||SEATS.find(s=>s.bar&&!s.by)||SEATS.find(s=>!s.by);if(!s)return say('Every seat is taken. Grab one when it opens and I\'ll feed you.',[back]);sitAt(me,s)}
   ORDERS=ORDERS.filter(x=>!x.drink!==!o.drink);ORDERS.push({...o,bites:BITES,state:o.drink?'pour':'kitchen',at:performance.now()});tell(`You ordered: ${o.name}.`);fed();
-  say(o.drink?draw1('pour',[`One ${o.name}, coming up.`,`${o.name}. Good call.`,`${o.name}, nice and full.`]):draw1('cook',[`${o.name}! You heard it, kitchen!`,`One ${o.name}. Won't be long.`,`${o.name}. That's the right answer.`]),[[o.drink?'And some food':'And a drink',menu],back,['Thanks',()=>show(null)]])}
+  say(WHO==='dot'?draw1('dorder',[`${o.name}. Got it. I don't write things down, I just worry.`,`One ${o.name}. Don't move, I'll find you.`,`${o.name}, good. That tray's lighter than the wings.`,`${o.name}. Sit tight and guard the napkins.`]):o.drink?draw1('pour',[`One ${o.name}, coming up.`,`${o.name}. Good call.`,`${o.name}, nice and full.`]):draw1('cook',[`${o.name}! You heard it, kitchen!`,`One ${o.name}. Won't be long.`,`${o.name}. That's the right answer.`]),[[o.drink?'And some food':'And a drink',menu],back,['Thanks',()=>show(null)]])}
 const ORDER_SAYS={pour:'Being poured',kitchen:'In the kitchen',pass:'Ready at the kitchen',carry:'On its way to you',here:'In front of you'};
 const served=()=>ORDERS.find(o=>o.state==='here'&&o.bites>0);
 // Drinks come straight from the bar. Food is cooked, waits on the pass, and Dot brings it over.
@@ -2652,21 +3163,23 @@ function kitchenTick(){
     if(o.state==='pour'&&t>1800&&me.seat&&!me.path.length)put('here');
     else if(o.state==='kitchen'&&t>6500){put('pass');tell(`${o.name} is up.`)}
     else if(o.state==='pass'&&t>1200&&me.seat&&!me.path.length){put('carry');if(!me.seat.bar&&!calm){const s=me.seat,q=[[0,.9],[.9,0],[-.9,0],[0,-.9],[1.3,.6],[-1.3,.6]].map(([i,j])=>({x:s.x+i,y:s.y+j})).find(q=>!blocked(q.x,q.y));if(q)walk(dot,q.x,q.y)}}
-    else if(o.state==='carry'&&me.seat&&!me.path.length&&(me.seat.bar?t>900:!dot.path.length&&t>900||t>12000)){put('here');act('Wave',me.seat.bar?sully:dot);tell(`${o.name}, served.`)}});
+    else if(o.state==='carry'&&me.seat&&!me.path.length&&(me.seat.bar?t>900:!dot.path.length&&t>900||t>12000)){put('here');act('Serve',me.seat.bar?sully:dot);tell(`${o.name}, served.`)}});
   if(ch)fed()}
-function bite(){const o=served();if(!o)return;o.bites--;act('Raise a glass');tell(o.bites?`${o.drink?'A sip of':'A bite of'} ${o.name}.`:`You finished the ${o.name}.`);if(!o.bites){const x=o;setTimeout(()=>{ORDERS=ORDERS.filter(k=>k!==x);fed()},2200)}fed()}
+function bite(){const o=served();if(!o)return;o.bites--;act(o.drink?'Drink':'Eat');tell(o.bites?`${o.drink?'A sip of':'A bite of'} ${o.name}.`:`You finished the ${o.name}.`);if(!o.bites){const x=o;setTimeout(()=>{ORDERS=ORDERS.filter(k=>k!==x);fed()},2200)}fed()}
 // The table is cleared when you get up; what is still cooking waits for you.
 function clearSeat(){const n=ORDERS.length;ORDERS=ORDERS.filter(o=>o.state!=='here');ORDERS.forEach(o=>{if(o.state==='carry')o.state='pass'});if(n!==ORDERS.length)fed()}
 function fed(){if(!root)return;const o=served(),b=$$('bite');b.hidden=!o;if(o)b.textContent=o.drink?'Take a sip':'Take a bite';const c=$$('panel').querySelector('.lgOrders');if(c)c.replaceWith(orderList());kick()}
 function orderList(){const l=el('ul','lgOrders');l.hidden=!ORDERS.length;ORDERS.forEach(o=>{const r=el('li');r.append(picture(o),el('b','',o.name),el('span','',o.bites?ORDER_SAYS[o.state]:'All gone'));l.append(r)});return l}
-function barCard(){const box=el('section','lgBlock'),r=el('div','lgKeep'),t=el('div');t.append(el('b','lgName',keeperName()),el('span','','Behind the bar'));r.append(avatar(sully),t);const two=el('div','lgRow');two.append(btn('lgBtn','Talk',()=>openTalk()),btn('lgBtn','Order',()=>openTalk(1)));box.append(r,two,orderList());return box}
+function barCard(){const box=el('section','lgBlock'),r=el('div','lgKeep'),t=el('div');t.append(el('b','lgName',keeperName()),el('span','','Behind the bar'));r.append(avatar(sully),t);const two=el('div','lgRow');two.append(btn('lgBtn','Talk',()=>openTalk()),btn('lgBtn','Order',()=>openTalk(1)));const d=el('div','lgKeep dot'),w=el('div');w.append(el('b','lgName','Dot'),el('span','','Waiting tables'));d.append(avatar({...dot,tray:0}),w,btn('lgBtn','Talk',()=>openDot()));box.append(r,two,d,orderList());return box}
+let WHO='keep';
+function talkFace(who,name,p){WHO=who;show('talk');$$('talk').setAttribute('aria-label',`Talking to ${name}`);$$('who').textContent=name;const c=$$('face'),f=sprite({...p,tray:0},false,false,0,0,'',false),[x0,y0,x1,y1]=f.head;c.width=c.height=144;framed(c,f,x0-4,y0-7,x1+4,y1+9)}
 function openTalk(food){
-  const start=()=>{show('talk');$$('who').textContent=keeperName();const c=$$('face'),f=sprite(sully,false,false,0,0,'',false),[x0,y0,x1,y1]=f.head;c.width=c.height=144;framed(c,f,x0-4,y0-7,x1+4,y1+9);food?menu():greet()};
+  const start=()=>{talkFace('keep',keeperName(),sully);food?menu():greet()};
   lore();showRing(false);if(me.seat||food)return start();const s=SEATS.find(s=>s.bar&&!s.by);if(!s)return start();sitAt(me,s);start()}
 /* ---------- things to do ---------- */
 let popped=null;const POPS=['hoops','arcade','juke','rooms','talk'];
 function show(id){if(!JOINED)$$('join').hidden=!!id;POPS.forEach(k=>$$(k).hidden=k!==id);PLAY=null;if(id==='arcade')drawArcade();if(id==='rooms')drawRooms();if(id==='hoops')newGame();if(id==='juke')drawMoods();if(id){popped=document.activeElement;($$(id).querySelector('[aria-pressed=true]')||$$(id).querySelector(id==='talk'?'.lgSaid button':id==='arcade'?'.lgGame':'button'))?.focus()}else if(popped){popped=null;cv.focus({preventScroll:true})}}
-function pet(){show(null);dog.path=[];const q=[[.7,0,2],[-.7,0,0],[0,.7,3],[0,-.7,1]].find(o=>!blocked(dog.x+o[0],dog.y+o[1]));if(q)walk(me,dog.x+q[0],dog.y+q[1],()=>{me.dir=q[2];dog.love=performance.now();tell('Blitz wags his tail.');kick()})}
+function pet(){show(null);dog.path=[];const q=[[.7,0,2],[-.7,0,0],[0,.7,3],[0,-.7,1]].find(o=>!blocked(dog.x+o[0],dog.y+o[1]));if(q)walk(me,dog.x+q[0],dog.y+q[1],()=>{me.dir=q[2];dog.love=performance.now();act('Pet');tell('Blitz wags his tail.');kick()})}
 function standUp(){if(!me.seat)return;const s=me.seat;walk(me,s.sofa?s.ax:s.x+[-.5,0,.5,0][s.dir],s.sofa?s.ay+.2:s.y+[0,-.5,0,.5][s.dir])}
 
 function go(z,at=STAND[z],dir=2){show(null);showRing(false);return walk(me,...at,()=>{me.dir=dir;show(z)})}
@@ -2678,7 +3191,7 @@ const oldCabs=()=>extras()[1]==='arcade';
 // Enter, for a keyboard: go to the nearest seat or thing.
 function useNear(){
   if(me.away)return;if(me.seat){if(served())return bite();return me.seat.bar?openTalk():standUp()}
-  const d=(x,y)=>Math.hypot(me.x-x,me.y-y),near=[...Object.keys(STAND).map(k=>[d(...STAND[k]),()=>go(k)]),[d(dog.x,dog.y),pet],[d(.8,WC.y+.62),toWc],...SEATS.filter(s=>!s.by).map(s=>[d(s.x,s.y),()=>sitAt(me,s)])].sort((a,b)=>a[0]-b[0])[0];
+  const d=(x,y)=>Math.hypot(me.x-x,me.y-y),near=[...Object.keys(STAND).map(k=>[d(...STAND[k]),()=>go(k)]),[d(dog.x,dog.y),pet],[d(dot.x,dot.y),openDot],[d(.8,WC.y+.62),toWc],...SEATS.filter(s=>!s.by).map(s=>[d(s.x,s.y),()=>sitAt(me,s)])].sort((a,b)=>a[0]-b[0])[0];
   near[1]()}
 function drawMoods(){$$('moods').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===mood)))}
 /* pop-a-shot: stop the marker in the green */
@@ -2853,7 +3366,8 @@ const inBig=p=>{const[a]=iso(BIG.x,BIG.y+BIG.d),[c]=iso(BIG.x+BIG.w,BIG.y),[,t]=
 const inBox=(p,b,h)=>{const[a,c]=iso(b.x+b.w/2,b.y+b.d/2,h/2);return Math.abs(p.sx-a)<34&&Math.abs(p.sy-c)<h/2+16};
 const onTv=p=>{const[a,b]=iso(TV.x,0,TV.z),x=p.sx-a,y=p.sy-b-x*.5;return x>-3&&x<TV.w+3&&y>-3&&y<TV.h+3};
 const inPass=p=>{const[a,b]=iso(kitX(),0,PASS.z+PASS.h),x=p.sx-a,y=p.sy-b-x*.5;return x>0&&x<PASS.w*TW&&y>0&&y<PASS.h};
-function click(e){if(!JOINED||me.away)return;if(!ring.hidden)return showRing(false);const p=spot(e),f=fanAt(p);if(f)return touch?showFan(f===fanUp?null:f):openProfile(f.pid);if(touch&&fanUp)return showFan(null);if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(onTv(p))return showPane('past');if(!p.s&&Math.hypot(p.sx-iso(sully.x,sully.y)[0],(p.sy-iso(sully.x,sully.y,30)[1])*.6)<18)return openTalk();if(!p.s&&inPass(p))return openTalk(1);if(inWc(p))return toWc();if(PLAYS[extras()[0]]&&BIG.x<p.x+1&&inBig(p))return go(PLAYS[extras()[0]]);const t=[[JUKE,62,'juke'],[CAB,70,'arcade'],[HOOP,70,'hoops']].filter(([b,h])=>b.x>0&&inBox(p,b,h)).map(([b,,k])=>[Math.abs(p.sx-iso(b.x+b.w/2,b.y+b.d/2)[0]),k]).sort((a,b)=>a[0]-b[0])[0];if(t)return go(t[1]);if(oldCabs()&&inBox(p,FOOS,58))return go('arcade',[FOOS.x+.9,FOOS.y+1.3],3);show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
+const onDot=p=>{const b=bodyBox(dot),m=touch?10/sc:2;return p.sx>b.x-m&&p.sx<b.x+b.w+m&&p.sy>b.y-m&&p.sy<b.y+b.h+m};
+function click(e){if(!JOINED||me.away)return;if(!ring.hidden)return showRing(false);const p=spot(e),f=fanAt(p);if(f)return touch?showFan(f===fanUp?null:f):openProfile(f.pid);if(touch&&fanUp)return showFan(null);if(onDot(p))return openDot();if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(onTv(p))return showPane('past');if(!p.s&&Math.hypot(p.sx-iso(sully.x,sully.y)[0],(p.sy-iso(sully.x,sully.y,30)[1])*.6)<18)return openTalk();if(!p.s&&inPass(p))return openTalk(1);if(inWc(p))return toWc();if(PLAYS[extras()[0]]&&BIG.x<p.x+1&&inBig(p))return go(PLAYS[extras()[0]]);const t=[[JUKE,62,'juke'],[CAB,70,'arcade'],[HOOP,70,'hoops']].filter(([b,h])=>b.x>0&&inBox(p,b,h)).map(([b,,k])=>[Math.abs(p.sx-iso(b.x+b.w/2,b.y+b.d/2)[0]),k]).sort((a,b)=>a[0]-b[0])[0];if(t)return go(t[1]);if(oldCabs()&&inBox(p,FOOS,58))return go('arcade',[FOOS.x+.9,FOOS.y+1.3],3);show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
 function build(host){
   host.innerHTML=`<div class="lg out"><h2 class="srOnly">Lounge</h2>
 <div class="lgStage" data-lg="stage"><canvas data-lg="c" tabindex="0" role="application" aria-label="The Lounge. Arrow keys walk. Enter goes to the nearest seat or thing. Keys 1 to 5 are emotes. T writes in the chat."></canvas>
@@ -2894,7 +3408,7 @@ function build(host){
   if(document.fonts)document.fonts.ready.then(()=>{dirty=true;kick()});
   const pickSpot=()=>{for(let i=0;i<20;i++){const x=1+Math.random()*14,y=3+Math.random()*8;if(!blocked(x,y)&&!SEATS.some(s=>Math.hypot(s.x-x,s.y-y)<.8))return[x,y]}},every=(ms,f)=>setInterval(()=>{if(active())f()},ms);
   if(!calm){
-  every(7000,()=>{const q=pickSpot();if(q&&!dot.path.length&&!ORDERS.some(o=>o.state==='carry'))walk(dot,...q)});
+  every(7000,()=>{const q=pickSpot();if(q&&!dot.path.length&&!($$('talk').hidden===false&&WHO==='dot')&&!ORDERS.some(o=>o.state==='carry'))walk(dot,...q)});
   every(11000,()=>{const q=pickSpot();if(q&&!dog.path.length&&!(dog.love&&performance.now()-dog.love<4000))dog.path=route(dog,{x:q[0],y:q[1]})});
   every(6500,()=>{if(!$$('talk').hidden)return;sully.path=[{x:COUNTER.x+.7+Math.random()*5,y:1.35}];sully.then=()=>{sully.dir=1}})}
   every(500,()=>{if(pup&&Math.hypot(pup.x-me.x,pup.y-me.y)>1.25){const q=[[.75,.2],[-.75,.2],[.2,.75],[.2,-.75]].map(o=>({x:me.x+o[0],y:me.y+o[1]})).find(q=>!blocked(q.x,q.y));if(q)pup.path=route(pup,q)}});

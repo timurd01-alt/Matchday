@@ -224,6 +224,52 @@ class PageTests(unittest.TestCase):
         for part in ('data-lg="talk"', 'data-lg="bite"', "openTalk(1)", "every(400,kitchenTick)", "if(p===me)clearSeat();"):
             self.assertIn(part, CLIENT)
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_the_waitress_can_be_talked_to(self):
+        # Owner, 2026-12-22: "Why cant I talk to the waitress?"
+        for part in ("if(onDot(p))return openDot();", "[d(dot.x,dot.y),openDot]", "()=>openDot()"):
+            self.assertIn(part, CLIENT)
+        block = CLIENT[CLIENT.index("const DOT={"):CLIENT.index("const pair=k=>")]
+        out = subprocess.run([shutil.which("node"), "-"], input=block + "\nconsole.log(JSON.stringify(DOT))",
+                             capture_output=True, text=True, encoding="utf-8", check=True)
+        dot = json.loads(out.stdout)
+        for kind in ("gossip",):
+            for line, a, first, b, second in dot[kind]:
+                self.assertTrue(line and a != b and len(first) >= 2 and len(second) >= 2, line)
+                self.assertLessEqual(max(len(a), len(b)), 24, line)
+        self.assertTrue(all(len(q) == 5 for q in dot["rather"]))
+        self.assertNotRegex(block, r"\b(19|20)\d\d\b")
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_every_talk_can_be_finished(self):
+        # Owner, 2026-12-22: "The conversations are only based around sports ... don't make them so basic".
+        block = CLIENT[CLIENT.index("const SCRIPT=`"):CLIENT.index("// What this fan told each of them")]
+        out = subprocess.run([shutil.which("node"), "-"], input=block + "\nconsole.log(JSON.stringify([SCENES,RECALL]))",
+                             capture_output=True, text=True, encoding="utf-8", check=True)
+        scenes, recall = json.loads(out.stdout)
+        notes, sports = set(), re.compile(r"\b(football|basketball|touchdown|quarterback|playoff|bracket|kickoff)\b", re.I)
+        for who in ("dot", "bar"):
+            self.assertGreaterEqual(len(scenes[who]), 8)
+            for name, talk in scenes[who].items():
+                seen, todo = set(), ["start"]
+                while todo:
+                    at = todo.pop()
+                    self.assertIn(at, talk, (name, at))
+                    if at in seen:
+                        continue
+                    seen.add(at)
+                    for label, to, note in talk[at]["go"]:
+                        self.assertLessEqual(len(label), 36, label)
+                        todo.append(to)
+                        if note:
+                            notes.add(note)
+                self.assertEqual(seen, set(talk), name)
+                self.assertGreaterEqual(len(talk), 5, name)
+                for part in talk.values():
+                    self.assertLessEqual(len(part["t"]), 330, part["t"])
+                    self.assertNotRegex(part["t"], sports)
+        self.assertEqual(notes, set(recall))  # everything remembered is brought up again
+
     def test_the_creator_has_a_cancel_beside_save(self):
         self.assertRegex(CLIENT, r'data-lg="lback">Cancel</button><button[^>]*data-lg="lsave">')
         self.assertIn("$$('lback').addEventListener('click',()=>openLocker(false)", CLIENT)
@@ -457,24 +503,41 @@ console.log(JSON.stringify({bad:L.filter(l=>!cleanLook(l)).length,steady:JSON.st
         script = r"""
 const RW=16,RD=12;let ROOM={name:''},GAME=null;const school=x=>x,mk=(name)=>({name,look:{},path:[]});
 """ + towns + talk + moves + r"""
-const bad=[];let crossings=0,chats=0;
-for(const name of Object.keys(TOWNS)){ROOM={name};const S=newStreet(),[behind,ahead,beside]=TOWNS[name];let now=1000,last=new Map();
+const bad=[],heads={};let crossings=0,chats=0;
+for(const name of Object.keys(TOWNS)){ROOM={name};const S=newStreet(),[behind,ahead,beside]=TOWNS[name];heads[name]=S.groups.reduce((a,q)=>a+q.in.length,0);let now=1000,last=new Map();
  for(let f=0;f<3000;f++){now+=100;streetMoves(S,.1,now);
   S.groups.forEach((q,n)=>{if(q.wait===2&&q.talk)chats++;q.in.forEach((_,i)=>{const k=q.k-i*q.gap;if(k<0||k>q.len)return;const a=along(q.R,k),x=a.x,y=a.y;
    const near=y>=RD&&y<=RD+1.7&&x<=RW+1.7||x>=RW&&x<=RW+1.7&&y<=RD+1.7&&y>-3.2||y>=-3.2&&y<=-1.6,far=ahead==='road'&&y>=RD+5&&y<=RD+6.6||beside==='road'&&x>=RW+5&&x<=RW+6.6;
    const zx=ahead==='road'&&x>12.6&&x<14.2&&y>RD&&y<RD+6.6,zy=beside==='road'&&y>8.4&&y<10&&x>RW&&x<RW+6.6;if(zx&&y>RD+1.7&&y<RD+5||zy&&x>RW+1.7&&x<RW+5){crossings++;
     const l=S.lanes.find(l=>l.z&&l.ax===(zx?'x':'y'));if(l&&l.s>.3&&l.p<l.z[1]&&l.p+2.5>l.z[0]&&Math.abs((zx?y-RD:x-RW)-2.5)<.9)bad.push([name,'hit',n])}
    if(!near&&!far&&!zx&&!zy)bad.push([name,n,+x.toFixed(1),+y.toFixed(1)])})})}}
-const heard=new Set();for(let i=0,S={seed:0,ahead:'road',beside:'park'};i<400;i++)heard.add(smallTalk(S)[0]);
-const lines=[TALK,...Object.values(HERE)].flat(2).concat(Object.values(ALONE).flat());
-console.log(JSON.stringify({unheard:[...TALK,...HERE.road,...HERE.park].filter(c=>!heard.has(c[0])).length,talks:TALK.length,bad:bad.slice(0,5),crossings,chats,long:lines.filter(l=>l.length>60),towns:Object.values(TOWNS).flatMap(t=>t.slice(1)).filter(k=>!HERE[k]&&k!=='road')}))"""
+const M=CLIENT_MOTES,used=[...TALK,...Object.values(HERE),...Object.values(ALONE)].flat();
+console.log(JSON.stringify({heads,bad:bad.slice(0,5),crossings,chats,undrawn:used.filter(m=>!M.includes(m)),towns:Object.values(TOWNS).flatMap(t=>t.slice(1)).filter(k=>!HERE[k]&&k!=='road')}))"""
+        block = CLIENT[CLIENT.index("const MOTE={"):CLIENT.index("function moteBubble(")]
+        script = script.replace("CLIENT_MOTES", json.dumps(re.findall(r"^ (\w+)\(g", block, re.M)))
         out = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", check=True)
         got = json.loads(out.stdout)
-        self.assertEqual((got["bad"], got["long"], got["towns"]), ([], [], []))
+        self.assertEqual((got["bad"], got["undrawn"], got["towns"]), ([], [], []))
         self.assertGreater(got["crossings"], 0)
-        self.assertEqual(got["unheard"], 0)  # every conversation gets its turn
-        self.assertGreater(got["talks"], 50)
+        # Owner: "a tiny bit too many NPCs at once ... some kind of math that makes sense".
+        self.assertTrue(all(3 <= n <= 7 for n in got["heads"].values()), got["heads"])
+        self.assertGreater(got["heads"][""], got["heads"]["SOCON"])  # a city block is busier than a creek
         self.assertGreater(got["chats"], 0)
+
+    def test_every_action_has_its_own_movement(self):
+        # Owner, 2026-12-22: "Every actions needs an animation!"
+        moves = re.search(r"const MOVES=\{(.*?)\};", CLIENT, re.S).group(1)
+        drawn = set(re.findall(r"(?:^|[ ,\n])'?([A-Z][a-z]+(?: [a-z]+)*)'?:(?:t|\(\))=>", moves))
+        used = set(re.findall(r"\bact\('([A-Z][\w ]+)'", CLIENT)) | set(re.findall(r"\{k:'([A-Z]\w+)'", CLIENT))
+        used |= {name for line in re.findall(r"\.act=([^;]+);", CLIENT) for name in re.findall(r"'([A-Z]\w+)'", line)}
+        self.assertGreater(len(used), 12)
+        self.assertEqual(used - drawn, set())
+
+    def test_the_swac_lounge_is_about_the_band_not_football_fields(self):
+        # Owner, 2026-12-22: "A bunch of football fields?" / "idk if the design hits at all"
+        self.assertIn("'SWAC':['main','parade','tailgate']", CLIENT)
+        self.assertIn("'SWAC':['risers','bassdrum'", CLIENT)
+        self.assertIn("'major','horn','horn','sousa','sousa','snare','snare'", CLIENT)
 
     def test_no_helper_is_defined_twice(self):
         names = re.findall(r"^(?:async )?function ([\w$]+)", CLIENT, re.M)

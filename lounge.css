@@ -45,6 +45,7 @@
 .lgSaid.many{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));max-height:236px}.lgSaid.many .lgBtn{padding:6px 10px}
 .lgSaid.food .lgBtn{display:grid;justify-items:center;align-content:center;gap:2px}.lgDish{width:36px;height:36px;display:block}
 .lgKeep{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--gap)}.lgKeep div{display:grid;gap:2px}.lgKeep span{color:var(--faint);font-size:var(--fs-xs)}
+.lgKeep.dot{grid-template-columns:auto minmax(0,1fr) auto}
 .lgOrders{display:grid;gap:8px;margin:0;padding:0;list-style:none}.lgOrders li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:var(--gap);color:var(--text);font-size:var(--fs-sm)}.lgOrders span{color:var(--signal);font-size:var(--fs-xs)}
 .lgPop p{margin:0;color:var(--text);font-size:var(--fs-sm)}
 .lgRow{display:flex;gap:8px}.lgRow .lgBtn{flex:1;padding:0 8px}
