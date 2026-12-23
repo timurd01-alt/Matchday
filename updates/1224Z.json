@@ -1,0 +1,9 @@
+{
+  "rank": 952,
+  "date": "Build 1224Z",
+  "tag": "Improved",
+  "title": "Matchup box in team colors on phones",
+  "items": [
+    "On phones and small windows, the Matchup box on the Rankings tab shows each team's side in its own color with big letters."
+  ]
+}

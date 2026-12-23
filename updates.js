@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224Z",
+  "tag": "Improved",
+  "title": "Matchup box in team colors on phones",
+  "items": [
+   "On phones and small windows, the Matchup box on the Rankings tab shows each team's side in its own color with big letters."
+  ]
+ },
+ {
   "date": "Build 1224Y",
   "tag": "Improved",
   "title": "Standings in team and conference colors",
