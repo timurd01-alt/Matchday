@@ -1456,6 +1456,25 @@ function teamOverallForm(matches,name,cutoff){
     .slice().sort((a,b)=>String(a.kickoff).localeCompare(String(b.kickoff)))
     .map(m=>{const home=bbNameMatches(m.home?.name,name),own=home?m.score.home:m.score.away,opponent=home?m.score.away:m.score.home;return own>opponent?'W':own<opponent?'L':'D'}).join('');
 }
+// A rated team's record today. The rating table carries the record of its last
+// edition, a day or more behind the standings: Kansas read 10-2 beside 11-2
+// form (1225K). Whichever has counted more games wins. Indexed once per
+// standings list, because Rankings asks for every rated team.
+let TEAM_RECORD_INDEX=null;
+function teamCurrentRecord(row){
+  if(!row)return '';
+  const tables=DATA.standings||[];
+  if(TEAM_RECORD_INDEX?.tables!==tables||TEAM_RECORD_INDEX.length!==tables.length){
+    const rows=tables.filter(g=>!isPollTable(g)&&g.table_type!=='power_ratings').flatMap(g=>g.teams||[]).filter(t=>t.record);
+    const exact=new Map();rows.forEach(t=>{const key=teamKey(t.name);if(!exact.has(key))exact.set(key,t)});
+    TEAM_RECORD_INDEX={tables,length:tables.length,exact,fuzzy:bbNameFinder(rows,t=>t.name)};
+  }
+  const games=r=>String(r||'').split(/[-–]/).reduce((n,x)=>n+(Number(x)||0),0),own=row.record||'';
+  const done=DATA.cfb_result_records?.[teamKey(row.name)];
+  const now=done&&done.pld>=(Number(row.season_games)||0)?done.record
+    :(TEAM_RECORD_INDEX.exact.get(teamKey(row.name))||TEAM_RECORD_INDEX.fuzzy(row.name))?.record;
+  return now&&games(now)>=games(own)?now:own;
+}
 function computeTeamProfile(name){
   const key=teamKey(name);
   const rankings=String(DATA.comp_key||'').toUpperCase()==='NCAAM'
@@ -1474,7 +1493,7 @@ function computeTeamProfile(name){
   const formMatches=[...archived,...matches];
   const overallForm=teamOverallForm(formMatches,name,competitionSeasonCutoff(DATA.comp_key).getTime());
   const rec=standRec||side||{name};
-  const record=ranked?.record||rec.record||'';
+  const record=teamCurrentRecord(ranked)||rec.record||'';
   const recordParts=/^(\d+)\s*[-–]\s*(\d+)/.exec(record);
   const finished=matches.filter(m=>m.status==='FINISHED').sort((a,b)=>(b.kickoff||'').localeCompare(a.kickoff||''));
   const next=matches.filter(isVisibleUpcoming).sort((a,b)=>(a.kickoff||'').localeCompare(b.kickoff||''))[0];
@@ -1923,13 +1942,15 @@ function ratingWhyText(row,table){
   if(list)return `${move?move+': ':''}${list}`;
   return move&&m!==0?`${move}: did not play; teams around it moved`:move;
 }
-function ratingWhyHTML(row,table){
+// extra: other finals to list with this week's, as {ms,html}; newest first.
+function ratingWhyHTML(row,table,extra=[]){
   if(!row)return '';
   const games=ratingWeekGames(row.name,table);
   const m=Number(row.movement);
   const move=!Number.isFinite(m)?'':m>0?`<b class="tpUp">▲${m}</b> to #${row.rank}`:m<0?`<b class="tpDown">▼${-m}</b> to #${row.rank}`:`unchanged at #${row.rank}`;
   const pre=Number(row.preseason_rank)>0?`preseason #${Number(row.preseason_rank)}`:'';
-  const rows=games.map(g=>`<div class="tpRecentRow"><i class="tpDot ${g.won?'W':'L'}">${g.won?'W':'L'}</i><span class="tmOpp">${typeof teamMark==='function'?teamMark(g.opponent,'tmOppMark'):''}<span>${g.home||g.neutral?'vs':'@'} ${esc(g.opponent)}</span></span><b>${g.mine}-${g.theirs}</b><span class="tpFaint">${g.chance!=null?`model ${ratingChancePct(g.chance)}`:'no locked pick'}</span></div>`).join('');
+  const rows=games.map(g=>({ms:Date.parse(g.played_on),html:`<div class="tpRecentRow"><i class="tpDot ${g.won?'W':'L'}">${g.won?'W':'L'}</i><span class="tmOpp">${typeof teamMark==='function'?teamMark(g.opponent,'tmOppMark'):''}<span>${g.home||g.neutral?'vs':'@'} ${esc(g.opponent)}</span></span><b>${g.mine}-${g.theirs}</b><span class="tpFaint">${typeof tmDay==='function'?`${esc(tmDay(g.played_on))} · `:''}${g.chance!=null?`model ${ratingChancePct(g.chance)}`:'no pick'}</span></div>`}))
+    .concat(extra).sort((a,b)=>b.ms-a.ms).map(x=>x.html).join('');
   const quiet=!games.length&&Number.isFinite(m)&&m!==0?`<div class="tpWhyNote">Did not play this week; moved because teams around it did.</div>`:'';
   const head=[move&&`${move} this week`,pre].filter(Boolean).join(' · ');
   if(!head&&!rows)return '';
@@ -1968,18 +1989,7 @@ function collegeRankingTableHTML(){
   // No games played yet (basketball before tip-off) means no movement either.
   const played=rows.some(r=>Number(r.season_games)>0||Number(r.wins)+Number(r.losses)>0);
   const moved=played&&table.season_in_progress!==false&&rows.some(r=>r.movement!=null&&Number.isFinite(Number(r.movement)));
-  const currentRecords=(DATA.standings||[]).filter(g=>!isPollTable(g)).flatMap(g=>g.teams||[]);
-  // Both lookups used to scan every conference team for every ranked row --
-  // ~90,000 name comparisons per Rankings render on the basketball board,
-  // most of a tab switch. Same first-match-in-order results, indexed once.
-  const exactRecord=new Map();currentRecords.forEach(t=>{const key=teamKey(t.name);if(!exactRecord.has(key))exactRecord.set(key,t)});
-  const fuzzyRecord=bbNameFinder(currentRecords,t=>t.name);
-  const recordForRow=row=>{
-    const completed=DATA.cfb_result_records?.[teamKey(row.name)];
-    if(completed&&completed.pld>=(Number(row.season_games)||0))return completed.record;
-    return exactRecord.get(teamKey(row.name))?.record
-      ||fuzzyRecord(row.name)?.record;
-  };
+  const recordForRow=teamCurrentRecord;
   // Only the first rows are laid out with the tab; the rest join as the box is
   // scrolled (powerMoreRows). All 365 at once tripled the time to open Rankings.
   const body=rows.map((r,i)=>`<tr class="${r.rank<=25?'pollRanked':''}${i>=POWER_ROWS?' powerLater':''}" style="--c:${spotColour({name:r.name})}">`

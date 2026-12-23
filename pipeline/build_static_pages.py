@@ -1051,6 +1051,9 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
     favourite = pick.get("pick_name") or ""
     line, score = pick.get("model_line") or {}, pick.get("projected_score") or {}
     margin = line.get("home_margin")
+    # A near coin flip can lean the other way from the pick: show no margin then.
+    if margin is not None and ((pick.get("pick") == "h" and margin < 0) or (pick.get("pick") == "a" and margin > 0)):
+        margin = None
     tiles = _tiles([
         (f"{away} win chance", _green(_pct(sport.side_pct(pick, away))), "model"),
         (f"{home} win chance", _green(_pct(sport.side_pct(pick, home))), "model"),

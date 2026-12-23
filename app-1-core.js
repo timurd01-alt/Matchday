@@ -294,7 +294,7 @@ function dt(iso){try{return new Date(iso).toLocaleString(uiLocale(),{weekday:'sh
 // of dt() after its last comma, but Safari writes "Tue, Dec 15 at 8:00 PM"
 // with no comma before the time, so iPhones got the whole date on one
 // unbreakable line across both team names (1206E).
-// The visitor's own time, with its zone: Home's banner is in Eastern.
+// The visitor's own time, with its zone, as everywhere on the site.
 function kickClock(iso){try{const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.toLocaleTimeString(uiLocale(),{hour:'numeric',minute:'2-digit',timeZoneName:'short'})}catch(e){return''}}
 // The same on a game card, zone on its own line: the column between the two
 // names holds a time and no more, and "11:00 AM CST" ran into them (1222T).
@@ -1156,9 +1156,12 @@ function teamColors(name){
   const label=String(name||'');
   if(_TEAM_COLOR_CACHE.has(label))return _TEAM_COLOR_CACHE.get(label);
   const table=window.TEAM_COLORS||{};
-  let words=teamKey(label).split(' ').filter(Boolean),row=null;
-  // "Georgia Bulldogs" -> "georgia bulldogs", then "georgia": drop the mascot.
-  while(words.length&&!row){row=table[words.join(' ')]||null;words=words.slice(0,-1)}
+  // The table lists every school with and without its mascot, so a longer name
+  // that is not in it is another school: cutting words gave Virginia-Lynchburg
+  // Virginia's letters and colours (1225K).
+  // Finals write "Florida St Seminoles"; two schools go by two names.
+  const key=teamKey(label).replace(/(?!^)\bst\b/,'state').replace('sam houston state','sam houston').replace('southern mississippi','southern miss');
+  const row=table[teamKey(label)]||table[key]||table[key.replace(/ university$/,'')]||null;
   let out=null;
   if(row){
     const [bg,second,abbr]=row,white='#ffffff',black='#111111';
@@ -1173,7 +1176,12 @@ function teamColors(name){
 function teamLetters(name){
   const c=teamColors(name);
   if(c&&c.abbr)return c.abbr;
-  return String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+  // No listed letters: initials, or the start of a one-word name. "(TN)" is not
+  // a word, but tells Notre Dame (Md) from Notre Dame.
+  const s=String(name||''),place=(s.match(/\(([A-Za-z]{2})\)/)||[])[1]||'';
+  const words=s.replace(/\([^)]*\)/g,' ').replace(/['‘’ʻʼ.]/g,'').split(/[^\p{L}\p{N}]+/u).filter(w=>w&&!/^(of|the|and|university)$/i.test(w));
+  if(words.length<2)return (words[0]||'?').slice(0,4).toUpperCase();
+  return (words.slice(0,4).map(w=>w[0]).join('')+(words.length===2?place:'')).toUpperCase();
 }
 function teamColorStyle(name){const c=teamColors(name);return c?` style="--tm-bg:${c.bg};--tm-fg:${c.fg};--tm-ring:${c.ring}"`:''}
 function teamMark(name,extra=''){
@@ -1272,7 +1280,9 @@ function spotlightFeed(){
 const SPOT_TZ='America/New_York';
 function spotWhen(iso){
   const d=new Date(iso);if(isNaN(d))return '';
-  return d.toLocaleString('en-US',{timeZone:SPOT_TZ,weekday:'short',hour:'numeric',minute:'2-digit'})+' ET';
+  // The visitor's own clock, like every game card: Eastern here and local there
+  // gave one game two start times (1225K).
+  return d.toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).replace(',','');
 }
 function spotDay(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('en-US',{timeZone:SPOT_TZ,month:'short',day:'numeric'})}
 // Team colours and letters stand in for round badges on Home (owner, 2026-12-22):
@@ -1344,12 +1354,15 @@ function spotGameSlide(g,kicker){
   const pickHome=g.pick===g.home.short,first=pickHome?g.home:g.away,second=pickHome?g.away:g.home;
   const title=g.market_pct!=null?`${esc(first.short)} <em>vs ${esc(second.short)}</em>`:`${esc(g.away.short)} <em>${spotAt(g)} ${esc(g.home.short)}</em>`;
   const lead=`The model gives ${esc(g.pick)} a ${spotPct(g.model_pct)} chance${g.market_pct!=null?`. The market's chance is ${spotPct(g.market_pct)}`:''}.`;
+  // Named, because a football game leads Home while Basketball is chosen, and
+  // Arizona-Duke could be either.
+  const sport=g.sport==='ncaam'?'Basketball':'Football';
   return {sport:g.sport,view:'matches',
-    kicker:`${kicker} · ${spotWhen(g.kickoff)}`,title,lead,
+    kicker:`${sport} · ${kicker} · ${spotWhen(g.kickoff)}`,title,lead,
     actions:[['Open the game','matches']],game:g,
     panel:g.market_pct!=null?spotClashHTML(first,second,'vs',g.pick,g.model_pct):spotClashHTML(g.away,g.home,spotAt(g),g.pick,g.model_pct),
-    thumb:g.market_pct!=null?{art:spotSplit(first,second),title:`${esc(first.short)} vs ${esc(second.short)}`,sub:spotWhen(g.kickoff)}
-      :{art:spotSplit(g.away,g.home),title:`${spotName(g.away)} ${spotAt(g)} ${spotName(g.home)}`,sub:spotWhen(g.kickoff)}};
+    thumb:g.market_pct!=null?{art:spotSplit(first,second),title:`${esc(first.short)} vs ${esc(second.short)}`,sub:`${sport} · ${spotWhen(g.kickoff)}`}
+      :{art:spotSplit(g.away,g.home),title:`${spotName(g.away)} ${spotAt(g)} ${spotName(g.home)}`,sub:`${sport} · ${spotWhen(g.kickoff)}`}};
 }
 function spotlightSlides(f){
   const out=[];if(!f)return out;
@@ -2465,9 +2478,21 @@ function gameConference(side){
   const rows=typeof collegeRankingTable==='function'?(collegeRankingTable()?.rankings||[]):[];
   // Same first match as rows.find(), without comparing against every team.
   const find=listCache(GAME_CONFERENCE_FINDERS,rows,()=>bbNameFinder(rows,r=>r.name));
-  return find(side?.name)?.conference||'';
+  const long=find(side?.name)?.conference||'';
+  return long&&gameShortConferences().get(long)||long;
   });
 }
+// Fixtures say "SWAC", the rating table "Southwestern Athletic Conference": a
+// team whose fixture names no league took the long name and listed it twice.
+function gameShortConferences(){return gameTeamMemo('confShort','',()=>{
+  const rows=typeof collegeRankingTable==='function'?(collegeRankingTable()?.rankings||[]):[],out=new Map();
+  const find=listCache(GAME_CONFERENCE_FINDERS,rows,()=>bbNameFinder(rows,r=>r.name));
+  for(const m of DATA.matches||[])for(const t of [m.home,m.away]){
+    if(!t?.group)continue;const long=find(t.name)?.conference;
+    if(long&&!out.has(long))out.set(long,t.group);
+  }
+  return out;
+})}
 function gameMatchesFilter(m,f){
   const hc=gameConference(m.home),ac=gameConference(m.away);
   if(f.conf&&hc!==f.conf&&ac!==f.conf)return false;
@@ -2507,13 +2532,18 @@ function scheduleBoardChange(matches){
 function renderPending(){
   const games=DATA.matches||[],now=Date.now();
   scheduleBoardChange(games);
-  const waiting=games.filter(m=>hasTeams(m)&&awaitingResult(m,now)).map(m=>({m,L:liveScore(m)}))
+  // The feed never scores some games against small schools. After a day and a half
+  // the game leaves this page; a late score still puts it on Results.
+  const given=m=>m.status==='UPCOMING'&&!liveScore(m)&&now-kickMs(m)>36*3600e3;
+  const waiting=games.filter(m=>hasTeams(m)&&awaitingResult(m,now)&&!given(m)).map(m=>({m,L:liveScore(m)}))
     .sort((a,b)=>kickMs(b.m)-kickMs(a.m));
   // One card a game, away team over home team with its score at the end of its
   // row. A game that is over is never listed as one being played: it waits
   // under Just finished until its score is confirmed and it moves to Results.
   const card=({m,L})=>{
-    const started=kickMs(m)&&!kickoffTimeTbd(m)?new Date(m.kickoff).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
+    // The day too once it is not today's: "Started 6:00 PM" at noon was last night.
+    const kick=new Date(m.kickoff),today=kick.toDateString()===new Date(now).toDateString();
+    const started=kickMs(m)&&!kickoffTimeTbd(m)?kick.toLocaleString(uiLocale(),{...(today?{}:{weekday:'short'}),hour:'numeric',minute:'2-digit'}):'';
     const row=(team,own,other)=>`<span class="ipTeam${L?.final&&Number(own)<Number(other)?' ipLost':''}" style="--line-c:${teamLineColour(team.name)}"><strong>${esc(team.name)}</strong>${L?`<b>${esc(String(own))}</b>`:''}</span>`;
     const label=L?L.label:started?`Started ${started}`:'Time not listed';
     return `<button type="button" class="ipCard" onclick="openMatchModal('${esc(String(m.id))}')"><span class="ipState${L&&!L.final?' isLive':''}">${esc(label)}</span>${row(m.away,L?.away,L?.home)}${row(m.home,L?.home,L?.away)}</button>`;

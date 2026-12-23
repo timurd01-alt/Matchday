@@ -94,7 +94,7 @@ document.addEventListener('click',e=>{if(e.target.closest?.('.subtab[data-v="tea
 
 /* ---- formatting ---------------------------------------------------------- */
 const tmNum=(v,d=1,sign=false)=>{const n=Number(v);if(v==null||!Number.isFinite(n))return '—';const s=n.toFixed(d);return sign&&n>0?'+'+s:s.replace('-','−')};
-const tmPct=v=>{const n=Number(v);return v==null||!Number.isFinite(n)?'—':n>99.9&&n<100?'>99.9%':n>0&&n<0.1?'<0.1%':n.toFixed(1)+'%'};
+const tmPct=v=>{const n=Number(v);return v==null||!Number.isFinite(n)?'—':n>99.9?'>99.9%':n>0&&n<0.1?'<0.1%':n.toFixed(1)+'%'};
 const tmOrd=n=>{n=Number(n);const t=n%100;return n+((t>=11&&t<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'))};
 const tmChance=p=>{if(p==null)return '—';const v=Number(p)*100;return v>0&&v<0.1?'<0.1%':v>99.9&&v<100?'>99.9%':v.toFixed(1)+'%'};
 const tmDay=iso=>{const d=new Date(iso.length<=10?iso+'T12:00:00Z':iso);return d.toLocaleDateString(uiLocale(),{month:'short',day:'numeric'})};
@@ -114,7 +114,7 @@ function teamsListHTML(table){
   if(!rows.length)return `<div class="vhead pageHead">Teams<small class="pageTag">${sport}</small></div><div class="empty">The ratings have not been published yet.</div>`;
   const confs=[...new Set(rows.map(r=>r.conference).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   const sorted=rows.slice().sort(TEAM_LIST.sort==='rank'?(a,b)=>a.rank-b.rank:(a,b)=>a.name.localeCompare(b.name));
-  const chips=sorted.map(r=>`<li data-name="${esc(r.name.toLowerCase())}" data-conf="${esc(r.conference||'')}"><button type="button" class="teamChip" title="${esc(r.name)} · ${esc(r.conference||'')}" data-team="${esc(r.name)}" onclick="openTeamPage(this.dataset.team)">${teamMark(r.name)}<span class="teamChipText"><span class="teamChipName">${esc(r.name)}</span><span class="teamChipMeta">#${r.rank} · ${esc(r.conference||'')}${r.record?` · ${esc(r.record)}`:''}</span></span></button></li>`).join('');
+  const chips=sorted.map(r=>`<li data-name="${esc(r.name.toLowerCase())}" data-conf="${esc(r.conference||'')}"><button type="button" class="teamChip" title="${esc(r.name)} · ${esc(r.conference||'')}" data-team="${esc(r.name)}" onclick="openTeamPage(this.dataset.team)">${teamMark(r.name)}<span class="teamChipText"><span class="teamChipName">${esc(r.name)}</span><span class="teamChipMeta">#${r.rank} · ${esc(r.conference||'')}${teamCurrentRecord(r)?` · ${esc(teamCurrentRecord(r))}`:''}</span></span></button></li>`).join('');
   const sortBtn=(v,label)=>`<button type="button" class="rsFilterChip" aria-pressed="${TEAM_LIST.sort===v}" onclick="teamsSort('${v}')">${label}</button>`;
   return `<div class="vhead pageHead">Teams<small class="pageTag">${rows.length} rated ${sport.toLowerCase()} teams${table.published_on?` · edition ${esc(table.published_on)}`:''}</small></div>
     <div class="teamsTools">
@@ -589,7 +589,7 @@ function teamPageHTML(row,table){
   const pld=(Number(p.w)||0)+(Number(p.l)||0),winRate=pld?`${((Number(p.w)||0)/pld*100).toFixed(1)}% won`:'';
   const tiles=tmTile('Power rating',tmNum(row.rating,2),row.published_on||table.published_on?`edition ${esc(table.published_on||'')}`:'')
     +tmTile('Rank',`#${row.rank}`,`of ${total}${moved?` · ${moved}`:''}`)
-    +tmTile('Record',esc(row.record||'—'),winRate)
+    +tmTile('Record',esc(teamCurrentRecord(row)||'—'),winRate)
     +tmTile('Schedule',tmNum(row.sos,2),ranks.sos?`${tmOrd(ranks.sos)} toughest`:'strength of schedule')
     +tmTile('Offense vs average',tmNum(row.adj_o),ranks.adj_o?tmOrd(ranks.adj_o):'points scored vs average')
     +tmTile('Defense vs average',tmNum(row.adj_d),ranks.adj_d?tmOrd(ranks.adj_d):'points allowed vs average');
@@ -605,9 +605,9 @@ function teamPageHTML(row,table){
   const earlierNeed=why&&form?Math.max(0,(form.match(/tpFormRow/g)||[]).length-(why.match(/tpRecentRow/g)||[]).length):0;
   const earlier=games.results.filter(r=>Number.isFinite(r.ms)&&!weekMs.some(ms=>Math.abs(ms-r.ms)<3*86400e3)).slice(0,earlierNeed).map(r=>{
     const home=r.home===name,mine=home?r.home_score:r.away_score,theirs=home?r.away_score:r.home_score,won=r.winner===name,opp=home?r.away:r.home;
-    return `<div class="tpRecentRow"><i class="tpDot ${won?'W':'L'}">${won?'W':'L'}</i><span class="tmOpp">${teamMark(opp,'tmOppMark')}<span>${home||r.neutral?'vs':'@'} ${esc(opp)}</span></span><b>${Math.round(mine)}-${Math.round(theirs)}</b><span class="tpFaint">${esc(tmDay(new Date(r.ms).toISOString()))} · ${r.model!=null?`model ${ratingChancePct(r.model)}`:'no pick'}</span></div>`;
-  }).join('');
-  const whyAll=why+earlier;
+    return {ms:r.ms,html:`<div class="tpRecentRow"><i class="tpDot ${won?'W':'L'}">${won?'W':'L'}</i><span class="tmOpp">${teamMark(opp,'tmOppMark')}<span>${home||r.neutral?'vs':'@'} ${esc(opp)}</span></span><b>${Math.round(mine)}-${Math.round(theirs)}</b><span class="tpFaint">${esc(tmDay(new Date(r.ms).toISOString()))} · ${r.model!=null?`model ${ratingChancePct(r.model)}`:'no pick'}</span></div>`};
+  });
+  const whyAll=earlier.length?ratingWhyHTML(row,table,earlier):why;
   const nowRow=(why||form?`<section class="rsBlock rsSpan12 teamWeek"><div class="teamWeekGrid${why&&form?'':' teamWeekOne'}">${why?`<div>${whyAll}</div>`:''}${form?`<div class="teamWeekForm">${form}</div>`:''}</div></section>`:'')
     +(chart?`<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Rating this season</h3></div>${chart}</section>`:'');
   const part=(num,label,body)=>body?`<div class="rsPart"><h2 class="rsPartHead">${label}</h2>${body}</div>`:'';

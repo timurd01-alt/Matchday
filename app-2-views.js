@@ -1207,6 +1207,8 @@ function rsShortName(name){
   // "Texas A&M Aggies" -> "Texas A&M". Nicknames are the last word, or two
   // for the handful of two-word nicknames.
   const s=String(name||'');
+  // Long Beach State's teams are "the Beach"; every other Beach is a place.
+  if(s==='Long Beach State Beach')return 'Long Beach State';
   if(s.includes(' ')&&rsIsSchoolName(s))return s;
   const two=/(Crimson Tide|Delta Devils|Blue Devils|Tar Heels|Yellow Jackets|Red Raiders|Horned Frogs|Golden Gophers|Nittany Lions|Fighting Irish|Sun Devils|Demon Deacons|Mean Green|Black Knights|Golden Hurricane|Scarlet Knights|Ragin' Cajuns|Ragin Cajuns|Red Wolves|Golden Eagles|Golden Flashes|Blue Raiders|Green Wave|Rainbow Warriors|Blue Hens|Thundering Herd|Red Storm|Fighting Illini|Fighting Hawks|Fighting Camels|Golden Bears|Golden Griffins|Mountain Hawks|Screaming Eagles|Blue Hose|Golden Lions|Purple Eagles|Big Green|Big Red|River Hawks|Red Flash|Blue Demons|Golden Grizzlies|Great Danes|Purple Aces|Runnin' Bulldogs|Black Bears|Red Foxes|Wolf Pack|Fighting [A-Z][a-z]+|Battling Bishops|Crimson Wave|Crimson Pride|Blue Hawks|Blue Bears|Blue Jays|Red Dragons|Red Devils|Golden Bulls|Green Terror|War Hawks|Mighty Macs|Mighty Banyans|Soaring Eagles|Flying Fleet|Boll Weevils|Mountain Lions|Ramblin' Rams)$/;
   const m=s.match(two);

@@ -333,7 +333,7 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
     def test_ranked_team_profile_uses_published_metrics_not_missing_zeros(self):
         panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
         profile = panels[panels.index("function computeTeamProfile(name){"):panels.index("function openTeamModal(name){")]
-        self.assertIn("ranked?.record||rec.record", profile)
+        self.assertIn("teamCurrentRecord(ranked)||rec.record", profile)
         self.assertIn("ranked?.rating??side?.rating", profile)
         self.assertIn("sos: ranked?.sos", profile)
         self.assertNotIn("side?.gf??0", profile)

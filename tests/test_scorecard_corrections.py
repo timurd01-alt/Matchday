@@ -83,6 +83,11 @@ class ProjectedScore(unittest.TestCase):
         self.assertEqual(self.score(0.2, 48.0), (25, 24))
         self.assertEqual(self.score(0.2, 48.0, "a"), (24, 25))
 
+    def test_the_pick_never_loses_its_own_projected_score(self):
+        # Louisiana at 50.5% beside Jacksonville State 25-23, on 2026-12-23.
+        self.assertEqual(self.score(2.1, 48.3, "a"), (24, 25))
+        self.assertEqual(self.score(-1.1, 50.9, "h"), (26, 25))
+
 
 if __name__ == "__main__":
     unittest.main()

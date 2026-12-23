@@ -426,6 +426,10 @@ def _score_from_line(pick: dict[str, Any]) -> None:
     games, so its gap wandered from the margin the win chance rests on: on
     2026-12-21 a 52.8% pick read "by 5" (margin 1.2) beside a 62.4% pick "by 1"
     (margin 5.3). The two sides here always differ by the rounded margin.
+
+    A near coin flip can carry a margin leaning to the other side: on 2026-12-23
+    a 50.5% Louisiana pick showed Jacksonville State winning 25-23. The pick is
+    the published answer, so its side then wins the score by a single point.
     """
     score, line = pick.get("projected_score"), pick.get("model_line")
     if not isinstance(score, dict) or not isinstance(line, dict):
@@ -434,13 +438,16 @@ def _score_from_line(pick: dict[str, Any]) -> None:
         margin, total = float(line["home_margin"]), float(line["total"])
     except (KeyError, TypeError, ValueError):
         return
+    side = pick.get("pick")
+    if (side == "h" and margin < 0) or (side == "a" and margin > 0):
+        margin = 0.0
     gap = int(math.floor(abs(margin) + 0.5))
     if gap == 0:      # a game has a winner: give the favoured side the point
         gap = 1
     loser = int(math.floor((total - gap) / 2 + 0.5))
     if loser < 0:
         return
-    home_wins = pick.get("pick") == "h" if abs(margin) < 0.5 else margin > 0
+    home_wins = side == "h" if abs(margin) < 0.5 else margin > 0
     score["home"], score["away"] = (loser + gap, loser) if home_wins else (loser, loser + gap)
 
 

@@ -737,6 +737,9 @@ class CollegeBasketballDataAdapter:
         # in standings(), and failed the freshness gate every hour. Drop such
         # rows (ids kept on the adapter) until the provider corrects them.
         self.rejected_finals = [str(row.get("id")) for row in rows if _impossible_basketball_final(row)]
+        # A cancelled game will never be played or scored. Read as scheduled, East
+        # Carolina-Virginia-Lynchburg waited for a final score for days (2026-12-21).
+        rows = [row for row in rows if str(row.get("status") or "").lower() not in {"cancelled", "canceled"}]
         return [row for row in rows
                 if (row.get("homeTeam") in self._d1_teams or row.get("awayTeam") in self._d1_teams)
                 and not _impossible_basketball_final(row)]

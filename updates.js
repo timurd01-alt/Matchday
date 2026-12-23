@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1225K",
+  "tag": "Fix",
+  "title": "Picks, times, records and names that now agree",
+  "items": [
+   "The projected score always has the picked team winning. In near coin flips it could show the other side ahead.",
+   "Home shows start times in your own time zone, like the game cards, and says whether each headline game is football or basketball.",
+   "Team pages and the Teams list show today's record, and recent games are dated and in order.",
+   "Cancelled basketball games no longer wait for a final score, and In Play shows the day when a game did not start today.",
+   "Small schools have their own letters instead of a bigger school's, Long Beach State is named correctly, and each conference is listed once."
+  ]
+ },
+ {
   "date": "Build 1225J",
   "tag": "Fix",
   "title": "No leftover line under the last row",
