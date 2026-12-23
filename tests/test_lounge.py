@@ -161,7 +161,7 @@ at({shape:'a'.repeat(18),hat:'tophat'},false,false,0,'Cheer');at({shape:'0'.repe
 class PageTests(unittest.TestCase):
     def test_seated_fans_bend_and_builds_stay_in_proportion(self):
         # Sitting is its own pose (lap, knees, bent arms), not a shortened standing one.
-        self.assertIn("sit=p.seat?p.seat.bar?3:p.seat.sofa?2:1:0;", CLIENT)
+        self.assertIn("kindOf=s=>s.bar?3:s.sofa?2:1;", CLIENT)
         self.assertIn("if(!sit)legs();", CLIENT)
         self.assertIn("if(sit&&!back)lap();", CLIENT)
         names = re.findall(r"\['(\w+)','[0-9a]{12}'\]", CLIENT[CLIENT.index("const PRESETS="):][:600])
@@ -473,7 +473,7 @@ const out={};for(const[k,g]of Object.entries(GAMES)){const s=g.start(),i={dir:0,
 console.log(JSON.stringify(out))"""
         out = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", check=True)
         got = json.loads(out.stdout)
-        self.assertEqual(set(got), {"kick", "run", "buzz", "board", "stars", "brick", "burger", "plane"})
+        self.assertEqual(set(got), {"pop", "kick", "run", "buzz", "board", "stars", "brick", "burger", "plane"})
         for name, game in got.items():
             self.assertTrue(game["over"] and game["ok"] and game["named"], (name, game))
             self.assertEqual(game["first"], 1, name)
@@ -481,6 +481,33 @@ console.log(JSON.stringify(out))"""
         self.assertEqual({g["sport"] for g in got.values()}, {"Football", "Basketball", "Arcade"})
         self.assertIn("'arcade'", re.search(r"const POPS=\[[^\]]*\]", CLIENT).group(0))
         self.assertIn("arcade.", block + CLIENT[CLIENT.index("/* ---------- the cabinet's screen"):])
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_nothing_stands_inside_or_in_the_wrong_order_with_anything_else(self):
+        # Owner, 2026-12-23: hay through a barn, a helmet poking out of its shelf.
+        root = Path(__file__).resolve().parents[1]
+        runs = [subprocess.Popen([shutil.which("node"), str(root / "tests/lounge_clashes.cjs"), str(root / "app-lounge.js"), part],
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8") for part in ("towns", "rooms")]
+        for run in runs:
+            out, err = run.communicate(timeout=100)
+            self.assertEqual(run.returncode, 0, err[-600:])
+            self.assertTrue(out.rstrip().endswith("TOTAL 0"), out[-3000:])
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_people_move_the_way_a_body_does(self):
+        # Knees only fold backwards, a run folds them further than a walk, the
+        # cycle joins up without a jump, and nobody runs hunched over.
+        block = CLIENT[CLIENT.index("const GAITS={"):CLIENT.index("// Which picture of an action")]
+        script = block + r"""
+const o={};for(const[k,g]of Object.entries(GAITS)){const s=[...Array(121)].map((_,i)=>[onCurve(g.hip,i/120),onCurve(g.knee,i/120)]);let jump=0;for(let i=1;i<121;i++)jump=Math.max(jump,Math.abs(s[i][0]-s[i-1][0]),Math.abs(s[i][1]-s[i-1][1]));o[k]={least:Math.min(...s.map(v=>v[1])),most:Math.max(...s.map(v=>v[1])),jump,bow:g.bow}}
+console.log(JSON.stringify(o))"""
+        out = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", check=True)
+        got = json.loads(out.stdout)
+        for name, gait in got.items():
+            self.assertGreaterEqual(gait["least"], 0, name)
+            self.assertLess(gait["jump"], 9, name)
+            self.assertLessEqual(gait["bow"], .12, name)
+        self.assertGreater(got["run"]["most"], got["walk"]["most"] + 20)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
     def test_new_fans_do_not_all_share_one_face(self):

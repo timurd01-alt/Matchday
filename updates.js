@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1226B",
+  "tag": "New",
+  "title": "The Lounge moves better and looks solid",
+  "items": [
+   "Walking, running and skating follow a real stride, with arms that swing opposite the legs. Drinking, eating and petting Blitz have proper movements, and you walk around a chair before you sit down.",
+   "Dot writes down your order, goes to the kitchen window for it, carries it over and sets it down.",
+   "Pop-a-shot is a new game: a moving hoop, a hand that blocks shots, streaks that multiply and gold balls that count double.",
+   "Plants, trees, boats and barrels have real depth, every room has its own shelf of keepsakes, and nothing overlaps in any room or town.",
+   "The talk box is much smaller, and the arcade machines play little game scenes."
+  ]
+ },
+ {
   "date": "Build 1226A",
   "tag": "Fix",
   "title": "Submit a full slate of picks, and Back closes a game",

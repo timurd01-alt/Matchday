@@ -37,28 +37,27 @@
 .lgRoom:hover,.lgRoom[aria-pressed=true]{border-color:var(--signal);border-left-color:var(--c)}
 .lgRoom b{font:var(--fw-semibold) var(--fs-sm)/1.2 var(--sans)}.lgRoom span{color:var(--faint);font-size:var(--fs-xs)}.lgRoom span:empty{display:none}.lgRoom.live span{color:var(--signal)}
 /* talking to the bartender: a box along the bottom of the room */
-.lgTalk{position:absolute;z-index:3;left:50%;bottom:var(--gap);transform:translateX(-50%);width:min(720px,calc(100% - 24px));max-height:calc(100% - 24px);display:grid;grid-template-columns:72px minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:var(--gap);padding:14px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
-.lgTalk>canvas{width:72px;height:72px;border-radius:var(--r);background:var(--panel2);image-rendering:pixelated}
-.lgSay{display:grid;gap:4px;min-height:72px;align-content:start}.lgSay h3{margin:0;color:var(--signal);font:var(--fw-bold) var(--fs-xl)/1.1 var(--display)}
-.lgSay p{margin:0;color:var(--text);font-size:var(--fs-md);line-height:1.45}
-.lgSaid{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;min-height:0;max-height:100%;overflow:auto;padding:2px}.lgSaid .lgBtn{flex:1 0 auto}
-.lgSaid.many{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));max-height:236px}.lgSaid.many .lgBtn{padding:6px 10px}
-.lgSaid.food .lgBtn{display:grid;justify-items:center;align-content:center;gap:2px}.lgDish{width:36px;height:36px;display:block}
+.lgTalk{position:absolute;z-index:3;left:var(--gap);bottom:var(--gap);width:min(372px,calc(100% - 24px));max-height:calc(100% - 24px);display:grid;grid-template-columns:44px minmax(0,1fr) 24px;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:8px;padding:10px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
+.lgTalk.up{left:auto;right:var(--gap);bottom:auto;top:var(--gap)}
+.lgTalk>canvas{width:44px;height:44px;border-radius:var(--r);background:var(--panel2);image-rendering:pixelated}
+.lgSay{display:grid;gap:2px;min-height:44px;align-content:start}.lgSay h3{margin:0;color:var(--signal);font:var(--fw-bold) var(--fs-md)/1.1 var(--display)}
+.lgSay p{margin:0;color:var(--text);font-size:var(--fs-sm);line-height:1.35}
+.lgSaid{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;min-height:0;max-height:148px;overflow:auto;padding:2px}.lgSaid .lgBtn{min-height:28px;padding:0 10px;font-size:var(--fs-xs)}
+.lgTalk .lgX{align-self:start;min-height:24px;height:24px;width:24px;padding:0;font-size:var(--fs-md);line-height:1}
+.lgSaid.many{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.lgSaid.many .lgBtn{padding:4px 6px}
+.lgSaid.food .lgBtn{display:grid;justify-items:center;align-content:center;gap:2px}.lgDish{width:30px;height:30px;display:block}
 .lgKeep{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--gap)}.lgKeep div{display:grid;gap:2px}.lgKeep span{color:var(--faint);font-size:var(--fs-xs)}
 .lgKeep.dot{grid-template-columns:auto minmax(0,1fr) auto}
 .lgOrders{display:grid;gap:8px;margin:0;padding:0;list-style:none}.lgOrders li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:var(--gap);color:var(--text);font-size:var(--fs-sm)}.lgOrders span{color:var(--signal);font-size:var(--fs-xs)}
 .lgPop p{margin:0;color:var(--text);font-size:var(--fs-sm)}
 .lgRow{display:flex;gap:8px}.lgRow .lgBtn{flex:1;padding:0 8px}
-.lgMeter{position:relative;height:28px;overflow:hidden;border-radius:var(--r);background:var(--bg)}
-.lgMeter i{position:absolute;left:62%;width:15%;top:0;bottom:0;background:var(--win)}
-.lgMeter b{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--text)}
 /* the arcade cabinet, up close */
 .lgArcade{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}
 .lgGames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
 .lgGame{display:grid;gap:4px;padding:8px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel2);color:var(--text);text-align:left;cursor:pointer}
 .lgGame:hover{border-color:var(--signal)}.lgGame canvas,.lgPlay canvas{width:100%;aspect-ratio:8/5;display:block;border-radius:var(--r);background:var(--bg)}
 .lgGame b{font:var(--fw-semibold) var(--fs-md)/1.2 var(--sans)}.lgGame span{color:var(--faint);font-size:var(--fs-xs)}
-.lgPlay{display:grid;gap:var(--gap)}.lgPlay canvas{cursor:pointer;touch-action:none}.lgPlay .lgBtn{touch-action:none;user-select:none;-webkit-user-select:none}.lgPlay .lgRow .lgBtn{min-height:48px}
+.lgPlay{display:grid;gap:var(--gap)}.lgPlay canvas{justify-self:center;max-width:560px;cursor:pointer;touch-action:none}.lgPlay .lgBtn{touch-action:none;user-select:none;-webkit-user-select:none}.lgPlay .lgRow .lgBtn{min-height:48px}
 .lgSide{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden}
 .lgHead{display:flex;align-items:center;justify-content:space-between;gap:var(--gap);min-height:64px;padding:0 var(--pad);border-bottom:1px solid var(--line)}
 .lgPanel{display:flex;flex-direction:column;gap:24px;min-height:0;padding:var(--pad);overflow-y:auto}
