@@ -919,10 +919,26 @@ function _scWeeks(rows){
   return `<section class="rsBlock rsSpan7">${rsTop('Week by week','graded',`last ${list.length} weeks`)}<div class="scWeeks">${bars}</div>`
     +`<div class="scRangeKey"><span><i class="scKeyFill"></i>Right</span><span><i class="scKeyRef"></i>Expected</span><span>Scale starts at 40%</span></div></section>`;
 }
-function _scTeamLine(name,score,won,prefix){
-  const short=typeof rsShortName==='function'?rsShortName(name):name;
-  return `<div class="scTeam${won?' won':''}" title="${esc(name)}">${typeof teamMark==='function'?teamMark(name):''}`
+function _scTeamLine(name,score,won,prefix,plain){
+  const short=!plain&&typeof rsShortName==='function'?rsShortName(name):name;
+  return `<div class="scTeam${won?' won':''}" title="${esc(name)}" style="--line-c:${teamLineColour(name)}">`
     +`<span>${prefix?`<em>${prefix}</em> `:''}${esc(short)}</span><b>${esc(score??'')}</b></div>`;
+}
+// A finished game in the Games tab: the Scorecard's own result card, with
+// Matchday's locked pick under it when there was one.
+function resultCardHTML(m){
+  const hs=Number(m.score?.home),as=Number(m.score?.away),bb=bbLockedPickFor(m);
+  const side=bb?(bbNameMatches(bb.selection,m.home?.name)?'h':bbNameMatches(bb.selection,m.away?.name)?'a':null):null;
+  const won=side&&hs!==as?(side==='h')===(hs>as):null,p=Number(bb?.probability_pct);
+  // Most fixture names are the school alone; only a full rated name ("LSU
+  // Tigers") has a nickname to drop, or "William & Mary" reads "William &".
+  const plain=t=>teamKey(teamRatedRow(t?.name,m._comp)?.name||'')!==teamKey(t?.name);
+  const special=/^(regular|week \d+)$/i.test(String(m.stage||'').trim())?'':m.stage;
+  const note=won==null?esc(special||new Date(m.kickoff).toLocaleDateString(uiLocale(),{weekday:'short',month:'short',day:'numeric'}))
+    :`Pick · ${esc(rsShortName(bb.selection))}${Number.isFinite(p)?` ${modelPctLabel(p)}`:''}`;
+  return `<article class="card resCard scGame${won==null?'':won?' hit':' miss'}${isFavoriteMatch(m)?' favCard':''}" data-id="${esc(m.id)}"><div class="head" onclick="openMatchModal(this.closest('article').dataset.id)">`
+    +_scTeamLine(m.away?.name||'Away',m.score?.away,as>hs,'',plain(m.away))+_scTeamLine(m.home?.name||'Home',m.score?.home,hs>as,m.neutral===true?'vs':'at',plain(m.home))
+    +`<div class="scGamePick"><span>${note}</span><button type="button" class="wstar${isFavoriteMatch(m)?' on':''}" onclick="event.stopPropagation();gameStarMenu(this,this.closest('article').dataset.id)" aria-label="Follow a team in this game" title="Follow a team">&#9733;</button><b>${won==null?'Final':won?'✓ Won':'✗ Lost'}</b></div></div></article>`;
 }
 function _scRecent(rows){
   const graded=(rows||[]).filter(r=>['win','loss'].includes(String(r.result||'').toLowerCase()));

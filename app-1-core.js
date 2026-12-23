@@ -965,9 +965,8 @@ function enhanceMatchCards(host){
     // pick -- which is how "MODEL Florida State 60.4%" came to sit above
     // "PICK SMU 53%". cardHTML now renders one pick row that labels and
     // annotates itself from its own source, so there is nothing to restate.
-    const setFinishedLabel=()=>{if(m?.status!=='FINISHED')return;const status=document.querySelector('.matchModal.show .modalStatus');if(status)status.textContent='FT'};
-    if(m?.status==='FINISHED'){const when=card.querySelector('.center>.kick');if(when)when.textContent='FT';head.addEventListener('click',setFinishedLabel)}
-    head.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openMatchModal(card.dataset.id);setFinishedLabel()}});
+    if(m?.status==='FINISHED'){const when=card.querySelector('.center>.kick');if(when)when.textContent='FT'}
+    head.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openMatchModal(card.dataset.id)}});
   });
 }
 // A fixture's own kickoff says nothing about whether the schedule around it is
@@ -1286,6 +1285,16 @@ function whiteTextColour(colour){
     const hex='#'+from.map((v,i)=>Math.round(v*k+to[i]*(1-k)).toString(16).padStart(2,'0')).join('');
     if(k<.3||_contrast(hex,'#ffffff')>=4.6)return hex;
   }
+}
+// The same colour lifted until a thin line of it shows on a dark card; the hue stays.
+const _LINE_COLOURS=new Map();
+function teamLineColour(name){
+  if(_LINE_COLOURS.has(name))return _LINE_COLOURS.get(name);
+  const [r,g,b]=[1,3,5].map(i=>parseInt(spotColour({name}).slice(i,i+2),16)/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo;
+  let l=(hi+lo)/2;const s=d?d/(1-Math.abs(2*l-1)):0,h=d?60*(hi===r?((g-b)/d+6)%6:hi===g?(b-r)/d+2:(r-g)/d+4):0;
+  const hex=()=>{const a=s*Math.min(l,1-l);return '#'+[0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}).join('')};
+  let out=hex();while(_contrast(out,'#111821')<3&&l<.95){l+=.03;out=hex()}
+  _LINE_COLOURS.set(name,out);return out;
 }
 function spotSplit(a,b){return `<span class="spotSplit" style="--a:${spotColour(a)};--b:${spotColour(b)}" aria-hidden="true"><i>${esc(teamLetters(a.name||a.short))}</i><i>${esc(teamLetters(b.name||b.short))}</i></span>`}
 function spotColumns(teams,note,extra=()=>''){return `<div class="spotSeeds">${teams.map(t=>`<div class="spotSeed${extra(t)}" style="--a:${spotColour(t)}"><i aria-hidden="true">${esc(teamLetters(t.name||t.short))}</i><b>${esc(t.short)}</b><small>${esc(note(t))}</small></div>`).join('')}</div>`}
@@ -2604,7 +2613,7 @@ function renderResults(){const M=DATA.matches||[];
   const typing=document.activeElement?.id==='resultsSearch',caret=typing?document.activeElement.selectionStart:null;
   $('#view-results').innerHTML=`<div class="vhead">${t('Results')}</div>`+
     `<div class="teamsTools resultsTools" style="grid-column:1/-1"><label class="teamsSearch"><span class="srOnly">Find a team's results</span><input type="search" id="resultsSearch" placeholder="Find a team" value="${esc(RESULT_QUERY)}" oninput="RESULT_QUERY=this.value;RESULT_VISIBLE=FIXTURE_PAGE_SIZE;renderResults()" autocomplete="off"></label></div>`+
-    (shown.length?shown.map(m=>cardHTML(m,{hidePick:true})).join(''):`<div class="empty" style="grid-column:1/-1">${q?'No results for that team.':'No completed matches yet.'}</div>`)+
+    (shown.length?shown.map(resultCardHTML).join(''):`<div class="empty" style="grid-column:1/-1">${q?'No results for that team.':'No completed matches yet.'}</div>`)+
     (remaining?`<div class="fixturePager"><span>Showing ${shown.length} of ${done.length} results</span><button class="actionbtn" onclick="RESULT_VISIBLE+=FIXTURE_PAGE_SIZE;renderResults()">Load ${Math.min(FIXTURE_PAGE_SIZE,remaining)} more</button></div>`:'');enhanceMatchCards($('#view-results'));
   if(typing){const box=$('#resultsSearch');box?.focus();if(box&&caret!=null)box.setSelectionRange(caret,caret)}}
 function groupLetter(g){return String(g||'').replace(/^Group\s*/i,'').replace(/^GROUP_/i,'').trim()}

@@ -5520,3 +5520,22 @@ nav.srOnly:focus-within a{color:var(--text)}
   .fsTile b{grid-area:1/2/3/3;max-width:170px;font-size:20px;text-align:right}
   .h2hPanel .analystTop>:first-child{flex:1 1 auto}
 }
+/* Results in Scorecard and Games: one card per game, a thin line in each
+   team's colour, our pick in green or red below (owner's pick, 2026-12-22). */
+:is(.scorecardPage,.rsDialogBody) .scGames.scGames{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px!important}
+#view-results{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+:is(.scorecardPage,.rsDialogBody,#view-results) .scGame.scGame{display:block;padding:0!important;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2)}
+.scorecardPage .rsExpandable .scGame.rsExtra{display:none}
+#view-results .resCard .head{padding:0}
+.scGame .scTeam{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 14px}
+.scGame .scTeam::before{content:"";flex:none;width:5px;height:26px;border-radius:3px;background:var(--line-c)}
+.scGame .scTeam>span{flex:1;min-width:0;font:var(--fw-semibold) 15px/1.2 var(--sans)}
+:is(#view-score,.rsDialogBody,#view-results) .scGame .scTeam>b{font:var(--fw-heavy) 23px/1 var(--display)}
+.scGame .scGamePick{align-items:center;gap:10px;margin:0;padding:0 14px;min-height:36px;border-top:1px solid var(--line);font-size:var(--fs-sm)}
+.scGame .scGamePick>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scGame.hit .scGamePick{background:color-mix(in srgb,var(--win) 13%,transparent)}
+.scGame.miss .scGamePick{background:color-mix(in srgb,var(--loss) 13%,transparent)}
+:is(#view-score,.rsDialogBody,#view-results) .scGame .scGamePick>b{font:var(--fw-bold) var(--fs-sm)/1 var(--sans);letter-spacing:0}
+.scGame.hit .scGamePick>b{color:var(--win)}.scGame.miss .scGamePick>b{color:var(--loss)}
+.resCard .favoriteTag{display:none}
+@media(max-width:640px){.scGame .scTeam{min-height:36px}.scGame .scGamePick{min-height:32px}}

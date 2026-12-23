@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZO",
+  "tag": "Improvement",
+  "title": "Clearer results",
+  "items": [
+   "Results in Games and Recent Results in Scorecard now share one card: each team on its own line with a thin line in its color, and the winner in white.",
+   "Matchday's pick sits under each graded game, in green when it was right and red when it missed."
+  ]
+ },
+ {
   "date": "Build 1224ZN",
   "tag": "Improvement",
   "title": "Shorter Rankings and Standings",
