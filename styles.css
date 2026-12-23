@@ -5597,3 +5597,6 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-groups .powerScroll+.pollProvisional .pollTable :is(th,td):first-child{padding-left:14px}
   #view-groups .powerScroll+.pollProvisional .pollTable :is(th,td):last-child{padding-right:26px}
 }
+/* The last row has no line of its own: the box's bottom edge closes the list. */
+.rsBlock .teamTableWrap:last-child .pollTable tbody tr:last-child td:not(.x):not(.y),
+.rsBlock :is(.rsGapRow,.rsConfRow,.rsDivRow,.rsSchedRow):last-child:not(.x):not(.y),#view-news .rsBlock.rsSpan12 :is(ul,ol):last-child>li:last-child:not(.x){border-bottom-color:transparent}

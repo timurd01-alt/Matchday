@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1225J",
+  "tag": "Fix",
+  "title": "No leftover line under the last row",
+  "items": [
+   "Lists and tables on Research and team pages now end on the edge of their box, without an extra line under the last row."
+  ]
+ },
+ {
   "date": "Build 1225I",
   "tag": "Fix",
   "title": "Rankings and Standings lines cover the whole row",
