@@ -2515,7 +2515,7 @@ function renderPending(){
   // under Just finished until its score is confirmed and it moves to Results.
   const card=({m,L})=>{
     const started=kickMs(m)&&!kickoffTimeTbd(m)?new Date(m.kickoff).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
-    const row=(team,own,other)=>`<span class="ipTeam${L?.final&&Number(own)<Number(other)?' ipLost':''}">${teamMarkHTML(team)}<strong>${esc(team.name)}</strong>${L?`<b>${esc(String(own))}</b>`:''}</span>`;
+    const row=(team,own,other)=>`<span class="ipTeam${L?.final&&Number(own)<Number(other)?' ipLost':''}" style="--line-c:${teamLineColour(team.name)}"><strong>${esc(team.name)}</strong>${L?`<b>${esc(String(own))}</b>`:''}</span>`;
     const label=L?L.label:started?`Started ${started}`:'Time not listed';
     return `<button type="button" class="ipCard" onclick="openMatchModal('${esc(String(m.id))}')"><span class="ipState${L&&!L.final?' isLive':''}">${esc(label)}</span>${row(m.away,L?.away,L?.home)}${row(m.home,L?.home,L?.away)}</button>`;
   };

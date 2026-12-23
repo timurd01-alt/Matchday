@@ -5112,7 +5112,7 @@ nav.srOnly:focus-within a{color:var(--text)}
 .ipState{color:var(--muted);font:var(--fw-bold) var(--fs-xs)/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .ipState.isLive{color:var(--live)}.ipState.isLive::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--live)}
 .ipTeam{display:flex;align-items:center;gap:10px;min-width:0}
-.ipTeam .teamMark{flex:0 0 32px;width:32px;height:32px}
+.ipTeam::before{content:"";flex:none;width:5px;height:26px;border-radius:3px;background:var(--line-c)}
 .ipTeam strong{flex:1;min-width:0;font-size:var(--fs-lg);font-weight:var(--fw-bold);line-height:1.25}
 .ipTeam b{font:var(--fw-bold) var(--fs-4xl)/1 var(--display);font-variant-numeric:tabular-nums}
 .ipTeam.ipLost strong,.ipTeam.ipLost b{color:var(--muted);font-weight:var(--fw-semibold)}

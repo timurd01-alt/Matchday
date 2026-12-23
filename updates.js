@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZY",
+  "tag": "Improvement",
+  "title": "In Play matches Results",
+  "items": [
+   "Games in play have a line in each team's color beside its name, like the cards in Results, instead of a round badge."
+  ]
+ },
+ {
   "date": "Build 1224ZX",
   "tag": "Fix",
   "title": "Find a team on Standings",
