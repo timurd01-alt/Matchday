@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZF",
+  "tag": "Fix",
+  "title": "The Lounge: V-necks without a collar",
+  "items": [
+   "V-neck tops no longer show a collar, front or back."
+  ]
+ },
+ {
   "date": "Build 1224ZE",
   "tag": "Improvement",
   "title": "Rankings and Standings as team cards, faster tabs",

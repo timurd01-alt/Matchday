@@ -1526,11 +1526,11 @@ function sprite(p,back,flip,sit,step,e,blink){
   // Folds, so cloth never reads as a flat block.
   [[-.5,.62,3],[.42,.7,4],[.1,.86,3]].forEach(([u,t,n])=>{for(let i=0;i<n;i++){const x=C+u*half(t)+i,y=SY+r(TL*t)-(i>>1),q=at(x,y);if(q)P(x,y,sh(q,-.13))}});
   if(M>1&&kit!=="hoodie"&&kit!=="tux")for(let i=0;i<chest*.7;i++){const y=SY+r(TL*.34)+(i<2?1:0);[-1,1].forEach(s=>{const x=C+s*(1.5+i),q=at(x,y);if(q)P(x,y,sh(q,-.16))})}
-  if(back){if(kit==="hoodie"){for(let j=0;j<9;j++)span(SY-1+j,(7-Math.abs(j-2)*.7)*Math.max(.8,NW/3.6),sh(B1,j>6?-.3:-.08))}else for(let i=-4;i<4;i++)P(C+i,SY,kit==="tank"||kit==="tux"?B1:B2);return}
+  if(back){if(kit==="hoodie"){for(let j=0;j<9;j++)span(SY-1+j,(7-Math.abs(j-2)*.7)*Math.max(.8,NW/3.6),sh(B1,j>6?-.3:-.08))}else for(let i=-4;i<4;i++)P(C+i,SY,["plain","varsity","staff","flannel"].includes(kit)?B2:B1);return}
   const V=(n,h,rim)=>{for(let j=0;j<n;j++){const w=h*(1-j/n);for(let x=r(C-w);x<r(C+w);x++)P(x,SY+j,j<2?sh(sk,-.2):sk);if(rim){P(r(C-w)-1,SY+j,rim);P(r(C+w),SY+j,rim)}}if(rim)box(C-1,SY+n,2,1,rim)};
   const nw=Math.max(4,NW+.6);
-  if(["number","stripe","hoops","sash","gold","sleeves"].includes(kit))V(6,nw,B2);
-  if(kit==="tank"){V(6,nw,B2);for(let j=0;j<8;j++){const h=chest*(.5+.02*j);P(r(C-h)-1,SY+j,B2);P(r(C+h),SY+j,B2)}}
+  if(["number","stripe","hoops","sash","gold","sleeves"].includes(kit))V(6,nw);
+  if(kit==="tank"){V(6,nw);for(let j=0;j<8;j++){const h=chest*(.5+.02*j);P(r(C-h)-1,SY+j,B2);P(r(C+h),SY+j,B2)}}
   if(kit==="plain"){for(let j=0;j<3;j++)for(let x=r(C-nw+j);x<r(C+nw-j);x++)P(x,SY+j,j<2?sh(sk,-.2):B2)}
   if(kit==="flannel"){V(7,nw,sh(B1,.2));for(let j=8;j<TL;j++)P(C,SY+j,sh(B1,-.4));for(let j=10;j<TL;j+=4)P(C+1,SY+j,"#f4f6ee")}
   if(kit==="hoodie"){for(let j=-3;j<5;j++)span(SY+j,Math.min(chest*.8,nw+4-Math.abs(j)*.6),sh(B1,-.1));for(let j=-3;j<3;j++)span(SY+j,nw-1-Math.max(0,j),sh(B1,-.45));[-3,3].forEach(x=>{for(let j=4;j<11;j++)P(C+x,SY+j,j>9?B2:"#f4f6ee")});const pw=r(waist*.62),py=SY+r(TL*.62);for(let j=0;j<TL*.26;j++){P(C-pw+Math.max(0,3-j),py+j,sh(B1,-.35));P(C+pw-1-Math.max(0,3-j),py+j,sh(B1,-.35))}box(C-pw+3,py,pw*2-6,1,sh(B1,-.35))}
