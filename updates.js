@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZS",
+  "tag": "Improvement",
+  "title": "School colors in both brackets",
+  "items": [
+   "Teams in basketball Bracketology and football's CFP Playoff now have a small stripe in both of their school colors instead of a round badge.",
+   "The slimmer mark leaves more room for team names in the bracket."
+  ]
+ },
+ {
   "date": "Build 1224ZR",
   "tag": "Fix",
   "title": "More room on the game cards",

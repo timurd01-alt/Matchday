@@ -1164,7 +1164,7 @@ function teamColors(name){
     const best=_contrast(bg,white)>=_contrast(bg,black)?white:black;
     const fg=second&&_contrast(bg,second)>=3?second:best;
     // A near-black disc vanishes on the dark interface: ring it in its own second colour.
-    out={bg,fg,abbr:abbr||null,ring:_lum(bg)<.04?fg:'rgba(255,255,255,.22)'};
+    out={bg,fg,second:second||null,abbr:abbr||null,ring:_lum(bg)<.04?fg:'rgba(255,255,255,.22)'};
   }
   _TEAM_COLOR_CACHE.set(label,out);
   return out;
@@ -1288,13 +1288,24 @@ function whiteTextColour(colour){
 }
 // The same colour lifted until a thin line of it shows on a dark card; the hue stays.
 const _LINE_COLOURS=new Map();
-function teamLineColour(name){
-  if(_LINE_COLOURS.has(name))return _LINE_COLOURS.get(name);
-  const [r,g,b]=[1,3,5].map(i=>parseInt(spotColour({name}).slice(i,i+2),16)/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo;
+function teamLineColour(name){return liftColour(spotColour({name}))}
+// Both school colours side by side; white stands in when the second is missing
+// or looks the same as the first.
+function teamStripeColours(name){
+  const a=teamLineColour(name),rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+  const far=c=>Math.hypot(...rgb(a).map((v,i)=>v-rgb(c)[i]))>=70;
+  const second=teamColors(name)?.second,lifted=second&&liftColour(second);
+  const b=lifted&&far(lifted)?lifted:far('#ffffff')?'#ffffff':'#6b7787';
+  return [a,b];
+}
+function teamStripe(name){const [a,b]=teamStripeColours(name);return `<span class="teamStripe" style="--a:${a};--b:${b}" aria-hidden="true"></span>`}
+function liftColour(colour){
+  if(_LINE_COLOURS.has(colour))return _LINE_COLOURS.get(colour);
+  const [r,g,b]=[1,3,5].map(i=>parseInt(colour.slice(i,i+2),16)/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo;
   let l=(hi+lo)/2;const s=d?d/(1-Math.abs(2*l-1)):0,h=d?60*(hi===r?((g-b)/d+6)%6:hi===g?(b-r)/d+2:(r-g)/d+4):0;
   const hex=()=>{const a=s*Math.min(l,1-l);return '#'+[0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}).join('')};
   let out=hex();while(_contrast(out,'#111821')<3&&l<.95){l+=.03;out=hex()}
-  _LINE_COLOURS.set(name,out);return out;
+  _LINE_COLOURS.set(colour,out);return out;
 }
 function spotSplit(a,b){return `<span class="spotSplit" style="--a:${spotColour(a)};--b:${spotColour(b)}" aria-hidden="true"><i>${esc(teamLetters(a.name||a.short))}</i><i>${esc(teamLetters(b.name||b.short))}</i></span>`}
 function spotColumns(teams,note,extra=()=>''){return `<div class="spotSeeds">${teams.map(t=>`<div class="spotSeed${extra(t)}" style="--a:${spotColour(t)}"><i aria-hidden="true">${esc(teamLetters(t.name||t.short))}</i><b>${esc(t.short)}</b><small>${esc(note(t))}</small></div>`).join('')}</div>`}

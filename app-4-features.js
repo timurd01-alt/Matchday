@@ -392,14 +392,14 @@ function _cfpSvgCard(n){
   const rows=n.teams.map((t,i)=>{
     const path=_cfpPlaceholder(t),y=28+i*44,sc=score(i?'away':'home');
     const won=settled&&(i?Number(a)>Number(h):Number(h)>Number(a));
-    // The same coloured disc and letters as every other tab.
-    const tc=teamColors(t.name),letters=teamLetters(t.name),short=path?t.name:homeShort(t.name);
-    const mark=path?`<text x="42" y="${y+27}" class="cfpSvgSlot">—</text>`:`<circle cx="44" cy="${y+22}" r="15" class="cfpDisc"${tc?` style="fill:${tc.bg};stroke:${tc.ring}"`:''}/><text x="44" y="${y+22}" text-anchor="middle" dominant-baseline="central" class="cfpMonogram${letters.length>3?' l4':''}"${tc?` style="fill:${tc.fg}"`:''}>${esc(letters)}</text>`;
-    const limit=sc!=null?11:14,width=sc!=null?74:88;
+    // The two-colour stripe the rest of the tab uses, drawn into the picture.
+    const [ca,cb]=teamStripeColours(t.name),short=path?t.name:homeShort(t.name);
+    const mark=path?`<text x="31" y="${y+27}" class="cfpSvgSlot">—</text>`:`<path d="M 36 ${y+10} H 33 a 3 3 0 0 0 -3 3 V ${y+31} a 3 3 0 0 0 3 3 H 36 Z" style="fill:${ca}"/><path d="M 36 ${y+10} H 39 a 3 3 0 0 1 3 3 V ${y+31} a 3 3 0 0 1 -3 3 H 36 Z" style="fill:${cb}"/>`;
+    const limit=path?14:sc!=null?13:16,width=sc!=null?88:102;
     const words=short.split(/\s+/),lines=[''];
     words.forEach(w=>{const last=lines.length-1;if((lines[last]+' '+w).trim().length>limit&&lines[last])lines.push(w);else lines[last]+=(lines[last]?' ':'')+w});
     const label=lines.length<=2?lines:[lines[0],lines.slice(1).join(' ')];
-    return `<g class="cfpSvgTeam ${path?'cfpSvgPath':''} ${won?'cfpSvgWinner':''}"><title>${esc((t.seed?'Seed '+t.seed+': ':'')+t.name+(sc!=null?', score '+sc:'')+(won?', winner':''))}</title>${won?`<rect x="1" y="${y}" width="178" height="44" class="cfpWinFill"/>`:''}<text x="15" y="${y+27}" text-anchor="middle" class="cfpSvgSeed">${t.seed||'–'}</text>${mark}<text x="66" y="${y+(label.length>1?19:27)}" class="cfpSvgName">${label.map((line,j)=>`<tspan x="66" dy="${j?15:0}" ${line.length>limit?`textLength="${width}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(line)}</tspan>`).join('')}</text>${sc!=null?`<text x="168" y="${y+27}" text-anchor="end" class="cfpSvgScore">${esc(sc)}</text>`:''}</g>`;
+    return `<g class="cfpSvgTeam ${path?'cfpSvgPath':''} ${won?'cfpSvgWinner':''}"><title>${esc((t.seed?'Seed '+t.seed+': ':'')+t.name+(sc!=null?', score '+sc:'')+(won?', winner':''))}</title>${won?`<rect x="1" y="${y}" width="178" height="44" class="cfpWinFill"/>`:''}<text x="15" y="${y+27}" text-anchor="middle" class="cfpSvgSeed">${t.seed||'–'}</text>${mark}<text x="52" y="${y+(label.length>1?19:27)}" class="cfpSvgName">${label.map((line,j)=>`<tspan x="52" dy="${j?15:0}" ${line.length>limit?`textLength="${width}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(line)}</tspan>`).join('')}</text>${sc!=null?`<text x="168" y="${y+27}" text-anchor="end" class="cfpSvgScore">${esc(sc)}</text>`:''}</g>`;
   }).join('');
   const description=n.teams.map(t=>(t.seed?'Seed '+t.seed+' ':'')+t.name).join(' versus ');
   const meta=final?'TITLE GAME':status==='FINISHED'?'FINAL':n.id.startsWith('fr')?'FIRST ROUND':n.label.toUpperCase();
@@ -430,7 +430,7 @@ function _cfpFirstFourOut(nodes){
 function _cfpOutRow(nodes,official){
   if(official)return '';
   const teams=_cfpFirstFourOut(nodes);if(!teams.length)return '';
-  return `<section class="cfpOut" aria-labelledby="cfp-out-title"><h3 id="cfp-out-title">First four out</h3><div class="cfpOutGrid">${teams.map(t=>`<article class="cfpOutTeam">${teamMark(t.name)}<div><b>${esc(t.name)}</b><span>${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'&&/CFP/.test(MATCHDAY_CFB_BRACKET_SOURCE)?'CFP':'AP'} #${esc(t.rank)}${t.record?' · '+esc(t.record):''}</span></div></article>`).join('')}</div></section>`;
+  return `<section class="cfpOut" aria-labelledby="cfp-out-title"><h3 id="cfp-out-title">First four out</h3><div class="cfpOutGrid">${teams.map(t=>`<article class="cfpOutTeam">${teamStripe(t.name)}<div><b>${esc(t.name)}</b><span>${typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'&&/CFP/.test(MATCHDAY_CFB_BRACKET_SOURCE)?'CFP':'AP'} #${esc(t.rank)}${t.record?' · '+esc(t.record):''}</span></div></article>`).join('')}</div></section>`;
 }
 // One game between two rated teams, by the engine's own rule for each
 // published power rating. Shared by the CFP title odds and the Matchup tool.
@@ -510,7 +510,7 @@ function _cfpOddsBlock(nodes,official){
   const asOf=typeof MATCHDAY_CFB_RANKINGS!=='undefined'&&MATCHDAY_CFB_RANKINGS?.published_on?MATCHDAY_CFB_RANKINGS.published_on:'';
   const rounds=t=>[['QF',t.qf],['Semi',t.sf],['Final',t.final]].map(([k,p])=>`<div><dt>${k}</dt><dd>${_cfpPct(p)}</dd></div>`).join('');
   const cards=odds.teams.map(t=>{
-    return `<article class="cfpOddsTeam">${teamMark(t.name)}<div class="cfpOddsName"><b>${esc(t.name)}</b><span>Seed ${t.seed} · Rating ${t.rating.toFixed(1)}</span></div><strong class="cfpOddsTitle" aria-label="${esc(_cfpPct(t.title))} percent to win the title">${esc(_cfpPct(t.title))}<small>%</small></strong><dl class="cfpOddsRounds" aria-label="Chance to reach each round, percent">${rounds(t)}</dl></article>`;
+    return `<article class="cfpOddsTeam">${teamStripe(t.name)}<div class="cfpOddsName"><b>${esc(t.name)}</b><span>Seed ${t.seed} · Rating ${t.rating.toFixed(1)}</span></div><strong class="cfpOddsTitle" aria-label="${esc(_cfpPct(t.title))} percent to win the title">${esc(_cfpPct(t.title))}<small>%</small></strong><dl class="cfpOddsRounds" aria-label="Chance to reach each round, percent">${rounds(t)}</dl></article>`;
   }).join('');
   return `<section class="cfpOdds" data-official="${official?1:0}" aria-labelledby="cfp-odds-title"><div class="cfpOddsHead"><h3 id="cfp-odds-title">Title odds</h3></div><div class="cfpOddsGrid">${cards}</div><details class="scMethod cfpOddsMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div><p>Each game is decided by the gap between the two teams' Matchday power ratings${asOf?' (as of '+esc(asOf)+')':''}. It is the same rule as the model's game forecasts: a rating gap becomes a projected margin, and real margins land about 17 points either side of it, so a team rated 7 points better wins about 64% of the time on a neutral field.</p><p>First-round games are on the higher seed's campus, worth about 3 points to the host. Quarterfinals, semifinals and the title game are at neutral sites.</p><p>The odds are worked out exactly over every path through the bracket above, not sampled, so they only move when the ratings or the field do. A finished game counts as settled. Big percentage is the title; QF, Semi and Final are the chance to reach that round.</p>${official?'':'<p>Until the committee announces the field, it is a projection, and conference championship games can still change it.</p>'}</div></details></section>`;
 }
@@ -665,7 +665,7 @@ function _bowlCard(g){
   const when=Date.parse(g.kickoff||'');
   const day=Number.isFinite(when)?new Date(when).toLocaleDateString(uiLocale(),{weekday:'short',month:'short',day:'numeric',timeZone:'America/New_York'}):'Date to be set';
   const pct=p=>p>=.995?'>99':p<.005?'<1':String(Math.round(p*100));
-  const row=(name,p,score,won)=>`<div class="bowlTeam${won?' isWin':''}">${teamMark(name)}<span class="bowlName">${esc(homeShort(name))}</span>`
+  const row=(name,p,score,won)=>`<div class="bowlTeam${won?' isWin':''}">${teamStripe(name)}<span class="bowlName">${esc(homeShort(name))}</span>`
     +(scored?`<b class="bowlScore">${esc(score)}</b>`:p!=null?`<b class="bowlPct">${pct(p)}<small>%</small></b>`:'<b class="bowlPct isNone">—</b>')+`</div>`;
   // A finished game shows only the pick locked before kickoff. Today's ratings
   // already contain the result, so a rating estimate after the fact is hindsight.
@@ -1070,7 +1070,7 @@ function cfpxTeamRow(slot,seed,i,r,picks,locked,pct){
   const cls=['cfpxTeam',picked?'isPick':'',won?'isWon':'',lost?'isLost':'',dead?'isDead':''].filter(Boolean).join(' ');
   const mark=picked&&r.winners[slot]?(won?'<span class="cfpxMark isRight" aria-label="Correct">✓</span>':'<span class="cfpxMark isWrong" aria-label="Missed">✕</span>')
     :won?'<span class="cfpxMark isWin" aria-label="Won">W</span>':'';
-  const inner=`<span class="cfpxSeed">${seed}</span>${teamMark(cfpxName(seed),'cfpxLogo')}<span class="cfpxName">${esc(cfpxShort(seed))}</span>${pct!=null&&!r.winners[slot]?`<span class="cfpxPct">${cfpxPct(pct)}<small>%</small></span>`:''}${mark}`;
+  const inner=`<span class="cfpxSeed">${seed}</span>${teamStripe(cfpxName(seed))}<span class="cfpxName">${esc(cfpxShort(seed))}</span>${pct!=null&&!r.winners[slot]?`<span class="cfpxPct">${cfpxPct(pct)}<small>%</small></span>`:''}${mark}`;
   const label=`${CFPX_ROUND[slot]}: ${seed} seed ${cfpxName(seed)}${pct!=null?`, the model's chance ${cfpxPct(pct)}%`:''}${picked?', your pick':''}${won?', won':lost?', lost':''}`;
   if(locked)return `<div class="${cls}" aria-label="${esc(label)}">${inner}</div>`;
   return `<button type="button" class="${cls}" data-pick="${slot}-${seed}" aria-pressed="${picked}" aria-label="${esc(label)}" onclick="cfpxPick(${slot},${seed})">${inner}</button>`;
@@ -1096,11 +1096,11 @@ function cfpxBoardHTML(r){
   rows.sort((x,y)=>y.points-x.points||y.max-x.max||(x.kind==='model')-(y.kind==='model'));
   let rank=0;
   const list=rows.slice(0,12).map(e=>{if(e.kind!=='model')rank++;
-    return `<li class="cfpxRow${e.kind?' is'+e.kind[0].toUpperCase()+e.kind.slice(1):''}"><span class="cfpxRank">${e.kind==='model'?'—':rank}</span><span class="cfpxWho">${e.kind!=='model'&&typeof profileNameLink==='function'?profileNameLink(e.name||e.handle,e.pid):esc(e.name||e.handle)}${e.kind==='me'?' <em>You</em>':''}</span><span class="cfpxChampPick" title="${esc(cfpxName(e.champion))}">${teamMark(cfpxName(e.champion),'cfpxLogo')}</span><b class="cfpxNum">${e.points}</b><span class="cfpxNum isMax">${e.max}</span></li>`}).join('');
+    return `<li class="cfpxRow${e.kind?' is'+e.kind[0].toUpperCase()+e.kind.slice(1):''}"><span class="cfpxRank">${e.kind==='model'?'—':rank}</span><span class="cfpxWho">${e.kind!=='model'&&typeof profileNameLink==='function'?profileNameLink(e.name||e.handle,e.pid):esc(e.name||e.handle)}${e.kind==='me'?' <em>You</em>':''}</span><span class="cfpxChampPick" title="${esc(cfpxName(e.champion))}">${teamStripe(cfpxName(e.champion))}${esc(teamLetters(cfpxName(e.champion)))}</span><b class="cfpxNum">${e.points}</b><span class="cfpxNum isMax">${e.max}</span></li>`}).join('');
   const count=b?.count||0,champs=b?.champions||{},total=Object.values(champs).reduce((x,y)=>x+y,0);
   const champList=Object.entries(champs).map(([s,n])=>[Number(s),n]).sort((x,y)=>y[1]-x[1]||x[0]-y[0]).slice(0,6);
   const top=champList.length?champList[0][1]:1;
-  const bars=champList.map(([s,n])=>`<li>${teamMark(cfpxName(s),'cfpxLogo')}<span class="cfpxBarName">${esc(cfpxShort(s))}</span><span class="cfpxBarTrack"><i style="width:${Math.max(4,Math.round(n/top*100))}%"></i></span><b>${Math.round(n/total*100)}<small>%</small></b></li>`).join('');
+  const bars=champList.map(([s,n])=>`<li>${teamStripe(cfpxName(s))}<span class="cfpxBarName">${esc(cfpxShort(s))}</span><span class="cfpxBarTrack"><i style="width:${Math.max(4,Math.round(n/top*100))}%"></i></span><b>${Math.round(n/total*100)}<small>%</small></b></li>`).join('');
   return `<div class="cfpxLower"><section class="cfpxStand" aria-labelledby="cfpx-stand"><div class="cfpxSecHead"><h3 class="seclbl" id="cfpx-stand">Standings</h3><span>${count} bracket${count===1?'':'s'}</span></div>`
     +`<ol class="cfpxTable"><li class="cfpxRow isHead" aria-hidden="true"><span>#</span><span>Player</span><span>Champ</span><span>Pts</span><span>Max</span></li>${list}</ol>`
     +(count?'':`<p class="cfpxEmpty">No brackets saved yet. Yours can be the first on the board.</p>`)
@@ -1117,7 +1117,7 @@ function cfpxOddsBars(n=5){
   const odds=(_cfpOdds(_cfpBracketTree())?.teams||[]).slice(0,n);
   if(!odds.length)return `<p class="cfpxEmpty">Champion picks show here once brackets are saved.</p>`;
   const top=odds[0].title||1;
-  return `<ol class="cfpxBars">${odds.map(t=>`<li>${teamMark(t.name,'cfpxLogo')}<span class="cfpxBarName">${esc(homeShort(t.name))}</span><span class="cfpxBarTrack"><i style="width:${Math.max(4,Math.round(t.title/top*100))}%"></i></span><b>${cfpxPct(t.title)}<small>%</small></b></li>`).join('')}</ol>`;
+  return `<ol class="cfpxBars">${odds.map(t=>`<li>${teamStripe(t.name)}<span class="cfpxBarName">${esc(homeShort(t.name))}</span><span class="cfpxBarTrack"><i style="width:${Math.max(4,Math.round(t.title/top*100))}%"></i></span><b>${cfpxPct(t.title)}<small>%</small></b></li>`).join('')}</ol>`;
 }
 function cfpxHTML(){
   const f=CFPX_FIELD,s=CFPX_STATE,r=cfpxResults(),locked=cfpxLocked();
@@ -1128,7 +1128,7 @@ function cfpxHTML(){
   const champBlock=`<div class="cfpxChamp${champ?' isSet':''}" style="grid-area:champ">`
     +`<svg class="cfpxTrophy" viewBox="-30 -42 60 102" aria-hidden="true"><path d="M 0 -39 C -34 -13 -26 12 0 28 C 26 12 34 -13 0 -39 Z M 0 -29 V 17 M -8 -12 H 8 M -8 -3 H 8 M -8 6 H 8 M -13 23 L -9 47 H 9 L 13 23 M -20 49 H 20"/><path d="M -26 56 H 26"/></svg>`
     +`<span class="cfpxChampLbl">Your champion</span>`
-    +(champ?`${teamMark(cfpxName(champ),'cfpxChampLogo')}<b class="cfpxChampName">${esc(cfpxShort(champ))}</b><span class="cfpxChampMeta">${champ} seed${champOdds?` · model title chance ${cfpxPct(champOdds.title)}%`:''}</span>`
+    +(champ?`${teamStripe(cfpxName(champ))}<b class="cfpxChampName">${esc(cfpxShort(champ))}</b><span class="cfpxChampMeta">${champ} seed${champOdds?` · model title chance ${cfpxPct(champOdds.title)}%`:''}</span>`
       :`<span class="cfpxChampEmpty" aria-hidden="true"></span><b class="cfpxChampName isEmpty">Pick the title game</b>`)+`</div>`;
   const save=locked?(mine?`<div class="cfpxScore" style="grid-area:save"><span>Your score</span><b>${mine.points}</b><small>of ${mine.max} still possible</small></div>`:`<div class="cfpxScore isNone" style="grid-area:save"><span>Brackets locked</span><small>You didn't save one this year</small></div>`)
     :`<div class="cfpxSave" style="grid-area:save"><label class="cfpxTb" for="cfpxTb"><span>Tiebreaker · title game total</span><input id="cfpxTb" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="52" value="${esc(s.tiebreak)}" oninput="cfpxTiebreak(this)"></label>`

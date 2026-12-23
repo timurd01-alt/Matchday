@@ -288,3 +288,12 @@ button.cfpxTeam:hover{border-color:var(--line2);background:color-mix(in srgb,var
 .bkGame,.cfpxGame,.cfpxBar,.cfpxScore,.cfpxPromo{border-radius:var(--r2)}
 .bkSupport,.cfpxStand,.cfpxChamps,.cfpxChamp{border-radius:var(--r)}
 .bkGame,.bkSupport,.cfpxBar,.cfpxStand,.cfpxChamps,.cfpxScore{background:var(--panel)}
+/* A stripe in both school colours stands in for the round badge (owner, 2026-12-22). */
+.teamStripe{flex:0 0 12px;width:12px;height:24px;border-radius:3px;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
+.bkGameMini .teamStripe{height:20px}.bkResume>header .teamStripe{height:32px}
+.bkLost .teamStripe{filter:grayscale(1)}.bkSimOut .teamStripe{opacity:.45}
+.bkGameTeam .teamStripe{margin-left:4px}
+.cfpxBars li{grid-template-columns:12px minmax(70px,auto) minmax(0,1fr) 42px}.bowlTeam.bowlTeam{grid-template-columns:12px minmax(0,1fr) auto}
+.cfpxGame.isPicked .cfpxTeam:not(.isPick) .teamStripe{opacity:.55}.cfpxTeam .cfpxBlank{flex-basis:12px;width:12px;height:24px;border-radius:3px}
+.cfpxChampPick{display:flex;align-items:center;justify-content:center;gap:7px;font:var(--fw-bold) var(--fs-sm)/1 var(--display)}.cfpxChampPick .teamStripe{height:20px}
+.cfpxChamp .teamStripe{flex:none;width:22px;height:52px;border-radius:5px;margin:8px 0 4px}

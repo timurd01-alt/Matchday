@@ -77,7 +77,7 @@ console.log('CFP path, result, order and empty-state checks passed');
         script = r"""
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const s=fs.readFileSync('app-4-features.js','utf8');
-const context={DATA:{},esc:String,teamMark:n=>'['+n+']',teamRowColour:n=>'colour of '+n};vm.createContext(context);
+const context={DATA:{},esc:String,teamMark:n=>'['+n+']',teamStripe:n=>'['+n+']',teamRowColour:n=>'colour of '+n};vm.createContext(context);
 vm.runInContext(s.slice(s.indexOf('function _v11TeamName'),s.indexOf('function _v11TeamCode'))+s.slice(s.indexOf('function _cfpRoundKey'),s.indexOf('function renderBracket(){')),context);
 const near=(a,b,msg)=>assert.ok(Math.abs(a-b)<1e-6,msg+': '+a+' vs '+b);
 near(context._cfpNormCdf(0),0.5,'cdf 0');near(context._cfpNormCdf(0.5),0.6914625,'cdf .5');near(context._cfpNormCdf(-1.96),0.0249979,'cdf -1.96');
