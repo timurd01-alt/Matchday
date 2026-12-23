@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1225E",
+  "tag": "Fix",
+  "title": "Cleaner table endings",
+  "items": [
+   "Standings and power rating tables end at the edge of their box, without an extra line under the last team."
+  ]
+ },
+ {
   "date": "Build 1225D",
   "tag": "Fix",
   "title": "Power rating header",

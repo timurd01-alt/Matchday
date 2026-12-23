@@ -1,0 +1,9 @@
+{
+  "rank": 983,
+  "date": "Build 1225E",
+  "tag": "Fix",
+  "title": "Cleaner table endings",
+  "items": [
+    "Standings and power rating tables end at the edge of their box, without an extra line under the last team."
+  ]
+}
