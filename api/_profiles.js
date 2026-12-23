@@ -34,9 +34,9 @@ const ALL_FRAMES = [...FRAMES, ...NEON_COLORS.map(c => `neon-${c}`)];
 // "team" paints the profile in the favourite team's colours, with a banner
 // (Build 1215G); without a team it falls back to the terminal look.
 export const BACKDROPS = ["terminal", "night", "dusk", "gridiron", "hardwood", "frost",
-  "sunset", "playbook", "abovenet", "varsity", "alpine", "rafters", "midfield", "lastsecond",
+  "sunset", "playbook", "varsity", "alpine", "rafters",
   // Volume 4 (2026-12-17).
-  "fiftyyard", "centercourt", "thediamond", "finallap", "flowstate", "netripple", "redstitch", "topspin", "team"];
+  "fiftyyard", "centercourt", "finallap", "flowstate", "netripple", "redstitch", "topspin", "team"];
 // Rewards (Build 1216ZO, owner 2026-12-16: "unlockable things ... reaching a
 // level, or being like 60% correct on picks"). A key is "frame:<id>",
 // "glow:<colour>" or "backdrop:<id>"; anything not listed is free. A rate
@@ -62,11 +62,10 @@ export const UNLOCKS = {
   // picks in one sport, picks in both, a winning streak, badges, time as a
   // member and a locked bracket.
   "backdrop:fiftyyard": { sport: { ncaaf: 25 } }, "backdrop:centercourt": { sport: { ncaam: 25 } },
-  "backdrop:topspin": { both: 10 }, "backdrop:thediamond": { streak: 6 },
+  "backdrop:topspin": { both: 10 },
   "backdrop:flowstate": { badges: 6 }, "backdrop:finallap": { days: 30 },
   "backdrop:netripple": { bracket: true }, "backdrop:redstitch": { streak: 10 },
   "backdrop:varsity": { level: 2 }, "backdrop:alpine": { level: 4 }, "backdrop:rafters": { level: 7 },
-  "backdrop:abovenet": { level: 12 }, "backdrop:lastsecond": { rate: 60 },
 };
 export function unlockKeys(frame, backdrop) {
   const f = String(frame || "none"), m = /^neon-([a-z]+)$/.exec(f);
@@ -130,9 +129,10 @@ export function parseFanSince(raw, now = Date.now()) {
 }
 // Games I'll never forget: up to three of the player's own graded picks.
 export const MEMORIES_MAX = 3;
-// Up to three taglines, picked from TAGLINES (Build 1215G). The first is also
+// One tagline, picked from TAGLINES (three until Build 1224M; the owner found a
+// row of them squeezed the card). Older lists show their first. It is also
 // kept in the old single `tagline` column for older pages.
-export const TAGLINE_MAX = 3;
+export const TAGLINE_MAX = 1;
 export const TOP_TEAMS_MAX = 5;
 // Hometown (Build 1216X), in place of taglines: a country and, in the US, a
 // state, both picked from lists. Never a city or anything typed: players can

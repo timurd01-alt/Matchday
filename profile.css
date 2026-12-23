@@ -413,13 +413,13 @@ button.profBadge{font:inherit;cursor:pointer}
 
 /* Drawn backdrops (1216ZH): profile-backdrops.js mounts .bdScene as the first
    child; the shell already sits above it (z-index 1). */
-.bd-sunset{background:#171131}.bd-playbook{background:#0c4338}.bd-abovenet{background:#2a1753}.bd-varsity{background:#132531}
-.bd-alpine{background:#0c2339}.bd-rafters{background:#431329}.bd-midfield{background:#155744}.bd-lastsecond{background:#170d15}
-.bd-fiftyyard{background:#062b22}.bd-centercourt{background:#491b25}.bd-thediamond{background:#042e24}.bd-finallap{background:#51173c}.bd-flowstate{background:#071035}.bd-netripple{background:#07334b}.bd-redstitch{background:#260e24}.bd-topspin{background:#102a26}
+.bd-sunset{background:#171131}.bd-playbook{background:#0c4338}.bd-varsity{background:#132531}
+.bd-alpine{background:#0c2339}.bd-rafters{background:#431329}
+.bd-fiftyyard{background:#062b22}.bd-centercourt{background:#491b25}.bd-finallap{background:#51173c}.bd-flowstate{background:#071035}.bd-netripple{background:#07334b}.bd-redstitch{background:#260e24}.bd-topspin{background:#102a26}
 /* Volume 4 artwork sits in the middle of the scene: above 960px the shell
    thins there so it shows (the designer's overlay, scoped to these eight). */
-:is(.prof.bd-fiftyyard,.prof.bd-centercourt,.prof.bd-thediamond,.prof.bd-finallap,.prof.bd-flowstate,.prof.bd-netripple,.prof.bd-redstitch,.prof.bd-topspin) .profShell{background:linear-gradient(#070a0f00 165px,#070a0fc9 270px),linear-gradient(90deg,#070a0fd9 26%,#070a0f61 41% 53%,#070a0fd9 67%)}
-@media(max-width:960px){:is(.prof.bd-fiftyyard,.prof.bd-centercourt,.prof.bd-thediamond,.prof.bd-finallap,.prof.bd-flowstate,.prof.bd-netripple,.prof.bd-redstitch,.prof.bd-topspin) .profShell{background:#070a0fc9}}
+:is(.prof.bd-fiftyyard,.prof.bd-centercourt,.prof.bd-finallap,.prof.bd-flowstate,.prof.bd-netripple,.prof.bd-redstitch,.prof.bd-topspin) .profShell{background:linear-gradient(#070a0f00 165px,#070a0fc9 270px),linear-gradient(90deg,#070a0fd9 26%,#070a0f61 41% 53%,#070a0fd9 67%)}
+@media(max-width:960px){:is(.prof.bd-fiftyyard,.prof.bd-centercourt,.prof.bd-finallap,.prof.bd-flowstate,.prof.bd-netripple,.prof.bd-redstitch,.prof.bd-topspin) .profShell{background:#070a0fc9}}
 .bdScene{position:absolute;inset:0;z-index:0;isolation:isolate;overflow:hidden;pointer-events:none;background:var(--base)}
 .bdScene svg{display:block;width:100%;height:100%}
 .bdScene .bdPattern{position:absolute;inset:0;opacity:.75}
@@ -499,13 +499,10 @@ button.profBadge{font:inherit;cursor:pointer}
 /* ---- The fan card (Build 1217J) ---------------------------------------------
    Owner, 2026-12-17: the profile felt like Steam; it should show who someone
    is as a fan. The header is a card in the favourite team's colour (--card,
-   from team-colors.js) with the team's name as a watermark, flat stamps and a
+   from team-colors.js) with flat stamps and a
    level plate whose shape and colour follow the class year. */
 .profCard{position:relative;overflow:hidden;border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:clamp(16px,2vw,26px);align-items:center;
   background:linear-gradient(110deg,color-mix(in srgb,var(--card,#b4d62c) 95%,#fff 5%),color-mix(in srgb,var(--card,#b4d62c) 45%,transparent) 48%,rgba(12,17,24,.92) 74%)}
-/* The team's name stands in the open space of the card, whole and readable
-   (1223H; it used to run under the level box and off the edges). */
-.profCard[data-mark]::after{content:attr(data-mark);order:1;justify-self:stretch;font:var(--fw-bold) clamp(2.4rem,3.6vw,4.2rem)/1 var(--display);text-transform:uppercase;text-align:center;text-wrap:balance;overflow-wrap:anywhere;color:rgba(255,255,255,.45);pointer-events:none}
 .profCard .profLevelBox{order:2}
 .profCard>*{position:relative;z-index:1}
 .profCard .profWho{padding-top:0}
@@ -514,7 +511,6 @@ button.profBadge{font:inherit;cursor:pointer}
 .profSince+.profHome{margin-top:4px}.profHome{font-size:var(--fs-xl)}
 .profStamps{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .profStamp{font:var(--fw-bold) var(--fs-xs)/1 var(--display);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border:1.5px solid rgba(255,255,255,.7);border-radius:4px;color:var(--text)}
-.profStamp.lime{border-color:var(--signal);color:var(--signal)}
 /* Foil from level 260. */
 .profCard.foil::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;
   background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.22) 42%,rgba(124,247,255,.16) 50%,rgba(222,250,16,.16) 58%,transparent 75%)}
@@ -878,10 +874,6 @@ button.profBadge{font:inherit;cursor:pointer}
 .profPrivate .profCard{grid-template-columns:auto minmax(0,1fr)}
 .profPrivate .profBio{color:var(--faint)}
 .profPrivacy{position:relative}.profPrivacy input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;margin:0}
-/* 1223H: the name gets its own column on a wide card and a line of its own on
-   a narrow one. */
-@media (min-width:901px){.profCard[data-mark]{grid-template-columns:auto minmax(0,auto) minmax(260px,1fr) auto}}
-@media (max-width:900px){.profCard[data-mark]::after{grid-column:1/-1;order:3;font-size:clamp(1.7rem,7vw,2.6rem)}}
 /* White section titles, as on every other tab (look B, 1223D). */
 .prof .profCase>h3.profCaseHead,.prof .profCase>.profCaseHead h3{font:var(--fw-bold) var(--fs-xl)/1.2 var(--display);letter-spacing:.02em;color:#fff}
 .prof .profCase.badges .profCaseHead h3 b{font:var(--fw-bold) var(--fs-sm)/1.2 var(--mono);letter-spacing:.06em;color:var(--faint)}
@@ -893,27 +885,32 @@ button.profBadge{font:inherit;cursor:pointer}
 .profEditBar{bottom:-40px}
 @media (max-width:760px){.profEditBar{bottom:-28px}}
 
-/* Smaller windows (owner, 2026-12-22: "the lvl should be on the right side, the
-   pfp is TINY"): a big picture, the name beside it, and the plate on the right
-   with the big line under it, so no part of the card sits empty. */
+/* The fan card at every size (owner, 2026-12-22): a big picture, the name
+   beside it and a big level plate on the right. The large line is gone. */
+@media (min-width:601px){
+  .profCard{grid-template-columns:auto minmax(0,1fr) auto}
+  .profCard .profLevelBox{grid-column:3;grid-template-columns:auto;align-self:center}
+}
 @media (min-width:601px) and (max-width:1100px){
-  .profCard[data-mark]{grid-template-columns:auto minmax(0,1fr) auto;gap:12px 18px}
+  .profCard{gap:12px 18px}
   .profCard .profAv{--av:clamp(140px,23vw,168px);padding:5px;border-radius:12px}
-  .profCard[data-mark]>:is(.profAv,.profWho){grid-row:1/3}
-  .profCard[data-mark] .profLevelBox{grid-column:3;grid-row:1;align-self:end}
-  /* No width of its own, so a long line wraps under the plate and never widens it. */
-  .profCard[data-mark]::after{grid-column:3;grid-row:2;align-self:start;width:0;min-width:100%;font-size:clamp(1.7rem,4.2vw,2.6rem)}
+  .profCard .profPlateMark{width:88px;height:88px}
+  .profCard .profPlateHole{width:80%;height:80%}
+  .profCard .profPlateHole b{font-size:2.1rem}
+  .profCard .profPlateHole b.tight{font-size:1.5rem}
+  .profCard .profPlateYear{font-size:2.1rem;white-space:nowrap}
 }
+@media (min-width:761px) and (max-width:1100px){
+  .profCard .profPlateIn{grid-template-columns:auto auto;padding:16px 18px;gap:16px}
+}
+/* A small window: the plate stands up as a tall badge. */
 @media (min-width:601px) and (max-width:760px){
-  .profCard .profPlateIn{padding:10px 12px;gap:10px}
-  .profCard .profPlateMark{width:58px;height:58px}
-  .profCard .profPlateHole{width:46px;height:46px}
-  .profCard .profPlateHole b{font-size:var(--fs-2xl)}
-  .profCard .profPlateYear{font-size:var(--fs-2xl)}
+  .profCard .profPlateIn{grid-template-columns:auto;justify-items:center;text-align:center;padding:14px 16px;gap:10px}
+  .profCard .profPlateYear{font-size:1.7rem}
+  .profCard .profPlateStars{justify-content:center}
 }
-/* Phones (owner, 2026-12-22: "still awful design"): a big picture with the name
-   beside it, then the big line on the left and the plate on the right. Floats,
-   so the stamps and bio use the full width under the picture. */
+/* Phones: floats, so the stamp and bio use the full width under the picture,
+   and the plate has the last row to itself. */
 @media (max-width:600px){
   .profCard{display:flow-root}
   .profCard .profAv{--av:clamp(118px,35vw,150px);padding:4px;border-radius:12px;float:left;margin-right:16px}
@@ -921,23 +918,14 @@ button.profBadge{font:inherit;cursor:pointer}
   .profCard .profBio{clear:left;padding-top:10px;margin:0}
   .profPrivate .profBio{clear:none}
   .profCard .profLevelBox{clear:both;padding-top:16px}
-  .profCard[data-mark] .profLevelBox{float:right;margin-left:14px}
-  .profCard[data-mark]::after{display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:80px;margin-top:16px;clear:left;font-size:clamp(1.6rem,8vw,2.4rem)}
-  .profCard.longMark::after{font-size:clamp(1.15rem,5vw,1.9rem)}
-  .profCard .profPlateIn{padding:10px 12px;gap:10px}
-  .profCard .profPlateMark{width:54px;height:54px}
-  .profCard .profPlateHole{width:43px;height:43px}
-  .profCard .profPlateHole b{font-size:var(--fs-2xl)}
-  .profCard .profPlateYear{font-size:var(--fs-2xl)}
-}
-/* No room for the line beside the plate: each takes the full width. */
-@media (max-width:380px){
-  .profCard[data-mark] .profLevelBox{float:none;margin-left:0}
-  .profCard[data-mark]::after{clear:both;min-height:0;font-size:1.7rem}
-}
-@media (max-width:480px){
-  .profCard.longWord .profLevelBox{float:none;margin-left:0}
-  .profCard.longWord::after{clear:both;min-height:0;font-size:1.7rem}
+  .profCard .profPlateIn{grid-template-columns:auto auto;justify-content:center;padding:14px 12px;gap:clamp(12px,4.5vw,18px)}
+  .profCard .profPlateMark{width:clamp(74px,22.5vw,92px);height:clamp(74px,22.5vw,92px)}
+  .profCard .profPlateHole{width:80%;height:80%}
+  .profCard .profPlateHole b{font-size:clamp(1.8rem,9.4vw,2.4rem)}
+  .profCard .profPlateHole b.tight{font-size:clamp(1.3rem,6.6vw,1.7rem)}
+  .profCard .profPlateYear{font-size:clamp(1.35rem,6.9vw,2.2rem);white-space:nowrap}
+  .profCard .profPlateStars{gap:6px;margin-top:9px}
+  .profCard .profPlateStars i{width:18px;height:18px}
 }
 
 /* Full-size card (owner, 2026-12-22: "can we also make this bigger"): the plate

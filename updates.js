@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224M",
+  "tag": "Improved",
+  "title": "A cleaner profile card",
+  "items": [
+   "The big line across the profile card is gone, and your level is bigger on every screen.",
+   "A profile card now carries one stamp plus your rival, so a long row no longer squeezes the card. If you had picked more, your first one stays.",
+   "The Midfield, The Diamond, Last Second and Above the Net backdrops are retired."
+  ]
+ },
+ {
   "date": "Build 1224L",
   "tag": "Fix",
   "title": "Account buttons moved to your profile",

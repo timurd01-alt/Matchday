@@ -135,7 +135,7 @@ class FanCardTests(unittest.TestCase):
 
     def test_fan_card_text_is_escaped(self):
         for snippet in ("${esc(homeShort(p.team))} Fan", "esc(String(p.fanSince))", "${esc(PROFILE_TAGLINES[id])}",
-                        'data-mark="${esc(p.cardLine||p.team)}"', "${esc(x.away)} at ${esc(x.home)}"):
+                        "${esc(x.away)} at ${esc(x.home)}"):
             self.assertIn(snippet, CLIENT)
 
 
@@ -362,7 +362,7 @@ for (const k of ['taglines','rival_team','top_teams','potw']) assert.equal(edit.
 const more=p.parseProfileEdit({team:'Texas',taglines:['saturday','upsets','none','upsets','x','numbers','homer'],
   rival:'Texas A&M',topTeams:['Texas','Ohio State','texas','Oregon','Georgia','Notre Dame','Alabama'],potw:'ncaaf:401752812'});
 assert.ok(more.ok);
-assert.equal(more.fields.taglines,'saturday,upsets,numbers');
+assert.equal(more.fields.taglines,'saturday');
 assert.equal(more.fields.tagline,'saturday');
 assert.equal(more.fields.rival_team,'Texas A&M');
 assert.equal(more.fields.top_teams,'Texas|Ohio State|Oregon|Georgia|Notre Dame');
@@ -410,7 +410,7 @@ assert.equal(p.pinnedPickView(null),null);
 assert.equal(p.parseProfileEdit({name:'n1gg3r'}).field,'name');
 assert.equal(p.parseProfileEdit({team:'Nazi U'}).field,'team');
 const pub=p.publicProfile({owner_id:'mdx-secret123456',public_id:'AbCdEfGhIj',display_name:null,avatar:'team',frame:'none',backdrop:'team',tagline:'none',taglines:'chalk,homer',favorite_team:'Texas',rival_team:'Texas A&M',top_teams:'Texas|Oregon',potw:'ncaaf:1',showcases:'record,top5,potw',created_at:1,last_seen_at:2},'Bo Jackson #3');
-assert.deepEqual(pub.taglines,['chalk','homer']);
+assert.deepEqual(pub.taglines,['chalk']);
 assert.equal(pub.rival,'Texas A&M');
 assert.deepEqual(pub.topTeams,['Texas','Oregon']);
 assert.deepEqual(pub.showcases,['record','top5','potw']);

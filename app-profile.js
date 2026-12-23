@@ -32,9 +32,9 @@ const PROFILE_RATE_MIN=25;
 const PROFILE_UNLOCKS={'frame:silver':{level:1},'frame:bronze':{level:2},'frame:carbon':{level:5},'frame:ruby':{level:12},'frame:emerald':{level:19},'frame:holo':{rate:60},
   'glow:orange':{level:1},'glow:pink':{level:2},'glow:crimson':{level:5},'glow:teal':{level:10},'glow:white':{rate:60},'glow:rainbow':{level:70,rate:65,picks:100},
   'frame:ember':{level:4},'frame:pixel':{level:7},'glow:violet':{level:4},'glow:gold':{level:7},'backdrop:dusk':{level:5},'backdrop:frost':{level:10},'backdrop:sunset':{rate:55},
-  'backdrop:fiftyyard':{sport:{ncaaf:25}},'backdrop:centercourt':{sport:{ncaam:25}},'backdrop:topspin':{both:10},'backdrop:thediamond':{streak:6},
+  'backdrop:fiftyyard':{sport:{ncaaf:25}},'backdrop:centercourt':{sport:{ncaam:25}},'backdrop:topspin':{both:10},
   'backdrop:flowstate':{badges:6},'backdrop:finallap':{days:30},'backdrop:netripple':{bracket:true},'backdrop:redstitch':{streak:10},
-  'backdrop:varsity':{level:2},'backdrop:alpine':{level:4},'backdrop:rafters':{level:7},'backdrop:abovenet':{level:12},'backdrop:lastsecond':{rate:60}};
+  'backdrop:varsity':{level:2},'backdrop:alpine':{level:4},'backdrop:rafters':{level:7}};
 // Short label of what still has to happen, or '' when the item is open. What
 // the player already wears stays open.
 function profileLock(key){
@@ -60,7 +60,7 @@ function profileFrameParts(frame){
   if(m&&PROFILE_NEON_COLORS[m[1]]&&m[1]!=='lime')return {base:'neon',color:m[1]};
   return {base:PROFILE_FRAMES[frame]?frame:'none',color:'lime'};
 }
-const PROFILE_BACKDROPS={terminal:'Terminal',night:'Night game',dusk:'Dusk city',gridiron:'Gridiron',hardwood:'Hardwood',frost:'Frost bowl',sunset:'Sunset Bowl',playbook:'Playbook',abovenet:'Above the Net',varsity:'Varsity',alpine:'Alpine Kickoff',rafters:'Rafters',midfield:'Midfield',lastsecond:'Last Second',fiftyyard:'Fifty Yard',centercourt:'Center Court',thediamond:'The Diamond',finallap:'Final Lap',flowstate:'Flow State',netripple:'Net Ripple',redstitch:'Red Stitch',topspin:'Topspin',team:'Team colors'};
+const PROFILE_BACKDROPS={terminal:'Terminal',night:'Night game',dusk:'Dusk city',gridiron:'Gridiron',hardwood:'Hardwood',frost:'Frost bowl',sunset:'Sunset Bowl',playbook:'Playbook',varsity:'Varsity',alpine:'Alpine Kickoff',rafters:'Rafters',fiftyyard:'Fifty Yard',centercourt:'Center Court',finallap:'Final Lap',flowstate:'Flow State',netripple:'Net Ripple',redstitch:'Red Stitch',topspin:'Topspin',team:'Team colors'};
 const PROFILE_TAGLINES={none:'',chalk:'Chalk eater',upsets:'Upset hunter',vibes:'Here for the vibes',fade:'Fading the model',
   ride:'Riding with the model',bracket:'Bracket brain',hoops:'Hoops head',saturday:'Saturday lifer',numbers:'Numbers first',
   homer:'Proud homer',lurker:'Lurking the board',rookie:'Rookie season',closer:'Late-week closer'};
@@ -91,9 +91,9 @@ function profileEditHome(country,region){
 }
 const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Trophy case',bracket:'CFP bracket',team:'Favorite team',top5:'My top 5',potw:'Pinned pick',calls:'Best pick and worst miss',
   next:'Your next game',dna:'Fan DNA',diary:'Season diary',rivalry:'Rivalry',memories:"Games I'll never forget",scout:'Scouting report',career:'Career',ring:'Ring of Honor',debates:'In Talk'};
-// Build 1215G: showcases (every one can be on since 1216Z), three taglines, a top five. Must match
+// Build 1215G: showcases (every one can be on since 1216Z), one tagline (a row of them squeezed the card), a top five. Must match
 // SHOWCASE_MAX, TAGLINE_MAX and TOP_TEAMS_MAX in api/_profiles.js.
-const PROFILE_SHOWCASE_MAX=17,PROFILE_TAGLINE_MAX=3,PROFILE_TOP_MAX=5,PROFILE_MEMORIES_MAX=3;
+const PROFILE_SHOWCASE_MAX=17,PROFILE_TAGLINE_MAX=1,PROFILE_TOP_MAX=5,PROFILE_MEMORIES_MAX=3;
 // The fan card (Build 1217J): showcases that open as a player climbs, and the
 // level at which the card turns foil. Same as SHOWCASE_LEVELS and FOIL_LEVEL
 // in api/_profiles.js, which decides what is shown.
@@ -602,8 +602,8 @@ function renderProfile(fromFetch){
   const themeVars=teamTheme?` style="--tb:${esc(teamTheme.bg)};--tb-fg:${esc(teamTheme.fg)}"`:'';
   let h=head+(mine&&PROFILE_FLASH?`<div class="commFlash" role="status">${esc(PROFILE_FLASH)}</div>`:'')+'\u0000BAR\u0000'+`<div class="prof bd-${esc(backdrop)}"${themeVars}><div class="profShell">`;
   // The fan card (Build 1217J, owner 2026-12-17: the profile should show who
-  // someone is as a fan). It takes the favourite team's colour and carries the
-  // team's name as a watermark; the player's backdrop still frames the page.
+  // someone is as a fan). It takes the favourite team's colour; the player's
+  // backdrop still frames the page. Its large line went in Build 1224M.
   const cardColor=p.team&&typeof teamColors==='function'?teamColors(p.team):null;
   const stamps=profileTaglineList(p);
   // The hometown has its own line under the team (owner, 2026-12-22).
@@ -615,13 +615,11 @@ function renderProfile(fromFetch){
   // (owner, 2026-12-17: "wasted space").
   h=h.replace('\u0000BAR\u0000','');
   if(barInner.trim())h=h.replace(`${ACCOUNTS_BETA_TAG}</div>`,`${ACCOUNTS_BETA_TAG}<div class="profBar">${barInner}</div></div>`);
-  // A long line needs smaller type, or its own row, on a phone.
-  const mark=String(p.cardLine||p.team||''),markSize=(mark.length>11?' longMark':'')+(mark.split(/\s+/).some(w=>w.length>9)?' longWord':'');
-  h+=`<header class="profHead profCard${(lvl.level||0)>=PROFILE_FOIL_LEVEL?' foil':''}${markSize}"${cardColor?` style="--card:${esc(cardColor.bg)}"`:''}${p.cardLine||p.team?` data-mark="${esc(p.cardLine||p.team)}"`:''}>${profileAvatarHTML(p,'xl')}
+  h+=`<header class="profHead profCard${(lvl.level||0)>=PROFILE_FOIL_LEVEL?' foil':''}"${cardColor?` style="--card:${esc(cardColor.bg)}"`:''}>${profileAvatarHTML(p,'xl')}
     <div class="profWho">${profileRoleTag(p)}${mine&&p0.private?'<span class="profPrivTag">Private</span>':''}<h2 class="profName">${esc(p.name)}</h2>
       ${sinceLine?`<p class="profSince">${sinceLine}</p>`:''}
       ${hometown?`<p class="profSince profHome"><span>${esc(hometown)}</span></p>`:''}
-      ${stamps.length||p.rival?`<p class="profStamps">${stamps.map((id,i)=>`<span class="profStamp${i===1?' lime':''}">${esc(PROFILE_TAGLINES[id])}</span>`).join('')}${p.rival?`<span class="profStamp">Rival: ${esc(homeShort(p.rival))}</span>`:''}</p>`:''}
+      ${stamps.length||p.rival?`<p class="profStamps">${stamps.map(id=>`<span class="profStamp">${esc(PROFILE_TAGLINES[id])}</span>`).join('')}${p.rival?`<span class="profStamp">Rival: ${esc(homeShort(p.rival))}</span>`:''}</p>`:''}
       ${p.bio?`<p class="profBio">${esc(p.bio)}</p>`:''}</div>
     <div class="profLevelBox">${profilePlateHTML(lvl)}</div>
   </header>`;
@@ -820,7 +818,7 @@ function startProfileEdit(focus){
   PROFILE_RECOVERY=null;PROFILE_FLASH='';
   PROFILE_EDIT={name:p.chosenName?p.name:'',avatar:p.avatar,frame:p.frame,backdrop:p.backdrop,tagline:p.tagline,team:p.team||'',showcases:[...(p.showcases||[])],
     badges:profileShownBadges(p.stats||{}),badgesOff:!!p.badgesOff,
-    taglines:profileTaglineList(p),homeCountry:p.homeCountry||'',homeRegion:p.homeRegion||'',rival:p.rival||'',topTeams:[...(p.topTeams||[])],potw:p.potw||'',bio:p.bio||'',cardLine:p.cardLine||'',
+    taglines:profileTaglineList(p),homeCountry:p.homeCountry||'',homeRegion:p.homeRegion||'',rival:p.rival||'',topTeams:[...(p.topTeams||[])],potw:p.potw||'',bio:p.bio||'',
     fanSince:p.fanSince?String(p.fanSince):'',memories:[...(p.memories||[])],private:!!p.private};
   PROFILE_REVIEW=null;PROFILE_PICTURE_ERR='';
   PROFILE_EDIT_ERR=null;PROFILE_EDIT_FOCUS=focus||'#profNameInput';renderProfile(true);
@@ -1005,7 +1003,6 @@ async function saveProfileEdit(){
     PROFILE_EDIT_ERR={field:d?.field||'',error:d?.error||'Could not save. Try again.'};
     if(d?.field==='name')PROFILE_EDIT_FOCUS='#profNameInput';
     else if(d?.field==='bio')PROFILE_EDIT_FOCUS='#profBioInput';
-    else if(d?.field==='cardLine')PROFILE_EDIT_FOCUS='#profCardLine';
   }
   renderProfile(true);
 }
@@ -1093,13 +1090,12 @@ function profileEditorHTML(base){
         <p id="profNameErr" class="profErr" role="alert"${shapeErr?'':' hidden'}>${esc(shapeErr)}</p>${err.field==='name'&&!shapeErr?fieldErr('name'):''}
         <p class="profHint">Leave empty to go by ${esc(base.handle||'your assigned name')}.</p>
         <label class="profField"><span>Description <small id="profBioCount">${(e.bio||'').length}/${PROFILE_BIO_MAX}</small></span><textarea id="profBioInput" rows="4" maxlength="${PROFILE_BIO_MAX}" spellcheck="true" placeholder="A line about you as a fan" oninput="profileBioInput(this)">${esc(e.bio||'')}</textarea></label>${fieldErr('bio')}
-        <label class="profField"><span>Big line on your card <small id="profCardLineCount">${(e.cardLine||'').length}/${PROFILE_CARD_LINE_MAX}</small></span><input id="profCardLine" type="text" maxlength="${PROFILE_CARD_LINE_MAX}" autocomplete="off" value="${esc(e.cardLine||'')}" placeholder="${esc(e.team||'Anything you want')}" oninput="profileCardLineInput(this)" onkeydown="if(event.key==='Enter')saveProfileEdit()"></label>${fieldErr('cardLine')}
         <div class="profSlots ${e.homeCountry==='US'?'two':'one'}"><label class="profField"><span>Country</span><select onchange="profileEditHome(this.value,'')"><option value="">None</option>${profileCountryOptions().map(([c,n])=>`<option value="${esc(c)}"${e.homeCountry===c?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
         ${e.homeCountry==='US'?`<label class="profField"><span>State</span><select onchange="profileEditHome('US',this.value)"><option value="">None</option>${Object.entries(PROFILE_US_STATES).map(([c,n])=>`<option value="${esc(c)}"${e.homeRegion===c?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}</div>${fieldErr('home')}
         <div class="profSlots two"><label class="profField"><span>Favorite team</span><select onchange="profileEditSet('team',this.value)"><option value="">None</option>${teams.map(n=>`<option value="${esc(n)}"${e.team===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
         <label class="profField"><span>Rival</span><select onchange="profileEditSet('rival',this.value)"><option value="">None</option>${teams.filter(n=>n!==e.team).map(n=>`<option value="${esc(n)}"${e.rival===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>${fieldErr('team')}${fieldErr('rival')}
         <label class="profField"><span>Fan of your team since</span><select onchange="profileEditSet('fanSince',this.value)"><option value="">Not shown</option>${profileFanSinceYears().map(y=>`<option value="${y}"${String(e.fanSince)===String(y)?' selected':''}>${y}</option>`).join('')}</select></label>${fieldErr('fanSince')}
-        <div class="profField"><span>Stamps on your card</span><div class="profSlots">${[0,1,2].map(i=>`<select aria-label="Stamp ${i+1}" onchange="profileEditSlot('taglines',${i},this.value,PROFILE_TAGLINE_MAX)"><option value="">None</option>${Object.entries(PROFILE_TAGLINES).filter(([id])=>id!=='none').map(([id,label])=>`<option value="${esc(id)}"${(e.taglines||[])[i]===id?' selected':''}>${esc(label)}</option>`).join('')}</select>`).join('')}</div></div>
+        <div class="profField"><span>Stamp on your card</span><div class="profSlots">${[0].map(i=>`<select aria-label="Stamp" onchange="profileEditSlot('taglines',${i},this.value,PROFILE_TAGLINE_MAX)"><option value="">None</option>${Object.entries(PROFILE_TAGLINES).filter(([id])=>id!=='none').map(([id,label])=>`<option value="${esc(id)}"${(e.taglines||[])[i]===id?' selected':''}>${esc(label)}</option>`).join('')}</select>`).join('')}</div></div>
         ${profileShowcaseLock('memories',PROFILE_ME?.stats?.level?.level)?'':`<div class="profField"><span>Games I'll never forget</span><div class="profSlots">${[0,1,2].map(i=>`<select aria-label="Game to remember ${i+1}" onchange="profileEditSlot('memories',${i},this.value,PROFILE_MEMORIES_MAX)"><option value="">None</option>${profileMemoryOptions((e.memories||[])[i]).map(o=>`<option value="${esc(o.value)}"${(e.memories||[])[i]===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select>`).join('')}</div></div>${fieldErr('memories')}`}
         <label class="profField"><span>Pinned pick</span><select id="profPin" onchange="profileEditSet('potw',this.value,'#profPin')"><option value="">None</option>${profilePinOptions(e.potw).map(o=>`<option value="${esc(o.value)}"${e.potw===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select></label>${fieldErr('potw')}
         <p class="profHint">Your side stays hidden from others until kickoff.</p>
@@ -1117,7 +1113,7 @@ function profileEditorHTML(base){
       ${profileSectionsHTML(e)}
     </div>
     ${profileBadgePicker(base)}
-    ${err.error&&!['name','team','rival','topTeams','potw','bio','cardLine','fanSince','memories'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
+    ${err.error&&!['name','team','rival','topTeams','potw','bio','fanSince','memories'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
     ${sheet}<label class="profSwitch profPrivacy"><input id="profPrivateOn" type="checkbox"${e.private?' checked':''} onchange="PROFILE_EDIT.private=this.checked"><i aria-hidden="true"></i><span><b>Private profile</b> Other players see only your name and picture, and you're left off Players.</span></label>${profileAccountHTML()}<div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div>
   </section>`;
 }
@@ -1134,17 +1130,6 @@ function profileAccountHTML(){
 // Checked on the server by the same filter as names; links, emails, @handles
 // and phone numbers are refused there too.
 const PROFILE_BIO_MAX=160;
-// The big line on the fan card: the player's own words, or the team's name
-// when left empty. It shows on the card above as it is typed.
-const PROFILE_CARD_LINE_MAX=30;
-function profileCardLineInput(el){
-  if(!PROFILE_EDIT)return;
-  PROFILE_EDIT.cardLine=el.value;
-  const n=document.getElementById('profCardLineCount');if(n)n.textContent=`${el.value.length}/${PROFILE_CARD_LINE_MAX}`;
-  const card=document.querySelector('#view-profile .profCard'),line=el.value.trim()||PROFILE_EDIT.team||'';
-  if(card){if(line)card.dataset.mark=line;else delete card.dataset.mark}
-  if(PROFILE_EDIT_ERR?.field==='cardLine'){PROFILE_EDIT_ERR=null;const e=el.closest('.profField')?.nextElementSibling;if(e?.classList.contains('profErr'))e.remove()}
-}
 function profileBioInput(el){
   if(!PROFILE_EDIT)return;
   PROFILE_EDIT.bio=el.value;
