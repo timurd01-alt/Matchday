@@ -5142,3 +5142,24 @@ nav.srOnly:focus-within a{color:var(--text)}
 .rgRoot{display:flex;flex-direction:column}
 .rgRoot .rgGroup{flex:var(--rows,1) 1 auto;grid-template-rows:auto 1fr}
 .rgRoot .rgGroup ul{grid-auto-rows:1fr}
+/* Rankings: every row is one solid team colour, letters in place of the round badge
+   (owner, 2026-12-22). The 1px shadow closes the hairline between cells. */
+#view-groups .powerTable{border-collapse:separate;border-spacing:0 4px}
+#view-groups .powerTable tbody td{height:50px;padding-top:0;padding-bottom:0;border:0;background:var(--c);box-shadow:1px 0 0 var(--c);color:#fff;font-weight:var(--fw-bold)}
+#view-groups .powerTable tbody td:last-child{box-shadow:none}
+#view-groups .powerTable tbody tr:hover td{filter:brightness(1.12)}
+#view-groups .powerTable tbody td :is(i,span){color:#fff}
+#view-groups .powerTable tbody td.pollRank{font:var(--fw-heavy) 26px/1 var(--display);color:#fff}
+#view-groups .powerTable .pollTeamInner{gap:10px}
+#view-groups .powerTable .teamMark.teamMark{container-type:normal;width:84px;height:auto;flex:0 0 84px;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+#view-groups .powerTable .teamMark.teamMark .teamMonogramText{font:var(--fw-heavy) 32px/1 var(--display);color:#fff!important}
+@media(max-width:640px){
+  #view-groups .powerTable tbody td.pollRank{font-size:20px}
+  #view-groups .powerTable .pollTeamInner{gap:8px}
+  #view-groups .powerTable .teamMark.teamMark{width:50px;flex-basis:50px}
+  #view-groups .powerTable .teamMark.teamMark .teamMonogramText{font-size:21px}
+}
+@media(min-width:1000px){
+  #view-groups .powerTable tbody td{font-size:15px}
+  #view-groups .powerTable .pollTeamInner>span:last-child{font-size:19px}
+}

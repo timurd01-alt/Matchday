@@ -1274,6 +1274,14 @@ function spotDay(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateStr
 // Team colours and letters stand in for round badges on Home (owner, 2026-12-22):
 // a slanted two-team split, and slanted columns for the No. 1 seeds.
 function spotColour(t){return (teamColors(t.name||t.short)||{bg:'#2f3b4c'}).bg}
+// A row in the team's own colour, darkened step by step until white text reads on it.
+function teamRowColour(name){
+  const from=[1,3,5].map(i=>parseInt(spotColour({name}).slice(i,i+2),16)),to=[12,17,24];
+  for(let k=.88;;k-=.04){
+    const hex='#'+from.map((v,i)=>Math.round(v*k+to[i]*(1-k)).toString(16).padStart(2,'0')).join('');
+    if(k<.3||_contrast(hex,'#ffffff')>=4.6)return hex;
+  }
+}
 function spotSplit(a,b){return `<span class="spotSplit" style="--a:${spotColour(a)};--b:${spotColour(b)}" aria-hidden="true"><i>${esc(teamLetters(a.name||a.short))}</i><i>${esc(teamLetters(b.name||b.short))}</i></span>`}
 function spotColumns(teams,note,extra=()=>''){return `<div class="spotSeeds">${teams.map(t=>`<div class="spotSeed${extra(t)}" style="--a:${spotColour(t)}"><i aria-hidden="true">${esc(teamLetters(t.name||t.short))}</i><b>${esc(t.short)}</b><small>${esc(note(t))}</small></div>`).join('')}</div>`}
 function spotName(t){return `${t.rank?`<span class="spotRank">#${esc(t.rank)}</span> `:''}${esc(t.short)}`}

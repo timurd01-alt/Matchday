@@ -1899,7 +1899,7 @@ function collegeRankingTableHTML(){
     return exactRecord.get(teamKey(row.name))?.record
       ||fuzzyRecord(row.name)?.record;
   };
-  const body=rows.map(r=>`<tr${r.rank<=25?' class="pollRanked"':''}>`
+  const body=rows.map(r=>`<tr${r.rank<=25?' class="pollRanked"':''} style="--c:${teamRowColour(r.name)}">`
     +`<td class="pollRank">${r.rank}</td>`
     +(moved?`<td class="pollMove">${movementTag(r).replace(/title="[^"]*"/,`title="${esc(ratingWhyText(r,table))}"`)}</td>`:'')
     +`<td class="pollTeam teamClickable" data-team="${esc(r.name)}" onclick="openTeamModal(this.dataset.team)"><span class="pollTeamInner" role="link" tabindex="0">${teamMark(r.name)}<span>${esc(r.name)}</span>${r.tier&&r.tier!=='power'?' <i class="pollTier">G5</i>':''}</span></td>`
