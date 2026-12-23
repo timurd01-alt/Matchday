@@ -39,10 +39,9 @@ class DesignFixesTests(unittest.TestCase):
         self.assertIn("opener.focus({preventScroll:true})", features)
         self.assertIn(".modalClose')?.focus(", features)
 
-    def test_phone_rankings_wrap_names_and_scroll_with_the_page(self):
+    def test_phone_rankings_wrap_names(self):
         css = read("styles.css")
         phone = css[css.index("/* The sort tabs wrap under the heading"):]
-        self.assertIn(".pollSection>.pollScroll{max-height:none}", phone)
         self.assertIn(".powerTable .pollTeam,.powerTable .pollTeamInner{white-space:normal}", phone)
 
     def test_card_kickoff_time_keeps_its_zone_on_a_second_line(self):
@@ -52,10 +51,16 @@ class DesignFixesTests(unittest.TestCase):
         self.assertIn("kickClockHTML(m.kickoff)", score)
         self.assertIn(".kickZone{display:block", read("styles.css"))
 
-    def test_no_scrolling_box_inside_rankings(self):
-        # The wheel stopped on the ratings table: 365 rows in a 560px box.
-        self.assertNotRegex(read("styles.css"), r"\.pollScroll\{[^}]*max-height:\d")
-        self.assertIn("powerShowAll(this)", read("app-3-panels.js"))
+    def test_power_rating_scrolls_inside_its_box(self):
+        # The owner asked for the inside scroll back and no button (2026-12-22).
+        # The wheel must still carry on to the page at either end.
+        css, panels = read("styles.css"), read("app-3-panels.js")
+        rule = css[css.index(".pollScroll.powerScroll{"):]
+        rule = rule[:rule.index("}")]
+        self.assertIn("overflow-y:auto", rule)
+        self.assertNotIn("overscroll-behavior", rule)
+        self.assertRegex(panels, r'class="pollScroll powerScroll"[^>]* tabindex="0"')
+        self.assertNotIn("powerShowAll", panels)
 
     def test_in_play_keeps_finished_games_apart(self):
         core = read("app-1-core.js")
@@ -74,7 +79,19 @@ class DesignFixesTests(unittest.TestCase):
         self.assertNotIn("content-visibility", parked)
         for rule in ("height:0!important", "padding:0!important", "overflow:clip!important", "contain:strict"):
             self.assertIn(rule, parked)
-        self.assertIn("el.inert=!on", panels)
+        # inert restyles every element of a view, so a switch never sets it; the
+        # Tab and find keys do, before the browser acts on them (2026-12-22).
+        switch = panels[panels.index("function setView("):panels.index("function viewIsShowable(")]
+        self.assertNotIn("el.inert=!on", switch)
+        self.assertIn("el.setAttribute('aria-hidden','true')", switch)
+        self.assertIn("e.key==='Tab'", panels)
+        self.assertIn("el.inert=true", panels)
+
+    def test_rankings_lay_out_the_first_rows_only(self):
+        # All 365 rows at once tripled the time to open Rankings.
+        panels = read("app-3-panels.js")
+        self.assertIn('onscroll="powerMoreRows(this)"', panels)
+        self.assertIn(".powerTable tr.powerLater{display:none}", read("styles.css"))
         need = panels[panels.index("function viewNeedsPrerender("):panels.index("function scheduleViewPrerender(")]
         self.assertIn("sectionViews(sectionOf(v)).includes(v)", need)
         self.assertNotIn('.navbtn[data-v="', need)

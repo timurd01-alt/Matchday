@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZE",
+  "tag": "Improvement",
+  "title": "Rankings and Standings as team cards, faster tabs",
+  "items": [
+   "Every row on Rankings and Standings is a card with a color tag and big letters, and the polls match. On phones the rows are shorter, so more teams fit on the screen.",
+   "Switching between tabs is faster.",
+   "The power rating table holds every team and scrolls inside its own box. The Show all button is gone.",
+   "The Matchup box shows both teams in their own colors at every screen size.",
+   "The fire emblem no longer appears in the top strip."
+  ]
+ },
+ {
   "date": "Build 1224ZD",
   "tag": "Improvement",
   "title": "The rare backdrops are now much harder to earn",

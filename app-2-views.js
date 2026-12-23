@@ -38,27 +38,6 @@ function btmStats(db){
   return {n:g.length,you,model,modelN:paired.length,beat,streak,
     pending:Object.values(db.picks||{}).filter(p=>!p.result).length};
 }
-function btmBadges(s,db){const out=[];
-  const g=db?Object.values(db.picks||{}).filter(p=>p.result):[];
-  if(s.n>=1)out.push(['First call','Locked your first pick']);
-  if(s.n>=10)out.push(['Regular','10 graded picks']);
-  if(s.n>=50)out.push(['Veteran','50 graded picks']);
-  if(s.streak>=3)out.push(['On fire',`${s.streak} in a row`]);
-  if(s.streak>=6)out.push(['Unstoppable','6+ in a row']);
-  if(s.beat>=1)out.push(['Model beater','Out-picked the model']);
-  if(s.beat>=5)out.push(['Sharper than the machine','Beat the model 5+ times']);
-  if(s.beat>=15)out.push(['Oracle','Beat the model 15+ times']);
-  // called an upset the model missed: you picked the market underdog, it won, model didn't have it
-  if(g.some(p=>p.you_hit&&p.marketPick&&p.pick!==p.marketPick&&!p.model_hit))
-    out.push(['Upset caller','Called an underdog the model missed']);
-  // multi-sport: hits across 3+ competitions
-  const wonComps=new Set(g.filter(p=>p.you_hit).map(p=>p.comp).filter(Boolean));
-  if(wonComps.size>=3)out.push(['All-rounder',`Won picks in ${wonComps.size} competitions`]);
-  // perfect week: 5+ graded in a 7-day window, all hit
-  const byday=g.slice().sort((a,b)=>a.ts-b.ts);
-  for(let i=0;i<byday.length;i++){const wk=byday.filter(p=>p.ts>=byday[i].ts&&p.ts<byday[i].ts+6048e5);
-    if(wk.length>=5&&wk.every(p=>p.you_hit)){out.push(['Perfect week','5+ correct in one week']);break;}}
-  return out;}
 function communityModelPctLabel(v){const n=Number(v);return v==null||!Number.isFinite(n)?'—':Math.max(0,Math.min(99.9,n)).toFixed(1)+'%'}
 function communityPickProbs(m){
   const read=typeof trdlabReadFor==='function'?trdlabReadFor(m):m.trdlab_pick;

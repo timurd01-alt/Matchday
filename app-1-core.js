@@ -1283,12 +1283,6 @@ function whiteTextColour(colour){
     if(k<.3||_contrast(hex,'#ffffff')>=4.6)return hex;
   }
 }
-// Conference banner colours: each conference's own, from its brand guide as cited in
-// Wikipedia's Module:College color/data (CC BY-SA 4.0; Horizon and SWAC from their
-// articles). One whose main colour is black uses its second colour, because a black
-// bar disappears on this page.
-const CONFERENCE_COLOURS={'a 10':'#cc092f','acc':'#013ca6','asun':'#424449','am east':'#201646','american':'#041e41','american athletic':'#041e41','big 12':'#ff4438','big east':'#1a427d','big sky':'#005daa','big south':'#0082ca','big ten':'#0088ce','big west':'#a2aaad','caa':'#002263','cusa':'#00263a','conference usa':'#00263a','horizon':'#ffa500','ivy':'#01563f','mac':'#0c2950','mid american':'#0c2950','meac':'#342a7a','mvc':'#003976','metro':'#004fa3','mountain west':'#4f2d7f','nec':'#006ba3','ovc':'#9c243f','pac 12':'#cccfce','patriot':'#15366f','sec':'#004b8d','swac':'#ed192d','socon':'#001489','southland':'#c2a553','summit':'#003494','sun belt':'#0a2240','uac':'#001f5f','wcc':'#24cad2'};
-function conferenceColour(name){return whiteTextColour(CONFERENCE_COLOURS[teamKey(name)]||'#2f3b4c')}
 function spotSplit(a,b){return `<span class="spotSplit" style="--a:${spotColour(a)};--b:${spotColour(b)}" aria-hidden="true"><i>${esc(teamLetters(a.name||a.short))}</i><i>${esc(teamLetters(b.name||b.short))}</i></span>`}
 function spotColumns(teams,note,extra=()=>''){return `<div class="spotSeeds">${teams.map(t=>`<div class="spotSeed${extra(t)}" style="--a:${spotColour(t)}"><i aria-hidden="true">${esc(teamLetters(t.name||t.short))}</i><b>${esc(t.short)}</b><small>${esc(note(t))}</small></div>`).join('')}</div>`}
 function spotName(t){return `${t.rank?`<span class="spotRank">#${esc(t.rank)}</span> `:''}${esc(t.short)}`}

@@ -1108,8 +1108,7 @@ const isSample=(DATA.source_note||'').toLowerCase().includes('sample');
 const freshness=DATA.source_freshness||{},fallback=freshness.state==='fallback';
 const syncedAt=typeof MATCHDAY_TRDLAB_GENERATED_AT!=='undefined'?MATCHDAY_TRDLAB_GENERATED_AT:'';
 if(isSample)parts.push(`<span class="ls-badge sample">${t("sample data")}</span>`);
-const streakStats=btmStats(btmGrade());
-if(streakStats.streak>=2)parts.push(`<span class="ls-streak" title="Beat the Model: ${streakStats.streak} correct in a row" onclick="setView('community')">\u{1F525} ${streakStats.streak}</span>`);
+btmGrade(); // settles any of the fan's picks whose game has finished
 if(next)parts.push(`<span class="ls-next ls-clickable" data-mid="${esc(next.id)}" onclick="openMatchModal(this.dataset.mid)" role="button" tabindex="0" title="Open expanded view">Next · <b>${esc(next.home.code)} v ${esc(next.away.code)}</b> ${kickIn(next.kickoff)}</span>`);else parts.push(`<span class="ls-next">No upcoming fixtures</span>`);parts.push(`<span class="ls-upd">${fallback&&syncedAt?`Predictions synced ${ago(syncedAt)}<span class="ls-extra"> · </span>`:fallback?`<b class="stale">data source ${ago(freshness.last_successful_at||DATA.updated)}</b><span class="ls-extra"> · </span>`:(()=>{try{const a=(Date.now()-new Date(DATA.updated))/60000;if(a>360)return `<b class="stale">data ${ago(DATA.updated)}</b><span class="ls-extra"> · </span>`;}catch(e){}return 'Updated '+ago(DATA.updated)+'<span class="ls-extra"> · </span>';})()}<span class="ls-extra">${t("Scorecard & Research update Sundays")} · ${t("independent · built for fans")} · <b style="color:var(--signal)">build ${currentBuild()}</b></span></span>`);$('#strip').innerHTML=parts.join('')}
 /* removed duplicate (diverseNews) */
 /* removed duplicate (renderInsight) */
@@ -1171,6 +1170,15 @@ function checkParkedViewsCollapse(){if(VIEW_PARK_DISPLAY==='none')return;
   if(!leak)return;VIEW_PARK_DISPLAY='none';
   document.querySelectorAll('.view.viewParked').forEach(el=>{el.style.display='none'});
 }
+// Parked views leave the tab order and find-in-page by being inert. inert is
+// inherited, so toggling it restyles every element of both views, and doing
+// that in setView() was most of every switch (2026-12-22: 810ms of a slowed
+// Rankings switch, 50ms without). It is set when a key that needs it goes
+// down, before the browser acts on that key, and lifted by the next switch.
+// aria-hidden, which costs no styling, covers screen readers throughout.
+let PARKED_INERT=false;
+function parkViewsInert(){if(PARKED_INERT)return;PARKED_INERT=true;document.querySelectorAll('.view.viewParked').forEach(el=>{el.inert=true})}
+document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='F3'||((e.ctrlKey||e.metaKey)&&/^[fg]$/i.test(e.key)))parkViewsInert()},true);
 function setView(v,options={}){VIEW=safeView(v);v=VIEW;try{document.title=viewDocTitle(v)}catch(e){}if(typeof closeNavSheet==='function')closeNavSheet();
   $('#app')?.classList.toggle('gamesWide',v==='matches'||v==='home');syncNavState(v);const reuse=viewIsReusable(v),stale=!reuse&&viewIsShowable(v);
   // Hidden views are parked clipped to nothing (.viewParked) rather than
@@ -1181,7 +1189,8 @@ function setView(v,options={}){VIEW=safeView(v);v=VIEW;try{document.title=viewDo
   // A parked view keeps its own display type. Games and Results are grids, and
   // parking them as display:block threw their layout away, so every return to
   // either re-laid out every card (~60ms of a ~110ms switch).
-  document.querySelectorAll('.view').forEach(el=>{const on=el.id==='view-'+v;el.classList.toggle('viewParked',!on);el.inert=!on;el.style.display=(on||VIEW_PARK_DISPLAY!=='none')?((el.id==='view-matches'||el.id==='view-results')?'grid':'block'):'none'});if(options.history!==false)queueViewLocation(v,options.replace?'replace':'push');else VIEW_LOCATION_PENDING=null;
+  document.querySelectorAll('.view').forEach(el=>{const on=el.id==='view-'+v;el.classList.toggle('viewParked',!on);if(PARKED_INERT)el.inert=false;on?el.removeAttribute('aria-hidden'):el.setAttribute('aria-hidden','true');el.style.display=(on||VIEW_PARK_DISPLAY!=='none')?((el.id==='view-matches'||el.id==='view-results')?'grid':'block'):'none'});if(options.history!==false)queueViewLocation(v,options.replace?'replace':'push');else VIEW_LOCATION_PENDING=null;
+  PARKED_INERT=false;
   // A view whose stamp has merely lapsed (a minute passed, a setting was
   // saved, the hourly data arrived) is shown as it stands and rebuilt once it
   // is on screen: rebuilding inside the click held the switch for 100-400ms.
@@ -1872,8 +1881,11 @@ function ratingWhyHTML(row,table){
 
    Strength of schedule sits beside every rating, and the move column shows the
    change against last week's edition once there is one to compare with. */
-let POWER_ALL=false;
-function powerShowAll(btn){POWER_ALL=true;btn.closest('.pollSection')?.querySelector('.powerTable')?.classList.add('showAll');btn.remove()}
+const POWER_ROWS=40;
+function powerMoreRows(box){
+  if(box.scrollHeight-box.scrollTop-box.clientHeight>1200)return;
+  [...box.querySelectorAll('tr.powerLater')].slice(0,POWER_ROWS).forEach(tr=>tr.classList.remove('powerLater'));
+}
 function collegeRankingTableHTML(){
   const table=String(DATA.comp_key||'').toUpperCase()==='NCAAM'
     ?(typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'?MATCHDAY_NCAAM_RANKINGS:null)
@@ -1899,7 +1911,9 @@ function collegeRankingTableHTML(){
     return exactRecord.get(teamKey(row.name))?.record
       ||fuzzyRecord(row.name)?.record;
   };
-  const body=rows.map(r=>`<tr${r.rank<=25?' class="pollRanked"':''} style="--c:${teamRowColour(r.name)}">`
+  // Only the first rows are laid out with the tab; the rest join as the box is
+  // scrolled (powerMoreRows). All 365 at once tripled the time to open Rankings.
+  const body=rows.map((r,i)=>`<tr class="${r.rank<=25?'pollRanked':''}${i>=POWER_ROWS?' powerLater':''}" style="--c:${spotColour({name:r.name})}">`
     +`<td class="pollRank">${r.rank}</td>`
     +(moved?`<td class="pollMove">${movementTag(r).replace(/title="[^"]*"/,`title="${esc(ratingWhyText(r,table))}"`)}</td>`:'')
     +`<td class="pollTeam teamClickable" data-team="${esc(r.name)}" onclick="openTeamModal(this.dataset.team)"><span class="pollTeamInner" role="link" tabindex="0">${teamMark(r.name)}<span>${esc(r.name)}</span>${r.tier&&r.tier!=='power'?' <i class="pollTier">G5</i>':''}</span></td>`
@@ -1912,10 +1926,9 @@ function collegeRankingTableHTML(){
   const withheld=(table?.withheld||[]).filter(w=>w?.team_name);
   const provisional=withheld.map(w=>`<tr><td>${esc(w.team_name)}</td><td>${num(w.rating)}</td><td>${Number.isFinite(Number(w.fcs_share))?(Number(w.fcs_share)*100).toFixed(1)+'%':'—'}</td></tr>`).join('');
   return `<section class="pollSection"><div class="groupHead">${String(DATA.comp_key||'').toUpperCase()==='NCAAM'?'Basketball power rating':'Football power rating'}<span>Matchday model</span></div>
-    <div class="pollScroll"><table class="pollTable powerTable${moved?' hasMove':''}${POWER_ALL?' showAll':''}"><thead><tr>
+    <div class="pollScroll powerScroll" onscroll="powerMoreRows(this)" tabindex="0" role="region" aria-label="Power rating, every team"><table class="pollTable powerTable${moved?' hasMove':''}"><thead><tr>
       <th>#</th>${moved?'<th title="Change since last week">Move</th>':''}<th>Team</th><th>Conference</th><th>Rating</th><th>SoS</th><th>Off</th><th>Def</th><th>Rec</th>
     </tr></thead><tbody>${body}</tbody></table></div>
-    ${rows.length>25&&!POWER_ALL?`<button type="button" class="rsMoreBtn powerMore" onclick="powerShowAll(this)">Show all ${rows.length} teams</button>`:''}
     ${provisional?`<details class="pollProvisional"><summary>Provisional teams · ${withheld.length} unranked</summary><div class="pollScroll"><table class="pollTable"><thead><tr><th>Team</th><th>Model rating</th><th>FCS schedule</th></tr></thead><tbody>${provisional}</tbody></table></div></details>`:''}
   </section>`;
 }
@@ -1953,6 +1966,7 @@ function decorateRankingTeamMarks(host){
     if(cell.querySelector('.teamMark'))return;
     const anchor=cell.querySelector('.code,.flagIcon,.pos');
     if(anchor)anchor.insertAdjacentHTML('afterend',teamMark(cell.dataset.team));
+    if(cell.closest('.officialPollTable'))cell.style.setProperty('--c',spotColour({name:cell.dataset.team}));
   });
   const power=String(DATA.comp_key||'').toUpperCase()==='NCAAM'
     ?(typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'?MATCHDAY_NCAAM_RANKINGS:null)
@@ -2060,12 +2074,11 @@ renderGroups=function(){
   // and painted in full before the tab could show (~490ms of a first visit).
   // content-visibility:auto (styles.css) skips them until they near the
   // viewport; the placeholder height is the table's real height at desktop
-  // width -- 100px of header plus 54px a team -- so the scrollbar stays honest,
+  // width -- 90px of header plus 64px a team -- so the scrollbar stays honest,
   // and 'auto' keeps the measured height once a table has been drawn.
   conferenceTables.forEach(table=>{
-    table.style.containIntrinsicSize=`auto ${100+54*table.querySelectorAll('tbody tr').length}px`;
-    table.style.setProperty('--conf',conferenceColour(table.querySelector('.groupHead')?.textContent.trim()));
-    table.querySelectorAll('tbody tr').forEach(tr=>tr.style.setProperty('--c',teamRowColour(tr.querySelector('.gteam')?.dataset.team)));standingsHost.appendChild(table)});
+    table.style.containIntrinsicSize=`auto ${90+64*table.querySelectorAll('tbody tr').length}px`;
+    table.querySelectorAll('tbody tr').forEach(tr=>tr.style.setProperty('--c',spotColour({name:tr.querySelector('.gteam')?.dataset.team})));standingsHost.appendChild(table)});
   if(!conferenceTables.length)standingsHost.insertAdjacentHTML('beforeend','<div class="empty">No conference standings available yet.</div>');
   else{
     const confs=conferenceTables.map(t=>t.querySelector('.groupHead')?.textContent.trim()).filter(Boolean);
