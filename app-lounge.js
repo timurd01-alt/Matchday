@@ -1577,8 +1577,6 @@ function sprite(p,back,flip,sit,step,e,blink){
   hairAt();if(!back)glasses();hats();phones()};
  const face=()=>{
   const eye=EY[L.eyec],brow=L.browc==="auto"?sh(hr,-.38):HR[L.browc],happy=e==="Cheer"||e==="Wave"||e==="Shoot",shut=blink||e==="Groan",und=q=>L.paint==="halves"?sh(q,-.3):sh(sk,-.24);
-  // soft cheek and socket shade
-  if(L.paint!=="halves"){[ex0,ex1].forEach(x=>{for(let i=0;i<ew;i++)P(x+i,ey+eh,sh(sk,-.09))})}
   // beard, under the mouth and nose
   const F=(x,y)=>{const h=skull(y);return x>=r(C-h)&&x<=r(C+h)-1&&y<=chin},hairy=(x,y,q)=>{if(F(x,y))P(x,y,tone4(q,-((x-C)/rx*.5+nyOf(y)*.25)+((x*3+y*5)%7===0?-.35:0),1.1))},m=L.beard;
   if(m!=="none")for(let y=ey;y<=chin;y++)for(let x=r(C-rx);x<C+rx;x++){const u=Math.abs((x+.5-C-fs*.5)/rx),v=nyOf(y),full=v>.52-.62*cl((u-.42)/.42,0,1);
@@ -1589,19 +1587,26 @@ function sprite(p,back,flip,sit,step,e,blink){
   // nose
   const ns=L.nosesh,nh=cl(3+r(Z.nose*.6)+(ns==="button"?-2:ns==="straight"||ns==="pointed"?1:0),1,8),nw=cl(2+r(Z.nose*.4)+(ns==="wide"?2:0),1,7),nx=C+fs+(nw>2?-1:0)-(nw>4?1:0),ny=ey+Math.max(1,eh-2)+(ns==="button"?1:0);
   if(ns!=="none"){for(let j=0;j<nh;j++){const w=ns==="wide"&&j<nh-2?2:nw,o=ns==="wide"&&j<nh-2?1:0;P(nx-1+o,ny+j,L.paint==="halves"?sh(W1,.12):sh(sk,.12));P(nx+o+w-1,ny+j,und(W2))}for(let i=0;i<nw;i++)P(nx+i,ny+nh,und(W2));if(nw>3)P(nx-1,ny+nh,und(W1));if(ns==="pointed"){P(nx+nw,ny+nh-1,und(W2));P(nx+nw,ny+nh-2,L.paint==="halves"?W2:sh(sk,.12))}}
-  // eyes: one solid colour under a dark lid, in the chosen shape
-  const es=L.eyesh;[ex0,ex1].forEach((x0,n)=>{const out=n?1:-1;let w=ew,h=eh,x=x0,y=ey;
-   if(happy){for(let i=-1;i<=ew;i++)P(x+i,ey+(i<0||i===ew?2:1),INK);return}
-   if(shut){box(x,ey+r(eh/2),ew,1,INK);if(e==="Groan")P(x+(n?-1:ew),ey+r(eh/2)-1,INK);return}
-   if(es==="tall"){w=Math.max(2,ew-1);h=eh+2;y--}if(es==="wide"){w=ew+2;h=Math.max(2,eh-1);if(!n)x-=2;y++}if(es==="round"){w=ew+1;h=eh+1;if(!n)x--}if(es==="sleepy"){h=Math.max(2,Math.ceil(eh*.55));y+=eh-h}if(es==="dots"){w=Math.max(2,ew-1);h=Math.max(2,eh-2);y++}
-   const X=n?x+w-1:x,I=n?x:x+w-1;
-   box(x,y,w,h,(i,j)=>es==="dots"?sh(eye,-.25):es==="round"&&(i===0||i===w-1)&&(j===0||j===h-1)?null:j===0?INK:j>h-2?sh(eye,.12):eye);
-   if(es!=="dots"&&L.eyec!=="dark"&&w>1&&h>2){const pw=w>3?2:1;box(x+(w-pw>>1),y+1,pw,h>4?h-3:h-2,INK)}
-   if(es==="dots"||es==="tall"&&w<3)return;
-   if(es==="round"){for(let i=1;i<w-1;i++)P(x+i,y,INK);return}
-   if(es==="sleepy"){box(x-1,y,w+2,1,INK);box(x,y-1,w,1,L.paint==="halves"?null:sh(sk,-.2));return}
-   if(es==="sharp"){P(X+out,y-1,INK);P(X,y-1,INK);P(X+out,y,INK);P(I,y,L.paint==="halves"?W1:sk);P(I,y+1,INK);P(X,y+h-1,L.paint==="halves"?null:sk);return}
-   P(X+out,y,INK);if(es==="lashes"){P(X+out*2,y-1,INK);P(X+out,y+2,INK);P(X,y-1,INK);P(X+out,y-2,INK)}});
+  // eyes: a soft white, an iris that is darker at the top, and a lid in a deep skin tone
+  const es=L.eyesh,LID=blend(sh(sk,-.72),INK,.55),half=L.paint==="halves",WH=blend("#ffffff",sk,.2),WS=blend("#c9ccd8",sk,.35);
+  [ex0,ex1].forEach((x0,n)=>{const out=n?1:-1;
+   if(happy){for(let i=-1;i<=ew;i++)P(x0+i,ey+(i<0||i===ew?2:1),LID);return}
+   if(shut){box(x0-(n?0:1),ey+r(eh/2),ew+1,1,LID);if(e==="Groan")P(x0+(n?-1:ew),ey+r(eh/2)-1,LID);return}
+   // width, rows of eye under the lid, and how far the lid sits below the usual line
+   const[dw,h,dy]={classic:[1,eh-1,0],round:[1,eh,-1],tall:[0,eh+1,-1],wide:[2,eh-2,1],sleepy:[1,Math.max(2,Math.ceil(eh/2)-(eh>5?1:0)),1],sharp:[1,eh-2,1],lashes:[1,eh-1,0],dots:[-1,eh-1,0]}[es],w=Math.max(1,ew+dw),H=Math.max(1,h),x=n?x0:x0+ew-w,y=ey+dy,X=n?x+w-1:x,I=n?x:x+w-1;
+   if(es==="dots"){box(x,y,w,H,blend(sh(eye,-.55),INK,.5));if(w>1&&H>1)P(x,y,WS);return}
+   const iw=w<3?w:w<5?2:w<7?3:4,ix=x+Math.ceil((w-iw)/2),top0=sh(eye,-.5),low=sh(eye,.1);
+   for(let j=0;j<H;j++)for(let i=0;i<w;i++){const c=x+i,iris=c>=ix&&c<ix+iw,end=i===0||i===w-1;
+    if(end&&!iris&&j===H-1&&H>1&&(es!=="sharp"||c===X))continue;
+    P(c,y+1+j,iris?(j===0||j===1&&H>4||iw>2&&c===ix+(iw>>1)&&j<H-1?top0:j===H-1&&H>2?low:eye):j===0?WS:WH)}
+   if(H>3&&iw>1)P(ix,y+1,"#ffffff");
+   // the lid, then what makes each shape its own
+   if(es==="round"){box(x+1,y,Math.max(1,w-2),1,LID);P(x,y+1,LID);P(x+w-1,y+1,LID);return}
+   box(x,y,w,1,LID);
+   if(es==="sleepy"&&!half)box(x,y-1,w,1,sh(sk,-.2));
+   if(es==="wide")P(X+out,y+1,LID);
+   if(es==="sharp"){P(X+out,y-1,LID);P(I,y,half?null:sk);P(I,y+1,LID)}
+   if(es==="lashes"){P(X+out,y,LID);P(X+out*2,y-1,LID);P(X,y+1,LID)}});
   const bs=L.browsh,bt=bs==="none"||Z.brow<=-4?0:Z.brow<=1?1:Z.brow<=3?2:3;for(let t=0;t<bt;t++)[ex0,ex1].forEach((x,n)=>{for(let i=-1;i<=ew;i++){const q=(n?i+1:ew-i)/(ew+1),d=e==="Groan"||bs==="worried"?(q<.34?-1:q>.7?1:0):bs==="angry"?(q<.34?1:q>.7?-1:0):bs==="arched"?(q>.3&&q<.8?-1:0):bs==="classic"?(q>.9?1:0):0;P(x+i,ey-3-t+d-(happy?1:0),brow)}});
   // mouth
   const ms=L.mouthsh,own=L.mouthc!=="auto",lip=own?PAL[L.mouthc]:L.paint==="halves"?INK:sh(sk,-.5),mx=r(C+fs-mw/2),line=(x,y,w,q=lip)=>box(x,y,w,1,q);

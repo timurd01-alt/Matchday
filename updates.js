@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZB",
+  "tag": "Improvement",
+  "title": "The Lounge: better eyes",
+  "items": [
+   "All eight eye shapes are redrawn with soft whites, shaded color and thinner lids.",
+   "Saved looks keep their eye shape, color and size."
+  ]
+ },
+ {
   "date": "Build 1224ZA",
   "tag": "Improvement",
   "title": "Game cards in team colors",
