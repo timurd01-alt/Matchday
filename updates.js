@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224J",
+  "tag": "Improved",
+  "title": "More numbers on player cards",
+  "items": [
+   "Each card on the Players page now shows the player's football and basketball records, longest winning run and last five picks.",
+   "The level badge on player cards is much bigger.",
+   "The level box on the full-size profile card is bigger."
+  ]
+ },
+ {
   "date": "Build 1224I",
   "tag": "Improvement",
   "title": "The Lounge: bartenders who know ball, and better tables",

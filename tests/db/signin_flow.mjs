@@ -180,6 +180,25 @@ const tests = {
     await purgeDormantAccounts(db);
     assert.deepEqual((await db.query("SELECT bucket_key FROM rate_limits WHERE bucket_key IN ('old','new')")).rows, [{ bucket_key: "new" }]);
   },
+  async "the Players list carries each player's records, best run and last five"() {
+    const g = await guest({ matches: [] });
+    // Football W W W L, then basketball W W; one pick is still open.
+    const rows = [["ncaaf", "h"], ["ncaaf", "h"], ["ncaaf", "h"], ["ncaaf", "a"], ["ncaam", "h"], ["ncaam", "h"], ["ncaam", null]];
+    for (const [i, [comp, result]] of rows.entries()) {
+      await db.query("INSERT INTO verified_picks(device_id,comp,match_id,handle,pick,kickoff,created_at,result) VALUES($1,$2,$3,'x','h',$4,1,$5)",
+        [g.id, comp, `list${i}`, 1000 + i, result]);
+    }
+    const list = await call(board, "GET", { action: "players" });
+    assert.equal(list.status, 200, JSON.stringify(list.body));
+    const row = list.body.players.find(p => p.pid === g.pid);
+    assert.deepEqual([row.picks, row.graded, row.hits, row.bestRun], [7, 6, 5, 3]);
+    assert.deepEqual(row.bySport, { ncaaf: { graded: 4, hits: 3 }, ncaam: { graded: 2, hits: 2 } });
+    assert.deepEqual(row.form, [true, true, false, true, true]);
+    assert.ok(!JSON.stringify(list.body).includes(g.id));
+    const quiet = await guest({ matches: [] });
+    const none = (await call(board, "GET", { action: "players" })).body.players.find(p => p.pid === quiet.pid);
+    assert.deepEqual([none.bestRun, none.form], [0, []]);
+  },
   async "the button stays hidden until sign-in is opened"() {
     const ask = async () => (await call(board, "GET", { action: "providers" })).body;
     assert.deepEqual([(await ask()).providers, (await ask()).open], [["google"], false]);

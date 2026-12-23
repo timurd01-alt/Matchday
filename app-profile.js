@@ -1376,8 +1376,22 @@ function playerCardHTML(p){
   const color=p.team&&typeof teamColors==='function'?teamColors(p.team):null;
   return `<button type="button" class="playerCard${me?' me':''}"${color?` style="--card:${esc(color.bg)}"`:''} onclick="openProfile(${esc(JSON.stringify(p.pid))})">${profileAvatarHTML(p,'md')}
     <span class="playerWho">${profileRoleTag(p,'sm')}<b>${esc(p.name)}</b><small>${p.team?`${esc(homeShort(p.team))} Fan`:'Matchday player'}</small></span>
-    ${profileLevelBadge(p.level)}
-    <span class="playerNums"><span><b>${profileRecord(p)}</b> record</span><span><b class="win">${profilePct(p.hits,p.graded)}</b> hit rate</span></span></button>`;
+    ${profileLevelBadge(p.level,'lg')}
+    ${playerNumsHTML(p)}</button>`;
+}
+// The numbers under a player card. A server answer without the newer ones
+// still draws the record and hit rate.
+function playerNumsHTML(p){
+  const cell=(value,label,cls='')=>`<span><b${cls?` class="${cls}"`:''}>${value}</b><i>${label}</i></span>`;
+  let h=cell(profileRecord(p),'Record')+cell(profilePct(p.hits,p.graded),'Hit rate',p.graded?'win':'');
+  if(p.bySport){
+    const form=Array.isArray(p.form)?p.form:[],right=form.filter(Boolean).length;
+    const sport=x=>x?.graded?profileRecord(x):'–';
+    h+=cell(p.bestRun?`${Number(p.bestRun)}`:'–','Best run')
+      +cell(sport(p.bySport.ncaaf),'Football')+cell(sport(p.bySport.ncaam),'Basketball')
+      +cell(form.length?`<span class="playerForm" role="img" aria-label="${right} right of the last ${form.length}">${form.map(hit=>`<u${hit?' class="hit"':''}></u>`).join('')}</span>`:'–',`Last ${form.length||5}`);
+  }
+  return `<span class="playerNums">${h}</span>`;
 }
 function renderPlayersList(){
   const box=document.getElementById('playersGrid');if(!box)return;

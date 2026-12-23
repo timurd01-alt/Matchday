@@ -20,7 +20,7 @@ import {
 import crypto from "node:crypto";
 import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_bracket.js";
 import {
-  PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, privateProfile, pickChance, scorecardChances, chanceFromScorecard, levelFor, roleFor,
+  PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, privateProfile, pickChance, scorecardChances, chanceFromScorecard, levelFor, roleFor, longestRun,
   storeMissingBadges, cleanJpeg, pictureRow,
   lockedReason, unlockKeys,
 } from "./_profiles.js";
@@ -1404,14 +1404,19 @@ async function players(db) {
   const rows = await db.query(
     `SELECT p.public_id, p.display_name, p.handle, a.handle AS account_handle, p.avatar, p.frame, pp.version AS picture_version,
             p.tagline, p.favorite_team, p.created_at, p.last_seen_at,
-            COALESCE(s.picks,0)::int AS picks, COALESCE(s.graded,0)::int AS graded, COALESCE(s.hits,0)::int AS hits
+            COALESCE(s.picks,0)::int AS picks, COALESCE(s.graded,0)::int AS graded, COALESCE(s.hits,0)::int AS hits,
+            COALESCE(s.cfb_graded,0)::int AS cfb_graded, COALESCE(s.cfb_hits,0)::int AS cfb_hits, COALESCE(s.runs,'') AS runs
      FROM profiles p
      LEFT JOIN accounts a ON a.owner_key = p.owner_id
      LEFT JOIN profile_pictures pp ON pp.public_id = p.public_id AND pp.status = 'approved'
      LEFT JOIN (
        SELECT device_id, COUNT(*) AS picks,
               COUNT(*) FILTER (WHERE result IS NOT NULL) AS graded,
-              COUNT(*) FILTER (WHERE result=pick) AS hits
+              COUNT(*) FILTER (WHERE result=pick) AS hits,
+              COUNT(*) FILTER (WHERE comp='ncaaf' AND result IS NOT NULL) AS cfb_graded,
+              COUNT(*) FILTER (WHERE comp='ncaaf' AND result=pick) AS cfb_hits,
+              STRING_AGG(CASE WHEN result=pick THEN '1' ELSE '0' END, '' ORDER BY kickoff, match_id)
+                FILTER (WHERE result IS NOT NULL) AS runs
        FROM verified_picks WHERE comp IN ('ncaaf','ncaam') GROUP BY device_id
      ) s ON s.device_id = p.owner_id
      WHERE (COALESCE(s.picks,0) > 0 OR p.display_name IS NOT NULL) AND NOT p.is_private
@@ -1428,6 +1433,13 @@ async function players(db) {
       avatar: row.avatar === "photo" && !row.picture_version ? "mono-lime" : row.avatar, frame: row.frame,
       picture: row.picture_version ? Number(row.picture_version) : null, tagline: row.tagline, team: row.favorite_team || null,
       picks: row.picks, graded: row.graded, hits: row.hits,
+      // The card's other numbers, all already on the player's public profile.
+      bySport: {
+        ncaaf: { graded: row.cfb_graded, hits: row.cfb_hits },
+        ncaam: { graded: row.graded - row.cfb_graded, hits: row.hits - row.cfb_hits },
+      },
+      bestRun: longestRun([...row.runs].map(mark => mark === "1")),
+      form: [...row.runs.slice(-5)].map(mark => mark === "1"),
       level: levelFor(row.picks * 10 + row.hits * 20).level,
       memberSince: Number(row.created_at), lastSeen: Number(row.last_seen_at),
     })),
