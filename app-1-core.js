@@ -2570,7 +2570,8 @@ function fitMatchesBoard(){
    and, for basketball, under two providers at once. A game is the same game
    when both teams match within 18 hours, the rule teamOverallForm uses; the
    feed's own copy wins, then the archive copy with the shorter (feed-style)
-   names. Cached per payload: the comparison is quadratic. */
+   names. Cached per payload. Games are kept in 18-hour slots, so each one is
+   only compared with the games close enough in time to be the same. */
 let _seasonFinalsCache=null;
 function seasonFinalMatches(M){
   const comp=String(DATA.comp_key||'').toLowerCase();
@@ -2584,7 +2585,8 @@ function seasonFinalMatches(M){
   const register=list=>{if(typeof BYID==='object'&&BYID)list.forEach(m=>{if(!BYID[m.id])BYID[m.id]=m});return list};
   if(c&&c.data===DATA&&c.archived===archived)return register(c.games);
   const cutoff=competitionSeasonCutoff(DATA.comp_key).getTime(),window18=18*3600000;
-  const kept=M.filter(m=>m.kickoff).map(m=>({m,t:Date.parse(m.kickoff)})).filter(x=>Number.isFinite(x.t));
+  const slots=new Map(),keep=(m,t)=>{const k=Math.floor(t/window18);if(!slots.has(k))slots.set(k,[]);slots.get(k).push({m,t})};
+  M.forEach(m=>{const t=m.kickoff?Date.parse(m.kickoff):NaN;if(Number.isFinite(t))keep(m,t)});
   // No date cutoff against the feed's window: the feed drops finished games
   // through the day while keeping others with the same tip time, so a cutoff at
   // its earliest kickoff hid nine of one night's finals (Build 1112V). The
@@ -2597,9 +2599,10 @@ function seasonFinalMatches(M){
     .forEach(g=>{
       const t=Date.parse(g.kickoff);
       const same=x=>Math.abs(x.t-t)<window18&&bbNameMatches(x.m.home?.name,g.home?.name)&&bbNameMatches(x.m.away?.name,g.away?.name);
-      if(kept.some(same))return;
+      const slot=Math.floor(t/window18);
+      if([slot-1,slot,slot+1].some(k=>(slots.get(k)||[]).some(same)))return;
       const m={...g,stage:g.stage||'Regular',home:{code:'',...g.home},away:{code:'',...g.away},_archived:true};
-      kept.push({m,t});games.push(m);
+      keep(m,t);games.push(m);
     });
   _seasonFinalsCache={data:DATA,archived,games};
   return register(games);
@@ -3097,11 +3100,12 @@ let ACCOUNT={signedIn:false,handle:'',canReshuffle:false};
 let AUTH_PROVIDERS=[];
 function authToken(){try{return localStorage.getItem('matchday.session')||''}catch(e){return ''}}
 function setAuthToken(t){try{t?localStorage.setItem('matchday.session',t):localStorage.removeItem('matchday.session')}catch(e){}}
-function applyAccount(d){if(typeof invalidateViewStamps==='function')invalidateViewStamps();
-  if(!d)return;
+function applyAccount(d){
+  if(!d)return;const before=JSON.stringify(ACCOUNT);
   // `canReshuffle` is absent from pick responses; absent means unchanged, not false.
   ACCOUNT={signedIn:!!d.signedIn,handle:d.handle||ACCOUNT.handle,
     canReshuffle:d.canReshuffle===undefined?ACCOUNT.canReshuffle:!!d.canReshuffle};
+  if(typeof invalidateViewStamps==='function'&&JSON.stringify(ACCOUNT)!==before)invalidateViewStamps();
   if(d.handle){try{localStorage.setItem('matchday.handle',d.handle);localStorage.setItem('matchday.handleAssigned','1')}catch(e){}}
   // Profiles (Build 1211N): the name shown on the board and the profile link.
   if(typeof rememberProfileIdentity==='function')rememberProfileIdentity(d);

@@ -95,9 +95,11 @@ function bbNameQualifier(name){
 // Words that make a different school when they follow another school's name.
 const _BB_SCHOOL_SUFFIX=new Set(['state','tech','a','am','christian','monroe','international','atlantic','southern','poly','st','central']);
 function bbNameMatches(a,b){
-  if(bbNameQualifier(a)!==bbNameQualifier(b))return false;
   const x=bbNameWords(a),y=bbNameWords(b);
   if(!x.length||!y.length)return false;
+  // One first word has to start the other, so two names that open with
+  // different letters never match. That settles most pairs in one comparison.
+  if(x[0][0]!==y[0][0]||bbNameQualifier(a)!==bbNameQualifier(b))return false;
   const [short,long]=x.length<=y.length?[x,y]:[y,x];
   // "Texas" is not "Texas Tech Red Raiders": a word that makes another school
   // right after the shorter name rules the match out. Two lookups already did
@@ -164,7 +166,12 @@ function pollSectionHTML(polls){
     :`<table class="gtable officialPollTable"><thead><tr><th>#</th><th class="pollMoveCell">Move</th><th>Team</th></tr></thead>`
     +`<tbody>${rows(g)}</tbody></table></div>`)).join('');
 }
-function _bbShiftDay(day,delta){const t=Date.parse(day+'T12:00:00Z');return Number.isFinite(t)?new Date(t+delta*86400000).toISOString().slice(0,10):day;}
+const _BB_SHIFT_CACHE=new Map();
+function _bbShiftDay(day,delta){
+  const key=day+'|'+delta,hit=_BB_SHIFT_CACHE.get(key);if(hit!==undefined)return hit;
+  const t=Date.parse(day+'T12:00:00Z'),out=Number.isFinite(t)?new Date(t+delta*86400000).toISOString().slice(0,10):day;
+  _BB_SHIFT_CACHE.set(key,out);return out;
+}
 /* Merging the handoff used to compare every fixture against every other one.
    With 632 handoff fixtures folded into a 160-fixture board that is ~700,000
    sameCfbFixture() calls, and it locked the main thread for over two minutes
@@ -1074,7 +1081,13 @@ function tagPageHead(){
 let VIEW_EPOCH=0;const VIEW_STAMPS=Object.create(null);
 const VIEW_REUSE_MS={groups:600000,standings:600000,bracket:600000,score:600000,results:600000,learn:600000,news:600000};
 const VIEW_REUSE_DEFAULT_MS=60000;
+// The Teams list holds nothing that ages; one team's page counts down to its
+// next game.
+function viewReuseMs(v){return v==='teams'&&!window.TEAM_SLUG?600000:VIEW_REUSE_MS[v]||VIEW_REUSE_DEFAULT_MS}
 function invalidateViewStamps(){VIEW_EPOCH++}
+// For data only the named views show. Pick 'Em's and Talk's replies used to
+// expire every view, so one visit to either rebuilt each tab opened after it.
+function expireViews(...views){views.forEach(v=>{if(VIEW_STAMPS[v])VIEW_STAMPS[v].epoch=-1})}
 // A game leaves the Games board when it kicks off, so a board built before a
 // kickoff that has since passed is never shown again.
 function kickoffSince(at){
@@ -1084,7 +1097,7 @@ function kickoffSince(at){
 function viewIsReusable(v){
   if(v==='pending'||(v==='matches'&&kickoffSince(VIEW_STAMPS[v]?.at)))return false;
   const stamp=VIEW_STAMPS[v],host=document.getElementById('view-'+v);
-  return !!(stamp&&host&&host.firstChild&&stamp.epoch===VIEW_EPOCH&&stamp.data===DATA&&stamp.lang===LANG&&stamp.sport===DATA_FILE&&Date.now()-stamp.at<(VIEW_REUSE_MS[v]||VIEW_REUSE_DEFAULT_MS));
+  return !!(stamp&&host&&host.firstChild&&stamp.epoch===VIEW_EPOCH&&stamp.data===DATA&&stamp.lang===LANG&&stamp.sport===DATA_FILE&&Date.now()-stamp.at<viewReuseMs(v));
 }
 function renderViewChrome(){renderWelcome();highlightFavoriteRows();applyStaticI18n();tagPageHead()}
 const VIEW_RENDERERS={home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),pending:()=>renderPending(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),talk:()=>window.renderTalk?.(),lounge:()=>renderLounge(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile()};
@@ -1118,7 +1131,10 @@ function renderCurrent(){invalidateViewStamps();paintCurrentView()}
 // In-memory state a click changes (the Games filter, page sizes, the Research
 // source/category toggle, Pick 'Em's show-all) belongs to the view it is
 // clicked in, and that view re-renders itself.
-try{for(const method of ['setItem','removeItem','clear']){const original=Storage.prototype[method];Storage.prototype[method]=function(...args){invalidateViewStamps();return original.apply(this,args)}}}catch(e){}
+// A write that stores what is already there changes nothing on any view.
+try{for(const method of ['setItem','removeItem','clear']){const original=Storage.prototype[method];Storage.prototype[method]=function(...args){
+  let same=false;try{same=method!=='clear'&&this.getItem(args[0])===(method==='setItem'?String(args[1]):null)}catch(e){}
+  if(!same)invalidateViewStamps();return original.apply(this,args)}}}catch(e){}
 function renderStrip(){const M=DATA.matches||[],next=M.filter(isVisibleUpcoming).sort((a,b)=>(a.kickoff||'').localeCompare(b.kickoff||''))[0];const parts=[];
 const isSample=(DATA.source_note||'').toLowerCase().includes('sample');
 const freshness=DATA.source_freshness||{},fallback=freshness.state==='fallback';
@@ -1217,6 +1233,7 @@ function setView(v,options={}){VIEW=safeView(v);v=VIEW;try{document.title=viewDo
   // the previous view, so the CFP bracket opened scrolled to the bottom.
   const scroller=document.querySelector('.content');if(scroller)scroller.scrollTop=0;try{window.scrollTo(0,0)}catch(e){}
   if(v==='lounge')window.MatchdayLounge?.wake();
+  if(v==='groups'||v==='standings')afterPaint(scheduleViewPrerender);
   if(VIEW_PARK_DISPLAY!=='none')afterPaint(checkParkedViewsCollapse);}
 // There is no entrance motion on a switch. The fade and staggered card rise
 // cost 370-600ms on every return to Games or Results -- each card's
@@ -1279,10 +1296,25 @@ function warmViewLayout(v){
   if(v==='matches'&&MATCHES_FIT_PENDING)fitMatchesBoard();
   host.classList.add('viewParked');if(before==null)host.removeAttribute('style');else host.setAttribute('style',before);
 }
+// Conference tables below the screen are skipped until scrolled near
+// (content-visibility, styles.css), and styling each one as it arrived froze
+// the scroll. While Rankings or Standings is open they are styled and laid out
+// one per idle moment instead. The browser keeps that work when a table is
+// skipped again, so scrolling only has to draw it.
+const STANDINGS_DRAWN=new WeakSet();
+function nextStandingsTable(){
+  if(VIEW!=='standings'&&(VIEW!=='groups'||VIEW_PARK_DISPLAY!=='block'))return null;
+  return [...document.querySelectorAll('#view-standings>.tablewrap')].find(t=>!STANDINGS_DRAWN.has(t)&&!t.hidden&&t.style.display!=='none')||null;
+}
+function drawStandingsTable(table){
+  STANDINGS_DRAWN.add(table);
+  table.style.contentVisibility='visible';table.offsetHeight;table.style.contentVisibility='';
+}
 function prerenderNextView(deadline){PRERENDER_QUEUED=false;
-  const v=PRERENDER_VIEWS.find(viewNeedsPrerender),w=v?null:PRERENDER_VIEWS.find(viewNeedsWarm);if(!v&&!w)return;
+  const v=PRERENDER_VIEWS.find(viewNeedsPrerender),w=v?null:PRERENDER_VIEWS.find(viewNeedsWarm),table=v||w?null:nextStandingsTable();if(!v&&!w&&!table)return;
   if(deadline.timeRemaining()<40){scheduleViewPrerender();return}
   if(v){try{captureSignalsIfFresh();VIEW_RENDERERS[v]();stampView(v)}catch(e){delete VIEW_STAMPS[v];return}}
+  else if(table)drawStandingsTable(table);
   else{try{warmViewLayout(w);if(w==='groups'&&VIEW!=='standings')warmViewLayout('standings')}catch(e){}}
   scheduleViewPrerender();
 }
@@ -1326,22 +1358,36 @@ function prefetchOtherSport(){
   const start=()=>{if(SPORT_DATA_CACHE[other]||SPORT_PREFETCH[other])return;SPORT_PREFETCH[other]=fetch(other,REVALIDATE).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).catch(()=>null)};
   if('requestIdleCallback' in window)requestIdleCallback(start,{timeout:5000});else setTimeout(start,2500);
 }
+// What the board on screen was built from, so a refresh that brings back the
+// same file does not rebuild every tab.
+let SHOWN_FILE={file:'',text:''};
+function refreshUnchanged(){
+  LAST_ERROR='';renderStrip();renderAlerts();
+  // Only the views that count down to kickoff have anything to update.
+  if(!viewIsReusable(VIEW)&&!VIEW_REUSE_MS[VIEW]&&viewReuseMs(VIEW)===VIEW_REUSE_DEFAULT_MS)paintCurrentView();
+  if(typeof pollLiveScores==='function')setTimeout(pollLiveScores,0);
+}
 async function load(manual=false){const loadSequence=++LOAD_SEQUENCE,requestedFile=DATA_FILE;if(LOAD_TIMER){clearTimeout(LOAD_TIMER);LOAD_TIMER=null}try{
   // One board, one file. The merged "All college" view used to assemble itself
   // here out of board_summary.json (or, failing that, every per-sport file at
   // once) and then escalate to the full files when a visitor left the board;
   // none of that machinery is needed to load a single sport.
   const pending=SPORT_PREFETCH[requestedFile];const payload=pending?await pending:null;
+  let text='',unchanged=false;
   const fresh=payload||await (async()=>{
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
-    try{const r=await fetch(requestedFile,{...REVALIDATE,signal:controller.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
+    try{const r=await fetch(requestedFile,{...REVALIDATE,signal:controller.signal});if(!r.ok)throw new Error('HTTP '+r.status);text=await r.text()}
     finally{clearTimeout(timeout)}
+    unchanged=!manual&&LAST_OK&&text===SHOWN_FILE.text&&SHOWN_FILE.file===requestedFile&&DATA_FILE===requestedFile&&DATA===SPORT_DATA_CACHE[requestedFile];
+    return unchanged?null:JSON.parse(text);
   })();
   SPORT_PREFETCH[requestedFile]=null;
   if(loadSequence!==LOAD_SEQUENCE||requestedFile!==DATA_FILE)return;
   // .some() passes (element,index): the index landed on isForecastPaused's
   // `payload` parameter, so the competition check read match._comp, which only
   // the merged build set -- the banner fired on every board except MLB's own.
+  if(unchanged){refreshUnchanged();return}
+  SHOWN_FILE={file:requestedFile,text};
   showSportData(fresh);prefetchOtherSport()}catch(e){if(loadSequence!==LOAD_SEQUENCE||requestedFile!==DATA_FILE)return;console.error(e);if(SPORT_DATA_CACHE[requestedFile]&&LAST_OK){LAST_ERROR=String(e.message||e);return}applySportNav();
   const sel=currentSportKey();
   if(sel&&(!DATA||((DATA.comp_key||'').toLowerCase()!==sel))){
@@ -2098,11 +2144,10 @@ renderGroups=function(){
   // 32 basketball conference tables, almost all below the fold, were laid out
   // and painted in full before the tab could show (~490ms of a first visit).
   // content-visibility:auto (styles.css) skips them until they near the
-  // viewport; the placeholder height is the table's real height at desktop
-  // width -- 90px of header plus 64px a team -- so the scrollbar stays honest,
-  // and 'auto' keeps the measured height once a table has been drawn.
+  // viewport; the placeholder height is the table's real height, worked out
+  // there from its number of teams, so the scrollbar stays honest.
   conferenceTables.forEach(table=>{
-    table.style.containIntrinsicSize=`auto ${90+64*table.querySelectorAll('tbody tr').length}px`;
+    table.style.setProperty('--rows',table.querySelectorAll('tbody tr').length);
     table.querySelectorAll('tbody tr').forEach(tr=>tr.style.setProperty('--c',spotColour({name:tr.querySelector('.gteam')?.dataset.team})));standingsHost.appendChild(table)});
   if(!conferenceTables.length)standingsHost.insertAdjacentHTML('beforeend','<div class="empty">No conference standings available yet.</div>');
   else{
@@ -2348,6 +2393,17 @@ function howItPlayedPanel(m){
    read" panel. What is always known after the whistle: the score, the pick
    TRDLab locked, and both teams' ratings. The ratings imply a margin
    (no home-field term); the summary states how far the result landed from it. */
+// The graded picks by date, each with its place in the record: every result
+// card looks its pick up, and only that day's picks can be the one.
+let _LOCKED_PICK_DAYS=null;
+function lockedPicksOn(recent,days){
+  if(_LOCKED_PICK_DAYS?.recent!==recent){
+    const byDay=new Map();
+    recent.forEach((r,i)=>{const d=String(r.starts_at||'').slice(0,10);if(!byDay.has(d))byDay.set(d,[]);byDay.get(d).push({r,i})});
+    _LOCKED_PICK_DAYS={recent,byDay};
+  }
+  return [...new Set(days)].flatMap(d=>_LOCKED_PICK_DAYS.byDay.get(d)||[]).sort((a,b)=>a.i-b.i).map(x=>x.r);
+}
 function bbLockedPickFor(m){
   const sc=typeof MATCHDAY_TRDLAB_SCORECARD!=='undefined'?MATCHDAY_TRDLAB_SCORECARD:null;
   const sport=String(m._comp||DATA.comp_key||'').toLowerCase();
@@ -2355,8 +2411,7 @@ function bbLockedPickFor(m){
   const day=String(m.kickoff||'').slice(0,10);if(!day)return null;
   const days=[day,_bbShiftDay(day,-1),_bbShiftDay(day,1)];
   const home=m.home?.name||m.home,away=m.away?.name||m.away;
-  return recent.find(r=>{
-    if(!days.includes(String(r.starts_at||'').slice(0,10)))return false;
+  return lockedPicksOn(recent,days).find(r=>{
     const [a,h]=String(r.event_name||'').split(' at ');
     return h&&((bbNameMatches(h,home)&&bbNameMatches(a,away))||(bbNameMatches(h,away)&&bbNameMatches(a,home)));
   })||null;

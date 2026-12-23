@@ -49,7 +49,7 @@ async function talkFingerprint(){
 }
 async function talkWriter(){return {...talkMe(),fp:await talkFingerprint()}}
 function talkIsFounder(){return !!(TALK_T?.me?.founder||(typeof PROFILE_ME!=='undefined'&&PROFILE_ME?.role==='founder'))}
-function talkStamp(){if(typeof invalidateViewStamps==='function')invalidateViewStamps()}
+function talkStamp(){if(typeof expireViews==='function')expireViews('talk')}
 function talkMine(){return TALK_MINE[talkComp()]||null}
 function talkRedraw(){if(VIEW==='talk')renderTalk(true)}
 

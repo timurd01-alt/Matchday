@@ -224,7 +224,7 @@ function commLoad(comp){
     if(c&&c.ok)commForgetStalePicks(COMM_CONSENSUS);
     // A Pick 'Em view built before these arrived is out of date even if the
     // visitor has moved on, so it must not be reused on the way back.
-    if(typeof invalidateViewStamps==='function')invalidateViewStamps();
+    if(typeof expireViews==='function')expireViews('community');
     if(VIEW==='community')renderCommunity(true);
   });
 }
