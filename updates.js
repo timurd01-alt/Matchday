@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZT",
+  "tag": "Improvement",
+  "title": "Team badges are back in the brackets",
+  "items": [
+   "Bracketology and the CFP Playoff show the round team badges again."
+  ]
+ },
+ {
   "date": "Build 1224ZS",
   "tag": "Improvement",
   "title": "School colors in both brackets",

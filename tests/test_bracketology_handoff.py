@@ -18,7 +18,7 @@ const context = {
   URLSearchParams, AbortController, setTimeout, clearTimeout, Date, Intl,
   requestAnimationFrame:()=>0,
   esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
-  teamStripe:s=>'<span class="test-logo">'+s+'</span>', DATA:{comp_key:'NCAAM'},
+  teamMark:s=>'<span class="test-logo">'+s+'</span>', DATA:{comp_key:'NCAAM'},
   document:{getElementById:()=>null},
   fetch:async(url)=>{requests.push(url);return response;},
 };

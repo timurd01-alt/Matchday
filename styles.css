@@ -2455,10 +2455,13 @@ body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}
 .cfpSvgMeta{fill:var(--muted);font:var(--fw-semibold) var(--fs-2xs) var(--mono);letter-spacing:.7px}
 .cfpSvgBye{fill:var(--cfp-gold);font:var(--fw-medium) var(--fs-3xs) var(--mono)}
 .cfpSvgSeed{fill:var(--muted);font:var(--fw-bold) var(--fs-base) var(--mono)}
+.cfpDisc{fill:var(--panel);stroke:var(--line2);stroke-width:1.5}
 .cfpSvgName{fill:var(--text);font:var(--fw-bold) var(--fs-base) var(--sans)}
 .cfpSvgPath .cfpSvgName{fill:var(--muted);font-weight:var(--fw-medium);font-size:var(--fs-sm)}
 .cfpSvgSlot{fill:var(--muted);font:var(--fw-regular) var(--fs-xl) var(--mono)}
 .cfpSvgScore{fill:var(--text);font:var(--fw-bold) var(--fs-base) var(--mono)}
+.cfpMonogram{fill:var(--text);font:var(--fw-heavy) 12px var(--display)}
+.cfpMonogram.l4{font-size:10px}
 .cfpWinFill{fill:#234333}
 .cfpTrophy{fill:none;stroke:var(--cfp-gold);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .cfpChampLabel{fill:var(--cfp-gold);font:var(--fw-bold) var(--fs-xs) var(--mono);letter-spacing:1.5px}
