@@ -120,6 +120,19 @@ const tests = {
     assert.equal(await picksOf(await ownerOf("s3")), 3);
     assert.equal(await count("SELECT COUNT(*) n FROM profiles WHERE public_id=$1", [second.pid]), 0);
   },
+  async "a rare backdrop cannot be saved until every condition is met"() {
+    const g = await guest({ matches: [] });
+    const grade = (comp, from, n) => db.query(`INSERT INTO verified_picks(device_id,comp,match_id,handle,pick,result,kickoff,created_at)
+      SELECT $1,$2::varchar,$2::text||'-rare-'||i,'x','h','h',i,1 FROM generate_series($3::int,$4::int) i`, [g.id, comp, from, from + n - 1]);
+    const wear = () => api("profile-save", { deviceId: g.id, name: "", backdrop: "grudge" });
+    const worn = async () => (await one("SELECT backdrop FROM profiles WHERE owner_id=$1", [g.id])).backdrop;
+    await grade("ncaaf", 1, 50); await grade("ncaam", 1, 49);
+    const no = await wear();
+    assert.equal(no.status, 403, JSON.stringify(no.body)); assert.equal(no.body.field, "backdrop"); assert.equal(await worn(), "terminal");
+    await grade("ncaam", 50, 1);
+    const yes = await wear();
+    assert.equal(yes.status, 200, JSON.stringify(yes.body)); assert.equal(await worn(), "grudge");
+  },
   async "the founder's profile always stays"() {
     await signIn((await guest()).id, "s4");
     const founder = await guest({ own: false, pid: "2ecb38c76b" });

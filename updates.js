@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZC",
+  "tag": "New",
+  "title": "Six rare backdrops to earn",
+  "items": [
+   "Lot Nine and Before Tipoff (Rare), Run Out and Rain Delay (Epic), Flyover and Rivalry Week (Legendary) are the hardest backdrops to unlock so far.",
+   "Tap any locked backdrop in Edit profile to preview it and see how close you are. Picks, trophies and streaks you already have count.",
+   "The picker no longer slides under the bar at the top of the page."
+  ]
+ },
+ {
   "date": "Build 1224ZB",
   "tag": "Improvement",
   "title": "The Lounge: better eyes",

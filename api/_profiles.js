@@ -36,7 +36,9 @@ const ALL_FRAMES = [...FRAMES, ...NEON_COLORS.map(c => `neon-${c}`)];
 export const BACKDROPS = ["terminal", "night", "dusk", "gridiron", "hardwood", "frost",
   "sunset", "playbook", "varsity", "alpine", "rafters",
   // Volume 4 (2026-12-17).
-  "fiftyyard", "centercourt", "finallap", "flowstate", "netripple", "redstitch", "topspin", "team"];
+  "fiftyyard", "centercourt", "finallap", "flowstate", "netripple", "redstitch", "topspin", "team",
+  // Rare, Epic and Legendary (owner, 2026-12-22).
+  "lotnine", "pregame", "runout", "raincheck", "flyover", "grudge"];
 // Rewards (Build 1216ZO, owner 2026-12-16: "unlockable things ... reaching a
 // level, or being like 60% correct on picks"). A key is "frame:<id>",
 // "glow:<colour>" or "backdrop:<id>"; anything not listed is free. A rate
@@ -66,6 +68,13 @@ export const UNLOCKS = {
   "backdrop:flowstate": { badges: 6 }, "backdrop:finallap": { days: 30 },
   "backdrop:netripple": { bracket: true }, "backdrop:redstitch": { streak: 10 },
   "backdrop:varsity": { level: 2 }, "backdrop:alpine": { level: 4 }, "backdrop:rafters": { level: 7 },
+  // The hardest to earn (owner, 2026-12-22): every condition must be met.
+  "backdrop:lotnine": { days: 45, sport: { ncaaf: 50 } },
+  "backdrop:pregame": { badges: 10, sport: { ncaam: 50 } },
+  "backdrop:runout": { streak: 6, sport: { ncaaf: 75 } },
+  "backdrop:raincheck": { streak: 6, sport: { ncaam: 75 } },
+  "backdrop:flyover": { badges: 12, sport: { ncaaf: 125 } },
+  "backdrop:grudge": { both: 50, streak: 10 },
 };
 export function unlockKeys(frame, backdrop) {
   const f = String(frame || "none"), m = /^neon-([a-z]+)$/.exec(f);

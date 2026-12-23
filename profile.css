@@ -962,3 +962,44 @@ button.profBadge{font:inherit;cursor:pointer}
 .playerForm u.hit{background:var(--win);box-shadow:none}
 /* Search, sort and count share one centre line. */
 .playersTools .lbTabs{margin:0;align-items:center}
+
+/* ---- The approved six backdrops (owner, 2026-12-22) ----------------------
+   Rare, Epic and Legendary. The card shading below is the approved package's:
+   it keeps the text readable and leaves the drawing in the middle clear. */
+.bd-lotnine{background:#281c27}.bd-pregame{background:#211329}.bd-runout{background:#1d0d16}
+.bd-raincheck{background:#0c1232}.bd-flyover{background:#091b2d}.bd-grudge{background:#161524}
+.prof:is(.bd-grudge,.bd-lotnine,.bd-flyover,.bd-pregame,.bd-runout,.bd-raincheck) .profCard{background:linear-gradient(90deg,#080b18bb,#080b18db 31%,transparent 39% 63%,#080b1890 69%)}
+.prof:is(.bd-flyover,.bd-lotnine) .profCard{background:linear-gradient(90deg,#060d2077,#060d20da 26%,transparent 40% 70%,#060d2018)}
+@media(max-width:1000px){
+.prof:is(.bd-grudge,.bd-lotnine,.bd-flyover,.bd-pregame,.bd-runout,.bd-raincheck)>.bdScene .bdSkyline{height:153px}
+.prof:is(.bd-grudge,.bd-lotnine,.bd-flyover,.bd-pregame,.bd-runout,.bd-raincheck)>.profShell{padding-top:116px}
+}
+.bdScene .bdWide{position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-50%)}
+.profSwatch .bdThumb{display:block;width:100%;height:100%;object-fit:cover}
+.profRarity{font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.profRarity.rare{color:#6cc4ff}.profRarity.epic{color:#cf9bff}.profRarity.legendary{color:#ffc34d}
+.profChoice.locked.peek{cursor:pointer}
+.profChoice.locked.peek>.profSwatch{opacity:.6;filter:grayscale(.35)}
+.profChoice.locked.peek>small{opacity:.8;filter:none}
+.profChoice.locked.peek>.profRarity{opacity:1;filter:none}
+.profLock.only::before{content:"🔒"}
+/* The sheet stays clear of the site's bar, which sits above it. */
+.profSheetBack{padding-top:calc(var(--sheetTop,46px) + 14px)}
+.profSheet{max-height:100%}
+@media (min-width:701px){.profSheetBack{--sheetTop:112px}}
+/* Looking at a backdrop: the whole drawing, then what it takes. */
+.profSheetPreview.tall{height:180px;flex:none}
+.profSheetPreview.tall .profAv{--av:104px}
+.prof.profSheetPreview.tall[class*="bd-"]>.bdScene .bdSkyline{height:100%}
+.profUnlock{margin:12px 20px 0;display:grid;gap:10px}
+.profUnlock p{margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.profUnlock p>b{font-size:var(--fs-lg);color:var(--text)}
+.profUnlock p>span:last-child{margin-left:auto;color:var(--faint);font-size:var(--fs-sm)}
+.profUnlock ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 20px}
+.profUnlock li{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:var(--fs-sm);color:var(--faint)}
+.profUnlock li b{color:var(--text);font-family:var(--mono)}
+.profUnlock li.done b{color:var(--win)}
+.profUnlock li i{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.profUnlock li u{display:block;height:100%;background:var(--signal);border-radius:3px}
+@media (max-height:800px){.profSheetPreview.tall{height:132px}}
+@media (max-width:640px){.profSheetPreview.tall>b{display:none}.profSheetPreview.tall{height:132px}.profUnlock ul{gap:8px}}

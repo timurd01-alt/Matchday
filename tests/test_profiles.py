@@ -282,6 +282,39 @@ assert.deepEqual(dna.odds,{games:2,hits:1,expected:1.4,avg:70});
         self.assertEqual(out.returncode, 0, out.stderr)
 
 
+class RareBackdropTests(unittest.TestCase):
+    """The approved six (owner, 2026-12-22): every condition counts, on the server too."""
+    SIX = {"lotnine": "Rare", "pregame": "Rare", "runout": "Epic", "raincheck": "Epic", "flyover": "Legendary", "grudge": "Legendary"}
+
+    def test_every_condition_must_be_met(self):
+        script = """
+import assert from 'node:assert/strict';
+import * as p from './api/_profiles.js';
+const day=86400000,st=(f,b,run,badges,days)=>({graded:f+b,hits:0,bySport:{ncaaf:{graded:f},ncaam:{graded:b}},bestRun:run,badges:Array(badges).fill('x'),createdAt:Date.now()-days*day-1000});
+const cases={lotnine:[[50,0,0,0,45],[49,0,0,0,45],[50,0,0,0,44]],pregame:[[0,50,0,10,0],[0,49,0,10,0],[0,50,0,9,0]],
+ runout:[[75,0,6,0,0],[74,99,6,0,0],[75,0,5,0,0]],raincheck:[[0,75,6,0,0],[99,74,6,0,0],[0,75,5,0,0]],
+ flyover:[[125,0,0,12,0],[124,0,0,12,0],[125,0,0,11,0]],grudge:[[50,50,10,0,0],[49,50,10,0,0],[50,49,10,0,0],[50,50,9,0,0]]};
+for(const [id,[ok,...short]] of Object.entries(cases)){
+  assert.ok(p.BACKDROPS.includes(id),id);
+  assert.equal(p.lockedReason('backdrop:'+id,st(...ok)),null,id);
+  for(const s of short)assert.match(p.lockedReason('backdrop:'+id,st(...s))||'',/to unlock this/,id+' '+s);
+}
+"""
+        out = subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+
+    def test_each_one_has_art_a_rarity_and_a_locked_preview(self):
+        art = (ROOT / "profile-backdrops.js").read_text(encoding="utf-8")
+        css = (ROOT / "profile.css").read_text(encoding="utf-8")
+        rarity = dict(re.findall(r"(\w+):'(\w+)'", re.search(r"const PROFILE_RARITY=\{([^}]*)\}", CLIENT).group(1)))
+        self.assertEqual(rarity, self.SIX)
+        for key in self.SIX:
+            self.assertEqual(art.count(f"['{key}','"), 1, key)
+            self.assertIn(f".bd-{key}{{background:", css)
+        peek = CLIENT[CLIENT.index("function profilePeek("):CLIENT.index("function profileSheetOpen(")]
+        self.assertNotIn("PROFILE_EDIT.backdrop", peek)
+
+
 class PageTests(unittest.TestCase):
     def test_profile_bundle_ships_and_loads_before_startup(self):
         index = (ROOT / "index.html").read_text(encoding="utf-8")

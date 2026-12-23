@@ -34,7 +34,10 @@ const PROFILE_UNLOCKS={'frame:silver':{level:1},'frame:bronze':{level:2},'frame:
   'frame:ember':{level:4},'frame:pixel':{level:7},'glow:violet':{level:4},'glow:gold':{level:7},'backdrop:dusk':{level:5},'backdrop:frost':{level:10},'backdrop:sunset':{rate:55},
   'backdrop:fiftyyard':{sport:{ncaaf:25}},'backdrop:centercourt':{sport:{ncaam:25}},'backdrop:topspin':{both:10},
   'backdrop:flowstate':{badges:6},'backdrop:finallap':{days:30},'backdrop:netripple':{bracket:true},'backdrop:redstitch':{streak:10},
-  'backdrop:varsity':{level:2},'backdrop:alpine':{level:4},'backdrop:rafters':{level:7}};
+  'backdrop:varsity':{level:2},'backdrop:alpine':{level:4},'backdrop:rafters':{level:7},
+  'backdrop:lotnine':{days:45,sport:{ncaaf:50}},'backdrop:pregame':{badges:10,sport:{ncaam:50}},'backdrop:runout':{streak:6,sport:{ncaaf:75}},'backdrop:raincheck':{streak:6,sport:{ncaam:75}},'backdrop:flyover':{badges:12,sport:{ncaaf:125}},'backdrop:grudge':{both:50,streak:10}};
+// How rare the hardest backdrops are.
+const PROFILE_RARITY={lotnine:'Rare',pregame:'Rare',runout:'Epic',raincheck:'Epic',flyover:'Legendary',grudge:'Legendary'};
 // Short label of what still has to happen, or '' when the item is open. What
 // the player already wears stays open.
 function profileLock(key){
@@ -54,13 +57,29 @@ function profileLock(key){
   if(rule.bracket&&!st.bracket?.locked)return 'Lock a bracket';
   return '';
 }
+// Every condition of an unlock with where the player stands, for the preview.
+function profileUnlockSteps(key){
+  const r=PROFILE_UNLOCKS[key]||{},st=PROFILE_ME?.stats||{},n=v=>Number(v)||0,g=n(st.graded),sg=k=>n(st.bySport?.[k]?.graded),steps=[];
+  const add=(label,have,need,unit='')=>steps.push({label,have:Math.min(have,need),need,unit,done:have>=need});
+  if(r.level)add('Level',n(st.level?.level),r.level);
+  if(r.picks)add('Graded picks',g,r.picks);
+  if(r.rate){add('Graded picks',g,PROFILE_RATE_MIN);add('Picks right',g?Math.floor(n(st.hits)*100/g):0,r.rate,'%')}
+  if(r.sport?.ncaaf||r.both)add('Football picks graded',sg('ncaaf'),r.sport?.ncaaf||r.both);
+  if(r.sport?.ncaam||r.both)add('Basketball picks graded',sg('ncaam'),r.sport?.ncaam||r.both);
+  if(r.streak)add('Best run of right picks',n(st.bestRun),r.streak);
+  if(r.badges)add('Trophies',(st.badges||[]).length,r.badges);
+  if(r.days)add('Days as a member',Math.max(0,Math.floor((Date.now()-(n(st.createdAt)||Date.now()))/86400000)),r.days);
+  if(r.bracket)add('Bracket locked in',st.bracket?.locked?1:0,1);
+  return steps;
+}
 function profileLockTip(key){const r=PROFILE_UNLOCKS[key]||{};return [r.level?`reach level ${r.level}`:'',r.picks?`have ${r.picks} graded picks`:'',...Object.entries(r.sport||{}).map(([k,n])=>`have ${n} graded ${k==='ncaaf'?'football':'basketball'} picks`),r.both?`have ${r.both} graded picks in each sport`:'',r.streak?`get ${r.streak} picks right in a row`:'',r.badges?`earn ${r.badges} badges`:'',r.days?`be a member for ${r.days} days`:'',r.bracket?'lock in a bracket':'',r.rate?`get ${r.rate}% of your picks right (at least ${PROFILE_RATE_MIN} graded)`:''].filter(Boolean).join(' and ').replace(/^./,c=>c.toUpperCase())+' to unlock'}
 function profileFrameParts(frame){
   const m=/^neon-([a-z]+)$/.exec(String(frame||''));
   if(m&&PROFILE_NEON_COLORS[m[1]]&&m[1]!=='lime')return {base:'neon',color:m[1]};
   return {base:PROFILE_FRAMES[frame]?frame:'none',color:'lime'};
 }
-const PROFILE_BACKDROPS={terminal:'Terminal',night:'Night game',dusk:'Dusk city',gridiron:'Gridiron',hardwood:'Hardwood',frost:'Frost bowl',sunset:'Sunset Bowl',playbook:'Playbook',varsity:'Varsity',alpine:'Alpine Kickoff',rafters:'Rafters',fiftyyard:'Fifty Yard',centercourt:'Center Court',finallap:'Final Lap',flowstate:'Flow State',netripple:'Net Ripple',redstitch:'Red Stitch',topspin:'Topspin',team:'Team colors'};
+const PROFILE_BACKDROPS={terminal:'Terminal',night:'Night game',dusk:'Dusk city',gridiron:'Gridiron',hardwood:'Hardwood',frost:'Frost bowl',sunset:'Sunset Bowl',playbook:'Playbook',varsity:'Varsity',alpine:'Alpine Kickoff',rafters:'Rafters',fiftyyard:'Fifty Yard',centercourt:'Center Court',finallap:'Final Lap',flowstate:'Flow State',netripple:'Net Ripple',redstitch:'Red Stitch',topspin:'Topspin',team:'Team colors',
+  lotnine:'Lot Nine',pregame:'Before Tipoff',runout:'Run Out',raincheck:'Rain Delay',flyover:'Flyover',grudge:'Rivalry Week'};
 const PROFILE_TAGLINES={none:'',chalk:'Chalk eater',upsets:'Upset hunter',vibes:'Here for the vibes',fade:'Fading the model',
   ride:'Riding with the model',bracket:'Bracket brain',hoops:'Hoops head',saturday:'Saturday lifer',numbers:'Numbers first',
   homer:'Proud homer',lurker:'Lurking the board',rookie:'Rookie season',closer:'Late-week closer'};
@@ -831,7 +850,7 @@ function profileEditSet(key,value,focus){
   // Picking Neon again keeps its colour; a colour swatch rewrites the frame.
   if(key==='neonColor'){key='frame';value=value==='lime'?'neon':'neon-'+value}
   else if(key==='frame'&&value==='neon'&&profileFrameParts(PROFILE_EDIT.frame).base==='neon')value=PROFILE_EDIT.frame;
-  PROFILE_EDIT[key]=value;
+  PROFILE_EDIT[key]=value;PROFILE_PEEK='';
   if(PROFILE_EDIT_ERR?.field===key)PROFILE_EDIT_ERR=null;
   PROFILE_EDIT_FOCUS=focus||'';renderProfile(true);
 }
@@ -1014,15 +1033,32 @@ async function saveProfileEdit(){
 // Each picker shows one row in the editor; "See all" opens it full size in a
 // sheet over the page, with a live preview (owner, 2026-12-16: an expanded
 // view for everything, so stacking choices never crowds the editor).
+let PROFILE_PEEK='';  // a backdrop being looked at in the sheet but not chosen
 let PROFILE_SHEET='',PROFILE_SHEET_WAS=null;  // the draft as it was when the sheet opened
 const PROFILE_SHEET_TITLES={avatar:'Choose an avatar',frame:'Choose a frame',neonColor:'Choose a neon glow',backdrop:'Choose a backdrop',badges:'Choose badges'};
-function profileSheetOpen(key){PROFILE_SHEET=key;PROFILE_SHEET_WAS=PROFILE_EDIT&&JSON.stringify(PROFILE_EDIT);PROFILE_EDIT_FOCUS='.profSheet .profChoice.on, .profSheet .profBadge.sel, .profSheetDone';renderProfile(true)}
+// A locked backdrop can be looked at; it is never put in the draft.
+function profilePeek(id){
+  if(!PROFILE_EDIT||!PROFILE_BACKDROPS[id])return;
+  if(PROFILE_SHEET!=='backdrop'){PROFILE_SHEET='backdrop';PROFILE_SHEET_WAS=JSON.stringify(PROFILE_EDIT)}
+  PROFILE_PEEK=id;PROFILE_EDIT_FOCUS=`.profSheet [data-peek="${id}"]`;renderProfile(true);
+}
+function profileSheetOpen(key){PROFILE_PEEK='';PROFILE_SHEET=key;PROFILE_SHEET_WAS=PROFILE_EDIT&&JSON.stringify(PROFILE_EDIT);PROFILE_EDIT_FOCUS='.profSheet .profChoice.on, .profSheet .profBadge.sel, .profSheetDone';renderProfile(true)}
 // Cancel puts back what was chosen before the sheet opened; Done keeps it.
 function profileSheetCancel(){if(PROFILE_SHEET_WAS)PROFILE_EDIT=JSON.parse(PROFILE_SHEET_WAS);PROFILE_BADGE_NOTE='';profileSheetClose()}
-function profileSheetClose(){const k=PROFILE_SHEET;PROFILE_SHEET='';PROFILE_SHEET_WAS=null;PROFILE_EDIT_FOCUS=`[data-sheet="${k}"]`;renderProfile(true)}
+function profileSheetClose(){const k=PROFILE_SHEET;PROFILE_PEEK='';PROFILE_SHEET='';PROFILE_SHEET_WAS=null;PROFILE_EDIT_FOCUS=`[data-sheet="${k}"]`;renderProfile(true)}
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&PROFILE_SHEET)profileSheetCancel()});
 function profilePickerMore(key,count,label){
   return `<button type="button" class="profPickerMore" data-sheet="${esc(key)}" onclick="profileSheetOpen(${esc(JSON.stringify(key))})">See all ${count}${label?' '+esc(label):''} →</button>`;
+}
+function profileRarityTag(id){const r=PROFILE_RARITY[id];return r?`<span class="profRarity ${esc(r.toLowerCase())}">${esc(r)}</span>`:''}
+// Under the preview: the backdrop's name, how rare it is and, while it is
+// locked, every condition with the player's own progress.
+function profileUnlockHTML(id){
+  const key='backdrop:'+id,locked=!!profileLock(key);
+  if(!locked&&!PROFILE_RARITY[id])return '';
+  const steps=locked?profileUnlockSteps(key):[];
+  return `<div class="profUnlock" role="status"><p><b>${esc(PROFILE_BACKDROPS[id])}</b>${profileRarityTag(id)}<span>${locked?'Locked':'Unlocked'}</span></p>
+    ${steps.length?`<ul>${steps.map(s=>`<li class="${s.done?'done':''}"><span>${esc(s.label)}</span><b>${s.done?'✓ ':''}${s.have}${s.unit} / ${s.need}${s.unit}</b><i aria-hidden="true"><u style="width:${Math.round(s.have*100/s.need)}%"></u></i></li>`).join('')}</ul>`:''}</div>`;
 }
 const PROFILE_LOCK_KIND={frame:'frame',neonColor:'glow',backdrop:'backdrop'};
 function profileChoiceGrid(key,options,current,render,cols,phone,full){
@@ -1032,8 +1068,10 @@ function profileChoiceGrid(key,options,current,render,cols,phone,full){
   if(!full)ids=ids.slice(0,cols);
   const grid=`<div class="profChoices${full?' full':' shut'}" role="radiogroup" style="--cols:${cols};--cols-sm:${phone}">${ids.map(id=>{
     const on=id===current,lockKey=PROFILE_LOCK_KIND[key]?`${PROFILE_LOCK_KIND[key]}:${id}`:'',lock=lockKey?profileLock(lockKey):'';
+    const rare=key==='backdrop'?profileRarityTag(id):'';
+    if(lock&&key==='backdrop')return `<button type="button" class="profChoice locked peek${PROFILE_PEEK===id?' on':''}" data-peek="${esc(id)}" aria-label="${esc(`Preview ${render.label(id)}, locked. ${profileLockTip(lockKey)}`)}" title="${esc(render.label(id)+' · '+profileLockTip(lockKey))}" onclick="profilePeek(${esc(JSON.stringify(id))})">${render.html(id)}<small>${esc(render.label(id))}</small>${rare}<em class="profLock${rare?' only':''}" aria-hidden="true">${rare?'':esc(lock)}</em></button>`;
     if(lock)return `<button type="button" class="profChoice locked" aria-disabled="true" title="${esc(render.label(id)+' · '+profileLockTip(lockKey))}">${render.html(id)}<small>${esc(render.label(id))}</small><em class="profLock">${esc(lock)}</em></button>`;
-    return `<button type="button" class="profChoice${on?' on':''}" role="radio" aria-checked="${on}" title="${esc(render.label(id))}" onclick="profileEditSet(${esc(JSON.stringify(key))},${esc(JSON.stringify(id))})">${render.html(id)}<small>${esc(render.label(id))}</small></button>`;
+    return `<button type="button" class="profChoice${on?' on':''}" role="radio" aria-checked="${on}" title="${esc(render.label(id))}" onclick="profileEditSet(${esc(JSON.stringify(key))},${esc(JSON.stringify(id))})">${render.html(id)}<small>${esc(render.label(id))}</small>${rare}</button>`;
   }).join('')}</div>`;
   return grid;
 }
@@ -1046,11 +1084,12 @@ function profilePickerField(label,key,options,grid){
 function profileSheetHTML(base,grids){
   if(!PROFILE_SHEET||!grids[PROFILE_SHEET])return '';
   const e=PROFILE_EDIT,preview={...base,...e,name:e.name||base.handle};
-  const unlockNote=PROFILE_LOCK_KIND[PROFILE_SHEET]?`<p class="profSheetNote">Locked choices open as you level up and as your picks come in right. Level ${Number(PROFILE_ME?.stats?.level?.level)||0} now.</p>`:'';
+  const shownBd=PROFILE_SHEET==='backdrop'&&PROFILE_PEEK||e.backdrop||'terminal',tc=shownBd==='team'&&e.team&&typeof teamColors==='function'?teamColors(e.team):null,tb=tc?` style="--tb:${esc(tc.bg)}"`:'';
+  const unlockNote=PROFILE_SHEET==='backdrop'?'<p class="profSheetNote">Tap a locked backdrop to preview it and see what it takes.</p>':PROFILE_LOCK_KIND[PROFILE_SHEET]?`<p class="profSheetNote">Locked choices open as you level up and as your picks come in right. Level ${Number(PROFILE_ME?.stats?.level?.level)||0} now.</p>`:'';
   return `<div class="profSheetBack" onclick="if(event.target===this)profileSheetClose()"><section class="profSheet" role="dialog" aria-modal="true" aria-labelledby="profSheetTitle">
     <header><h3 id="profSheetTitle">${esc(PROFILE_SHEET_TITLES[PROFILE_SHEET]||'Choose')}</h3><span class="profBtns"><button type="button" class="profBtn ghost" onclick="profileSheetCancel()">Cancel</button><button type="button" class="profBtn profSheetDone" onclick="profileSheetClose()">Done</button></span></header>
-    ${PROFILE_SHEET==='badges'?'':`<div class="profSheetPreview prof bd-${esc(e.backdrop||'terminal')}">${profileAvatarHTML(preview,'lg')}<b>${esc(preview.name||'')}</b></div>`}
-    ${unlockNote}<div class="profSheetBody">${grids[PROFILE_SHEET]()}</div></section></div>`;
+    ${PROFILE_SHEET==='badges'?'':`<div class="profSheetPreview${PROFILE_SHEET==='backdrop'?' tall':''} prof bd-${esc(shownBd)}"${tb}>${profileAvatarHTML(preview,'lg')}<b>${esc(preview.name||'')}</b></div>`}
+    ${PROFILE_SHEET==='backdrop'?profileUnlockHTML(shownBd):''}${unlockNote}<div class="profSheetBody">${grids[PROFILE_SHEET]()}</div></section></div>`;
 }
 // Saved choices stay in the list even when today's ratings lack them, so
 // saving never quietly drops a team.
