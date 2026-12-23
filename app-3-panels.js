@@ -1565,7 +1565,7 @@ function openTeamModal(name){
 /* modalModel removed */
 /* removed duplicate (openMatchModal) */
 function closeMatchModal(){const modal=document.getElementById('matchModal');if(modal)modal.classList.remove('show');document.body.classList.remove('modalOpen')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMatchModal();closeTeamModal()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTeamModal()});
 // A team name in a table opens the team from the keyboard as it does from a click.
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target?.matches?.('.teamClickable[role=link],.teamClickable [role=link]')){e.preventDefault();e.target.click()}});
 /* removed duplicate (cardHTML) */
@@ -2579,7 +2579,7 @@ function details(m){
   if(awaitingResult(m))return `<p class="hint">${liveScore(m)&&!liveScore(m).final?'In play. The score updates about once a minute.':'Awaiting a confirmed final score.'}</p>`;
   const bb=trdlabReadFor(m);
   const read=bb?trdlabModelRead(m,bb):(finishedPanel(m)||trdlabNoReadPanel());
-  return `<div class="detailGrid v4Detail modernExpandedView">${typeof liveBoxHTML==='function'?liveBoxHTML(m):''}<div class="expandedDecision"><div class="readCard modelReadCard">${read}</div></div>${matchupTape(m)||matchProfilePanel(m)}</div>`;
+  return `<div class="detailGrid v4Detail modernExpandedView">${typeof liveBoxHTML==='function'?liveBoxHTML(m):''}<div class="expandedDecision"><div class="readCard modelReadCard">${read.replace(/<\/section>$/,()=>gamePickHTML(m)+'</section>')}</div></div>${matchupTape(m)||matchProfilePanel(m)}</div>`;
 }
 /* dedup */
 

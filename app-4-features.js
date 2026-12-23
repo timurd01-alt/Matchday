@@ -112,7 +112,9 @@ window.openMatchModal=function(id){
     alert('Expanded view failed to open. Check the browser console for details.');
   }
 };
-document.addEventListener('keydown',e=>{if(e.key==='Escape')window.closeMatchModal()});
+// A dialog opened over the game window (Share, the age question) has the keys.
+const dialogOverMatch=()=>{const d=document.getElementById('rsAllDialog');return !!d&&!d.hidden};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialogOverMatch())window.closeMatchModal()});
 
 
 /* ===== OFFICIAL PICK / UPSET WATCH SEPARATION — v10 =====
@@ -899,7 +901,7 @@ window.addEventListener('popstate',()=>{
     return false;
   };
   document.addEventListener('keydown',e=>{
-    const modal=e.key==='Tab'&&document.querySelector('#matchModal.show');if(!modal)return;
+    const modal=e.key==='Tab'&&!dialogOverMatch()&&document.querySelector('#matchModal.show');if(!modal)return;
     const stops=[...modal.querySelectorAll('button:not([disabled]),a[href],input,select,textarea,summary,[tabindex="0"]')].filter(x=>x.offsetParent);
     if(!stops.length)return;
     const first=stops[0],last=stops[stops.length-1],on=document.activeElement;
@@ -924,7 +926,7 @@ window.addEventListener('popstate',()=>{
     hero.insertAdjacentHTML('beforeend',`<div class="modalNav">${row(-1,'Previous game','‹ Previous')}${row(1,'Next game','Next ›')}</div>`);
   };
   document.addEventListener('keydown',e=>{
-    if(!document.querySelector('#matchModal.show'))return;
+    if(!document.querySelector('#matchModal.show')||dialogOverMatch())return;
     if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
     if(e.key==='ArrowLeft'){e.preventDefault();window.stepMatchModal(-1)}
     else if(e.key==='ArrowRight'){e.preventDefault();window.stepMatchModal(1)}

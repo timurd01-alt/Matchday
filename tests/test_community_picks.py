@@ -92,6 +92,33 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class PickInTheGameWindowTests(unittest.TestCase):
+    """The forecast box of an open game takes a Pick 'Em pick (1226D)."""
+
+    @classmethod
+    def setUpClass(cls):
+        views = (ROOT / "app-2-views.js").read_text(encoding="utf-8")
+        cls.code = views[views.index("let GAME_PICK_SENDING"):views.index("async function submitDraft(){")]
+
+    def test_it_uses_the_same_checks_as_pick_em(self):
+        for step in ("confirmAge13()", "submitPick(id,side,false,false)", "lockGlobalPick(id,side", "isCommunityPickOpen(m)"):
+            self.assertIn(step, self.code)
+
+    def test_a_pick_the_server_refused_is_put_back(self):
+        self.assertIn("if(before)db.picks[id]=before;else delete db.picks[id]", self.code)
+
+    def test_fan_counts_wait_for_your_own_pick(self):
+        self.assertIn("known=!sending&&pick&&count", self.code)
+        # Reading them wakes the database, so a visitor without a pick never does.
+        self.assertIn("if((btmLoad().picks||{})[m.id])setTimeout(()=>gamePickCounts(m),0);", self.code)
+
+    def test_a_dialog_over_the_window_owns_the_keys(self):
+        panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
+        features = (ROOT / "app-4-features.js").read_text(encoding="utf-8")
+        self.assertNotIn("e.key==='Escape'){closeMatchModal()", panels)
+        self.assertIn("e.key==='Escape'&&!dialogOverMatch()", features)
+
+
 class FullSlateFitsTheLimitsTests(unittest.TestCase):
     """Each pick is its own request, so one submit must fit the limits (1226A)."""
 

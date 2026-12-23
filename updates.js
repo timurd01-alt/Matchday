@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1226D",
+  "tag": "New",
+  "title": "Pick a winner inside the game window",
+  "items": [
+   "Open a game and tap the team you think will win. It is the same pick as in Pick 'Em, saved right away, and you can switch until kickoff.",
+   "Once you have picked, you see how many fans took each side."
+  ]
+ },
+ {
   "date": "Build 1226C",
   "tag": "New",
   "title": "A page for bad links",

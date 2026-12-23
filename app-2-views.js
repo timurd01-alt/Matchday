@@ -169,6 +169,62 @@ function confirmSignIn(provider){
     obs.observe(dlg,{attributes:true,attributeFilter:['hidden']});
   });
 }
+/* Pick a winner inside the game window (1226D): the same pick as Pick 'Em,
+   sent on the tap. The other team can be tapped until kickoff. Fan counts show
+   only once this browser has a pick, so they cannot steer it, and are read only
+   then: a visitor who came to read never wakes the database. */
+let GAME_PICK_SENDING='',GAME_PICK_ERROR='';
+function gamePickMatch(id){return BYID[id]||(DATA.matches||[]).find(x=>String(x.id)===String(id))}
+function gamePickButtons(m){
+  const id=String(m.id),open=isCommunityPickOpen(m),pick=(btmLoad().picks||{})[id]?.pick;
+  if(!open&&!pick)return '';
+  const sending=GAME_PICK_SENDING===id,count=COMM_CONSENSUS[id],known=!sending&&pick&&count&&count[pick]>0;
+  const letters=[teamLetters(m.home.name),teamLetters(m.away.name)],same=letters[0]===letters[1];
+  const btn=(side,name,short)=>{
+    const on=pick===side,n=known?Number(count[side])||0:null,fans=n==null?'':`${n} fan${n===1?'':'s'}`,lead=on?'✓ ':pick?'':'Pick ';
+    const label=`${on?'Your pick: ':'Pick '}${name}${fans?`, ${fans}`:''}`;
+    return `<button type="button" class="gamePickBtn${on?' on':''}" data-side="${side}" aria-pressed="${on}" aria-label="${esc(label)}"${open?'':' disabled'} onclick="pickInGame('${esc(id)}','${side}')"><span class="gamePickFull">${lead}${esc(name)}</span><span class="gamePickShort">${lead}${esc(same?name:short)}</span>${fans?`<small>${fans}</small>`:''}</button>`;
+  };
+  return btn('h',m.home.name,letters[0])+btn('a',m.away.name,letters[1])+`<p class="gamePickNote" role="status">${GAME_PICK_ERROR===id?'Your pick was not saved. Tap a team to try again.':''}</p>`;
+}
+function gamePickHTML(m){
+  if(!m||m.status!=='UPCOMING')return '';
+  const buttons=gamePickButtons(m);if(!buttons)return '';
+  if((btmLoad().picks||{})[m.id])setTimeout(()=>gamePickCounts(m),0);
+  return `<div class="gamePick" data-game="${esc(String(m.id))}" role="group" aria-label="Your pick">${buttons}</div>`;
+}
+function paintGamePick(id){
+  const box=[...document.querySelectorAll('#matchModal.show .gamePick')].find(x=>x.dataset.game===String(id)),m=gamePickMatch(id);if(!box||!m)return;
+  const side=box.contains(document.activeElement)?document.activeElement.dataset.side:'';
+  box.innerHTML=gamePickButtons(m);box.setAttribute('aria-busy',String(GAME_PICK_SENDING===String(id)));
+  if(side)box.querySelector(`[data-side="${side}"]`)?.focus({preventScroll:true});
+}
+async function gamePickCounts(m,fresh=false){
+  const c=await commFetch('consensus',String(m._comp||DATA.comp_key||'').toLowerCase(),fresh);if(!c)return;
+  COMM_CONSENSUS=c.games||{};if(GAME_PICK_SENDING||COMM_SUBMITTING)return;
+  commForgetStalePicks(COMM_CONSENSUS);paintGamePick(m.id);
+}
+async function pickInGame(id,side){
+  id=String(id);const m=gamePickMatch(id);
+  if(!m||GAME_PICK_SENDING||COMM_SUBMITTING||(btmLoad().picks||{})[id]?.pick===side)return;
+  if(!await confirmAge13())return;
+  if(GAME_PICK_SENDING||COMM_SUBMITTING)return;
+  const before=btmLoad().picks?.[id]||null;GAME_PICK_ERROR='';
+  // Kickoff can pass while the window is open: the buttons lock instead.
+  if(!submitPick(id,side,false,false)){paintGamePick(id);return}
+  GAME_PICK_SENDING=id;paintGamePick(id);
+  let ok=false;
+  try{ok=await lockGlobalPick(id,side,btmLoad().picks[id].comp)}catch(e){}finally{GAME_PICK_SENDING=''}
+  if(ok){
+    const d=btmDraft();if(d[id]){delete d[id];btmDraftSave(d)}
+    COMM_FRESH=true;COMM_FETCHED='';if(typeof expireViews==='function')expireViews('community');
+    if(VIEW==='community')renderCommunity(true);
+  }else{
+    const db=btmLoad();db.picks=db.picks||{};if(before)db.picks[id]=before;else delete db.picks[id];btmSave(db);GAME_PICK_ERROR=id;
+  }
+  paintGamePick(id);
+  if(ok)gamePickCounts(m,true);
+}
 async function submitDraft(){
   const d=btmDraft(),ids=Object.keys(d);if(!ids.length||COMM_SUBMITTING)return;
   if(!await confirmAge13())return;
@@ -1184,7 +1240,7 @@ function rsShowDialog(title,nodes,opener){
 }
 function rsCloseAll(){
   const dlg=document.getElementById('rsAllDialog');if(!dlg)return;
-  dlg.hidden=true;document.body.classList.remove('modalOpen');dlg._opener?.focus();
+  dlg.hidden=true;document.body.classList.toggle('modalOpen',!!document.querySelector('.matchModal.show'));dlg._opener?.focus();
 }
 function rsHead(label,aside){
   return `<div class="rsHead"><h2 class="seclbl">${label}</h2>${aside?`<span class="rsAside">${aside}</span>`:''}</div>`;
