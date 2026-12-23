@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZH",
+  "tag": "Improvement",
+  "title": "Livelier streets around the Lounge",
+  "items": [
+   "The Report button in the Lounge chat works again. Before this, tapping it did not send the report.",
+   "Outside every bar, neighbors now walk in groups, stop to chat, walk the dog and cross at the crosswalks. The sidewalks run on past the bar.",
+   "The towns are drawn as sharply as the bars.",
+   "The Big 12 bull and the Big West skateboard are redrawn, the ACC rocking chairs face each other, and tank tops sit properly on the shoulders."
+  ]
+ },
+ {
   "date": "Build 1224ZG",
   "tag": "Improvement",
   "title": "More room on phones, new Your team box",

@@ -448,6 +448,38 @@ console.log(JSON.stringify({bad:L.filter(l=>!cleanLook(l)).length,steady:JSON.st
         self.assertEqual((got["bad"], got["steady"], got["eyes"], got["mouths"]), (0, True, 8, 6))
         self.assertGreater(got["faces"], 290)
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_people_outside_keep_to_the_sidewalk_and_crosswalks(self):
+        # Owner, 2026-12-22: "they just cross the street jaywalking and such".
+        towns = CLIENT[CLIENT.index("const TOWNS={"):CLIENT.index("// A canopy on four posts")]
+        talk = CLIENT[CLIENT.index("const BEAT="):CLIENT.index("function murmur(")]
+        moves = CLIENT[CLIENT.index("const legsOf="):CLIENT.index("function street(g,now)")]
+        script = r"""
+const RW=16,RD=12;let ROOM={name:''},GAME=null;const school=x=>x,mk=(name)=>({name,look:{},path:[]});
+""" + towns + talk + moves + r"""
+const bad=[];let crossings=0,chats=0;
+for(const name of Object.keys(TOWNS)){ROOM={name};const S=newStreet(),[behind,ahead,beside]=TOWNS[name];let now=1000,last=new Map();
+ for(let f=0;f<3000;f++){now+=100;streetMoves(S,.1,now);
+  S.groups.forEach((q,n)=>{if(q.wait===2&&q.talk)chats++;q.in.forEach((_,i)=>{const k=q.k-i*q.gap;if(k<0||k>q.len)return;const a=along(q.R,k),x=a.x,y=a.y;
+   const near=y>=RD&&y<=RD+1.7&&x<=RW+1.7||x>=RW&&x<=RW+1.7&&y<=RD+1.7&&y>-3.2||y>=-3.2&&y<=-1.6,far=ahead==='road'&&y>=RD+5&&y<=RD+6.6||beside==='road'&&x>=RW+5&&x<=RW+6.6;
+   const zx=ahead==='road'&&x>12.6&&x<14.2&&y>RD&&y<RD+6.6,zy=beside==='road'&&y>8.4&&y<10&&x>RW&&x<RW+6.6;if(zx&&y>RD+1.7&&y<RD+5||zy&&x>RW+1.7&&x<RW+5){crossings++;
+    const l=S.lanes.find(l=>l.z&&l.ax===(zx?'x':'y'));if(l&&l.s>.3&&l.p<l.z[1]&&l.p+2.5>l.z[0]&&Math.abs((zx?y-RD:x-RW)-2.5)<.9)bad.push([name,'hit',n])}
+   if(!near&&!far&&!zx&&!zy)bad.push([name,n,+x.toFixed(1),+y.toFixed(1)])})})}}
+const heard=new Set();for(let i=0,S={seed:0,ahead:'road',beside:'park'};i<400;i++)heard.add(smallTalk(S)[0]);
+const lines=[TALK,...Object.values(HERE)].flat(2).concat(Object.values(ALONE).flat());
+console.log(JSON.stringify({unheard:[...TALK,...HERE.road,...HERE.park].filter(c=>!heard.has(c[0])).length,talks:TALK.length,bad:bad.slice(0,5),crossings,chats,long:lines.filter(l=>l.length>60),towns:Object.values(TOWNS).flatMap(t=>t.slice(1)).filter(k=>!HERE[k]&&k!=='road')}))"""
+        out = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", check=True)
+        got = json.loads(out.stdout)
+        self.assertEqual((got["bad"], got["long"], got["towns"]), ([], [], []))
+        self.assertGreater(got["crossings"], 0)
+        self.assertEqual(got["unheard"], 0)  # every conversation gets its turn
+        self.assertGreater(got["talks"], 50)
+        self.assertGreater(got["chats"], 0)
+
+    def test_no_helper_is_defined_twice(self):
+        names = re.findall(r"^(?:async )?function ([\w$]+)", CLIENT, re.M)
+        self.assertEqual(sorted({n for n in names if names.count(n) > 1}), [])
+
     def test_the_restroom_can_be_used(self):
         self.assertIn("if(inWc(p))return toWc();", CLIENT)
         self.assertIn("[d(.8,WC.y+.62),toWc]", CLIENT)
