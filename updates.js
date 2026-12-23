@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZK",
+  "tag": "Improvement",
+  "title": "A clearer Final Summary",
+  "items": [
+   "Finished games now show Matchday's pick, the expected margin and the result side by side, with correct picks in green and misses in red.",
+   "The live forecast header fits on one line, with matching Share and help buttons."
+  ]
+ },
+ {
   "date": "Build 1224ZJ",
   "tag": "Improvement",
   "title": "More games on the screen",

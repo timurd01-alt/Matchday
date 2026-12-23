@@ -5395,3 +5395,24 @@ nav.srOnly:focus-within a{color:var(--text)}
   .matchModal .modernMatchSheet .modalScore .bigScore.isTime{font-size:19px;white-space:normal}
   .matchModal .modernMatchSheet .modalStatus{padding:0;border:0;background:none;white-space:normal}
 }
+/* Final summary: the call, what the ratings expected, what happened. */
+.fsTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fsTile{display:flex;flex-direction:column;gap:5px;min-width:0;padding:14px 16px;border-radius:10px;background:var(--bg2)}
+.fsTile small{color:var(--muted);font-size:var(--fs-sm)}
+.fsTile b{color:var(--text);font:var(--fw-heavy) 25px/1.1 var(--display)}
+.fsTile span{color:var(--text);font-size:var(--fs-sm);line-height:1.35}
+.fsTile.hit{background:color-mix(in srgb,var(--win) 16%,var(--bg2))}.fsTile.hit b{color:var(--win)}
+.fsTile.miss{background:color-mix(in srgb,var(--loss) 15%,var(--bg2))}.fsTile.miss b{color:var(--loss)}
+/* Forecast header: title on the left, two matching round buttons on the right. */
+.h2hPanel .analystTop{flex-flow:row nowrap;align-items:center;gap:8px}
+.h2hPanel .analystTop>.analystTitle{flex:1 1 auto;min-width:0}
+.h2hPanel .analystTitle small{display:block;margin-top:5px;color:var(--muted);font:500 var(--fs-sm)/1.2 var(--sans);letter-spacing:0;text-transform:none}
+.h2hPanel .analystTop .rsShareBtn{min-height:36px;margin:0;padding:0 14px;border-radius:999px}
+.h2hPanel .readHelp summary{width:36px;height:36px}
+@media(max-width:520px){
+  .fsTiles{grid-template-columns:minmax(0,1fr);gap:0;border-radius:10px;overflow:hidden;background:var(--bg2)}
+  .fsTile{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 12px;padding:11px 12px;border-radius:0}
+  .fsTile+.fsTile{border-top:1px solid var(--line)}
+  .fsTile b{grid-area:1/2/3/3;max-width:170px;font-size:20px;text-align:right}
+  .h2hPanel .analystTop>:first-child{flex:1 1 auto}
+}

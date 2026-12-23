@@ -2357,25 +2357,23 @@ function finalSummaryPanel(m){
   const winner=hs>as?'h':as>hs?'a':null;
   const bb=bbLockedPickFor(m);
   const pickSide=bb?(bbNameMatches(bb.selection,home)?'h':bbNameMatches(bb.selection,away)?'a':null):null;
-  const pick=pickSide&&winner?`<p class="hipVerdict">Matchday picked <b>${esc(short(bb.selection))}</b>${Number.isFinite(Number(bb.probability_pct))?` at ${Math.round(Number(bb.probability_pct))}%`:''} — <b class="${pickSide===winner?'fsHit':'fsMiss'}">${pickSide===winner?'correct':'missed'}</b>.</p>`:'';
+  const tile=(cls,label,big,small)=>`<div class="fsTile${cls}"><small>${label}</small><b>${big}</b>${small?`<span>${small}</span>`:''}</div>`;
+  const pick=pickSide&&winner?tile(pickSide===winner?' hit':' miss','Matchday&rsquo;s pick',pickSide===winner?'Correct':'Missed',`${esc(short(bb.selection))}${Number.isFinite(Number(bb.probability_pct))?` at ${Math.round(Number(bb.probability_pct))}%`:''}`):'';
   // One game has one surprise: actual margin minus the margin the two season
   // ratings implied. Stating it per team only mirrors the same number.
   const hr=num(H.r?.rating),ar=num(A.r?.rating);
   let story='';
   if(hr!=null&&ar!=null){
     const exp=hr-ar,act=hs-as,diff=act-exp;
-    const expText=Math.abs(exp)<0.05?'Ratings expected a dead heat':`Ratings expected ${esc(short(exp>0?home:away))} by ${Math.abs(exp).toFixed(1)}`;
-    const actText=act===0?'It finished level':`${esc(short(act>0?home:away))} won by ${Math.abs(act)}`;
-    const beat=Math.abs(diff)<0.05?' — exactly as expected':` — ${esc(short(diff>0?home:away))} played <b>${Math.abs(diff).toFixed(1)} points</b> better than expected`;
-    story=`<p class="hipVerdict">${expText}. ${actText}${beat}.</p>`;
+    const by=(v,d)=>Math.abs(v)<0.05?'Even':`${esc(short(v>0?home:away))} by\u00a0${Math.abs(v).toFixed(d)}`;
+    story=tile('','Expected',by(exp,1),'Season ratings')
+      +tile('','Result',by(act,0),Math.abs(diff)<0.05?'Exactly as expected':`${esc(short(diff>0?home:away))} ${Math.abs(diff).toFixed(1)} better than expected`);
   }
-  // The match window's own header already shows both teams and the score, so
-  // the summary is text only: the pick, what happened against expectation,
-  // and the two season ratings the expectation came from.
-  const f1=v=>v==null?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
-  const ratings=hr!=null&&ar!=null?`<p class="fsNote">Season ratings: ${esc(short(home))} ${f1(hr)} · ${esc(short(away))} ${f1(ar)}. Play-by-play efficiency appears here once the game's plays are processed.</p>`:'';
-  return `<section class="analystPanel hipPanel fsPanel"><div class="analystTop"><div class="analystTitle">Final summary</div><div class="analystBadge">final</div></div>`
-    +pick+story+ratings+`</section>`;
+  // The window's header already shows both teams and the score, and Head to
+  // Head below lists the ratings, so neither is repeated here.
+  const ratings=hr!=null&&ar!=null?'<p class="fsNote">Play-by-play efficiency is not available for this game.</p>':'';
+  return `<section class="analystPanel hipPanel fsPanel"><div class="analystTop"><div class="analystTitle">Final summary</div></div>`
+    +(pick||story?`<div class="fsTiles">${pick}${story}</div>`:'')+ratings+`</section>`;
 }
 /* Every finished game gets the same window, in the same order: the result and
    Matchday's locked pick, what the ratings expected, then how it played. It
@@ -2387,12 +2385,12 @@ function finishedPanel(m){
   if(!summary&&!played)return '';
   const rows=played?played.replace(/^[\s\S]*?<div class="hipHead">/,'<div class="hipHead">').replace(/<\/section>$/,''):'';
   const body=summary
-    ?summary.replace(/<p class="fsNote">[\s\S]*?<\/p>/,m=>played?m.replace(/ Play-by-play efficiency appears here once the game's plays are processed\./,''):m.replace(/ Play-by-play efficiency appears here once the game's plays are processed\./,' Play-by-play efficiency is not available for this game.')).replace(/<\/section>$/,'')
-    :`<section class="analystPanel hipPanel fsPanel"><div class="analystTop"><div class="analystTitle">Final summary</div><div class="analystBadge">final</div></div>`;
+    ?(played?summary.replace(/<p class="fsNote">[\s\S]*?<\/p>/,''):summary).replace(/<\/section>$/,'')
+    :`<section class="analystPanel hipPanel fsPanel"><div class="analystTop"><div class="analystTitle">Final summary</div></div>`;
   // Games against FCS (football) or non-Division I (basketball) opponents carry
   // no rating, pick or play-by-play; say so
   // rather than leave an empty box.
-  const empty=!rows&&!/hipVerdict|fsNote/.test(body)
+  const empty=!rows&&!/hipVerdict|fsNote|fsTile/.test(body)
     ?`<p class="hipVerdict">Final: ${esc(m.home?.name||'Home')} ${Number(m.score?.home)}, ${esc(m.away?.name||'Away')} ${Number(m.score?.away)}. Games against ${String(m._comp||DATA.comp_key||'').toUpperCase()==='NCAAM'?'non-Division I':'FCS'} opponents are not graded, so there is no locked pick or play-by-play for this one.</p>`:'';
   // Basketball has a box score, not play-by-play, so its waiting line says so.
   const said=String(m._comp||DATA.comp_key||'').toUpperCase()==='NCAAM'?body.replace('Play-by-play efficiency is not available for this game.','Game stats are not available for this game yet.'):body;
@@ -2469,7 +2467,7 @@ function trdlabModelRead(m,p){
   // The market's book count lives in the help text with the rest of the basis.
   const x=m.markets?.['1x2']||{};
   const books=hm!=null&&num(x.books)?` It is the consensus of ${num(x.books)} books.`:'';
-  return `<section class="analystPanel h2hPanel"><div class="analystTop"><div class="analystTitle">Live forecast · not locked yet</div>`
+  return `<section class="analystPanel h2hPanel"><div class="analystTop"><div class="analystTitle">Live forecast<small>Not locked yet</small></div>`
     +`${hp!=null&&ap!=null&&typeof rsShareBtn==='function'?rsShareBtn('game',{match:m.id}):''}<details class="readHelp"><summary aria-label="About this forecast">?</summary><p>${esc(engine)}${when?` · ${esc(when)}`:''}${p.model_version?` · ${esc(p.model_version)}`:''}. ${esc(p.integrity_note||'This read may change before kickoff and is not a locked, graded pick.')}${hm!=null?` Market is the sportsbook price with its margin removed, read as a win chance.${books}`:''}</p></details></div>`
     +`<div class="h2h" role="table" aria-label="Head to head: win chance, projected score and market">${rows}</div>`
     +`</section>`;
