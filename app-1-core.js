@@ -3071,7 +3071,7 @@ async function signOut(){
   // board no longer knows them by.
   try{localStorage.removeItem('matchday.handle');localStorage.removeItem('matchday.handleAssigned')}catch(e){}
   // The local record stays put; only the server identity is released.
-  try{renderCommunity()}catch(e){}
+  accountChanged('You are signed out.');
 }
 // Deletion is irreversible and takes the graded picks with it, so it asks in
 // those words rather than the usual "are you sure?" -- the cost of the action
@@ -3080,7 +3080,7 @@ async function deleteAccount(){
   const warning='Delete your account?\n\nThis removes your profile, picture, badges, picks, bracket, Talk takes and Lounge look. It cannot be undone.\n\nSigning out instead keeps all of it.';
   if(!confirm(warning))return;
   const d=await lbPost('delete-account',{});
-  if(!d||!d.ok){ACCOUNT_ERROR='Could not delete the account — please try again.';try{renderCommunity()}catch(e){};return;}
+  if(!d||!d.ok){ACCOUNT_ERROR='Could not delete the account — please try again.';if(VIEW==='profile'&&typeof renderProfile==='function')renderProfile(true);return;}
   setAuthToken('');ACCOUNT={signedIn:false,handle:'',canReshuffle:false};SIGNIN_CLAIMED=0;ACCOUNT_ERROR='';
   if(typeof forgetProfileIdentity==='function')forgetProfileIdentity();
   // Local picks are this browser's own copy and were never the server's to
@@ -3088,7 +3088,13 @@ async function deleteAccount(){
   try{localStorage.removeItem('matchday.handle');localStorage.removeItem('matchday.handleAssigned');
     localStorage.removeItem('matchday.btm');localStorage.removeItem('matchday.device')}catch(e){}
   ACCOUNT_DELETED=true;
+  accountChanged('Your account was deleted. You are playing as a guest again.');
+}
+// The page on screen follows a sign-out or a deletion: an open profile of
+// your own closes its editor and becomes the guest's.
+function accountChanged(message){
   try{renderCommunity()}catch(e){}
+  if(VIEW==='profile'&&typeof profileSignedOut==='function')profileSignedOut(message);
 }
 let ACCOUNT_ERROR='';
 let ACCOUNT_DELETED=false;
@@ -3173,7 +3179,7 @@ function renderAccountMenu(){
     :AUTH_PROVIDERS.length
       ?`<p class="acctState"><b>${esc(name||'Guest')}</b><small>Guest · sign in to keep your profile and picks on any device</small></p><div class="acctBtns">${AUTH_PROVIDERS.map(p=>`<button type="button" class="btmbtn" onclick="signIn(${q(p)})">Continue with ${esc(label[p]||p)}</button>`).join('')}</div>`
       :`<p class="acctState"><b>${esc(name||'Guest')}</b><small>Guest · your teams and picks are saved in this browser</small></p>`;
-  const err=SIGNIN_ERROR?`<p class="acctErr">${esc(SIGNIN_ERROR)}</p>`:'';
+  const err=SIGNIN_ERROR?`<p class="acctErr">${esc(SIGNIN_ERROR)}</p>`:ACCOUNT_DELETED&&!ACCOUNT.signedIn?'<p class="acctMuted" role="status">Your account was deleted.</p>':'';
   panel.innerHTML=`<div class="acctHead"><span>You</span><button type="button" class="alertCenterClose" onclick="toggleAccountMenu(false)" aria-label="Close your account">&times;</button></div>`
     +`<div class="acctBody"><section class="acctSec">${who}${err}</section>`
     +`<section class="acctSec"><button type="button" class="acctLink" onclick="acctGo(()=>openMyProfile())"><b>Your profile <span class="betaTag" title="Accounts are in beta testing">Beta</span></b><small>Name, avatar, badges and showcases</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>setView('players'))"><b>Players</b><small>Every Matchday player</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>openRecovery())"><b>Recovery code</b><small>Save your profile, or restore it here</small><span aria-hidden="true">→</span></button></section>`

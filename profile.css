@@ -869,7 +869,11 @@ button.profBadge{font:inherit;cursor:pointer}
 /* Private profile (1218B): the switch sits just above the save bar. */
 .profEditBar{align-items:center}
 .profPrivacy{padding:12px 16px;font-size:var(--fs-md);color:var(--faint);line-height:1.35}
-.profPrivacy b{color:var(--text);margin-right:6px}
+.profPrivacy b,.profAccount b{color:var(--text);margin-right:6px}
+.profAccount{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line);font-size:var(--fs-md);color:var(--faint);line-height:1.35}
+.profAccount .profErr{flex:1 1 100%;margin:0}
+.profBtn.danger{color:var(--loss);border-color:rgba(255,93,108,.35)}
+.profBtn.danger:hover,.profBtn.danger:focus-visible{border-color:var(--loss);background:rgba(255,93,108,.1)}
 .profPrivTag{display:inline-block;margin:0 0 8px 8px;padding:3px 8px;border:1px solid var(--line);border-radius:4px;color:var(--text);font:var(--fw-bold) var(--fs-sm)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;vertical-align:top}
 .profPrivate .profCard{grid-template-columns:auto minmax(0,1fr)}
 .profPrivate .profBio{color:var(--faint)}

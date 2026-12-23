@@ -203,6 +203,11 @@ function forgetProfileIdentity(){
   PROFILE_ME=null;if(!PROFILE_PID)PROFILE_SHOWN=null;
   try{localStorage.removeItem('matchday.pid');localStorage.removeItem('matchday.chosenName')}catch(e){}
 }
+function profileSignedOut(message){
+  if(PROFILE_PID)return;
+  PROFILE_EDIT=null;PROFILE_SHEET='';PROFILE_SHEET_WAS=null;PROFILE_PIC_ADJUST=null;PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';
+  PROFILE_RECOVERY=null;PROFILE_REVIEW=null;PROFILE_FLASH=message;renderProfile();
+}
 function setProfileId(pid){
   pid=/^[A-Za-z0-9_-]{10}$/.test(String(pid||''))?String(pid):'';
   if(pid===myProfileId())pid='';
@@ -1113,8 +1118,16 @@ function profileEditorHTML(base){
     </div>
     ${profileBadgePicker(base)}
     ${err.error&&!['name','team','rival','topTeams','potw','bio','cardLine','fanSince','memories'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
-    ${sheet}<label class="profSwitch profPrivacy"><input id="profPrivateOn" type="checkbox"${e.private?' checked':''} onchange="PROFILE_EDIT.private=this.checked"><i aria-hidden="true"></i><span><b>Private profile</b> Other players see only your name and picture, and you're left off Players.</span></label><div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div>
+    ${sheet}<label class="profSwitch profPrivacy"><input id="profPrivateOn" type="checkbox"${e.private?' checked':''} onchange="PROFILE_EDIT.private=this.checked"><i aria-hidden="true"></i><span><b>Private profile</b> Other players see only your name and picture, and you're left off Players.</span></label>${profileAccountHTML()}<div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div>
   </section>`;
+}
+
+// Sign out and Delete account, at the end of Edit profile (owner, 2026-12-22).
+function profileAccountHTML(){
+  if(!ACCOUNT.signedIn)return '';
+  return `<section class="profAccount" aria-label="Account"><span><b>Account</b> Signed in. Your profile and picks are saved to it.</span>
+    <div class="profBtns"><button type="button" class="profBtn ghost" onclick="signOut()">Sign out</button><button type="button" class="profBtn ghost danger" onclick="deleteAccount()">Delete account</button></div>
+    ${ACCOUNT_ERROR?`<p class="profErr" role="alert">${esc(ACCOUNT_ERROR)}</p>`:''}</section>`;
 }
 
 // ---- Description and picture (Build 1216J) -----------------------------------

@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224L",
+  "tag": "Fix",
+  "title": "Account buttons moved to your profile",
+  "items": [
+   "Sign out and Delete account are now in Edit profile, and no longer under the Pick 'Em leaderboard. They are still in the menu under the person icon."
+  ]
+ },
+ {
   "date": "Build 1224J",
   "tag": "Improved",
   "title": "More numbers on player cards",
