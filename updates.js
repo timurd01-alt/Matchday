@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1226E",
+  "tag": "Design",
+  "title": "Team colors fade in softly",
+  "items": [
+   "Games, Home's featured games, the Your team box and the Teams list now fade each team's color in from its edge, like the top of an open game."
+  ]
+ },
+ {
   "date": "Build 1226D",
   "tag": "New",
   "title": "Pick a winner inside the game window",
