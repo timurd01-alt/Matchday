@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224U",
+  "tag": "Improved",
+  "title": "Home matches the new poster look",
+  "items": [
+   "The projected No. 1 seeds panel now shows four slanted columns in team colors with big team letters.",
+   "The small tabs under the poster and the team badges further down Home use slanted color tiles instead of circles."
+  ]
+ },
+ {
   "date": "Build 1224T",
   "tag": "Improved",
   "title": "Three fresh games in Featured this week",

@@ -45,8 +45,8 @@ class MobileStartupTests(unittest.TestCase):
     def test_spotlight_spacing_is_one_step(self):
         css = (ROOT / "styles.css").read_text(encoding="utf-8")
         spot = css[css.index("/* Spotlight (1211C)"):]
-        # The same gap either side of "vs", and the same gap between cards.
-        self.assertIn("#view-home .spotPair{display:inline-flex;align-items:center;gap:var(--spot-pair)", spot)
+        # Two equal halves in every team split, and the same gap between cards.
+        self.assertIn("#view-home .spotSplit{align-self:stretch;height:104px;display:grid;grid-template-columns:1fr 1fr", spot)
         self.assertIn("#view-home .spotThumbs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--spot-gap)}", spot)
         self.assertIn("#view-home .spotRest{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))", spot)
         self.assertNotIn("margin-left:-", spot)

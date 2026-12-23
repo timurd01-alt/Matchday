@@ -4331,7 +4331,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
    gap either side of "vs" is the same. Display type for titles, mono for
    kickers and small labels, sans for reading text; lime is the interface,
    green is the model's percentage. */
-#view-home{--spot-gap:16px;--spot-pair:12px}
+#view-home{--spot-gap:16px}
 #view-home .spot{margin:0 0 28px;display:grid;gap:var(--spot-gap)}
 #view-home .spotHero{position:relative;min-height:440px;border-radius:14px;overflow:hidden;border:1px solid #1d2632;background:#080d14}
 #view-home .spotHero::before{content:"";position:absolute;inset:0;background:url(assets/welcome/college-athletes-illustrated.webp) center 18%/cover no-repeat;opacity:.9}
@@ -4350,17 +4350,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .spotPanel{justify-self:end;width:100%;max-width:580px;background:rgba(12,17,24,.88);border:1px solid #3c4a24;border-radius:14px;padding:20px;display:grid;gap:var(--spot-gap)}
 #view-home .spotPanelHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--signal)}
 #view-home .spotPanelHead small{font:inherit;color:var(--muted)}
-#view-home .spotSeeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-#view-home .spotSeed{background:#121821;border:1px solid #222c3a;border-radius:10px;padding:16px 8px 14px;display:grid;justify-items:center;gap:8px;text-align:center}
-#view-home .spotSeed b{font:var(--fw-bold) var(--fs-xl)/1 var(--display);text-transform:uppercase;color:#fff}
-#view-home .spotSeed small{font:var(--fw-bold) var(--fs-3xs)/1.2 var(--mono);letter-spacing:.06em;color:var(--muted)}
-#view-home .spotSeed.champ{border-color:var(--signal);box-shadow:inset 0 0 0 1px var(--signal)}
-#view-home .spotSeed.champ small{color:var(--signal)}
-#view-home .spotRest{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;justify-items:center}
-#view-home .spotLogo{display:block;object-fit:contain;flex:0 0 auto}
-#view-home .spotMono{display:grid;place-items:center;border-radius:50%;background:#172030;color:#c9d2dc;font:var(--fw-bold) var(--fs-xs)/1 var(--mono)}
-#view-home .spotPair{display:inline-flex;align-items:center;gap:var(--spot-pair);flex:0 0 auto}
-#view-home .spotPair i{font:var(--fw-bold) var(--fs-3xs)/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#7b8798}
 #view-home .spotThumbs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--spot-gap)}
 #view-home .spotThumb{min-height:68px;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;background:#0c1118;border:1px solid #222c3a;border-radius:10px;color:#e7edf4;cursor:pointer;touch-action:manipulation}
 #view-home .spotThumb[aria-selected="true"]{border-color:var(--signal);background:#16201a}
@@ -4375,7 +4364,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   #view-home .spotThumbs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
-  #view-home{--spot-gap:12px;--spot-pair:8px}
+  #view-home{--spot-gap:12px}
   #view-home .spotHero,#view-home .spotSlide,#view-home .spotWaiting .spotHero{min-height:0}
   #view-home .spotWaiting .spotHero{min-height:520px}
   #view-home .spotSlide{padding:24px 18px;gap:20px}
@@ -4383,16 +4372,8 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   #view-home .spotLead{font-size:var(--fs-lg);margin-bottom:18px}
   #view-home .spotActions .spotBtn{flex:1 1 auto;justify-content:center}
   #view-home .spotPanel{padding:14px}
-  #view-home .spotSeeds{gap:8px}
-  #view-home .spotSeed{padding:12px 4px 10px}
-  #view-home .spotSeed .spotLogo{width:40px;height:40px}
-  #view-home .spotSeed b{font-size:var(--fs-base)}
-  #view-home .spotSeed small{font-size:var(--fs-3xs)}
-  #view-home .spotRest{gap:6px}
-  #view-home .spotRest .spotLogo{width:28px;height:28px}
   #view-home .spotThumbs{grid-template-columns:1fr 1fr}
   #view-home .spotThumb{padding:12px;gap:10px}
-  #view-home .spotThumb .spotPair{display:none}
   #view-home .spotThumb b,#view-home .spotThumb small{white-space:normal}
 }
 
@@ -4407,9 +4388,32 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .spotCard:hover,#view-home .spotRec:hover,#view-home .spotThumb:hover{border-color:#3c4a24}
 #view-home .spotCard:focus-visible,#view-home .spotRec:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 #view-home .spotFeatGrid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--spot-gap,16px)}
+/* No. 1 seeds and the playoff field: slanted columns in team colours, as large
+   as the game poster beside them. Calm on purpose: no lightning here. */
+#view-home .spotPanel.spotSeedPanel{container-type:inline-size;max-width:690px;padding:0;gap:0;overflow:hidden;border-color:#222c3a}
+#view-home .spotSeedPanel .spotPanelHead{padding:18px 22px 16px;letter-spacing:0}
+#view-home .spotSeedPanel .spotPanelHead span{font:var(--fw-heavy) var(--fs-4xl)/1 var(--display);letter-spacing:.02em;color:#fff}
+#view-home .spotSeedPanel .spotPanelHead small{font:var(--fw-semibold) var(--fs-sm)/1 var(--mono);text-transform:none}
+#view-home .spotSeeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden}
+#view-home .spotSeed{position:relative;isolation:isolate;height:min(310px,62cqi);padding:0 4px 5cqi;display:grid;grid-template-rows:1fr 2.6em auto;font-size:clamp(12px,3.4cqi,24px);justify-items:center;align-items:center;text-align:center}
+#view-home .spotSeed::before{content:"";position:absolute;z-index:-1;inset:0 3px;transform:skewX(-7.4deg);background:linear-gradient(transparent 35%,rgba(12,17,24,.7)),color-mix(in srgb,var(--a) 80%,#0c1118)}
+#view-home .spotSeed:first-child::before{left:-60px}
+#view-home .spotSeed:last-child::before{right:-60px}
+#view-home .spotSeed>i{font:var(--fw-heavy) min(66px,9.6cqi)/1 var(--display);font-style:normal;color:#fff}
+#view-home .spotSeed b{align-self:start;padding-right:10%;font:var(--fw-heavy) 1em/1.08 var(--display);text-transform:uppercase;text-wrap:balance;color:#fff}
+#view-home .spotSeed small{padding-right:14%;font:var(--fw-bold) clamp(11px,2cqi,14px)/1.2 var(--mono);color:rgba(255,255,255,.82)}
+#view-home .spotSeed.champ small{color:var(--signal)}
+#view-home .spotField .spotSeed{height:min(210px,50cqi);padding-bottom:3cqi}
+#view-home .spotRest{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;padding:0 18px 18px}
+#view-home .spotRest span{display:grid;place-items:center;height:38px;border-radius:4px;clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);background:color-mix(in srgb,var(--a) 80%,#0c1118);font:var(--fw-heavy) min(20px,3.4cqi)/1 var(--display);color:#fff}
+@media(max-width:960px){#view-home .spotPanel.spotSeedPanel{max-width:none}}
+@media(max-width:700px){#view-home .spotSeedPanel .spotPanelHead{padding:14px}#view-home .spotSeedPanel .spotPanelHead span{font-size:var(--fs-2xl)}#view-home .spotSeedPanel .spotPanelHead small{font-size:var(--fs-xs)}#view-home .spotSeed{height:180px;grid-template-rows:1fr 3.3em auto;padding:0 2px 12px}#view-home .spotField .spotSeed{height:150px}#view-home .spotRest{gap:3px;padding:0 10px 12px}#view-home .spotRest span{height:30px}}
 #view-home .spotCard{container-type:inline-size;display:flex;flex-direction:column;padding:0;overflow:hidden;background:#0c1118;border:1px solid #222c3a;border-radius:14px;color:#e7edf4;text-align:left;cursor:pointer}
 #view-home .spotSplit{align-self:stretch;height:104px;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;background:linear-gradient(104deg,color-mix(in srgb,var(--a) 58%,#0c1118) calc(50% - 3px),#0c1118 calc(50% - 3px) calc(50% + 3px),color-mix(in srgb,var(--b) 58%,#0c1118) calc(50% + 3px))}
 #view-home .spotSplit i{font:var(--fw-heavy) min(62px,14cqi)/1 var(--display);font-style:normal;color:#f3f6fa}
+#view-home .spotThumb .spotSplit{flex:0 0 96px;width:96px;height:38px;align-self:center;border-radius:7px;background:linear-gradient(104deg,color-mix(in srgb,var(--a) 72%,#0c1118) calc(50% - 1.5px),#0c1118 calc(50% - 1.5px) calc(50% + 1.5px),color-mix(in srgb,var(--b) 72%,#0c1118) calc(50% + 1.5px))}
+#view-home .spotThumb .spotSplit i{font-size:19px}
+@media(max-width:700px){#view-home .spotThumb .spotSplit{display:none}}
 #view-home .spotCardBody{align-self:stretch;flex:1;display:flex;align-items:center;gap:14px;padding:16px 18px 18px}
 #view-home .spotCardText b{font:var(--fw-bold) var(--fs-lg)/1.25 var(--sans)}
 #view-home .spotCardText{display:grid;gap:5px;min-width:0}
@@ -4450,25 +4454,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 @media(max-width:1300px){.spotClash .spotClashSub{font-size:18px}}
 @media(max-width:700px){#view-home .spotFeatGrid{grid-template-columns:1fr}#view-home .spotSplit{height:84px}.spotClash .spotClashSub{font-size:25px;transform:translateY(5px)}}
 @media(min-width:701px) and (max-width:960px){#view-home .spotPanel.spotClash{max-width:none}}
-/* No. 1 seeds panel: as large as the game slides' panel beside it (owner,
-   2026-12-22: "looks too small"). Phones keep their own sizes above. */
-@media(min-width:701px){
-  #view-home .spotPanel:has(.spotSeeds){max-width:690px;padding:26px;gap:20px}
-  #view-home .spotPanel:has(.spotSeeds) .spotPanelHead{font-size:var(--fs-base)}
-  #view-home .spotSeeds{gap:14px}
-  #view-home .spotSeed{grid-template-rows:auto 1fr auto;align-items:center;gap:14px;padding:24px 8px 20px}
-  #view-home .spotSeed .spotLogo{width:clamp(72px,5.8vw,100px)!important;height:clamp(72px,5.8vw,100px)!important}
-  #view-home .spotSeed b{font-size:clamp(1.15rem,1.4vw,1.5rem);line-height:1.05}
-  #view-home .spotSeed small{font-size:var(--fs-sm);letter-spacing:0}
-}
-@media(min-width:961px) and (max-width:1180px){
-  #view-home .spotPanel:has(.spotSeeds){padding:18px}
-  #view-home .spotSeeds{gap:10px}
-  #view-home .spotSeed{padding:18px 4px 16px}
-  #view-home .spotSeed .spotLogo{width:68px!important;height:68px!important}
-  #view-home .spotSeed small{font-size:var(--fs-3xs)}
-}
-@media(min-width:701px) and (max-width:960px){#view-home .spotPanel:has(.spotSeeds){max-width:none}}
 @media(min-width:701px) and (max-width:960px){
   #view-home .spotSlide{grid-template-columns:1fr;padding:32px 0 90px}
   #view-home .spotTitle{font-size:var(--fs-6xl)}
@@ -4751,10 +4736,6 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 .teamMark.l4 .teamMonogramText{font-size:33cqmin}
 .teamMark.tc{background:var(--tm-bg)!important;border-color:transparent!important;box-shadow:inset 0 0 0 1.5px var(--tm-ring,rgba(255,255,255,.22))!important}
 .teamMark.tc .teamMonogramText{color:var(--tm-fg)!important}
-#view-home .spotMono{container-type:size}
-#view-home .spotMono>span{font-size:42cqmin;line-height:1;letter-spacing:0;text-box:trim-both cap alphabetic}
-#view-home .spotMono[data-n="4"]>span{font-size:33cqmin}
-#view-home .spotMono.tc{background:var(--tm-bg);color:var(--tm-fg);box-shadow:inset 0 0 0 3px var(--tm-ring,rgba(255,255,255,.22))}
 .rsZDisc{cursor:pointer;stroke:rgba(255,255,255,.28);stroke-width:1}
 .rsZDiscTxt{font-family:var(--mono);font-weight:700;pointer-events:none}
 /* The game-of-the-week pair shrinks to its column: at 130px fixed it spilled
@@ -5137,3 +5118,9 @@ nav.srOnly:focus-within a{color:var(--text)}
 .ipTeam strong{flex:1;min-width:0;font-size:var(--fs-lg);font-weight:var(--fw-bold);line-height:1.25}
 .ipTeam b{font:var(--fw-bold) var(--fs-4xl)/1 var(--display);font-variant-numeric:tabular-nums}
 .ipTeam.ipLost strong,.ipTeam.ipLost b{color:var(--muted);font-weight:var(--fw-semibold)}
+/* Home's team badges are slanted colour tiles, not circles (owner, 2026-12-22). */
+#view-home .teamMark.teamMark.teamMark{width:46px;height:28px;flex:0 0 46px;border:0!important;border-radius:4px!important;clip-path:polygon(13% 0,100% 0,87% 100%,0 100%);box-shadow:none!important}
+#view-home .teamMark.teamMark.tc{background:color-mix(in srgb,var(--tm-bg) 85%,#0c1118)!important}
+#view-home .teamMark.teamMark .teamMonogramText{font:var(--fw-heavy) 17px/1 var(--display);color:#fff!important}
+#view-home .homeStakesGrid>button.homeStakesGame:only-of-type>ul>li .teamMark.teamMark{width:78px;height:46px;flex:0 0 78px}
+#view-home .homeStakesGrid>button.homeStakesGame:only-of-type>ul>li .teamMark.teamMark .teamMonogramText{font-size:28px}

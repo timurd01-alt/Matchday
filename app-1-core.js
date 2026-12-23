@@ -1271,12 +1271,11 @@ function spotWhen(iso){
   return d.toLocaleString('en-US',{timeZone:SPOT_TZ,weekday:'short',hour:'numeric',minute:'2-digit'})+' ET';
 }
 function spotDay(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('en-US',{timeZone:SPOT_TZ,month:'short',day:'numeric'})}
-function spotLogo(t,size){
-  if(!t)return '';
-  return t.logo?`<img class="spotLogo" src="team-logos/${esc(t.logo)}" alt="" width="${size}" height="${size}" loading="lazy">`
-    :`<span class="spotLogo spotMono${teamColors(t.name||t.short)?' tc':''}" data-n="${(teamColors(t.name||t.short)?.abbr||'').length>3?4:3}" style="width:${size}px;height:${size}px;${(teamColorStyle(t.name||t.short).match(/style="([^"]*)"/)||['',''])[1]}" aria-hidden="true"><span>${esc(teamColors(t.name||t.short)?.abbr||(t.short||'').slice(0,2).toUpperCase())}</span></span>`;
-}
-function spotPair(a,b,size,vs=true){return `<span class="spotPair">${spotLogo(a,size)}${vs?'<i>vs</i>':''}${spotLogo(b,size)}</span>`}
+// Team colours and letters stand in for round badges on Home (owner, 2026-12-22):
+// a slanted two-team split, and slanted columns for the No. 1 seeds.
+function spotColour(t){return (teamColors(t.name||t.short)||{bg:'#2f3b4c'}).bg}
+function spotSplit(a,b){return `<span class="spotSplit" style="--a:${spotColour(a)};--b:${spotColour(b)}" aria-hidden="true"><i>${esc(teamLetters(a.name||a.short))}</i><i>${esc(teamLetters(b.name||b.short))}</i></span>`}
+function spotColumns(teams,note,extra=()=>''){return `<div class="spotSeeds">${teams.map(t=>`<div class="spotSeed${extra(t)}" style="--a:${spotColour(t)}"><i aria-hidden="true">${esc(teamLetters(t.name||t.short))}</i><b>${esc(t.short)}</b><small>${esc(note(t))}</small></div>`).join('')}</div>`}
 function spotName(t){return `${t.rank?`<span class="spotRank">#${esc(t.rank)}</span> `:''}${esc(t.short)}`}
 // A neutral-site game has no host, so it reads "vs".
 function spotAt(g){return g.neutral===true?'vs':'at'}
@@ -1328,8 +1327,8 @@ function spotGameSlide(g,kicker){
     kicker:`${kicker} · ${spotWhen(g.kickoff)}`,title,lead,
     actions:[['Open the game','matches']],game:g,
     panel:g.market_pct!=null?spotClashHTML(first,second,'vs',g.pick,g.model_pct):spotClashHTML(g.away,g.home,spotAt(g),g.pick,g.model_pct),
-    thumb:g.market_pct!=null?{art:spotPair(first,second,32),title:`${esc(first.short)} vs ${esc(second.short)}`,sub:spotWhen(g.kickoff)}
-      :{art:spotPair(g.away,g.home,32),title:`${spotName(g.away)} ${spotAt(g)} ${spotName(g.home)}`,sub:spotWhen(g.kickoff)}};
+    thumb:g.market_pct!=null?{art:spotSplit(first,second),title:`${esc(first.short)} vs ${esc(second.short)}`,sub:spotWhen(g.kickoff)}
+      :{art:spotSplit(g.away,g.home),title:`${spotName(g.away)} ${spotAt(g)} ${spotName(g.home)}`,sub:spotWhen(g.kickoff)}};
 }
 function spotlightSlides(f){
   const out=[];if(!f)return out;
@@ -1340,10 +1339,10 @@ function spotlightSlides(f){
       title:`${word} teams.<br><em>One bracket.</em>`,
       lead:`Pick every round of the College Football Playoff, then see how your bracket does against the model's, which is frozen in public.`,
       actions:[['Fill your bracket','bracket'],['CFP rankings','groups']],
-      panel:`<div class="spotPanel spotField"><div class="spotPanelHead"><span>The field</span><small>Byes · seeds 1–4</small></div>
-        <div class="spotSeeds">${top.map(t=>`<div class="spotSeed${t.short===cfp.model_champion?' champ':''}">${spotLogo(t,56)}<b>${esc(t.short)}</b><small>${t.short===cfp.model_champion?`Model's pick`:`${t.seed} seed`}</small></div>`).join('')}</div>
-        ${rest.length?`<div class="spotPanelHead"><span>First round</span><small>Seeds 5–${n}</small></div><div class="spotRest" style="--n:${rest.length}">${rest.map(t=>`<span title="${esc(t.seed)} ${esc(t.short)}">${spotLogo(t,34)}</span>`).join('')}</div>`:''}</div>`,
-      thumb:{art:spotPair(top[0],top[1],32,false),title:'CFP bracket challenge',sub:`Locks ${spotDay(cfp.lock_at)}`}});
+      panel:`<div class="spotPanel spotField spotSeedPanel"><div class="spotPanelHead"><span>The field</span><small>Byes · seeds 1–4</small></div>
+        ${spotColumns(top,t=>t.short===cfp.model_champion?`Model's pick`:`${t.seed} seed`,t=>t.short===cfp.model_champion?' champ':'')}
+        ${rest.length?`<div class="spotPanelHead"><span>First round</span><small>Seeds 5–${n}</small></div><div class="spotRest" style="--n:${rest.length}">${rest.map(t=>`<span title="${esc(t.seed)} ${esc(t.short)}" style="--a:${spotColour(t)}">${esc(teamLetters(t.name||t.short))}</span>`).join('')}</div>`:''}</div>`,
+      thumb:{art:spotSplit(top[0],top[1]),title:'CFP bracket challenge',sub:`Locks ${spotDay(cfp.lock_at)}`}});
   }
   if(f.game_of_the_week)out.push(spotGameSlide(f.game_of_the_week,'Game of the week'));
   const feat=(f.featured||[])[0];
@@ -1354,9 +1353,9 @@ function spotlightSlides(f){
       title:`The field of ${esc(bk.field_size||68)},<br><em>projected.</em>`,
       lead:`Every seed line for March, rebuilt from the model as results come in.`,
       actions:[['See the bracket','bracket']],
-      panel:`<div class="spotPanel"><div class="spotPanelHead"><span>Projected No. 1 seeds</span><small>Men's basketball</small></div>
-        <div class="spotSeeds">${bk.one_seeds.map(t=>`<div class="spotSeed">${spotLogo(t,56)}<b>${esc(t.short)}</b><small>${t.region?`${esc(t.region)} region`:'No. 1 seed'}</small></div>`).join('')}</div></div>`,
-      thumb:{art:spotPair(bk.one_seeds[0],bk.one_seeds[1],32,false),title:'Bracketology',sub:'Projected No. 1 seeds'}});
+      panel:`<div class="spotPanel spotSeedPanel"><div class="spotPanelHead"><span>Projected No. 1 seeds</span><small>Men's basketball</small></div>
+        ${spotColumns(bk.one_seeds,t=>t.region||'No. 1 seed')}</div>`,
+      thumb:{art:spotSplit(bk.one_seeds[0],bk.one_seeds[1]),title:'Bracketology',sub:'Projected No. 1 seeds'}});
   }
   return out.slice(0,4);
 }
@@ -1421,8 +1420,7 @@ function spotlightFeaturedHTML(f){
   const games=(f.featured||[]).filter(g=>g&&g.sport===sport&&!shown.some(x=>x&&x.kickoff===g.kickoff&&x.home.short===g.home.short)).slice(0,3);
   if(!games.length)return '';
   const rec=(f.record||{})[sport];
-  const colour=t=>(teamColors(t.name||t.short)||{bg:'#2f3b4c'}).bg;
-  const card=g=>`<button type="button" class="spotCard" ${spotGameAttrs(g)} onclick="spotlightOpenGame(this.dataset)"><span class="spotSplit" style="--a:${colour(g.away)};--b:${colour(g.home)}" aria-hidden="true"><i>${esc(teamLetters(g.away.name||g.away.short))}</i><i>${esc(teamLetters(g.home.name||g.home.short))}</i></span>
+  const card=g=>`<button type="button" class="spotCard" ${spotGameAttrs(g)} onclick="spotlightOpenGame(this.dataset)">${spotSplit(g.away,g.home)}
     <span class="spotCardBody"><span class="spotCardText"><b>${spotName(g.away)} ${spotAt(g)} ${spotName(g.home)}</b><small>${esc(spotWhen(g.kickoff))} · ${esc(g.pick)}</small></span><span class="spotCardPct">${spotPct(g.model_pct)}</span></span></button>`;
   const recHTML=rec&&games.length<3?`<button type="button" class="spotRec" onclick="setView('score')"><b>${esc(rec.wins)}–${esc(rec.losses)}</b><span>${sport==='ncaam'?'Basketball':'Football'} model's graded record<br>${esc(rec.hit_rate_pct)}% of ${esc(rec.picks)} locked picks</span></button>`:'';
   return `<section class="spotFeat" aria-labelledby="spotFeatTitle"><div class="spotFeatHead"><h2 id="spotFeatTitle">Featured this week</h2><small>Model reads · lock an hour before kickoff</small></div>
