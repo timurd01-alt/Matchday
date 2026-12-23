@@ -3030,7 +3030,7 @@ body{font-variant-numeric:tabular-nums}
   
   .rsTall .scAxLbl{font-size:var(--fs-2xs)}
   .rsTall circle.rsActive{r:8}
-  .rsReadout{display:block;min-height:64px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);color:var(--faint);font-size:var(--fs-sm)}
+  .rsReadout.on{display:block;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);color:var(--faint);font-size:var(--fs-sm)}
   .rsReadout.on{color:var(--text)}
   .rsReadout b{display:block;font-weight:var(--fw-bold)}
   .rsReadout>span{display:block;margin-top:2px;color:var(--muted);font-size:var(--fs-xs)}
@@ -4955,28 +4955,30 @@ button.homeYourHero:focus-visible{outline:2px solid var(--signal);outline-offset
 /* Your team, layout A (1217G, owner's pick 2026-12-17): scoreboard, three
    numbers, one list. */
 .ysA{display:grid;gap:14px}
-.ysBoard{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px 20px;padding:20px 24px 16px;background:var(--bg2);border-radius:12px}
+.ysBoard{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden;background:var(--bg2);border-radius:12px;color:#fff}
 button.ysBoard{cursor:pointer}button.ysBoard:hover{background:color-mix(in srgb,var(--bg2) 88%,var(--signal))}
 button.ysBoard:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
-.ysIdle{grid-template-columns:minmax(0,1fr) auto}
-.ysSide{display:flex;align-items:center;gap:14px;min-width:0}
-.ysSide.r{justify-content:flex-end;text-align:right}
-.ysSide .teamMark{width:52px;height:52px;flex:none}
-.ysSide>div{display:grid;gap:4px;min-width:0}
-.ysSide b{font:700 var(--fs-3xl)/1.1 var(--display);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ysSide small{font-size:var(--fs-lg);color:#c3ccd7}
-.ysMid{display:grid;justify-items:center;gap:4px;text-align:center}
-.ysMid em{font:700 var(--fs-md)/1 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
-.ysMid strong{font:800 var(--fs-6xl)/1 var(--mono);color:var(--text)}
-.ysMid strong.win{color:var(--win)}
-.ysMid small{font-size:var(--fs-lg);color:#c3ccd7}
-.ysBar{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:#2a3340;overflow:hidden}
-.ysBar b{display:block;height:100%;background:var(--win)}
+.ysTop{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px}
+.ysTop em{font:700 var(--fs-md)/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
+.ysTop>small{font:600 var(--fs-md)/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#c3ccd7}
+.ysTop strong{display:none;font:800 26px/1 var(--display);white-space:nowrap}
+.ysTop strong small{font:600 var(--fs-sm)/1 var(--sans);color:#c3ccd7}
+.ysHalf{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;min-height:128px;padding:14px 34px 14px 20px}
+.ysHalf.r{justify-content:flex-end;padding:14px 20px 14px 34px;text-align:right}
+.ysHalf::before{content:"";position:absolute;z-index:-1;inset:0 -10px 0 0;background:var(--c);clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,0 100%)}
+.ysHalf.r::before{inset:0 0 0 -10px;clip-path:polygon(26px 0,100% 0,100% 100%,0 100%)}
+.ysIdle .ysHalf{grid-column:1/-1}.ysIdle .ysHalf::before{inset:0;clip-path:none}
+.ysName{display:grid;gap:4px;min-width:0}
+.ysName i{font:800 54px/1 var(--display);font-style:normal}
+.ysName b{font:700 var(--fs-xl)/1.15 var(--sans);text-wrap:balance}
+.ysName small{font:600 var(--fs-sm)/1.2 var(--mono);white-space:nowrap}
+.ysChance{display:grid;justify-items:end;gap:4px;font:800 46px/1 var(--display)}
+.ysChance small{font:600 var(--fs-sm)/1 var(--sans)}
 .ysTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .ysTile{display:grid;gap:6px;align-content:start;padding:16px 20px;background:var(--bg2);border-radius:12px}
 .ysTile span,.ysAlsoHead{font:700 var(--fs-md)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
 .ysTile strong{font:700 var(--fs-4xl)/1.1 var(--mono);color:var(--text)}
-.ysTile .homeYourForm{display:flex;gap:6px}.ysTile .homeYourForm i{flex:none;width:30px;height:30px;font-size:var(--fs-md)}
+.ysTile .homeYourForm{display:flex;gap:6px}.ysTile .homeYourForm i{flex:1 1 30px;width:auto;height:36px;font-size:var(--fs-lg)}
 .ysTile small{font-size:var(--fs-lg);color:#c3ccd7}
 .ysTile small .up{color:var(--win)}.ysTile small .down{color:var(--loss)}
 .ysAlso{display:grid;gap:10px;padding:16px 20px 6px;background:var(--bg2);border-radius:12px}
@@ -4995,12 +4997,6 @@ button.ysBoard:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .ysPct small{font-size:var(--fs-md);color:#c3ccd7}
 .ysA .homeRooting{margin-top:0}
 @media(max-width:900px){
-  .ysBoard{grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}
-  .ysBoard .ysMid{grid-row:1;justify-items:start;text-align:left}
-  .ysBoard .ysSide.r{justify-content:flex-end;text-align:left;flex-direction:row-reverse}
-  .ysSide .teamMark{width:44px;height:44px}
-  .ysSide b{font-size:var(--fs-2xl)}.ysMid strong{font-size:var(--fs-4xl)}
-  .ysTiles{grid-template-columns:1fr}
   .ysAlso ul{grid-template-columns:1fr}
 }
 
@@ -5236,6 +5232,55 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-groups .officialPollTable :is(th,td):first-child{width:24px}
   #view-groups .officialPollTable :is(th,td).pollMoveCell{width:32px;padding-left:0;padding-right:0}
 }
+/* Phones: no frame around a list of cards or a graph. The box inside a box
+   took width from both sides (owner, 2026-12-22). */
+@media(max-width:640px){
+  #view-groups :is(.pollSection,.tablewrap.officialPoll),#view-standings .tablewrap{padding:0;border:0;border-radius:0;background:none;overflow:visible}
+  :is(#view-groups,#view-standings) :is(.pollSection,.tablewrap)>.groupHead{padding:4px 0 8px;border:0;background:none}
+  #view-groups .powerScroll,#view-standings .confScroll{padding:0}
+  :is(#view-groups .powerTable,#view-standings .collegeConferenceTable,#view-groups .officialPollTable) thead th{background:var(--bg)}
+  #view-standings .collegeConferenceTable tbody td:first-child{background:var(--bg)}
+  #view-groups .officialPollTable tbody td{padding-left:0;padding-right:0}
+  #view-groups .officialPollTable tbody td:first-child{padding-right:4px}
+  /* One left and right edge. The section title above already names the table. */
+  #view-groups :is(.pollSection,.tablewrap.officialPoll)>.groupHead{justify-content:flex-start;padding:0 0 10px;font-size:0;line-height:1}
+  #view-groups :is(.pollSection,.tablewrap.officialPoll)>.groupHead span{margin:0;text-align:left}
+  #view-groups .powerTable .nick{display:none}
+  #view-groups .powerTable .pollTeamInner>span:last-child{font-size:15px;line-height:1.15}
+  #view-groups :is(.powerTable,.officialPollTable) :is(th,td):first-child{width:22px;padding-left:0;padding-right:0;text-align:right}
+  #view-groups .powerTable.hasMove :is(th,td):nth-child(2),#view-groups .officialPollTable :is(th,td).pollMoveCell{width:42px;padding-left:0;padding-right:0;text-align:center}
+  #view-groups .powerTable tbody td{font-size:14px}
+  #view-groups .powerTable.hasMove :is(th,td):nth-child(5),#view-groups .powerTable:not(.hasMove) :is(th,td):nth-child(4){width:58px}
+  #view-groups .powerTable.hasMove :is(th,td):nth-child(9),#view-groups .powerTable:not(.hasMove) :is(th,td):nth-child(8){width:58px;padding-right:12px}
+  #view-groups :is(.powerTable,.officialPollTable) thead th{padding-top:4px;padding-bottom:4px;border-bottom:0}
+  #view-groups .officialPollTable .gteam,#view-standings .collegeConferenceTable tbody .gteam{font-size:15px}
+  /* Standings: the power rating's own spacing. The two records fit whole, so
+     no card is cut off at the edge of the screen. */
+  #view-standings .confScroll{overflow-x:visible}
+  #view-standings .confScroll .collegeConferenceTable{width:100%;min-width:0}
+  #view-standings .confScroll .collegeConferenceTable :is(th,td):not(:first-child,:nth-child(2),:nth-child(4)){display:none}
+  #view-standings .confScroll .collegeConferenceTable :is(th,td):first-child{width:auto;min-width:0;padding-left:34px}
+  #view-standings .collegeConferenceTable tbody .gteam .pos{right:calc(100% + 11px);width:22px}
+  #view-standings .confScroll .collegeConferenceTable :is(th,td):nth-child(2){width:58px;padding:0 4px;text-align:right}
+  #view-standings .confScroll .collegeConferenceTable :is(th,td):nth-child(4){width:74px;padding:0 12px 0 4px;text-align:right}
+  #view-standings .collegeConferenceTable tbody td:nth-child(4){border-right-width:1px;border-radius:0 9px 9px 0}
+  #view-standings .collegeConferenceTable tbody td{font-size:14px}
+  #view-standings .collegeConferenceTable thead th{padding-top:4px;padding-bottom:4px;border-bottom:0}
+  #view-news .rsBlock:not(.rsFeatured){padding-left:0;padding-right:0;border:0;border-radius:0;background:none}
+  #view-groups .pollProvisional{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+}
+/* The place numbers start on the same line as the heading above them, and the
+   Team label starts where the cards do (owner, 2026-12-22). */
+#view-groups :is(.powerTable,.officialPollTable) :is(thead th,tbody td):first-child{padding-left:0;text-align:left}
+#view-standings .collegeConferenceTable tbody .gteam .pos{right:auto;left:-45px;text-align:left}
+#view-standings .collegeConferenceTable thead th:first-child{padding-left:44px;text-align:left}
+#view-groups .powerTable thead th:last-child{padding-right:18px}
+@media(max-width:999px){#view-groups .powerTable thead th:last-child{padding-right:12px}}
+#view-groups .powerTable thead th.isTeam,#view-groups .officialPollTable thead th:last-child{padding-left:0;text-align:left}
+@media(max-width:640px){
+  #view-standings .collegeConferenceTable tbody .gteam .pos{right:auto;left:-35px}
+  #view-standings .confScroll .collegeConferenceTable thead th:first-child{padding-left:34px}
+}
 /* Matchup box: one slanted half per team in its own
    colour, with big letters (owner, 2026-12-22). */
 #view-groups .matchupCard{gap:0;padding:0;overflow:hidden;border-radius:14px}
@@ -5288,3 +5333,14 @@ nav.srOnly:focus-within a{color:var(--text)}
 .gameSplit .fixture .tname .teamNameText{flex:none;max-width:100%;color:#fff;font-size:15px;line-height:1.1;-webkit-line-clamp:3}
 #view-matches .gameSplit .tsub,.gameSplit .tsub{color:#fff}
 .gameSplit .tsub>span:first-child{display:none}
+/* Your team on a phone: the chance moves up top, the numbers become short lines. */
+@media(max-width:600px){
+  .ysTop{padding:12px 16px}.ysTop>small,.ysChance{display:none}.ysTop strong{display:block}
+  .ysHalf{min-height:112px;padding:12px 22px 12px 16px}.ysHalf.r{padding:12px 16px 12px 24px}
+  .ysName i{font-size:40px}.ysName b{font-size:var(--fs-lg)}.ysName small{font-size:var(--fs-xs)}
+  .ysTiles{grid-template-columns:minmax(0,1fr);gap:0;background:var(--bg2);border-radius:12px}
+  .ysTiles .ysTile{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 12px;padding:12px 16px;background:none}
+  .ysTiles .ysTile+.ysTile{border-top:1px solid #222c3a;border-radius:0}
+  .ysTile strong{grid-column:2;grid-row:1/3}
+  .ysTile .homeYourForm i{flex:none;width:24px;height:24px;font-size:var(--fs-md)}
+}

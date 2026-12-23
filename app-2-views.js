@@ -1850,7 +1850,7 @@ function rsContender(){
   return `<section class="rsBlock rsSpan8 rsChartBlock rsZoomBlock rsContender" data-chart="contender" data-zoom="all">${rsTop('Contender zone','blend',`${c.pts.length} teams · median ${D.roadGames} road game${D.roadGames===1?'':'s'}`,'','contender')}`
     +`<div class="rsZoomHead"></div><div class="rsPlot">${rsZoomCharts(c,'all')}</div>`
     +`<div class="rsLegend"><span><i class="rsZoneKey" aria-hidden="true"></i>Top 5% in rating and road form</span><span>Road form: away results, opponent-adjusted</span><span>Tap the zone to zoom in</span>${rsLogoToggle(false)}</div>`
-    +`<div class="rsReadout" aria-live="polite">Tap any team to see its numbers.</div></section>`;
+    +`<div class="rsReadout" aria-live="polite"></div></section>`;
 }
 function rsContenderNotes(){
   const D=rsContenderData();if(!D)return '';
@@ -1876,7 +1876,7 @@ function rsContenderNotes(){
 function rsZoomBlock(kind,c,title,chip,aside){
   return `<section class="rsBlock rsSpan8 rsChartBlock rsZoomBlock" data-chart="${kind}" data-zoom="all">${rsTop(title,chip,aside,'',kind)}`
     +`<div class="rsZoomHead"></div><div class="rsPlot">${rsZoomCharts(c,'all')}</div>`
-    +`<div class="rsLegend">${currentSportKey()==='ncaam'?'<span>Basketball teams</span>':'<span><i class="dotKeyP"></i>Power Four</span><span><i class="dotKeyG"></i>Group of Five</span>'}<span class="rsLogoNote">${rsLogoNote('all',false)}</span>${rsLogoToggle(false)}</div><div class="rsReadout" aria-live="polite">Tap any team to see its numbers.</div>`
+    +`<div class="rsLegend">${currentSportKey()==='ncaam'?'<span>Basketball teams</span>':'<span><i class="dotKeyP"></i>Power Four</span><span><i class="dotKeyG"></i>Group of Five</span>'}<span class="rsLogoNote">${rsLogoNote('all',false)}</span>${rsLogoToggle(false)}</div><div class="rsReadout" aria-live="polite"></div>`
     +`</section>`;
 }
 /* Every team's logo, on the full chart as well as in a zoomed corner (owner,
@@ -2105,7 +2105,7 @@ function rsScatterPoint(e){
   });
   svg.querySelectorAll('circle.rsActive').forEach(c=>{if(c!==best)c.classList.remove('rsActive')});
   const readout=svg.closest('.rsBlock')?.querySelector('.rsReadout');
-  const phone=readout&&readout.offsetParent!==null;
+  const phone=readout&&matchMedia('(max-width:600px)').matches;
   const tip=rsScatterTip();
   if(!best){tip.hidden=true;return}
   best.classList.add('rsActive');

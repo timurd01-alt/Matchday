@@ -1882,6 +1882,11 @@ function ratingWhyHTML(row,table){
    Strength of schedule sits beside every rating, and the move column shows the
    change against last week's edition once there is one to compare with. */
 const POWER_ROWS=40;
+// The nickname is its own element, so a phone can show the school on one line.
+function powerName(name){
+  const short=typeof homeShort==='function'?homeShort(name):name;
+  return short&&name.startsWith(short+' ')?`${esc(short)}<span class="nick"> ${esc(name.slice(short.length+1))}</span>`:esc(name);
+}
 function powerMoreRows(box){
   if(box.scrollHeight-box.scrollTop-box.clientHeight>1200)return;
   [...box.querySelectorAll('tr.powerLater')].slice(0,POWER_ROWS).forEach(tr=>tr.classList.remove('powerLater'));
@@ -1916,7 +1921,7 @@ function collegeRankingTableHTML(){
   const body=rows.map((r,i)=>`<tr class="${r.rank<=25?'pollRanked':''}${i>=POWER_ROWS?' powerLater':''}" style="--c:${spotColour({name:r.name})}">`
     +`<td class="pollRank">${r.rank}</td>`
     +(moved?`<td class="pollMove">${movementTag(r).replace(/title="[^"]*"/,`title="${esc(ratingWhyText(r,table))}"`)}</td>`:'')
-    +`<td class="pollTeam teamClickable" data-team="${esc(r.name)}" onclick="openTeamModal(this.dataset.team)"><span class="pollTeamInner" role="link" tabindex="0">${teamMark(r.name)}<span>${esc(r.name)}</span>${r.tier&&r.tier!=='power'?' <i class="pollTier">G5</i>':''}</span></td>`
+    +`<td class="pollTeam teamClickable" data-team="${esc(r.name)}" onclick="openTeamModal(this.dataset.team)"><span class="pollTeamInner" role="link" tabindex="0">${teamMark(r.name)}<span>${powerName(r.name)}</span>${r.tier&&r.tier!=='power'?' <i class="pollTier">G5</i>':''}</span></td>`
     +`<td>${esc(r.conference||'—')}</td>`
     +`<td class="pollNum">${num(r.rating)}</td>`
     +`<td class="pollNum">${num(r.sos)}</td>`
@@ -1927,7 +1932,7 @@ function collegeRankingTableHTML(){
   const provisional=withheld.map(w=>`<tr><td>${esc(w.team_name)}</td><td>${num(w.rating)}</td><td>${Number.isFinite(Number(w.fcs_share))?(Number(w.fcs_share)*100).toFixed(1)+'%':'—'}</td></tr>`).join('');
   return `<section class="pollSection"><div class="groupHead">${String(DATA.comp_key||'').toUpperCase()==='NCAAM'?'Basketball power rating':'Football power rating'}<span>Matchday model</span></div>
     <div class="pollScroll powerScroll" onscroll="powerMoreRows(this)" tabindex="0" role="region" aria-label="Power rating, every team"><table class="pollTable powerTable${moved?' hasMove':''}"><thead><tr>
-      <th>#</th>${moved?'<th title="Change since last week">Move</th>':''}<th>Team</th><th>Conference</th><th>Rating</th><th>SoS</th><th>Off</th><th>Def</th><th>Rec</th>
+      <th>#</th>${moved?'<th title="Change since last week">Move</th>':''}<th class="isTeam">Team</th><th>Conference</th><th>Rating</th><th>SoS</th><th>Off</th><th>Def</th><th>Rec</th>
     </tr></thead><tbody>${body}</tbody></table></div>
     ${provisional?`<details class="pollProvisional"><summary>Provisional teams · ${withheld.length} unranked</summary><div class="pollScroll"><table class="pollTable"><thead><tr><th>Team</th><th>Model rating</th><th>FCS schedule</th></tr></thead><tbody>${provisional}</tbody></table></div></details>`:''}
   </section>`;

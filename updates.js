@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1224ZG",
+  "tag": "Improvement",
+  "title": "More room on phones, new Your team box",
+  "items": [
+   "On phones, Rankings, Standings and Research use the full width of the screen. The power rating shows school names, and Standings shows conference and overall records side by side.",
+   "Your team on Home shows the next game in both teams' colors, with your team's chance on its own side.",
+   "The empty box under the Research graphs on phones is gone. A team's numbers appear when you tap it."
+  ]
+ },
+ {
   "date": "Build 1224ZF",
   "tag": "Fix",
   "title": "The Lounge: V-necks without a collar",

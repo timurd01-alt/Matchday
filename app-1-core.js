@@ -2128,18 +2128,19 @@ function homeYourTeamHTML(){
     // three numbers under it, then everything else as one plain list.
     {
       const P=parts,row=y.row,f1=P.f1;
-      const side=(nm,sub,right)=>`<div class="ysSide${right?' r':''}">${right?'':teamMark(nm)}<div><b>${esc(homeShort(nm))}</b><small>${sub}</small></div>${right?teamMark(nm):''}</div>`;
+      // Two halves in team colours, the followed team's chance on its own side.
+      const half=(nm,sub,right,extra='')=>`<span class="ysHalf${right?' r':''}" style="--c:${teamRowColour(nm)}"><span class="ysName"><i aria-hidden="true">${esc(teamLetters(nm))}</i><b>${esc(homeShort(nm))}</b><small>${sub}</small></span>${extra}</span>`;
+      const own=`${esc(row.record||'')}${row.record?' · ':''}Power #${esc(row.rank)}`;
       let board;
       if(first){
         const p=first.p,match=homeFindMatch(p),mine=first.teams.find(t=>homeSame(t.name,y.name)),opp=first.teams.find(t=>t!==mine);
-        const pct=homeNum(mine?.pct),orank=P.powerOf(opp?.name||'');
-        const where=homeSame(p.home,y.name)?(p.neutral?'Neutral site':'Home'):'Away';
-        const inner=side(y.name,`${esc(row.record||'')}${row.record?' · ':''}Power #${esc(row.rank)}`,false)
-          +`<div class="ysMid"><em>${esc(first.label)} · ${esc(kickIn(p.kickoff))}</em><strong class="${pct!=null&&pct>=50?'win':''}">${pct!=null?modelPctLabel(pct):'–'}</strong><small>to win · ${where}</small></div>`
-          +side(opp?.name||'',orank!=null?`Power #${orank}`:'',true)
-          +`<i class="ysBar" aria-hidden="true"><b style="width:${pct!=null?Math.max(2,Math.min(98,pct)):50}%"></b></i>`;
+        const pct=homeNum(mine?.pct),orank=P.powerOf(opp?.name||''),chance=pct!=null?modelPctLabel(pct):'–';
+        const where=p.neutral?'Neutral site':homeSame(p.home,y.name)?'Home':'Away';
+        const inner=`<span class="ysTop"><em>${esc([...new Set([first.label,kickIn(p.kickoff)].map(x=>String(x||'').toLowerCase()))].filter(Boolean).join(' · '))}</em><small>${where}</small><strong>${chance} <small>to win</small></strong></span>`
+          +half(y.name,own,false,`<strong class="ysChance">${chance}<small>to win</small></strong>`)
+          +half(opp?.name||'',orank!=null?`Power #${orank}`:'',true);
         board=match?`<button type="button" class="ysBoard" onclick="openMatchModal('${esc(String(match.id))}')">${inner}</button>`:`<div class="ysBoard">${inner}</div>`;
-      }else board=`<div class="ysBoard ysIdle">${side(y.name,`${esc(row.record||'')}${row.record?' · ':''}Power #${esc(row.rank)}`,false)}<div class="ysMid"><em>No game in the next 7 days</em></div></div>`;
+      }else board=`<div class="ysBoard ysIdle"><span class="ysTop"><em>No game in the next 7 days</em></span>${half(y.name,own,false)}</div>`;
       const mv=P.m?`<span class="${P.m>0?'up':'down'}">${P.m>0?'▲':'▼'}${Math.abs(P.m)}</span> this week`:'unchanged this week';
       const g=y.changed[0];
       const last=g?`${g.won?'Beat':'Lost to'} ${esc(homeShort(g.opponent))} ${g.mine}–${g.theirs}`:(row.record?`${esc(row.record)} season`:'');
