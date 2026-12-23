@@ -5372,10 +5372,11 @@ nav.srOnly:focus-within a{color:var(--text)}
 #view-matches .gameSplit .metarow{margin-bottom:4px}
 #view-matches .gameSplit .metarow .stage{font-size:11px}
 #view-matches .gameSplit .gameTime{font-size:14px}
-#view-matches .gameSplit .fixture{min-height:62px;margin:0 -14px}
-#view-matches .gameSplit .side{padding:3px 20px 3px 14px}
-#view-matches .gameSplit .side.away{padding:3px 14px 3px 20px}
-#view-matches .gameSplit .fixture .tname{gap:1px}
+/* Room for a name on two lines, the same height on every card (owner, 2026-12-22). */
+#view-matches .gameSplit .fixture{min-height:80px;margin:0 -14px}
+#view-matches .gameSplit .side{padding:7px 20px 7px 14px}
+#view-matches .gameSplit .side.away{padding:7px 14px 7px 20px}
+#view-matches .gameSplit .fixture .tname{gap:3px}
 #view-matches .gameSplit .fixture .teamMark.teamMark.teamMark .teamMonogramText{font-size:28px!important}
 #view-matches .gameSplit .fixture .tname .teamNameText{font-size:14px;line-height:1.25;-webkit-line-clamp:2}
 /* The model line runs edge to edge like the colors above it: team left, chance right. */
