@@ -268,8 +268,8 @@ function teamGamesRows(name){
   }
   return {upcoming,results};
 }
-function teamGameCell(home,away,ms){
-  const m=(DATA.matches||[]).find(x=>bbNameMatches(x.home?.name,home)&&bbNameMatches(x.away?.name,away)&&Math.abs(Date.parse(x.kickoff)-ms)<36*3600e3);
+function teamGameCell(home,away,ms,score){
+  const m=gameByTeams(home,away,ms,score);
   const day=tmDay(new Date(ms).toISOString());
   return m?`<button type="button" class="teamLink" data-mid="${esc(m.id)}" onclick="openMatchModal(this.dataset.mid)" title="Open the game">${esc(day)}</button>`:esc(day);
 }
@@ -279,7 +279,7 @@ function teamGamesHTML(name,games){
   const pct=v=>v==null?'<span class="tpFaint">—</span>':`<span class="tmPct">${tmPct(v<=0?.01:v)}</span>`;
   const up=upcoming.map(g=>{const home=g.home===name;return `<tr class="teamUpcoming"><td>${teamGameCell(g.home,g.away,g.ms)}</td><td>${tmOpp(home?'vs':'at',home?g.away:g.home,teamsOpponent)}</td><td><span class="teamWhen">${kickIn(new Date(g.ms).toISOString())}${esc(watchTag(g))}</span></td><td>${pct(g.model)}${g.locked?' <span class="tpFaint">locked</span>':''}</td><td>${pct(g.market)}</td></tr>`}).join('');
   const done=results.map(r=>{const home=r.home===name,mine=home?r.home_score:r.away_score,theirs=home?r.away_score:r.home_score,won=r.winner===name;
-    return `<tr><td>${teamGameCell(r.home,r.away,r.ms)}</td><td>${tmOpp(home||r.neutral?'vs':'at',home?r.away:r.home,teamsOpponent)}</td><td><span class="${won?'tmWin':'tmLoss'}">${won?'W':'L'}</span> ${Math.round(mine)}–${Math.round(theirs)}</td><td>${pct(r.model)}</td><td>${pct(r.market)}</td></tr>`}).join('');
+    return `<tr><td>${teamGameCell(r.home,r.away,r.ms,[r.home_score,r.away_score])}</td><td>${tmOpp(home||r.neutral?'vs':'at',home?r.away:r.home,teamsOpponent)}</td><td><span class="${won?'tmWin':'tmLoss'}">${won?'W':'L'}</span> ${Math.round(mine)}–${Math.round(theirs)}</td><td>${pct(r.model)}</td><td>${pct(r.market)}</td></tr>`}).join('');
   return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Schedule and results</h3><span class="rsAside">${upcoming.length?`${upcoming.length} ahead · `:''}${results.length} played</span></div>
     <div class="teamTableWrap"><table class="pollTable teamGames"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>Matchday</th><th>Market</th></tr></thead><tbody>${up}${done}</tbody></table></div></section>`;
 }

@@ -262,10 +262,10 @@ function gameRoomGo(id){
   try{localStorage.setItem('matchday.lounge.room',gameRoomGroup(m))}catch(e){}
   closeMatchModal();window.MatchdayLounge?.go();setView('lounge');
 }
-// A game named somewhere else opens its window while the site still has it.
+// A game named somewhere else opens its window, any game of the season.
 function gameNamed(x){
   if(!x?.home||!x?.away||x.comp&&String(x.comp).toLowerCase()!==String(DATA?.comp_key||'').toLowerCase())return null;
-  const at=new Date(x.kickoff);return Number.isFinite(+at)?homeFindMatch({event_id:x.id,home:x.home,away:x.away,kickoff:at.toISOString()}):null;
+  const at=new Date(x.kickoff);return x.id&&gameById(x.id)||gameByTeams(x.home,x.away,+at,x.score);
 }
 function gameOpenHTML(x){
   const m=gameNamed(x);

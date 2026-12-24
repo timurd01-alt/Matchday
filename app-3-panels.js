@@ -965,7 +965,7 @@ function _scRecent(rows){
         : `<div class="scTeam"><span>${esc(r.event_name||'')}</span><b>${esc(r.score||'')}</b></div>`;
       return `<li class="scGame ${won?'hit':'miss'}${i>=8?' rsExtra':''}">${teams}`
         +`<div class="scGamePick"><span>Pick · ${esc(typeof rsShortName==='function'?rsShortName(r.selection):(r.selection||''))}${Number.isFinite(p)?` ${modelPctLabel(p)}`:''}</span>`
-        +`<b>${won?'✓ Won':'✗ Lost'}</b></div>${gameOpenHTML({away,home,kickoff:r.starts_at,comp:r.sport})}</li>`;
+        +`<b>${won?'✓ Won':'✗ Lost'}</b></div>${gameOpenHTML({away,home,kickoff:r.starts_at,comp:r.sport,score:r.score})}</li>`;
     }).join('')+`</ul>`
     +(list.length>8?rsMoreBtn(list.length,'View all','Recent results'):'')+`</section>`;
 }
@@ -2416,7 +2416,23 @@ function bbLockedPickFor(m){
   return lockedPicksOn(recent,days).find(r=>{
     const [a,h]=String(r.event_name||'').split(' at ');
     return h&&((bbNameMatches(h,home)&&bbNameMatches(a,away))||(bbNameMatches(h,away)&&bbNameMatches(a,home)));
-  })||null;
+  })||lockedPickSpelledOtherwise(recent,days,m,home,away);
+}
+/* The record writes "Alabama St Hornets" and "UMKC Kangaroos" where the
+   schedule writes "Alabama State" and "Kansas City", and the window then left
+   its pick out (Build 1229A). Both teams by rating, or one team with the same
+   hour and final; the pick comes back under the schedule's own name. */
+function lockedPickSpelledOtherwise(recent,days,m,home,away){
+  const at=Date.parse(m.kickoff),found=[];
+  for(const r of lockedPicksOn(recent,days)){
+    const [a,h]=String(r.event_name||'').split(' at ');if(!h)continue;
+    const straight=+sameTeamInGame(h,home)+ +sameTeamInGame(a,away),flipped=+sameTeamInGame(h,away)+ +sameTeamInGame(a,home),n=Math.max(straight,flipped);
+    if(n<2&&!(n===1&&Math.abs(Date.parse(r.starts_at)-at)<=90*6e4&&sameFinal(r.score,[m.score?.home,m.score?.away])))continue;
+    const homeSide=straight>=flipped?h:a;
+    found.push({n,r:{...r,selection:r.selection===homeSide?home:r.selection===(homeSide===h?a:h)?away:r.selection}});
+  }
+  found.sort((x,y)=>y.n-x.n);
+  return found.length&&(found[0].n===2||found.length===1)?found[0].r:null;
 }
 function finalSummaryPanel(m){
   if(String(m?.status||'').toUpperCase()!=='FINISHED')return '';

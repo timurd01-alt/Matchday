@@ -2652,6 +2652,61 @@ function seasonFinalMatches(M){
   _seasonFinalsCache={data:DATA,archived,games};
   return register(games);
 }
+/* One way to find a game, however long ago it was played (Build 1229A). A game
+   changes its id when it leaves the feed ("cbbd-376257" becomes
+   "ncaam-376257"), but never its number, so an old link or debate still names
+   it. Only these spellings carry the schedule's own number: a bare number can
+   be another provider's. */
+const GAME_ID_FEEDS={ncaaf:/^(?:cfbd|ncaaf|bb-result)-(\d+)$/,ncaam:/^(?:cbbd|ncaam)-(\d+)$/};
+let _gameBook=null;
+function gameBook(){
+  const M=DATA?.matches||[],old=seasonFinalMatches(M);
+  if(_gameBook&&_gameBook.M===M&&_gameBook.old===old)return _gameBook;
+  const feed=GAME_ID_FEEDS[String(DATA?.comp_key||'').toLowerCase()],numbers=new Map(),days=new Map();
+  for(const m of M.concat(old)){
+    const no=feed?.exec(String(m.id))?.[1],day=Math.floor(Date.parse(m.kickoff)/864e5);
+    if(no&&!numbers.has(no))numbers.set(no,m);
+    if(Number.isFinite(day)){if(!days.has(day))days.set(day,[]);days.get(day).push(m)}
+  }
+  return _gameBook={M,old,numbers,days,finals:null};
+}
+function gameById(id){
+  const key=String(id??'');if(!key||!DATA?.matches)return null;
+  if(BYID[key])return BYID[key];
+  const no=GAME_ID_FEEDS[String(DATA.comp_key||'').toLowerCase()]?.exec(key)?.[1];
+  return no&&gameBook().numbers.get(no)||null;
+}
+// The lists spell teams differently ("Alabama St Hornets", "Alabama State");
+// the rated team both names lead to settles it. Only for a game whose day is
+// known too: on its own a short name can lead to the wrong school.
+function sameTeamInGame(a,b){
+  if(!a||!b)return false;if(homeSame(a,b)||bbNameMatches(a,b))return true;
+  const x=typeof teamsRated==='function'&&teamsRated(a)?.name;return !!x&&x===teamsRated(b)?.name;
+}
+// The same final, whichever side is written first. Two sources can be a basket
+// apart, so three points either way still count.
+function sameFinal(a,b){
+  const two=s=>(Array.isArray(s)?s:String(s||'').split(/[\u2013-]/)).map(v=>v==null||String(v).trim()===''?NaN:Number(v)).sort((x,y)=>x-y);
+  const x=two(a),y=two(b);return x.length===2&&y.length===2&&x.every((v,i)=>Math.abs(v-y[i])<=3);
+}
+// By its teams and day, for lists that carry no id. A neutral-site game may name the sides the other way round.
+function gameByTeams(home,away,kickoff,score){
+  const at=typeof kickoff==='number'?kickoff:Date.parse(kickoff),day=Math.floor(at/864e5);if(!Number.isFinite(at)||!home||!away)return null;
+  const same=sameTeamInGame,book=gameBook(),off=m=>Math.abs(Date.parse(m.kickoff)-at);
+  const near=[-2,-1,0,1,2].flatMap(d=>book.days.get(day+d)||[]).filter(m=>off(m)<36*36e5).sort((a,b)=>off(a)-off(b));
+  const found=near.find(m=>same(m.home?.name,home)&&same(m.away?.name,away))||near.find(m=>same(m.home?.name,away)&&same(m.away?.name,home));
+  if(found)return found;
+  // One name alone is not enough ("Southern" is also Southern Miss): the same
+  // hour and the same final have to agree as well.
+  if(!score)return null;
+  const one=near.filter(m=>off(m)<=90*6e4&&sameFinal(score,[m.score?.home,m.score?.away])&&[m.home?.name,m.away?.name].some(n=>same(n,home)||same(n,away)));
+  return one.length===1?one[0]:null;
+}
+// Finished games in order, for Previous and Next in the game window.
+function gameFinals(){
+  const b=gameBook();
+  return b.finals||(b.finals=b.M.filter(isCompleteOrPast).concat(b.old).sort(fixtureSort));
+}
 function renderResults(){const M=DATA.matches||[];
   // Strictly by date, newest first: favourites used to float to the top, out of order.
   const past=M.filter(isCompleteOrPast).concat(seasonFinalMatches(M)).filter(m=>hasTeams(m)&&hasFinalScore(m)).sort((a,b)=>(b.kickoff||'').localeCompare(a.kickoff||''));

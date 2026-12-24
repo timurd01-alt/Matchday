@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229A",
+  "tag": "Games",
+  "title": "Every game this season opens",
+  "items": [
+   "Tap any finished game on a team's page, in the Scorecard's recent results or on a fan's profile and its window opens, back to the first week of the season.",
+   "Links to a game keep working after it leaves the schedule, and a debate about an old game still leads to it.",
+   "The game window no longer leaves out Matchday's pick when two lists spell a team differently.",
+   "Previous and Next go through the whole season's results in order."
+  ]
+ },
+ {
   "date": "Build 1228F",
   "tag": "Fix",
   "title": "Exact quarter scores in the lead slider",

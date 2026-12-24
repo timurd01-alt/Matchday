@@ -90,7 +90,7 @@ window.openMatchModal=function(id){
       id=art?art.dataset.id:id;
     }
     const key=String(id??'');
-    const m=BYID[key]||(DATA.matches||[]).find(x=>String(x.id)===key);
+    const m=BYID[key]||(DATA.matches||[]).find(x=>String(x.id)===key)||gameById(key);
     if(!m){console.warn('Match not found for expanded view:',id);return;}
     let modal=document.getElementById('matchModal');
     if(!modal){
@@ -104,7 +104,7 @@ window.openMatchModal=function(id){
     const rawScore=scorePlainText(m).trim()||'TBD';
     const body=safeMatchDetails(m);
     modal.innerHTML=`<section class="matchSheet modernMatchSheet" role="dialog" aria-modal="true" aria-label="Expanded matchup analysis"><div class="modalHero" style="--h:${teamRowColour(m.home?.name)};--a:${teamRowColour(m.away?.name)}"><button class="modalClose" onclick="closeMatchModal()" aria-label="Close">×</button><div class="modalStage"><span>${[m.stage||'Matchup',m.neutral===true?'Neutral site':'',typeof m.venue==='string'?m.venue:''].filter(Boolean).map(esc).join(' · ')}</span><b>${esc(liveScore(m)?(liveScore(m).final?'FINAL':'LIVE'):m.status==='LIVE'?'LIVE':m.status||'UPCOMING')}</b></div><div class="modalFixture"><div class="modalTeam"><div class="modalName">${teamMarkHTML(m.home)}<span>${esc(m.home?.name||'Home')}</span></div><div class="modalMeta">${hmeta(m.home)}</div>${gameTeamLinkHTML(m.home)}</div><div class="modalScore"><div class="bigScore${/\d:\d/.test(rawScore)?' isTime':''}">${esc(rawScore)}</div><div class="modalStatus">${liveScore(m)?esc(liveScore(m).label):m.status==='LIVE'?'Final score pending':m.status==='FINISHED'?new Date(m.kickoff).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):kickIn(m.kickoff)}${liveScore(m)?.final||m.status==='FINISHED'||!watchOf(m).length?'':` · Watch on ${esc(watchOf(m).join(', '))}`}</div></div><div class="modalTeam away"><div class="modalName"><span>${esc(m.away?.name||'Away')}</span>${teamMarkHTML(m.away,'away')}</div><div class="modalMeta">${hmeta(m.away)}</div>${gameTeamLinkHTML(m.away)}</div></div></div><div class="modalBody">${body}</div></section>`;
-    modal.dataset.matchId=key;
+    modal.dataset.matchId=String(m.id);
     modal.classList.add('show');
     document.body.classList.add('modalOpen');
   }catch(err){
@@ -837,7 +837,7 @@ applySettings();applySportNav();setView(initialView,{history:false,keep:!!docume
 bootAccount(); // resolves a returning sign-in redirect, or restores an existing session
 load().then(()=>{
   if(requestedSafeView&&document.getElementById('view-'+requestedSafeView))setView(requestedSafeView,{history:false});
-  if(requestedMatch&&BYID[requestedMatch])openMatchModal(requestedMatch);
+  if(requestedMatch&&gameById(requestedMatch))openMatchModal(requestedMatch);
   // A Talk topic's own page (/talk/...) links here with ?topic=<id> (1218E).
   const requestedTopic=String(startupParams.get('topic')||'');
   if(requestedSafeView==='talk'&&/^[a-z0-9]{4,32}$/.test(requestedTopic)&&typeof talkOpen==='function')talkOpen(requestedTopic);
@@ -866,12 +866,13 @@ window.addEventListener('popstate',()=>{
 // Left/right arrow keys do the same while the sheet is open.
 (function(){
   const open=window.openMatchModal;
-  const siblings=m=>{const done=typeof isCompleteOrPast==='function'&&isCompleteOrPast(m);
-    return (DATA.matches||[]).filter(x=>(typeof isCompleteOrPast==='function'&&isCompleteOrPast(x))===done)
+  const siblings=m=>{
+    if(isCompleteOrPast(m))return gameFinals();
+    return (DATA.matches||[]).filter(x=>!isCompleteOrPast(x))
       .slice().sort(typeof fixtureSort==='function'?fixtureSort:(a,b)=>kickMs(a)-kickMs(b));};
   window.stepMatchModal=function(delta){
     const modal=document.getElementById('matchModal'),key=modal?.dataset.matchId;
-    const m=key&&(BYID[key]||(DATA.matches||[]).find(x=>String(x.id)===String(key)));if(!m)return;
+    const m=key&&gameById(key);if(!m)return;
     const list=siblings(m),i=list.findIndex(x=>String(x.id)===String(m.id)),next=list[i+delta];
     if(next)window.openMatchModal(next.id);
   };
@@ -918,7 +919,7 @@ window.addEventListener('popstate',()=>{
     const mine=ours,was=shut(),key=new URLSearchParams(location.search).get('match');
     ours=false;
     if(!key)return was&&mine;
-    if(!BYID[key])return false;
+    if(!gameById(key))return false;
     // Forward again: put the page back first, then the game over it.
     setTimeout(()=>window.openMatchModal(key),0);
     return false;
@@ -937,7 +938,7 @@ window.addEventListener('popstate',()=>{
     if(shown)setAddress(shown.dataset.matchId);
     document.querySelector('#matchModal.show .modalClose')?.focus({preventScroll:true});
     const modal=document.getElementById('matchModal'),hero=modal?.querySelector('.modalHero'),key=modal?.dataset.matchId;
-    const m=key&&(BYID[key]||(DATA.matches||[]).find(x=>String(x.id)===String(key)));
+    const m=key&&gameById(key);
     if(!hero||!m||hero.querySelector('.modalNav'))return;
     const list=siblings(m),i=list.findIndex(x=>String(x.id)===String(m.id));
     // Desktop: large arrows outside the sheet, left and right, like a gallery.

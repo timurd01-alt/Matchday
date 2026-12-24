@@ -247,7 +247,7 @@ function talkTopicRow(t){
 function talkEvidenceHTML(ev,own){
   if(!ev)return '';
   if(ev.game){
-    const m=(DATA?.matches||[]).find(x=>String(x.id)===String(ev.game));
+    const m=gameById(ev.game);
     if(!m)return own?'':`<div class="talkGame"><span class="talkMeta">That game is no longer on the slate.</span></div>`;
     const p=typeof communityPickProbs==='function'?communityPickProbs(m):null;
     const x=m.markets?.['1x2']||{},mk=x.home_pct!=null&&x.away_pct!=null?{h:Math.round(+x.home_pct),a:Math.round(+x.away_pct)}:null;
