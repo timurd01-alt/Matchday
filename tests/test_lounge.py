@@ -407,6 +407,24 @@ class PageTests(unittest.TestCase):
         self.assertEqual(len(rows), 33)
         self.assertEqual(len({rest for _, rest in rows}), 33, "two rooms share an interior")
 
+    def test_the_drawn_bar_has_its_pictures_and_keeps_real_seat_names(self):
+        block = CLIENT[CLIENT.index("const BAKED={"):CLIENT.index("const ALL=[...SEATS]")]
+        name = re.search(r"file:'(\w+)'", block).group(1)
+        for part in ("quiet", "pre", "live", "half", "close", "final", "near"):
+            picture = ROOT / "assets" / "lounge" / f"{name}-{part}.webp"
+            self.assertLess(picture.stat().st_size, 250_000, picture.name)
+        for workflow in ("deploy.yml", "publish-snapshot.yml"):
+            self.assertIn("cp assets/lounge/*.webp _site/assets/lounge/", (ROOT / ".github/workflows" / workflow).read_text(encoding="utf-8"))
+        # A seat here has to be one the server already knows.
+        rows = json.loads(re.search(r"seats:(\[\[.*?\]\]),", block).group(1))
+        room = {"t1": 6, "t2": 6, "t3": 6, "t4": 6, "bar": 5, "couch": 3}
+        self.assertEqual(len({r[0] for r in rows}), 22)
+        for seat, *_ in rows:
+            zone, number = seat.split(":")
+            self.assertLess(int(number), room[zone], seat)
+        # Without the pictures the older room is used, never an empty one.
+        self.assertIn("BROKEN.add(room);if(HALL===room)enter(room)", CLIENT)
+
     @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
     def test_every_room_is_laid_out_like_a_real_bar(self):
         # Owner, 2026-12-22: nothing in front of the exit, no couch stranded in

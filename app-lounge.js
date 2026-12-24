@@ -31,7 +31,8 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 const btn=(cls,text,fn)=>{const b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b};
 
 /* ---------- room ---------- */
-const RW=16,RD=12,TW=32,TH=16,WALL=160,OX=RD*TW+30,OY=190,W=(RW+RD)*TW+60,H=OY+(RW+RD)*TH+44;
+let BAR=null;
+const TW=32,TH=16,WALL=160,OLD_SIZE=[16,12,12*TW+30,190,28*TW+60,190+28*TH+44];let[RW,RD,OX,OY,W,H]=OLD_SIZE;
 const iso=(x,y,z=0)=>[OX+(x-y)*TW,OY+(x+y)*TH-z];
 // Six seats to a group; arrange() puts them where the room's plan has them.
 let TABLES=[];
@@ -938,7 +939,7 @@ const PLANTS=[[15.3,4.4],[7.85,.35],[.25,11.3],[15.35,8.6]].map(([x,y])=>({x,y,w
 COUNTER.top=66;COUNTER.draw=g=>{counter(g);footRail(g);barTop(g)};JUKE.draw=g=>juke(g);JUKE.live=(g,b,n)=>jukeLive(g,b,n);HOOP.draw=g=>hoops(g);HOOP.top=130;CAB.draw=(g,b)=>cabinet(g,b);CAB.live=(g,b,n)=>cabinetLive(g,b,n);
 const FIXED=[COUNTER,JUKE,CAB,HOOP,COUCH,COFFEE,FOOS,BIG,SIDE,...PLANTS],SOLID=[...FIXED];
 const BEHIND={x:8.2,y:0,w:7.8,d:2.4},BLOCK=[...SOLID,BEHIND];
-const blocked=(x,y)=>x<.45||y<.45||x>RW-.35||y>RD-.35||BLOCK.some(b=>x>b.x-.28&&x<b.x+b.w+.28&&y>b.y-.28&&y<b.y+b.d+.28);
+const blocked=(x,y)=>BAR?barShut(x,y):x<.45||y<.45||x>RW-.35||y>RD-.35||BLOCK.some(b=>x>b.x-.28&&x<b.x+b.w+.28&&y>b.y-.28&&y<b.y+b.d+.28);
 /* ---------- people ---------- */
 const SK={1:'#fbdcc0',2:'#f3c9a5',3:'#d9a06f',4:'#a86f45',5:'#8a5535',6:'#6b4129',7:'#7fc46a',8:'#6fa8e6',9:'#a987d8'};
 const HR={black:'#3a3550',brown:'#6e4226',auburn:'#ad5a2c',blond:'#e4b954',silver:'#9aa1b0',red:'#c8322f',blue:'#3f7fd0',white:'#e9ecf2',green:'#3f9a55',pink:'#e077a8',purple:'#7d52b8',orange:'#e8812c'};
@@ -1184,9 +1185,9 @@ const KEEPS={
   ["Small Catholic gyms where the opponents do the praying.","People used to call us a one-team league. Then they played a road game here.","Passing, patience and a perfect back screen. I tear up a little.","We've played good basketball by the ocean since before it was fashionable."],
   ["The big leagues borrow our coaches and forget to say thank you.","Pride is a sin. So I'll just gesture at the banners."]]};
 /* ---------- walking ---------- */
-const G=.5,GW=RW/G,GD=RD/G;
+let G=.5,GW=RW/G,GD=RD/G;
 // Chairs are in the way too, except the ones at either end of the walk.
-let CHAIRS_IN=[],SQUEEZE=1;const chairR=s=>(s.on?.booth?.42:.36)*SQUEEZE,inChair=(x,y)=>CHAIRS_IN.some(s=>Math.hypot(s.x-x,s.y-y)<chairR(s)),shut=(x,y)=>blocked(x,y)||inChair(x,y);
+let CHAIRS_IN=[],SQUEEZE=1;const chairR=s=>(s.on?.booth?.42:.36)*SQUEEZE,inChair=(x,y)=>!BAR&&CHAIRS_IN.some(s=>Math.hypot(s.x-x,s.y-y)<chairR(s)),shut=(x,y)=>blocked(x,y)||inChair(x,y);
 const bump=(p,x,y)=>SEATS.some(s=>{if(s.sofa)return false;const d=Math.hypot(s.x-x,s.y-y);return d<.33&&d<Math.hypot(s.x-p.x,s.y-p.y)});
 function clear(a,b){const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/.12);for(let i=1;i<n;i++)if(shut(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;return true}
 // Where the chairs stand close together, turn sideways before giving up on them.
@@ -1204,7 +1205,7 @@ function way(a,b){
 // Getting on or off a seat: walk round the chair to its front, then lower
 // yourself, and the other way about. HOP is how long that takes.
 const HOP=620,hopping=(p,now=performance.now())=>!calm&&p.hop&&now-p.hop.t<HOP;
-const seatLift=s=>s.bar?15:s.sofa?6:7,kindOf=s=>s.bar?3:s.sofa?2:1;
+const seatLift=s=>s.lift||(s.bar?15:s.sofa?6:7),kindOf=s=>s.bar?3:s.sofa?2:1;
 function easeTo(p,s,down){p.hop={t:performance.now(),s,down}}
 // Where someone is on that way right now, and whether they are sitting yet.
 function hopNow(p,now){if(!p.hop)return null;let q=(now-p.hop.t)/HOP;if(calm||q>=1){p.hop=null;return null}q=Math.max(0,q);const{s,down}=p.hop,k=down?q:1-q,w=Math.min(1,k/.6),v=1-w,on=k>.6;
@@ -1574,6 +1575,7 @@ const FOOD={
 FOOD.fish=FOOD.plate;
 // Where a plate or a glass goes for a seat: beside you, never behind you.
 function setting(s,drink){
+  if(BAR)return barSetting(s,drink);
   if(s.bar)return{x:s.x+(drink?.76:.4),y:2.78,z:40,on:COUNTER};
   if(s.sofa)return{x:COFFEE.x+COFFEE.w*(drink?.8:.6),y:COFFEE.y+COFFEE.d*(drink?.3:.6),z:14.4,on:COFFEE};
   const t=s.on,[u,v]=[[1,0],[0,1],[-1,0],[0,-1]][s.dir],reach=Math.min(.86,(u?t.w:t.d)*.35+.5),lim=(k,a,n)=>Math.max(a+Math.min(.2,n/2),Math.min(a+n-Math.min(.2,n/2),k));
@@ -1669,7 +1671,7 @@ function arrange(){
    and body, and hair, hats, glasses and clothes are drawn around whatever they
    come out as. Cells are finer than the furniture's so a face has room. */
 const DIG=["111101101101111","010110010010111","111001111100111","111001111001111","101101111001001","111100111001111","111100111101111","111001010010010","111101111101111","111101111001111"];
-const SP=new Map(),SW=36,SH=58,CELL=2,PX=1.6,PQ=.95,FW=144,FH=200,FY=194,INK="#1a1218";
+const SP=new Map(),SW=36,SH=58,CELL=2,PX=1.6,FULL=.95,FW=144,FH=200,FY=194,INK="#1a1218";
 const TINT=new Map();
 // Shade a colour: shadows lean violet and lights lean warm, so nothing goes grey.
 function sh(k,n){if(!n)return k;let m=TINT.get(k);if(!m)TINT.set(k,m=new Map());let v=m.get(n);if(v)return v;const t=n<0?[27,18,52]:[255,244,214],q=Math.abs(n);
@@ -2057,7 +2059,7 @@ function framed(cv,c,X0,Y0,X1,Y1){const n=cv.width,s=Math.max(1,Math.floor(n/Mat
 // How far someone has walked, in tiles. Steps follow it, so feet never slide.
 function gait(p){const d=p.gx==null?0:Math.hypot(p.x-p.gx,p.y-p.gy);if(d<.6)p.gait=(p.gait||0)+d;p.gx=p.x;p.gy=p.y;return p.gait||0}
 function person(g,p,now){
- let[sx,sy]=iso(p.x,p.y);const H=hopNow(p,now),dir=H&&(H.sit||p.hop.down)?H.s.dir:p.dir,on=H?H.sit&&H.s:p.seat,going=!H&&(p.path.length||p.keyed),back=dir>1,flip=dir===1||dir===2,sit=on?kindOf(on):0;if(H)[sx,sy]=iso(H.x,H.y);
+ let[sx,sy]=iso(p.x,p.y);const H=hopNow(p,now),dir=H&&(H.sit||p.hop.down)?H.s.dir:p.dir,on=H?H.sit&&H.s:p.seat,going=!H&&(p.path.length||p.keyed),back=dir>1,flip=dir===1||dir===2,sit=on?kindOf(on):0,PQ=BAR?BAR.cell:FULL;if(H)[sx,sy]=iso(H.x,H.y);
  const long=LASTS[p.em?.k]||1700,lively=p.em&&now-p.em.t>=0&&now-p.em.t<long&&!H,t=lively?now-p.em.t:now+p.ph*310,name=lively?p.em.k:!calm&&p.act||"",f=name?calm?-2:(MOVES[name]||(()=>-2))(t):-1,e=f===-1?"":f===-2?name:name+":"+f,k=lively?t/long:0;
  const lift=on?seatLift(on)+(H?H.up:0):0,slow=gait(p);
  const hop=calm?0:name==="Cheer"&&e?Math.abs(Math.sin(k*9.4))*8:name==="Shoot"&&e&&t<520?Math.sin(t/520*Math.PI)*9:0;
@@ -2067,7 +2069,7 @@ function person(g,p,now){
  if(sit!==2){g.fillStyle="#0006";g.beginPath();g.ellipse(sx,sy,14-hop*.4,7-hop*.2,0,0,7);g.fill()}
  if(p===me){g.strokeStyle="#defa10";g.lineWidth=2;g.beginPath();g.ellipse(sx,sy,17,8.5,0,0,7);g.stroke()}
  const c=p.pic=sprite(p,back,flip,sit,step,e,!lively&&!step&&(now+p.ph*900)%4200<170,p===me?null:p.pic);
- p.fig=[c.cw*PQ,c.fy*PQ];blit(g,c,sx,sy-lift-hop,PQ)}
+ p.fig=[c.cw*PQ,c.fy*PQ];blit(g,c,sx,sy-lift-hop,PQ);if(BAR)inFront(g,p,H||p,sx-c.fx*PQ,sy-lift-hop-c.fy*PQ,c.cw*PQ,c.ch*PQ+lift+hop+8,on&&on.h)}
 // The room has no ceiling, so its light comes from a candle on each table.
 const SHINE=new Map();
 function shine(){let c=SHINE.get(mood);if(!c){c=document.createElement("canvas");c.width=c.height=104;const q=c.getContext("2d");q.scale(2,2);glow(q,26,26,26,MOODS[mood],.5);SHINE.set(mood,c)}return c}
@@ -2110,7 +2112,7 @@ function dogPic(f,flip,coat){const k="dog"+f+flip+(coat||"");let c=SP.get(k);if(
  // Lit from above: the back catches the light and the belly falls into shade.
  R.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch===".")return;const x=9+i;let q=K[ch];if(ch==="b"&&coat==="spotted"&&(i*5+j*7)%11<2)q=K.s;if(ch==="b"&&coat==="husky"&&j>6&&j<T.length)q=K.w;
   if("bshwd".includes(ch))q=on(i,j-1)==="."&&j<T.length?sh(q,.2):j>=T.length?(i%2||f?q:sh(q,-.08)):j>=T.length-2?sh(q,-.14):q;a[(y0+j)*SW+(flip?SW-1-x:x)]=q}));c=bake(a,SW,SH,18,42,false);SP.set(k,c);return c}
-function drawDog(g,now,dog){const[sx,sy]=iso(dog.x,dog.y),go=dog.path.length,f=[0,1,0,2][go?(gait(dog)*4/.9|0)%4:0],wag=!go&&dog.love&&now-dog.love<2600&&!calm?Math.abs(Math.sin(now/90))*3:0;g.fillStyle="#0006";g.beginPath();g.ellipse(sx,sy,13,5.5,0,0,7);g.fill();blit(g,dogPic(f,dog.dir===1||dog.dir===2,dog.coat),sx,sy-wag-(f?1.2:0),PX)}
+function drawDog(g,now,dog){const[sx,sy]=iso(dog.x,dog.y),go=dog.path.length,f=[0,1,0,2][go?(gait(dog)*4/.9|0)%4:0],wag=!go&&dog.love&&now-dog.love<2600&&!calm?Math.abs(Math.sin(now/90))*3:0;g.fillStyle="#0006";g.beginPath();g.ellipse(sx,sy,13,5.5,0,0,7);g.fill();blit(g,dogPic(f,dog.dir===1||dog.dir===2,dog.coat),sx,sy-wag-(f?1.2:0),PX);if(BAR)inFront(g,dog,dog,sx-30,sy-52,60,60)}
 /* ---------- little picture bubbles over heads ---------- */
 const ICON={heart:[".rr.rr.","rrrrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."],bang:["..rr...","..rr...","..rr...","..rr...",".......","..rr..."],note:["..kkkk.","..k..k.","..k..k.",".kk.kk.",".kk.kk.","......."],drop:["...b...","..bbb..","..bbb..",".bbbbb.",".bbbbb.","..bbb.."],star:["...y...","..yyy..","yyyyyyy",".yyyyy.",".yy.yy.","y.....y"]};
 const IK={r:"#e0394a",k:"#241c2c",b:"#3f8fe0",y:"#e6a21f"},EI={Cheer:"bang",Groan:"drop",Wave:"note","High five":"star","Raise a glass":"heart"};
@@ -2119,7 +2121,7 @@ function icon(g,x,y,k){rr(g,x-10,y-20,20,18,4,"#1a1218");rr(g,x-8.6,y-18.6,17.2,
 const BULB=["#ffd27a","#ff7a6b","#8fd0ff","#c9f06a"];
 function bulbs(g,now){for(let side=0;side<2;side++){const n=side?RD:RW;for(let i=0;i<n*1.5;i++){const t=(i+.5)/1.5,sag=Math.abs(Math.sin(t*Math.PI/4))*4,[x,y]=side?iso(0,t,167-sag):iso(t,0,167-sag),on=calm||((now/600|0)+i)%4!==0;g.globalAlpha=on?1:.45;g.fillStyle=ROOM.bulbs?ROOM.bulbs[i%2]:BULB[i%4];g.fillRect(x-1.8,y,3.6,4.6);if(on){g.globalAlpha=.22;g.fillRect(x-4.5,y-2.5,9,9.6)}}}g.globalAlpha=1}
 let shot=-9e9;
-function flying(g,now){const k=(now-shot-250)/750;if(k<0||k>1.5)return;const a=iso(me.x,me.y,56),b=iso(.55,10.25,104);if(k<=1)ball(g,a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k-Math.sin(Math.PI*k)*46);else ball(g,b[0],b[1]+(k-1)*110)}
+function flying(g,now){if(BAR)return;const k=(now-shot-250)/750;if(k<0||k>1.5)return;const a=iso(me.x,me.y,56),b=iso(.55,10.25,104);if(k<=1)ball(g,a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k-Math.sin(Math.PI*k)*46);else ball(g,b[0],b[1]+(k-1)*110)}
 function jukeLive(g,b,now){const X=b.x+b.w;for(let i=0;i<6;i++){const h=3+(calm?6:Math.abs(Math.sin(now/170+i*1.3))*12),y=b.y+.26+i*.12;poly(g,[iso(X,y+.08,38+h),iso(X,y,38+h),iso(X,y,38),iso(X,y+.08,38)],BULB[i%4])}
  if(!calm)for(let i=0;i<2;i++){const k=((now/2600)+i*.5)%1,[x,y]=iso(.6,7.5,70+k*46);g.globalAlpha=1-k;const a=x+Math.sin(k*8+i)*7;g.fillStyle="#f3ff8a";g.fillRect(a,y,2,9);g.fillRect(a,y,6,2);g.fillRect(a-3,y+7,5,4);g.globalAlpha=1}}
 /* ---------- names over heads ---------- */
@@ -2128,23 +2130,144 @@ function jukeLive(g,b,now){const X=b.x+b.w;for(let i=0;i<6;i++){const h=3+(calm?
 // always win; a name in your way fades until you have passed.
 let placed=[];
 const hits=(a,b)=>a.x<b.x+b.w+3&&a.x+a.w+3>b.x&&a.y<b.y+b.h+3&&a.y+a.h+3>b.y;
-const bodyBox=p=>{const[x,y]=iso(p.x,p.y),up=p.seat?(p.seat.bar?15:p.seat.sofa?6:7):0,[w,h]=p.fig||[30,66];return {x:x-w/2,y:y-up-h,w,h}};
+const bodyBox=p=>{const[x,y]=iso(p.x,p.y),up=p.seat?seatLift(p.seat):0,[w,h]=p.fig||[30,66];return {x:x-w/2,y:y-up-h,w,h}};
 function nameTag(g,p,mine){
  const k=Math.max(1,.9/sc),b=bodyBox(p),f=S(11*k,600);
  g.font=f;const w=g.measureText(p.name).width+12*k,h=16*k,cx=b.x+b.w/2,at=(x,y)=>({x:Math.max(4,Math.min(W-w-4,x)),y,w,h}),over=at(cx-w/2,b.y-h-2);
  const t=p===me?over:[over,at(cx-w/2,b.y+b.h+12),at(b.x+b.w+6,b.y+4),at(b.x-w-6,b.y+4)].find(t=>!placed.some(q=>hits(t,q))&&!regulars.some(q=>q!==p&&hits(t,bodyBox(q))));
  p.tag=t||null;if(!t)return null;placed.push(t);if(mine&&mine.some(q=>q&&hits(t,q)))g.globalAlpha=.25;
  rr(g,t.x,t.y,w,h,4,"#070a0fd9");txt(g,p.name,t.x+w/2,t.y+12*k,f,p===me||p===fanUp?"#defa10":"#e7edf4","center");g.globalAlpha=1;return t}
+/* ---------- the drawn bars ----------
+   A room in BAKED is a set of pictures made by scripts/lounge-bars/bake.py: one
+   for each mood, all lamps lit, and one ("near") that says how close to you every
+   piece of furniture is, so a fan can walk behind a table. The live parts, the
+   screens, the lettering and the people, are drawn on top. Positions are in tiles
+   and heights in tile heights; one picture dot is 4/3 of a world unit. */
+const PXD=4/3,TALL=29*PXD;
+const BAKED={'':{file:'main',size:[1040,720],at:[460,250],room:[11,9],cell:.889,door:[9.8,8.2],keep:1.02,pickup:[2.62,5.98],
+ // id, where it is, seat height, way it faces, kind, where to stand first
+ seats:[["t1:0",3.49,1.95,0.52,0,"booth",3.85,2.65],["t1:1",5.01,1.95,0.52,2,"booth",4.65,2.65],["t1:2",3.49,1.2,0.52,0,"booth",3.85,2.65],["t1:3",5.01,1.2,0.52,2,"booth",4.65,2.65],["t2:0",6.09,1.95,0.52,0,"booth",6.45,2.65],["t2:1",7.61,1.95,0.52,2,"booth",7.25,2.65],["t2:2",6.09,1.2,0.52,0,"booth",6.45,2.65],["t2:3",7.61,1.2,0.52,2,"booth",7.25,2.65],["t3:0",9.709,3.991,0.76,1,"high",10.07,3.63],["t3:1",8.691,5.009,0.76,0,"high",8.33,5.37],["t3:2",8.691,3.991,0.76,1,"high",8.33,3.63],["t4:0",4.209,7.091,0.76,1,"high",4.57,6.73],["t4:1",3.191,8.109,0.76,0,"high",2.83,8.47],["t4:2",3.191,7.091,0.76,1,"high",2.83,6.73],["bar:0",2.62,1.5,0.76,2,"stool",2.8,1.98],["bar:1",2.62,2.45,0.76,2,"stool",2.9,2.85],["bar:2",2.62,3.4,0.76,2,"stool",3.05,3.4],["bar:3",2.62,4.35,0.76,2,"stool",3.05,4.35],["bar:4",2.62,5.3,0.76,2,"stool",3.05,5.3],["couch:0",4.95,4.85,0.5,3,"couch",4.95,4.29],["couch:1",5.65,4.85,0.5,3,"couch",5.65,4.29],["couch:2",6.35,4.85,0.5,3,"couch",6.35,4.29]],
+ block:[[0,0.7,2.2,6.3],[2.46,1.34,2.78,1.66],[2.46,2.29,2.78,2.61],[2.46,3.24,2.78,3.56],[2.46,4.19,2.78,4.51],[2.46,5.14,2.78,5.46],[3.03,0.7,5.43,2.4],[5.63,0.7,8.03,2.4],[4.2,4.45,7.1,5.4],[4.95,3.45,6.35,4.1],[8.85,4.15,9.55,4.85],[9.549,3.831,9.869,4.151],[8.531,4.849,8.851,5.169],[8.531,3.831,8.851,4.151],[3.35,7.25,4.05,7.95],[4.049,6.931,4.369,7.251],[3.031,7.949,3.351,8.269],[3.031,6.931,3.351,7.251],[6,6.5,8.7,8.2],[9.37,0,10.77,2.7],[8.05,0,8.85,0.7],[0,6.32,0.95,7],[0.23,8.5,0.67,8.94],[4.38,6.23,4.62,6.47],[9.08,6.63,9.32,6.87]],
+ // narrow gaps a fan can turn sideways through
+ lanes:[[2.78,1.75,2.99,2.87],[2.36,1.82,2.99,2.13],[4.3,4.2,7,4.37]],
+ lamps:[[4.05,1.36,1],[6.65,1.36,1],[4.5,6.35,1.5],[9.2,6.75,1.5],[0.46,0.7,3.09],[0.46,6.78,3.09],[1.72,1.25,1.34],[1.72,5.45,1.34],[9.2,4.5,1.17],[3.7,7.6,1.17]],
+ // lettering on the walls: side, start, top, width, height, words, color
+ words:[[0,7.428,3.4,26,13.05,"B1G","#e8dcc0"],[0,7.833,4,24,10.4,"ILL","#fff"],[0,6.738,4,24,10.4,"IND","#fff"],[0,5.643,4,24,10.4,"IOWA","#ffcd00"],[0,4.548,4,24,10.4,"MD","#ffd84a"],[0,3.453,4,24,10.4,"MICH","#ffcb05"],[0,2.358,4,24,10.4,"MSU","#fff"],[0,1.263,4,24,10.4,"MINN","#ffcc33"],[0,0.167,4,24,10.4,"NEB","#fff"],[1,0.158,4,24,10.4,"NW","#fff"],[1,1.234,4,24,10.4,"OSU","#e6e8ea"],[1,2.31,4,24,10.4,"ORE","#ffe94a"],[1,3.386,4,24,10.4,"PSU","#fff"],[1,4.462,4,24,10.4,"PUR","#d9bd84"],[1,5.538,4,24,10.4,"RUT","#fff"],[1,6.614,4,24,10.4,"UCLA","#ffd84a"],[1,7.69,4,24,10.4,"USC","#ffcc33"],[1,8.766,4,24,10.4,"WASH","#e8d8a4"],[1,9.842,4,24,10.4,"WIS","#fff"]],
+ big:{side:1,a:3.2,b:7.8,z:3.36,h:59.7,off:.115},tvs:[{side:0,a:1.2,b:2.9,z:2.94,h:21.5,off:.115},{side:0,a:4.1,b:5.8,z:2.94,h:21.5,off:.115}],
+ stand:{hoops:[10.05,3.05],juke:[8.45,1.05],arcade:[1.17,6.67]},look:{hoops:3,juke:3,arcade:2},hoop:[10.07,.52,1.74],
+ things:[['hoops',9.37,0,10.77,2.7,.95],['hoops',9.5,0,10.7,.3,2.5],['juke',8.05,0,8.85,.7,1.5],['arcade',.05,6.4,.95,6.95,1.62],['arcade',6,6.5,8.7,8.2,.85]],
+ tables:[[8.85,4.15,.7,.7],[3.35,7.25,.7,.7]],
+ // where a plate goes for a seat: its spot, and the glass beside it
+ put:s=>s.kind==='stool'?[[1.98,s.y,1.09],[1.98,s.y+.3,1.09]]:s.kind==='couch'?[[Math.min(6.1,Math.max(5.2,s.x)),3.9,.36],[Math.min(6.2,Math.max(5.1,s.x+.28)),3.7,.36]]
+  :s.kind==='booth'?(l=>[[s.x+l*.55,s.y,.76],[s.x+l*.5,s.y-.28,.76]])(s.dir?-1:1):(c=>[[c[0]+(s.x-c[0])*.42,c[1]+(s.y-c[1])*.42,1.07],[c[0]+(s.x-c[0])*.42+.16,c[1]+(s.y-c[1])*.42-.16,1.07]])(s.z==='t3'?[9.2,4.5]:[3.7,7.6]),
+ serve:s=>s.kind==='couch'?[s.x<5.6?4.75:6.6,3.95]:s.kind==='high'?[s.ax,s.ay]:[s.ax,s.ay]}};
+const ALL=[...SEATS],BROKEN=new Set(),PICS=new Map();
+// The pictures of the room you are in, at the light the game calls for.
+const STAGE={key:'',cv:null,px:null,near:null,at:0};
+const barPic=n=>{let q=PICS.get(n);if(q)return q;q={img:new Image()};PICS.set(n,q);const f='assets/lounge/'+n+'.webp',room=HALL;
+  q.img.onload=()=>{q.ok=true;kick()};q.img.onerror=()=>{PICS.delete(n);if(BAR&&n.startsWith(BAR.file+'-')&&!/-near$/.test(n)&&!STAGE.cv){BROKEN.add(room);if(HALL===room)enter(room)}};
+  q.img.src=typeof matchdayAsset==='function'?matchdayAsset(f):f;return q};
+// Bright by day when nothing is on, warm before a game, dimmer as it gets close.
+function barMood(){
+  const x=GAME,hour=new Date().getHours(),day=hour>=8&&hour<17;if(!x)return day?'quiet':'final';
+  if(x.state==='NEXT UP')return x.at-Date.now()<12*3600e3?'pre':day?'quiet':'final';if(x.state==='FINAL')return Date.now()-x.at<12*3600e3?'final':day?'quiet':'final';
+  if(x.state!=='LIVE')return 'live';const c=String(x.clock||'');if(/half/i.test(c)&&!/\d:/.test(c))return 'half';
+  const late=/OT|^Q4|4th|2nd half|^2H|H2/i.test(c),left=c.match(/(\d+):\d\d/);
+  return late&&Math.abs(x.hs-x.as)<=8&&(/OT/i.test(c)||left&&Number(left[1])<8)?'close':'live'}
+function barReady(){
+  const near=barPic(BAR.file+'-near'),m=barMood(),q=barPic(BAR.file+'-'+m),key=BAR.file+m+mood;
+  if(!q.ok||STAGE.key===key&&(STAGE.near||!near.ok))return !!STAGE.cv&&STAGE.file===BAR.file;
+  const[w,h]=BAR.size,c=STAGE.cv||(STAGE.cv=el('canvas'));c.width=w;c.height=h;const p=c.getContext('2d',{willReadFrequently:true});p.drawImage(q.img,0,0);
+  // The jukebox moods wash the room in their color.
+  if(mood!=='Game night'){p.globalCompositeOperation='soft-light';p.fillStyle=`rgba(${MOODS[mood]},.42)`;p.fillRect(0,0,w,h);p.globalCompositeOperation='source-over'}
+  STAGE.px=p.getImageData(0,0,w,h).data;STAGE.key=key;STAGE.file=BAR.file;STAGE.at++;
+  if(near.ok&&!STAGE.near){const t=el('canvas');t.width=w;t.height=h;const u=t.getContext('2d',{willReadFrequently:true});u.drawImage(near.img,0,0);const d=u.getImageData(0,0,w,h).data,n=new Uint8Array(w*h);let odd=0;for(let i=0;i<n.length;i++){n[i]=d[i*4];if(d[i*4]!==d[i*4+1]||d[i*4]!==d[i*4+2])odd++}
+   // Some private browsers scramble pictures that are read back. Then nothing hides.
+   STAGE.near=odd>n.length*.001?new Uint8Array(w*h):n}
+  return true}
+function setBar(){const b=!BROKEN.has(HALL)&&BAKED[HALL]||null;if(b!==BAR){STAGE.cv=STAGE.px=STAGE.near=null;STAGE.key=''}BAR=b;
+  [RW,RD,OX,OY,W,H]=b?[...b.room,b.at[0]*PXD,b.at[1]*PXD,b.size[0]*PXD,b.size[1]*PXD]:OLD_SIZE;G=b?.2:.5;GW=Math.round(RW/G);GD=Math.round(RD/G);
+  SEATS.length=0;ALL.forEach(s=>{s.by=null});if(!b)SEATS.push(...ALL);if(root)size();if(b){barPic(b.file+'-near');barPic(b.file+'-'+barMood())}}
+function setUpBar(){
+  const b=BAR;SEATS.push(...b.seats.map(([id,x,y,h,dir,kind,ax,ay])=>({id,z:id.split(':')[0],x,y,h,dir,kind,ax,ay,cx:kind==='booth'?x*.75+ax*.25:(x+ax)/2,cy:kind==='booth'?2.3:(y+ay)/2,bar:kind==='stool'?1:0,sofa:kind==='couch'||kind==='booth'?1:0,on:null,top:h*TALL,lift:Math.round(h*TALL-(kind==='couch'||kind==='booth'?7:8))})));
+  TABLES=b.tables.map(([x,y,w,d])=>({x,y,w,d}));for(const k in STAND)delete STAND[k];Object.assign(STAND,b.stand);[BIG,JUKE,CAB,HOOP,SIDE,FOOS,...PLANTS].forEach(q=>{q.x=-60;q.y=0});me.away=0;
+  const K=KEEPS[ROOM.name]||KEEPS[''];sully.name=K[0];sully.look={...BASE,...faceFor(K[0]),legs:'slacks',legc:'black',shoec:'black',num:1,...K[1]};sully.look.kit='plain';sully.cl=null;
+  sully.x=b.keep;sully.y=3.2;sully.dir=0;sully.path=[];dot.load=sully.load='';dot.wipe=0;dot.path=[];dog.path=[];[dot.x,dot.y]=[2.75,6.2];dot.dir=1;[dog.x,dog.y]=[9.9,6.1];dog.dir=1}
+function barShut(x,y){return x<.25||y<.25||x>RW-.25||y>RD-.25||BAR.block.some(([a,b,c,d])=>x>a-.17&&x<c+.17&&y>b-.17&&y<d+.17)&&!BAR.lanes.some(([a,b,c,d])=>x>a&&x<c&&y>b&&y<d)}
+// A picture dot always covers a whole number of screen dots, so nothing blurs.
+function barSize(){
+  dpr=Math.min(window.devicePixelRatio||1,Math.sqrt(5e6/(vw*vh)));cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
+  const want=Math.max(1.4,Math.min(3,vw/500,vh/375));let n=Math.max(1,Math.floor(want*dpr+.4));while(n/dpr*BAR.size[0]<vw||n/dpr*BAR.size[1]<vh)n++;
+  sc=n/dpr/PXD;MX=MY=0;dirty=true}
+// The whole bar is the usual view. It slides only when your fan nears an edge.
+function barCamera(){
+  const c=iso(5.4,4.6,1.75*TALL),m=JOINED?iso(me.x,me.y,30):c,ex=Math.min(150,vw*.24),ey=Math.min(84,vh*.22);let x=vw/2-c[0]*sc,y=vh/2-c[1]*sc;
+  if(!JOINED)y=Math.max(y,14-(BAR.at[1]-128)*PXD*sc);
+  x+=Math.max(0,ex-(m[0]*sc+x))-Math.max(0,m[0]*sc+x-(vw-ex));y+=Math.max(0,ey-(m[1]*sc+y))-Math.max(0,m[1]*sc+y-(vh-ey));
+  cx=Math.round(Math.max(vw-W*sc,Math.min(0,x))*dpr)/dpr;cy=Math.round(Math.max(vh-H*sc,Math.min(0,y))*dpr)/dpr}
+// Put back whatever stands nearer to you than this fan. q is where they are, and
+// for someone sitting, h is the seat's height: their own seat never covers them.
+function inFront(g,p,q,x,y,w,hh,h){
+  const N=STAGE.near;if(!N||!STAGE.px)return;const[PW,PH]=BAR.size,a=Math.max(0,Math.floor(x/PXD)),b=Math.max(0,Math.floor(y/PXD)),cw=Math.min(PW,Math.ceil((x+w)/PXD))-a,ch=Math.min(PH,Math.ceil((y+hh)/PXD))-b;if(cw<1||ch<1)return;
+  const key=[a,b,cw,ch,q.x.toFixed(2),q.y.toFixed(2),h||0,STAGE.at].join();let c=p.cut;
+  if(!c||c.key!==key){c=p.cut=c||{cv:el('canvas')};c.key=key;c.cv.width=cw;c.cv.height=ch;const t=c.cv.getContext('2d'),im=t.createImageData(cw,ch),d=im.data,s=STAGE.px,k=q.x+q.y;c.any=false;
+   for(let j=0;j<ch;j++){const v=(b+j+.5-BAR.at[1])/12;for(let i=0;i<cw;i++){const o=(b+j)*PW+a+i,f=N[o]/12;if(!f)continue;const lim=h&&(f-v)*.414<h+.06?.62:h?.24:.16;if(f>k+lim){const e=(j*cw+i)*4,r=o*4;d[e]=s[r];d[e+1]=s[r+1];d[e+2]=s[r+2];d[e+3]=255;c.any=true}}}
+   t.putImageData(im,0,0)}
+  if(c.any){const was=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(c.cv,a*PXD,b*PXD,cw*PXD,ch*PXD);g.imageSmoothingEnabled=was}}
+// Draw flat on a wall, measured in picture dots from the top left of a panel.
+function onWall(g,side,a,b,z,off,fn){const[x,y]=side?iso(a,off,z*TALL):iso(off,b,z*TALL);g.save();g.transform(PXD,side?PXD/2:-PXD/2,0,PXD,x,y);fn(g,(b-a)*24);g.restore()}
+const wallText=(g,t,x,y,cap,c,al='center',max)=>{let n=cap/.7;g.font=D(n);while(max&&n>5&&g.measureText(t).width>max)g.font=D(n-=.5);g.fillStyle=c;g.textAlign=al;g.fillText(t,x,y)};
+const shortOf=n=>teamColors(n)?.abbr||tvName(n);
+function barBig(g,now){const b=BAR.big;onWall(g,b.side,b.a,b.b,b.z,b.off,(g,w)=>{
+  const h=b.h,x=GAME,m=w/2;g.fillStyle='#0a0f16';g.fillRect(0,0,w,h);
+  if(!x){wallText(g,'MATCHDAY',m,31,13,'#defa10');wallText(g,'THE NEXT SLATE GOES UP HERE',m,44,5.6,'#aab6c6');return}
+  const num=x.hs!=null,cols=[teamCols(x.away)||HOUSE,teamCols(x.home)||HOUSE],T=[[x.away,x.as],[x.home,x.hs]];
+  T.forEach(([n,v],i)=>{const u=i*m,c=cols[i],pick=!num&&x.pick;g.fillStyle=c[0];g.fillRect(u,0,m,46);const q=u+m/2,first=x.pick===n;
+   wallText(g,num||pick?shortOf(n):school(n).toUpperCase(),q,num||pick?12.4:27,num||pick?8:10,c[1],'center',m-6);
+   if(num)wallText(g,String(v),q,42,25,c[1],'center',m-6);else if(pick)wallText(g,Math.round(first?x.pct:100-x.pct)+'%',q,38,18,c[1],'center',m-6)});
+  g.fillStyle='#0a0f16';g.fillRect(m-.5,0,1,46);g.fillRect(0,46,w,h-46);
+  const live=x.state==='LIVE',on=!live||calm||now%1600<1050,say=x.state==='FINAL'?'FINAL':live?String(x.clock||'LIVE').toUpperCase():x.state==='NEXT UP'?gameWhen(x).toUpperCase():'IN PLAY';
+  if(live&&on){g.fillStyle='#ff4d5e';g.beginPath();g.arc(6,53.2,2.2,0,7);g.fill()}wallText(g,say,m,57.1,7.4,x.state==='FINAL'?'#c3ccd8':'#ffffff','center',w-22)})}
+// The two small screens go through past results, a pair at a time.
+function barTv(g,b,i,now){onWall(g,b.side,b.a,b.b,b.z,b.off,(g,w)=>{
+  const h=b.h,n=PAST.length,x=n&&PAST[((calm?0:Math.floor(now/6000)*2)+i)%n];g.fillStyle='#0a0f16';g.fillRect(0,0,w,h);if(!x||n===1&&i)return wallText(g,'MATCHDAY',w/2,h/2+2.6,6.4,'#defa10','center',w-4);
+  [[x.away,x.as],[x.home,x.hs]].forEach(([t,v],k)=>{const c=teamCols(t)||HOUSE,y=k*h/2;g.fillStyle=c[0];g.fillRect(0,y,w,h/2-.4);wallText(g,shortOf(t),2.6,y+9,7,c[1],'left',23);wallText(g,String(v),w-2.4,y+9,7,c[1],'right',14)})})}
+// Snow outside the walls, a few flakes only.
+const FLAKES=Array.from({length:90},(_,i)=>({x:(i*397)%1040,y:(i*211)%720,v:9+(i*7)%11,s:i%4?1:1.5,p:i}));
+const underRoof=(u,v)=>{const x=u-BAR.at[0],y=v-BAR.at[1];return x>-RD*24-6&&x<RW*24+6&&y>Math.abs(x)*.5-128&&y<(x<(RW-RD)*24?RD*24+x*.5:RW*24-x*.5)+12};
+function snowfall(g,now){if(calm||STAGE.key.includes('quiet'))return;g.fillStyle='#dfe8ff';FLAKES.forEach(f=>{const v=(f.y+now/1000*f.v)%BAR.size[1],u=(f.x+Math.sin(now/1500+f.p)*5+v*.12)%BAR.size[0];if(underRoof(u,v))return;g.globalAlpha=.3+.4*((f.p*13)%10)/10;g.fillRect(Math.round(u)*PXD,Math.round(v)*PXD,f.s*PXD,f.s*PXD)});g.globalAlpha=1}
+function drawBar(now){
+  camera();g.setTransform(1,0,0,1,0,0);g.fillStyle='#0c1020';g.fillRect(0,0,cv.width,cv.height);if(!barReady()){g.setTransform(sc*dpr,0,0,sc*dpr,cx*dpr,cy*dpr);return}
+  g.setTransform(sc*dpr,0,0,sc*dpr,cx*dpr,cy*dpr);g.imageSmoothingEnabled=false;
+  const u0=Math.max(0,Math.floor(-cx/sc/PXD)),v0=Math.max(0,Math.floor(-cy/sc/PXD)),u1=Math.min(BAR.size[0],Math.ceil((vw-cx)/sc/PXD)),v1=Math.min(BAR.size[1],Math.ceil((vh-cy)/sc/PXD));g.drawImage(STAGE.cv,u0,v0,u1-u0,v1-v0,u0*PXD,v0*PXD,(u1-u0)*PXD,(v1-v0)*PXD);g.imageSmoothingEnabled=true;
+  BAR.words.forEach(([side,a,z,w,h,t,c])=>onWall(g,side,a,a+w/24,z,.08,g=>wallText(g,t,w/2,h/2+3.6,7.6,c)));barBig(g,now);BAR.tvs.forEach((b,i)=>barTv(g,b,i,now));
+  // Lamps breathe a little, and the big screen's light moves on the wall below it.
+  if(!calm&&!STAGE.key.includes('quiet')){g.globalCompositeOperation='lighter';BAR.lamps.forEach(([x,y,z],i)=>{const[a,b]=iso(x,y,z*TALL);g.globalAlpha=.24+Math.sin(now/310+i*2.1)*.05+Math.sin(now/97+i)*.03;g.drawImage(shine(),a-34,b-34,68,68)});g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+  const o=[];[dog,...pets()].forEach(d=>o.push([depth(d),()=>drawDog(g,now,d)]));people.forEach(p=>o.push([depth(p),()=>person(g,p,now)]));
+  if(hover&&!hover.by){const[a,b]=iso(hover.x,hover.y,hover.top);o.push([hover.x+hover.y,()=>{g.strokeStyle='#defa10';g.lineWidth=2;g.beginPath();g.ellipse(a,b,11,5.5,0,0,7);g.stroke()}])}
+  let n=0;ORDERS.forEach(d=>{if(/^(ready|pass|fetch)$/.test(d.state)){const y=5.95-n++*.3;o.push([1.9+y,()=>dish(g,d,...iso(1.85,y,1.09*TALL))])}else if(d.state==='here'&&me.seat){const q=barSetting(me.seat,d.drink);o.push([q.x+q.y+(d.drink?.002:0),()=>dish(g,d,...iso(q.x,q.y,q.z))])}});
+  o.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
+  const k=(now-shot-250)/750;if(k>=0&&k<1.5){const a=iso(me.x,me.y,56),b=iso(BAR.hoop[0],BAR.hoop[1],BAR.hoop[2]*TALL);if(k<=1)ball(g,a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k-Math.sin(Math.PI*k)*46);else ball(g,b[0],b[1]+(k-1)*70)}
+  snowfall(g,now);overHeads(g,now)}
+function barSetting(s,drink){const q=BAR.put(s)[drink?1:0];return{x:q[0],y:q[1],z:q[2]*TALL}}
+// What is under the pointer: a screen, or one of the things to play.
+const onPanel=(p,b)=>{const[x,y]=b.side?iso(b.a,b.off,b.z*TALL):iso(b.off,b.b,b.z*TALL),u=(p.sx-x)/PXD,v=(p.sy-y)/PXD+(b.side?-.5:.5)*u;return u>-2&&u<(b.b-b.a)*24+2&&v>-2&&v<b.h+2};
+const onBarTv=p=>BAR.tvs.some(b=>onPanel(p,b));
+function onThing(p,[,a,b,c,d,h]){const q=[iso(a,d),iso(c,d),iso(c,b),iso(c,b,h*TALL),iso(a,b,h*TALL),iso(a,d,h*TALL)];return q.every((u,i)=>{const w=q[(i+1)%6];return(w[0]-u[0])*(p.sy-u[1])-(w[1]-u[1])*(p.sx-u[0])<=0})}
+function barClick(p){
+  if(onPanel(p,BAR.big)&&screenMatch())return openScreen();const t=[...BAR.things].sort((a,b)=>b[3]+b[4]-a[3]-a[4]).find(t=>onThing(p,t));if(t)return go(t[0]);
+  show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
 /* ---------- frame ---------- */
 let cv,g,bg,sc=1,dpr=1,vw=0,vh=0,cx=0,cy=0,hover=null,dirty=true;
-function size(){const r=$$('stage').getBoundingClientRect();if(!r.width||!r.height)return;vw=r.width;vh=r.height;dpr=Math.min(window.devicePixelRatio||1,1.25);cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
+function size(){const r=$$('stage').getBoundingClientRect();if(!r.width||!r.height)return;vw=r.width;vh=r.height;if(BAR)return barSize();dpr=Math.min(window.devicePixelRatio||1,1.25);cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
  sc=Math.min(1.7,Math.max(Math.min(vw/W,vh/H),.8));MX=Math.max(0,(vw/sc-W)/2)+4;MY=Math.max(0,(vh/sc-H)/2)+4;dirty=true}
 // From the door you look at the big screen, so all of it is in view.
-function camera(){const p=JOINED?iso(me.x,me.y):iso(RW/2,RD/2),w=W*sc,h=H*sc;cx=w<=vw?(vw-w)/2:Math.max(vw-w,Math.min(0,vw/2-p[0]*sc));cy=h<=vh?(vh-h)/2:Math.max(vh-h,Math.min(0,Math.max(vh/2-p[1]*sc,JOINED?-1e9:30-iso(SCREEN_X,0,146)[1]*sc)));cx=Math.round(cx*dpr)/dpr;cy=Math.round(cy*dpr)/dpr}
+function camera(){if(BAR)return barCamera();const p=JOINED?iso(me.x,me.y):iso(RW/2,RD/2),w=W*sc,h=H*sc;cx=w<=vw?(vw-w)/2:Math.max(vw-w,Math.min(0,vw/2-p[0]*sc));cy=h<=vh?(vh-h)/2:Math.max(vh-h,Math.min(0,Math.max(vh/2-p[1]*sc,JOINED?-1e9:30-iso(SCREEN_X,0,146)[1]*sc)));cx=Math.round(cx*dpr)/dpr;cy=Math.round(cy*dpr)/dpr}
 // Whoever stands nearer to you is drawn in front, everywhere in the room: past
 // a piece's right or front edge is in front of it, otherwise behind it.
 const ahead=(p,b)=>{const x=p.x>=b.x+b.w,y=p.y>=b.y+b.d;return x&&p.y<b.y||y&&p.x<b.x?0:x||y?1:-1};
 function depth(p){
+  if(BAR){const h=p.hop&&hopNow(p,performance.now())||p;return h.x+h.y}
   if(p.seat&&p.seat.sofa)return COUCH.x+COUCH.y+(COUCH.w+COUCH.d)/2+.02+(p.x+p.y)*.0001;
   if(p.hop){const h=hopNow(p,performance.now());if(h)p=h}
   const k=p.x+p.y;let lo=-99,hi=99;SOLID.forEach(b=>{const s=ahead(p,b),c=b.x+b.y+(b.w+b.d)/2;if(s>0)lo=Math.max(lo,c);if(s<0)hi=Math.min(hi,c)});
@@ -2157,7 +2280,7 @@ const pets=()=>[...regulars.filter(p=>p.pal).map(p=>p.pal),...(pup&&JOINED?[pup]
 function habits(now){
  const open=k=>root&&!$$(k).hidden,talk=open('talk');sully.act=talk&&WHO==='keep'?'Talk':ORDERS.some(o=>o.state==='pour')?'Pour':!sully.path.length&&(now/5200|0)%3?'Polish':'';[dot,sully].forEach(p=>{if(p.load)p.act='Carry'});dot.act=dot.load?'Carry':talk&&WHO==='dot'?'Talk':!dot.path.length&&now<(dot.wipe||0)?'Wipe':'';cook.act=cook.path.length?'':'Cook';me.act=open('arcade')||open('juke')?'Play':'';
  if(!calm)regulars.forEach((p,i)=>{if(p.seat&&!p.seat.sofa&&(now+i*5300)%23000<40&&!(p.em&&now-p.em.t<2500))p.em={k:'Drink',t:now}})}
-function draw(now){spent=0;habits(now);
+function draw(now){spent=0;habits(now);if(BAR)return drawBar(now);
  if(dirty){dirty=false;PC.clear();const k=sc*dpr;bg.width=Math.ceil((W+2*MX)*k);bg.height=Math.ceil((H+2*MY)*k);const b=bg.getContext("2d");b.setTransform(k,0,0,k,MX*k,MY*k);still(b)}
  camera();g.setTransform(1,0,0,1,0,0);g.fillStyle="#070a0f";g.fillRect(0,0,cv.width,cv.height);g.drawImage(bg,Math.round((cx-MX*sc)*dpr),Math.round((cy-MY*sc)*dpr));g.setTransform(sc*dpr,0,0,sc*dpr,cx*dpr,cy*dpr);
  kitchenLive(g,now);screen(g);smallTv(g,now);bulbs(g,now);
@@ -2166,6 +2289,9 @@ function draw(now){spent=0;habits(now);
  const seatAs=s=>s.on?.booth?pew:s.bar||s.on&&(s.on.kind==='rail'||s.on.kind==='ledge')?stool:CHAIRS[inside().seat]||stool,backAs=s=>s.on?.booth?(g,s)=>pew(g,s,1):seatAs(s)===CHAIRS.chair?BACKS.chair:null;
  SEATS.forEach(s=>{if(s.sofa)return;const f=seatAs(s),k=depth(s),b=s.dir>1&&!s.bar&&backAs(s);o.push([k-.0001,()=>f(g,s)]);if(b)o.push([k+.0001,()=>b(g,s)])});people.forEach(p=>{if(!p.away)o.push([depth(p),()=>person(g,p,now)])});if(me.away)wcShut(g);ORDERS.forEach((d,i)=>{if(d.drink&&(d.state==='ready'||d.state==='fetch'))o.push([COUNTER.x+COUNTER.y+(COUNTER.w+COUNTER.d)/2+.0006,()=>dish(g,d,...iso(COUNTER.x+5.95,COUNTER.y+.4,COUNTER.h))])});if(me.seat)ORDERS.forEach(d=>{if(d.state!=='here')return;const q=setting(me.seat,d.drink),b=q.on;o.push([b.x+b.y+(b.w+b.d)/2+(d.drink?.0006:.0004),()=>dish(g,d,...iso(q.x,q.y,q.z))])});o.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
  flying(g,now);street(g,now);
+ overHeads(g,now)}
+// Names, speech and the emote ring, over everything else.
+function overHeads(g,now){
  placed=[];const mb=bodyBox(me),mk=Math.max(1,.9/sc);g.font=S(11*mk,600);const mw=g.measureText(me.name).width+12*mk,mine=JOINED&&[mb,{x:mb.x+11-mw/2,y:mb.y-16*mk-2,w:mw,h:16*mk}];
  regulars.forEach(p=>nameTag(g,p,mine));if(JOINED&&!me.away)nameTag(g,me);const said=[];[...(JOINED?[me]:[]),...regulars].forEach(p=>sayBubble(g,p,now,said));
  if(dog.love&&now-dog.love<2600){const q=iso(dog.x,dog.y);icon(g,q[0],q[1]-24,"heart")}
@@ -2384,8 +2510,8 @@ function seatOne(r){
   regulars.push(p);return p}
 // Walk into another room: its own look, screen, results, flags and fans.
 function enter(h,say){
-  HALL=h;if(me.seat){me.seat.by=null;me.seat=null}clearTimeout(seatTimer);me.path=[];me.then=null;me.x=14.4;me.y=10.5;me.dir=1;if(pup){pup.x=me.x;pup.y=me.y;pup.path=[]}
-  MSGS=[];MSGS_STATE='loading';chatAt=0;wordAt=Date.now();UNREAD=0;MSG_OPEN='';me.say=null;ORDERS=[];if(root){fed();show(null);chatNote('');drawChat()}zone='';PANE='game';GAME=bigGame();PAST=pastResults();redress();arrange();seatRegulars();dirty=true;if(!root)return;
+  HALL=h;if(me.seat){me.seat.by=null;me.seat=null}clearTimeout(seatTimer);me.path=[];me.then=null;setBar();[me.x,me.y]=BAR?BAR.door:[14.4,10.5];me.dir=1;if(pup){pup.x=me.x;pup.y=me.y;pup.path=[]}
+  MSGS=[];MSGS_STATE='loading';chatAt=0;wordAt=Date.now();UNREAD=0;MSG_OPEN='';me.say=null;ORDERS=[];if(root){fed();show(null);chatNote('');drawChat()}zone='';PANE='game';GAME=bigGame();PAST=pastResults();redress();if(BAR)setUpBar();else arrange();seatRegulars();dirty=true;if(!root)return;
   showFan(null);$$('door').textContent='Room: '+hallName(h);drawSide();kick();drawJoin();if(JOINED)here();if(say&&JOINED)tell(`You walked into the ${hallName(h)} Lounge.`)}
 // Rooms with fans in them come first, the fullest at the top, then your own
 // conference, then rooms with a game on. You are not counted in your own room.
@@ -3423,17 +3549,19 @@ const served=()=>ORDERS.find(o=>o.state==='here'&&o.bites>0);
 // the end of the bar. Dot goes and gets it, carries it over and sets it down; at
 // the bar the bartender does. One thing at a time each.
 const onJob=p=>ORDERS.some(o=>o.by===p&&/fetch|lift|carry|serve/.test(o.state)),barEnd=()=>COUNTER.x+6.72;
-const leaveBar=()=>dot.y<2.6?[{x:barEnd(),y:1.2},{x:barEnd(),y:3.45}]:[];
+const leaveBar=()=>!BAR&&dot.y<2.6?[{x:barEnd(),y:1.2},{x:barEnd(),y:3.45}]:[];
 function dotTo(x,y,then){const out=leaveBar(),from=out[1]||dot;dot.path=[...out,...route(from,{x,y})];dot.then=then;kick()}
 function fetchIt(o){
   const p=o.by=me.seat.bar?sully:dot,pick=d=>()=>{p.dir=d;p.load=o.drink?'drink':'food';o.state='lift';o.at=performance.now();act('Pickup',p);fed()};
+  if(BAR){if(calm)return pick(p===sully?0:2)();if(p===dot)return dotTo(...BAR.pickup,pick(2));sully.path=[{x:BAR.keep,y:BAR.pickup[1]}];sully.then=pick(0);return}
   if(calm)return pick(3)();const win={x:kitX()+PASS.w-.7,y:1.1};
   if(p===sully){if(o.drink)return pick(1)();sully.path=[win];sully.then=pick(3);return}
   if(o.drink)return dotTo(barEnd(),3.45,pick(2));if(!sully.path.length)sully.path=[{x:COUNTER.x+1.4,y:1.35}];
   dotTo(barEnd(),3.45,()=>{dot.path=[{x:barEnd(),y:1.2},win];dot.then=pick(3)})}
 function bringIt(o){
-  const p=o.by,s=me.seat,set=()=>{p.dir=s.bar?1:Math.abs(s.x-p.x)>Math.abs(s.y-p.y)?s.x>p.x?0:2:s.y>p.y?1:3;o.state='serve';o.at=performance.now();act('Serve',p);fed()};
-  if(calm)return set();if(p===sully){sully.path=[{x:s.x,y:1.35}];sully.then=set;return}
+  const p=o.by,s=me.seat,set=()=>{p.dir=s.bar?BAR?0:1:Math.abs(s.x-p.x)>Math.abs(s.y-p.y)?s.x>p.x?0:2:s.y>p.y?1:3;o.state='serve';o.at=performance.now();act('Serve',p);fed()};
+  if(calm)return set();if(p===sully){sully.path=[BAR?{x:BAR.keep,y:s.y}:{x:s.x,y:1.35}];sully.then=set;return}
+  if(BAR)return dotTo(...BAR.serve(s),set);
   const q=[[0,.9],[.9,0],[-.9,0],[0,-.9],[1.3,.6],[-1.3,.6],[.6,1.3],[-.6,1.3]].map(([i,j])=>({x:s.x+i,y:s.y+j})).find(q=>!blocked(q.x,q.y)&&!SEATS.some(o=>o!==s&&!o.sofa&&Math.hypot(o.x-q.x,o.y-q.y)<.4))||{x:s.ax,y:s.ay};dotTo(q.x,q.y,set)}
 function kitchenTick(){
   const now=performance.now();if(!cook.path.length&&Math.random()<.12){const a=kitX();cook.path=[{x:a+.15+Math.random()*1.4,y:-.72}];cook.then=()=>{cook.dir=Math.random()<.6?3:1}}
@@ -3463,7 +3591,7 @@ function show(id){const pop=id==='hoops';if(pop)id='arcade';POPS.forEach(k=>$$(k
 function pet(){show(null);dog.path=[];const q=[[.7,0,2],[-.7,0,0],[0,.7,3],[0,-.7,1]].find(o=>!blocked(dog.x+o[0],dog.y+o[1]));if(q)walk(me,dog.x+q[0],dog.y+q[1],()=>{me.dir=q[2];dog.path=[];dog.dir=(q[2]+2)%4;dog.love=performance.now();act('Pet');tell('Blitz wags his tail.');kick()})}
 function standUp(){if(!me.seat)return;const s=me.seat;walk(me,s.ax,s.ay)}
 
-function go(z,at=STAND[z],dir=2){show(null);showRing(false);return walk(me,...at,()=>{me.dir=dir;show(z)})}
+function go(z,at=STAND[z],dir=BAR?BAR.look[z]:2){show(null);showRing(false);return walk(me,...at,()=>{me.dir=dir;show(z)})}
 // The restroom: walk in, the door shuts behind you, and you are back shortly.
 const toWc=()=>{show(null);showRing(false);walk(me,.8,WC.y+.62,()=>{const y=WC.y+.62;me.away=1;tell('You step into the restroom.');kick();setTimeout(()=>{if(!me.away)return;me.away=0;me.x=.8;me.y=y;me.dir=0;tell('Hands washed. Back to the game.');kick()},2600)})};
 const inWc=p=>{const[a,b]=iso(0,WC.y+WC.w/2,WC.h/2),x=p.sx-a;return Math.abs(x)<WC.w*16+3&&Math.abs(p.sy-b+x*.5)<WC.h/2+8};
@@ -3472,7 +3600,7 @@ const oldCabs=()=>extras()[1]==='arcade';
 // Enter, for a keyboard: go to the nearest seat or thing.
 function useNear(){
   if(me.away)return;if(me.seat){if(served())return bite();return me.seat.bar?openTalk():standUp()}
-  const d=(x,y)=>Math.hypot(me.x-x,me.y-y),near=[...Object.keys(STAND).map(k=>[d(...STAND[k]),()=>go(k)]),[d(dog.x,dog.y),pet],[d(dot.x,dot.y),openDot],[d(.8,WC.y+.62),toWc],...SEATS.filter(s=>!s.by).map(s=>[d(s.x,s.y),()=>sitAt(me,s)])].sort((a,b)=>a[0]-b[0])[0];
+  const d=(x,y)=>Math.hypot(me.x-x,me.y-y),near=[...Object.keys(STAND).map(k=>[d(...STAND[k]),()=>go(k)]),[d(dog.x,dog.y),pet],[d(dot.x,dot.y),openDot],[d(.8,WC.y+.62),toWc],...SEATS.filter(s=>!s.by).map(s=>[d(s.x,s.y),()=>sitAt(me,s)])].filter(q=>!BAR||q[1]!==toWc).sort((a,b)=>a[0]-b[0])[0];
   near[1]()}
 function drawMoods(){$$('moods').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===mood)))}
 /* ---------- the arcade ----------
@@ -3652,7 +3780,7 @@ function startGame(k){
   $$('arcAgain').hidden=true;r.hidden=false;const c=$$('arcScreen');c.setAttribute('aria-label',G.name+'. '+G.how);c.focus({preventScroll:true});aLast=performance.now();if(!aRun){aRun=true;requestAnimationFrame(arcLoop)}}
 const steerPad=()=>{pad.dir=(pad.keys.Right?1:0)-(pad.keys.Left?1:0);if(pad.dir)pad.x=null};
 function aPress(){if(!plays)return;if(plays.over)return performance.now()-overAt>500&&startGame(PLAY);GAMES[PLAY].press(plays)}
-function aRelease(){if(!plays||plays.over)return;const n=plays.thrown;GAMES[PLAY].release?.(plays);if(plays.thrown>n&&HOOP.x>0){shot=performance.now();act('Shoot')}}
+function aRelease(){if(!plays||plays.over)return;const n=plays.thrown;GAMES[PLAY].release?.(plays);if(plays.thrown>n&&(HOOP.x>0||BAR)){shot=performance.now();act('Shoot')}}
 function arcLoop(now){
   if(!PLAY||$$('arcade').hidden||!active()){aRun=false;return}requestAnimationFrame(arcLoop);
   const G=GAMES[PLAY],s=plays,was=s.over;let left=Math.min(.1,(now-aLast)/1000);aLast=now;while(left>0&&!s.over){const dt=Math.min(1/60,left);G.step(s,dt,pad);left-=dt}
@@ -3668,13 +3796,13 @@ function arcadeKeys(){
   c.addEventListener('pointermove',e=>{if(PLAY&&GAMES[PLAY].move&&(e.pointerType==='mouse'||e.buttons))pad.x=at(e)});['pointerup','pointercancel'].forEach(t=>c.addEventListener(t,aRelease));
   $$('arcAgain').addEventListener('click',()=>startGame(PLAY));$$('arcBack').addEventListener('click',()=>{drawArcade();$$('arcGames').querySelector('button').focus()})}
 /* ---------- pointer and keys ---------- */
-function spot(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-cx)/sc,y=(e.clientY-r.top-cy)/sc;let s=null,bd=17;SEATS.forEach(q=>{const[a,b]=iso(q.x,q.y,q.bar?22:14),d=Math.hypot(a-x,b-y);if(d<bd){bd=d;s=q}});const u=(x-OX)/TW,v=(y-OY)/TH;return{s,sx:x,sy:y,x:(u+v)/2,y:(v-u)/2}}
+function spot(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-cx)/sc,y=(e.clientY-r.top-cy)/sc;let s=null,bd=17;SEATS.forEach(q=>{const[a,b]=iso(q.x,q.y,q.top||(q.bar?22:14)),d=Math.hypot(a-x,b-y);if(d<bd){bd=d;s=q}});const u=(x-OX)/TW,v=(y-OY)/TH;return{s,sx:x,sy:y,x:(u+v)/2,y:(v-u)/2}}
 const inBig=p=>{const[a]=iso(BIG.x,BIG.y+BIG.d),[c]=iso(BIG.x+BIG.w,BIG.y),[,t]=iso(BIG.x,BIG.y+BIG.d/2,50),[,u]=iso(BIG.x+BIG.w,BIG.y+BIG.d/2);return p.sx>a&&p.sx<c&&p.sy>t&&p.sy<u};
 const inBox=(p,b,h)=>{const[a,c]=iso(b.x+b.w/2,b.y+b.d/2,h/2);return Math.abs(p.sx-a)<34&&Math.abs(p.sy-c)<h/2+16};
 const onTv=p=>{const[a,b]=iso(TV.x,0,TV.z),x=p.sx-a,y=p.sy-b-x*.5;return x>-3&&x<TV.w+3&&y>-3&&y<TV.h+3};
 const inPass=p=>{const[a,b]=iso(kitX(),0,PASS.z+PASS.h),x=p.sx-a,y=p.sy-b-x*.5;return x>0&&x<PASS.w*TW&&y>0&&y<PASS.h};
 const onDot=p=>{const b=bodyBox(dot),m=touch?10/sc:2;return p.sx>b.x-m&&p.sx<b.x+b.w+m&&p.sy>b.y-m&&p.sy<b.y+b.h+m};
-function click(e){if(!JOINED||me.away)return;if(!ring.hidden)return showRing(false);const p=spot(e),f=fanAt(p);if(f)return touch?showFan(f===fanUp?null:f):openProfile(f.pid);if(touch&&fanUp)return showFan(null);if(onDot(p))return openDot();if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(onTv(p))return showPane('past');if(!p.s&&Math.hypot(p.sx-iso(sully.x,sully.y)[0],(p.sy-iso(sully.x,sully.y,30)[1])*.6)<18)return openTalk();if(!p.s&&inPass(p))return openTalk(1);if(inWc(p))return toWc();if(PLAYS[extras()[0]]&&BIG.x<p.x+1&&inBig(p))return go(PLAYS[extras()[0]]);const t=[[JUKE,62,'juke'],[CAB,70,'arcade'],[HOOP,70,'hoops']].filter(([b,h])=>b.x>0&&inBox(p,b,h)).map(([b,,k])=>[Math.abs(p.sx-iso(b.x+b.w/2,b.y+b.d/2)[0]),k]).sort((a,b)=>a[0]-b[0])[0];if(t)return go(t[1]);if(oldCabs()&&inBox(p,FOOS,58))return go('arcade',[FOOS.x+.9,FOOS.y+1.3],3);show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
+function click(e){if(!JOINED||me.away)return;if(!ring.hidden)return showRing(false);const p=spot(e),f=fanAt(p);if(f)return touch?showFan(f===fanUp?null:f):openProfile(f.pid);if(touch&&fanUp)return showFan(null);if(onDot(p))return openDot();if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(BAR?onBarTv(p):onTv(p))return showPane('past');if(!p.s&&Math.hypot(p.sx-iso(sully.x,sully.y)[0],(p.sy-iso(sully.x,sully.y,30)[1])*.6)<18)return openTalk();if(BAR)return barClick(p);if(!p.s&&inPass(p))return openTalk(1);if(inWc(p))return toWc();if(PLAYS[extras()[0]]&&BIG.x<p.x+1&&inBig(p))return go(PLAYS[extras()[0]]);const t=[[JUKE,62,'juke'],[CAB,70,'arcade'],[HOOP,70,'hoops']].filter(([b,h])=>b.x>0&&inBox(p,b,h)).map(([b,,k])=>[Math.abs(p.sx-iso(b.x+b.w/2,b.y+b.d/2)[0]),k]).sort((a,b)=>a[0]-b[0])[0];if(t)return go(t[1]);if(oldCabs()&&inBox(p,FOOS,58))return go('arcade',[FOOS.x+.9,FOOS.y+1.3],3);show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
 function build(host){
   host.innerHTML=`<div class="lgPage out"><h2 class="srOnly">Lounge</h2>
 <div class="lgStage" data-lg="stage"><canvas data-lg="c" tabindex="0" role="application" aria-label="The Lounge. Arrow keys walk. Enter goes to the nearest seat or thing. Keys 1 to 5 are emotes. T writes in the chat."></canvas>
@@ -3700,7 +3828,7 @@ function build(host){
   root=host.firstElementChild;cv=$$('c');g=cv.getContext('2d');bg=document.createElement('canvas');ring=$$('ring');
   EMOTES.forEach(([k,n],i)=>{const b=btn('','',()=>{emote(k);showRing(false);cv.focus({preventScroll:true})}),c=el('canvas');c.width=c.height=136;c.setAttribute('aria-hidden','true');const a=-Math.PI/2+i*Math.PI*2/5;b.style.left=Math.round(Math.cos(a)*78)+'px';b.style.top=Math.round(Math.sin(a)*78)+'px';b.append(c,el('span','',n));ring.append(b)});
   TABS.forEach(([k,n])=>{const b=btn('lgTab',n,()=>{TAB=k;drawLocker()});b.dataset.key='tab:'+k;$$('ltabs').append(b)});
-  Object.keys(MOODS).forEach(m=>$$('moods').append(btn('lgBtn',m,()=>{mood=m;store.set('mood',m);dirty=true;drawMoods();kick()})));
+  Object.keys(MOODS).forEach(m=>$$('moods').append(btn('lgBtn',m,()=>{mood=m;STAGE.key='';store.set('mood',m);dirty=true;drawMoods();kick()})));
   root.querySelectorAll('[data-desk]').forEach(b=>b.addEventListener('click',()=>setDesk(b.dataset.desk)));$$('sendForm').addEventListener('submit',e=>{e.preventDefault();sendWord()});$$('word').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();cv.focus({preventScroll:true})}});
   ['pointermove','pointerdown','keydown'].forEach(t=>root.addEventListener(t,()=>{touchedAt=Date.now()},{passive:true}));
   root.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>show(null)));
@@ -3718,7 +3846,7 @@ function build(host){
   if(!calm){
   every(7000,()=>{if(dot.path.length||onJob(dot)||!$$('talk').hidden&&WHO==='dot')return;const t=TABLES[Math.random()*TABLES.length|0],w=Math.random()<.55&&t&&[[t.x+t.w/2,t.y+t.d+.5,3],[t.x+t.w+.5,t.y+t.d/2,2],[t.x+t.w*.2,t.y+t.d+.5,3],[t.x+t.w+.5,t.y+t.d*.2,2],[t.x-.5,t.y+t.d/2,0]].find(([x,y])=>!blocked(x,y)&&!SEATS.some(s=>Math.hypot(s.x-x,s.y-y)<.5));if(w)return walk(dot,w[0],w[1],()=>{dot.dir=w[2];dot.wipe=performance.now()+3600});const q=pickSpot();if(q)walk(dot,...q)});
   every(11000,()=>{const q=pickSpot();if(q&&!dog.path.length&&!me.then&&!(dog.love&&performance.now()-dog.love<4000))dog.path=route(dog,{x:q[0],y:q[1]})});
-  every(6500,()=>{if(!$$('talk').hidden||onJob(sully)||dot.y<2.6)return;sully.path=[{x:COUNTER.x+.7+Math.random()*5,y:1.35}];sully.then=()=>{sully.dir=1}})}
+  every(6500,()=>{if(!$$('talk').hidden||onJob(sully))return;if(BAR){sully.path=[{x:BAR.keep,y:1.3+Math.random()*4.2}];sully.then=()=>{sully.dir=0};return}if(dot.y<2.6)return;sully.path=[{x:COUNTER.x+.7+Math.random()*5,y:1.35}];sully.then=()=>{sully.dir=1}})}
   every(500,()=>{if(pup&&Math.hypot(pup.x-me.x,pup.y-me.y)>1.25){const q=[[.75,.2],[-.75,.2],[.2,.75],[.2,-.75]].map(o=>({x:me.x+o[0],y:me.y+o[1]})).find(q=>!blocked(q.x,q.y));if(q)pup.path=route(pup,q)}});
   setInterval(presence,1000);addEventListener('pageshow',e=>{if(e.persisted)leave()});addEventListener('pagehide',()=>{if(JOINED)navigator.sendBeacon?.(LEADERBOARD_URL+'?action=lounge-here',new Blob([JSON.stringify({token:g_(()=>authToken())||undefined,...who(),left:true})],{type:'application/json'}))});every(400,kitchenTick);every(1000,chatTick);every(30000,refreshGame);
   wear(cleanLook(g_(()=>JSON.parse(store.get('look')||'null')))||looksFor(g_(()=>deviceId())));}

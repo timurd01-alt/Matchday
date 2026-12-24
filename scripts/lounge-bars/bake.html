@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Lounge room baker</title>
+<script src="engine.js"></script><script src="themes.js"></script><script src="room.js"></script>
+<script>
+/* Draws one room and hands back its pictures: one per mood, plus how near every
+   piece of furniture is (x + y, twelve steps to a tile), so fans can walk behind it. */
+build();bake();
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+function still(m){light(MOODS[m]);const o=new Uint8Array(N*3);for(let i=0;i<N;i++){const v=G.scr[i]>=0?0xff120c0a:STILL[i];o[i*3]=v&255;o[i*3+1]=v>>8&255;o[i*3+2]=v>>16&255}return b64(o)}
+function near(){const o=new Uint8Array(N);for(let i=0;i<N;i++){const s=G.s[i];if(s<-1e8||s*K<.06)continue;const v=((i/W|0)+.5-OY)/UY,f=v+2*s;if(f>0)o[i]=Math.max(0,Math.min(255,Math.round(f*12)))}return b64(o)}
+const r2=v=>Math.round(v*1000)/1000;
+const facts=()=>({w:W,h:H,ox:OX,oy:OY,rx:RX,ry:RY,seats:SEATS.map(s=>({id:s.id,x:r2(s.x),y:r2(s.y),z:r2(s.z),a:r2(s.a),at:s.at.map(r2)})),block:BLOCK.map(b=>b.map(r2)),lamps:LAMPS.map(b=>b.map(r2)),words:WORDS.map(([f,a,z,w,h,t,c])=>[f,r2(a()),r2(z),r2(w),r2(h),t,c])});
+</script>
