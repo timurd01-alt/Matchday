@@ -3354,11 +3354,6 @@ span.rsSignal,:is(#view-score,#view-news,#view-teams) span.rsSignal,.scGap .scUn
 .fsPanel .hipVerdict{line-height:1.5}
 
 /* ---- Learn: lesson cards and the lesson window ---------------------------- */
-.lnIntro{padding:20px 0 30px;max-width:740px}
-.lnEyebrow{font:var(--fw-semibold) var(--fs-xs) var(--mono);letter-spacing:.14em;color:var(--signal)}
-.lnIntro h1{font:var(--fw-bold) var(--fs-4xl)/1.2 var(--display);letter-spacing:.02em;text-transform:uppercase;margin:14px 0 12px;color:var(--text)}
-.lnIntro p{font:var(--fw-regular) var(--fs-lg)/1.6 var(--sans);color:var(--muted);margin:0}
-.lnGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 32px}
 .lnCard{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:0;padding:24px;text-align:left;cursor:pointer;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s,background .15s}
 .lnCard:hover{border-color:var(--line2);background:var(--panel2)}
 .lnCard:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
@@ -3368,12 +3363,9 @@ span.rsSignal,:is(#view-score,#view-news,#view-teams) span.rsSignal,.scGap .scUn
 .lnRead{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;font:var(--fw-bold) var(--fs-sm) var(--mono);color:var(--signal)}
 .lnRead span{font-size:var(--fs-xl);color:var(--signal)}
 /* A last card alone on its row spans the row, so no row is left mostly empty. */
-.lnGrid>.lnCard:last-child:nth-child(4n+1){grid-column:1/-1}
 /* Three cards on the last row: the last one takes the empty fourth slot too. */
-.lnGrid>.lnCard:last-child:nth-child(4n+3){grid-column:span 2}
 a.lnGo{text-decoration:none}
-@media(max-width:1100px){.lnGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lnGrid>.lnCard:last-child:nth-child(4n+1),.lnGrid>.lnCard:last-child:nth-child(4n+3){grid-column:auto}.lnGrid>.lnCard:last-child:nth-child(odd){grid-column:1/-1}}
-@media(max-width:520px){.lnGrid{grid-template-columns:1fr}.lnCard{min-height:0;padding:22px}.lnIntro{padding-top:12px}}
+@media(max-width:520px){.lnCard{min-height:0;padding:22px}}
 .lnCount{font-family:var(--mono);font-size:var(--fs-2xs);letter-spacing:.1em;color:var(--signal);font-weight:var(--fw-bold)}
 
 .lnCard strong{font:var(--fw-semibold) var(--fs-xl)/1.3 var(--sans);letter-spacing:0}
@@ -3392,35 +3384,13 @@ a.lnGo{text-decoration:none}
 .lnBody{padding:8px 28px 26px}
 .lnSection{padding:18px 0;border-bottom:1px solid var(--line)}
 .lnSection h3{margin:0 0 10px;font-family:var(--sans);font-size:var(--fs-lg);font-weight:var(--fw-semibold);color:var(--text)}
-.lnSection p{margin:0;font-family:var(--sans);font-size:var(--fs-lg);line-height:1.65;color:var(--text)}.lnSection .lnBars+p{margin-top:12px}
+.lnSection p{margin:0;font-family:var(--sans);font-size:var(--fs-lg);line-height:1.65;color:var(--text)}
 .lnNote{margin-top:10px!important;font-size:var(--fs-md)!important;color:var(--muted)!important}
-.lnBars{display:flex;flex-direction:column;gap:8px}
-.lnBar{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) 56px;align-items:center;gap:12px}
-.lnBarName{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:var(--fs-md);font-weight:var(--fw-semibold);min-width:0}
-.lnBarName .teamMark{width:26px;height:26px;flex:0 0 26px}
-.lnBar i{height:10px;border-radius:999px;background:var(--bg2);overflow:hidden}
-.lnBar i b{display:block;height:100%;border-radius:999px}
-.lnTone-signal{background:var(--signal)}.lnTone-win{background:var(--win)}.lnTone-muted{background:var(--line2)}
-.lnBar em{font-style:normal;text-align:right;font-family:var(--mono);font-size:var(--fs-md);font-weight:var(--fw-bold)}
-.lnDots{display:flex;gap:10px;flex-wrap:wrap}
-.lnDots i{width:30px;height:30px;border-radius:50%}
-.lnDots i.win{background:var(--win)}.lnDots i.loss{background:transparent;border:2px solid var(--loss)}
-.lnCal{display:flex;flex-direction:column;gap:9px}
-.lnCal div{display:grid;grid-template-columns:76px minmax(0,1fr) 46px;align-items:center;gap:12px}
-.lnCal span,.lnCal em{font-family:var(--mono);font-size:var(--fs-sm);font-style:normal;color:var(--muted)}
-.lnCal em{text-align:right;color:var(--text);font-weight:var(--fw-bold)}
-.lnCal i{position:relative;height:12px;border-radius:999px;background:var(--bg2)}
-.lnCal i b{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--win)}
-.lnCal i s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text)}
-.lnStats{display:flex;gap:28px;flex-wrap:wrap}
 /* Stats that must read side by side, on every width. */
-.lnStatsRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:12px 20px}.lnStatsRow+p{margin-top:12px}
-.lnStat b{display:block;font-family:var(--display);font-size:var(--fs-5xl);font-weight:var(--fw-bold);color:var(--win);line-height:1}
-.lnStat span{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
 .lnGo{background:none;border:1px solid var(--signal);border-radius:10px;padding:10px 16px;color:var(--signal);font-family:var(--mono);font-size:var(--fs-sm);font-weight:var(--fw-bold);cursor:pointer}
 .lnNav{display:flex;justify-content:space-between;gap:12px;padding-top:20px}
 .lnNav button{background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;color:var(--text);font-family:var(--sans);font-size:var(--fs-md);cursor:pointer}
-@media(max-width:600px){.lnHead,.lnBody{padding-left:18px;padding-right:18px}.lnBar{grid-template-columns:minmax(110px,1fr) minmax(0,1fr) 48px}.lnHead h2{font-size:var(--fs-4xl)}}
+@media(max-width:600px){.lnHead,.lnBody{padding-left:18px;padding-right:18px}.lnHead h2{font-size:var(--fs-4xl)}}
 /* Learn, Matchday findings: three across (two, then one, on narrower screens) so six articles fill whole rows. */
 .lnFindings{margin:0 0 32px}
 .lnFindGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -5831,3 +5801,41 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-home .ysA .ysTiles .ysTile{background:none;border:0;border-radius:0}
   #view-home .ysA .ysTiles .ysTile+.ysTile{border-top:1px solid #222c3a}
 }
+/* Learn: the board (owner, 2026-12-23). Lessons listed on the left, the picked one
+   drawn on the right over a faint floor: yard lines, or a court for basketball. */
+.lnTabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.lnTabs button{min-height:44px;padding:0 22px;border:1px solid #2c3949;border-radius:26px;background:none;color:#fff;font:700 15px/1 var(--sans);cursor:pointer}
+.lnTabs button:hover{border-color:#52637a}.lnTabs button[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:#0a0e14}
+.lnBoard{display:grid;grid-template-columns:322px minmax(0,1fr);margin-bottom:32px;border:1px solid #263244;border-radius:16px;overflow:hidden;background:#0c1118;scroll-margin-top:80px}
+.lnMenu{padding:24px 18px;border-right:1px solid #263244;background:#0a0e14}
+.lnMenu h3{margin:20px 12px 7px;font:700 14px/1 var(--sans);color:var(--signal)}.lnMenu h3:first-child{margin-top:4px}
+.lnMenu button{display:block;width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:10px;background:none;color:#dbe2ea;text-align:left;font:700 16px/1.25 var(--sans);cursor:pointer}
+.lnMenu button:hover{background:#151d28}.lnMenu button[aria-current]{background:var(--signal);color:#0a0e14}
+.lnPick{display:none}
+.lnStage{display:flex;flex-direction:column;min-width:0;padding:36px 44px 26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 640' preserveAspectRatio='xMidYMid slice' fill='none' stroke='%23fff' stroke-opacity='.042' stroke-width='3'%3E%3Cpath d='M50 0V640M150 0V640M250 0V640M350 0V640M450 0V640M550 0V640M650 0V640M750 0V640M850 0V640M950 0V640'/%3E%3Cpath stroke-width='14' stroke-dasharray='3 17' d='M0 214H1000M0 426H1000'/%3E%3C/svg%3E") center/cover,linear-gradient(140deg,#16202c,#0b1017 65%)}
+.lnStage.hoops{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 640' preserveAspectRatio='xMidYMid slice' fill='none' stroke='%23fff' stroke-opacity='.042' stroke-width='3'%3E%3Cpath d='M500 0V640M0 215H175V425H0M1000 215H825V425H1000M0 60H60C330 130 330 510 60 580H0M1000 60H940C670 130 670 510 940 580H1000'/%3E%3Ccircle cx='500' cy='320' r='88'/%3E%3C/svg%3E"),linear-gradient(140deg,#16202c,#0b1017 65%)}
+.lnStage h2{margin:0;font:800 54px/1 var(--display);color:#fff}
+.lnStage p{margin:14px 0 0;max-width:46em;min-height:4.65em;font:500 20px/1.55 var(--sans);color:#d5dde6}
+.lnArt{flex:1;display:grid;align-items:center;padding:10px 0 18px}
+.lnDraw{display:block;width:100%;height:auto;max-height:480px}.lnDraw text{font-family:var(--display);font-weight:800}
+.lnFoot{display:flex;align-items:center;gap:12px;min-height:46px}.lnFoot>span{margin-right:auto;font:600 15px/1 var(--sans);color:#a9b5c3}
+.lnStep{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 24px;border:1px solid var(--signal);border-radius:26px;background:var(--signal);color:#0a0e14;font:700 16px/1.1 var(--sans);text-decoration:none;cursor:pointer}
+.lnStep.ghost{background:#0c1118;border-color:#37465a;color:#fff}.lnStep.ghost:hover{border-color:#6b7d95}
+:is(.lnTabs button,.lnMenu button,.lnPick,.lnStep):focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:1100px){.lnBoard{grid-template-columns:250px minmax(0,1fr)}.lnMenu{padding:20px 10px}.lnStage{padding:28px 28px 22px}.lnStage h2{font-size:44px}.lnStage p{font-size:18px}.lnStep{padding:0 18px}.lnNextWord{display:none}}
+@media(max-width:700px){
+  .lnTabs button{padding:0 17px}.lnBoard{display:block}
+  .lnPick{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 28px);min-height:48px;margin:14px 14px 0;padding:0 16px;border:1px solid #37465a;border-radius:12px;background:#121a24;color:#fff;font:700 16px/1 var(--sans);cursor:pointer}
+  .lnPick::after{content:"";width:9px;height:9px;margin-top:-5px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.picking .lnPick::after{margin-top:5px;transform:rotate(225deg)}
+  .lnMenu{display:none;border:0;padding:14px}.picking .lnMenu{display:block}.picking .lnStage{display:none}
+  .lnMenu button{min-height:44px;font-size:17px}
+  .lnStage{padding:20px 16px 16px}.lnStage h2{font-size:34px}.lnStage p{min-height:0;margin-top:10px;font-size:16.5px}.lnArt{padding:20px 0}.lnFoot{flex-wrap:wrap;gap:10px}.lnFoot>span{flex:1 0 auto}.lnFoot :is([data-step="back"]~.lnStep.ghost,[data-step="back"]~.lnStep.onward){flex:1 0 100%}
+}
+/* Findings and Glossary in the board's look: the same dark boxes, readable text. */
+#view-learn .lnCard{border-color:#263244}#view-learn .lnTopic{margin-bottom:16px;font:700 14px/1 var(--sans);letter-spacing:0;text-transform:none}
+#view-learn .lnCard strong{font:800 28px/1.08 var(--display)}#view-learn .lnCard .lnDescription{font-size:var(--fs-lg);color:#c5ced9}
+#view-learn .lnRead{font:700 15px/1 var(--sans)}
+#view-learn .learnGlossary>div{padding:18px 20px;border-color:#263244;background:#0c1118}
+#view-learn .learnGlossary dt{margin-bottom:6px;font:800 22px/1.1 var(--display);letter-spacing:0;text-transform:none;color:#fff}
+#view-learn .learnGlossary dd{font-size:var(--fs-lg);color:#c5ced9}
+#view-learn .lnSearch{min-height:46px;padding:0 18px;border-color:#37465a;border-radius:23px;background:#0c1118;font-size:var(--fs-lg)}

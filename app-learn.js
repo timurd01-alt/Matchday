@@ -1,9 +1,9 @@
-/* Learn: in-depth lessons on the numbers the rest of the site shows.
+/* Learn: a board you pick a lesson on, one step at a time.
 
-   The page is a topic-led library of lesson cards. A card opens the lesson in its own window: several short
-   sections, a chart drawn from the same live data, and links into the part of
-   the site the lesson explains. Every figure comes from data the site already
-   publishes; a missing feed leaves its chart out rather than inventing one. */
+   The lessons are listed on the board; picking one draws it there, and Next
+   goes through its steps. Findings and the glossary are the other two tabs.
+   Every live figure comes from data the site already publishes; a missing feed
+   leaves its drawing out rather than inventing one. */
 (function(){
   // Named one by one: the page's security policy blocks eval(), and these are
   // top-level consts, which window[name] cannot see.
@@ -26,7 +26,6 @@
   // stat also won. Ties on the stat, and tied scores, are left out.
   const statWins=key=>{let n=0,w=0;results().forEach(r=>{const h=r.play_metrics.home[key],a=r.play_metrics.away[key];
     if(h==null||a==null||h===a||r.home_score===r.away_score)return;n++;if((h>a)===(r.home_score>r.away_score))w++});return n>=50?{n,pct:Math.round(w/n*100)}:null};
-  const mark=n=>typeof teamMark==='function'?teamMark(n):'';
   const f1=v=>Number(v).toFixed(1);
   // Bracketology's snapshot loads on demand; a lesson that reads it re-renders once it arrives.
   let BRK=null;
@@ -35,127 +34,75 @@
   const confFavs=()=>(BRK?.conferences||[]).map(c=>{const e=Object.entries(c.auto_bid_odds||{}).sort((x,y)=>y[1]-x[1])[0];
     return e?{conf:c.conference,name:BRK.teams?.[e[0]]?.team_name||'',p:e[1]}:null}).filter(x=>x&&x.name).sort((x,y)=>y.p-x.p);
 
-  const bars=(rows,{max,fmt=f1,tone='signal'}={})=>{
-    const top=max??Math.max(...rows.map(r=>Math.abs(r.value)),1);
-    return `<div class="lnBars">${rows.map(r=>`<div class="lnBar"><span class="lnBarName">${r.team?mark(r.team):''}<span>${esc(r.label)}</span></span>`
-      +`<i><b class="lnTone-${r.tone||tone}" style="width:${Math.max(3,Math.min(100,Math.abs(r.value)/top*100)).toFixed(1)}%"></b></i>`
-      +`<em>${fmt(r.value)}</em></div>`).join('')}</div>`;
-  };
-  const stat=(big,label)=>`<div class="lnStat"><b>${big}</b><span>${esc(label)}</span></div>`;
-  const goSport=(view,sport,label)=>`<a class="lnGo" href="/?view=${view}&sport=${sport}">${esc(label)} <span aria-hidden="true">→</span></a>`;
-  const go=(view,label)=>`<button type="button" class="lnGo" onclick="window.__learnClose();setView('${view}')">${esc(label)} <span aria-hidden="true">→</span></button>`;
-
+  /* The words. Each section is one step on the board and has one drawing in
+     DRAW, in the same order. Plain strings only: build_static_pages.py reads
+     them from here for /learn/<lesson>/, so keep live numbers in the drawings. */
   const LESSONS=[
-    {id:'rating',title:'What a rating is',hook:'One number for how good a team is, and what it is not.',
-     figure:()=>{const r=cfb()[0];return r?{big:f1(r.rating),cap:short(r.name)}:null},
-     sections:()=>{const top=cfb().slice(0,10),a=top[0],b=cfb()[24];return [
-      ['The idea','A rating is how many points a team is better than an average FBS team, on a neutral field. A team rated +20 would be expected to beat an average opponent by about 20. It is built from every game the team has played, with each result adjusted for how strong the opponent was.'],
-      ['The top of the board right now',top.length?bars(top.map(t=>({label:short(t.name),team:t.name,value:t.rating}))):''],
-      ['Reading two ratings together',a&&b?`Subtract one rating from another to get the expected margin on a neutral field. ${esc(short(a.name))} (${f1(a.rating)}) against ${esc(short(b.name))} (${f1(b.rating)}) works out to about ${f1(a.rating-b.rating)} points. Add about three and a half points for the home team.`:'Subtract one rating from another to get the expected margin on a neutral field, then add about three and a half points for the home team.'],
-      ['What it is not','A rating is not a ranking of résumés. A team can rate highly after a narrow loss to a great opponent, and lower after a sloppy win over a weak one. It answers one question: how good is this team now?'],
-      ['',go('groups','Open the ratings')]]}},
-    {id:'sos',title:'Strength of schedule',hook:'Why a 5-0 team can rank below a 4-1 team.',
-     figure:()=>{const r=[...cfb()].filter(x=>x.sos!=null).sort((x,y)=>y.sos-x.sos)[0];return r?{big:f1(r.sos),cap:`${short(r.name)}'s schedule`}:null},
-     sections:()=>{const rs=cfb().filter(x=>x.sos!=null),hard=[...rs].sort((x,y)=>y.sos-x.sos).slice(0,5),easy=[...rs].sort((x,y)=>x.sos-y.sos).slice(0,5);return [
+    {id:'rating',title:'What a rating is',hook:'One number for how good a team is, and what it is not.',sections:[
+      ['The idea','A rating is how many points better a team is than an average one, on a neutral field. To compare two teams, take the gap between them.'],
+      ['Add the home field','Playing at home is worth about three points in football, so give the home team three before you compare. At a neutral site, add nothing.'],
+      ['Every result counts','The rating is built from every game a team has played, each one adjusted for the opponent. The same ten-point win says more against a strong team than against a weak one.'],
+      ['What it is not','A rating is not a ranking of résumés. A team can rate highly after a narrow loss to a great opponent, and lower after a sloppy win over a weak one. It answers one question: how good is this team now?']]},
+    {id:'sos',title:'Strength of schedule',hook:'Why a 5-0 team can rank below a 4-1 team.',sections:[
       ['The idea','Strength of schedule is the average rating of the opponents a team has played. It is why records alone mislead: going 5-0 against weak teams proves less than going 4-1 against strong ones.'],
-      ['Toughest schedules so far',hard.length?bars(hard.map(t=>({label:short(t.name),team:t.name,value:t.sos}))):''],
-      ['Easiest schedules so far',easy.length?bars(easy.map(t=>({label:short(t.name),team:t.name,value:t.sos,tone:'muted'}))):''],
-      ['How the rating uses it','The rating does not add schedule strength on top; it is already inside. Every result is measured against what an average team would have done against the same opponent, so beating a strong team counts for more and losing to one costs less.'],
-      ['',go('news','See Rating vs Schedule on Research')]]}},
-    {id:'probability',title:'Win probability',hook:'70% means the favorite loses three times in ten.',
-     figure:()=>{const sc=card();return sc?.record?{big:`${Math.round(sc.record.hit_rate_pct)}%`,cap:'of picks won'}:null},
-     sections:()=>{const p=picks().find(x=>x.model_pct>=65&&x.model_pct<=80),pct=p?Number(p.model_pct):70,won=Math.round(pct/10);
-      const dots=Array.from({length:10},(_,i)=>`<i class="${i<won?'win':'loss'}"></i>`).join(''),bands=card()?.by_confidence||[];return [
-      ['The idea','A win probability is how often a team would win if the same game were played many times. It is not a promise that the favorite wins; it says how often it should.'],
-      [p?`${short(p.pick_name)} at ${f1(pct)}%, ten times`:'A 70% favorite, ten times',`<div class="lnDots">${dots}</div><p class="lnNote">Played ten times, a ${Math.round(pct)}% favorite loses about ${10-won} of them. When one of those losses happens, the model was not wrong.</p>`],
-      ['Did the model mean what it said?',bands.length?`<div class="lnCal">${bands.map(b=>`<div><span>${esc(b.band)}</span><i><b style="width:${b.hit_rate_pct}%"></b><s style="left:${b.expected_hit_rate_pct}%"></s></i><em>${Math.round(b.hit_rate_pct)}%</em></div>`).join('')}</div><p class="lnNote">Each bar is how often picks in that confidence band won; the tick is what the model said. Bars that end near their ticks mean the probabilities can be taken at face value. This is called calibration.</p>`:''],
-      ['',go('score','Open the Scorecard')]]}},
-    {id:'market',title:'Model vs market',hook:'The betting market is the toughest benchmark there is.',
-     figure:()=>{const v=card()?.versus_market?.disagreed_with_market;return v?{big:`${v.wins}–${v.losses}`,cap:'against the market'}:null},
-     sections:()=>{const vm=card()?.versus_market||{},rows=[['Agreed with the market',vm.agreed_with_market,'win'],['Disagreed with the market',vm.disagreed_with_market,'muted']].filter(([,b])=>b&&b.picks);return [
-      ['The idea','Sportsbook prices, with the bookmaker\'s margin taken out, are the market\'s own win probabilities. A lot of money and information goes into them, so they are very hard to beat. Where a price exists, the published win probability takes some account of it, and the model-only number is shown beside it. Matchday compares against the market as a test of the model, not as betting advice.'],
-      ['The record so far',rows.length?bars(rows.map(([l,b,t])=>({label:`${l} · ${b.wins}–${b.losses}`,value:b.hit_rate_pct,tone:t})),{max:100,fmt:v=>`${Math.round(v)}%`}):''],
-      ['How to read a disagreement',`When the model and the market agree, the model mostly inherits the market's record: favorites win. The interesting games are the disagreements: they show what the model adds, or costs, beyond backing the favorite.${vm.disagreed_with_market?.picks&&vm.agreed_with_market?.picks?` So far they have won ${Math.round(vm.disagreed_with_market.hit_rate_pct)}% of the time, against ${Math.round(vm.agreed_with_market.hit_rate_pct)}% when the two agreed.`:''} That is why Matchday shows them as games to watch and grade, not as tips.`],
-      ['',go('news','See Model–market watch')]]}},
-    {id:'efficiency',title:'Football efficiency',hook:'EPA and success rate: who actually played better.',
-     figure:()=>{const r=results()[0];if(!r)return null;const v=Number(r.play_metrics.home.epa_per_play);return {big:`${v>=0?'+':''}${v.toFixed(2)}`,cap:`${short(r.home)}, EPA per play`}},
-     sections:()=>{const all=results(),r=all.find(x=>Math.sign(x.home_score-x.away_score)!==Math.sign(x.play_metrics.home.epa_per_play-x.play_metrics.away.epa_per_play))||all[0];let ex='';
-      if(r){const h=r.play_metrics.home,a=r.play_metrics.away,flip=Math.sign(r.home_score-r.away_score)!==Math.sign(h.epa_per_play-a.epa_per_play);
-       ex=bars([{label:short(r.home),team:r.home,value:h.epa_per_play*100},{label:short(r.away),team:r.away,value:a.epa_per_play*100,tone:'muted'}],{fmt:v=>(v>=0?'+':'')+(v/100).toFixed(2)})
-        +`<p class="lnNote">${esc(short(r.home))} ${r.home_score}, ${esc(short(r.away))} ${r.away_score}. ${flip?'The more efficient team lost: turnovers and short fields can swing a game against the run of play.':'The more efficient team also won.'}</p>`}
-      return [
-      ['Expected points added','Every snap starts with an expected number of points, based on down, distance and field position. EPA is how much a play changed that number. A 10-yard gain on 3rd and 5 is worth much more than the same 10 yards on 3rd and 15.'],
+      ['Schedules are far from equal','Some teams meet a strong opponent almost every week. Others go most of a season without one, so the same record can mean very different things.'],
+      ['The rating already knows','Schedule strength is not added on top of the rating; it is already inside. By the same margin, beating a strong team lifts a team more, and losing to one costs less.']]},
+    {id:'probability',title:'Win probability',hook:'70% means the favorite loses three times in ten.',sections:[
+      ['The idea','A win probability is how often a team would win if the same game were played many times. A 70% favorite still loses about three times in ten, and that does not make the 70% wrong.'],
+      ['Read the losses too','Turn the number around and ask how often the favorite loses. Even a 90% favorite is beaten one time in ten, so a full weekend of games always has a few upsets.'],
+      ['Did the model mean it?','Group the picks by how sure the model was, then check how often each group won. When that is close to what the model said, the numbers can be taken at face value. This is called calibration.']]},
+    {id:'market',title:'Model vs market',hook:'The betting market is the toughest benchmark there is.',sections:[
+      ['The idea','Sportsbook prices, with the bookmaker\'s margin taken out, are the market\'s own win probabilities. A lot of information goes into them, so they are very hard to beat.'],
+      ['When they disagree','When both pick the same team, the model mostly shares the market\'s record. The games where they disagree show what the model adds, or costs.'],
+      ['A test, not a tip','Where a price exists, the published chance takes some account of it, and the model-only number is shown beside it. Matchday compares itself with the market to test the model, not as betting advice.']]},
+    {id:'efficiency',title:'Football efficiency',hook:'EPA and success rate: who actually played better.',sections:[
+      ['The idea','Ten yards on 3rd and 5 keeps the drive alive. The same ten yards on 3rd and 15 usually means a punt. Efficiency asks what a play was worth, not how far it went.'],
+      ['Expected points added','Every snap starts with an expected number of points, based on down, distance and field position. EPA is how much a play changed that number.'],
       ['Success rate','A simpler measure: the share of plays that kept the offense on schedule. That means gaining about half the yards needed on first down, 70% on second, and all of them on third or fourth.'],
-      [r?'Expected points per play in a recent game':'',ex],
-      ['',go('results','Open any result for How it played')]]}},
-    {id:'basketball',title:'Basketball is different',hook:'Tempo, efficiency and why one game says little.',
-     figure:()=>{const t=Object.entries(hoopsTeams()).filter(([,v])=>v.tempo&&v.games>=20).sort((a,b)=>b[1].tempo-a[1].tempo)[0];return t?{big:f1(t[1].tempo),cap:`${short(t[0])} tempo`}:null},
-     sections:()=>{const all=Object.entries(hoopsTeams()).filter(([,v])=>v.tempo&&v.games>=20),fast=[...all].sort((a,b)=>b[1].tempo-a[1].tempo).slice(0,4),slow=[...all].sort((a,b)=>a[1].tempo-b[1].tempo).slice(0,4);return [
-      ['Possessions, not points','Basketball teams play very different numbers of possessions, so points per game reward fast teams and punish slow ones. Ratings use efficiency instead: points scored and allowed per 100 possessions, adjusted for the opponent.'],
-      ['Fastest and slowest teams',all.length?bars([...fast.map(([n,v])=>({label:short(n),team:n,value:v.tempo})),...slow.map(([n,v])=>({label:short(n),team:n,value:v.tempo,tone:'muted'}))],{max:Math.max(...all.map(([,v])=>v.tempo))}):''],
-      ['The four factors','Most of a team\'s efficiency comes from four things: shooting (effective field-goal percentage), protecting the ball (turnover rate), second chances (offensive rebounding) and getting to the line (free-throw rate). Open any basketball game to see all four, for and against.'],
-      ['One game says little','A season is about thirty games and shooting swings a lot from night to night, so one result moves a basketball rating far less than one football result does.']]}},
-    {id:'preseason',title:'Preseason ratings',hook:'The shakiest numbers on the site, and how they are built.',
-     figure:()=>{const r=g('MATCHDAY_NCAAM_RANKINGS')?.rankings?.[0];return r?{big:f1(r.rating),cap:short(r.name)}:null},
-     sections:()=>{const top=(g('MATCHDAY_NCAAM_RANKINGS')?.rankings||[]).slice(0,8);return [
-      ['Where it starts','Before a game is played, a team starts from last season\'s rating, pulled part of the way back toward average because rosters change.'],
-      ['What moves it','Then the roster: the minutes and production that return, the transfers who arrive and how good their old teams were, the players who left for the NBA, the incoming recruiting class, and whether the team changed head coach. Each piece is weighted by how much it mattered in past seasons.'],
-      ['The basketball preseason top eight',top.length?bars(top.map(t=>({label:short(t.name),team:t.name,value:t.rating}))):''],
-      ['Why it fades','A preseason rating counts for about five games\' worth of evidence. By December the season\'s own results outweigh it, and by conference play it barely matters.']]}},
-    {id:'scorecard',title:'Reading the scorecard',hook:'Locked an hour before kickoff, graded after, never rewritten.',
-     figure:()=>{const sc=card();return sc?.record?{big:`${sc.record.wins}–${sc.record.losses}`,cap:'season record'}:null},
-     sections:()=>{const sc=card();return [
-      ['Locked, then graded','Every pick freezes an hour before kickoff, with the market price as it stood at that moment, and is graded once the game is final. A locked pick is never edited, so the record cannot be improved after the fact.'],
-      ['The season so far',sc?.record?`<div class="lnStats">${stat(`${sc.record.wins}–${sc.record.losses}`,'record')}${stat(`${Math.round(sc.record.hit_rate_pct)}%`,'won')}${stat(`${Math.round(sc.record.expected_hit_rate_pct)}%`,'the model expected')}</div>`:''],
-      ['Why the record alone misleads','Picking every favorite wins most college football games, so a strong record is the minimum, not the proof. The better questions: did picks win about as often as the model said, and how did the model do when it disagreed with the market?'],
-      ['',go('score','Open the Scorecard')]]}},
-    {id:'correlation',title:'Correlation vs. causation',hook:'Why the stat that explains a win rarely predicts the next one.',
-     figure:()=>{const p=statWins('plays');return p?{big:`${p.pct}%`,cap:'won by the team that ran more plays'}:null},
-     sections:()=>{const plays=statWins('plays'),epa=statWins('epa_per_play'),succ=statWins('success_rate');return [
-      ['The idea','Two things that rise and fall together are correlated. That does not mean one causes the other. In sports the usual reason is the scoreboard itself: what a team does during a game depends on whether it is already winning.'],
-      ['The score drives the stats','Teams that run the ball a lot win a lot, but mostly because a team with a lead runs to burn the clock, and a team that is behind throws. In basketball the winning team shoots more free throws at the end, because the losing team fouls on purpose to stop the clock. In both cases the result causes the stat, not the other way around.'],
-      ['This season, in numbers',plays&&epa?`<div class="lnStats lnStatsRow">${stat(`${epa.pct}%`,'better EPA per play')}${succ?stat(`${succ.pct}%`,'better success rate'):''}${stat(`${plays.pct}%`,'more plays run')}</div><p>The share of games won by the team that was ahead on each stat, from ${plays.n} college football finals on file this season. EPA almost always agrees with the score because it measures the game itself, and you only know it once the game is over. Running more plays barely beats a coin flip.</p>`:''],
-      ['A hidden third factor','Sometimes a third thing drives both. Big crowds go with winning at home, but the best programs also draw the biggest crowds, so part of that edge is simply the better team. Before crediting the crowd, ask what else comes with it.'],
-      ['Luck that looks like skill','Some records are mostly chance. Who falls on a fumble, or how a run of one-score games breaks, swings a season, and it tends not to repeat. A team that won every close game last year usually splits them the next. That is regression to the mean: an extreme result drifts back toward normal.'],
-      ['How Matchday handles it','The model only uses what is known before kickoff, mostly ratings built from games already played and where the game is. Every input is judged on games it had not seen, so a pattern that only shows up after the fact, or only in one season, does not survive. Picks lock an hour before kickoff, so nothing from the game itself can leak in.'],
-      ['Three questions to ask','Could the score have caused the stat? Could something else cause both? Does it hold up next season, on games nobody has looked at yet? A claim that passes all three is worth taking seriously.'],
-      ['',go('score','See how the forecasts hold up')]]}},
-    {id:'net',title:'NET and quadrants',hook:'How the selection committee sorts a résumé, and why it is not a power rating.',
-     figure:()=>({big:'Q1',cap:'the wins the committee looks at first'}),
-     sections:()=>[
-      ['What the NET is','The NET (NCAA Evaluation Tool) is the sorting tool the men\'s basketball selection committee has used since the 2018-19 season. Since 2020-21 it has two parts: a results-based Team Value Index (who you beat, where, and who you lost to) and an adjusted net efficiency (points scored minus points allowed per 100 possessions, adjusted for the opponent and the site).'],
-      ['Quadrants','Every game is filed into one of four quadrants by the opponent\'s NET rank and where it was played. Quadrant 1 is a home game against a top-30 team, a neutral-site game against a top-50 team, or a road game against a top-75 team. Quadrant 2 is home 31-75, neutral 51-100, away 76-135. Quadrant 3 is home 76-160, neutral 101-200, away 136-240. Everything below that is Quadrant 4.'],
-      ['Why the road counts more','Winning away from home is harder, so the bar for a Quadrant 1 game is lower on the road: beating the 70th-best team at its place counts the same as beating the 25th-best at yours.'],
-      ['How the committee uses it','The NET is a sorting tool, not a formula that picks the field. Each team gets a team sheet with its NET, its record in each quadrant, its schedule strength and a few other results-based and predictive measures. Quadrant 1 wins and Quadrant 3 or 4 losses tend to get the most attention.'],
-      ['Résumé or strength?','Matchday\'s power rating answers how good a team is: how many points better than an average team on a neutral floor. Quadrant records answer what a team has accomplished. The committee seeds mostly on accomplishment, so a team can rate higher here and still be seeded lower, or the other way around.'],
-      ['Reading it in March','When a bubble team has more Quadrant 1 wins but a worse power rating than a rival, expect the committee to lean toward the wins. When two résumés look alike, strength of schedule and bad losses usually break the tie.'],
-      ['',goSport('bracket','ncaam','Open basketball Bracketology')]]},
-    {id:'bracketguide',title:'Filling out a bracket',hook:'Seeds, upsets and why a favorite\'s chances shrink round by round.',
-     figure:()=>({big:'12%',cap:'chance a 70% favorite wins six in a row'}),
-     sections:()=>[
-      ['The field','Matchday\'s Bracketology projects the 76-team field the NCAA adopted for 2027: one automatic bid for each conference tournament champion, and at-large bids for the best of the rest. Twelve play-in games, the Opening Round, cut it to 64 before the first round: six between the last at-large teams and six between the lowest-seeded conference champions.'],
-      ['Seeds are a forecast','The committee seeds teams 1 to 16 in each of four regions, and a 1 seed plays a 16 seed, a 2 plays a 15, and so on. Seeds are the committee\'s view of strength and résumé on Selection Sunday, so a seed and a rating can disagree, and the rating is often the better guide to a single game.'],
-      ['Upsets are normal','The middle of the bracket is where seeds mislead most. A 12 seed beats a 5 seed about a third of the time, and the 8-9 games are close to coin flips. A bracket with no first-round upsets is almost certainly wrong somewhere.'],
-      ['Chances multiply','A team that is a 70% favorite in every game has only about a 12% chance to win all six, because 0.7 multiplied by itself six times is 0.12. That is why even the best team in the country is usually an underdog against the field.'],
-      ['Using the numbers','Bracketology shows each team\'s chance to reach every round, which already multiplies those chances through every possible path. For a single game, Compare in Research gives each team\'s chance on a neutral floor.'],
-      ['Picking for a pool','In a pool, the champion pick decides the most points. Taking the team with the best chance to win it all is the steady choice; a less popular team with a close chance can pay off in a big pool, because fewer people share the pick.'],
-      ['',goSport('bracket','ncaam','Open basketball Bracketology')]]},
-    {id:'conftourney',title:'Conference tournaments',hook:'One automatic bid per conference, and rarely a safe bet who takes it.',needs:'bracket',
-     figure:()=>{const f=confFavs(),n=f.filter(x=>x.p<.5).length;return f.length?{big:`${n} of ${f.length}`,cap:'conference favorites under 50% to win their tournament'}:null},
-     sections:()=>{const f=confFavs(),n=f.filter(x=>x.p<.5).length,sims=Number(BRK?.simulations);return [
-      ['The automatic bid','Every Division I conference sends the winner of its conference tournament to the NCAA field. Win three or four games in a few days and a team is in, whatever its record before that week.'],
-      ['Why favorites lose','A conference tournament is a short bracket, often on back-to-back days. A team that is a 75% favorite in each of three games wins all three only about 42% of the time, because 0.75 × 0.75 × 0.75 is 0.42.'],
-      [f.length?'This season\'s strongest favorites':'',f.length?bars(f.slice(0,8).map(x=>({label:short(x.name),team:x.name,value:x.p*100})),{max:100,fmt:v=>`${Math.round(v)}%`})+`<p>${n} of ${f.length} conference favorites are under 50% to win their tournament.</p>`:''],
-      ['Bid thieves','When a conference\'s best team would make the field at-large anyway, an upset champion takes the automatic bid and the favorite still gets in. That leaves one fewer at-large place for the bubble, so bubble teams root for favorites in other conferences\' tournaments.'],
-      ['How Matchday projects it',`Bracketology plays every conference tournament in its own format, seeded by projected conference finish${Number.isFinite(sims)?`, ${sims.toLocaleString('en-US')} times`:''}. Each percentage is the share of those simulations a team wins.`],
-      ['',goSport('bracket','ncaam','Open basketball Bracketology')]]}},
+      ['It can lose the game','The more efficient team usually wins, but not always. Turnovers and short fields can swing a game against the run of play.']]},
+    {id:'basketball',title:'Basketball is different',hook:'Tempo, efficiency and why one game says little.',sections:[
+      ['The idea','Basketball teams play at very different speeds, so points per game reward fast teams and punish slow ones. Tempo is the number of possessions a team plays in a game.'],
+      ['Points per 100 possessions','Ratings use efficiency instead: points scored and allowed per 100 possessions, adjusted for the opponent. A slow team that scores less can still have the better offense.'],
+      ['The four factors','Most of a team\'s efficiency comes from four things. Open any basketball game to see all of them, for and against.'],
+      ['One game says little','A season is about thirty games and shooting swings a lot from night to night, so one result moves a basketball rating far less than one football result does.']]},
+    {id:'preseason',title:'Preseason ratings',hook:'The shakiest numbers on the site, and how they are built.',sections:[
+      ['The idea','Before a game is played, a team starts from last season\'s rating, pulled part of the way back toward average because rosters change.'],
+      ['Then the roster','Next come the players: who returns, who transfers in, who left for the NBA, who was recruited, and whether the head coach changed. Each piece counts by how much it mattered in past seasons.'],
+      ['Why it fades','A preseason rating counts for about five games\' worth of evidence. By December the season\'s own results outweigh it, and by conference play it barely matters.']]},
+    {id:'scorecard',title:'Reading the scorecard',hook:'Locked an hour before kickoff, graded after, never rewritten.',sections:[
+      ['The idea','Every pick freezes an hour before kickoff and is graded once the game is final. A locked pick is never edited, so the record cannot be improved after the fact.'],
+      ['Won against expected','Compare how often the picks won with how often the model said they would. The closer the two are, the more its numbers can be trusted.'],
+      ['Why the record alone misleads','Picking big favorites wins most games, so a strong record can hide weak picks. Winning 80% when 85% was expected is worse than winning 60% when 55% was.']]},
+    {id:'correlation',title:'Correlation vs. causation',hook:'Why the stat that explains a win rarely predicts the next one.',sections:[
+      ['The idea','Two things that rise together are correlated, but one may not cause the other. Teams that run the ball a lot win a lot, mostly because a team with a lead runs to burn the clock.'],
+      ['Some stats just follow the score','Efficiency lines up with the winner because it measures the game itself. The number of plays a team ran tells you far less.'],
+      ['A hidden third cause','Sometimes a third thing drives both. Big crowds go with winning at home, but the best programs also draw the biggest crowds, so part of that edge is simply the better team.'],
+      ['Luck that looks like skill','A team that won every close game last year usually splits them the next. That is regression to the mean: an extreme result drifts back toward normal.'],
+      ['Three questions to ask','A claim that passes all three is worth taking seriously. Matchday only uses what is known before kickoff, and judges every input on games it had not seen.']]},
+    {id:'net',title:'NET and quadrants',hook:'How the selection committee sorts a résumé, and why it is not a power rating.',sections:[
+      ['The idea','The NET is the sorting tool the men\'s basketball selection committee uses. It combines who you beat, and where, with points per possession adjusted for the opponent.'],
+      ['Quadrants','Every game is filed into one of four quadrants by the opponent\'s NET rank and where it was played. Quadrant 1 wins and Quadrant 3 or 4 losses get the most attention.'],
+      ['Why the road counts more','Winning away from home is harder, so the bar for a Quadrant 1 game is lower there. Beating the 70th-best team at its place counts the same as beating the 25th-best at yours.'],
+      ['Résumé or strength?','A power rating says how good a team is. Quadrant records say what it has done. The committee seeds mostly on what a team has done, so a team can rate higher here and still be seeded lower.'],
+      ['Reading it in March','When a bubble team has more Quadrant 1 wins but a worse power rating than a rival, expect the committee to lean toward the wins.']]},
+    {id:'bracketguide',title:'Filling out a bracket',hook:'Seeds, upsets and why a favorite\'s chances shrink round by round.',sections:[
+      ['The idea','A team with a 70% chance in every game has only about a 12% chance to win all six. That is why even the best team in the country is usually an underdog against the field.'],
+      ['The field','The 2027 tournament has 76 teams: every conference tournament champion, plus the best of the rest. Twelve play-in games, the Opening Round, cut it to 64.'],
+      ['Seeds','The committee seeds teams 1 to 16 in each of four regions, and the best play the worst first. A seed is an opinion on Selection Sunday, so the rating is often the better guide to a single game.'],
+      ['Upsets are normal','The middle of the bracket is where seeds mislead most. A bracket with no first-round upsets is almost certainly wrong somewhere.'],
+      ['Picking for a pool','In most pools each round is worth double the last, so the champion pick decides the most points. In a big pool, a less popular team with a close chance can pay off, because fewer people share it.']]},
+    {id:'conftourney',title:'Conference tournaments',hook:'One automatic bid per conference, and rarely a sure thing who takes it.',needs:'bracket',sections:[
+      ['The idea','Every Division I conference sends the winner of its tournament to the NCAA field. Win three or four games in a few days and a team is in, whatever its record before that week.'],
+      ['Why favorites lose','A conference tournament is a short bracket, often on back-to-back days. A 75% favorite in each of three games wins all three only about 42% of the time.'],
+      ['This season\'s favorites','Bracketology plays every conference tournament thousands of times, in its own format. Even the strongest favorites are not certain to win theirs.'],
+      ['Bid thieves','When a conference\'s best team would make the field anyway, an upset champion takes a place from someone else. So bubble teams root for favorites in other conferences.']]},
   ];
 
   const GLOSSARY=[
     ['Rating','Points better than an average opponent on a neutral field, schedule-adjusted.'],
     ['Strength of schedule','The average rating of the opponents a team has played.'],
     ['Adjusted offense / defense','Points a team would score / allow against an average opponent.'],
-    ['Home edge','Points added for playing at home: about three and a half in football. None is added at a neutral site.'],
+    ['Home edge','Points added for playing at home: about three in football. None is added at a neutral site.'],
     ['Résumé','What a team has earned: its wins and losses, and who they came against.'],
     ['Win probability','How often a team would win the same game played many times.'],
     ['Model-only probability','The model\'s win chance before any market price is taken into account.'],
@@ -195,14 +142,186 @@
     ['Team sheet','The one-page résumé the committee reads for each team: NET, record by quadrant and schedule strength.'],
   ];
 
-  let OPEN=null,lastFocus=null;
-  function lessonHTML(l){
-    const i=LESSONS.indexOf(l),prev=LESSONS[i-1],next=LESSONS[i+1];
-    const body=(()=>{try{return l.sections()}catch(e){return []}})().filter(([,h])=>h)
-      .map(([t,h])=>`<section class="lnSection">${t?`<h3>${esc(t)}</h3>`:''}${/^\s*</.test(h)?h:`<p>${h}</p>`}</section>`).join('');
-    const nav=`<nav class="lnNav">${prev?`<button type="button" onclick="window.__learnOpen('${prev.id}')"><span aria-hidden="true">←</span> ${esc(prev.title)}</button>`:'<span></span>'}${next?`<button type="button" onclick="window.__learnOpen('${next.id}')">${esc(next.title)} <span aria-hidden="true">→</span></button>`:''}</nav>`;
-    return `<div class="lnSheet" role="dialog" aria-modal="true" aria-labelledby="lnTitle"><header class="lnHead"><div><span class="lnCount">Matchday field guide</span><h2 id="lnTitle">${esc(l.title)}</h2><p>${esc(l.hook)}</p></div><button type="button" class="lnClose" aria-label="Close lesson" onclick="window.__learnClose()">×</button></header><div class="lnBody">${body}${nav}</div></div>`;
+  /* The drawings. One per section, same order as the words. Each takes `ph`
+     (true on a phone) and returns an SVG drawn like a coach's sketch: outlines,
+     hatching, big labels. Live numbers come from the feeds; when a feed is
+     missing the drawing falls back to an example or is left out. */
+  const INK='#eef2f6',LIME='#b7d92e',GREEN='#2fb76b',RED='#ff5d6c',SOFT='#a9b5c3';
+  const tint=n=>typeof compareBarColour==='function'?compareBarColour(n):LIME;
+  const name=n=>typeof homeShort==='function'?homeShort(n):short(n);
+  const tx=(x,y,t,size,fill=INK,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" fill="${fill}">${esc(String(t))}</text>`;
+  const fit=(t,max,room)=>Math.min(max,Math.floor(room/(String(t).length*.47)));
+  const wrap=(t,n)=>String(t).split(' ').reduce((a,w)=>{const k=a.length-1;if(k>=0&&(a[k]+' '+w).length<=n)a[k]+=' '+w;else a.push(w);return a},[]);
+  const svg=(w,h,body)=>{const say=[...body.matchAll(/<text[^>]*>([^<]*)</g)].map(m=>m[1]).join(', ');
+    return `<svg class="lnDraw" viewBox="0 0 ${w} ${h}" role="img" aria-label="${say}">${body}</svg>`};
+  const stroke=(d,c=INK,w=4.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // A box filled with pencil hatching. The slight lean keeps it hand drawn.
+  let CLIP=0;
+  const sketch=(x,y,w,h,c)=>{const id=`lnClip${++CLIP}`;let d='';for(let k=8;k<w+h;k+=15)d+=`M${x+k} ${y}L${x+k-h} ${y+h}`;
+    return `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><path clip-path="url(#${id})" d="${d}" stroke="${c}" stroke-opacity=".6" stroke-width="3" fill="none"/>`
+      +stroke(`M${x} ${y+h}L${x+1} ${y+1}L${x+w} ${y}L${x+w-1} ${y+h-1}Z`,c)};
+  const arrow=(x,y,down)=>stroke(down?`M${x} ${y-15}V${y+15}M${x-11} ${y+4}L${x} ${y+15}L${x+11} ${y+4}`:`M${x-19} ${y}H${x+19}M${x+7} ${y-12}L${x+19} ${y}L${x+7} ${y+12}`,LIME);
+
+  // Side-by-side bars standing on a line: {l:label under it, v:number above, p:0-100, c}.
+  const cols=items=>ph=>{const W=ph?620:960,base=ph?300:290,H=base+44,st=(W-60)/items.length,ls=Math.min(...items.map(it=>fit(it.l,27,st-6))),bw=Math.min(st*.72,130),top=ph?230:225;
+    return svg(W,H,stroke(`M26 ${base}H${W-26}`,INK,5)+items.map((it,i)=>{const x=30+st*(i+.5)-bw/2,h=Math.max(10,it.p/100*top);
+      return sketch(x,base-h,bw,h-2,it.c||LIME)+tx(x+bw/2,base-h-14,it.v,fit(it.v,ph?32:36,st))+tx(x+bw/2,base+36,it.l,ls,SOFT)}).join(''))};
+  // Bars lying down: {l:label, v:number, p:0-100, c, tick:0-100}. On a phone the label sits on top.
+  const rows=(items,{cap}={})=>ph=>{const n=items.length;if(!n)return '';
+    if(ph){const rh=n>5?68:80,t0=cap?42:6,W=620;
+      return svg(W,t0+n*rh,(cap?tx(10,28,cap,26,SOFT,'start'):'')+items.map((it,i)=>{const y=t0+i*rh,w=Math.max(10,it.p/100*600);
+        return tx(10,y+27,it.l,fit(it.l,29,430),INK,'start')+tx(610,y+28,it.v,32,it.vc||it.c||LIME,'end')+sketch(10,y+38,w,rh-52,it.c||LIME)+(it.tick!=null?stroke(`M${10+it.tick*6} ${y+35}V${y+rh-8}`,INK,6):'')}).join(''))}
+    const H=340,t0=cap?48:8,rh=Math.min(126,(H-t0-4)/n),y0=t0+(H-t0-rh*n)/2,bh=Math.min(72,rh*.66);
+    return svg(960,H,(cap?tx(300,30,cap,24,SOFT,'start'):'')+items.map((it,i)=>{const y=y0+i*rh+(rh-bh)/2,w=Math.max(10,it.p/100*540),mid=y+bh/2;
+      return tx(280,mid+9,it.l,fit(it.l,Math.min(33,rh*.72),270),INK,'end')+sketch(300,y,w,bh,it.c||LIME)+(it.tick!=null?stroke(`M${300+it.tick*5.4} ${y-7}V${y+bh+7}`,INK,6):'')
+        +tx(300+Math.max(w,it.tick!=null?it.tick*5.4:0)+18,mid+11,it.v,Math.min(38,rh*.8),it.vc||it.c||LIME,'start')}).join(''))};
+  // Boxes in a row (stacked on a phone): {b:big words, s:small words, c}. `seps` go between them.
+  const boxes=(items,seps=[])=>ph=>{const n=items.length;
+    if(ph){const bh=items.map(it=>it.s?64+wrap(it.s,46).length*30:76),gap=i=>seps[i]?46:14;let y=4,out='';
+      items.forEach((it,i)=>{const c=it.c||INK;out+=stroke(`M8 ${y+bh[i]}L9 ${y+1}L612 ${y}L611 ${y+bh[i]-1}Z`,c)+tx(310,y+(it.s?44:49),it.b,fit(it.b,38,570),c)
+        +(it.s?wrap(it.s,46).map((l,k)=>tx(310,y+76+k*30,l,26,SOFT)).join(''):'');y+=bh[i];
+        if(i<n-1){if(seps[i])out+=seps[i]==='→'?arrow(310,y+23,1):tx(310,y+36,seps[i],40,LIME);y+=gap(i)}});
+      return svg(620,y+4,out)}
+    const g=seps.length?64:24,w=(952-(n-1)*g)/n,y=44,h=252,bs=Math.min(...items.map(it=>fit(it.b,58,w-26)));
+    return svg(960,340,items.map((it,i)=>{const x=4+i*(w+g),c=it.c||INK,lines=it.s?wrap(it.s,Math.floor((w-24)/11.5)):[],t=y+(h-(bs+lines.length*31))/2;
+      return stroke(`M${x} ${y+h}L${x+2} ${y+1}L${x+w} ${y}L${x+w-1} ${y+h-2}Z`,c)+tx(x+w/2,t+bs*.82,it.b,bs,c)+lines.map((l,k)=>tx(x+w/2,t+bs+26+k*31,l,26,SOFT)).join('')
+        +(i<n-1&&seps[i]?(seps[i]==='→'?arrow(x+w+g/2,y+h/2):tx(x+w+g/2,y+h/2+16,seps[i],48,LIME)):'')}).join(''))};
+  // Ten games as ten circles.
+  const tenGames=ph=>{const W=ph?620:960,r=ph?46:62,dx=ph?118:168;return svg(W,ph?270:320,Array.from({length:10},(_,i)=>{const x=W/2+((i%5)-2)*dx,y=i<5?(ph?66:80):(ph?196:238),w=i<7;
+    return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r-3}" transform="rotate(${i*37%30-15} ${x} ${y})" fill="${w?'none':RED}" stroke="${w?INK:RED}" stroke-width="4.5"/>${tx(x,y+15,w?'W':'L',42,w?INK:'#0a0e14')}`}).join(''))};
+  // Two teams and the average on one line, with the gap marked.
+  const ratingLine=ph=>{const a=cfb()[0],z=cfb()[24];if(!a||!z)return '';
+    const W=ph?620:960,k=ph?70:90,top=Math.max(50,a.rating+4),X=v=>k+v*((W-2*k)/top),xa=X(a.rating)-(ph?14:0),xz=X(z.rating),y=170,s=ph?29:31;
+    return svg(W,300,stroke(`M30 ${y}H${W-30}`,INK,5)+[10,20,30,40].map(v=>stroke(`M${X(v)} ${y-9}V${y+9}`)).join('')+stroke(`M${xz} ${y-54}V${y-70}H${xa}V${y-54}`,LIME,5)
+      +tx((xa+xz)/2,y-88,`${f1(f1(a.rating)-f1(z.rating))} points`,ph?32:36,LIME)
+      +[[xa,a,s],[xz,z,s]].map(([x,t])=>`<circle cx="${x}" cy="${y}" r="27" fill="${tint(t.name)}" stroke="${INK}" stroke-width="4"/>${tx(x,y+68,name(t.name),s)}${tx(x,y+106,f1(t.rating),s+3,LIME)}`).join('')
+      +`<circle cx="${X(0)}" cy="${y}" r="13" fill="${INK}"/>${tx(X(0),y+68,'Average',s)}${tx(X(0),y+106,'0',s+3,LIME)}`)};
+  // The same ten yards, twice.
+  const sameTen=ph=>{const W=ph?620:960,x0=ph?14:190,fw=ph?592:560,yd=fw/20,rh=ph?166:160,one=(i,label,need)=>{const y=i*rh+(ph?52:26),h=ph?86:104,ok=need<=10;
+    return tx(ph?14:170,ph?y-16:y+h/2+11,label,ph?31:34,INK,ph?'start':'end')+tx(ph?606:778,ph?y-16:y+h/2+11,ok?'First down':'Short',ph?31:34,ok?GREEN:RED,ph?'end':'start')
+      +`<path d="${Array.from({length:21},(_,k)=>`M${x0+k*yd} ${y}v${h}`).join('')}" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>`+stroke(`M${x0} ${y}H${x0+fw}M${x0} ${y+h}H${x0+fw}`)
+      +stroke(`M${x0+need*yd} ${y-6}V${y+h+6}`,'#ffd23d',7)+stroke(`M${x0+6} ${y+h/2}H${x0+10*yd-8}M${x0+10*yd-26} ${y+h/2-15}L${x0+10*yd-8} ${y+h/2}L${x0+10*yd-26} ${y+h/2+15}`,INK,7)};
+    return svg(W,ph?316:336,one(0,'3rd & 5',5)+one(1,'3rd & 15',15))};
+  // Two records with the opponents' ratings inside the circles.
+  const twoRecords=ph=>{const W=ph?620:960,one=(i,rec,opp,lost,avg)=>{const y=i*(ph?172:168),x0=ph?62:300,dx=ph?116:104,r=ph?44:42,cy=y+(ph?112:84);
+    return tx(ph?14:40,ph?y+42:cy+18,rec,ph?46:64,INK,'start')+tx(ph?606:948,ph?y+42:cy-4,ph?`Average opponent ${avg}`:avg,ph?30:46,LIME,'end')+(ph?'':tx(948,cy+30,'average opponent',24,SOFT,'end'))
+      +opp.map((o,k)=>{const x=x0+k*dx-(ph?0:60),l=k===lost;return `<circle cx="${x}" cy="${cy}" r="${r}" fill="none" stroke="${l?RED:GREEN}" stroke-width="5"/>${tx(x,cy+11,o,31)}`}).join('')};
+    return svg(W,ph?338:336,one(0,'5–0',['−4','−9','+1','−6','+3'],-1,'−3')+one(1,'4–1',['+18','+24','+15','+31','+12'],3,'+20'))};
+  // One thing causing two others.
+  const fork=(from,to)=>ph=>{const W=ph?620:960,box=(x,y,w,h,t,c)=>stroke(`M${x} ${y+h}L${x+2} ${y+1}L${x+w} ${y}L${x+w-1} ${y+h-2}Z`,c)+tx(x+w/2,y+h/2+13,t,fit(t,38,w-30),c);
+    if(ph)return svg(W,300,box(120,8,380,92,from,LIME)+stroke('M250 108L172 182M176 158L172 182L195 176M370 108L448 182M425 176L448 182L444 158',LIME)+box(8,196,292,92,to[0],INK)+box(320,196,292,92,to[1],INK));
+    return svg(W,330,box(20,112,330,108,from,LIME)+stroke('M368 150L560 74M536 70L560 74L546 94M368 182L560 258M546 238L560 258L536 262',LIME)+box(584,18,356,108,to[0],INK)+box(584,206,356,108,to[1],INK))};
+  // Every quadrant at every site.
+  const quadrants=ph=>{const W=ph?620:960,rh=ph?66:66,cx=ph?[205,370,535]:[380,600,820],T=[['Home','Neutral','Away'],['1–30','1–50','1–75'],['31–75','51–100','76–135'],['76–160','101–200','136–240'],['161+','201+','241+']],C=[SOFT,GREEN,LIME,INK,RED];
+    return svg(W,rh*5+4,T.map((r,i)=>{const y=i*rh+44;return (i?tx(ph?10:60,y,ph?`Q${i}`:`Quadrant ${i}`,ph?36:36,C[i],'start')+stroke(`M8 ${i*rh}H${W-8}`,'#3a4757',2.5):'')+r.map((t,k)=>tx(cx[k],y,t,i?(ph?33:36):28,C[i])).join('')}).join(''))};
+  // First-round pairings.
+  const pairings=ph=>{const P=[[1,16],[8,9],[5,12],[4,13],[6,11],[3,14],[7,10],[2,15]],W=ph?620:960,n=ph?2:4,w=ph?290:220,rh=ph?82:160,gx=(W-n*w)/(n-1||1);
+    return svg(W,ph?rh*4:330,P.map(([a,b],i)=>{const x=(i%n)*(w+gx)+4,y=Math.floor(i/n)*(rh+(ph?0:6))+8,m=w-8,h=ph?62:140;
+      return stroke(`M${x} ${y+h}L${x+2} ${y+1}L${x+m} ${y}L${x+m-1} ${y+h-2}Z`,a>4?LIME:INK)+(ph?tx(x+m*.24,y+44,a,38)+tx(x+m*.5,y+41,'vs',25,SOFT)+tx(x+m*.76,y+44,b,38):tx(x+m*.24,y+91,a,58)+tx(x+m*.5,y+86,'vs',28,SOFT)+tx(x+m*.76,y+91,b,58))}).join(''))};
+  // How big a slice one game is of a season.
+  const oneOf=ph=>{const W=ph?620:960,one=(y,l,n,per)=>{const x0=ph?10:250,room=ph?600:690,s=room/per;return tx(ph?10:225,ph?y+30:y+s*Math.ceil(n/per)/2+12,l,ph?31:36,INK,ph?'start':'end')
+      +Array.from({length:n},(_,k)=>{const x=x0+(k%per)*s,yy=y+(ph?44:0)+Math.floor(k/per)*s;return k?stroke(`M${x+2} ${yy+2}h${s-9}v${s-9}h${9-s}Z`,'#5b6b7e',3.5):`<rect x="${x+2}" y="${yy+2}" width="${s-9}" height="${s-9}" fill="${LIME}"/>`}).join('')};
+    return svg(W,ph?350:320,one(ph?0:36,'Football',12,ph?12:15)+one(ph?120:158,'Basketball',30,ph?10:15))};
+
+  const rec=b=>`${b.wins}–${b.losses}`,pctOf=v=>`${Math.round(v)}%`;
+  const DRAW={
+    rating:[ratingLine,
+      ph=>{const a=cfb()[0],z=cfb()[24];if(!a||!z)return '';const gap=f1(a.rating)-f1(z.rating)-3;
+        return boxes([{b:f1(a.rating),s:name(a.name)},{b:f1(z.rating),s:`${name(z.name)}, at home`},{b:'3',s:'home field'},{b:f1(Math.abs(gap)),s:`${name(gap>=0?a.name:z.name)} by`,c:LIME}],['−','−','='])(ph)},
+      rows([{l:'Beat a +20 team by 10',v:'+30',p:100,c:GREEN},{l:'Beat a +5 team by 10',v:'+15',p:50},{l:'Beat a −5 team by 10',v:'+5',p:17,c:SOFT}],{cap:'What each win looks like'}),
+      ph=>rows(cfb().slice(0,5).map(t=>({l:`${name(t.name)} ${t.record||''}`.trim(),v:f1(t.rating),p:100*t.rating/cfb()[0].rating,c:tint(t.name),vc:INK})),{cap:'The highest ratings right now'})(ph)],
+    sos:[twoRecords,
+      ph=>{const r=cfb().filter(x=>x.sos!=null).sort((x,y)=>y.sos-x.sos);if(r.length<20)return '';const hi=Math.max(1,r[0].sos),row=(t,c)=>({l:name(t.name),v:f1(t.sos),p:Math.max(2,100*t.sos/hi),c});
+        return rows([...r.slice(0,3).map(t=>row(t,LIME)),...r.slice(-3).map(t=>row(t,SOFT))],{cap:'Toughest and easiest football schedules so far'})(ph)},
+      boxes([{b:'▲ ▲',s:'beat a strong team',c:GREEN},{b:'▲',s:'beat a weak team',c:GREEN},{b:'▼',s:'lose to a strong team',c:RED},{b:'▼ ▼',s:'lose to a weak team',c:RED}])],
+    probability:[tenGames,
+      rows([['50% favorite','1 in 2',50],['60% favorite','2 in 5',40],['70% favorite','3 in 10',30],['80% favorite','1 in 5',20],['90% favorite','1 in 10',10]].map(([l,v,p])=>({l,v,p:p*1.6,c:RED})),{cap:'How often the favorite loses'}),
+      ph=>rows((card()?.by_confidence||[]).map(b=>({l:`Said ${b.band}`,v:pctOf(b.hit_rate_pct),p:b.hit_rate_pct,tick:b.expected_hit_rate_pct,c:GREEN})),{cap:'Bar: how often they won. White line: what the model expected.'})(ph)],
+    market:[ph=>{const p=picks().filter(x=>x.market_pct!=null).sort((x,y)=>Math.abs(y.model_pct-y.market_pct)-Math.abs(x.model_pct-x.market_pct))[0];
+        return rows([{l:'Matchday says',v:pctOf(p?p.model_pct:62),p:p?p.model_pct:62},{l:'The market says',v:pctOf(p?p.market_pct:55),p:p?p.market_pct:55,c:SOFT}],{cap:p?`The chance ${name(p.pick_name)} wins its next game`:'One team, two opinions'})(ph)},
+      ph=>{const v=card()?.versus_market||{};return rows([['Both agreed',v.agreed_with_market,GREEN],['They disagreed',v.disagreed_with_market,LIME]].filter(([,b])=>b?.picks).map(([l,b,c])=>({l,v:pctOf(b.hit_rate_pct),p:b.hit_rate_pct*.9,c})),{cap:'How often the football picks won'})(ph)},
+      boxes([{b:'The model',s:'built from results'},{b:'The market',s:'where a price exists'},{b:'The chance',s:'you see on a game',c:LIME}],['+','='])],
+    efficiency:[sameTen,
+      boxes([{b:'3.2',s:'expected points after the play'},{b:'2.0',s:'expected points before it'},{b:'+1.2',s:'expected points added',c:LIME}],['−','=']),
+      cols([{l:'1st & 10',v:'5 yards',p:50},{l:'2nd & 10',v:'7 yards',p:70},{l:'3rd & 10',v:'10 yards',p:100},{l:'4th & 10',v:'10 yards',p:100}]),
+      ph=>{const all=results(),r=all.find(x=>Math.sign(x.home_score-x.away_score)!==Math.sign(x.play_metrics.home.epa_per_play-x.play_metrics.away.epa_per_play))||all[0];
+        if(!r)return rows([{l:'Lost, 24 points',v:'+0.18',p:90},{l:'Won, 27 points',v:'+0.09',p:45,c:SOFT}],{cap:'Expected points added per play'})(ph);
+        const h=r.play_metrics.home.epa_per_play,a=r.play_metrics.away.epa_per_play,lo=Math.min(0,h,a),span=Math.max(h,a)-lo||1,one=(n,s,o,v)=>({l:`${name(n)} ${s}`,v:`${v>=0?'+':'−'}${Math.abs(v).toFixed(2)}`,p:Math.max(4,90*(v-lo)/span),c:s>o?SOFT:LIME});
+        return rows([one(r.home,r.home_score,r.away_score,h),one(r.away,r.away_score,r.home_score,a)].sort((x,y)=>y.p-x.p),{cap:'Expected points added per play, and the final score'})(ph)}],
+    basketball:[ph=>{const all=Object.entries(hoopsTeams()).filter(([,v])=>v.tempo&&v.games>=5).sort((x,y)=>y[1].tempo-x[1].tempo);if(all.length<8)return '';
+        return rows([...all.slice(0,3).map(([n,v])=>({l:name(n),v:f1(v.tempo),p:92*v.tempo/all[0][1].tempo})),...all.slice(-3).map(([n,v])=>({l:name(n),v:f1(v.tempo),p:92*v.tempo/all[0][1].tempo,c:SOFT}))],{cap:'Possessions a game: the fastest three and the slowest three'})(ph)},
+      rows([{l:'84 points, 80 trips',v:'105',p:80,c:SOFT},{l:'72 points, 60 trips',v:'120',p:91}],{cap:'A fast team and a slow one, per 100 possessions'}),
+      boxes([{b:'Shooting',s:'with threes worth more'},{b:'Turnovers',s:'keeping the ball'},{b:'Rebounds',s:'second chances on offense'},{b:'Free throws',s:'getting to the line'}]),
+      oneOf],
+    preseason:[ph=>{const W=ph?620:960,y=150,a=ph?90:140,b=ph?520:800,m=ph?345:540,s=ph?30:34;return svg(W,280,stroke(`M30 ${y}H${W-30}`,INK,5)+`<circle cx="${a}" cy="${y}" r="13" fill="${INK}"/><circle cx="${b}" cy="${y}" r="26" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="9 9"/><circle cx="${m}" cy="${y}" r="26" fill="${LIME}" stroke="${INK}" stroke-width="4"/>`
+        +stroke(`M${b-6} ${y-44}C${b-40} ${y-104} ${m+40} ${y-104} ${m+8} ${y-46}M${m+10} ${y-74}L${m+8} ${y-46}L${m+34} ${y-58}`,LIME,5)+tx(a,y+72,'Average',s,SOFT)+tx(m,y+72,'This season starts',s,LIME)+tx(b,y+(ph?112:72),'Last season',s))},
+      boxes([{b:'Returning',s:'minutes and points that stay',c:GREEN},{b:'Transfers',s:'players who arrive',c:GREEN},{b:'Recruits',s:'the new class',c:GREEN},{b:'Departures',s:'players who left',c:RED},{b:'Coach',s:'a new one or not'}]),
+      cols([{l:'No games',v:'100%',p:100},{l:'5 games',v:'50%',p:50},{l:'10 games',v:'33%',p:33},{l:'20 games',v:'20%',p:20}])],
+    scorecard:[boxes([{b:'Pick',s:'made before the game'},{b:'Lock',s:'an hour before kickoff',c:LIME},{b:'Final',s:'the game ends'},{b:'Graded',s:'and never changed',c:GREEN}],['→','→','→']),
+      ph=>{const s=g('MATCHDAY_TRDLAB_SCORECARD')?.sports||{};return rows([['Football',s.ncaaf],['Basketball',s.ncaam]].filter(([,c])=>c?.record?.expected_hit_rate_pct!=null).flatMap(([l,c])=>[{l:`${l} won`,v:pctOf(c.record.hit_rate_pct),p:c.record.hit_rate_pct,c:GREEN},{l:`${l} expected`,v:pctOf(c.record.expected_hit_rate_pct),p:c.record.expected_hit_rate_pct,c:SOFT}]),{cap:'This season so far'})(ph)},
+      rows([{l:'Big favorites',v:'80%',p:80,tick:85,c:RED},{l:'Close games',v:'60%',p:60,tick:55,c:GREEN}],{cap:'Bar: how often they won. White line: what was expected.'})],
+    correlation:[boxes([{b:'A lead',s:'the team is already winning',c:LIME},{b:'More runs',s:'to burn the clock'},{b:'A big total',s:'that did not cause the win'}],['→','→']),
+      ph=>{const e=statWins('epa_per_play'),s=statWins('success_rate'),p=statWins('plays');return rows([['Better per play',e,GREEN],['Better success rate',s,LIME],['Ran more plays',p,SOFT]].filter(([,x])=>x).map(([l,x,c])=>({l,v:`${x.pct}%`,p:x.pct*.9,c})),{cap:'How often that team won this football season'})(ph)},
+      fork('A great program',['Big crowds','Home wins']),
+      cols([{l:'Close games last year',v:'6–0',p:100},{l:'Close games this year',v:'3–3',p:50,c:SOFT}]),
+      boxes([{b:'1',s:'Did the score cause the stat?',c:LIME},{b:'2',s:'Did something else cause both?',c:LIME},{b:'3',s:'Does it hold up next season?',c:LIME}])],
+    net:[boxes([{b:'Results',s:'who you beat, and where'},{b:'Efficiency',s:'points per possession, adjusted'},{b:'NET rank',s:'1 is the best',c:LIME}],['+','=']),
+      quadrants,
+      rows([{l:'At home',v:'top 30',p:38,c:SOFT},{l:'Neutral site',v:'top 50',p:63},{l:'On the road',v:'top 75',p:90,c:GREEN}],{cap:'Opponents that count as Quadrant 1'}),
+      boxes([{b:'Power rating',s:'How good is this team?'},{b:'Résumé',s:'What has this team done?',c:LIME}]),
+      boxes([{b:'5 big wins',s:'48th in the power rating. The committee leans here.',c:GREEN},{b:'2 big wins',s:'35th in the power rating.'}])],
+    bracketguide:[cols([70,49,34,24,17,12].map((p,i)=>({l:i?i===5?'6 wins':String(i+1):'1 win',v:`${p}%`,p:p*1.35}))),
+      boxes([{b:'76',s:'teams in the field'},{b:'12',s:'games in the Opening Round'},{b:'64',s:'teams in the bracket',c:LIME}],['→','→']),
+      pairings,
+      rows([{l:'A 9 seed beats an 8',v:'about half the time',p:50},{l:'A 12 seed beats a 5',v:'about 1 in 3',p:34}]),
+      cols([['Round 1','1',1],['Round 2','2',2],['Sweet 16','4',4],['Elite 8','8',8],['Final 4','16',16],['Champion','32',32]].map(([l,v,p])=>({l,v,p:p/.32})))],
+    conftourney:[boxes([{b:'3 or 4 wins',s:'in a few days'},{b:'Champion',s:'of the conference'},{b:'In',s:'the NCAA tournament',c:LIME}],['→','→']),
+      cols([{l:'1 win',v:'75%',p:95},{l:'2 wins',v:'56%',p:71},{l:'3 wins',v:'42%',p:53}]),
+      ph=>rows(confFavs().slice(0,5).map(x=>({l:name(x.name),v:pctOf(100*x.p),p:90*x.p,c:tint(x.name),vc:INK})),{cap:'Chance to win their conference tournament'})(ph),
+      boxes([{b:'Upset',s:'a surprise champion takes a bid',c:RED},{b:'Still in',s:'the favorite makes the field anyway'},{b:'One less',s:'place for the bubble',c:RED}],['→','→'])],
+  };
+  // The list on the left, the page each lesson leads to, and the floor behind it.
+  const GROUPS=[['The basics',['rating','sos','probability']],['Inside the games',['efficiency','basketball','correlation']],['Check the model',['scorecard','market','preseason']],['March',['net','bracketguide','conftourney']]];
+  const LEADS_TO={rating:['groups','Open the ratings'],sos:['news','See it in Research'],probability:['score','Open the Scorecard'],market:['score','Open the Scorecard'],efficiency:['results','Open a result'],basketball:['groups','Open the ratings','ncaam'],preseason:['groups','Open the ratings','ncaam'],
+    scorecard:['score','Open the Scorecard'],correlation:['score','Open the Scorecard'],net:['bracket','Open Bracketology','ncaam'],bracketguide:['bracket','Open Bracketology','ncaam'],conftourney:['bracket','Open Bracketology','ncaam']};
+  const HOOPS=new Set(['basketball','preseason','net','bracketguide','conftourney']);
+  const ORDER=GROUPS.flatMap(([,ids])=>ids),lesson=id=>LESSONS.find(l=>l.id===id);
+  let TAB='lessons',LESSON=ORDER[0],PART=0,QUERY='';
+  const PHONE=window.matchMedia('(max-width:700px)');
+
+  function stageHTML(){
+    const l=lesson(LESSON),n=l.sections.length,[head,text]=l.sections[PART],last=PART===n-1,next=lesson(ORDER[ORDER.indexOf(LESSON)+1]),to=LEADS_TO[LESSON];
+    let art='';try{art=DRAW[LESSON][PART](PHONE.matches)}catch(e){}
+    const open=!last?'':to[2]?`<a class="lnStep ghost" href="/?view=${to[0]}&sport=${to[2]}">${esc(to[1])}</a>`:`<button type="button" class="lnStep ghost" onclick="setView('${to[0]}')">${esc(to[1])}</button>`;
+    return `<h2>${esc(PART?head:l.title)}</h2><p>${esc(text)}</p><div class="lnArt">${art}</div>
+      <div class="lnFoot"><span>Part ${PART+1} of ${n}</span>${PART?'<button type="button" class="lnStep ghost" data-step="back" onclick="window.__learnStep(-1)">Back</button>':''}${open}${!last?'<button type="button" class="lnStep" data-step="next" onclick="window.__learnStep(1)">Next <span aria-hidden="true">→</span></button>'
+        :next?`<button type="button" class="lnStep onward" data-step="next" onclick="window.__learnOpen('${next.id}')"><span class="lnNextWord">Next: </span>${esc(next.title)} <span aria-hidden="true">→</span></button>`:''}</div>`;
   }
+  const boardHTML=()=>`<div class="lnBoard" id="lnBoard"><button type="button" class="lnPick" aria-expanded="false" aria-controls="lnMenu" onclick="window.__learnPick()"><span></span></button>
+      <nav class="lnMenu" id="lnMenu" aria-label="Lessons">${GROUPS.map(([h,ids])=>`<h3>${h}</h3>${ids.map(id=>`<button type="button" data-lesson="${id}" onclick="window.__learnOpen('${id}')">${esc(lesson(id).title)}</button>`).join('')}`).join('')}</nav>
+      <section class="lnStage" id="lnStage" aria-live="polite"></section></div>`;
+  function paintBoard(){
+    const board=document.getElementById('lnBoard');if(!board)return;
+    const stage=document.getElementById('lnStage'),step=document.activeElement?.dataset?.step;
+    stage.innerHTML=stageHTML();stage.classList.toggle('hoops',HOOPS.has(LESSON));
+    board.querySelectorAll('[data-lesson]').forEach(b=>{if(b.dataset.lesson===LESSON)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+    pickLabel(false);
+    // Keep the keyboard on the button that was pressed.
+    if(step)(stage.querySelector(`[data-step="${step}"]`)||stage.querySelector('[data-step="next"]'))?.focus({preventScroll:true});
+    if(lesson(LESSON).needs==='bracket'&&!BRK)loadBrk().then(d=>{if(d&&lesson(LESSON).needs==='bracket')paintBoard()});
+  }
+  function pickLabel(open){
+    const board=document.getElementById('lnBoard'),pick=board?.querySelector('.lnPick');if(!pick)return;
+    board.classList.toggle('picking',open);pick.setAttribute('aria-expanded',String(open));pick.firstElementChild.textContent=open?'Pick a lesson':lesson(LESSON).title;
+  }
+  const boardInView=()=>{const b=document.getElementById('lnBoard');if(b&&b.getBoundingClientRect().top<0)b.scrollIntoView({block:'start'})};
+  window.__learnPick=()=>pickLabel(!document.getElementById('lnBoard')?.classList.contains('picking'));
+  window.__learnStep=d=>{PART=Math.max(0,Math.min(lesson(LESSON).sections.length-1,PART+d));paintBoard();boardInView()};
+  window.__learnOpen=id=>{if(!lesson(id))return;LESSON=id;PART=0;if(TAB!=='lessons'||!document.getElementById('lnBoard')){TAB='lessons';renderLearn()}else paintBoard();boardInView()};
+  window.__learnTab=t=>{TAB=t;renderLearn();document.querySelector(`#view-learn [data-tab="${t}"]`)?.focus({preventScroll:true})};
+  PHONE.addEventListener?.('change',()=>paintBoard());
+
+  let OPEN=null,lastFocus=null;
   const showSheet=(id,html)=>{
     let host=document.getElementById('learnModal');
     if(!host){host=document.createElement('div');host.id='learnModal';host.className='lnModal';
@@ -213,11 +332,6 @@
     OPEN=id;host.innerHTML=html;host.classList.add('show');host.scrollTop=0;
     host.querySelector('.lnClose')?.focus();
   };
-  window.__learnOpen=id=>{
-    const l=LESSONS.find(x=>x.id===id);if(!l)return;showSheet(id,lessonHTML(l));
-    if(l.needs==='bracket'&&!BRK)loadBrk().then(d=>{if(d&&OPEN===id){const host=document.getElementById('learnModal'),y=host?.scrollTop||0;showSheet(id,lessonHTML(l));if(host)host.scrollTop=y}});
-  };
-
   /* Findings: what Matchday tested and what held up, written for the public.
      The articles live in learn-findings.json, which the static page builder
      also reads to publish /learn/findings/<id>/. They are fetched when Learn
@@ -254,20 +368,19 @@
   window.__learnClose=()=>{const host=document.getElementById('learnModal');if(host)host.classList.remove('show');OPEN=null;lastFocus?.focus?.()};
   window.openLesson=id=>{setView('learn');window.__learnOpen(id)};
 
+  const termsHTML=()=>GLOSSARY.map(([t,d])=>`<div data-term="${esc((t+' '+d).toLowerCase())}"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('');
   window.renderLearn=function(){
     const host=document.getElementById('view-learn');if(!host)return;
-    const topics={rating:['Ratings','How team strength is measured.'],sos:['Schedule','Why the opponents matter as much as the record.'],probability:['Probability','What a win chance tells you—and what it cannot.'],market:['Market','How the model compares with sportsbook expectations.'],efficiency:['Football','Understand EPA, success rate and the story behind the score.'],basketball:['Basketball','Read the game through possessions, tempo and efficiency.'],preseason:['Preseason','Where the starting ratings come from, and why they change.'],scorecard:['Results','Follow every locked pick through to its final result.'],correlation:['Thinking','Why the stat that explains a win rarely predicts the next one.'],net:['Selection','How the committee reads a résumé: NET and quadrants.'],bracketguide:['March','Seeds, upsets and how chances shrink round by round.'],conftourney:['Conferences','Automatic bids, upset champions and bid thieves.']};
-    const icons={rating:'M5 19V13M12 19V8M19 19V4',sos:'M4 18l5-5 4 2 7-10M15 5h5v5',probability:'M12 3a9 9 0 1 0 9 9h-9V3Zm4 0v5h5',market:'M4 8h16M4 16h16M7 5 4 8l3 3M17 13l3 3-3 3',efficiency:'M4 17C4 8 8 4 20 4c0 12-4 16-16 16v-3Zm5-2 6-6M9 10l5 5M12 7l5 5',basketball:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3v18M6 5c6 5 6 9 0 14M18 5c-6 5-6 9 0 14',preseason:'M5 5h14v16H5V5Zm3-2v4m8-4v4M5 10h14M9 15h6',scorecard:'M5 3h14v18H5V3Zm3 5 2 2 5-5M8 14h8M8 17h5',correlation:'M4 4v16h16M8 15h.01M11 11h.01M14 13h.01M17 7h.01',net:'M4 4h16v16H4zM12 4v16M4 12h16',bracketguide:'M3 5h5v4h4M3 19h5v-4h4M12 9v6h5M17 12h4',conftourney:'M8 4h8v5a4 4 0 0 1-8 0V4ZM12 13v4M8 20h8M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4'};
-    const cards=LESSONS.map(l=>{
-      const [category,description]=topics[l.id];
-      return `<button type="button" class="lnCard" onclick="window.__learnOpen('${l.id}')"><span class="lnTopic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[l.id]}"/></svg>${category}</span><strong>${esc(l.title)}</strong><span class="lnDescription">${esc(description)}</span><span class="lnRead">Explore topic <span aria-hidden="true">↗</span></span></button>`;
-    }).join('');
-    const terms=GLOSSARY.map(([t,d])=>`<div data-term="${esc((t+' '+d).toLowerCase())}"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('');
-    host.innerHTML=`<div class="vhead pageHead" role="heading" aria-level="1">Learn<small class="pageTag">How to read the numbers</small></div>
-      <div class="lnGrid">${cards}</div>
-      <section class="lnFindings" aria-labelledby="lnFindLabel"><h2 class="seclbl" id="lnFindLabel">Matchday findings</h2><div class="lnFindGrid" id="lnFindGrid"${FINDINGS?'':' aria-busy="true"'}>${findingCards()}</div></section>
-      <div class="lnGlossary"><input type="search" class="lnSearch" placeholder="Search the glossary" aria-label="Search the glossary" oninput="window.__learnFilter(this.value)"><dl class="learnGlossary">${terms}</dl></div>`;
-    if(FINDINGS)fillFindings();else loadFindings().then(fillFindings);
+    // A shared link to a finding opens on its tab.
+    if(!findingLinked&&new URLSearchParams(location.search).get('finding'))TAB='findings';
+    const tabs=[['lessons','Lessons'],['findings','Findings'],['glossary','Glossary']].map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${k===TAB}" onclick="window.__learnTab('${k}')">${l}</button>`).join('');
+    const body=TAB==='findings'?`<section class="lnFindings" aria-label="Matchday findings"><div class="lnFindGrid" id="lnFindGrid"${FINDINGS?'':' aria-busy="true"'}></div></section>`
+      :TAB==='glossary'?`<div class="lnGlossary"><input type="search" class="lnSearch" value="${esc(QUERY)}" placeholder="Search the glossary" aria-label="Search the glossary" oninput="window.__learnFilter(this.value)"><dl class="learnGlossary">${termsHTML()}</dl></div>`
+      :boardHTML();
+    host.innerHTML=`<div class="vhead pageHead" role="heading" aria-level="1">Learn<small class="pageTag">How to read the numbers</small></div><div class="lnTabs" role="group" aria-label="Learn sections">${tabs}</div>${body}`;
+    if(TAB==='lessons')paintBoard();
+    else if(TAB==='glossary')window.__learnFilter(QUERY);
+    else if(FINDINGS)fillFindings();else loadFindings().then(fillFindings);
   };
-  window.__learnFilter=q=>{q=String(q||'').toLowerCase().trim();document.querySelectorAll('#view-learn .learnGlossary>div').forEach(d=>{d.hidden=!!q&&!d.dataset.term.includes(q)})};
+  window.__learnFilter=q=>{QUERY=String(q||'');const k=QUERY.toLowerCase().trim();document.querySelectorAll('#view-learn .learnGlossary>div').forEach(d=>{d.hidden=!!k&&!d.dataset.term.includes(k)})};
 })();

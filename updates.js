@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227L",
+  "tag": "New",
+  "title": "A new Learn page",
+  "items": [
+   "Learn is now a board: pick a lesson from the list and it is drawn for you, one short step at a time.",
+   "All 12 lessons have new drawings, 46 in total, and many use this season's real teams and numbers.",
+   "Lessons, Findings and Glossary each have their own tab.",
+   "The home-field number in Learn now matches the model: about three points in football."
+  ]
+ },
+ {
   "date": "Build 1227K",
   "tag": "Fix",
   "title": "Team pages: the missing percentages are back",

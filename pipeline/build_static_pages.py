@@ -1331,6 +1331,10 @@ def _lesson_data(lesson_id: str, sports: dict[str, Sport]) -> list[tuple[str, st
         pace = lambda rows: _table(["Team", "Possessions per game"], [
             [hoops.team_link(n), _esc(_num(p["tempo"]))] for n, p in rows], {1})
         return [("Fastest teams", pace(have[:4])), ("Slowest teams", pace(have[-4:][::-1]))]
+    if lesson_id == "net":
+        return [("The four quadrants, by the opponent's NET rank", _table(["Quadrant", "Home", "Neutral", "Away"], [
+            ["1", "1–30", "1–50", "1–75"], ["2", "31–75", "51–100", "76–135"],
+            ["3", "76–160", "101–200", "136–240"], ["4", "161+", "201+", "241+"]], {1, 2, 3}))]
     if lesson_id == "preseason" and hoops.teams:
         return [("The basketball top eight today", rated(hoops, hoops.teams[:8]))]
     if lesson_id == "scorecard":
