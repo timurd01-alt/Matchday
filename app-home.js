@@ -1,0 +1,197 @@
+/* Home's front page (1226G): what a fan can do here, one tile each, then this
+   week's games to pick. Every tile is a small working copy of the page it opens
+   (owner, 2026-12-23: "make it feel more like close to the actual thing"), so a
+   debate is answered, two teams are compared and a winner is picked right here.
+   Nothing on this page forecasts: chances come from the engine's picks, or from
+   the Matchup tool's rule where the engine has none.
+   Opening Home asks the community API for nothing. The debates arrive in
+   welcome_feed.json at deploy and the fan card is a copy this browser kept. */
+function homeTile(cls,title,go,body){
+  return `<section class="jt ${cls}"><h3><button type="button" class="jtGo" onclick="${go}">${title}</button></h3>${body}</section>`;
+}
+function homeMark(name){
+  const c=teamColors(name)||{bg:'#2f3b4c',fg:'#ffffff',ring:'#46536a'};
+  return `<i class="jtMark" style="background:${c.bg};color:${c.fg}" aria-hidden="true">${esc(teamLetters(name))}</i>`;
+}
+function homeSport(){return currentSportKey()==='ncaam'?'ncaam':'ncaaf'}
+function homeRepaint(cls,html){
+  const old=document.querySelector(`#view-home .${cls}`);if(!old||!html)return;
+  old.outerHTML=html;
+}
+
+// ---- The Lounge
+function homeLoungeTile(){
+  if(!viewOpen('lounge'))return '';
+  return homeTile('jtLounge','Hang out in the Lounge',"navGo('lounge')",
+    `<p>33 sports bars. Pull up a chair, chat and play.</p><span class="jtSeat" aria-hidden="true">Take a seat</span>`);
+}
+
+// ---- Settle a debate: Matchday's own two-sided topics, answered in one tap.
+let HOME_DEBATE='',HOME_DEBATE_BUSY=false,HOME_DEBATE_ERR='';
+function homeDebatesDone(){try{const a=JSON.parse(localStorage.getItem('matchday.homeDebates')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function homeDebateTopic(){
+  const list=SPOT_FEED?.debates?.[homeSport()]||[],done=homeDebatesDone(),mine=talkMine()?.stances||{};
+  return list.find(t=>t.id===HOME_DEBATE)||list.find(t=>!done.includes(t.id)&&mine[t.id]==null)||null;
+}
+function homeDebateTile(){
+  const t=homeDebateTopic();
+  if(!t)return homeTile('jtDebate','Settle a debate',"navGo('talk')",
+    `<div class="jtDeck"><div class="jtCard"><strong>${SPOT_FEED?.debates?.[homeSport()]?"You've answered every debate here.":'Pick a side, then say why.'}</strong><p>Start one of your own, or see what fans are arguing about.</p></div></div>`);
+  const split=t.id===HOME_DEBATE&&TALK_SPLITS[t.id],off=HOME_DEBATE_BUSY?' disabled':'';
+  const body=split?talkResultHTML(t)+`<div class="jtAfter"><button type="button" onclick="talkOpen('${esc(t.id)}')">Say why</button><button type="button" onclick="homeDebateNext()">Next debate</button></div>`
+    :`<div class="jtVote" role="group" aria-label="Your answer">${t.sides.map((s,i)=>`<button type="button"${off} onclick="homeDebateVote('${esc(t.id)}',${i})">${esc(s)}</button>`).join('')}</div>${HOME_DEBATE_ERR?`<p class="jtErr" role="status">${esc(HOME_DEBATE_ERR)}</p>`:''}`;
+  return homeTile('jtDebate','Settle a debate',`talkOpen('${esc(t.id)}')`,
+    `<div class="jtDeck"><div class="jtCard" aria-live="polite"><span class="jtCat">${esc(talkBoardLabel(t.board))}${t.tags?.[0]?` <i>${esc(t.tags[0])}</i>`:''}</span><strong>${esc(t.question)}</strong>${body}</div></div>`);
+}
+async function homeDebateVote(id,side){
+  if(HOME_DEBATE_BUSY)return;
+  HOME_DEBATE=id;HOME_DEBATE_BUSY=true;HOME_DEBATE_ERR='';homeRepaint('jtDebate',homeDebateTile());
+  await talkVote(id,side);
+  HOME_DEBATE_BUSY=false;
+  if(TALK_SPLITS[id]){try{localStorage.setItem('matchday.homeDebates',JSON.stringify([...new Set([...homeDebatesDone(),id])].slice(-60)))}catch(e){}}
+  else{HOME_DEBATE_ERR=TALK_ERR||'That did not go through. Try again.';TALK_ERR=''}
+  homeRepaint('jtDebate',homeDebateTile());
+  document.querySelector('#view-home .jtDebate :is(.jtAfter,.jtVote) button')?.focus({preventScroll:true});
+}
+function homeDebateNext(){HOME_DEBATE='';HOME_DEBATE_ERR='';homeRepaint('jtDebate',homeDebateTile());document.querySelector('#view-home .jtDebate .jtVote button,#view-home .jtDebate .jtGo')?.focus({preventScroll:true})}
+
+// ---- See who's rising: Research's biggest climber since the preseason.
+function homeRiserTile(){
+  const r=rsMoversData()?.riser;if(!r)return '';
+  const steps=[['Preseason',r.preseason_rank],['Last week',r.previous_rank],['Now',r.rank]].filter(x=>x[1]!=null);
+  return homeTile('jtRise',"See who's rising",'homeOpenRisers()',
+    `<div class="jtRiser">${homeMark(r.name)}<b>${esc(homeShort(r.name))}</b><u aria-label="up ${Number(r.movement_since_preseason)} places">↑${Number(r.movement_since_preseason)}</u></div><div class="jtSteps">${steps.map(([k,v],i)=>`${i?'<i aria-hidden="true">→</i>':''}<span${k==='Now'?' class="now"':''}><small>${k}</small>#${v}</span>`).join('')}</div>`)
+    .replace('class="jt jtRise"',`class="jt jtRise" style="--c:${teamRowColour(r.name)}"`);
+}
+function homeOpenRisers(){RS_TOPIC='week';if(VIEW_STAMPS.news)expireViews('news');navGo('news')}
+
+// ---- Compare any two teams: the Matchup tool from Rankings, same state and rule.
+function homeCompareTile(){
+  const t=_matchupTable();if(!t)return '';
+  const byName=new Map(t.rows.map(r=>[r.name,r])),ranked=t.rows.slice().sort((a,b)=>a.rank-b.rank),st=_matchupState[t.key]||{};
+  const a=byName.get(st.a)||ranked[0],b=byName.get(st.b)&&st.b!==a.name?byName.get(st.b):ranked.find(r=>r.name!==a.name),site=[1,0,-1].includes(st.site)?st.site:0;
+  _matchupState[t.key]={a:a.name,b:b.name,site};
+  const pa=matchupWinProb(t.key,Number(a.rating),Number(b.rating),site),margin=matchupMargin(t.key,Number(a.rating),Number(b.rating),site);
+  const pct=p=>p>=.995?'>99':p<.005?'<1':String(Math.round(p*100)),alpha=t.rows.slice().sort((x,y)=>homeShort(x.name).localeCompare(homeShort(y.name)));
+  const row=(r,p,k)=>`<div style="--c:${teamRowColour(r.name)}"><strong aria-hidden="true">${esc(teamLetters(r.name))}</strong><select data-mu="${k}" aria-label="${k==='a'?'First':'Second'} team" onchange="_matchupChange(this)">${alpha.map(x=>`<option value="${esc(x.name)}"${x.name===r.name?' selected':''}>${esc(homeShort(x.name))} (#${x.rank})</option>`).join('')}</select><em>${esc(pct(p))}<small>%</small></em></div>`;
+  const at=(v,label)=>`<button type="button" data-mu-site="${v}" aria-pressed="${site===v}" onclick="_matchupSite(${v})">${esc(label)}</button>`;
+  return homeTile('jtCompare','Compare any two teams',"navGo('groups')",
+    `<div class="jtTeams">${row(a,pa,'a')}${row(b,1-pa,'b')}</div><div class="jtSite" role="group" aria-label="Where the game is played">${at(1,'At '+teamLetters(a.name))}${at(0,'Neutral')}${at(-1,'At '+teamLetters(b.name))}</div><p class="jtMargin">Projected margin <b>${Math.abs(margin)<.05?'Even':`${esc(homeShort(margin>0?a.name:b.name))} by ${Math.abs(margin).toFixed(1)}`}</b></p>`);
+}
+
+// ---- Follow the playoff / the bracket: two games that feed one, as the bracket draws them.
+const HOME_TROPHIES={
+  ncaaf:'<path d="M20 4c8 6 11 13 11 20s-4 14-11 18c-7-4-11-11-11-18S12 10 20 4zM20 13v20M15 18h10M15 24h10M15 30h10M12 42l3 12h10l3-12M9 56h22"/>',
+  ncaam:'<circle cx="20" cy="18" r="13"/><path d="M7 18h26M20 5v26M11 9c5 5 5 13 0 18M29 9c-5 5-5 13 0 18M15 35h10l-2 6h-6zM17 41h6l3 13H14zM9 56h22"/>'
+};
+function homeBracketGames(){
+  if(homeSport()==='ncaam'){
+    const ff=SPOT_FEED?.bracketology?.final_four||[],rows=new Map((_matchupTable()?.rows||[]).map(r=>[r.name,Number(r.rating)]));
+    return {next:'Title game',games:ff.map(two=>{
+      const [ra,rb]=two.map(t=>rows.get(t.name)),p=ra!=null&&rb!=null?matchupWinProb('ncaam',ra,rb,0):null;
+      return {label:`${two[0].region} v ${two[1].region}`,teams:two.map((t,i)=>({name:t.name,seed:t.seed,pct:p==null?null:i?1-p:p}))};
+    })};
+  }
+  const nodes=_cfpBracketTree(),by=id=>nodes.find(n=>n.id===id),known=n=>n&&n.teams.every(t=>!_cfpPlaceholder(t)),over=n=>String(n?.m?.status||'').toUpperCase()==='FINISHED';
+  if(!nodes.length)return {next:'',games:[]};
+  // The round being played: the semifinals once all four teams are in, before
+  // that the half whose quarterfinals still have a game to come.
+  const halves=[['qf1','qf4'],['qf2','qf3']].map(h=>h.map(by));
+  const half=halves.find(h=>h.every(known)&&!h.every(over))||halves.find(h=>h.every(known));
+  const semis=[by('sf1'),by('sf2')];
+  const [two,next,word]=semis.every(known)?[semis,'Title game','Semifinal']:half?[half,'Semifinal','Quarterfinal']:[[by('fr1'),by('fr4')],'Quarterfinal','First round'];
+  return {next,games:two.filter(Boolean).map(n=>{
+    const done=over(n),names=n.teams.map(t=>t.name),f=!done&&known(n)?_bowlForecast({home:names[0],away:names[1],kickoff:n.m?.kickoff}):null;
+    const day=n.m?.kickoff?new Date(n.m.kickoff).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+    const score=[n.m?.score?.home,n.m?.score?.away];
+    return {label:[word,done?'Final':day].filter(Boolean).join(' · '),teams:n.teams.map((t,i)=>({name:t.name,seed:t.seed,pct:f?(i?f.away:f.home):null,score:done?score[i]:null,won:done&&Number(score[i])>Number(score[1-i])}))};
+  })};
+}
+function homeBracketTile(){
+  const {next,games}=homeBracketGames(),sport=homeSport(),title=sport==='ncaam'?'Follow the bracket':'Follow the playoff';
+  if(games.length<2)return homeTile('jtBracket',title,"navGo('bracket')",'<div class="jtCard"><strong>The bracket is on its way.</strong><p>See the field as it stands.</p></div>');
+  const team=t=>`<div class="${t.won?'won':''}"><em>${t.seed??''}</em>${homeMark(t.name)}<b>${esc(homeShort(t.name))}</b><u>${t.score!=null?esc(t.score):t.pct==null?'':Math.round(t.pct*100)+'%'}</u></div>`;
+  return homeTile('jtBracket',title,"navGo('bracket')",
+    `<div class="jtTree"><div class="jtGames">${games.map(g=>`<div class="jtGame"><small>${esc(g.label)}</small>${g.teams.map(team).join('')}</div>`).join('')}</div><svg class="jtLines" viewBox="0 0 34 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48H17V152H0M17 100H34"/></svg><div class="jtNext"><svg viewBox="0 0 40 60" aria-hidden="true">${HOME_TROPHIES[sport]}</svg><small>${esc(next)}</small></div></div>`);
+}
+// The official field and its results are two small files the CFP tab also reads.
+function homeBracketHydrate(){
+  if(homeSport()!=='ncaaf')return;
+  const paint=()=>{if(VIEW==='home'&&homeSport()==='ncaaf')homeRepaint('jtBracket',homeBracketTile())};
+  if(CFPX_FIELD===null)cfpxLoad();
+  if(BOWL_SLATE===null)_bowlSlateMount(document.createElement('div'));
+  if(CFPX_FIELD!==null&&BOWL_SLATE!==null)return;
+  let tries=0;(function wait(){if(CFPX_FIELD!==null&&BOWL_SLATE!==null){paint();return}if(++tries<40)setTimeout(wait,200);else paint()})();
+}
+
+// ---- Build your fan card: yours if this browser has seen it, else a new fan's.
+const HOME_FAN_KEY='matchday.fanCard';
+function homeFanKeep(p){
+  const st=p?.stats;if(!st)return;
+  const {pid,name,team,avatar,frame,role,picture}=p;
+  try{localStorage.setItem(HOME_FAN_KEY,JSON.stringify({at:Date.now(),pid,name,team,avatar,frame,role,picture,stats:{level:st.level,graded:st.graded,hits:st.hits,bestRun:st.bestRun,form:(st.form||[]).slice(0,5),bySport:st.bySport}}))}catch(e){}
+  if(typeof expireViews==='function')expireViews('home');
+}
+function homeFanKept(){try{return JSON.parse(localStorage.getItem(HOME_FAN_KEY)||'null')}catch(e){return null}}
+function homeFanTile(){
+  ensureHandle();
+  const p=homeFanKept()||{name:myShownName(),team:favoriteTeam(),stats:{}},st=p.stats||{},lvl=Number(st.level?.level)||0,form=(st.form||[]).slice(0,5);
+  const team=p.team||favoriteTeam(),names=team?[]:teamFindNames().slice().sort((a,b)=>homeShort(a).localeCompare(homeShort(b)));
+  const fan=team?`<small>${esc(homeShort(team))} Fan</small>`
+    :`<select aria-label="Choose your team" onchange="homeFanTeam(this.value)"><option value="">Choose your team</option>${names.map(n=>`<option value="${esc(n)}">${esc(homeShort(n))}</option>`).join('')}</select>`;
+  const c=team&&teamColors(team);
+  const cell=(v,k,cls='')=>`<div${cls?` class="${cls}"`:''}><b>${v}</b><small>${k}</small></div>`;
+  const dots=`<span class="jtForm" role="img" aria-label="${form.length?`Last ${form.length}: ${form.filter(Boolean).length} right`:'No graded picks yet'}">${Array.from({length:5},(_,i)=>`<i class="${i<form.length?form[i]?'w':'l':''}"></i>`).join('')}</span>`;
+  return homeTile('jtFan','Build your fan card','openMyProfile()',
+    `<div class="jtFanCard"${c?` style="--c:${c.bg}"`:''}><div class="jtWho">${profileAvatarHTML(p)}<span>${profileRoleTag(p)}<b>${esc(p.name||'New fan')}</b>${fan}</span><span class="jtLevel" role="img" aria-label="Level ${lvl}">${lvl}</span></div><div class="jtStats">${cell(profileRecord(st),'Record')}${cell(st.graded?profilePct(st.hits,st.graded):'—','Hit rate',st.graded?'good':'')}${cell(Number(st.bestRun)||0,'Best run')}${cell(profileRecord(st.bySport?.ncaaf),'Football')}${cell(profileRecord(st.bySport?.ncaam),'Basketball')}<div>${dots}<small>Last 5</small></div></div></div>`);
+}
+function homeFanTeam(name){if(name&&!isFollowingTeam(name))toggleFavoriteTeam(name)}
+// Someone who already has a card gets it redrawn from the server once a day;
+// a visitor who never made one never asks.
+function homeFanHydrate(){
+  const kept=homeFanKept();if(!kept&&!myProfileId())return;
+  if(kept&&Date.now()-Number(kept.at||0)<864e5||PROFILE_LOADING)return;
+  loadProfileQuietly().then(()=>{if(VIEW==='home')homeRepaint('jtFan',homeFanTile())});
+}
+
+function homeJumpHTML(){
+  if(SPOT_FEED===undefined)return '';
+  const rise=homeRiserTile();
+  return `<section class="jp${rise?'':' noRise'}" aria-labelledby="jumpTitle"><h2 id="jumpTitle">Jump in</h2>${homeLoungeTile()}${homeDebateTile()}${rise}${homeCompareTile()}${homeBracketTile()}${homeFanTile()}</section>`;
+}
+function homeJumpHydrate(){if(SPOT_FEED===undefined)return;homeBracketHydrate();homeFanHydrate()}
+
+/* ---- Pick this week's games: the same pick as Pick 'Em and the game window.
+   The feed ranks the games; a game that has started, or that this browser cannot
+   match to the schedule, makes way for the next one. */
+function homePickGames(){
+  const sport=homeSport(),f=SPOT_FEED;if(!f)return [];
+  const big=spotlightSlides(f).map(s=>s.game).filter(Boolean),same=(a,b)=>a.kickoff===b.kickoff&&a.home.short===b.home.short;
+  return (f.featured||[]).filter(g=>g.sport===sport&&!big.some(b=>same(b,g)))
+    .map(g=>({g,m:spotMatch(spotGameKey(g))})).filter(x=>x.m&&isCommunityPickOpen(x.m)).slice(0,3);
+}
+function homePickButtons(m){
+  const id=String(m.id),pick=(btmLoad().picks||{})[id]?.pick,busy=GAME_PICK_SENDING===id?' disabled':'';
+  const btn=(side,name)=>{const on=pick===side;return `<button type="button" data-side="${side}" aria-pressed="${on}" aria-label="${esc(`${on?'Your pick: ':'Pick '}${name}`)}"${busy} onclick="pickInGame('${esc(id)}','${side}')">${on?'✓ ':''}${esc(homeShort(name))}</button>`};
+  const full=side=>(m.trdlab_pick?.sides||[]).find(s=>!!s.is_home===(side==='h'))?.selection||(side==='h'?m.home.name:m.away.name);
+  return btn('a',full('a'))+btn('h',full('h'))+(GAME_PICK_ERROR===id?'<p class="jtErr" role="status">Your pick was not saved. Tap a team to try again.</p>':'');
+}
+function homePickCount(){
+  const box=document.querySelector('#view-home .homePickCount');if(!box)return;
+  const cards=[...document.querySelectorAll('#view-home .homePickBtns')],picks=btmLoad().picks||{};
+  box.textContent=`${cards.filter(c=>picks[c.dataset.game]).length} of ${cards.length} picked`;
+}
+function homePickPaint(id){
+  const box=[...document.querySelectorAll('#view-home .homePickBtns')].find(x=>x.dataset.game===String(id)),m=gamePickMatch(id);if(!box||!m)return;
+  const side=box.contains(document.activeElement)?document.activeElement.dataset.side:'';
+  box.innerHTML=homePickButtons(m);homePickCount();
+  if(side)box.querySelector(`[data-side="${side}"]`)?.focus({preventScroll:true});
+}
+function homePicksHTML(){
+  const games=homePickGames();if(!games.length)return '';
+  const picks=btmLoad().picks||{},title=g=>`${g.away.short} ${spotAt(g)} ${g.home.short}`;
+  return `<section class="spotFeat" aria-labelledby="spotFeatTitle"><div class="spotFeatHead"><h2 id="spotFeatTitle">Pick this week's games</h2><small class="homePickCount" role="status">${games.filter(x=>picks[x.m.id]).length} of ${games.length} picked</small></div>
+    <div class="spotFeatGrid" style="--n:${games.length}">${games.map(({g,m})=>`<article class="spotCard"><button type="button" class="spotCardOpen" ${spotGameAttrs(g)} onclick="spotlightOpenGame(this.dataset)" aria-label="${esc('Open '+title(g))}">${spotSplit(g.away,g.home)}</button>
+    <div class="spotCardBody"><div class="homePickBtns" data-game="${esc(String(m.id))}" role="group" aria-label="${esc('Your pick, '+title(g))}">${homePickButtons(m)}</div><div class="spotCardFoot"><small>${esc(spotWhen(g.kickoff))}</small><span class="spotCardPick" title="Model's pick"><i>${esc(teamLetters(g.pick))}</i><b>${spotPct(g.model_pct)}</b></span></div></div></article>`).join('')}</div></section>`;
+}
+if(VIEW==='home'&&DATA?.comp_key&&document.querySelector('#view-home .spot'))renderHome();

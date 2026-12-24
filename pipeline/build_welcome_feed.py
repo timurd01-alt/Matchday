@@ -26,10 +26,18 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scorecard_corrections  # noqa: E402
 import trdlab_handoff  # noqa: E402
-FEATURED_WINDOW_DAYS = 5
-# Four per sport: basketball has no game of the week, so its first featured
-# game becomes the big card and the other three fill the side list.
-FEATURED_COUNT = 4
+FEATURED_WINDOW_DAYS = 7
+# Home shows one as its big game and three to pick, and drops a game once it
+# has started. Six per sport leaves two spare until the next build.
+FEATURED_COUNT = 6
+# A game the model gives one side more than this is a dull one to pick, so it
+# comes after the closer games unless both teams are ranked (owner, 2026-12-23).
+LOPSIDED_PCT = 75
+# Home's one-tap debate: only Matchday's own two-sided topics, so nothing a
+# visitor writes reaches the front page unread.
+DEBATE_COUNT = 8
+DEBATE_SIDE_MAX = 16
+DEBATE_QUESTION_MAX = 90
 
 
 def _load(name):
@@ -172,8 +180,10 @@ def build(now=None):
             "model_pct": game.get("model_pct"), "market_pct": game.get("market_pct"),
         }
 
-    # featured: the upcoming games between ranked teams, best-ranked first; in a
-    # week with few of them (bowl season) the soonest other games fill the list
+    # featured: closer games first, then ranked teams, then the better pair by
+    # Matchday's own ranking, then the sooner one
+    power = {sport: {r.get("team_name") or r.get("name"): r.get("rank") for r in (table or {}).get("rankings") or []}
+             for sport, table in (picks_doc.get("rankings") or {}).items()}
     pool = []
     for p in picks_doc.get("picks") or []:
         k = parse(p.get("kickoff"))
@@ -184,13 +194,15 @@ def build(now=None):
         sport = p.get("sport")
         hr, ar = rank_of(sport, p.get("home")), rank_of(sport, p.get("away"))
         ranked = [r for r in (hr, ar) if r]
-        pool.append((-len(ranked), min(ranked, default=999), k, p, hr, ar))
-    pool.sort(key=lambda r: (r[0], r[1], r[2]))
+        lopsided = p["model_pct"] > LOPSIDED_PCT and len(ranked) < 2
+        strength = sum(power.get(sport, {}).get(p.get(side)) or 999 for side in ("home", "away"))
+        pool.append((lopsided, -len(ranked), min(ranked, default=999), strength, k, p, hr, ar))
+    pool.sort(key=lambda r: r[:5])
     # FEATURED_COUNT per sport: Home shows only the sport on screen, so one
     # shared cap let ranked bowl games take every slot and left basketball
     # Home with a single game in December (2026-12-14).
     featured, seen, per_sport = [], set(), {}
-    for _, _, _, p, hr, ar in pool:
+    for *_, p, hr, ar in pool:
         if p.get("event_id") in seen or per_sport.get(p.get("sport"), 0) >= FEATURED_COUNT:
             continue
         seen.add(p.get("event_id"))
@@ -225,13 +237,54 @@ def build(now=None):
         ones = sorted((t for t in bk["field"] if t.get("seed") == 1), key=lambda t: t.get("overall_seed") or 99)
         feed["bracketology"] = {"as_of": bk.get("as_of"), "field_size": bk.get("field_size"),
                                 "one_seeds": [_team(t.get("team_name"), tables) | {"region": t.get("region")}
-                                              for t in ones[:4]]}
+                                              for t in ones[:4]],
+                                "final_four": _final_four(bk)}
     return feed
+
+
+def _final_four(bk):
+    """The two semifinals as projected: each side is its region's likeliest
+    team to get there. Empty when the bracket does not say who meets whom."""
+    semis = [g for g in (bk.get("bracket") or {}).get("games") or [] if g.get("round") == "F4"]
+    out = []
+    for game in sorted(semis, key=lambda g: str(g.get("id"))):
+        teams = []
+        for slot in game.get("slots") or []:
+            region = re.sub(r" champion$", "", str(slot.get("label") or ""))
+            side = [t for t in bk["field"] if t.get("region") == region or t.get("team_key") == slot.get("team_key")]
+            if slot.get("team_key"):
+                side = [t for t in side if t.get("team_key") == slot["team_key"]]
+            best = max(side, key=lambda t: ((t.get("odds") or {}).get("rounds") or {}).get("F4") or 0, default=None)
+            if best:
+                teams.append({"name": best.get("team_name"), "seed": best.get("seed"), "region": best.get("region")})
+        if len(teams) == 2:
+            out.append(teams)
+    return out if len(out) == 2 else []
+
+
+def debates(topics):
+    """Home's debates, per sport, from the public topic list Talk itself reads."""
+    out = {}
+    for sport, rows in (topics or {}).items():
+        fit = [t for t in rows if t.get("kind") == "sides" and not t.get("starter")
+               and len(t.get("sides") or []) == 2
+               and all(len(str(side)) <= DEBATE_SIDE_MAX for side in t["sides"])
+               and len(str(t.get("question") or "")) <= DEBATE_QUESTION_MAX]
+        if fit:
+            out[sport] = [{k: t.get(k) for k in ("id", "board", "kind", "format", "question", "sides", "tags")}
+                          for t in fit[:DEBATE_COUNT]]
+    return out
 
 
 def main(argv):
     out = Path(argv[1]) if len(argv) > 1 else ROOT / "welcome_feed.json"
     feed = build()
+    try:
+        # Read once here, at deploy, so opening Home never wakes the database.
+        from build_static_pages import load_talk
+        feed["debates"] = debates(load_talk())
+    except Exception as exc:  # noqa: BLE001 -- the tile is extra, the feed is not
+        print(f"  debates not read ({exc})", file=sys.stderr)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"wrote {out} ({out.stat().st_size} bytes): "

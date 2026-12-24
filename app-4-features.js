@@ -560,12 +560,14 @@ function matchupShareSpec(){
     legend:[{text:'Matchday power rating · a matchup, not a scheduled game'}]};
 }
 function _matchupRender(focus){
+  homeRepaint('jtCompare',homeCompareTile());
+  if(VIEW==='home'&&focus)document.querySelector('#view-home '+focus)?.focus({preventScroll:true});
   const old=document.querySelector('#view-groups .matchup');if(!old)return;
   const open=old.querySelector('details')?.open;
   old.outerHTML=matchupBlockHTML();
   const now=document.querySelector('#view-groups .matchup');
   if(now&&open)now.querySelector('details').open=true;
-  if(now&&focus)now.querySelector(focus)?.focus();
+  if(now&&focus&&VIEW!=='home')now.querySelector(focus)?.focus();
 }
 function _matchupChange(sel){
   const t=_matchupTable();if(!t)return;

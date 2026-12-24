@@ -3769,7 +3769,7 @@ a.lnGo{text-decoration:none}
 .homeWeekLink:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
 .homeWeekRecap{display:grid;gap:18px;padding:16px 2px 0}
 /* Both boxes of Last week share the darker card grey (1211Q). */
-.homeWeekTiles,.homeWeekMovers{display:grid;gap:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2)}
+.homeWeekTiles,.homeWeekMovers{display:grid;gap:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:#0c1118}
 .homeWeekTiles{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
 .homeWeekTile,.homeWeekMovers>li{box-shadow:-1px 0 0 var(--line),0 -1px 0 var(--line)}
 .homeWeekTile{display:grid;align-content:start;gap:6px;min-width:0;padding:16px 20px}
@@ -3811,7 +3811,7 @@ a.lnGo{text-decoration:none}
 .homeWeekRecap{container:homeweek/inline-size}
 @media(min-width:641px){
   @container homeweek (max-width:659px){.homeWeekTiles.t4,.homeWeekTiles.t5{grid-template-columns:minmax(0,1fr)}.homeWeekTiles.t5>.homeWeekTile,.homeWeekTiles.t5>.homeWeekTile:nth-child(n+4){grid-column:auto}}
-  @container homeweek (min-width:660px) and (max-width:1199px){.homeWeekTiles.t4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @container homeweek (min-width:660px) and (max-width:959px){.homeWeekTiles.t4{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @container homeweek (min-width:660px) and (max-width:959px){.homeWeekTiles.t5{grid-template-columns:repeat(2,minmax(0,1fr))}.homeWeekTiles.t5>.homeWeekTile,.homeWeekTiles.t5>.homeWeekTile:nth-child(n+4){grid-column:auto}.homeWeekTiles.t5>.homeWeekTile:first-child{grid-column:1/-1}}
   @container homeweek (min-width:960px) and (max-width:1309px){.homeWeekTiles.t5{grid-template-columns:repeat(6,minmax(0,1fr))}.homeWeekTiles.t5>.homeWeekTile{grid-column:span 2}.homeWeekTiles.t5>.homeWeekTile:nth-child(n+4){grid-column:span 3}}
 }
@@ -3910,7 +3910,12 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   .homeWeekTabs button{white-space:nowrap}
   .homeWeekMeta{width:100%;justify-content:flex-start;gap:0 18px}
   #view-home .homeWeekMeta>small{margin-right:auto}
-  .homeWeekMovers,.homeWeekTiles,.homeWeekTiles.t4,.homeWeekTiles.t5{grid-template-columns:1fr}
+  .homeWeekMovers{grid-template-columns:1fr}
+  /* Two by two; a fifth cell takes the last row whole. */
+  .homeWeekTiles,.homeWeekTiles.t4,.homeWeekTiles.t5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .homeWeekTile{padding:14px}
+  #view-home .homeWeekTile .homeTileRow>small:only-child{white-space:normal;overflow-wrap:anywhere}
+  .homeWeekTiles>.homeWeekTile:last-child:nth-child(odd){grid-column:1/-1!important}
   .homeWeekTiles.t5>.homeWeekTile,.homeWeekTiles.t5>.homeWeekTile:nth-child(n+4){grid-column:auto}
   .homeStakesGrid,.homeStakesGrid:not(.n1){grid-template-columns:1fr}
 }
@@ -4309,22 +4314,14 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .spotBtn{min-height:48px;display:inline-flex;align-items:center;gap:10px;padding:0 20px;border-radius:6px;border:1px solid var(--signal);background:var(--signal);color:#0b0f06;font:var(--fw-bold) var(--fs-md)/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;touch-action:manipulation}
 #view-home .spotBtn.ghost{background:rgba(7,10,15,.55);color:#e7edf4;border-color:#3c4a24}
 #view-home .spotBtn:hover{filter:brightness(1.08)}
-#view-home .spotBtn:focus-visible,#view-home .spotThumb:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+#view-home .spotBtn:focus-visible,#view-home .spotDots button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 #view-home .spotPanel{justify-self:end;width:100%;max-width:580px;background:rgba(12,17,24,.88);border:1px solid #3c4a24;border-radius:14px;padding:20px;display:grid;gap:var(--spot-gap)}
 #view-home .spotPanelHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--signal)}
 #view-home .spotPanelHead small{font:inherit;color:var(--muted)}
-#view-home .spotThumbs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--spot-gap)}
-#view-home .spotThumb{min-height:68px;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;background:#0c1118;border:1px solid #222c3a;border-radius:10px;color:#e7edf4;cursor:pointer;touch-action:manipulation}
-#view-home .spotThumb[aria-selected="true"]{border-color:var(--signal);background:#16201a}
-#view-home .spotThumbText{display:grid;gap:6px;min-width:0}
-#view-home .spotThumb b{font:var(--fw-bold) var(--fs-base)/1.2 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#view-home .spotThumb b .spotRank{color:var(--muted);font-weight:var(--fw-semibold)}
-#view-home .spotThumb small{font:var(--fw-semibold) var(--fs-xs)/1.2 var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #view-home .spotWaiting .spotHero{min-height:440px}
 @media(max-width:960px){
   #view-home .spotSlide{grid-template-columns:1fr;gap:28px;padding:32px}
   #view-home .spotPanel{justify-self:stretch;max-width:none}
-  #view-home .spotThumbs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
   #view-home{--spot-gap:12px}
@@ -4335,20 +4332,18 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   #view-home .spotLead{font-size:var(--fs-lg);margin-bottom:18px}
   #view-home .spotActions .spotBtn{flex:1 1 auto;justify-content:center}
   #view-home .spotPanel{padding:14px}
-  #view-home .spotThumbs{grid-template-columns:1fr 1fr}
-  #view-home .spotThumb{padding:12px;gap:10px}
-  #view-home .spotThumb b,#view-home .spotThumb small{white-space:normal}
+  
 }
 
 /* Spotlight at mockup scale on wide screens (1211C): the banner runs edge to
-   edge under the top bar, the thumbnails overlap its foot, and "Featured
-   this week" follows with the same 16px step between every card. */
+   edge under the top bar, and "Pick this
+   week's games" follows with the same 16px step between every card. */
 #view-home .spotFeat{margin:8px 0 40px}
 #view-home .spotFeatHead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px}
 #view-home .spotFeatHead h2{margin:0;font:var(--fw-heavy) var(--fs-4xl)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}
 #view-home .spotFeatHead small{font:var(--fw-semibold) var(--fs-sm)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 #view-home .spotRec{display:flex;align-items:center;gap:14px;padding:16px 18px;background:#0c1118;border:1px solid #222c3a;border-radius:12px;color:#e7edf4;text-align:left;cursor:pointer;min-height:72px}
-#view-home .spotCard:hover,#view-home .spotRec:hover,#view-home .spotThumb:hover{border-color:#3c4a24}
+#view-home .spotCard:hover,#view-home .spotRec:hover{border-color:#3c4a24}
 #view-home .spotCard:focus-visible,#view-home .spotRec:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 #view-home .spotFeatGrid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--spot-gap,16px)}
 /* No. 1 seeds and the playoff field: slanted columns in team colours, as large
@@ -4374,9 +4369,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 #view-home .spotCard{container-type:inline-size;display:flex;flex-direction:column;padding:0;overflow:hidden;background:#0c1118;border:1px solid #222c3a;border-radius:14px;color:#e7edf4;text-align:left;cursor:pointer}
 #view-home .spotSplit{align-self:stretch;height:104px;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;background:linear-gradient(90deg,color-mix(in srgb,var(--a) 58%,transparent),transparent 42%,transparent 58%,color-mix(in srgb,var(--b) 58%,transparent)),var(--panel)}
 #view-home .spotSplit i{font:var(--fw-heavy) min(62px,14cqi)/1 var(--display);font-style:normal;color:#f3f6fa}
-#view-home .spotThumb .spotSplit{flex:0 0 96px;width:96px;height:38px;align-self:center;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--a) 70%,transparent),transparent 42%,transparent 58%,color-mix(in srgb,var(--b) 70%,transparent)),var(--panel)}
-#view-home .spotThumb .spotSplit i{font-size:19px}
-@media(max-width:700px){#view-home .spotThumb .spotSplit{display:none}}
 #view-home .spotCardBody{align-self:stretch;flex:1;display:grid;gap:14px;align-content:space-between;padding:16px 16px 14px}
 #view-home .spotCardTeams{display:grid;gap:4px;font:var(--fw-heavy) 25px/1.05 var(--display);text-transform:uppercase;color:#fff}
 #view-home .spotCardTeams>span{min-width:0;text-wrap:balance}
@@ -4399,7 +4391,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   #view-home .spotSlide{min-height:500px;grid-template-columns:minmax(0,620px) minmax(0,1fr);padding:0 0 58px}
   #view-home .spotTitle{font-size:calc(var(--fs-6xl) * 1.85);margin:18px 0}
   #view-home .spotPanel{max-width:600px;padding:22px 24px}
-  #view-home .spotThumbs{position:relative;z-index:2;margin-top:-74px}
 }
 /* Laptops keep the store-front side by side, a size down (1211D). */
 @media(min-width:961px) and (max-width:1180px){
@@ -4495,7 +4486,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .gamesRecStats div{display:grid;gap:6px;padding:10px 12px;border:1px solid #222c3a;border-radius:8px;background:#0d131c}
 .gamesRecStats dt{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .gamesRecStats dd{margin:0;font:var(--fw-bold) var(--fs-2xl)/1 var(--display);color:#fff}
-@media(min-width:701px) and (max-width:1299px){#view-home .spotThumbText>b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}}
 /* Your team (1211D): a short story sits above one full-width row of tiles,
    so neither half of the card is left empty; the picker matches the inputs. */
 #view-home .homeYourEmpty .favAdd{width:clamp(220px,26vw,360px);height:44px;padding:0 36px 0 14px;border:1px solid #2a3647;border-radius:8px;background-color:#0d131c;color:var(--text);font:var(--fw-medium) var(--fs-md)/1 var(--sans)}
@@ -4507,7 +4497,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   body .app .content>#subnav:not([hidden])~.view{padding-top:4px}
 }
 /* Home, both sports alike (1211E). Model vs the market: six cards, three
-   across, the same card as Featured this week's. */
+   across, the same card as Pick this week's games. */
 
 
 
@@ -5667,3 +5657,129 @@ nav.srOnly:focus-within a{color:var(--text)}
   .wsHelp{min-height:190px}
   .wsBody{grid-template-columns:1fr}.wsSide{display:none}
 }
+
+/* Home's front page (1226G, app-home.js): "Jump in", then this week's games to
+   pick. Each tile looks like the page it opens. The whole tile is the title's
+   button (its ::after covers the card); working controls sit above it. */
+#view-home .spotDots{position:absolute;z-index:3;left:calc(var(--topPad) - 8px);bottom:44px;display:flex}
+#view-home .spotDots button{width:28px;height:28px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:manipulation}
+#view-home .spotDots button::before{content:"";width:9px;height:9px;border-radius:50%;background:#5b6b80}
+#view-home .spotDots button:hover::before{background:#c3ccd6}
+#view-home .spotDots button[aria-current="true"]::before{background:var(--signal)}
+.jp{position:relative;margin:-34px 0 36px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.jp>h2{grid-column:1/-1;margin:0;font:var(--fw-heavy) var(--fs-5xl)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}
+.jt{position:relative;grid-column:span 4;min-width:0;min-height:300px;display:flex;flex-direction:column;gap:14px;padding:20px;overflow:hidden;border:1px solid #263244;border-radius:14px;background:#0c1118;color:#fff}
+.jt:hover{border-color:#4a5a70}
+.jt h3{margin:0;font:var(--fw-bold) var(--fs-4xl)/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.jtGo{padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}
+.jtGo::after{content:"";position:absolute;inset:0;z-index:1;border-radius:13px}
+.jtGo:focus-visible{outline:0}.jtGo:focus-visible::after{outline:2px solid var(--signal);outline-offset:-3px}
+.jt :is(select,.jtVote button,.jtAfter button,.jtSite button){position:relative;z-index:2;cursor:pointer;touch-action:manipulation}
+.jt :is(select,.jtVote button,.jtAfter button,.jtSite button):focus-visible,.homePickBtns button:focus-visible,.spotCardOpen:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.jt select{appearance:none;min-width:0;background:#05070b73 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center/11px;border:1px solid #ffffff45;border-radius:10px;color:#fff;font:var(--fw-semibold) var(--fs-lg)/1.2 var(--sans);text-overflow:ellipsis}
+.jt select option{background:#0c1118;color:#fff}
+.jtMark{flex:0 0 auto;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 1.5px #ffffff38;font:var(--fw-bold) 9px/1 var(--mono);font-style:normal}
+.jtCard{display:flex;flex-direction:column;gap:9px;padding:15px 16px;border:1px solid #2c4a4c;border-radius:14px;background:#0c1118}
+.jtCard strong{font:var(--fw-bold) var(--fs-2xl)/1.25 var(--sans);text-wrap:balance}
+.jtCard p{margin:0;font:var(--fw-medium) var(--fs-lg)/1.45 var(--sans);color:#b3bfcc}
+.jt .jtErr,.homePickBtns .jtErr{grid-column:1/-1;margin:0;font:var(--fw-semibold) var(--fs-base)/1.35 var(--sans);color:var(--loss)}
+/* The Lounge */
+.jtLounge{grid-column:span 7;grid-row:span 2;min-height:488px;justify-content:flex-end;gap:7px;background:linear-gradient(0deg,#05070bf2 0,#05070b99 18%,transparent 40%),url(assets/welcome/lounge-room.webp) 50% 42%/cover}
+.jtLounge h3{font-size:var(--fs-6xl)}
+.jtLounge p{margin:0;max-width:calc(100% - 170px);font:var(--fw-medium) var(--fs-lg)/1.35 var(--sans);color:#dbe3ec}
+.jtSeat{position:absolute;right:20px;bottom:20px;min-height:46px;display:flex;align-items:center;padding:0 22px;border-radius:999px;background:var(--signal);color:#0b0f06;font:var(--fw-bold) var(--fs-lg)/1 var(--mono)}
+.jtLounge:hover .jtSeat{filter:brightness(1.08)}
+/* Settle a debate */
+.jtDebate{grid-column:span 5;min-height:236px;background:radial-gradient(110% 120% at 100% 0,#1c5a52 0,#102b2c 50%,#0e151c 90%)}
+.jp.noRise .jtDebate{grid-row:span 2}
+.jtDeck{position:relative;flex:1;display:flex;flex-direction:column;padding-bottom:16px}
+.jtDeck::before,.jtDeck::after{content:"";position:absolute;left:12px;right:12px;bottom:8px;height:14px;border:1px solid #2c4a4c;border-radius:0 0 12px 12px;background:#0c1118cc}
+.jtDeck::after{left:24px;right:24px;bottom:0;background:#0c111880}
+.jtDeck::before{z-index:1}.jtDeck .jtCard{position:relative;z-index:2;flex:1}
+.jtDeck .jtCard{pointer-events:none}.jtDeck .jtCard button{pointer-events:auto}
+.jtCat{font:var(--fw-bold) var(--fs-sm)/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:#93a0b0}
+.jtCat i{margin-left:6px;font-style:normal;color:var(--signal)}
+.jtVote,.homePickBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jtVote{margin-top:auto}
+.jtVote button,.homePickBtns button{min-width:0;min-height:46px;padding:4px 8px;border:1px solid #3a4a5e;border-radius:12px;background:#141c27;color:#fff;font:var(--fw-bold) var(--fs-lg)/1.15 var(--sans);cursor:pointer;touch-action:manipulation}
+.jtVote button:hover,.homePickBtns button:hover{border-color:var(--signal)}
+.jtDebate .talkBars{margin:auto 0 0}
+.jtAfter{display:flex;justify-content:space-between;gap:10px}
+.jtAfter button{min-height:28px;padding:0;border:0;background:none;color:var(--signal);font:var(--fw-bold) var(--fs-md)/1 var(--mono)}
+/* See who's rising */
+.jtRise{grid-column:span 5;min-height:236px;background:radial-gradient(100% 130% at 100% 0,var(--c) 0,color-mix(in srgb,var(--c) 34%,#10151d) 48%,#10151d 88%)}
+.jtRiser{display:flex;align-items:center;gap:13px;min-width:0}
+.jtRiser .jtMark{width:54px;height:54px;font-size:16px}
+.jtRiser b{min-width:0;font:var(--fw-bold) 21px/1.1 var(--sans)}
+.jtRiser u{margin-left:auto;text-decoration:none;white-space:nowrap;letter-spacing:-.05em;font:var(--fw-bold) 46px/1 var(--mono);color:#3ddc84}
+.jtSteps{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;padding-top:13px;border-top:1px solid #ffffff24;font:var(--fw-bold) 25px/1 var(--mono)}
+.jtSteps small{display:block;margin-bottom:7px;font-size:var(--fs-sm);letter-spacing:.06em;text-transform:uppercase;color:#dcd6d2}
+.jtSteps i{font-style:normal;font-size:18px;color:#b9b2ae}.jtSteps .now{color:#3ddc84}
+/* Compare any two teams */
+.jtTeams{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;overflow:hidden;border-radius:12px}
+.jtTeams>div{display:flex;align-items:center;gap:10px;height:62px;padding:0 13px;background:var(--c)}
+.jtTeams strong{flex:0 0 62px;font:var(--fw-heavy) 29px/1 var(--display)}
+.jtTeams select{flex:1;height:38px;padding:0 28px 0 11px}
+.jtTeams em{flex:0 0 58px;text-align:right;font:var(--fw-heavy) 32px/1 var(--display);font-style:normal}.jtTeams em small{font-size:18px}
+.jtSite{display:grid;grid-template-columns:1fr 1fr 1fr;padding:4px;border:1px solid #2b3849;border-radius:999px}
+.jtSite button{min-height:32px;padding:0 4px;border:0;border-radius:999px;background:none;color:#a3b0c0;font:var(--fw-semibold) var(--fs-base)/1 var(--mono);white-space:nowrap}
+.jtSite button[aria-pressed="true"]{background:var(--signal);color:#0b0f06}
+.jt .jtMargin{margin:auto 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:var(--fw-semibold) var(--fs-md)/1 var(--mono);color:#93a0b0}
+.jtMargin b{font:var(--fw-bold) 21px/1 var(--display);color:#fff}
+/* Follow the playoff, or the bracket */
+.jtBracket{background:radial-gradient(90% 100% at 100% 50%,#33420f 0,#141b16 50%,#10151d 85%)}
+.jtTree{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 30px 78px;align-items:stretch}
+.jtGames{display:grid;gap:10px}
+.jtGame{display:grid;gap:4px;padding:9px;border:1px solid #263244;border-radius:12px;background:#0c1118}
+.jtGame small{margin-bottom:2px;font:var(--fw-bold) var(--fs-xs)/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:#93a0b0}
+.jtGame>div{display:flex;align-items:center;gap:7px;min-width:0;height:33px;padding:0 8px;border-radius:7px;background:#141c27}
+.jtGame em{flex:0 0 1.1em;font:var(--fw-semibold) var(--fs-sm)/1 var(--mono);font-style:normal;color:#93a0b0}
+.jtGame b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--fw-bold) var(--fs-base)/1.2 var(--sans)}
+.jtGame u{margin-left:auto;text-decoration:none;font:var(--fw-bold) var(--fs-base)/1 var(--mono);color:var(--win)}
+.jtGame .won{background:#1d2a14}
+.jtLines{width:100%;height:100%}.jtLines path{fill:none;stroke:#4a5a70;stroke-width:2;vector-effect:non-scaling-stroke}
+.jtNext{align-self:center;display:grid;gap:9px;justify-items:center;padding:14px 4px;border:1px solid var(--signal);border-radius:12px;background:#0c1118;text-align:center}
+.jtNext svg{width:34px;fill:none;stroke:var(--signal);stroke-width:2}
+.jtNext small{font:var(--fw-bold) var(--fs-xs)/1.2 var(--mono);color:#dbe3ec}
+/* Build your fan card */
+.jtFan{background:radial-gradient(120% 100% at 100% 0,#6b35e0 0,#2b1a63 48%,#10131f 90%)}
+.jtFanCard{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px;border:1px solid #ffffff24;border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--c,#2f3b4c) 34%,#0c1118),#0c1118 62%);box-shadow:0 16px 34px #0008}
+.jtWho{display:flex;align-items:center;gap:13px;min-width:0}
+.jtWho .profAv{flex:0 0 64px;width:64px;height:64px;--av:64px}.jtWho .profAvMono{font-size:26px}
+.jtWho>span:nth-child(2){flex:1;min-width:0;display:grid;gap:5px;justify-items:start}
+.jtWho b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--fw-bold) 21px/1.05 var(--display)}
+.jtWho .roleTag{margin:0}
+.jtWho small{font:var(--fw-medium) var(--fs-lg)/1.2 var(--sans);color:#a3b0c0}
+.jtWho select{max-width:100%;height:34px;padding:0 24px 0 9px;background-position:right 8px center;font-size:var(--fs-base);border-color:#6b56b8;background-color:#1a1636}
+.jtWho .jtLevel{flex:0 0 52px;height:52px;display:grid;place-items:center;border:3px solid #8896aa;border-radius:50%;font:var(--fw-bold) 21px/1 var(--display)}
+.jtStats{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:space-evenly;gap:12px 10px;padding-top:14px;border-top:1px solid #ffffff1f}
+.jtStats b{display:block;font:var(--fw-bold) 21px/1 var(--display)}
+.jtStats .good b{color:var(--win)}
+.jtStats small{display:block;margin-top:5px;font:var(--fw-medium) var(--fs-base)/1.2 var(--sans);color:#a3b0c0}
+.jtForm{height:21px;display:flex;align-items:center;gap:5px}
+.jtForm i{width:12px;height:12px;border-radius:50%;border:1.5px solid #5b6b80}
+.jtForm .w{border-color:var(--win);background:var(--win)}.jtForm .l{border-color:var(--loss);background:var(--loss)}
+/* Pick this week's games */
+#view-home .spotCard{cursor:default}
+.spotCardOpen{display:grid;width:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.homePickBtns button[aria-pressed="true"]{border-color:var(--signal);background:var(--signal);color:#0b0f06}
+.homePickBtns button:disabled{opacity:.6;cursor:default}
+@media(min-width:701px) and (max-width:1099px){
+  .jt,.jtDebate,.jtRise{grid-column:span 6}
+  .jtLounge,.jp.noRise .jtDebate{grid-column:1/-1;grid-row:auto;min-height:420px}
+  .jp.noRise .jtDebate{min-height:236px}
+  .jtFan{grid-column:1/-1;min-height:0}.jtStats{grid-template-columns:repeat(6,auto)}
+}
+@media(max-width:700px){
+  #view-home .spotDots{position:relative;left:auto;bottom:auto;justify-content:center;margin:-10px 0 10px}
+  .jp{grid-template-columns:minmax(0,1fr);gap:12px;margin:26px 0 34px}
+  .jt,.jtLounge,.jtDebate,.jtRise,.jp.noRise .jtDebate{grid-column:1/-1;grid-row:auto;min-height:0;padding:16px}
+  .jtLounge{min-height:330px}.jtLounge h3{font-size:var(--fs-5xl)}
+  .jtLounge p{max-width:calc(100% - 150px)}.jtSeat{right:14px;bottom:16px;padding:0 16px}
+  .jtRiser b{font-size:18px}.jtRiser u{font-size:40px}
+}
+/* Last week's boxes: the detail follows its number instead of the far edge. */
+#view-home .homeWeekRecord .homeTileRow>p{flex:1 1 7em;margin:0;text-align:left}
+#view-home .homeWeekRecord>.homeTileRow{justify-content:flex-start}
+@container (max-width:270px){.homeSplits .splitMkt{display:none}}
+@container (max-width:200px){#view-home .homeSplits>li>small:first-child{white-space:normal}}

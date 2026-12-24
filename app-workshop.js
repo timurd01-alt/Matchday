@@ -4,7 +4,7 @@
 (function(){
   const X='https://x.com/MatchdayTRM';
   const BUILDING=[
-    ['Now',[['Sign in with Google','Keep your profile and picks on every device. In testing.'],['A simpler menu and Home','Everything easier to find.'],['Connected games','Go from a game to its teams, its debate and its room.']]],
+    ['Now',[['Sign in with Google','Keep your profile and picks on every device. In testing.'],['Connected games','Go from a game to its teams, its debate and its room.']]],
     ['Planned',[['Fan Top 25','Rank the teams each week.'],["Women's college basketball",'The next sport on the list.'],['More frequent forecasts','Updated as results come in.'],['Download your data','Your picks and profile as a file.']]],
     ['Exploring',[['Fan-made rooms','Your own version of the Lounge.'],['A phone app','The same site, installable.'],['More sports','Each needs a licensed source.']]]];
   const LAUNCHER=[['Overlays','Live scores on screen while you watch or stream'],['Widgets','Your teams, always on your desktop'],['Rooms','Fan-made hangouts to visit'],['Themes and packs','Looks, art and sounds to download']];

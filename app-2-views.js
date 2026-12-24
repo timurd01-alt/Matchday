@@ -194,6 +194,7 @@ function gamePickHTML(m){
   return `<div class="gamePick" data-game="${esc(String(m.id))}" role="group" aria-label="Your pick">${buttons}</div>`;
 }
 function paintGamePick(id){
+  homePickPaint(id);
   const box=[...document.querySelectorAll('#matchModal.show .gamePick')].find(x=>x.dataset.game===String(id)),m=gamePickMatch(id);if(!box||!m)return;
   const side=box.contains(document.activeElement)?document.activeElement.dataset.side:'';
   box.innerHTML=gamePickButtons(m);box.setAttribute('aria-busy',String(GAME_PICK_SENDING===String(id)));

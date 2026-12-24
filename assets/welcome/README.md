@@ -27,3 +27,7 @@ responsive sizing; the image is decorative and cannot intercept input.
 ## Generation prompt
 
 Use case: ads-marketing. Create a wide 3:2 website background artwork for a restrained dark college sports analytics welcome hero. No text whatsoever. An anonymous adult male basketball player on far LEFT, holding basketball low by hip, sleeveless plain charcoal uniform, three-quarter inward facing pose, from head to knees. An anonymous adult American FOOTBALL player on far RIGHT, helmet and shoulder pads, cradling football, plain charcoal uniform, three-quarter inward facing pose, head to knees. Realistic premium editorial sports photography, simple quiet poses, no team branding, no logos, no lettering, no numbers. Both athletes occupy only outer 23 percent each, with completely empty dark center 54 percent for website title. Near-black navy background #080d14, low-key lighting, subdued desaturated sage-green rim highlights, charcoal shadows, faint visible facial/jersey detail, no bright white, no neon, no smoke, no stadium, no extra objects. Figures blend softly into near-black background at bottom. Sophisticated subtle supporting imagery, clear recognizable silhouettes, balanced equal visual weight. Output as a single image.
+
+## lounge-room.webp
+
+A picture of Matchday's own hand-drawn Lounge (app-lounge.js), used by the Lounge tile on Home.

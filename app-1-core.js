@@ -1270,11 +1270,11 @@ function weekGameCount(matches,keys=centralWeekKeys()){
 /* Spotlight (1211C): the top of Home, and the site's front door since the
    separate welcome page was retired. A banner that steps through what is
    happening across both sports -- the CFP bracket challenge, the game of the
-   week, a featured game, the bracketology field -- with a thumbnail row to
-   pick a slide. Built from welcome_feed.json (pipeline/build_welcome_feed.py),
+   week, a featured game, the bracketology field -- the sport on screen first,
+   with a dot for each slide (the thumbnail row went in 1226G). Built from welcome_feed.json (pipeline/build_welcome_feed.py),
    so it shows both sports whichever one the visitor has open. No slide
    animates in; a slide changes in place. */
-let SPOT_FEED,SPOT_LOADING=null,SPOT_SLIDE=0,SPOT_TIMER=0;
+let SPOT_FEED,SPOT_LOADING=null,SPOT_SLIDE=0,SPOT_TIMER=0,SPOT_HELD=0,SPOT_SPORT='';
 function spotlightFeed(){
   if(!SPOT_LOADING)SPOT_LOADING=fetch('welcome_feed.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>(SPOT_FEED=d));
   return SPOT_LOADING;
@@ -1284,7 +1284,9 @@ function spotWhen(iso){
   const d=new Date(iso);if(isNaN(d))return '';
   // The visitor's own clock, like every game card: Eastern here and local there
   // gave one game two start times (1225K).
-  return d.toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).replace(',','');
+  // A game nearly a week out names its date: "Wed" alone reads as today's.
+  const far=d-Date.now()>5*864e5;
+  return d.toLocaleString('en-US',{weekday:'short',...(far?{month:'short',day:'numeric'}:{}),hour:'numeric',minute:'2-digit',timeZoneName:'short'}).replace(/,/g,'');
 }
 function spotDay(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('en-US',{timeZone:SPOT_TZ,month:'short',day:'numeric'})}
 // Team colours and letters stand in for round badges on Home (owner, 2026-12-22):
@@ -1361,13 +1363,12 @@ function spotGameSlide(g,kicker){
   const sport=g.sport==='ncaam'?'Basketball':'Football';
   return {sport:g.sport,view:'matches',
     kicker:`${sport} · ${kicker} · ${spotWhen(g.kickoff)}`,title,lead,
-    actions:[['Open the game','matches']],game:g,
-    panel:g.market_pct!=null?spotClashHTML(first,second,'vs',g.pick,g.model_pct):spotClashHTML(g.away,g.home,spotAt(g),g.pick,g.model_pct),
-    thumb:g.market_pct!=null?{art:spotSplit(first,second),title:`${esc(first.short)} vs ${esc(second.short)}`,sub:`${sport} · ${spotWhen(g.kickoff)}`}
-      :{art:spotSplit(g.away,g.home),title:`${spotName(g.away)} ${spotAt(g)} ${spotName(g.home)}`,sub:`${sport} · ${spotWhen(g.kickoff)}`}};
+    actions:[['Open the game','matches'],['Make your pick','pick']],game:g,
+    panel:g.market_pct!=null?spotClashHTML(first,second,'vs',g.pick,g.model_pct):spotClashHTML(g.away,g.home,spotAt(g),g.pick,g.model_pct)};
 }
 function spotlightSlides(f){
   const out=[];if(!f)return out;
+  const here=currentSportKey()==='ncaam'?'ncaam':'ncaaf';
   const cfp=f.cfp;
   if(cfp&&cfp.open&&(cfp.seeds||[]).length){
     const n=cfp.seeds.length,word={12:'Twelve',8:'Eight',4:'Four'}[n]||n,top=cfp.seeds.slice(0,4),rest=cfp.seeds.slice(4);
@@ -1377,11 +1378,10 @@ function spotlightSlides(f){
       actions:[['Fill your bracket','bracket'],['CFP rankings','groups']],
       panel:`<div class="spotPanel spotField spotSeedPanel"><div class="spotPanelHead"><span>The field</span><small>Byes · seeds 1–4</small></div>
         ${spotColumns(top,t=>t.short===cfp.model_champion?`Model's pick`:`${t.seed} seed`,t=>t.short===cfp.model_champion?' champ':'')}
-        ${rest.length?`<div class="spotPanelHead"><span>First round</span><small>Seeds 5–${n}</small></div><div class="spotRest" style="--n:${rest.length}">${rest.map(t=>`<span title="${esc(t.seed)} ${esc(t.short)}" style="--a:${spotColour(t)}">${esc(teamLetters(t.name||t.short))}</span>`).join('')}</div>`:''}</div>`,
-      thumb:{art:spotSplit(top[0],top[1]),title:'CFP bracket challenge',sub:`Locks ${spotDay(cfp.lock_at)}`}});
+        ${rest.length?`<div class="spotPanelHead"><span>First round</span><small>Seeds 5–${n}</small></div><div class="spotRest" style="--n:${rest.length}">${rest.map(t=>`<span title="${esc(t.seed)} ${esc(t.short)}" style="--a:${spotColour(t)}">${esc(teamLetters(t.name||t.short))}</span>`).join('')}</div>`:''}</div>`});
   }
   if(f.game_of_the_week)out.push(spotGameSlide(f.game_of_the_week,'Game of the week'));
-  const feat=(f.featured||[])[0];
+  const feat=(f.featured||[]).find(g=>g.sport===here&&Date.parse(g.kickoff)>Date.now())||(f.featured||[])[0];
   if(feat)out.push(spotGameSlide(feat,'Featured game'));
   const bk=f.bracketology;
   if(bk&&(bk.one_seeds||[]).length){
@@ -1390,10 +1390,10 @@ function spotlightSlides(f){
       lead:`Every seed line for March, rebuilt from the model as results come in.`,
       actions:[['See the bracket','bracket']],
       panel:`<div class="spotPanel spotSeedPanel"><div class="spotPanelHead"><span>Projected No. 1 seeds</span><small>Men's basketball</small></div>
-        ${spotColumns(bk.one_seeds,t=>t.region||'No. 1 seed')}</div>`,
-      thumb:{art:spotSplit(bk.one_seeds[0],bk.one_seeds[1]),title:'Bracketology',sub:'Projected No. 1 seeds'}});
+        ${spotColumns(bk.one_seeds,t=>t.region||'No. 1 seed')}</div>`});
   }
-  return out.slice(0,4);
+  // The sport on screen leads (owner, 2026-12-23); the other sport still gets its turn.
+  return [...out.filter(x=>x.sport===here),...out.filter(x=>x.sport!==here)].slice(0,4);
 }
 function spotlightGo(sport,view){
   const sel=$('#sportSel');
@@ -1405,26 +1405,30 @@ function spotlightGo(sport,view){
 // the sport's own data once it has loaded; without a match it falls back to
 // the list.
 function spotGameAttrs(g){return `data-sport="${esc(g.sport)}" data-kick="${esc(g.kickoff)}" data-home="${esc(g.home.name||g.home.short)}" data-away="${esc(g.away.name||g.away.short)}" data-home-short="${esc(g.home.short)}" data-away-short="${esc(g.away.short)}"`}
-function spotlightOpenGame(d){
-  const sel=$('#sportSel'),want=d.sport==='ncaam'?'NCAAM':'NCAAF';
-  if(sel&&sel.value!==d.sport){sel.value=d.sport;changeSport(d.sport);if(typeof syncSportChips==='function')syncSportChips()}
+function spotGameKey(g){return {kick:g.kickoff,home:g.home.name||g.home.short,away:g.away.name||g.away.short,homeShort:g.home.short,awayShort:g.away.short}}
+function spotMatch(d){
   const same=(a,b)=>homeSame(a,b);
-  const find=()=>(DATA?.matches||[]).find(m=>{
+  return (DATA?.matches||[]).find(m=>{
     const kickOk=Math.abs(new Date(m.kickoff)-new Date(d.kick))<36e5;
     const h=m.home?.name,a=m.away?.name;
     const pair=(x,y)=>(same(h,x)||same(h,y))&&(same(a,x)||same(a,y));
     return kickOk&&(pair(d.home,d.away)||pair(d.homeShort,d.awayShort)||same(h,d.home)||same(h,d.homeShort));
   });
+}
+// "Make your pick" opens the same window with the first team's button focused.
+function spotlightOpenGame(d,pick=false){
+  const sel=$('#sportSel'),want=d.sport==='ncaam'?'NCAAM':'NCAAF';
+  if(sel&&sel.value!==d.sport){sel.value=d.sport;changeSport(d.sport);if(typeof syncSportChips==='function')syncSportChips()}
   const t0=Date.now();
   (function tryOpen(){
-    if(DATA?.comp_key===want){const m=find();if(m){openMatchModal(m.id);return}setView('matches');return}
+    if(DATA?.comp_key===want){const m=spotMatch(d);if(m){openMatchModal(m.id);if(pick)setTimeout(()=>document.querySelector('#matchModal.show .gamePick button')?.focus(),60);return}setView('matches');return}
     if(Date.now()-t0>8000){setView('matches');return}
     setTimeout(tryOpen,150);
   })();
 }
 function spotlightSlideHTML(s,i,n){
   return `<div class="spotCopy"><p class="spotKicker">${s.kicker}</p><h2 class="spotTitle">${s.title}</h2><p class="spotLead">${s.lead}</p>
-    <div class="spotActions">${s.actions.map(([label,view],k)=>`<button type="button" class="spotBtn${k?' ghost':''}" ${!k&&s.game?`${spotGameAttrs(s.game)} onclick="spotlightOpenGame(this.dataset)"`:`onclick="spotlightGo('${s.sport}','${view}')"`}>${esc(label)}${k?'':' <span aria-hidden="true">→</span>'}</button>`).join('')}</div></div>${s.panel}`;
+    <div class="spotActions">${s.actions.map(([label,view],k)=>`<button type="button" class="spotBtn${k?' ghost':''}" ${s.game?`${spotGameAttrs(s.game)} onclick="spotlightOpenGame(this.dataset${k?',true':''})"`:`onclick="spotlightGo('${s.sport}','${view}')"`}>${esc(label)}${k?'':' <span aria-hidden="true">→</span>'}</button>`).join('')}</div></div>${s.panel}`;
 }
 const SPOT_H1=`<h1 class="srOnly">Matchday Terminal, a free community for college football and basketball fans: predictions, research and Pick 'Em</h1>`;
 function spotlightHTML(){
@@ -1433,44 +1437,21 @@ function spotlightHTML(){
   if(SPOT_FEED===undefined)return SPOT_H1;
   const slides=spotlightSlides(SPOT_FEED);
   if(!slides.length)return SPOT_H1;
+  if(SPOT_SPORT!==currentSportKey()){SPOT_SPORT=currentSportKey();SPOT_SLIDE=0}
   const i=Math.min(SPOT_SLIDE,slides.length-1);
   return SPOT_H1+`<section class="spot" aria-roledescription="carousel" aria-label="This week on Matchday">
-    <div class="spotHero"><div class="spotSlide" aria-live="polite">${spotlightSlideHTML(slides[i],i,slides.length)}</div></div>
-    <div class="spotThumbs" role="tablist" aria-label="Spotlight" style="--n:${slides.length}">${slides.map((s,k)=>`<button type="button" role="tab" class="spotThumb" aria-selected="${k===i}" onclick="spotlightShow(${k},true)">${s.thumb.art}<span class="spotThumbText"><b>${s.thumb.title}</b><small>${esc(s.thumb.sub)}</small></span></button>`).join('')}</div>
-  </section>`+spotlightFeaturedHTML(SPOT_FEED);
+    <div class="spotHero"><div class="spotSlide" aria-live="polite">${spotlightSlideHTML(slides[i],i,slides.length)}</div>${spotlightDots(slides.length,i)}</div>
+  </section>`;
 }
-// "Featured this week" under the banner: three more model reads for the sport on
-// screen, in muted team colours so the poster above stays the loud one (owner,
-// 2026-12-22). A game the poster already shows is not repeated here.
-function spotGameTitle(g){
-  const pickHome=g.pick===g.home.short,first=pickHome?g.home:g.away,second=pickHome?g.away:g.home;
-  return g.market_pct!=null?{first,second,text:`${esc(first.short)} vs ${esc(second.short)}`}:{first:g.away,second:g.home,text:`${esc(g.away.short)} ${spotAt(g)} ${esc(g.home.short)}`};
-}
-function spotlightFeaturedHTML(f){
-  if(!f)return '';
-  // Only the sport on screen (1211N): the feed holds football's game of the
-  // week beside basketball's featured games, and Army-Navy used to lead
-  // basketball Home too.
-  const sport=(DATA_FILE.match(/data_(\w+)\.json/)||['',''])[1]==='ncaam'?'ncaam':'ncaaf';
-  const shown=[f.game_of_the_week,(f.featured||[])[0]];
-  const games=(f.featured||[]).filter(g=>g&&g.sport===sport&&!shown.some(x=>x&&x.kickoff===g.kickoff&&x.home.short===g.home.short)).slice(0,3);
-  if(!games.length)return '';
-  const rec=(f.record||{})[sport];
-  // School names only: with mascots they wrapped to four lines beside the chance.
-  const line=(at,t)=>{const lead=[at,t.rank?`#${esc(t.rank)}`:''].filter(Boolean).join(' ');return `${lead?`<em>${lead}</em> `:''}${esc(homeShort(t.short))}`};
-  const card=g=>`<button type="button" class="spotCard" ${spotGameAttrs(g)} onclick="spotlightOpenGame(this.dataset)">${spotSplit(g.away,g.home)}
-    <span class="spotCardBody"><span class="spotCardTeams"><span>${line('',g.away)}</span><span>${line(spotAt(g),g.home)}</span></span><span class="spotCardFoot"><small>${esc(spotWhen(g.kickoff))}</small><span class="spotCardPick"><i>${esc(teamLetters(g.pick))}</i><b>${spotPct(g.model_pct)}</b></span></span></span></button>`;
-  const recHTML=rec&&games.length<3?`<button type="button" class="spotRec" onclick="setView('score')"><b>${esc(rec.wins)}–${esc(rec.losses)}</b><span>${sport==='ncaam'?'Basketball':'Football'} model's graded record<br>${esc(rec.hit_rate_pct)}% of ${esc(rec.picks)} locked picks</span></button>`:'';
-  return `<section class="spotFeat" aria-labelledby="spotFeatTitle"><div class="spotFeatHead"><h2 id="spotFeatTitle">Featured this week</h2><small>Model reads · lock an hour before kickoff</small></div>
-    <div class="spotFeatGrid" style="--n:${games.length+(recHTML?1:0)}">${games.map(card).join('')}${recHTML}</div></section>`;
-}
+// One dot per slide. Choosing one also stops the slides from moving on.
+function spotlightDots(n,i){return n<2?'':`<div class="spotDots" role="group" aria-label="Choose what shows here">${Array.from({length:n},(_,k)=>`<button type="button" aria-label="${k+1} of ${n}" aria-current="${k===i}" onclick="spotlightShow(${k},true)"></button>`).join('')}</div>`}
 function spotlightShow(k,byHand){
   const host=$('#view-home'),spot=host&&host.querySelector('.spot');if(!spot)return;
   const slides=spotlightSlides(SPOT_FEED);if(!slides.length)return;
   SPOT_SLIDE=((k%slides.length)+slides.length)%slides.length;
   spot.querySelector('.spotSlide').innerHTML=spotlightSlideHTML(slides[SPOT_SLIDE],SPOT_SLIDE,slides.length);
-  spot.querySelectorAll('.spotThumb').forEach((b,j)=>b.setAttribute('aria-selected',String(j===SPOT_SLIDE)));
-  if(byHand)spot.dataset.held=String(Date.now()+20000);
+  spot.querySelectorAll('.spotDots button').forEach((b,j)=>b.setAttribute('aria-current',String(j===SPOT_SLIDE)));
+  if(byHand)SPOT_HELD=1;
 }
 function spotlightHydrate(host){
   clearInterval(SPOT_TIMER);
@@ -1478,12 +1459,12 @@ function spotlightHydrate(host){
   const spot=host.querySelector('.spot');if(!spot||spot.classList.contains('spotWaiting'))return;
   // Steps on its own only for visitors who have not asked for reduced motion,
   // every ten seconds. It waits while a button in it is pointed at or reached
-  // by keyboard, and twenty seconds after a thumbnail is chosen by hand. A mouse
+  // by keyboard, and stops for good once a dot is chosen by hand. A mouse
   // merely resting on the banner no longer freezes it (owner, 2026-12-22).
   if(prefersReducedMotion())return;
   SPOT_TIMER=setInterval(()=>{
     if(!spot.isConnected||VIEW!=='home'||document.hidden){if(!spot.isConnected)clearInterval(SPOT_TIMER);return}
-    if(Date.now()<Number(spot.dataset.held||0)||spot.querySelector('button:hover,button:focus-visible'))return;
+    if(SPOT_HELD||spot.querySelector('button:hover,button:focus-visible'))return;
     spotlightShow(SPOT_SLIDE+1,false);
   },10000);
 }
@@ -1491,12 +1472,16 @@ function renderHome(){
   const host=$('#view-home'),active=(DATA.matches||[]).filter(isVisibleUpcoming).sort(favoriteFixtureSort);
   // The week's count strip (games, market gaps, graded picks) gave way to the
   // Spotlight in 1211C; those numbers live on Games and the Scorecard.
+  // app-home.js loads last and draws Home again if the data beat it here.
+  const front=typeof homeJumpHTML==='function';
   host.innerHTML=spotlightHTML()
+    +(front?homeJumpHTML()+homePicksHTML():'')
     +homeWeekHTML()
     +homeLatestReactionHTML()
     +gamesSummaryHTML(active,{spotlight:true});
   homeWeekHydrate();
   spotlightHydrate(host);
+  if(front)homeJumpHydrate();
   requestAnimationFrame(balanceHomeSupport);
   const seedsHost=host.querySelector('[data-home-basketball-seeds]');
   if(seedsHost&&window.MatchdayBracketology)window.MatchdayBracketology.projectedTopSeeds().then(seeds=>{
@@ -3383,7 +3368,7 @@ async function fetchLeaderboard(period){
 function lbPeriod(){try{return localStorage.getItem('matchday.lbPeriod')||'all'}catch(e){return 'all'}}
 function setLbPeriod(p){try{localStorage.setItem('matchday.lbPeriod',p)}catch(e){};if(typeof COMM_BOARD!=='undefined'){COMM_BOARD=null;COMM_FETCHED=''}renderCommunity();}
 function btmLoad(){try{return JSON.parse(localStorage.getItem('matchday.btm')||'{}')}catch(e){return {}}}
-function btmSave(o){try{localStorage.setItem('matchday.btm',JSON.stringify(o))}catch(e){}}
+function btmSave(o){if(VIEW!=='home'&&typeof expireViews==='function')expireViews('home');try{localStorage.setItem('matchday.btm',JSON.stringify(o))}catch(e){}}
 function communityScope(){return String(DATA?.comp_key||'').toUpperCase();}
 function btmScoped(db){const scope=communityScope();if(!scope)return db;
   const picks={};Object.entries(db.picks||{}).forEach(([id,p])=>{if(String(p.comp||'NCAAF').toUpperCase()===scope)picks[id]=p;});

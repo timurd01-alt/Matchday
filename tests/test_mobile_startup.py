@@ -47,7 +47,7 @@ class MobileStartupTests(unittest.TestCase):
         spot = css[css.index("/* Spotlight (1211C)"):]
         # Two equal halves in every team split, and the same gap between cards.
         self.assertIn("#view-home .spotSplit{align-self:stretch;height:104px;display:grid;grid-template-columns:1fr 1fr", spot)
-        self.assertIn("#view-home .spotThumbs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--spot-gap)}", spot)
+        self.assertIn("#view-home .spotFeatGrid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--spot-gap,16px)}", spot)
         self.assertIn("#view-home .spotRest{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))", spot)
         self.assertNotIn("margin-left:-", spot)
 

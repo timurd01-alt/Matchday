@@ -217,10 +217,11 @@ function rememberProfileIdentity(d){
     if(d.chosenName===true&&d.name)localStorage.setItem('matchday.chosenName',d.name);
     else if(d.chosenName===false)localStorage.removeItem('matchday.chosenName');
   }catch(e){}
+  if(typeof homeFanKeep==='function')homeFanKeep(d);
 }
 function forgetProfileIdentity(){
   PROFILE_ME=null;if(!PROFILE_PID)PROFILE_SHOWN=null;
-  try{localStorage.removeItem('matchday.pid');localStorage.removeItem('matchday.chosenName')}catch(e){}
+  try{localStorage.removeItem('matchday.pid');localStorage.removeItem('matchday.chosenName');localStorage.removeItem('matchday.fanCard')}catch(e){}
 }
 function profileSignedOut(message){
   if(PROFILE_PID)return;

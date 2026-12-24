@@ -50,10 +50,10 @@ class WelcomeFeedTests(unittest.TestCase):
         now = datetime(2026, 12, 15, tzinfo=timezone.utc)
         kick = (now + timedelta(days=1)).isoformat()
         picks = [{"sport": "ncaaf", "event_id": f"f{i}", "kickoff": kick, "home": f"F{i}",
-                  "away": f"G{i}", "pick_name": f"F{i}", "model_pct": 60} for i in range(4)]
+                  "away": f"G{i}", "pick_name": f"F{i}", "model_pct": 60} for i in range(8)]
         picks += [{"sport": "ncaam", "event_id": f"m{i}", "kickoff": kick, "home": f"M{i}",
                    "away": f"N{i}", "pick_name": f"M{i}", "model_pct": 60} for i in range(3)]
-        polls = {"cfp_poll_snapshot.json": {"rankings": [{"name": f"F{i}", "rank": i + 1} for i in range(4)]},
+        polls = {"cfp_poll_snapshot.json": {"rankings": [{"name": f"F{i}", "rank": i + 1} for i in range(8)]},
                  "ap_poll_ncaam_snapshot.json": {"rankings": [{"name": f"M{i}", "rank": i + 10} for i in range(3)]},
                  "trdlab_picks.json": {"picks": picks}}
         real = feed._load
@@ -80,7 +80,42 @@ class WelcomeFeedTests(unittest.TestCase):
         finally:
             feed._load = real
         hours = [g["kickoff"][11:13] for g in out["featured"]]
-        self.assertEqual(hours, ["11", "06", "07", "08"])
+        self.assertEqual(hours, ["11", "06", "07", "08", "09", "10"])
+
+    def test_close_games_come_before_blowouts(self):
+        # Basketball Home offered 99% games to pick (2026-12-23).
+        now = datetime(2026, 12, 22, tzinfo=timezone.utc)
+        kick = (now + timedelta(hours=6)).isoformat()
+        def pick(eid, home, pct):
+            return {"sport": "ncaam", "event_id": eid, "kickoff": kick, "home": home, "away": f"{home} foe",
+                    "pick_name": home, "model_pct": pct}
+        polls = {"ap_poll_ncaam_snapshot.json": {"rankings": [{"name": n, "rank": i + 1} for i, n in enumerate(["Rout", "Big", "Big foe"])]},
+                 "trdlab_picks.json": {"picks": [pick("a", "Rout", 99), pick("b", "Low", 60), pick("c", "High", 60), pick("d", "Big", 80)],
+                                       "rankings": {"ncaam": {"rankings": [{"team_name": "High", "rank": 20}, {"team_name": "Low", "rank": 200}]}}}}
+        real = feed._load
+        feed._load = lambda name: polls.get(name)
+        try:
+            out = feed.build(now=now)
+        finally:
+            feed._load = real
+        # Two ranked teams always count; then close games, the better pair first; the rout is last.
+        self.assertEqual([g["home"]["name"] for g in out["featured"]], ["Big", "High", "Low", "Rout"])
+
+    def test_only_matchdays_own_debates_reach_home(self):
+        base = {"id": "a", "kind": "sides", "question": "Keep it?", "sides": ["Keep", "Change"], "starter": None}
+        rows = [base, base | {"id": "b", "starter": {"name": "A fan"}}, base | {"id": "c", "sides": ["A", "B", "C"]},
+                base | {"id": "d", "kind": "open", "sides": []}, base | {"id": "e", "question": "x" * 200}]
+        self.assertEqual([t["id"] for t in feed.debates({"ncaaf": rows})["ncaaf"]], ["a"])
+        self.assertEqual(feed.debates({}), {})
+
+    def test_the_final_four_is_each_regions_likeliest_team(self):
+        def team(key, region, p):
+            return {"team_key": key, "team_name": key, "seed": 1, "region": region, "odds": {"rounds": {"F4": p}}}
+        semi = lambda i, a, b: {"id": f"f4-{i}", "round": "F4", "slots": [{"label": f"{a} champion"}, {"label": f"{b} champion"}]}
+        bk = {"field": [team("E1", "East", .2), team("E2", "East", .4), team("W1", "West", .3), team("S1", "South", .3), team("M1", "Midwest", .3)],
+              "bracket": {"games": [semi(2, "South", "Midwest"), semi(1, "East", "West")]}}
+        self.assertEqual([[t["name"] for t in two] for two in feed._final_four(bk)], [["E2", "W1"], ["S1", "M1"]])
+        self.assertEqual(feed._final_four({"field": [], "bracket": {"games": []}}), [])
 
 
 if __name__ == "__main__":
