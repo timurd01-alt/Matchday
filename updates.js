@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1228F",
+  "tag": "Fix",
+  "title": "Exact quarter scores in the lead slider",
+  "items": [
+   "Is this lead safe? now uses the official score at the end of the 1st and 3rd quarters. Most football numbers moved by a point or two; basketball is unchanged."
+  ]
+ },
+ {
   "date": "Build 1228E",
   "tag": "New",
   "title": "Watch Party: follow one game with other fans",
