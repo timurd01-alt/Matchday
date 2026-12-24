@@ -72,18 +72,19 @@ class LayoutTests(unittest.TestCase):
             if not rule.startswith("@") and rule not in ("to",) and not re.fullmatch(r"[\d%]+", rule):
                 self.assertRegex(rule, r"\.wp|\.app\.watching", rule)
 
-    def test_each_part_of_a_game_has_its_own_layout(self):
-        wide = CSS[CSS.index("@media(min-width:861px){"):]
-        wide = wide[:wide.index("\n}")]
-        areas = re.findall(r'(\.wp[^{]*)\{[^}]*grid-template-areas:([^}]*)\}', wide)
-        self.assertEqual(len(areas), 12)  # six states, football and basketball
-        self.assertEqual(len({a for _, a in areas}), 12)
-        # Waiting, the last minutes and football in play are the simple ones.
-        self.assertIn(".wp:is(.wait,.close) .wpStats,.wp.fb.live .wpNow{display:none}", wide)
+    def test_one_thing_at_a_time(self):
+        """The owner found the first version too mixed: one panel beside the chat."""
+        for tab, card in (("run", "wpRun"), ("stats", "wpStats"), ("game", "wpNow")):
+            self.assertIn(f".wp:not(.t-{tab}) .{card}", CSS)
+        areas = re.findall(r"grid-template-areas:([^;}]*)", CSS)
+        for area in areas:
+            self.assertFalse({"run", "stats", "now"} & set(re.findall(r"[a-z]+", area)), area)
 
-    def test_a_quiet_chat_is_filled_with_real_talk_topics(self):
-        self.assertIn("if(list.length<4)out.push(quietRoom())", PAGE)
-        self.assertIn("commFetch('debate-topics',sport)", PAGE)
+    def test_each_part_of_a_game_opens_on_what_fits_it(self):
+        self.assertIn("{pre:'game',wait:'game',half:'stats',final:'game'}[S.phase]||'run'", PAGE)
+
+    def test_the_chat_is_only_about_the_game(self):
+        self.assertNotIn("debate-topics", PAGE)
 
     def test_typing_on_a_phone_keeps_the_score(self):
         self.assertIn("visualViewport", PAGE)

@@ -12,28 +12,30 @@ any other page yet.
 | Chart of the lead | scores kept from board reads (`live_trail`) and scores seen while the page is open; a stretch nobody saw is a gap |
 | Points since a clock time | the same scores, five to ten minutes of play back |
 | Team stats in the game | `api/live?sport&game` |
-| Season stats, power ranking, last five | the published team profiles and rankings |
+| Season stats | the published team profiles |
 | The model's chance | the pick or forecast from before the game, always labeled so |
 | Your pick, fans' picks | Pick 'Em (the fans' bar needs two or more picks) |
 | Fans and chat | the Lounge's own presence and chat, with the game as the room |
-| Talk questions in a quiet chat | live Talk topics |
 
 Left out, no real source: halftime vote, moment-of-the-night vote, cheer marks on
 the chart, longest run and lead changes, fans' pick records, a live win chance.
 
-## Layouts (owner, 2026-12-24: different layouts, some simpler, no empty space)
+## Layout (owner, 2026-12-24: the first version "blends too many things")
 
-| State | Basketball | Football (chat on the left) |
-|---|---|---|
-| Before | picks, season, chat | chat, picks, season |
-| Waiting (simple) | picks, chat | chat, picks |
-| In play | chart over stats and picks, chat | simple: chat, big chart over stats |
-| Halftime | stats first, chart over picks, chat | chat, chart over picks, stats |
-| Last five minutes, close (simple) | full-width chart, picks, chat | full-width chart, chat, picks |
-| Final | result first, chart over stats, chat | chat, chart over stats, result |
+The score on top, one panel about the game, and the chat beside it (basketball on
+the right, football on the left). The panel shows one thing at a time:
 
-On a phone the score stays on top and each state opens on its own tab: Picks
-before, Talk in play, Stats at halftime, Result at the end.
+| State | Opens on |
+|---|---|
+| Before, waiting | Picks |
+| In play, close | Score (the chart; the score grows when it is close) |
+| Halftime | Stats |
+| Final | Result |
+
+On a phone the chat is one of the tabs, and the one that opens in play. The chart
+ends at the current moment. Stats are four rows. Until someone speaks, the fans
+fill the room. Dropped: power ranking, last five, projected score, venue, the
+season/game switch, Talk questions, the matchup link, the second cheer.
 
 ## For the next pieces
 
