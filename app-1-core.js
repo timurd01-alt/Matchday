@@ -153,6 +153,22 @@ const NAV_DEF={
 const VIEWS=new Set(['home','reactions','matches','pending','results','groups','teams','standings','bracket','score','news','learn','talk','lounge','community','players','profile','workshop'].filter(viewOpen));
 const VIEW_ALIASES={games:'matches',rankings:'groups',research:'news',fans:'players',roadmap:'workshop'};
 function safeView(v){v=VIEW_ALIASES[v]||v;return VIEWS.has(v)?v:'home';}
+// Every team, game, lesson and debate has an address of its own that serves this
+// app with its text already on the page (pipeline/build_static_pages.py). The
+// address stands for a ?view=; one with no tab of its own shows as 'page'.
+const ENTRY=window.MATCHDAY_ENTRY||null;
+if(ENTRY&&document.getElementById('view-page'))VIEWS.add('page');
+function pageParams(){
+  const params=new URLSearchParams(location.search);
+  if(ENTRY&&location.pathname===ENTRY.path&&!params.has('view'))new URLSearchParams(ENTRY.search).forEach((v,k)=>{if(!params.has(k))params.set(k,v)});
+  return params;
+}
+// The page keeps the title it was found under while it is the one on screen.
+function entryTitle(v){
+  if(!ENTRY)return '';
+  const p=new URLSearchParams(ENTRY.search),sport=p.get('sport');
+  return safeView(p.get('view'))===v&&(!sport||sport===currentSportKey())&&(v!=='teams'||(p.get('team')||'')===(window.TEAM_SLUG||''))?ENTRY.title:'';
+}
 const SPORT_KIND={ncaaf:'college',ncaam:'college_basketball'};
 function currentSportKey(){const m=(DATA_FILE||'').match(/data_(\w+)\.json/);return m?m[1]:'';}
 function navProfile(){return SPORT_KIND[currentSportKey()]||'college';}
@@ -261,7 +277,7 @@ function teamFindGo(ev){
   else{input.setCustomValidity('No team by that name');input.reportValidity();setTimeout(()=>input.setCustomValidity(''),2500)}
   return false;
 }
-function changeSport(v){DATA_FILE=/^(ncaaf|ncaam)$/.test(v)?('data_'+v+'.json'):DEFAULT_SPORT_FILE;MATCH_VISIBLE=FIXTURE_PAGE_SIZE;RESULT_VISIBLE=FIXTURE_PAGE_SIZE;try{localStorage.setItem('matchday.sport',DATA_FILE)}catch(e){};if(typeof syncViewLocation==='function')syncViewLocation(VIEW,'replace');const cached=SPORT_DATA_CACHE[DATA_FILE];if(cached){showSportData(cached,true)}else{applySportNav();showMatchLoading();clearCompetitionViewsForLoad()}load(true);}
+function changeSport(v){if(VIEW==='page')setView('home',{history:false});DATA_FILE=/^(ncaaf|ncaam)$/.test(v)?('data_'+v+'.json'):DEFAULT_SPORT_FILE;MATCH_VISIBLE=FIXTURE_PAGE_SIZE;RESULT_VISIBLE=FIXTURE_PAGE_SIZE;try{localStorage.setItem('matchday.sport',DATA_FILE)}catch(e){};if(typeof syncViewLocation==='function')syncViewLocation(VIEW,'replace');const cached=SPORT_DATA_CACHE[DATA_FILE];if(cached){showSportData(cached,true)}else{applySportNav();showMatchLoading();clearCompetitionViewsForLoad()}load(true);}
 
 const COLORS={lime:'#b4d62c',orange:'#ffb02e',blue:'#4cc2ff',green:'#3ad17a',red:'#ff4d5e',purple:'#b16cff'};
 function saveSettings(){localStorage.setItem('matchday.settings',JSON.stringify(SETTINGS))}

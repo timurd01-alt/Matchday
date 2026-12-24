@@ -9,6 +9,32 @@
 <link rel="icon" href="/favicon.ico?v=4" sizes="any">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/pages.css">
+<style>
+:root{--bg:#070a0f;--bg2:#121821;--panel:#0c1118;--glass:#0e141d;--line:#222c3a;--line2:#323e4f;--text:#e7edf4;--muted:#7e8a9a;--faint:#8a96a7;--signal:#b4d62c;--win:#2bb366;--loss:#ff5d6c;--r:14px;--r2:10px;--sans:"Inter",system-ui,sans-serif;--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--fs-2xs:.69rem;--fs-xs:.75rem;--fs-sm:.8rem;--fs-md:.875rem;--fs-lg:1rem;--fs-xl:1.15rem;--fs-4xl:1.9rem;--fs-5xl:2.3rem;--fw-regular:400;--fw-medium:500;--fw-semibold:600;--fw-bold:700}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:var(--fs-md);-webkit-text-size-adjust:100%}
+body{min-height:100vh;color:var(--text);background:var(--bg);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--signal);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--signal);outline-offset:2px;border-radius:2px}
+
+/* Top strip: the app's .livestrip. */
+.pgTop{display:flex;align-items:center;justify-content:space-between;gap:6px 18px;flex-wrap:wrap;min-height:46px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--glass)}
+.pgBrand{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--text);font-family:var(--mono);font-size:var(--fs-sm);font-weight:var(--fw-bold);letter-spacing:.06em;text-transform:uppercase}
+.pgBrand:hover{color:var(--signal);text-decoration:none}
+.pgBrand img{border-radius:6px}
+.pgNav{display:flex;align-items:center;gap:0 20px;flex-wrap:wrap}
+.pgNav a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);font-family:var(--mono);font-size:var(--fs-xs);font-weight:var(--fw-semibold)}
+.pgNav a:hover,.pgNav .pgOpen{color:var(--signal);text-decoration:none}
+
+/* Content area: the app's .content padding, and its width beside the sidebar. */
+.pgMain{max-width:1378px;margin:0 auto;padding:16px 18px 40px}
+.pgFoot{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line);color:var(--faint);font-size:var(--fs-sm)}
+.pgFoot nav{display:flex;gap:0 20px;flex-wrap:wrap}
+.pgFoot a{color:var(--muted)}
+.pgFoot a:hover{color:var(--signal)}
+@media(max-width:560px){.pgTop{padding:0 12px}.pgMain{padding:14px 12px 32px}}
+</style>
 </head>
 <body>
 <header class="pgTop">
@@ -21,7 +47,7 @@
     <a class="pgOpen" href="/">Open the app</a>
   </nav>
 </header>
-<main class="pgMain">
+<main class="pgMain pgIn">
   <div class="pgHead"><h1>Page not found</h1></div>
   <p style="margin:0 0 18px">This link is old or mistyped. Try one of these.</p>
   <div class="pgCards"><a class="pgCard" href="/?view=games"><strong>Games</strong><span>This week's games and picks</span></a><a class="pgCard" href="/college-football/teams/"><strong>Football teams</strong><span>Every rated team</span></a><a class="pgCard" href="/college-basketball/teams/"><strong>Basketball teams</strong><span>Every rated team</span></a><a class="pgCard" href="/?view=community"><strong>Pick 'Em</strong><span>Make your picks</span></a></div>

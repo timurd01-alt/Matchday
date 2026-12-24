@@ -1081,7 +1081,7 @@ function viewIsReusable(v){
   return !!(stamp&&host&&host.firstChild&&stamp.epoch===VIEW_EPOCH&&stamp.data===DATA&&stamp.lang===LANG&&stamp.sport===DATA_FILE&&Date.now()-stamp.at<viewReuseMs(v));
 }
 function renderViewChrome(){renderWelcome();highlightFavoriteRows();applyStaticI18n();tagPageHead()}
-const VIEW_RENDERERS={home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),pending:()=>renderPending(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),talk:()=>window.renderTalk?.(),lounge:()=>renderLounge(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile(),workshop:()=>window.renderWorkshop?.()};
+const VIEW_RENDERERS={page:()=>{},home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),pending:()=>renderPending(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),talk:()=>window.renderTalk?.(),lounge:()=>renderLounge(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile(),workshop:()=>window.renderWorkshop?.()};
 // The Lounge is a page of its own weight, so its script and styles are fetched
 // on the first visit and never by any other page. Its picture stops drawing
 // when it leaves the screen; setView() wakes it again.
@@ -1129,12 +1129,13 @@ if(next)parts.push(`<span class="ls-next ls-clickable" data-mid="${esc(next.id)}
 const VIEW_PUBLIC_NAMES={home:'home',matches:'games',groups:'rankings',news:'research',players:'fans'};
 function syncViewLocation(v,mode='push'){
   if(!window.history?.pushState)return;
-  const url=new URL(window.location.href),publicName=VIEW_PUBLIC_NAMES[safeView(v)]||safeView(v),sport=currentSportKey();
+  const url=new URL(window.location.href),here=pageParams(),publicName=VIEW_PUBLIC_NAMES[safeView(v)]||safeView(v),sport=currentSportKey();
   // One team in the Teams view has an address of its own (app-teams.js).
   const team=safeView(v)==='teams'?(window.TEAM_SLUG||''):'';
   // So does one player's profile (app-profile.js); your own has none.
   const pid=safeView(v)==='profile'&&typeof PROFILE_PID!=='undefined'?PROFILE_PID:'';
-  if(url.searchParams.get('view')===publicName&&url.searchParams.get('sport')===sport&&(url.searchParams.get('team')||'')===team&&(url.searchParams.get('p')||'')===pid)return;
+  if(here.get('view')===publicName&&here.get('sport')===sport&&(here.get('team')||'')===team&&(here.get('p')||'')===pid)return;
+  url.pathname='/';url.hash='';url.searchParams.delete('topic');
   url.searchParams.set('view',publicName);if(sport)url.searchParams.set('sport',sport);url.searchParams.delete('match');
   if(team)url.searchParams.set('team',team);else url.searchParams.delete('team');
   if(pid)url.searchParams.set('p',pid);else url.searchParams.delete('p');
@@ -1154,8 +1155,9 @@ function queueViewLocation(v,mode){
   afterPaint(()=>{const p=VIEW_LOCATION_PENDING;VIEW_LOCATION_PENDING=null;if(p)syncViewLocation(p.v,p.mode)});
 }
 // Pick 'Em gets its own tab title so shared links and bookmarks say what it is.
-const BASE_DOC_TITLE=document.title;
+const BASE_DOC_TITLE=ENTRY?.home||document.title;
 function viewDocTitle(v){
+  const own=entryTitle(v);if(own)return own;
   if(v==='teams'&&typeof teamDocTitle==='function')return teamDocTitle();
   if(v!=='community')return BASE_DOC_TITLE;
   const sport={ncaaf:'College Football',ncaam:'College Basketball'}[currentSportKey()]||'College';
@@ -1210,7 +1212,7 @@ function setView(v,options={}){VIEW=safeView(v);v=VIEW;try{document.title=viewDo
   // is on screen: rebuilding inside the click held the switch for 100-400ms.
   // A view built for the other sport or language is never shown that way.
   if(v==='matches'&&MATCHES_FIT_PENDING&&(reuse||stale))fitMatchesBoard();
-  if(reuse){captureSignalsIfFresh();renderViewChrome()}else if(stale){renderViewChrome();refreshViewAfterPaint(v)}else paintCurrentView();
+  if(options.keep)renderViewChrome();else if(reuse){captureSignalsIfFresh();renderViewChrome()}else if(stale){renderViewChrome();refreshViewAfterPaint(v)}else paintCurrentView();
   // A new view opens at its top. The scroll position used to carry over from
   // the previous view, so the CFP bracket opened scrolled to the bottom.
   const scroller=document.querySelector('.content');if(scroller)scroller.scrollTop=0;try{window.scrollTo(0,0)}catch(e){}

@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227R",
+  "tag": "New",
+  "title": "Search links open Matchday itself",
+  "items": [
+   "A link from a search now opens the full site: a team link opens that team, a bracket link opens the bracket, with the menu and search in place.",
+   "The page's text is there right away, while the rest loads.",
+   "The bowls and bracketology each have an address of their own."
+  ]
+ },
+ {
   "date": "Build 1227Q",
   "tag": "Design",
   "title": "Research is easier to read",

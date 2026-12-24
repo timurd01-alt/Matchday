@@ -678,6 +678,7 @@ function renderTeams(){
 }
 // Shared links and bookmarks name the team (or say Teams), not the home page.
 function teamDocTitle(){
+  const own=entryTitle('teams');if(own)return own;
   const row=TEAM_SLUG&&(teamsTable()?.rankings||[]).find(r=>teamPageSlug(r.name)===TEAM_SLUG);
   const sport={ncaaf:'College Football',ncaam:'College Basketball'}[currentSportKey()]||'College';
   return row?`${row.name} · Matchday Terminal`:`${sport} Teams · Matchday Terminal`;

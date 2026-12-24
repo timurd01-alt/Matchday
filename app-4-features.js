@@ -807,7 +807,7 @@ function matchProfilePanel(m){
   if(!rows)return '';
   return `<div class="readCard matchProfileCard"><div class="readHead"><span>Profile</span><b>Team comparison</b></div><div class="profileCompareHead"><b>${esc(m?.home?.code||m?.home?.name||'Home')}</b><span>this season</span><b>${esc(m?.away?.code||m?.away?.name||'Away')}</b></div><div class="profileCompareRows">${rows}</div></div>`;
 }
-const startupParams=new URLSearchParams(window.location.search);
+const startupParams=pageParams();
 const requestedView=startupParams.get('view');
 const requestedSport=String(startupParams.get('sport')||'').toLowerCase();
 const requestedMatch=startupParams.get('match');
@@ -822,7 +822,9 @@ if(Object.prototype.hasOwnProperty.call(SPORT_LABELS,requestedSport)){
 const savedView=safeView(SETTINGS.defaultView||'matches');
 const requestedSafeView=requestedView?safeView(requestedView):'';
 const initialView=requestedSafeView&&document.getElementById('view-'+requestedSafeView)?requestedSafeView:savedView;
-applySettings();applySportNav();setView(initialView,{history:false});
+// An address of its own arrives with its text on the page: it stays until the
+// data is in, instead of blinking through a loading board.
+applySettings();applySportNav();setView(initialView,{history:false,keep:!!document.querySelector(`#view-${initialView}>.pgIn`)});
 bootAccount(); // resolves a returning sign-in redirect, or restores an existing session
 load().then(()=>{
   if(requestedSafeView&&document.getElementById('view-'+requestedSafeView))setView(requestedSafeView,{history:false});
@@ -833,7 +835,7 @@ load().then(()=>{
 });
 window.addEventListener('popstate',()=>{
   if(window.matchWindowOnPop?.())return;
-  const params=new URLSearchParams(window.location.search),target=safeView(params.get('view')||'matches');
+  const params=pageParams(),target=safeView(params.get('view')||'matches');
   const sport=String(params.get('sport')||'').toLowerCase();
   if(Object.prototype.hasOwnProperty.call(SPORT_LABELS,sport)&&currentSportKey()!==sport){
     DATA_FILE=`data_${sport}.json`;MATCH_VISIBLE=FIXTURE_PAGE_SIZE;RESULT_VISIBLE=FIXTURE_PAGE_SIZE;

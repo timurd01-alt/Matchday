@@ -39,6 +39,7 @@ import re
 import shutil
 import sys
 import unicodedata
+from html import unescape as _unescape
 
 import market_lines
 import team_percentages
@@ -48,6 +49,9 @@ SNAPSHOT = pathlib.Path("matchday-cfb-snapshot.js")
 LEARN_SOURCE = pathlib.Path("app-learn.js")
 FINDINGS_SOURCE = pathlib.Path("learn-findings.json")
 STYLESHEET = pathlib.Path("pages.css")
+APP_SHELL = pathlib.Path("index.html")
+NEWEST_GRADED = 60  # rows on a games page; every pick is on its month's page
+NEXT_UPCOMING = 60  # the same; every later game is linked from its teams' pages
 HISTORY = pathlib.Path("rating_history.json")
 BRACKETOLOGY = pathlib.Path("bracketology_ncaam.json")
 ARCHIVE = pathlib.Path("archive/games")
@@ -193,7 +197,7 @@ def _findings_pages(site: "Site", findings: list[dict], generated: str) -> None:
         url = f"learn/findings/{f['id']}/"
         site.write(
             url,
-            title=f"{f['title']}: {f['hook']}",
+            title=f["title"], brand="Matchday",
             description=(f.get("summary") or f["hook"])[:300],
             crumbs=[("Learn", "learn/"), ("Findings", "learn/findings/"), (f["title"], url)],
             heading=f["title"], tag=f"{f.get('sport', '')} · finding {i + 1} of {len(findings)}",
@@ -315,9 +319,67 @@ def _ranks(rows: list[dict], key: str, high_is_first: bool = True) -> dict[str, 
 # The page shell
 # --------------------------------------------------------------------------
 
+# The app's address names that differ from its view ids (VIEW_ALIASES in app-1-core.js).
+APP_VIEWS = {"games": "matches", "rankings": "groups"}
+
+
+class Shell:
+    """The app itself, index.html, as the frame of every page (2026-12-23).
+
+    A visitor from a search lands in Matchday, not on a copy of it: the same
+    file, with this page's title, description and text put in. The text is what
+    a search engine reads before any script runs, and what a visitor reads while
+    the app loads; the app then takes over at the same address
+    (ENTRY and pageParams() in app-1-core.js).
+    """
+
+    def __init__(self, build: str, source: pathlib.Path = APP_SHELL):
+        html = source.read_text(encoding="utf-8").replace("__BUILD__", build)
+        self.home_title = re.search(r"<title>(.*?)</title>", html).group(1)
+        # The other tabs start empty: only this page's text is on screen first.
+        html, views = re.subn(r'(<div class="view" id="view-home">).*?(</div>)(<div class="view" id="view-matches">)<div class="empty">[^<]*</div></div>',
+                              lambda m: m.group(1) + "</div>" + m.group(3) + "</div>", html, flags=re.S)
+        html, base = re.subn(r'(<meta charset="UTF-8">\n)', r'\1<base href="/">\n', html)
+        html, ld = re.subn(r'<script type="application/ld\+json">.*?</script>', "@@LD@@", html, flags=re.S)
+        if (views, base, ld) != (1, 1, 1):
+            raise ValueError("index.html no longer has the parts a page is built from")
+        self.html = html
+
+    @staticmethod
+    def _put(html: str, pattern: str, value: str) -> str:
+        html, found = re.subn(pattern, lambda m: m.group(1) + value + m.group(2), html)
+        if not found:
+            raise ValueError(f"index.html has nothing matching {pattern}")
+        return html
+
+    def page(self, *, url: str, path: str, title: str, description: str, ld: str, query: str, view: str, inside: str) -> str:
+        entry = json.dumps({"path": path, "search": query, "title": title, "home": _unescape(self.home_title)},
+                           ensure_ascii=False).replace("</", "<\\/")
+        html = self.html
+        for pattern, value in (
+            (r"(<title>).*?(</title>)", title),
+            (r'(<meta name="description" content=")[^"]*(">)', description),
+            (r'(<link rel="canonical" href=")[^"]*(">)', url),
+            (r'(<meta property="og:url" content=")[^"]*(">)', url),
+            (r'(<meta (?:property="og|name="twitter):title" content=")[^"]*(">)', title),
+            (r'(<meta (?:property="og|name="twitter):description" content=")[^"]*(">)', description),
+        ):
+            html = self._put(html, pattern, _esc(value))
+        html = html.replace("@@LD@@", f'<script type="application/ld+json">{ld}</script>\n'
+                            f'<link rel="stylesheet" href="pages.css?v={_esc(self.build_of())}">\n'
+                            f"<script>window.MATCHDAY_ENTRY={entry}</script>", 1)
+        if view == "page":
+            return self._put(html, r'(<div class="view" id="view-home">)(</div>)', f'</div><div class="view" id="view-page">{inside}')
+        return self._put(html, rf'(<div class="view" id="view-{re.escape(view)}">)(</div>)', inside)
+
+    def build_of(self) -> str:
+        return re.search(r'name="matchday-build-sha" content="([^"]*)"', self.html).group(1)
+
+
 class Site:
     def __init__(self, out: pathlib.Path, build: str, keep: bool = False):
         self.out, self.build, self.urls = out, build, []
+        self.shell = Shell(build)
         # path -> html, held only when asked, so tests can read the pages
         # without re-opening two thousand files.
         self.pages: dict[str, str] | None = {} if keep else None
@@ -325,7 +387,7 @@ class Site:
     def write(self, path: str, *, title: str, description: str, crumbs: list[tuple[str, str]],
               heading: str, tag: str, body: str, schema: list[dict] | None = None, app: str = "/",
               lastmod: str = "", changefreq: str = "daily", priority: str = "0.6",
-              brand: str = "Matchday Terminal") -> None:
+              brand: str = "Matchday Terminal", live: bool = False) -> None:
         url = BASE_URL + path
         trail = [("Matchday", "")] + crumbs
         graph = [{
@@ -336,53 +398,18 @@ class Site:
         ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
         crumb_html = " <span aria-hidden=\"true\">/</span> ".join(
             f'<a href="/{_esc(href)}">{_esc(name)}</a>' for name, href in trail[:-1])
-        html = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>{_esc(title)} | {_esc(brand)}</title>
-<meta name="description" content="{_esc(description)}">
-<link rel="canonical" href="{_esc(url)}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Matchday Terminal">
-<meta property="og:url" content="{_esc(url)}">
-<meta property="og:title" content="{_esc(title)}">
-<meta property="og:description" content="{_esc(description)}">
-<meta property="og:image" content="{SOCIAL_IMAGE_URL}">
-<meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#070a0f">
-<link rel="icon" href="/favicon.ico?v=4" sizes="any">
-<link rel="apple-touch-icon" href="/icon-180.png?v=4">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css?v={_esc(self.build)}">
-<script type="application/ld+json">{ld}</script>
-</head>
-<body>
-<header class="pgTop">
-  <a class="pgBrand" href="/"><img src="/icon-192.png?v=4" alt="" width="22" height="22">Matchday Terminal</a>
-  <nav class="pgNav" aria-label="Site">
-    <a href="/college-football/">College football</a>
-    <a href="/college-basketball/">College basketball</a>
-    <a href="/learn/">Learn</a>
-    <a href="/talk/">Talk</a>
-    <a class="pgOpen" href="{_esc(app)}">Open the app</a>
-  </nav>
-</header>
-<main class="pgMain">
+        # An address the app has a tab for opens on that tab; the rest show
+        # their own text inside the app.
+        query = app.partition("?")[2] if live else "view=page"
+        view = dict(p.split("=", 1) for p in query.split("&") if "=" in p).get("view", "home")
+        inside = f"""<div class="pgIn">
   <nav class="pgCrumbs" aria-label="Breadcrumb">{crumb_html}</nav>
   <div class="pgHead"><h1>{_esc(heading)}</h1><span class="pgTag">{_esc(tag)}</span></div>
 {body}
-</main>
-<footer class="pgFoot">
-  <p>Free · No account · No ads. {_esc(NOT_ADVICE)}</p>
-  <nav aria-label="More"><a href="/qa.html">How it works</a><a href="/?view=workshop">Workshop</a><a href="/legal.html">Terms &amp; Privacy</a></nav>
-</footer>
-</body>
-</html>
-"""
+  <p class="pgNote">{_esc(NOT_ADVICE)}</p>
+</div>"""
+        html = self.shell.page(url=url, path=f"/{path}", title=f"{title} | {brand}", description=description,
+                               ld=ld, query=query, view=APP_VIEWS.get(view, view), inside=inside)
         target = self.out / path / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(html, encoding="utf-8", newline="\n")
@@ -647,7 +674,7 @@ def _tourney_section(name: str, sport: "Sport") -> str:
     ])
     note = (f'<p class="pgNote">From bracketology{" as of " + _esc(sport.tourney_as_of) if sport.tourney_as_of else ""}. '
             + ("Round odds are for the bracket as it is drawn today. " if rounds else "")
-            + f'<a href="/?view=bracket&amp;sport=ncaam">See the projected bracket in the app</a>.</p>')
+            + f'<a href="/college-basketball/bracketology/">See the projected bracket</a>.</p>')
     return _section("Tournament odds", f'<div class="pgTourney">{tiles}</div>' + note)
 
 
@@ -871,7 +898,7 @@ def _team_page(site: Site, sport: Sport) -> None:
             '<a href="/learn/win-probability/">Reading a win probability</a>.',
         ])
         body += (f'  <p class="pgNote">Ratings edition {_esc(edition)}. '
-                 f'<a href="/?view=rankings&amp;sport={sport.key}">See every team in the app</a>.</p>\n')
+                 f'<a href="/?view=rankings&amp;sport={sport.key}">See every team</a>.</p>\n')
 
         conf = team.get("conference") or ""
         site.write(
@@ -886,7 +913,8 @@ def _team_page(site: Site, sport: Sport) -> None:
             body=body,
             schema=[{"@type": "SportsTeam", "name": name, "sport": sport.cfg["label"],
                      **({"memberOf": {"@type": "SportsOrganization", "name": conf}} if conf else {})}],
-            lastmod=edition, priority="0.7", app=f"/?view=rankings&sport={sport.key}",
+            lastmod=edition, priority="0.7", live=True,
+            app=f"/?view=teams&sport={sport.key}&team={sport.slugs[name]}",
         )
 
 
@@ -1034,7 +1062,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
             if metrics else "",
         ])
         body += (f'  <p class="pgNote"><a href="/?view=score&amp;sport={sport.key}">'
-                 f'See the full graded record in the app</a>.</p>\n')
+                 f'See the full graded record</a>.</p>\n')
         outcome = "awaiting a final score" if pending else ("won" if won else "lost")
         site.write(
             path,
@@ -1076,7 +1104,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
         _esc(lock_rule),
     ])
     body += (f'  <p class="pgNote">Forecast generated {_esc(str(pick.get("generated_at") or generated)[:16].replace("T", " "))} UTC. '
-             f'<a href="/?view=games&amp;sport={sport.key}">See this week\'s games in the app</a>.</p>\n')
+             f'<a href="/?view=games&amp;sport={sport.key}">See this week\'s games</a>.</p>\n')
     site.write(
         path,
         title=f"{matchup} Prediction, {date}", brand="Matchday",
@@ -1144,7 +1172,9 @@ def _sport_pages(site: Site, sport: Sport, generated: str) -> None:
     ]) + "\n"
     body += _section("Next games", _table(["When", "Game", "Model pick", "Win chance", "Market"],
                                           _upcoming_rows(sport, up[:12]), {3, 4})
-                     + f'<p class="pgMore"><a href="/{sport.path}/games/">All games and graded picks</a></p>')
+                     + f'<p class="pgMore"><a href="/{sport.path}/games/">All games and graded picks</a> · '
+                     + ('<a href="/college-football/bowls/">Bowl and playoff predictions</a>' if sport.key == "ncaaf"
+                        else '<a href="/college-basketball/bracketology/">Bracketology</a>') + '</p>')
     body += _section("Top 25 by power rating", _table(head, _ratings_rows(sport, sport.teams[:25]), {0, 3, 4, 5})
                      + f'<p class="pgMore"><a href="/{sport.path}/teams/">All {len(sport.teams)} teams</a></p>')
     body += _section("The public record", _record_tiles(sport)
@@ -1161,7 +1191,7 @@ def _sport_pages(site: Site, sport: Sport, generated: str) -> None:
                      f"{len(sport.teams)} teams, a win probability for every upcoming game, every locked pick "
                      f"graded in public, and Pick 'Em against other fans."),
         crumbs=[(label, f"{sport.path}/")], heading=label, tag=f"{season} ratings · predictions",
-        body=body, lastmod=generated[:10], changefreq="hourly", priority="0.9", app=sport.app,
+        body=body, lastmod=generated[:10], changefreq="hourly", priority="0.9", app=sport.app, live=True,
     )
 
     site.write(
@@ -1172,13 +1202,34 @@ def _sport_pages(site: Site, sport: Sport, generated: str) -> None:
         crumbs=[(label, f"{sport.path}/"), ("Teams", f"{sport.path}/teams/")],
         heading=f"{label} teams", tag=f"power ratings · edition {edition}",
         body=_section("Power ratings", _table(head, _ratings_rows(sport, sport.teams), {0, 3, 4, 5})),
-        lastmod=edition, priority="0.8", app=f"/?view=rankings&sport={sport.key}",
+        lastmod=edition, priority="0.8", app=f"/?view=rankings&sport={sport.key}", live=True,
     )
 
+    # Every graded game keeps a link here, by month: 2,900 rows on the games page
+    # itself made a slow phone wait 10 seconds for the app (2026-12-24).
+    months: dict[str, list[dict]] = {}
+    for g in graded:
+        months.setdefault(f"{g['when']:%Y-%m}", []).append(g)
+    links = " · ".join(f'<a href="/{sport.path}/games/{key}/">{rows[0]["when"]:%B %Y}</a>' for key, rows in months.items())
+    for key, rows in months.items():
+        name, path = f"{rows[0]['when']:%B %Y}", f"{sport.path}/games/{key}/"
+        site.write(
+            path,
+            title=f"{label} graded picks, {name}",
+            description=f"Every {label.lower()} pick Matchday locked in {name}, with its win chance and the result.",
+            crumbs=[(label, f"{sport.path}/"), ("Games", f"{sport.path}/games/"), (name, path)],
+            heading=f"{label} picks, {name}", tag=f"{len(rows)} graded picks",
+            body=_section("Graded picks", _table(["Date", "Game", "Locked pick", "Win chance", "Result"],
+                                                 _graded_rows(sport, rows), {3})
+                          + f'<p class="pgMore">{links}</p>'),
+            lastmod=generated[:10], changefreq="weekly", priority="0.4", app=f"/?view=score&sport={sport.key}",
+        )
+
     body = _section("Upcoming", _table(["When", "Game", "Model pick", "Win chance", "Market"],
-                                       _upcoming_rows(sport, up), {3, 4}))
+                                       _upcoming_rows(sport, up[:NEXT_UPCOMING]), {3, 4}))
     body += _section("Graded picks", _record_tiles(sport) + _table(
-        ["Date", "Game", "Locked pick", "Win chance", "Result"], _graded_rows(sport, graded), {3}))
+        ["Date", "Game", "Locked pick", "Win chance", "Result"], _graded_rows(sport, graded[:NEWEST_GRADED]), {3})
+        + (f'<p class="pgMore">Every pick by month: {links}</p>' if links else ""))
     site.write(
         f"{sport.path}/games/",
         title=f"{label} predictions and graded picks, {season}",
@@ -1187,7 +1238,7 @@ def _sport_pages(site: Site, sport: Sport, generated: str) -> None:
         crumbs=[(label, f"{sport.path}/"), ("Games", f"{sport.path}/games/")],
         heading=f"{label} games", tag="forecasts · graded picks",
         body=body, lastmod=generated[:10], changefreq="hourly", priority="0.8",
-        app=f"/?view=games&sport={sport.key}",
+        app=f"/?view=games&sport={sport.key}", live=True,
     )
 
 
@@ -1366,7 +1417,7 @@ def _learn_pages(site: Site, sports: dict[str, Sport], generated: str) -> None:
         description=("Plain-language lessons on the numbers behind college football and basketball: power ratings, "
                      "strength of schedule, win probability, EPA, tempo and how a prediction is graded."),
         crumbs=[("Learn", "learn/")], heading="Learn", tag="the Matchday field guide",
-        body=body, lastmod=today, changefreq="weekly", priority="0.8", app="/?view=learn",
+        body=body, lastmod=today, changefreq="weekly", priority="0.8", app="/?view=learn", live=True,
     )
 
     for i, lesson in enumerate(lessons):
@@ -1501,7 +1552,7 @@ def _talk_pages(site: Site, topics: dict[str, list[dict]], generated: str) -> No
                 body += _section("The choices", "<ul>" + "".join(f"<li>{_esc(x)}</li>" for x in sides) + "</ul>")
             app = f"/?view=talk&sport={key}&topic={t['id']}"
             body += (f'  <p class="pgNote">{"Started by " + _esc(starter) + ". " if starter else ""}'
-                     f'<a href="{_esc(app)}">Answer and read the takes in the app</a>.</p>\n')
+                     f'<a href="{_esc(app)}">Answer and read the takes</a>.</p>\n')
             others = [o for o in rows if o is not t][:6]
             if others:
                 body += _section(f"More {label.lower()} debates", '<div class="pgCards">' + "".join(card(o) for o in others)
@@ -1526,17 +1577,17 @@ def _talk_pages(site: Site, topics: dict[str, list[dict]], generated: str) -> No
                 crumbs=[("Talk", "talk/"), (t["question"], path)],
                 heading=t["question"], tag=" · ".join(x for x in (label, board(t, label) if board(t, label) != label else "", fmt, ", ".join(tags)) if x),
                 body=body, schema=[posting], lastmod=(_talk_date(t.get("activityAt")) or today)[:10],
-                changefreq="daily", priority="0.5", app=app,
+                changefreq="daily", priority="0.5", app=app, live=True,
             )
     if not hub:
-        hub = '  <p class="pgNote"><a href="/?view=talk">Read and answer this week\'s debates in the app</a>.</p>\n'
+        hub = '  <p class="pgNote"><a href="/?view=talk">Read and answer this week\'s debates</a>.</p>\n'
     site.write(
         "talk/",
         title="College football and basketball debates: fan polls and takes",
         description=("Free college football and men's college basketball debates: rankings, coaches, recruiting, "
                      "rivalries and history. Pick a side in one tap and read what other fans think."),
         crumbs=[("Talk", "talk/")], heading="Talk", tag="fan debates",
-        body=hub, lastmod=today, changefreq="hourly", priority="0.7", app="/?view=talk",
+        body=hub, lastmod=today, changefreq="hourly", priority="0.7", app="/?view=talk", live=True,
     )
 
 
@@ -1639,7 +1690,7 @@ def build(out: str | pathlib.Path, build_id: str | None = None) -> int:
 
 
 def render(out: str | pathlib.Path, build_id: str | None = None, keep: bool = False,
-           talk: dict[str, list[dict]] | None = None) -> Site:
+           talk: dict[str, list[dict]] | None = None, slate: dict | None = None) -> Site:
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     snap = load_snapshot()
@@ -1650,9 +1701,15 @@ def render(out: str | pathlib.Path, build_id: str | None = None, keep: bool = Fa
     _learn_pages(site, sports, generated)
     _findings_pages(site, load_findings(), generated)
     _talk_pages(site, load_talk() if talk is None else talk, generated)
+    import season_pages
     for sport in sports.values():
         if not sport.teams:
             continue
+        if sport.key == "ncaaf":
+            season_pages.bowls_page(site, sport, generated, slate or season_pages.load_slate(list(sport.by_name)),
+                                    _load_json(season_pages.FIELD))
+        else:
+            season_pages.bracketology_page(site, sport, generated, bracketology)
         _sport_pages(site, sport, generated)
         _team_page(site, sport)
         _data_page(site, sport, generated)

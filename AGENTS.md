@@ -352,13 +352,23 @@ The app is one document. Every view is `/?view=...` and the HTML a crawler
 receives is the welcome copy followed by "Loading...", so until Build 1116A
 nothing on the site had an address: the sitemap listed five URLs.
 
-`build_static_pages.py` writes a plain page for every rated team, every game
+`build_static_pages.py` writes an address for every rated team, every game
 with a live forecast or a locked pick, and every field-guide lesson, under
 `/college-football/`, `/college-basketball/` and `/learn/`. `deploy.yml` runs it
 into `_site` after the sitemap is copied, because it appends its pages to that
 sitemap. It warns instead of failing: these pages must never be able to take
 the app down.
 
+- **Every address is the app itself** (owner, 2026-12-23: no look-alike pages).
+  `Shell` puts the page's title, description and text into `index.html`, so a
+  search engine reads the text and a visitor lands in Matchday. The app reads
+  `window.MATCHDAY_ENTRY` as if the address were its `?view=` (`pageParams()` in
+  `app-1-core.js`); a page marked `live=True` opens that tab, any other shows its
+  text in `#view-page`. The pages carry `<base href="/">`, so app code may use
+  relative file names but never a bare `#hash` link.
+- **A page's text stays short.** A slow phone lays it out while the app starts, so
+  a games page holds the next 60 games and newest 60 picks; every pick is linked
+  from its month's page (`/college-football/games/2026-11/`).
 - **It forecasts nothing.** Every number is read from
   `matchday-cfb-snapshot.js`, the file the app renders, so a page cannot
   disagree with the app. Lesson and glossary copy is read from `app-learn.js`
@@ -368,6 +378,10 @@ the app down.
   yet" wording was removed site-wide (owner, 2026-12-22): don't bring it back.
 - **A hit rate never appears without the expected rate beside it**, per the
   scorecard's own caveat.
+- **Bowls and bracketology have a page each** (`season_pages.py`): `/college-football/bowls/`
+  reads the same postseason rows as the app's Bowls section, `/college-basketball/bracketology/`
+  reads `bracketology_ncaam.json`. A forecast that missed the lock shows "Not graded" and never
+  counts. Both addresses stay up out of season.
 - **Every live Talk topic has a page** under `/talk/`, read at deploy from the
   community API's public `debate-topics` list (the Talk tab's own read). An
   unreachable API builds the `/talk/` hub with an app link and no topics.
@@ -378,16 +392,15 @@ the app down.
   window in the snapshot slides (600 games a sport), so a page built from it
   would stop existing within days. The graded record does not slide.
 - Styling is `pages.css`. Its sizes are the app's own, read off the live app
-  (top strip, page title and tag, section labels, the rankings table, the Home
-  stat strip, the Learn cards and lesson text), with tokens copied from
-  `styles.css` so a page loads one small stylesheet. A size that differs from
+  (page title and tag, section labels, the rankings table, the Home
+  stat strip, the Learn cards and lesson text), scoped to `.pgIn`
+  and using the tokens in `styles.css`. A size that differs from
   the app is a bug: the owner asked for one set of sizes across the board
   (2026-11-16). `ui_audit.py` audits the file.
 - **One name per thing, one link per place.** The lessons are "Learn"
   everywhere, as in the app's tab. The welcome footer is one short row (the two
   sport hubs, Learn, How it works, Workshop, Legal); the cards above it already
-  open the app's views. "Open the app" on a page lands on the matching view,
-  and a link that names a `?view=` skips the welcome page.
+  open the app's views. A link that names a `?view=` skips the welcome page.
 
 To look at the pages locally, build them and serve the folder:
 

@@ -11,6 +11,7 @@ import tempfile
 import unittest
 
 import build_static_pages as bsp
+import season_pages
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -52,6 +53,72 @@ class LearnSource(unittest.TestCase):
         self.assertEqual(len({bsp.slug(t) for t, _ in glossary}), len(glossary), "two terms share an anchor")
 
 
+class SeasonPages(unittest.TestCase):
+    """The bowl and bracketology pages, against made-up games on real rated teams."""
+
+    def setUp(self):
+        snap = bsp.load_snapshot(ROOT / "matchday-cfb-snapshot.js")
+        self.sport = bsp.Sport("ncaaf", snap)
+        self.year = int(self.sport.table["season"])
+        self.a, self.b, self.c, self.d = [t["name"] for t in self.sport.teams[:4]]
+        self.sport.games = {
+            "one": {"slug": "one", "away": self.a, "home": self.b, "when": bsp.eastern("2026-12-20T20:00Z"),
+                    "locked": {"selection": self.a, "probability_pct": 60.0, "result": "pending"}},
+            "two": {"slug": "two", "away": self.c, "home": "Example State Eagles", "when": bsp.eastern("2026-12-21T20:00Z"),
+                    "pick": {"pick_name": "Example State Eagles", "model_pct": 55.0, "market_pct": None}}}
+        # The slate lists the first game's sides the other way round, as neutral sites do.
+        self.slate = {"season": self.year, "games": [
+            {"kickoff": "2026-12-20T20:00Z", "home": self.a, "away": self.b, "playoff_round": None, "bowl": "Test Bowl",
+             "state": "final", "home_score": 30, "away_score": 10},
+            {"kickoff": "2026-12-21T20:00Z", "home": "Example State", "away": self.c, "bowl": "Other Bowl", "state": "pre",
+             "playoff_round": None, "home_score": None, "away_score": None},
+            {"kickoff": "2026-12-22T20:00Z", "home": self.d, "away": self.b, "state": "pre", "home_score": None,
+             "playoff_round": "College Football Playoff Quarterfinal at the Sample Bowl", "away_score": None}]}
+
+    def page(self, slate, field=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = bsp.Site(pathlib.Path(tmp), "test", keep=True)
+            season_pages.bowls_page(site, self.sport, "2026-12-20T00:00:00Z", slate, field)
+            return site.pages["/college-football/bowls/"]
+
+    def test_a_bowl_is_joined_to_its_own_pick(self):
+        first, second, third = season_pages._rows(self.sport, self.slate["games"])
+        self.assertEqual((first["page"]["slug"], first["winner"], season_pages._mark(first)),
+                         ("one", self.a, '<span class="win">Won</span>'))
+        self.assertEqual((second["page"]["slug"], second["home"], second["pct"]), ("two", "Example State Eagles", 55.0))
+        self.assertIsNone(third["page"])
+        self.assertEqual(third["name"], "Quarterfinal, Sample Bowl")
+
+    def test_a_forecast_that_missed_the_lock_is_never_counted(self):
+        row = {"pick": self.a, "winner": self.a, "locked": False}
+        self.assertEqual(season_pages._mark(row), "Not graded")
+
+    def test_the_record_carries_what_was_expected(self):
+        html = self.page(self.slate)
+        self.assertIn("60.0% expected", html)
+        self.assertIn("1–0", html)
+
+    def test_out_of_season_the_page_stays_and_claims_nothing(self):
+        for slate in (None, {"season": self.year - 1, "games": self.slate["games"]}):
+            html = self.page(slate, {"season": self.year - 1, "seeds": {"1": self.a}})
+            self.assertIn("announced in early December", html)
+            self.assertNotIn("Test Bowl", html)
+            self.assertNotIn("playoff field", html)
+
+    def test_bracketology_lists_the_whole_field_and_no_field_is_not_an_error(self):
+        import json
+        data = json.loads((ROOT / "bracketology_ncaam.json").read_text(encoding="utf-8"))
+        sport = bsp.Sport("ncaam", bsp.load_snapshot(ROOT / "matchday-cfb-snapshot.js"), bracketology=data)
+        with tempfile.TemporaryDirectory() as tmp:
+            site = bsp.Site(pathlib.Path(tmp), "test", keep=True)
+            season_pages.bracketology_page(site, sport, "2026-12-20T00:00:00Z", data)
+            html = site.pages["/college-basketball/bracketology/"]
+            for team in data["field"]:
+                self.assertIn(f"/teams/{sport.slugs[team['team_name']]}/", html)
+            season_pages.bracketology_page(site, sport, "2026-12-20T00:00:00Z", {})
+            self.assertIn("opens once", site.pages["/college-basketball/bracketology/"])
+
+
 class Findings(unittest.TestCase):
     """The public Findings articles: one JSON file read by the app and the page builder."""
 
@@ -90,7 +157,7 @@ class Findings(unittest.TestCase):
             for f in self.findings:
                 html = (tmp / "learn" / "findings" / f["id"] / "index.html").read_text(encoding="utf-8")
                 self.assertEqual(html.count('aria-current="page"'), 1)
-                self.assertIn(f'href="/?view=learn&amp;finding={f["id"]}"', html)
+                self.assertIn('id="view-page"><div class="pgIn">', html)
                 self.assertIn('"@type": "Article"', html)
             self.assertEqual(len(site.urls), len(self.findings) + 1)
         finally:
@@ -251,6 +318,14 @@ class BuiltSite(unittest.TestCase):
         self.assertIn("Started by Hoops Fan", basketball)
         self.assertFalse(any("bad" in path for path in self.pages if path.startswith("/talk/")))
 
+    def test_a_games_page_stays_short_and_every_pick_is_on_its_months_page(self):
+        for sport in ("college-football", "college-basketball"):
+            page = self.pages[f"/{sport}/games/"]
+            self.assertLess(page.count("<tr>"), bsp.NEWEST_GRADED + bsp.NEXT_UPCOMING + 10)
+            months = "".join(h for p, h in self.pages.items() if re.fullmatch(rf"/{sport}/games/\d{{4}}-\d\d/", p))
+            for link in re.findall(rf'href="(/{sport}/games/\d{{4}}-\d\d-[^"]+)"', page.split("Graded picks</h2>")[-1]):
+                self.assertIn(f'href="{link}"', months)
+
     def test_a_game_page_describes_the_game_as_a_sports_event_only_with_its_venue(self):
         games = [html for path, html in self.pages.items() if "/games/" in path and path.count("/") > 3]
         self.assertTrue(games)
@@ -390,6 +465,55 @@ class TalkSource(unittest.TestCase):
         formats, boards = bsp.load_talk_labels(ROOT / "app-debates.js")
         self.assertEqual(formats.get("poll"), "Pick your side")
         self.assertEqual(boards.get("history"), "History & Culture")
+
+
+class TheAppItself(unittest.TestCase):
+    """A visitor from a search lands in Matchday, not on a copy of it."""
+
+    def page(self, **kw):
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        try:
+            site = bsp.Site(tmp, "abcdef12")
+            site.write("x/y/", **{**dict(title="Tom & <b>", description='Say "hi"', crumbs=[("X", "x/")], heading="Heading",
+                                        tag="tag", body="<p>Body text</p>", lastmod="2026-12-23"), **kw})
+            return (tmp / "x" / "y" / "index.html").read_text(encoding="utf-8")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_an_address_with_a_tab_carries_its_text_inside_that_tab(self):
+        html = self.page(app="/?view=teams&sport=ncaaf&team=houston-cougars", live=True)
+        self.assertIn('<div class="view" id="view-teams"><div class="pgIn">', html)
+        self.assertNotIn('id="view-page"', html)
+        self.assertIn('"search": "view=teams&sport=ncaaf&team=houston-cougars"', html)
+        self.assertIn('<div class="view" id="view-home"></div>', html)
+
+    def test_an_address_without_a_tab_gets_a_page_inside_the_app(self):
+        html = self.page(app="/?view=learn")
+        self.assertIn('<div class="view" id="view-page"><div class="pgIn">', html)
+        self.assertIn('"search": "view=page"', html)
+
+    def test_it_is_the_app_with_this_pages_own_head(self):
+        html = self.page(app="/?view=learn")
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        for part in ("app-1-core.js", "google-site-verification", 'id="subnav"'):
+            self.assertIn(part, index)
+            self.assertIn(part, html)
+        self.assertEqual(html.count("<h1"), 1)
+        self.assertEqual(html.count("<title>"), 1)
+        self.assertIn("<title>Tom &amp; &lt;b&gt; | Matchday Terminal</title>", html)
+        self.assertIn('<link rel="canonical" href="https://matchdayterminal.com/x/y/">', html)
+        self.assertIn('<base href="/">', html)
+        self.assertNotIn("__BUILD__", html)
+        self.assertNotIn("@@LD@@", html)
+        # A title can never close the script that carries it.
+        self.assertNotIn("</b>", html.split("MATCHDAY_ENTRY=")[1].split("</script>")[0])
+
+    def test_the_app_reads_the_address_through_one_function(self):
+        self.assertIn("startupParams=pageParams()", (ROOT / "app-4-features.js").read_text(encoding="utf-8"))
+        self.assertIn("url.pathname='/'", (ROOT / "app-3-panels.js").read_text(encoding="utf-8"))
+
+    def test_the_text_shows_before_any_script_runs(self):
+        self.assertIn(".view:has(>.pgIn){display:block}", (ROOT / "pages.css").read_text(encoding="utf-8"))
 
 
 class Wiring(unittest.TestCase):
