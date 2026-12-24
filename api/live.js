@@ -68,10 +68,12 @@ function ensureStatsTable(db) {
       sport VARCHAR(8) NOT NULL,
       games JSONB,
       stats_at BIGINT NOT NULL DEFAULT 0,
+      note VARCHAR(40) NOT NULL DEFAULT '',
       claimed_at BIGINT NOT NULL DEFAULT 0,
       day CHAR(10) NOT NULL DEFAULT '',
       spent INT NOT NULL DEFAULT 0
-    )`).catch(error => { statsReady = undefined; throw error; });
+    )`).then(() => db.query("ALTER TABLE live_stats ADD COLUMN IF NOT EXISTS note VARCHAR(40) NOT NULL DEFAULT ''"))
+      .catch(error => { statsReady = undefined; throw error; });
   }
   return statsReady;
 }
@@ -84,7 +86,7 @@ async function readStats(db, sport, game) {
   const slot = sport === "ncaaf" ? game : sport;
   const now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
   let row = (await db.query("SELECT * FROM live_stats WHERE slot=$1", [slot])).rows[0];
-  const stored = () => ({ at: Number(row?.stats_at || 0), stats: row?.games?.[game] || null });
+  const stored = () => ({ at: Number(row?.stats_at || 0), stats: row?.games?.[game] || null, note: row?.note || "" });
   if (board?.games?.[game]?.s !== "live" || now - Number(row?.claimed_at || 0) < STATS_EVERY) return stored();
   const spent = (await db.query("SELECT COALESCE(SUM(spent),0)::int AS n FROM live_stats WHERE sport=$1 AND day=$2", [sport, today])).rows[0].n;
   const pool = (await db.query("SELECT remaining FROM live_board WHERE day=$1 AND remaining IS NOT NULL ORDER BY claimed_at DESC LIMIT 1", [today])).rows[0];
@@ -96,20 +98,26 @@ async function readStats(db, sport, game) {
     [slot, now, today, row?.claimed_at || 0]
   );
   if (!claim.rowCount) return stored();
+  let note = "";
   try {
     const response = await fetch(statsUrl(sport, game, board.starts || {}, now), {
       headers: { Authorization: `Bearer ${process.env.CFBD_API_KEY}`, Accept: "application/json" },
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) throw new Error(`stats ${response.status}`);
-    const games = shapeStats(sport, await response.json());
+    const data = await response.json(), games = shapeStats(sport, data);
+    // How the last read went, so "no stats" can be told from "no answer".
+    note = `${Array.isArray(data) ? data.length : 1} rows, ${Object.keys(games).length} games`;
     if (Object.keys(games).length) {
       await db.query("UPDATE live_stats SET games=$2, stats_at=$3 WHERE slot=$1", [slot, JSON.stringify(games), now]);
       row = { games, stats_at: now };
     }
   } catch (error) {
     console.error("live stats", sport, error?.message);
+    note = `failed: ${String(error?.name === "TimeoutError" ? "timeout" : /^stats \d+$/.test(error?.message) ? error.message : "read")}`;
   }
+  await db.query("UPDATE live_stats SET note=$2 WHERE slot=$1", [slot, note]);
+  row = { ...row, note };
   return stored();
 }
 
@@ -139,9 +147,9 @@ export default async function handler(req, res) {
     await db.connect();
     await recordAwake(db);
     if (game) {
-      const { at, stats } = await readStats(db, sport, game);
+      const { at, stats, note } = await readStats(db, sport, game);
       res.setHeader("Cache-Control", "public, s-maxage=30");
-      return res.status(200).json({ ok: !!stats, at, stats });
+      return res.status(200).json({ ok: !!stats, at, stats, note });
     }
     const row = await readBoard(db, sport);
     const until = Date.now() + boardHolds(row.board, Number(row.board_at));

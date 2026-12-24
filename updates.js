@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227I",
+  "tag": "Fix",
+  "title": "Live football stats wait for both teams",
+  "items": [
+   "Live football stats appear once both teams have had the ball, so a team that has not run a play yet no longer shows 0%."
+  ]
+ },
+ {
   "date": "Build 1227H",
   "tag": "Fix",
   "title": "The site stays fast after you open a fan's profile",

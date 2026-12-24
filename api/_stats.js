@@ -36,7 +36,8 @@ const round = (v, d) => (v === null || !Number.isFinite(v) ? null : Number(v.toF
 function footballGame(row) {
   const side = where => (row?.teams || []).find(t => t?.homeAway === where);
   const home = side("home"), away = side("away");
-  if (!home || !away || !(num(home.plays) + num(away.plays) > 0)) return null;
+  // Until both teams have had the ball, one side would read 0%.
+  if (!home || !away || !(num(home.plays) > 0 && num(away.plays) > 0)) return null;
   const pair = (field, d, by = 1) => [home, away].map(t => (num(t[field]) === null ? null : round(num(t[field]) * by, d)));
   return {
     epa: pair("epaPerPlay", 2), success: pair("successRate", 0, 100), chance: pair("pointsPerOpportunity", 1), pass: pair("epaPerPass", 2),

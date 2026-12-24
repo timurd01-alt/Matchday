@@ -97,7 +97,9 @@ def unseal(document):
     try:
         document["results"] = json.loads(zlib.decompress(_run(base64.b64decode(document[FIELD]), "-d")))
     except (SealError, OSError, ValueError, zlib.error) as error:
-        print(f"::warning::engine results stay sealed: {error}")
+        # Not a workflow warning: most readers want only the picks, and the one
+        # that needs these (build_cfb_snapshot.py) says so itself.
+        print(f"engine results stay sealed: {error}")
     return document
 
 

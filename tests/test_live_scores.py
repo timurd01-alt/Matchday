@@ -88,6 +88,7 @@ class Rules(unittest.TestCase):
         assert.deepEqual(g.epa,[.14,-.03]); assert.deepEqual(g.success,[49,49]); assert.deepEqual(g.rush,[null,null]);
         assert.ok(!JSON.stringify(g).includes('.9')&&Object.keys(g).length===8);
         assert.deepEqual(shapeStats('ncaaf',{id:5,teams:[t('home',{plays:0}),t('away',{plays:0})]}),{});
+        assert.deepEqual(shapeStats('ncaaf',{id:5,teams:[t('home',{}),t('away',{plays:0})]}),{});
         // Scores keep their share of the month: stats stop first.
         const early=Date.parse('2027-01-01T01:00:00Z'), late=Date.parse('2026-12-24T01:00:00Z');
         assert.equal(mayReadStats('ncaam',30000,0,early),true); assert.equal(mayReadStats('ncaam',20000,0,early),false);
