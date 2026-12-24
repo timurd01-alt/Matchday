@@ -106,7 +106,12 @@ assert.deepEqual([before.style,before.pet,before.headsh],['locs','gray','classic
 const{headsh:_h,...without}=look;assert.equal(l.cleanLook(without).headsh,'classic');
 // A stored look never changes meaning: lists only grow at the end.
 const wild=l.cleanLook({...look,style:'locs',hair:'pink',skin:'9',eyec:'violet',beard:'big',beardc:'silver',hat:'crown',hatc:'navy',eyew:'wrap',paint:'band',ears:'phones',neck:'medal',back:'wings',kit:'flannel',topc:'teal',trimc:'tan',legs:'skirt',legc:'sky',shoes:'western',shoec:'pink',pet:'golden',eyesh:'lashes',browsh:'arched',browc:'white',nosesh:'button',mouthsh:'grin',mouthc:'blue',eyewc:'gold',paintc:'red',earsc:'tan',neckc:'trim',backc:'team',cardbg:'pennants',cardc:'green',pose:'groan',num:0,shape:'0123456789a5555555',show:'101010'});
-assert.equal(l.packLook(wild).split('.')[1],'b98555ba53233b7h584c362812553h217650');
+assert.equal(l.packLook(wild).split('.')[1],'b98555ba53233b7h584c362812553h2176500');
+// The same look as it was stored before "In your hand" existed comes back unchanged.
+const stored=l.packLook(wild).split('.');stored[1]='b98555ba53233b7h584c362812553h217650';
+assert.deepEqual(l.unpackLook(stored.join('.')),wild);
+// One character holds a choice, so no list may pass 36.
+for(const key of l.LOOK_KEYS) assert.ok(l.LOOK_LISTS[key].length<=36,key);
 assert.deepEqual(l.unpackLook(l.packLook(wild)),wild);
 assert.ok(l.packLook({...wild,num:99}).length<=80);
 for(const bad of [null,[],'x',{},{...look,style:'<b>'},{...look,mouthsh:'x'},{...look,num:100},{...look,num:-1},{...look,num:1.5},{...look,num:88},{...look,num:'x'},{...look,shape:'5'},{...look,shape:S.slice(1)+'b'},{...look,shape:null},{...look,show:'11'},{...look,show:undefined},{...old,extra:'wings'}])
