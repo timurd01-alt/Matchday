@@ -2387,11 +2387,16 @@ function enter(h,say){
   HALL=h;if(me.seat){me.seat.by=null;me.seat=null}clearTimeout(seatTimer);me.path=[];me.then=null;me.x=14.4;me.y=10.5;me.dir=1;if(pup){pup.x=me.x;pup.y=me.y;pup.path=[]}
   MSGS=[];MSGS_STATE='loading';chatAt=0;wordAt=Date.now();UNREAD=0;MSG_OPEN='';me.say=null;ORDERS=[];if(root){fed();show(null);chatNote('');drawChat()}zone='';PANE='game';GAME=bigGame();PAST=pastResults();redress();arrange();seatRegulars();dirty=true;if(!root)return;
   showFan(null);$$('door').textContent='Room: '+hallName(h);drawSide();kick();drawJoin();if(JOINED)here();if(say&&JOINED)tell(`You walked into the ${hallName(h)} Lounge.`)}
+// Rooms with fans in them come first, the fullest at the top, then your own
+// conference, then rooms with a game on. You are not counted in your own room.
+const roomOrder=(list,fans,live,home)=>[...list].sort((a,b)=>(fans.get(b)||0)-(fans.get(a)||0)||(b===home)-(a===home)||live.has(b)-live.has(a));
+const roomNote=(here,live,n)=>[here&&'You are here',live&&'Live game',n&&`${n} ${here?'other ':''}${n===1?'fan':'fans'}`].filter(Boolean).join(' \u00b7 ');
 function drawRooms(){
-  const box=$$('roomList'),here=new Map(),on=new Set(),home=LEAGUE_OF.get(String(g_(()=>gameConference({name:me.team}))||'').toLowerCase());box.textContent='';
-  REGS.forEach(r=>here.set(r.room||'',(here.get(r.room||'')||0)+1));(g_(()=>DATA.matches)||[]).forEach(m=>{const L=liveScore(m);if(L&&!L.final)sidesOf({home:m.home?.name,away:m.away?.name},m).forEach(k=>on.add(k))});
-  ['',...halls().sort((a,b)=>(b===home)-(a===home))].forEach(h=>{const b=btn('lgRoom','',()=>{store.set('room',h);show(null);if(h!==HALL)enter(h,true)}),n=here.get(h)||0,look=dress(h);
-    b.style.setProperty('--c',look.glow);b.setAttribute('aria-pressed',String(h===HALL));b.append(el('b','',hallName(h)),el('span','',h===HALL&&JOINED?'You are here':on.has(h)?'Live game':n?`${n} ${n===1?'fan':'fans'}`:''));if(on.has(h)&&h!==HALL)b.classList.add('live');box.append(b)})}
+  const box=$$('roomList'),fans=new Map(),on=new Set(),mine=g_(()=>myProfileId()),home=LEAGUE_OF.get(String(g_(()=>gameConference({name:me.team}))||'').toLowerCase());box.textContent='';
+  REGS.forEach(r=>{if(r&&r.pid!==mine&&r.pid!==MYPID)fans.set(r.room||'',(fans.get(r.room||'')||0)+1)});
+  (g_(()=>DATA.matches)||[]).forEach(m=>{const L=liveScore(m);if(L&&!L.final){on.add('');sidesOf({home:m.home?.name,away:m.away?.name},m).forEach(k=>on.add(k))}});
+  ['',...roomOrder(halls(),fans,on,home)].forEach(h=>{const b=btn('lgRoom','',()=>{store.set('room',h);show(null);if(h!==HALL)enter(h,true)}),n=fans.get(h)||0,here=h===HALL&&JOINED;
+    b.style.setProperty('--c',dress(h).glow);b.setAttribute('aria-pressed',String(h===HALL));b.append(el('b','',hallName(h)),el('span','',roomNote(here,on.has(h),n)));if(on.has(h)||n)b.classList.add('live');box.append(b)})}
 let loadedAt=0;
 // Called on a timer, and by paintLiveScores() whenever the live board changes.
 function refreshGame(){const h=hallNow();if(!JOINED&&h!==HALL)return enter(h);const p=pastResults();if(JSON.stringify(p)!==JSON.stringify(PAST)){PAST=p;kick();if(root&&PANE==='past'&&$$('panel').querySelector('.lgPast'))drawSide()}

@@ -689,6 +689,20 @@ console.log(JSON.stringify({heads,bad:bad.slice(0,5),crossings,chats,undrawn:use
         self.assertEqual(inside.count("<div") + 1, inside.count("</div>"))
         self.assertNotIn("lgPop lgJoin", script)
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_busy_rooms_come_first_and_show_the_game_and_the_fans(self):
+        script = (ROOT / "app-lounge.js").read_text(encoding="utf-8")
+        lines = [l for l in script.splitlines() if l.startswith(("const roomOrder=", "const roomNote="))]
+        self.assertEqual(len(lines), 2)
+        run = "\n".join(lines) + """
+const fans=new Map([['SEC',1],['MAC',4]]),live=new Set(['ACC','SEC']);
+console.log(JSON.stringify([roomOrder(['A-10','ACC','BIG 12','MAC','SEC'],fans,live,'BIG 12'),roomOrder(['A-10','ACC','MAC'],new Map(),new Set()),
+ roomNote(false,true,3),roomNote(true,true,1),roomNote(false,false,1),roomNote(false,false,0)]))"""
+        out = subprocess.run(["node", "-e", run], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout), [["MAC", "SEC", "BIG 12", "ACC", "A-10"], ["A-10", "ACC", "MAC"],
+            "Live game \u00b7 3 fans", "You are here \u00b7 Live game \u00b7 1 other fan", "1 fan", ""])
+
     def test_the_screens_game_opens_over_the_room(self):
         script = (ROOT / "app-lounge.js").read_text(encoding="utf-8")
         body = script[script.index("function openScreen()"):].split("\n", 1)[0]
