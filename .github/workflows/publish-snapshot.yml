@@ -217,6 +217,14 @@ jobs:
       - name: Strip comments from the shipped stylesheets
         run: python pipeline/css_minify.py _site/*.css
 
+      # The same check as deploy.yml. Both start on a push and share one queue,
+      # so GitHub drops one of them and either may be the one that publishes.
+      - name: Check the built site for lag
+        if: github.event_name == 'push'
+        run: |
+          python -m pip install --quiet playwright==1.63.0 || echo "::warning::Playwright did not install; the lag check will be skipped"
+          python pipeline/speed_check.py _site
+
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: _site

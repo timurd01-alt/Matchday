@@ -52,8 +52,14 @@ class SiteSpeedTests(unittest.TestCase):
         self.assertNotIn("content-visibility", rule)
 
     def test_every_site_change_is_opened_in_a_browser_before_it_ships(self):
-        steps = (ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
-        self.assertLess(steps.index("python pipeline/speed_check.py _site"), steps.index("actions/upload-pages-artifact"))
+        # Every workflow that can publish the site, so a new one cannot skip the check.
+        publishers = [p for p in (ROOT / ".github/workflows").glob("*.yml")
+                      if "actions/upload-pages-artifact" in p.read_text(encoding="utf-8")]
+        self.assertGreaterEqual(len(publishers), 2)
+        for path in publishers:
+            steps = path.read_text(encoding="utf-8")
+            self.assertIn("python pipeline/speed_check.py _site", steps, path.name)
+            self.assertLess(steps.index("python pipeline/speed_check.py _site"), steps.index("uses: actions/upload-pages-artifact"), path.name)
 
 
 if __name__ == "__main__":
