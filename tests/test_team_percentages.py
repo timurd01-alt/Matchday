@@ -129,6 +129,16 @@ class UnlockedTest(unittest.TestCase):
         self.assertEqual(coverage, {"recent": [3, 1], "teams": {RATED[4]: [1, 1], "Troy Trojans": [3, 1]}})
 
 
+class OpponentLinkTest(unittest.TestCase):
+    def test_a_schedule_opponent_links_only_under_its_full_rated_name(self):
+        app = (Path(__file__).resolve().parents[1] / "app-teams.js").read_text(encoding="utf-8")
+        self.assertIn("return r&&r.name===name?r:null", app)
+        for start in ("const up=upcoming.map(", "function teamFormHTML("):
+            self.assertIn("teamsOpponent", app[app.index(start):][:900])
+        # The upcoming rows, the finished rows and the next-game box.
+        self.assertEqual(app.count(",teamsOpponent)}"), 3)
+
+
 class CoverageCheckTest(unittest.TestCase):
     def snapshot(self, graded=10, total=10):
         cards = json.dumps({"sports": {"ncaaf": {"recent": [{"result": "win"}] * graded, "record": {"picks": total}}}})

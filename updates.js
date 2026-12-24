@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227M",
+  "tag": "Fix",
+  "title": "Opponent links open the right school",
+  "items": [
+   "On a team's schedule, Southern no longer opens Southern Miss and Mercy no longer opens Mercyhurst. A school we don't rate is now plain text.",
+   "Conference form on a team page counts only opponents matched by their full name."
+  ]
+ },
+ {
   "date": "Build 1227L",
   "tag": "New",
   "title": "A new Learn page",

@@ -38,6 +38,10 @@ function teamsRated(name){
   if(!memo.has(k))memo.set(k,teamsRatedFind(rows,name));
   return memo.get(k);
 }
+// This season's rows already carry the rated name, so an opponent there is a
+// rated team only under that exact name. The looser reading below sent
+// "Southern" to Southern Miss and "Mercy" to Mercyhurst.
+const teamsOpponent=name=>{const r=teamsRated(name);return r&&r.name===name?r:null};
 function teamsRatedFind(rows,name){
   const key=teamKey(name);
   const exact=TEAMS_RATED_MEMO.names.get(name)||TEAMS_RATED_MEMO.keys.get(key);
@@ -107,9 +111,9 @@ const TM_DAY_FORMATS=new Map();
 const tmDay=iso=>{const d=new Date(iso.length<=10?iso+'T12:00:00Z':iso);if(isNaN(d))return String(d);const l=uiLocale();
   if(!TM_DAY_FORMATS.has(l))TM_DAY_FORMATS.set(l,new Intl.DateTimeFormat(l,{month:'short',day:'numeric'}));return TM_DAY_FORMATS.get(l).format(d)};
 const tmTile=(label,value,sub='')=>`<div class="tpStat"><span class="tpStatLbl">${esc(label)}</span><b>${value}</b>${sub?`<small>${sub}</small>`:''}</div>`;
-const tmTeamBtn=name=>teamsRated(name)?`<button type="button" class="teamLink" onclick="openTeamPage(this.dataset.team)" data-team="${esc(name)}">${esc(name)}</button>`:esc(name);
+const tmTeamBtn=(name,rated=teamsRated)=>rated(name)?`<button type="button" class="teamLink" onclick="openTeamPage(this.dataset.team)" data-team="${esc(name)}">${esc(name)}</button>`:esc(name);
 // An opponent with its logo, as on the Games tab.
-const tmOpp=(prefix,name)=>`<span class="tmOpp">${typeof teamMark==='function'?teamMark(name,'tmOppMark'):''}<span>${prefix} ${tmTeamBtn(name)}</span></span>`;
+const tmOpp=(prefix,name,rated=teamsRated)=>`<span class="tmOpp">${typeof teamMark==='function'?teamMark(name,'tmOppMark'):''}<span>${prefix} ${tmTeamBtn(name,rated)}</span></span>`;
 const tmLesson=(id,text)=>`<button type="button" class="teamLink teamLesson" onclick="openLesson('${id}')">${esc(text)}</button>`;
 
 // Basketball seasons are named for the year they end: 2027 is 2026-27.
@@ -264,9 +268,9 @@ function teamGamesHTML(name,games){
   const {upcoming,results}=games||teamGamesRows(name);
   if(!upcoming.length&&!results.length)return '';
   const pct=v=>v==null?'<span class="tpFaint">—</span>':`<span class="tmPct">${tmPct(v<=0?.01:v)}</span>`;
-  const up=upcoming.map(g=>{const home=g.home===name;return `<tr class="teamUpcoming"><td>${teamGameCell(g.home,g.away,g.ms)}</td><td>${tmOpp(home?'vs':'at',home?g.away:g.home)}</td><td><span class="teamWhen">${kickIn(new Date(g.ms).toISOString())}${esc(watchTag(g))}</span></td><td>${pct(g.model)}${g.locked?' <span class="tpFaint">locked</span>':''}</td><td>${pct(g.market)}</td></tr>`}).join('');
+  const up=upcoming.map(g=>{const home=g.home===name;return `<tr class="teamUpcoming"><td>${teamGameCell(g.home,g.away,g.ms)}</td><td>${tmOpp(home?'vs':'at',home?g.away:g.home,teamsOpponent)}</td><td><span class="teamWhen">${kickIn(new Date(g.ms).toISOString())}${esc(watchTag(g))}</span></td><td>${pct(g.model)}${g.locked?' <span class="tpFaint">locked</span>':''}</td><td>${pct(g.market)}</td></tr>`}).join('');
   const done=results.map(r=>{const home=r.home===name,mine=home?r.home_score:r.away_score,theirs=home?r.away_score:r.home_score,won=r.winner===name;
-    return `<tr><td>${teamGameCell(r.home,r.away,r.ms)}</td><td>${tmOpp(home||r.neutral?'vs':'at',home?r.away:r.home)}</td><td><span class="${won?'tmWin':'tmLoss'}">${won?'W':'L'}</span> ${Math.round(mine)}–${Math.round(theirs)}</td><td>${pct(r.model)}</td><td>${pct(r.market)}</td></tr>`}).join('');
+    return `<tr><td>${teamGameCell(r.home,r.away,r.ms)}</td><td>${tmOpp(home||r.neutral?'vs':'at',home?r.away:r.home,teamsOpponent)}</td><td><span class="${won?'tmWin':'tmLoss'}">${won?'W':'L'}</span> ${Math.round(mine)}–${Math.round(theirs)}</td><td>${pct(r.model)}</td><td>${pct(r.market)}</td></tr>`}).join('');
   return `<section class="rsBlock rsSpan12"><div class="rsTop"><h3 class="rsTitle">Schedule and results</h3><span class="rsAside">${upcoming.length?`${upcoming.length} ahead · `:''}${results.length} played</span></div>
     <div class="teamTableWrap"><table class="pollTable teamGames"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>Matchday</th><th>Market</th></tr></thead><tbody>${up}${done}</tbody></table></div></section>`;
 }
@@ -277,7 +281,7 @@ function teamNextHTML(name,g){
   const home=g.home===name,m=(DATA.matches||[]).find(x=>bbNameMatches(x.home?.name,g.home)&&bbNameMatches(x.away?.name,g.away)&&Math.abs(Date.parse(x.kickoff)-g.ms)<36*3600e3);
   // The opponent is a link of its own, so the strip cannot be one button around it.
   const when=kickIn(new Date(g.ms).toISOString());
-  const inner=`<small>Next game</small><span class="teamNextOpp">${tmOpp(home||(m?m.neutral===true:isFootballPostseason(null,g.ms))?'vs':'at',home?g.away:g.home)}</span>`
+  const inner=`<small>Next game</small><span class="teamNextOpp">${tmOpp(home||(m?m.neutral===true:isFootballPostseason(null,g.ms))?'vs':'at',home?g.away:g.home,teamsOpponent)}</span>`
     +(m?`<button type="button" class="teamLink teamWhen" data-mid="${esc(m.id)}" onclick="openMatchModal(this.dataset.mid)" title="Open the game">${when} <span aria-hidden="true">→</span></button>`:`<span class="teamWhen">${when}</span>`)
     +(g.model!=null?`<span class="teamNextPct">Matchday <b>${tmPct(g.model)}</b></span>`:'')+(g.market!=null?`<span class="teamNextPct">Market <b>${tmPct(g.market)}</b></span>`:'');
   return `<div class="teamNext">${inner}</div>`;
@@ -287,7 +291,7 @@ function teamNextHTML(name,g){
 function teamFormHTML(name,results){
   const seq=list=>list.slice().reverse().map(r=>r.winner===name?'W':r.winner?'L':'D').join('');
   // Conference games: the opponent is rated in the same conference. Independents have none.
-  const conf=teamsRated(name)?.conference,inConf=r=>{const opp=r.home===name?r.away:r.home;return teamsRated(opp)?.conference===conf};
+  const conf=teamsRated(name)?.conference,inConf=r=>{const opp=r.home===name?r.away:r.home;return teamsOpponent(opp)?.conference===conf};
   const p={form:seq(results),formHome:seq(results.filter(r=>r.home===name&&!r.neutral)),formAway:seq(results.filter(r=>r.away===name&&!r.neutral)),formNeutral:seq(results.filter(r=>r.neutral)),
     formConf:conf&&!/independent/i.test(conf)?seq(results.filter(inConf)):''};
   // Each strip ends with its record, so the row reads without counting dots.
