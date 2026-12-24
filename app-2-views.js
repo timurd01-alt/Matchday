@@ -2616,7 +2616,7 @@ function rsBasketballDefense(){
 }
 /* Research is read one topic at a time (1223Y). Only the open topic is built;
    the choice is kept while the visitor moves between sports and tabs. */
-const RS_TOPICS=[['week','This week'],['strength','Strength'],['style','Playing style'],['luck','Luck'],['fun','Just for fun']];
+const RS_TOPICS=[['week','This week'],['compare','Compare'],['strength','Strength'],['style','Playing style'],['luck','Luck'],['fun','Just for fun']];
 let RS_TOPIC='week';
 function rsResearchRedraw(){
   // Scoped: the Scorecard carries the same class and sits first in the page, so
@@ -2653,6 +2653,7 @@ function collegeResearchModules(){
     week:()=>grid(rsFeatured(),rsModelMarketWatch())
       +grid(F(rsStat(),'Risers & fallers','blend',4),F(rsLongshots(),'Longshots that won','current',8))
       +(football?'':grid(F(rsHeat(),'Heat index','current',8),F(rsHeatNotes(),'Does heat last?','',4))),
+    compare:()=>typeof matchupBlockHTML==='function'?matchupBlockHTML():'',
     strength:()=>grid(F(rsScatter(),'Rating vs schedule','blend',8),F(rsScatterNotes(),'Schedule groups','blend',4))
       +(football?'':grid(F(rsContender(),'Contender zone','blend',8),F(rsContenderNotes(),'Zone record','',4)))
       +grid(F(rsSchedules(),'Toughest schedules','current',5),rsConferences())
@@ -2668,5 +2669,6 @@ function collegeResearchModules(){
   const body=topics[RS_TOPIC]()||grid(rsWaiting(label,'',12,'Nothing here yet. It fills in as games are played.'));
   const tabs=`<div class="rsTopics" role="group" aria-label="Research topics">${RS_TOPICS.map(([key,name])=>`<button type="button" aria-pressed="${key===RS_TOPIC}" onclick="rsTopicSet('${key}')">${name}</button>`).join('')}</div>`;
   return `<section class="collegeResearch" aria-label="College research">`
-    +`<div class="rsLegend2">${rsTeamFilterBar(football)}${rsMethodology(football)}</div>${tabs}<div class="rsPart"><h2 class="srOnly">${label}</h2>${body}</div></section>`;
+    // Compare picks its own two teams, so the conference filter has nothing to do there.
+    +`${RS_TOPIC==='compare'?'':`<div class="rsLegend2">${rsTeamFilterBar(football)}${rsMethodology(football)}</div>`}${tabs}<div class="rsPart"><h2 class="srOnly">${label}</h2>${body}</div></section>`;
 }

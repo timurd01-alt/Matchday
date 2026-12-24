@@ -154,9 +154,16 @@ def build(now=None):
         row = ap.get(sport, {}).get(name)
         return row.get("rank") if row else None
 
+    rated = {sport: {r.get("team_name") or r.get("name"): r for r in (table or {}).get("rankings") or []}
+             for sport, table in (picks_doc.get("rankings") or {}).items()}
+
     def record_of(sport, name):
-        row = ap.get(sport, {}).get(name)
-        return row.get("record") if row else None
+        # Every rated team has a record in the rankings; the polls list only 25
+        # teams, which left Providence without one (owner, 2026-12-23).
+        row = rated.get(sport, {}).get(name) or {}
+        if row.get("wins") is not None and row.get("losses") is not None:
+            return f"{int(row['wins'])}-{int(row['losses'])}"
+        return row.get("record") or (ap.get(sport, {}).get(name) or {}).get("record")
 
     def parse(ts):
         try:
@@ -174,16 +181,15 @@ def build(now=None):
         gotw_id = game.get("event_id")
         feed["game_of_the_week"] = {
             "sport": sport, "kickoff": game.get("kickoff"),
-            "home": _team(h.get("team"), tables, record=h.get("record")) | {"power_rank": h.get("rank")},
-            "away": _team(a.get("team"), tables, record=a.get("record")) | {"power_rank": a.get("rank")},
+            "home": _team(h.get("team"), tables, record=h.get("record") or record_of(sport, h.get("team"))) | {"power_rank": h.get("rank")},
+            "away": _team(a.get("team"), tables, record=a.get("record") or record_of(sport, a.get("team"))) | {"power_rank": a.get("rank")},
             "pick": team_identity(game.get("model_pick"), tables)[0],
             "model_pct": game.get("model_pct"), "market_pct": game.get("market_pct"),
         }
 
     # featured: closer games first, then ranked teams, then the better pair by
     # Matchday's own ranking, then the sooner one
-    power = {sport: {r.get("team_name") or r.get("name"): r.get("rank") for r in (table or {}).get("rankings") or []}
-             for sport, table in (picks_doc.get("rankings") or {}).items()}
+    power = {sport: {name: r.get("rank") for name, r in rows.items()} for sport, rows in rated.items()}
     pool = []
     for p in picks_doc.get("picks") or []:
         k = parse(p.get("kickoff"))
@@ -192,6 +198,9 @@ def build(now=None):
         if p.get("model_pct") is None or p.get("event_id") == gotw_id:
             continue
         sport = p.get("sport")
+        # The picture shows both records, so a game missing one is not featured.
+        if rated.get(sport) and not (record_of(sport, p.get("home")) and record_of(sport, p.get("away"))):
+            continue
         hr, ar = rank_of(sport, p.get("home")), rank_of(sport, p.get("away"))
         ranked = [r for r in (hr, ar) if r]
         lopsided = p["model_pct"] > LOPSIDED_PCT and len(ranked) < 2

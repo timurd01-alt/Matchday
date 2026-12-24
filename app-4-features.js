@@ -517,7 +517,8 @@ function _cfpOddsBlock(nodes,official){
   return `<section class="cfpOdds" data-official="${official?1:0}" aria-labelledby="cfp-odds-title"><div class="cfpOddsHead"><h3 id="cfp-odds-title">Title odds</h3></div><div class="cfpOddsGrid">${cards}</div><details class="scMethod cfpOddsMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div><p>Each game is decided by the gap between the two teams' Matchday power ratings${asOf?' (as of '+esc(asOf)+')':''}. It is the same rule as the model's game forecasts: a rating gap becomes a projected margin, and real margins land about 17 points either side of it, so a team rated 7 points better wins about 64% of the time on a neutral field.</p><p>First-round games are on the higher seed's campus, worth about 3 points to the host. Quarterfinals, semifinals and the title game are at neutral sites.</p><p>The odds are worked out exactly over every path through the bracket above, not sampled, so they only move when the ratings or the field do. A finished game counts as settled. Big percentage is the title; QF, Semi and Final are the chance to reach that round.</p>${official?'':'<p>Until the committee announces the field, it is a projection, and conference championship games can still change it.</p>'}</div></details></section>`;
 }
 // Matchup: any two rated teams, at either's home or on a neutral field, by
-// MATCHUP_RULES. Sits at the top of the Rankings tab. Reads only the
+// MATCHUP_RULES. The first card of Compare in Research (app-compare.js adds
+// the rest); it sat on Rankings until 1227E. Reads only the
 // published power rating, so it can never disagree with the table below it.
 const _matchupState={};
 function _matchupTable(){
@@ -541,10 +542,18 @@ function matchupBlockHTML(){
   const pct=p=>p>=.995?'>99':p<.005?'<1':String(Math.round(p*100));
   const alpha=t.rows.slice().sort((x,y)=>short(x.name).localeCompare(short(y.name)));
   const select=(which,sel)=>`<select data-mu="${which}" aria-label="${which==='a'?'First':'Second'} team" onchange="_matchupChange(this)">${alpha.map(r=>`<option value="${esc(r.name)}"${r.name===sel.name?' selected':''}>${esc(short(r.name))} (#${r.rank})</option>`).join('')}</select>`;
-  const side=(r,p,cls)=>`<div class="matchupSide ${cls}" style="--c:${teamRowColour(r.name)}">${teamMark(r.name)}${select(cls==='isA'?'a':'b',r)}<strong class="matchupPct" aria-label="${esc(short(r.name))} ${esc(pct(p))} percent to win">${esc(pct(p))}<small>%</small></strong><span class="matchupMeta">Rating ${Number(r.rating).toFixed(1)} · #${r.rank}</span></div>`;
-  const siteBtn=(v,label)=>`<button type="button" data-mu-site="${v}" aria-pressed="${site===v}" onclick="_matchupSite(${v})">${esc(label)}</button>`;
-  const fav=Math.abs(margin)<0.05?'Even':`${esc(short(margin>0?a.name:b.name))} by ${Math.abs(margin).toFixed(1)}`;
-  return `<section class="matchup" aria-labelledby="matchup-title"><div class="matchupHead"><div class="seclbl" id="matchup-title">Matchup</div>${typeof rsShareBtn==='function'?rsShareBtn('matchup'):''}</div><div class="matchupCard">${side(a,pa,'isA')}<div class="matchupMid"><div class="matchupSite" role="group" aria-label="Where the game is played">${siteBtn(1,'At '+short(a.name))}${siteBtn(0,'Neutral')}${siteBtn(-1,'At '+short(b.name))}</div><div class="matchupLine"><span>Projected margin</span><b>${fav}</b></div><div class="matchupBar" aria-hidden="true"><i style="width:${(pa*100).toFixed(1)}%"></i></div></div>${side(b,1-pa,'isB')}</div><details class="scMethod matchupMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div><p>The power rating says how good each team is now, not what it has earned, so a team can rate above one with a better record. Select a team for the games behind its move.</p><p>${t.key==='ncaaf'?`The matchup uses the same rule as the model's game forecasts. The rating gap becomes a projected margin at 0.85 points per rating point, and home field adds about 3 points. Real margins land about 17 points either side of the projection.`:`The matchup uses the same rule as Bracketology. The rating gap is the projected margin, and home court adds 3.2 points. Real margins land about 11 points either side of the projection.`}</p><p>It uses the power rating only, so injuries, rest and travel are not in it. The game forecasts on the Games tab can add those, so a game there can read differently. <a class="tpPageLink" href="/${t.key==='ncaaf'?'college-football':'college-basketball'}/data/">Every rating as CSV <span aria-hidden="true">→</span></a></p></div></details></section>`;
+  const letters=n=>typeof teamLetters==='function'?teamLetters(n):n;
+  const side=(r,cls)=>`<div class="cmpSide ${cls}" style="--c:${teamRowColour(r.name)}"><strong aria-hidden="true">${esc(letters(r.name))}</strong>${select(cls==='isA'?'a':'b',r)}</div>`;
+  const siteBtn=(v,label)=>`<button type="button" data-mu-site="${v}" aria-pressed="${site===v}" onclick="_matchupSite(${v})">${label}</button>`;
+  // Phones show the school's letters: "At Florida International" has no room.
+  const at=n=>`At <span class="cmpLong">${esc(short(n))}</span><span class="cmpAbbr" aria-hidden="true">${esc(letters(n))}</span>`,bar=n=>typeof compareBarColour==='function'?compareBarColour(n):teamRowColour(n);
+  const fav=Math.abs(margin)<0.05?'Even':`${esc(short(margin>0?a.name:b.name))} by ${Math.abs(margin).toFixed(1)}`,first=pa>=.5;
+  const more=(part)=>typeof compareMoreHTML==='function'?compareMoreHTML(part,t,a,b):'';
+  return `<section class="matchup" aria-labelledby="matchup-title"><div class="matchupHead"><div class="seclbl" id="matchup-title">Compare two teams</div>${typeof rsShareBtn==='function'?rsShareBtn('matchup'):''}</div>`
+    +`<div class="cmpCard"><div class="cmpTop">${side(a,'isA')}<div class="cmpMid"><span>${esc(short(first?a.name:b.name))} to win</span><strong>${esc(pct(first?pa:1-pa))}<small>%</small></strong><b>${fav}</b></div>${side(b,'isB')}</div>`
+    +`<div class="cmpSplit" aria-hidden="true"><i style="--c:${bar(a.name)};width:${(pa*100).toFixed(1)}%"></i><i style="--c:${bar(b.name)}"></i></div>`
+    +`<div class="cmpSite" role="group" aria-label="Where the game is played">${siteBtn(1,at(a.name))}${siteBtn(0,'Neutral')}${siteBtn(-1,at(b.name))}</div>${more('table')}</div>${more('rest')}`
+    +`<details class="scMethod matchupMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div><p>The power rating says how good each team is now, not what it has earned, so a team can rate above one with a better record. Select a team for the games behind its move.</p><p>${t.key==='ncaaf'?`The matchup uses the same rule as the model's game forecasts. The rating gap becomes a projected margin at 0.85 points per rating point, and home field adds about 3 points. Real margins land about 17 points either side of the projection.`:`The matchup uses the same rule as Bracketology. The rating gap is the projected margin, and home court adds 3.2 points. Real margins land about 11 points either side of the projection.`}</p><p>It uses the power rating only, so injuries, rest and travel are not in it. The game forecasts on the Games tab can add those, so a game there can read differently. <a class="tpPageLink" href="/${t.key==='ncaaf'?'college-football':'college-basketball'}/data/">Every rating as CSV <span aria-hidden="true">→</span></a></p></div></details></section>`;
 }
 // Share card (research-share.js 'matchup'): the pairing on screen, drawn by
 // the game-forecast painter.
@@ -562,10 +571,10 @@ function matchupShareSpec(){
 function _matchupRender(focus){
   homeRepaint('jtCompare',homeCompareTile());
   if(VIEW==='home'&&focus)document.querySelector('#view-home '+focus)?.focus({preventScroll:true});
-  const old=document.querySelector('#view-groups .matchup');if(!old)return;
+  const old=document.querySelector('#view-news .matchup');if(!old)return;
   const open=old.querySelector('details')?.open;
   old.outerHTML=matchupBlockHTML();
-  const now=document.querySelector('#view-groups .matchup');
+  const now=document.querySelector('#view-news .matchup');
   if(now&&open)now.querySelector('details').open=true;
   if(now&&focus&&VIEW!=='home')now.querySelector(focus)?.focus();
 }

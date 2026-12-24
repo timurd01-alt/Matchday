@@ -1317,42 +1317,34 @@ function spotName(t){return `${t.rank?`<span class="spotRank">#${esc(t.rank)}</s
 // A neutral-site game has no host, so it reads "vs".
 function spotAt(g){return g.neutral===true?'vs':'at'}
 function spotPct(v){return v==null?'—':`${Number(v).toFixed(1)}%`}
-// The game slides' poster (owner picked "Lightning", 2026-12-22, then its calm
-// version the same day: no glow, dots or outlines, off-white letters). Both teams'
-// colours split by a bolt, their letters across it, and a tag with the model's
-// chance above its pick. One is on the page at a time, so the ids are fixed.
-function spotClashHTML(l,r,at,pick,pct){
+// The game slides' picture (owner's pick, 2026-12-23): the real court or field
+// from above, each team's end in its colour. The model's chance stays in the
+// sentence beside it: on the picture nobody could tell whose it was.
+function spotCourtHTML(l,r,at,sport,label){
+  // Black and near-black schools get a slate, or their end vanishes into the page.
+  const base=t=>{const c=(teamColors(t.name||t.short)||{bg:'#2f3b4c'}).bg,v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return Math.max(...v)<48?'#44505f':c};
+  const word=t=>teamLetters(t.name||t.short),wide=w=>[...w].reduce((n,ch)=>n+(ch==='I'?.27:/[MW]/.test(ch)?.68:.47),0);
+  // One size for both, so neither team looks bigger than the other.
+  const size=Math.round(Math.min(118,215/Math.max(wide(word(l)),wide(word(r)))));
   const side=(t,right)=>{
-    const c=teamColors(t.name||t.short)||{bg:'#2f3b4c',fg:'#ffffff'},letters=teamLetters(t.name||t.short);
-    // Fits the letters to their half: I is narrow, M and W are wide.
-    const em=[...letters].reduce((n,ch)=>n+(ch==='I'?.27:/[MW]/.test(ch)?.68:.47),0),size=Math.min(262,Math.round(285/em));
-    const x=right?692:46,anchor=right?'end':'start',y=Math.round(128+size*.36),d=right?1:-1;
-    // Inline and important: the reduced-motion rule clears every other transform.
-    const word=(dx,attrs,fill='')=>`<text x="${x+dx}" y="${y}" text-anchor="${anchor}" font-size="${size}" style="transform:skewX(-9deg)!important${fill}" ${attrs}>${esc(letters)}</text>`;
-    const name=`${t.rank?`#${t.rank} `:''}${t.short}`,nx=right?666:24,room=right?320:256;
-    // A long name takes two lines instead of running into the bolt.
-    const one=Math.min(34,Math.floor(room/(name.length*.46))),words=name.split(' ');
-    let lines=[name],fit=one;
-    if(one<27&&words.length>1){
-      let best=1,least=1e9;for(let k=1;k<words.length;k++){const m=Math.max(words.slice(0,k).join(' ').length,words.slice(k).join(' ').length);if(m<least){least=m;best=k}}
-      lines=[words.slice(0,best).join(' '),words.slice(best).join(' ')];fit=Math.min(30,Math.floor(room/(least*.46)));
-    }
-    const sub=[t.record,t.power_rank?`Power #${t.power_rank}`:''].filter(Boolean).join(' · ');
-    return {c,art:word(5,'class="spotShade"')+word(0,'',`;fill:color-mix(in srgb,${c.fg} 82%,#10161f)`),
-      two:lines.length>1,name:`${lines.map((line,k)=>`<text x="${nx}" y="${334-(lines.length-1-k)*29}" text-anchor="${anchor}" font-size="${fit}" fill="#fff">${esc(line)}</text>`).join('')}${sub?`<text class="spotClashSub" x="${nx}" y="360" text-anchor="${anchor}">${esc(sub)}</text>`:''}`};
+    const school=homeShort(t.name||t.short),full=String(t.short||''),nick=full.startsWith(school+' ')?full.slice(school.length+1):'',name=`${t.rank?`#${t.rank} `:''}${school}`;
+    const x=right?662:28,a=right?'end':'start',fit=(max,room)=>Math.min(max,Math.floor(room/(name.length*.45)));
+    return `<text x="${right?535:155}" y="${190+Math.round(size*.36)}" text-anchor="middle" font-size="${size}" fill="#f4f6f8">${esc(word(t))}</text>`
+      +`<text class="spotCourtName" style="--d:${fit(28,300)}px;--m:${fit(40,305)}px" x="${x}" y="326" text-anchor="${a}" fill="#fff">${esc(name)}</text>`
+      +`<text class="spotCourtSub" x="${x}" y="354" text-anchor="${a}">${nick?`<tspan class="spotCourtNick">${esc(nick)}${t.record?' · ':''}</tspan>`:''}${esc(t.record||'')}</text>`;
   };
-  const a=side(l,false),b=side(r,true),onRight=pick===r.short,bolt='M412 -10L334 158L388 172L292 390';
-  const grad=(id,c,x1,x2)=>`<linearGradient id="${id}" x1="${x1}" y1="0" x2="${x2}" y2="1"><stop style="stop-color:color-mix(in srgb,${c} 64%,#10161f)"/><stop offset="1" style="stop-color:color-mix(in srgb,${c} 42%,#05070b)"/></linearGradient>`;
-  const tag=pct==null?'':`<g style="transform:translate(${onRight?538:24}px,${(onRight?b:a).two?228:250}px)!important"><path d="M10 0H128L118 44H0Z" fill="var(--signal)"/><text x="64" y="34" text-anchor="middle" font-size="34" fill="#0b0f06">${spotPct(pct)}</text></g>`;
-  const label=`${l.short} ${at} ${r.short}${pct==null?'':`. The model gives ${pick} a ${spotPct(pct)} chance`}`;
-  return `<div class="spotPanel spotClash"><svg viewBox="0 0 690 380" role="img" aria-label="${esc(label)}"><defs>
-      ${grad('spotLeft',a.c.bg,0,1)}${grad('spotRight',b.c.bg,1,0)}
-      <linearGradient id="spotFoot" x2="0" y2="1"><stop offset=".5" stop-color="#05070b" stop-opacity="0"/><stop offset="1" stop-color="#05070b" stop-opacity=".88"/></linearGradient>
-      <clipPath id="spotClipL"><path d="M0 0H407L334 158L388 172L296 380H0Z"/></clipPath><clipPath id="spotClipR"><path d="M690 0H407L334 158L388 172L296 380H690Z"/></clipPath></defs>
-    <g clip-path="url(#spotClipL)"><rect width="690" height="380" fill="url(#spotLeft)"/>${a.art}</g>
-    <g clip-path="url(#spotClipR)"><rect width="690" height="380" fill="url(#spotRight)"/>${b.art}</g>
-    <rect width="690" height="380" fill="url(#spotFoot)"/><path d="${bolt}" fill="none" stroke="#0c1118" stroke-width="7"/>
-    ${a.name}${b.name}${tag}</svg></div>`;
+  const end=(id,c)=>`<linearGradient id="${id}" x2="0" y2="1"><stop style="stop-color:color-mix(in srgb,${c} 74%,#10161f)"/><stop offset="1" style="stop-color:color-mix(in srgb,${c} 46%,#05070b)"/></linearGradient>`;
+  const ticks=[0,128,243,371].map(y=>Array.from({length:51},(_,k)=>`M${(46+k*11.96).toFixed(1)} ${y}v9`).join('')).join('');
+  const lines=sport==='ncaam'
+    ?'<rect x="12" y="12" width="666" height="356" rx="4"/><path d="M345 12V368M12 128H128V252H12M678 128H562V252H678M128 146a44 44 0 0 1 0 88M562 146a44 44 0 0 0 0 88M12 36H60C230 80 230 300 60 344H12M678 36H630C460 80 460 300 630 344H678"/><circle cx="345" cy="190" r="62"/>'
+    :`<path d="${Array.from({length:11},(_,k)=>`M${(46+k*59.8).toFixed(1)} 0V380`).join('')}${ticks}"/>`;
+  return `<div class="spotPanel spotCourt"><svg viewBox="0 0 690 380" role="img" aria-label="${esc(label)}"><defs>${end('spotLeft',base(l))}${end('spotRight',base(r))}
+      <linearGradient id="spotFoot" x2="0" y2="1"><stop offset=".5" stop-color="#05070b" stop-opacity="0"/><stop offset="1" stop-color="#05070b" stop-opacity=".86"/></linearGradient></defs>
+    <rect width="345" height="380" fill="url(#spotLeft)"/><rect x="345" width="345" height="380" fill="url(#spotRight)"/>
+    ${sport==='ncaam'?'':'<path d="M0 0H46V380H0ZM644 0H690V380H644Z" fill="#000" fill-opacity=".28"/>'}<g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3">${lines}</g>
+    <rect width="690" height="380" fill="url(#spotFoot)"/>
+    <circle cx="345" cy="190" r="46" fill="#0a0e14" stroke="#aeb6c0" stroke-width="3"/><text x="345" y="204" text-anchor="middle" font-size="38" fill="#f4f6f8">${esc(at)}</text>
+    ${side(l,false)}${side(r,true)}</svg></div>`;
 }
 function spotGameSlide(g,kicker){
   const pickHome=g.pick===g.home.short,first=pickHome?g.home:g.away,second=pickHome?g.away:g.home;
@@ -1364,7 +1356,7 @@ function spotGameSlide(g,kicker){
   return {sport:g.sport,view:'matches',
     kicker:`${sport} · ${kicker} · ${spotWhen(g.kickoff)}`,title,lead,
     actions:[['Open the game','matches'],['Make your pick','pick']],game:g,
-    panel:g.market_pct!=null?spotClashHTML(first,second,'vs',g.pick,g.model_pct):spotClashHTML(g.away,g.home,spotAt(g),g.pick,g.model_pct)};
+    panel:g.market_pct!=null?spotCourtHTML(first,second,'vs',g.sport,`${first.short} vs ${second.short}`):spotCourtHTML(g.away,g.home,spotAt(g),g.sport,`${g.away.short} ${spotAt(g)} ${g.home.short}`)};
 }
 function spotlightSlides(f){
   const out=[];if(!f)return out;
@@ -2153,7 +2145,7 @@ function homeYourTeamHTML(){
         const where=p.neutral?'Neutral site':homeSame(p.home,y.name)?'Home':'Away';
         const inner=`<span class="ysTop"><em>${esc([...new Set([first.label,kickIn(p.kickoff)].map(x=>String(x||'').toLowerCase()))].filter(Boolean).join(' · '))}</em><small>${where}</small><strong>${chance} <small>to win</small></strong></span>`
           +half(y.name,own,false,`<strong class="ysChance">${chance}<small>to win</small></strong>`)
-          +half(opp?.name||'',orank!=null?`Power #${orank}`:'',true);
+          +half(opp?.name||'',[homeRankingTable()?.rankings.find(r=>homeSame(r.name,opp?.name||''))?.record,orank!=null?`Power #${orank}`:''].filter(Boolean).map(esc).join(' · '),true);
         board=match?`<button type="button" class="ysBoard" onclick="openMatchModal('${esc(String(match.id))}')">${inner}</button>`:`<div class="ysBoard">${inner}</div>`;
       }else board=`<div class="ysBoard ysIdle"><span class="ysTop"><em>No game in the next 7 days</em></span>${half(y.name,own,false)}</div>`;
       const mv=P.m?`<span class="${P.m>0?'up':'down'}">${P.m>0?'▲':'▼'}${Math.abs(P.m)}</span> this week`:'unchanged this week';

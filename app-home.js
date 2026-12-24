@@ -65,9 +65,11 @@ function homeRiserTile(){
     `<div class="jtRiser">${homeMark(top.name)}<span><b>${esc(homeShort(top.name))}</b><small>Preseason ${path(top)}</small></span>${gain(top)}</div>${rest.length?`<ul class="jtMore">${rest.map(r=>`<li>${homeMark(r.name)}<b>${esc(homeShort(r.name))}</b><small>${path(r)}</small>${gain(r)}</li>`).join('')}</ul>`:''}`)
     .replace('class="jt jtRise"',`class="jt jtRise" style="--c:${teamRowColour(top.name)}"`);
 }
-function homeOpenRisers(){RS_TOPIC='week';if(VIEW_STAMPS.news)expireViews('news');navGo('news')}
+function homeOpenTopic(topic){RS_TOPIC=topic;if(VIEW_STAMPS.news)expireViews('news');navGo('news')}
+function homeOpenRisers(){homeOpenTopic('week')}
+function homeOpenCompare(){homeOpenTopic('compare')}
 
-// ---- Compare any two teams: the Matchup tool from Rankings, same state and rule.
+// ---- Compare any two teams: Compare in Research, same state and rule.
 function homeCompareTile(){
   const t=_matchupTable();if(!t)return '';
   const byName=new Map(t.rows.map(r=>[r.name,r])),ranked=t.rows.slice().sort((a,b)=>a.rank-b.rank),st=_matchupState[t.key]||{};
@@ -77,7 +79,7 @@ function homeCompareTile(){
   const pct=p=>p>=.995?'>99':p<.005?'<1':String(Math.round(p*100)),alpha=t.rows.slice().sort((x,y)=>homeShort(x.name).localeCompare(homeShort(y.name)));
   const row=(r,p,k)=>`<div style="--c:${teamRowColour(r.name)}"><strong aria-hidden="true">${esc(teamLetters(r.name))}</strong><select data-mu="${k}" aria-label="${k==='a'?'First':'Second'} team" onchange="_matchupChange(this)">${alpha.map(x=>`<option value="${esc(x.name)}"${x.name===r.name?' selected':''}>${esc(homeShort(x.name))} (#${x.rank})</option>`).join('')}</select><em>${esc(pct(p))}<small>%</small></em></div>`;
   const at=(v,label)=>`<button type="button" data-mu-site="${v}" aria-pressed="${site===v}" onclick="_matchupSite(${v})">${esc(label)}</button>`;
-  return homeTile('jtCompare','Compare any two teams',"navGo('groups')",
+  return homeTile('jtCompare','Compare any two teams','homeOpenCompare()',
     `<div class="jtTeams">${row(a,pa,'a')}${row(b,1-pa,'b')}</div><div class="jtSite" role="group" aria-label="Where the game is played">${at(1,'At '+teamLetters(a.name))}${at(0,'Neutral')}${at(-1,'At '+teamLetters(b.name))}</div><p class="jtMargin">Projected margin <b>${Math.abs(margin)<.05?'Even':`${esc(homeShort(margin>0?a.name:b.name))} by ${Math.abs(margin).toFixed(1)}`}</b></p>`);
 }
 

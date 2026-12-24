@@ -2872,40 +2872,11 @@ body{font-variant-numeric:tabular-nums}
 .cfpOutTeam>div{min-width:0}.cfpOutTeam b{display:block;font-size:var(--fs-sm);font-weight:var(--fw-semibold);overflow-wrap:normal}
 .cfpOutTeam span:not(.teamMark):not(.teamMonogramText){display:block;margin-top:4px;font-size:var(--fs-xs);color:var(--muted)}
 @media(max-width:699px){.cfpOutGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cfpOutTeam{padding:10px;gap:8px}.cfpOut{margin-top:16px}}
-/* Matchup (Rankings): two teams either side of where and by how much.
-   One row on wide screens; on phones the two sides share a row and the
-   venue and margin sit under them. */
-.matchup{margin:4px 0 18px}
-.matchupCard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"a b" "mid mid";align-items:center;gap:14px 22px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
-.matchupSide{grid-area:a;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 10px;min-width:0}
-.matchupSide.isB{grid-area:b}
-.matchupSide .teamMark{width:32px;height:32px;overflow:hidden;display:grid;place-items:center;background:#e4eae5;border:0;border-radius:5px}
-.matchupSide .teamMark img{width:28px;height:28px;object-fit:contain}.matchupSide .teamMark .teamMonogramText{color:#101820}
-.matchupSide select{min-width:0;width:100%;min-height:36px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);border-radius:8px;padding:4px 8px;font-family:var(--sans);font-size:var(--fs-md);font-weight:var(--fw-semibold)}
-.matchupPct{grid-column:1/-1;font-family:var(--display);font-size:var(--fs-5xl);font-weight:var(--fw-bold);line-height:1;color:var(--win)}
-.matchupPct small{font-size:var(--fs-xl);margin-left:1px}
-.matchupMeta{grid-column:1/-1;margin-top:-4px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
-.matchupSide.isB .matchupPct,.matchupSide.isB .matchupMeta{text-align:right}
-.matchupMid{grid-area:mid;display:grid;gap:10px;min-width:0}
-.matchupSite{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line2);border-radius:8px;overflow:hidden}
-.matchupSite button{min-height:36px;padding:4px 6px;border:0;border-left:1px solid var(--line2);background:transparent;color:var(--muted);font:var(--fw-bold) var(--fs-xs)/1.2 var(--mono);cursor:pointer;overflow-wrap:anywhere}
-.matchupSite button:first-child{border-left:0}
-.matchupSite button[aria-pressed="true"]{background:var(--signal);color:var(--bg)}
-.matchupSite button:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
-.matchupLine{display:flex;align-items:baseline;justify-content:center;gap:10px}
-.matchupLine span{font-family:var(--mono);font-size:var(--fs-2xs);font-weight:var(--fw-bold);color:var(--faint);text-transform:uppercase;letter-spacing:.08em}
-.matchupLine b{font-family:var(--display);font-size:var(--fs-2xl);font-weight:var(--fw-bold)}
-.matchupBar{height:6px;border-radius:999px;background:var(--line2);overflow:hidden}
-.matchupBar i{display:block;height:100%;background:var(--win)}
-.matchupMethod{margin:10px 0 0}
+/* Compare (Research, app-compare.js) */
+.matchup{margin:0 0 18px}
+.matchupMethod{margin:16px 0 0}
 /* Sized to its text, link on the last line: no empty right half or spare row. */
 .matchupMethod .tpPageLink{min-height:32px;margin:0 0 0 10px;vertical-align:middle}
-@media(max-width:760px){
-  .matchupCard{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"a b" "mid mid";padding:14px;gap:12px 14px}
-  .matchupPct{font-size:var(--fs-4xl)}
-  .matchupSide{grid-template-columns:minmax(0,1fr)}.matchupSide .teamMark{display:none}
-  .matchupSide select{font-size:var(--fs-sm);padding:4px 6px}
-}
 
 /* Title odds: one card per team in the field, ordered by title chance.
    12 cards in 4, 3 or 2 columns, so every row is full. */
@@ -4400,16 +4371,16 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   #view-home .spotPanel{padding:18px 18px}
   #view-home .spotHero,#view-home .spotSlide{min-height:460px}
 }
-/* Game slides: a poster in both teams' colours (owner, 2026-12-22). Small
-   screens shrink the drawing, so its small line grows to stay readable. */
-#view-home .spotPanel.spotClash{max-width:690px;padding:0;gap:0;display:block;overflow:hidden;border:0;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
-.spotClash svg{display:block;width:100%;height:auto}
-.spotClash text{font-family:var(--display);font-weight:800;text-transform:uppercase}
-.spotClash .spotShade{fill:#05070b;fill-opacity:.45}
-.spotClash .spotClashSub{font-family:var(--mono);font-weight:600;font-size:15px;text-transform:none;fill:#fff;fill-opacity:.86}
-@media(max-width:1300px){.spotClash .spotClashSub{font-size:18px}}
-@media(max-width:700px){#view-home .spotFeatGrid{grid-template-columns:1fr}#view-home .spotSplit{height:84px}.spotClash .spotClashSub{font-size:25px;transform:translateY(5px)}}
-@media(min-width:701px) and (max-width:960px){#view-home .spotPanel.spotClash{max-width:none}}
+/* Game slides: the court or field in both teams' colours (1227E). Small screens
+   shrink the drawing, so its names grow to stay readable. */
+#view-home .spotPanel.spotCourt{max-width:690px;padding:0;gap:0;display:block;overflow:hidden;border:0;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.spotCourt svg{display:block;width:100%;height:auto}
+.spotCourt text{font-family:var(--display);font-weight:800;text-transform:uppercase}
+.spotCourt .spotCourtName{font-size:var(--d);text-transform:none}
+.spotCourt .spotCourtSub{font-family:var(--sans);font-weight:600;font-size:16px;text-transform:none;fill:#e3e8ee}
+@media(max-width:1300px){.spotCourt .spotCourtSub{font-size:18px}}
+@media(max-width:700px){#view-home .spotFeatGrid{grid-template-columns:1fr}#view-home .spotSplit{height:84px}.spotCourt .spotCourtName{font-size:var(--m)}.spotCourt .spotCourtSub{font-size:27px}.spotCourtNick{display:none}}
+@media(min-width:701px) and (max-width:960px){#view-home .spotPanel.spotCourt{max-width:none}}
 @media(min-width:701px) and (max-width:960px){
   #view-home .spotSlide{grid-template-columns:1fr;padding:32px 0 90px}
   #view-home .spotTitle{font-size:var(--fs-6xl)}
@@ -5013,12 +4984,12 @@ nav.srOnly:focus-within a{color:var(--text)}
 /* Labels over a number. */
 .view :is(.scHeroCard>.rsKicker,.tpStat .tpStatLbl){color:var(--signal);font:var(--fw-bold) var(--fs-md)/1.25 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 /* Filters. */
-.view:is(#view-score,#view-news,#view-teams) .rsFilterChip,.view :is(.chip,.lbTab,.rsFilterChip,.rsQuadTab,.matchupSite button,.rsShareBtn){border-radius:999px}
+.view:is(#view-score,#view-news,#view-teams) .rsFilterChip,.view :is(.chip,.lbTab,.rsFilterChip,.rsQuadTab,.rsShareBtn){border-radius:999px}
 .view:is(#view-score,#view-news,#view-teams) .rsFilterChip,.view .rsFilterChip{min-height:28px;padding:0 12px;font-family:var(--mono);font-weight:var(--fw-bold);letter-spacing:0}
-.view :is(.rsFilterChip,.rsQuadTab,.matchupSite button)[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--bg)}
+.view :is(.rsFilterChip,.rsQuadTab)[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--bg)}
 .view .rsQuadTab[aria-pressed="true"] b{color:inherit}
 .view .rsQuadTab{padding-inline:14px}
-.view .matchupSite{border-radius:999px;padding:3px;gap:2px}.view .matchupSite button{border:0;min-height:30px}
+
 /* Search boxes and menus. */
 .view :is(select,input[type=search],input[type=text]):not([class^=lg]){min-height:38px;border-radius:var(--r2)}
 /* Smaller boxes, and boxes inside a box. */
@@ -5348,54 +5319,6 @@ nav.srOnly:focus-within a{color:var(--text)}
 #view-matches .gameSplit .pick .pmargin{font-size:12px;color:#aab6c5}
 #view-matches .boardHorizon{margin:12px 0 0;padding-bottom:5px}
 #view-matches .boardHorizon i{font-size:12px;color:#aab6c5}
-/* Matchup box: one slanted half per team in its own
-   colour, with big letters (owner, 2026-12-22). */
-#view-groups .matchupCard{gap:0;padding:0;overflow:hidden;border-radius:14px}
-#view-groups .matchupSide{position:relative;isolation:isolate;grid-template-columns:1fr auto;gap:10px 8px;padding:20px 34px 20px 22px}
-#view-groups .matchupSide.isB{grid-template-columns:auto 1fr;padding:20px 22px 20px 34px}
-#view-groups .matchupSide::before{content:"";position:absolute;z-index:-1;inset:0 -10px 0 0;background:var(--c);clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%)}
-#view-groups .matchupSide.isB::before{inset:0 0 0 -10px;clip-path:polygon(24px 0,100% 0,100% 100%,0 100%)}
-#view-groups .matchupSide .teamMark.teamMark{grid-area:1/1;display:block;justify-self:start;container-type:normal;width:auto;height:auto;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}
-#view-groups .matchupSide.isB .teamMark.teamMark{grid-area:1/2;justify-self:end}
-#view-groups .matchupSide .teamMark.teamMark .teamMonogramText{font:var(--fw-heavy) clamp(34px,9vw,72px)/1 var(--display);color:#fff!important}
-#view-groups .matchupPct{grid-area:1/2;align-self:center;color:#fff;font:var(--fw-heavy) clamp(28px,6.4vw,52px)/1 var(--display)}
-#view-groups .matchupSide.isB .matchupPct{grid-area:1/1}
-#view-groups .matchupPct small{font-size:.55em}
-#view-groups .matchupSide select{grid-area:2/1/3/3;background-color:rgba(12,17,24,.75);border-color:rgba(255,255,255,.25)}
-#view-groups .matchupMeta{grid-area:3/1/4/3;margin:0;color:rgba(255,255,255,.88)}
-#view-groups .matchupMid{padding:16px 22px 18px}
-#view-groups .matchupBar{display:none}
-#view-groups .matchupLine b{font-size:28px}
-/* With room to spare, the court switch and the margin share one line. */
-@media(min-width:900px){
-  #view-groups .matchupMid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:22px}
-}
-@media(max-width:560px){
-  #view-groups .matchupSide{padding:14px 20px 14px 12px}
-  #view-groups .matchupSide.isB{padding:14px 12px 14px 20px}
-  #view-groups .matchupMid{padding:12px}
-}
-/* Smaller (owner, 2026-12-22: "way too big"): letters, picker and chance on one
-   line per team, the venue and margin on one line below. */
-#view-groups .matchupSide .teamMark.teamMark .teamMonogramText{font-size:28px}
-#view-groups .matchupPct{font-size:28px}
-#view-groups .matchupLine b{font-size:20px}
-#view-groups .matchupSide{gap:6px 8px;padding:10px 20px 10px 12px}
-#view-groups .matchupSide.isB{padding:10px 12px 10px 20px}
-#view-groups .matchupMid{padding:8px 12px}
-@media(min-width:760px){
-  #view-groups .matchupSide{grid-template-columns:86px minmax(0,1fr) auto;gap:2px 14px;padding:10px 32px 10px 14px}
-  #view-groups .matchupSide.isB{grid-template-columns:auto minmax(0,1fr) 86px;padding:10px 14px 10px 32px}
-  #view-groups .matchupSide .teamMark.teamMark{grid-area:1/1/3/2;align-self:center}
-  #view-groups .matchupSide.isB .teamMark.teamMark{grid-area:1/3/3/4}
-  #view-groups .matchupSide .teamMark.teamMark .teamMonogramText{font-size:38px}
-  #view-groups .matchupPct{grid-area:1/3/3/4;font-size:34px}
-  #view-groups .matchupSide.isB .matchupPct{grid-area:1/1/3/2}
-  #view-groups .matchupSide select{grid-area:1/2;min-height:32px;padding:2px 8px;max-width:320px}
-  #view-groups .matchupMeta{grid-area:2/2}
-  #view-groups .matchupSide.isB :is(select,.matchupMeta){justify-self:end}
-  #view-groups .matchupMid{padding:7px 14px}
-}
 /* Power ratings in a mid-size window: every column fits, so the record is
    never pushed off the edge and "12-1" stays on one line. */
 @media(min-width:641px) and (max-width:999px){
@@ -5840,3 +5763,61 @@ nav.srOnly:focus-within a{color:var(--text)}
 /* One market game per line; a long name wraps rather than losing its end. */
 @container (min-width:400px){#view-home .homeSplits{grid-template-columns:minmax(0,1fr)}#view-home .homeSplits>li:nth-child(n+3){display:flex}}
 #view-home .homeSplits>li>small:first-child{white-space:normal;overflow:visible}
+/* ---- Compare in Research (1227E, app-compare.js) ---- */
+.cmpCard,.cmpBox{border:1px solid #263244;border-radius:14px;background:#0c1118;overflow:hidden}
+.cmpTop{display:grid;grid-template-columns:minmax(0,1fr) 240px minmax(0,1fr)}
+.cmpSide{display:flex;align-items:center;gap:26px;min-width:0;padding:24px 28px;background:linear-gradient(90deg,var(--c) 40%,transparent)}
+.cmpSide.isB{flex-direction:row-reverse;background:linear-gradient(270deg,var(--c) 40%,transparent)}
+.cmpSide strong{flex:none;font:800 88px/1 var(--display);color:#fff}
+.cmpSide select{appearance:none;width:0;flex:0 1 260px;min-width:0;height:48px;padding:0 38px 0 16px;border:1px solid #ffffff55;border-radius:10px;background:#05070b88 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center/12px;color:#fff;font:700 18px/1.2 var(--sans);text-overflow:ellipsis;cursor:pointer}
+.cmpSide select option{background:#0c1118;color:#fff}
+.cmpMid{display:grid;align-content:center;justify-items:center;gap:7px;padding:12px 8px;text-align:center}
+.cmpMid strong{font:800 70px/1 var(--display);color:var(--signal)}.cmpMid strong small{font:inherit}
+.cmpMid span,.cmpMid b{font:700 16px/1.2 var(--sans);color:#fff}
+.cmpSplit{display:flex;gap:4px;height:10px}.cmpSplit i{background:var(--c)}.cmpSplit i:last-child{flex:1}
+.cmpSite{display:flex;width:min(520px,calc(100% - 32px));margin:18px auto 4px;padding:5px;border:1px solid #2f3c4d;border-radius:30px;background:#0a0e14}
+.cmpSite button{flex:1 1 0;min-width:0;min-height:40px;padding:4px 8px;border:0;border-radius:24px;background:none;color:#a9b5c3;font:700 14px/1.15 var(--mono);cursor:pointer}
+.cmpSite button:hover{color:#fff}.cmpSite button[aria-pressed="true"]{background:var(--signal);color:#0a0e14}
+.cmpCard :is(select,button):focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.cmpRows{list-style:none;margin:0;padding:8px 28px 12px}
+.cmpRows li{display:grid;grid-template-columns:130px minmax(0,1fr) 190px minmax(0,1fr) 130px;align-items:center;gap:16px;min-height:48px;border-bottom:1px solid #1c2632}
+.cmpRows li:last-child{border:0}
+.cmpRows b{display:flex;align-items:baseline;gap:9px;white-space:nowrap;font:800 26px/1 var(--display);color:#a9b5c3}
+.cmpRows b.r{flex-direction:row-reverse}.cmpRows b.best{color:#fff}
+.cmpRows b small{font:600 14px/1 var(--mono);color:#93a0b0}
+.cmpRows li>span{text-align:center;font:600 15px/1.15 var(--sans);color:#dfe5eb}
+.cmpRows u{display:flex;justify-content:flex-end;height:11px;overflow:hidden;border-radius:6px;background:#1b2430;text-decoration:none}
+.cmpRows u.r{justify-content:flex-start}.cmpRows u i{border-radius:6px;background:var(--c)}
+.matchup h3{margin:0 0 14px;font:800 24px/1 var(--display);color:#fff}
+.matchup .cmpEdgeHead{margin:26px 0 14px;font-size:28px}
+.cmpEdges{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:16px}
+.cmpEdges>div{padding:18px 20px;border:1px solid #263244;border-radius:14px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 66%,#0c1118),#0c1118 90%)}
+.cmpEdges small{font:700 14px/1 var(--sans);color:#e8edf2}
+.cmpEdges strong{display:block;margin:9px 0;font:800 30px/1 var(--display);color:#fff}
+.cmpEdges p{margin:0;font:600 15px/1.25 var(--sans);color:#dfe5eb}
+.cmpTwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.cmpBox{padding:20px 22px}
+.cmpHead{display:flex;justify-content:space-between;gap:12px;font:700 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--signal)}
+.cmpBox .cmpRows{padding:0}.cmpBox .cmpRows li{grid-template-columns:112px minmax(0,1fr) 146px minmax(0,1fr) 112px;gap:10px}
+.cmpPair{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;font:600 16px/1.2 var(--sans);color:#c3ccd7}
+.cmpPair>b{font:800 40px/1 var(--display);color:#fff}
+.cmpPair .homeYourForm{gap:6px;max-width:none}.cmpPair .homeYourForm i{flex:none;width:38px;height:38px;font-size:15px}
+@media(min-width:761px){.cmpAbbr{display:none}}
+@media(max-width:1180px){
+  .cmpTop{grid-template-columns:minmax(0,1fr) 180px minmax(0,1fr)}.cmpSide{gap:16px;padding:20px}.cmpSide strong{font-size:56px}.cmpMid strong{font-size:56px}
+  .cmpTwo:has(.cmpRows){grid-template-columns:minmax(0,1fr)}
+  .cmpPair .homeYourForm i{width:28px;height:32px;font-size:13px}
+}
+@media(max-width:760px){
+  .cmpTop{grid-template-columns:repeat(2,minmax(0,1fr))}.cmpMid{grid-row:2;grid-column:1/-1;padding:14px 8px}
+  .cmpSide,.cmpSide.isB{flex-direction:column;align-items:stretch;gap:10px;padding:16px 14px}.cmpSide.isB strong{text-align:right}
+  .cmpSide strong{font-size:52px}.cmpSide select{flex:none;width:100%;height:44px;padding:0 28px 0 12px;background-position:right 10px center;font-size:15px}
+  .cmpLong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .cmpRows,.cmpBox .cmpRows{padding:4px 16px 8px}.cmpBox{padding:16px}.cmpBox .cmpRows{padding:0}
+  .cmpRows li,.cmpBox .cmpRows li{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:8px 10px;padding:11px 0}
+  .cmpRows li>b{grid-row:1;grid-column:1}.cmpRows li>span{grid-row:1;grid-column:2/4}.cmpRows li>b.r{grid-column:4}
+  .cmpRows u{grid-row:2;grid-column:1/3}.cmpRows u.r{grid-column:3/5}
+  .cmpRows b{font-size:22px;gap:6px}.cmpRows b small{font-size:12.5px}
+  .cmpEdges,.cmpTwo{grid-template-columns:minmax(0,1fr);gap:12px}.cmpEdges strong{font-size:26px}
+  .cmpPair .homeYourForm{gap:4px}.cmpPair .homeYourForm i{width:22px;height:26px;font-size:12px}.cmpPair{font-size:14px}
+}

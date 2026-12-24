@@ -30,6 +30,13 @@ class WelcomeFeedTests(unittest.TestCase):
         if "cfp" in out:
             self.assertFalse(out["cfp"]["open"])
 
+    def test_every_game_it_names_has_both_records(self):
+        # Providence was unranked in the AP poll, so it had none (2026-12-23).
+        out = feed.build()
+        for g in out.get("featured", []) + ([out["game_of_the_week"]] if "game_of_the_week" in out else []):
+            for side in ("home", "away"):
+                self.assertRegex(g[side].get("record") or "", r"^\d+-\d+", g[side]["name"])
+
     def test_a_bowl_is_marked_neutral(self):
         game = {"sport": "ncaaf", "kickoff": "2026-12-23T01:30:00Z",
                 "home": {"name": "Washington Huskies"}, "away": {"name": "Arizona State Sun Devils"}}
@@ -91,7 +98,9 @@ class WelcomeFeedTests(unittest.TestCase):
                     "pick_name": home, "model_pct": pct}
         polls = {"ap_poll_ncaam_snapshot.json": {"rankings": [{"name": n, "rank": i + 1} for i, n in enumerate(["Rout", "Big", "Big foe"])]},
                  "trdlab_picks.json": {"picks": [pick("a", "Rout", 99), pick("b", "Low", 60), pick("c", "High", 60), pick("d", "Big", 80)],
-                                       "rankings": {"ncaam": {"rankings": [{"team_name": "High", "rank": 20}, {"team_name": "Low", "rank": 200}]}}}}
+                                       "rankings": {"ncaam": {"rankings": [
+                                           {"team_name": n, "rank": {"High": 20, "Low": 200}.get(n), "wins": 5, "losses": 3}
+                                           for team in ("Rout", "Low", "High", "Big") for n in (team, f"{team} foe")]}}}}
         real = feed._load
         feed._load = lambda name: polls.get(name)
         try:

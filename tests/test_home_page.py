@@ -65,6 +65,24 @@ class HomePageTests(unittest.TestCase):
         self.assertIn("one&&yours[0].form", self.core)
         self.assertIn("#view-home .homeWeekTiles>.homeWeekTile{gap:12px;padding:20px 20px 22px;align-content:space-between}", self.css)
 
+    def test_the_big_game_is_a_court_without_a_chance_on_it(self):
+        # Nobody could tell whose percentage it was (owner, 2026-12-23).
+        i = self.core.index("function spotCourtHTML(")
+        court = self.core[i:self.core.index("function spotGameSlide(", i)]
+        self.assertNotIn("pct", court.lower())
+        self.assertIn("t.record", court)
+        self.assertNotIn("spotClash", self.core + self.css)
+
+    def test_compare_lives_in_research_only(self):
+        views = (ROOT / "app-2-views.js").read_text(encoding="utf-8")
+        panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
+        self.assertIn("['compare','Compare']", views)
+        self.assertNotIn("matchupBlockHTML", panels)
+        self.assertIn("function homeOpenCompare(){homeOpenTopic('compare')}", self.home)
+        self.assertIn("'app-compare.js'", (ROOT / "index.html").read_text(encoding="utf-8"))
+        for flow in ("deploy.yml", "publish-snapshot.yml"):
+            self.assertIn(" app-compare.js ", (ROOT / ".github/workflows" / flow).read_text(encoding="utf-8"))
+
     def test_no_betting_words(self):
         words = re.sub(r"/\*.*?\*/|//[^\n]*", "", self.home, flags=re.S)
         self.assertIsNone(re.search(r"\b(bet|wager|odds|spread|break-even)\b", words, re.I))
