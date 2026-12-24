@@ -462,7 +462,7 @@ class PageTests(Live):
         self.assertEqual(a.inner_text(".lgpWon"), "Good round")
         self.assertEqual(a.eval_on_selector_all(".lgpRecap li", "l=>l.map(x=>x.className)"), ["yes", "yes", "no", "yes", "yes"])
         self.assertEqual(a.eval_on_selector_all(".lgpRecap b", "l=>l.map(x=>x.firstChild.textContent)"), [q["a"][q["right"]] for q in qs])
-        self.assertEqual(a.get_attribute(".lgpStand", "aria-label"), "You got 4 of 5")
+        self.assertEqual(a.get_attribute(".lgpTV", "aria-label"), "You got 4 of 5")
         a.evaluate("LoungePlay.close()")
 
     def test_5_nothing_broke(self):
