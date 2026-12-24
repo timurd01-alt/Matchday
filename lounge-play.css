@@ -56,6 +56,11 @@
 .lgpFinal div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px;border:1px solid var(--line2);border-top:4px solid var(--c);border-radius:var(--r);background:var(--panel2);text-align:left}
 .lgpFinal b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-weight:var(--fw-semibold)}.lgpFinal strong{color:var(--faint);font:var(--fw-bold) 48px/1 var(--display)}.lgpFinal .top strong{color:var(--win)}
 .lgpFinal .lgpFace{width:44px;height:44px}
+.lgpFinish{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px 20px;align-content:start;justify-items:stretch}.lgpFinish .lgpRow{grid-column:1/-1}.lgpFinish .lgpRow .lgBtn{flex:1 1 200px}
+.lgpStand{display:block;width:100%;height:350px;border-radius:var(--r)}.lgpWon{min-height:1.15em;margin:12px 0 0;color:var(--text);font:var(--fw-bold) var(--fs-4xl)/1.15 var(--display);text-align:center}.lgpWon.in{animation:lgpPop .45s cubic-bezier(.2,1.8,.4,1)}.lgpWon.wait{color:var(--muted);font-size:var(--fs-2xl)}
+.lgpRecap{display:grid;align-content:space-between;gap:8px;margin:0;padding:0;list-style:none;text-align:left}.lgpRecap li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;animation:lgpDeal .3s calc(.5s + var(--i)*.42s) backwards ease-out}
+.lgpRecap i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--panel2);color:var(--muted);font:var(--fw-bold) var(--fs-sm)/1 var(--sans)}.lgpRecap .yes i{background:var(--win);color:var(--bg)}.lgpRecap .no i{background:var(--loss);color:var(--bg)}
+.lgpRecap span{display:block;color:var(--faint);font-size:var(--fs-sm);line-height:1.35}.lgpRecap b{color:var(--text);font-size:var(--fs-md);font-weight:var(--fw-semibold);line-height:1.4}.lgpRecap s{margin-left:8px;color:var(--faint);font-size:var(--fs-sm);font-weight:var(--fw-regular)}
 .lgpConfetti{position:absolute;z-index:2;inset:0;overflow:hidden;pointer-events:none}.lgpConfetti i{position:absolute;left:var(--x);top:-12px;width:8px;height:12px;animation:lgpFall 1.9s var(--d) both cubic-bezier(.3,.2,.6,1)}
 
 /* Pop-a-shot */
@@ -91,6 +96,7 @@
  .lgpWin,.lgpWin.watch{position:fixed;z-index:60;inset:8px;width:auto;max-height:calc(100dvh - 16px);box-shadow:0 0 0 100vmax #02050ad6}
  .lgpHead{min-height:52px;padding:0 12px}.lgpHead h3{font-size:var(--fs-xl)}.lgpBody{gap:12px;padding:12px}
  .lgpAnswers{grid-template-columns:minmax(0,1fr);gap:8px}.lgpAnswer{min-height:50px}.lgpQ{gap:12px}.lgpQ h4{font-size:22px}
+ .lgpFinish{grid-template-columns:minmax(0,1fr)}.lgpStand{height:290px}.lgpFinish .lgpRow{order:1}.lgpFinish .lgpRecap{order:2;gap:12px}.lgpFinish .lgpRow .lgBtn{flex:1 1 0}
  .lgpPlayers{grid-template-columns:minmax(0,1fr);padding-top:12px}.lgpStage{min-height:300px}
  .lgpTwo{flex-direction:column}.lgpFinal div{grid-template-columns:auto minmax(0,1fr);gap:8px;padding:10px}.lgpFinal strong{grid-column:1/-1;font-size:44px;text-align:center}
  .lgpAsk{grid-template-columns:auto minmax(0,1fr)}.lgpAsk .lgpRow{grid-column:1/-1}.lgpAsks{top:60px}

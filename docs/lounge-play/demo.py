@@ -26,7 +26,7 @@ HOOKS = [
     # 1. Start it with the page, once the room's elements exist.
     ("  EMOTES.forEach(([k,n],i)=>{const b=btn('','',()=>{emote(k)",
      "  LoungePlay.start({mount:$$('stage'),post:(a,b)=>lbPost(a,{...who(),...b}),me:()=>MYPID||g_(()=>myProfileId())||'',name:myName,muted,tell,\n"
-     "    cols:pid=>{const p=playFan(pid);return p&&cols(p)},face:pid=>{const p=playFan(pid);return p&&avatar(p)},act:(pid,k)=>{const p=playFan(pid);if(p)act(k,p)},\n"
+     "    cols:pid=>{const p=playFan(pid);return p&&cols(p)},face:pid=>{const p=playFan(pid);return p&&avatar(p)},act:(pid,k)=>{const p=playFan(pid);if(p)act(k,p)},fan:(g,pid,x,y,u,pose)=>{const p=playFan(pid);if(p)blit(g,sprite({...p,seat:null},false,false,false,0,pose||'',false),x,y,u)},\n"
      "    refresh:()=>{chatAt=0},look:()=>{regsAt=0},touch:()=>{touchedAt=Date.now()},changed:()=>{if(DESK==='room')drawSide();kick()}});\n"
      "  EMOTES.forEach(([k,n],i)=>{const b=btn('','',()=>{emote(k)"),
     ("let ring=null;\n", "let ring=null;\nconst playFan=pid=>pid&&(pid===MYPID||pid===g_(()=>myProfileId()))?me:regulars.find(p=>p.pid===pid)||null;\n"),

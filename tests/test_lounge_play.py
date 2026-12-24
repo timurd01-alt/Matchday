@@ -441,7 +441,22 @@ class PageTests(Live):
         for page in (a, b):
             page.evaluate("LoungePlay.close()")
 
-    def test_4_nothing_broke(self):
+    def test_4_a_round_ends_on_the_stand(self):
+        a = self.fans[0]
+        self.sql("UPDATE lounge_play SET state='over', until_at=1")
+        a.evaluate("LoungePlay.trivia()")
+        for i in range(5):
+            a.wait_for_selector(f".lgpKicker:has-text('question {i + 1} of') ~ .lgpAnswers .lgpAnswer:enabled", timeout=20000)
+            qs = json.loads(self.sql("SELECT data FROM lounge_play WHERE kind='quiz' AND state='open'")[0]["data"])["qs"]
+            a.click(f".lgpAnswer:nth-child({(qs[i]['right'] + (i == 2)) % 4 + 1})")
+        a.wait_for_selector(".lgpWon.in", timeout=9000)
+        self.assertEqual(a.inner_text(".lgpWon"), "Good round")
+        self.assertEqual(a.eval_on_selector_all(".lgpRecap li", "l=>l.map(x=>x.className)"), ["yes", "yes", "no", "yes", "yes"])
+        self.assertEqual(a.eval_on_selector_all(".lgpRecap b", "l=>l.map(x=>x.firstChild.textContent)"), [q["a"][q["right"]] for q in qs])
+        self.assertEqual(a.get_attribute(".lgpStand", "aria-label"), "You got 4 of 5")
+        a.evaluate("LoungePlay.close()")
+
+    def test_5_nothing_broke(self):
         self.assertEqual(self.errors, [])
 
 
