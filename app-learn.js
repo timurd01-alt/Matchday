@@ -377,7 +377,7 @@
     const body=TAB==='findings'?`<section class="lnFindings" aria-label="Matchday findings"><div class="lnFindGrid" id="lnFindGrid"${FINDINGS?'':' aria-busy="true"'}></div></section>`
       :TAB==='glossary'?`<div class="lnGlossary"><input type="search" class="lnSearch" value="${esc(QUERY)}" placeholder="Search the glossary" aria-label="Search the glossary" oninput="window.__learnFilter(this.value)"><dl class="learnGlossary">${termsHTML()}</dl></div>`
       :boardHTML();
-    host.innerHTML=`<div class="vhead pageHead" role="heading" aria-level="1">Learn<small class="pageTag">How to read the numbers</small></div><div class="lnTabs" role="group" aria-label="Learn sections">${tabs}</div>${body}`;
+    host.innerHTML=`<div class="vhead pageHead" role="heading" aria-level="1">Learn</div><div class="lnTabs" role="group" aria-label="Learn sections">${tabs}</div>${body}`;
     if(TAB==='lessons')paintBoard();
     else if(TAB==='glossary')window.__learnFilter(QUERY);
     else if(FINDINGS)fillFindings();else loadFindings().then(fillFindings);

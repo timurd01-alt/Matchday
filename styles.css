@@ -2691,7 +2691,6 @@ body{font-variant-numeric:tabular-nums}
 .rsChip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
 .rsChip-live{color:var(--signal);border-color:color-mix(in srgb,var(--signal) 40%,transparent)}.rsChip-live::before{background:var(--signal)}
 .rsChip-graded{color:var(--text)}.rsChip-graded::before{background:var(--text)}
-.rsLegend2{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:var(--fs-xs);color:var(--faint)}.rsLegend2>span{display:flex;align-items:center;gap:8px}
 .rsKicker{font-size:var(--fs-2xs);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:var(--fw-bold)}
 .rsFoot{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:auto;padding-top:14px}.rsFoot .rsMoreBtn{width:auto;margin:0;flex-shrink:0}
 /* Featured read */
@@ -2739,7 +2738,6 @@ body{font-variant-numeric:tabular-nums}
 .rsShots{gap:10px}.rsShot{padding:10px 12px}.rsShotPct{font-size:var(--fs-2xl)}
 
 .scHead .seclbl{display:flex;align-items:center;gap:6px}.scHelp{margin:0}
-.rsLegend2{margin-top:-4px}.rsLegend2+.rsPart{margin-top:14px}
 /* Scorecard on the Research grid. */
 .scorecardPage{margin-top:4px}.scorecardPage>.rsPart:first-child{margin-top:8px}
 .scLead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 56px;margin:14px 0 18px}
@@ -3101,9 +3099,6 @@ body{font-variant-numeric:tabular-nums}
    the wrapped 95% CI figures. Leave room for it. */
 @media(max-width:600px){.scorecardPage .scRange{padding-top:24px}}
 /* Research methodology toggle: at the end of the badge legend, full width when open. */
-.rsLegend2 .rsMethod{margin:0 0 0 auto}
-.rsLegend2 .rsMethod[open]{flex-basis:100%;margin-left:0}
-.rsLegend2 .rsMethod>div{margin-top:10px;color:var(--muted);font-size:var(--fs-sm)}
 .rsDialogBody .rsQuadHead,.rsDialogBody .rsQuadList li{grid-template-columns:28px minmax(0,1fr) 72px 80px}
 /* Graded badge sits beside its own heading, not pushed to the far edge. */
 .rsHistHead{justify-content:flex-start;gap:8px}
@@ -3178,7 +3173,7 @@ body{font-variant-numeric:tabular-nums}
 :is(#view-score,#view-news,#view-teams) :is(.rsLogoName,.rsShotTeam,.rsSchedTeam b,.rsMvName,.scTeam>span:not(.teamMonogram)){font-size:var(--fs-lg)}
 :is(#view-score,#view-news,#view-teams) .rsMoveTeam{font-size:var(--fs-3xl)}
 /* Labels, chips, kickers, table heads and text actions. */
-:is(#view-score,#view-news,#view-teams) :is(.rsPartHead,.rsChip,.rsKicker,.rsAside,dt,.scRangeRef,.scRangeAxis,.scRangeKey,.scCalKey,.rsLegend,.rsLegend2,.rsFilterChip,.rsQuadTab,.rsQuadHead,.rsSchedHead,.rsConfHead,.rsDivHead,.rsMoreBtn,.rsQuadMore,.scMethod>summary,.rsPath em,.rsNum small){font-family:var(--mono);letter-spacing:.08em}
+:is(#view-score,#view-news,#view-teams) :is(.rsPartHead,.rsChip,.rsKicker,.rsAside,dt,.scRangeRef,.scRangeAxis,.scRangeKey,.scCalKey,.rsLegend,.rsFilterChip,.rsQuadTab,.rsQuadHead,.rsSchedHead,.rsConfHead,.rsDivHead,.rsMoreBtn,.rsQuadMore,.scMethod>summary,.rsPath em,.rsNum small){font-family:var(--mono);letter-spacing:.08em}
 :is(#view-score,#view-news,#view-teams) :is(.rsMoreBtn,.rsQuadMore,.scMethod>summary){font-weight:var(--fw-bold);text-transform:uppercase}
 :is(#view-score,#view-news,#view-teams) .rsPartHead{font-size:var(--fs-xs);color:var(--signal)}
 /* Inline numbers and data meta lines. */
@@ -4586,13 +4581,10 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .tpScoutCard .tpScoutLine p{font-size:var(--fs-lg);line-height:1.45}
 /* Methodology keeps its place when opened (1211N): the panel opens as a
    layer under the legend row instead of pushing the button onto a new line. */
-body .rsLegend2{position:relative}
-body .rsLegend2 .rsMethod[open]{flex-basis:auto!important;margin-left:auto!important}
-body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;margin:0;background:var(--panel);box-shadow:0 18px 40px rgba(0,0,0,.55)}
 /* Every other Methodology opens over the page the same way, instead of pushing
    it down (owner, 2026-12-22). */
-.scMethod:not(.rsMethod){position:relative}
-.scMethod.scMethod[open]:not(.rsMethod)>div{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;width:auto;margin:0;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.scMethod{position:relative}
+.scMethod.scMethod[open]>div{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;width:auto;margin:0;box-shadow:0 18px 40px rgba(0,0,0,.55)}
 .tpScoutLine.noKey{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 
 /* Waiting games use only the fields available before a confirmed final. */
@@ -4631,8 +4623,6 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 .rsSpan4 :is(.rsSchedHead,.rsSchedRow).rsResumeBars{grid-template-columns:24px minmax(0,1fr) 52px 56px}
 .rsSpan4 .rsSchedHead.rsResumeBars span:nth-child(3),.rsSpan4 .rsSchedRow.rsResumeBars .rsBar{display:none}
 @media(max-width:1300px){.rsSpan4 :is(.rsSchedHead,.rsSchedRow).rsResumeBars{grid-template-columns:24px minmax(0,1fr) 56px}.rsSpan4 .rsSchedHead.rsResumeBars span:nth-child(4),.rsSpan4 .rsSchedRow.rsResumeBars>:nth-child(4){display:none}}
-.rsTeamFilter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px}
-.rsTeamFilterLabel{font-family:var(--mono);font-size:var(--fs-2xs);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:var(--fw-bold);margin-right:4px}
 .ageGate p{margin:0 0 12px;line-height:1.55}
 .ageGate a{color:var(--signal)}
 .ageGate ul{margin:0 0 12px;padding-left:18px;line-height:1.55}
@@ -4643,11 +4633,6 @@ body .rsLegend2 .rsMethod[open]>div{position:absolute;left:0;right:0;top:calc(10
 /* Research header spacing (1216ZA, owner: "cluttered, poorly spaced"): the
    filter row sat flush under the legend with a 58px hole below it, and the
    Conference menu was a round Inter pill beside square mono chips. */
-.collegeResearch .rsLegend2{padding-bottom:16px;border-bottom:1px solid var(--line)}
-.collegeResearch .rsTeamFilter{margin:16px 0 0;gap:6px}
-.collegeResearch .rsTeamFilterLabel{margin-right:8px}
-.collegeResearch .rsTeamFilter .rsFilterConf{height:30px;border-radius:2px;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.08em;padding:0 30px 0 12px;width:auto;min-width:150px}
-.collegeResearch .rsTeamFilter+.rsPart{margin-top:28px}
 /* Rating moved to the end of the standings row. */
 .collegeConferenceTable .ratingCol{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .confScroll .collegeConferenceTable th.ratingCol,.confScroll .collegeConferenceTable td.ratingCol{width:11%}
@@ -4951,12 +4936,7 @@ nav.srOnly:focus-within a{color:var(--text)}
 .view :is(.tpStat,.tpScoutCard,.teamChip,.rsShot,.rsCompare,.playerCard,.playerMe,.playersTools,.bowlCard,.talkVoteBtn,.talkBtn,.talkInput,.rsMoreBtn,.rsQuadMore,.actionbtn,.commSubmit,.bowlMore,.learnGlossary>div){border-radius:var(--r2)}
 .view .talkRailBtn{border-radius:8px}
 .view .tpStat,.view .bowlCard,.view .tpScoutCard{background:var(--panel)}
-.view#view-news .rsLegend2{padding-bottom:0;border-bottom:0}
 /* Research: the team filter and Methodology share one row. */
-.view#view-news .rsLegend2{align-items:center;gap:8px 16px;margin:0 0 22px}
-.view#view-news .rsTeamFilter{margin:0}
-.view#view-news .rsTeamFilter .rsFilterConf{height:28px;min-height:28px;width:190px;padding:0 12px;border-radius:999px;letter-spacing:0;font-weight:var(--fw-bold)}
-.view#view-news .rsLegend2+.rsPart{margin-top:0}
 #view-news .rsBlock{scroll-margin-top:16px}
 /* Power rating: every team, scrolling inside its own box (owner, 2026-12-22).
    At either end the scroll carries on to the page. */

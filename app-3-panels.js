@@ -1037,35 +1037,16 @@ function renderScore(){
     +`</section>`;
 }
 function highlightFavoriteRows(){if(!favoriteTeam())return;document.querySelectorAll('.gtable .gteam').forEach(cell=>{if(teamKey(cell.dataset.team||cell.textContent).includes(teamKey(favoriteTeam())))cell.closest('tr')?.classList.add('favoriteTeamRow')})}
-/* Every page title carries a short, muted descriptor on its right instead of
-   an explanatory sentence beneath it. One place, so the tabs stay consistent. */
-const PAGE_TAGS={
-  news:()=>'Model · Team · Conference',
-  learn:()=>'How to read the numbers',
-  score:()=>'Public model record',
-  standings:()=>'Conference record first',
-  groups:()=>{
-    // Basketball seasons span two years and are labelled by the ending one.
-    if(String(DATA?.comp_key||'').toUpperCase()==='NCAAM'){const s=Number(typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'&&MATCHDAY_NCAAM_RANKINGS?.season)||0;return `${s?`${s-1}-${String(s).slice(2)} `:''}team ratings`}
-    const s=(typeof MATCHDAY_CFB_RANKINGS!=='undefined'&&MATCHDAY_CFB_RANKINGS?.season)||'';return `${s?s+' ':''}team ratings`},
-  results:()=>'Final scores',
-  talk:()=>'Debates in one tap',
-  lounge:()=>'Take a seat',
-  community:()=>'Picks & polls',
-  players:()=>'Every fan',
-  profile:()=>PROFILE_PID?'Fan':'Yours',
-  insights:()=>'Model recaps',
-  customize:()=>'Saved in this browser',
-};
+/* Page titles stand alone (owner, 2026-12-23: "why are the subheaders there").
+   A tag beside a title is only for a fact, such as a count or a date, and the
+   page that has one writes it itself. */
+const PLAIN_HEADS=new Set(['news','learn','score','standings','groups','results','talk','lounge','community','players','profile','insights','customize']);
 function tagPageHead(){
   const view=document.getElementById('view-'+VIEW),head=view?.querySelector('.vhead');
   // The page's name and its section labels are headings to a screen reader.
   if(head){head.setAttribute('role','heading');head.setAttribute('aria-level','1')}
   view?.querySelectorAll('.groupHead').forEach(h=>{h.setAttribute('role','heading');h.setAttribute('aria-level','2')});
-  const tag=PAGE_TAGS[VIEW]?.();
-  if(!head||!tag||head.querySelector('.pageTag'))return;
-  head.classList.add('pageHead');
-  head.insertAdjacentHTML('beforeend',`<small class="pageTag">${esc(tag)}</small>`);
+  if(head&&PLAIN_HEADS.has(VIEW))head.classList.add('pageHead');
 }
 // A tab switch used to rebuild the view it opened from scratch every time --
 // Rankings and Research are thousands of nodes -- even when nothing it shows

@@ -1293,7 +1293,7 @@ function rsMethodology(football){
       +`<p><b>EPA allowed.</b> Expected points a defense gives up per play; below zero means it wins the average snap. <b>Stop rate</b> is the share of plays it stops short of success.</p>`
       :`<p><b>Contender zone.</b> Road form is a team's away-game results per 100 possessions, adjusted for each opponent's rating. The zone is the top 5% in both road form and rating. Over the 2022–26 tournaments it held every champion on Selection Sunday, but a zone drawn from the rating alone did almost as well, so it describes teams rather than predicts.</p>`
       +`<p><b>Heat index.</b> A team's last five games, each adjusted for the opponent, minus its own rating, in points per 100 possessions. Tested on 2022–26, about 8% of a team's heat carried into its next two weeks beyond the rating, so it shows who is playing above or below their level rather than predicting.</p>`);
-  return `<details class="scMethod rsMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div class="scMethodGrid"><div class="scMethodCol">${col1}</div><div class="scMethodCol">${col2}</div></div></details>`;
+  return `<details class="scMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div class="scMethodGrid"><div class="scMethodCol">${col1}</div><div class="scMethodCol">${col2}</div></div></details>`;
 }
 // The football week ("Week 4") from the next game on the schedule. The
 // engine's own week is a calendar week ("2026-W39"), which reads as week 39.
@@ -1577,20 +1577,19 @@ function rsTeamFilterLabel(){
   if(v==='tier:g5')return 'Group of Five';
   return `${v.slice(5).replace(/ Conference$/,'')} only`;
 }
-function rsTeamFilterBar(football){
-  const v=rsTeamFilterValue();
-  const chip=(val,label)=>`<button type="button" class="rsFilterChip" aria-pressed="${v===val}" data-f="${val}" onclick="rsTeamFilterSet(this.dataset.f)">${label}</button>`;
+// One menu for the whole filter, at the end of the topic bar.
+function rsTeamFilterMenu(football,off){
+  const v=rsTeamFilterValue(),opt=(val,label)=>`<option value="${esc(val)}"${v===val?' selected':''}>${esc(label)}</option>`;
   const confs=[...new Set((collegeRankingTable()?.rankings||[]).map(r=>r.conference).filter(Boolean))].sort();
-  const conf=v.startsWith('conf:')?v.slice(5):'';
-  return `<div class="rsTeamFilter" role="group" aria-label="Filter teams across Research"><span class="rsTeamFilterLabel">Teams</span>`
-    +chip('all','All')+chip('top:25','Top 25')+chip('top:50','Top 50')+(football?chip('tier:power','Power Four')+chip('tier:g5','Group of Five'):chip('top:100','Top 100'))
-    +(confs.length?`<select class="rsFilterConf" aria-label="Conference" onchange="rsTeamFilterSet(this.value?'conf:'+this.value:'all')"><option value="">Conference</option>${confs.map(c=>`<option value="${esc(c)}"${c===conf?' selected':''}>${esc(c)}</option>`).join('')}</select>`:'')
-    +`</div>`;
+  return `<select class="rsTeamFilter" aria-label="Filter teams across Research"${v==='all'||off?'':' data-on="1"'}${off?' disabled':''} onchange="rsTeamFilterSet(this.value)">${opt('all','All teams')}`
+    +`<optgroup label="By rating">${opt('top:25','Top 25')}${opt('top:50','Top 50')}${football?'':opt('top:100','Top 100')}</optgroup>`
+    +(football?`<optgroup label="By level">${opt('tier:power','Power Four')}${opt('tier:g5','Group of Five')}</optgroup>`:'')
+    +(confs.length?`<optgroup label="By conference">${confs.map(c=>opt('conf:'+c,c)).join('')}</optgroup>`:'')+`</select>`;
 }
 function rsTeamFilterSet(v){
   RS_TEAM_FILTER={sport:currentSportKey(),v:v||'all'};
   if(!rsResearchRedraw())return;
-  document.querySelector('#view-news .rsTeamFilter .rsFilterChip[aria-pressed="true"],#view-news .rsTeamFilter .rsFilterConf')?.focus({preventScroll:true});
+  document.querySelector('#view-news .rsTeamFilter')?.focus({preventScroll:true});
 }
 /* Risers & fallers data, shared by the block and its share card. up/down are
    the full sorted lists; the block shows three of each, the card five, and
@@ -2672,8 +2671,8 @@ function collegeResearchModules(){
   };
   const label=RS_TOPICS.find(t=>t[0]===RS_TOPIC)[1];
   const body=topics[RS_TOPIC]()||grid(rsWaiting(label,'',12,'Nothing here yet. It fills in as games are played.'));
-  const tabs=`<div class="rsTopics" role="group" aria-label="Research topics">${RS_TOPICS.map(([key,name])=>`<button type="button" aria-pressed="${key===RS_TOPIC}" onclick="rsTopicSet('${key}')">${name}</button>`).join('')}</div>`;
+  // Compare picks its own two teams, so the filter waits there, switched off.
+  const tabs=`<div class="rsTopBar"><div class="rsTopics" role="group" aria-label="Research topics">${RS_TOPICS.map(([key,name])=>`<button type="button" aria-pressed="${key===RS_TOPIC}" onclick="rsTopicSet('${key}')">${name}</button>`).join('')}</div>${rsTeamFilterMenu(football,RS_TOPIC==='compare')}</div>`;
   return `<section class="collegeResearch" aria-label="College research">`
-    // Compare picks its own two teams, so the conference filter has nothing to do there.
-    +`${RS_TOPIC==='compare'?'':`<div class="rsLegend2">${rsTeamFilterBar(football)}${rsMethodology(football)}</div>`}${tabs}<div class="rsPart"><h2 class="srOnly">${label}</h2>${body}</div></section>`;
+    +`${rsMethodology(football)}${tabs}<div class="rsPart"><h2 class="srOnly">${label}</h2>${body}</div></section>`;
 }

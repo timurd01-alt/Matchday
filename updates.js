@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227N",
+  "tag": "Design",
+  "title": "One bar for Research",
+  "items": [
+   "Research topics and the team filter now share one bar. The menu at the end holds Top 25, Top 50 and every conference.",
+   "Methodology sits on the left in Research, like on the other pages.",
+   "Page titles no longer have a small description beside them."
+  ]
+ },
+ {
   "date": "Build 1227M",
   "tag": "Fix",
   "title": "Opponent links open the right school",
