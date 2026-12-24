@@ -147,6 +147,15 @@ function teamsApplyFilter(){
 function teamsFilter(k,v){TEAM_LIST[k]=String(v||'');teamsApplyFilter()}
 function teamsSort(v){TEAM_LIST.sort=v;renderTeams();stampView('teams')}
 
+// The width a team page has, kept current by the browser. Reading clientWidth
+// while a page was being built made the browser lay out the page it was about
+// to replace, on every team opened (1227P).
+let TEAM_ROOM=0;
+function teamRoom(){return TEAM_ROOM||document.getElementById('view-teams')?.clientWidth||0}
+if(typeof ResizeObserver!=='undefined'){
+  const page=document.getElementById('view-teams');
+  if(page)new ResizeObserver(es=>{TEAM_ROOM=Math.round(es[es.length-1].borderBoxSize?.[0]?.inlineSize||0)}).observe(page);
+}
 /* ---- one team --------------------------------------------------------------- */
 function teamHistoryHTML(name,h){
   const pts=h?.points||[];if(pts.length<2)return '';
@@ -155,7 +164,7 @@ function teamHistoryHTML(name,h){
   if(hi-lo<4){const pad=(4-(hi-lo))/2;lo-=pad;hi+=pad}
   // A full-width block on a desktop is two to three times a phone's width, so
   // the chart's shape follows the room it has rather than stretching tall.
-  const room=document.getElementById('view-teams')?.clientWidth||0;
+  const room=teamRoom();
   const [W,H]=room>760?[1000,230]:room>480?[640,180]:[380,220],L=44,R=74,T=16,B=28;
   const x=i=>L+(W-L-R)*i/(pts.length-1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
   const grid=[hi,(hi+lo)/2,lo].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${L-8}" y="${(y(v)+4).toFixed(1)}" text-anchor="end">${v.toFixed(1)}</text>`).join('');
@@ -673,4 +682,6 @@ function teamDocTitle(){
   const sport={ncaaf:'College Football',ncaam:'College Basketball'}[currentSportKey()]||'College';
   return row?`${row.name} · Matchday Terminal`:`${sport} Teams · Matchday Terminal`;
 }
-VIEW_RENDERERS.teams=()=>renderTeams();
+// Built ahead from another page, it also fetches the team details, so the first
+// team opened is not drawn once without them and then again with them.
+VIEW_RENDERERS.teams=()=>{renderTeams();if(VIEW!=='teams')teamsExtras()};

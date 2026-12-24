@@ -32,7 +32,15 @@ class SiteSpeedTests(unittest.TestCase):
     def test_parking_never_restyles_a_whole_page(self):
         for name, css in CSS.items():
             for selector, _ in rules(css):
-                self.assertNotRegex(selector, r"\.viewParked\s*>?\s*\*", name)
+                for part in selector.split(","):
+                    if re.search(r"\.viewParked[\s>]", part):
+                        # A last step without a class makes the browser check every such tag again.
+                        self.assertRegex(re.split(r"[\s>]+", part.strip())[-1], r"^\.[\w-]", f"{name}: {part.strip()}")
+
+    def test_building_a_team_page_never_measures_the_old_one(self):
+        for name in ("clientWidth", "offsetWidth", "getBoundingClientRect"):
+            code = JS["app-teams.js"].replace("return TEAM_ROOM||document.getElementById('view-teams')?.clientWidth||0", "")
+            self.assertNotIn(name, code, "use teamRoom()")
 
     def test_windows_do_not_make_the_site_inert(self):
         for name, js in JS.items():

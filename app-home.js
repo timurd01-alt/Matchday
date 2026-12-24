@@ -65,7 +65,13 @@ function homeRiserTile(){
     `<div class="jtRiser">${homeMark(top.name)}<span><b>${esc(homeShort(top.name))}</b><small>Preseason ${path(top)}</small></span>${gain(top)}</div>${rest.length?`<ul class="jtMore">${rest.map(r=>`<li>${homeMark(r.name)}<b>${esc(homeShort(r.name))}</b><small>${path(r)}</small>${gain(r)}</li>`).join('')}</ul>`:''}`)
     .replace('class="jt jtRise"',`class="jt jtRise" style="--c:${teamRowColour(top.name)}"`);
 }
-function homeOpenTopic(topic){RS_TOPIC=topic;if(VIEW_STAMPS.news)expireViews('news');navGo('news')}
+// The topic is put in place before Research shows. Expiring the page instead
+// showed the old topic first and then built the whole page again (1227P).
+function homeOpenTopic(topic){
+  const same=RS_TOPIC===topic;RS_TOPIC=topic;
+  if(!same&&VIEW_STAMPS.news&&!rsResearchRedraw())expireViews('news');
+  navGo('news');
+}
 function homeOpenRisers(){homeOpenTopic('week')}
 function homeOpenCompare(){homeOpenTopic('compare')}
 

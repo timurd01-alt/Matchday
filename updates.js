@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227P",
+  "tag": "Fix",
+  "title": "Faster taps on phones",
+  "items": [
+   "Switching tabs is quicker, most of all when leaving Rankings.",
+   "Opening a team does less than half the work it did before.",
+   "Compare and See who's rising on Home open straight to the right topic.",
+   "On phones, long pages draw what is on screen first and the rest as you scroll."
+  ]
+ },
+ {
   "date": "Build 1227N",
   "tag": "Design",
   "title": "One bar for Research",

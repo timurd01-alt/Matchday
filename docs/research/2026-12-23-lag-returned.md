@@ -16,3 +16,11 @@ Headless Edge through Playwright on the live site, with changed files swapped in
 - `pipeline/speed_check.py`, run by `deploy.yml` on every push: opens the built site in Chrome and stops the publish if a still page keeps working, or if parking or building ahead is off. It fails on the site as it was before this build.
 
 It counts work, it does not time taps, so a tap that is merely slow can still get through.
+
+## Phone taps (Build 1227P)
+1. **1227H's own pause rule was a mistake.** `.viewParked .loadingBoard span` ends in a tag, so every switch had each `span` on the page checked again: 240ms to hide Rankings at 4x slowdown, 23ms without. `test_site_speed.py` now requires each such part to end in a class.
+2. **Opening a team laid out the page it was replacing**, because the rating chart read `clientWidth` mid-build. `teamRoom()` keeps the width through a ResizeObserver. Together with 1: 1,500 elements restyled per open, now 640; best time 379ms, now 230ms.
+3. **Compare and See who's rising** showed the old Research topic, then built the page again. The topic is now swapped before the page shows.
+4. **`content-visibility:auto` on phones** for boxes on Research, Scorecard and Home. It did not help team pages, so they are left out.
+
+Single timings on this PC vary by 3x with other apps open. Alternate old and new in one browser and compare counts of restyled elements, not one-off times.
