@@ -3914,7 +3914,8 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   /* Two by two; a fifth cell takes the last row whole. */
   .homeWeekTiles,.homeWeekTiles.t4,.homeWeekTiles.t5{grid-template-columns:repeat(2,minmax(0,1fr))}
   .homeWeekTile{padding:14px}
-  #view-home .homeWeekTile .homeTileRow>small:only-child{white-space:normal;overflow-wrap:anywhere}
+  #view-home .homeWeekTile .homeTileRow>small:only-child{flex:1 1 100%;min-width:0;white-space:normal}
+  #view-home .jtWho b{white-space:normal;overflow-wrap:anywhere;font-size:var(--fs-2xl)}
   .homeWeekTiles>.homeWeekTile:last-child:nth-child(odd){grid-column:1/-1!important}
   .homeWeekTiles.t5>.homeWeekTile,.homeWeekTiles.t5>.homeWeekTile:nth-child(n+4){grid-column:auto}
   .homeStakesGrid,.homeStakesGrid:not(.n1){grid-template-columns:1fr}
