@@ -38,7 +38,7 @@ out.paintOffTheRoad=[...LANES,...STOPS,...CROSS].filter(l=>!ROADS.some(q=>l[0]>=
 const paved=(x,y)=>x>-1.7&&x<12.9&&y>-1.7&&y<10.9||CORNERS.some(r=>inside(x,y,...r));
 out.crossingToNowhere=CROSS.flatMap(([a,b,c,d,k])=>(k?[[(a+c)/2,b-.35],[(a+c)/2,d+.35]]:[[a-.35,(b+d)/2],[c+.35,(b+d)/2]])).filter(q=>!paved(...q)).map(String);
 out.crossingBlocked=CROSS.flatMap(([a,b,c,d,k])=>k?[[a,b-.7,c,b],[a,d,c,d+.7]]:[[a-.7,b,a,d],[c,b,c+.7,d]]).flatMap(q=>street.filter(r=>over(r.b,q)).map(show));
-const outdoor=/car|street|tree|bench|path light|hedge|fence|trash|statue|bike|mailbox|hydrant|newspaper|bus|snowman|fountain|campus|shops|left-out/,cover={};
+const outdoor=/car|street|tree|bench|path light|hedge|fence|trash|statue|bike|mailbox|hydrant|newspaper|bus|snowman|fountain|park |hay bales|milk|sundial|wagon|rocks|campus|shops|left-out/,cover={};
 for(let i=0;i<N;i++){const n=NAMES[WHO[i]];if(!n||!outdoor.test(n))continue;const u=(i%W+.5-OX)/UX,v=((i/W|0)+.5-OY)/UY,x=(u+v)/2,y=(v-u)/2;if(x>0&&x<RX&&y>0&&y<RY)cover[n]=(cover[n]||0)+1}
 out.coversTheRoom=Object.entries(cover).map(p=>p.join(' '));
 const hid={};HID.forEach((n,k)=>{const a=k>>12,b=k&4095,A=NAMES[a],B=NAMES[b];if(!A||!B||A===B||!outdoor.test(A)||!outdoor.test(B)||/campus|shops/.test(B)&&/campus|shops/.test(A))return;const f=n/DREW[a];if(f>.12)hid[A+' behind '+B]=Math.round(f*100)+'%'});

@@ -100,7 +100,9 @@ button.lgName{cursor:pointer}button.lgName:hover{color:var(--signal)}
 .lgJoinLine{display:none}
 .lgJoinMore{flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--gap);padding:var(--pad);overflow:hidden}.lgJoinMore.none>*{display:none}
 .lgJoinMore ul{flex:1;min-height:0;display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
-.lgJoinMore li{flex:1;display:grid;align-content:center;gap:4px;border-top:1px solid var(--line)}.lgJoinMore li:first-child{border-top:0}.lgJoinMore small{font-size:var(--fs-xs)}
+.lgDoorGame{flex:1 1 64px;max-height:96px;display:grid;align-content:center;gap:6px;border-top:1px solid var(--line)}.lgJoinMore .lgLabel{flex:0 0 26px;margin:0}.lgJoinMore .lgDoorGame+.lgLabel{padding-top:8px;border-top:1px solid var(--line)}.lgJoinMore .lgLabel+.lgDoorGame{border-top:0}
+.lgDoorRow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:var(--gap)}.lgDoorRow .lgChip{height:24px}.lgDoorRow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:var(--fs-md);font-weight:var(--fw-semibold)}
+.lgDoorRow span{color:var(--text);font:var(--fw-bold) var(--fs-lg)/1 var(--mono)}.lgDoorRow.when span{color:var(--muted);font:var(--fw-semibold) var(--fs-sm)/1.2 var(--sans)}.lgDoorRow.lost :is(b,span){color:var(--muted)}
 .lgJoinGo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:var(--pad);border-top:1px solid var(--line)}
 .lgJoinGo p{grid-column:1/-1;margin:0;color:var(--text);font-size:var(--fs-sm);text-align:center}.lgJoinGo .main{grid-column:1/-1;min-height:48px;font-size:var(--fs-md)}
 .lgPage.inLocker .lgStage,.lgPage.inLocker .lgSide{display:none}

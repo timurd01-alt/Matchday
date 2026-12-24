@@ -2291,7 +2291,7 @@ function nameTag(g,p,mine){
    screens, the lettering and the people, are drawn on top. Positions are in tiles
    and heights in tile heights; one picture dot is 4/3 of a world unit. */
 const PXD=4/3,TALL=29*PXD;
-const BAKED={'':{file:'main',size:[1040,720],at:[460,250],room:[11,9],cell:.889,door:[9.8,8.2],keep:1.02,pickup:[2.62,5.98],
+const BAKED={'':{file:'main',snow:true,size:[1040,720],at:[460,250],room:[11,9],cell:.889,door:[9.8,8.2],keep:1.02,pickup:[2.62,5.98],
  // id, where it is, seat height, way it faces, kind, where to stand first
  seats:[["t1:0",3.49,1.95,0.52,0,"booth",3.85,2.65],["t1:1",5.01,1.95,0.52,2,"booth",4.65,2.65],["t1:2",3.49,1.2,0.52,0,"booth",3.85,2.65],["t1:3",5.01,1.2,0.52,2,"booth",4.65,2.65],["t2:0",6.09,1.95,0.52,0,"booth",6.45,2.65],["t2:1",7.61,1.95,0.52,2,"booth",7.25,2.65],["t2:2",6.09,1.2,0.52,0,"booth",6.45,2.65],["t2:3",7.61,1.2,0.52,2,"booth",7.25,2.65],["t3:0",9.709,3.991,0.76,1,"high",10.07,3.63],["t3:1",8.691,5.009,0.76,0,"high",8.33,5.37],["t3:2",8.691,3.991,0.76,1,"high",8.33,3.63],["t4:0",4.209,7.091,0.76,1,"high",4.57,6.73],["t4:1",3.191,8.109,0.76,0,"high",2.83,8.47],["t4:2",3.191,7.091,0.76,1,"high",2.83,6.73],["bar:0",2.62,1.5,0.76,2,"stool",2.8,1.98],["bar:1",2.62,2.45,0.76,2,"stool",2.9,2.85],["bar:2",2.62,3.4,0.76,2,"stool",3.05,3.4],["bar:3",2.62,4.35,0.76,2,"stool",3.05,4.35],["bar:4",2.62,5.3,0.76,2,"stool",3.05,5.3],["couch:0",4.95,4.85,0.5,3,"couch",4.95,4.29],["couch:1",5.65,4.85,0.5,3,"couch",5.65,4.29],["couch:2",6.35,4.85,0.5,3,"couch",6.35,4.29]],
  block:[[0,0.7,2.2,6.3],[2.46,1.34,2.78,1.66],[2.46,2.29,2.78,2.61],[2.46,3.24,2.78,3.56],[2.46,4.19,2.78,4.51],[2.46,5.14,2.78,5.46],[3.03,0.7,5.43,2.4],[5.63,0.7,8.03,2.4],[4.2,4.45,7.1,5.4],[4.95,3.45,6.35,4.1],[8.85,4.15,9.55,4.85],[9.549,3.831,9.869,4.151],[8.531,4.849,8.851,5.169],[8.531,3.831,8.851,4.151],[3.35,7.25,4.05,7.95],[4.049,6.931,4.369,7.251],[3.031,7.949,3.351,8.269],[3.031,6.931,3.351,7.251],[6,6.5,8.7,8.2],[9.37,0,10.77,2.7],[8.05,0,8.85,0.7],[0,6.32,0.95,7],[0.23,8.5,0.67,8.94],[4.38,6.23,4.62,6.47],[9.08,6.63,9.32,6.87]],
@@ -2308,6 +2308,19 @@ const BAKED={'':{file:'main',size:[1040,720],at:[460,250],room:[11,9],cell:.889,
  put:s=>s.kind==='stool'?[[1.98,s.y,1.09],[1.98,s.y+.3,1.09]]:s.kind==='couch'?[[Math.min(6.1,Math.max(5.2,s.x)),3.9,.36],[Math.min(6.2,Math.max(5.1,s.x+.28)),3.7,.36]]
   :s.kind==='booth'?(l=>[[s.x+l*.55,s.y,.76],[s.x+l*.5,s.y-.28,.76]])(s.dir?-1:1):(c=>[[c[0]+(s.x-c[0])*.42,c[1]+(s.y-c[1])*.42,1.07],[c[0]+(s.x-c[0])*.42+.16,c[1]+(s.y-c[1])*.42-.16,1.07]])(s.z==='t3'?[9.2,4.5]:[3.7,7.6]),
  serve:s=>s.kind==='couch'?[s.x<5.6?4.75:6.6,3.95]:s.kind==='high'?[s.ax,s.ay]:[s.ax,s.ay]}};
+// The conference bars: the same room and furniture, with their own walls, view and
+// flags, and one thing in the corner where the main bar has its plant.
+const SCHOOL_BARS={
+ 'BIG TEN':['big-ten',true,[0,7.428,3.4,26,13.05,'B1G','#e8ede8'],'ILL #fff,IND #fff,IOWA #ffcd00,MD #ffd84a,MICH #ffcb05,MSU #fff,MINN #ffcc33,NEB #fff,NW #fff,OSU #e6e8ea,ORE #ffe94a,PSU #fff,PUR #d9bd84,RUT #fff,UCLA #ffd84a,USC #ffcc33,WASH #e8d8a4,WIS #fff'],
+ 'SEC':['sec',false,[0,7.387,3.4,28,13.05,'SEC','#f3c541'],'BAMA #fff,ARK #fff,AUB #ff9a4a,FLA #ff9a5a,UGA #fff,UK #fff,LSU #fdd023,MISS #fff,MSST #fff,MIZZ #f3b92f,OU #fbeed8,SC #fff,TENN #fff,TEX #fff,TAMU #fff,VAN #d9bd84'],
+ 'ACC':['acc',false,[0,7.387,3.4,28,13.05,'ACC','#ffffff'],'BC #e8cf94,CAL #ffc62e,CLEM #fff,DUKE #fff,FSU #e6d3a0,GT #e0c878,LOU #fff,MIA #ff9a5a,UNC #fff,NCST #fff,ND #e0bc62,PITT #ffc62e,SMU #fff,STAN #fff,SYR #fff,UVA #ff9152,VT #ff9a5a,WAKE #d9bd84'],
+ 'BIG 12':['big-12',false,[0,7.428,3.4,26,13.05,'B12','#f0e2c8'],'ARIZ #fff,ASU #ffc62e,BAY #ffc62e,BYU #fff,CIN #ff6a5e,COLO #d9bd84,HOU #fff,ISU #f3c541,KU #fff,KSU #fff,OKST #fff,TCU #fff,TTU #ff6a5e,UCF #e6c25a,UTAH #fff,WVU #f0b52a'],
+ 'BIG EAST':['big-east',false,[0,7.303,3.4,32,13.05,'BIGE','#ffffff'],'BUT #fff,CONN #fff,CREI #fff,DEP #fff,GTWN #c3ccd6,MARQ #ffcc33,PROV #fff,SJU #fff,HALL #fff,NOVA #a9d2f2,XAV #c3ccd6'],
+};
+for(const[hall,[file,snow,sign,flags]]of Object.entries(SCHOOL_BARS)){
+  const all=flags.split(',').map(f=>f.split(' ')),left=Math.round(all.length*9/20);
+  BAKED[hall]={...BAKED[''],file,snow,block:[...BAKED[''].block.filter(b=>b[0]!==.23),[.1,8,1,8.95]],
+    words:[sign,...all.map(([t,c],i)=>{const side=i<left?0:1,n=side?all.length-left:left,k=side?i-left:left-1-i;return[side,.12+((side?11:9)-.24)*(k+.5)/n-.5,4,24,10.4,t,c]})]}}
 const ALL=[...SEATS],BROKEN=new Set(),PICS=new Map();
 // The pictures of the room you are in, at the light the game calls for.
 const STAGE={key:'',cv:null,px:null,near:null,at:0};
@@ -2382,7 +2395,7 @@ function barTv(g,b,i,now){onWall(g,b.side,b.a,b.b,b.z,b.off,(g,w)=>{
 // Snow outside the walls, a few flakes only.
 const FLAKES=Array.from({length:90},(_,i)=>({x:(i*397)%1040,y:(i*211)%720,v:9+(i*7)%11,s:i%4?1:1.5,p:i}));
 const underRoof=(u,v)=>{const x=u-BAR.at[0],y=v-BAR.at[1];return x>-RD*24-6&&x<RW*24+6&&y>Math.abs(x)*.5-128&&y<(x<(RW-RD)*24?RD*24+x*.5:RW*24-x*.5)+12};
-function snowfall(g,now){if(calm||STAGE.key.includes('quiet'))return;g.fillStyle='#dfe8ff';FLAKES.forEach(f=>{const v=(f.y+now/1000*f.v)%BAR.size[1],u=(f.x+Math.sin(now/1500+f.p)*5+v*.12)%BAR.size[0];if(underRoof(u,v))return;g.globalAlpha=.3+.4*((f.p*13)%10)/10;g.fillRect(Math.round(u)*PXD,Math.round(v)*PXD,f.s*PXD,f.s*PXD)});g.globalAlpha=1}
+function snowfall(g,now){if(calm||!BAR.snow||STAGE.key.includes('quiet'))return;g.fillStyle='#dfe8ff';FLAKES.forEach(f=>{const v=(f.y+now/1000*f.v)%BAR.size[1],u=(f.x+Math.sin(now/1500+f.p)*5+v*.12)%BAR.size[0];if(underRoof(u,v))return;g.globalAlpha=.3+.4*((f.p*13)%10)/10;g.fillRect(Math.round(u)*PXD,Math.round(v)*PXD,f.s*PXD,f.s*PXD)});g.globalAlpha=1}
 function drawBar(now){
   camera();g.setTransform(1,0,0,1,0,0);g.fillStyle='#0c1020';g.fillRect(0,0,cv.width,cv.height);if(!barReady()){g.setTransform(sc*dpr,0,0,sc*dpr,cx*dpr,cy*dpr);return}
   g.setTransform(sc*dpr,0,0,sc*dpr,cx*dpr,cy*dpr);g.imageSmoothingEnabled=false;
@@ -2611,24 +2624,23 @@ function doorLine(x){
   const over=x.state==='FINAL',soon=x.state==='NEXT UP',by=Math.abs(x.hs-x.as),n=Math.round(x.pct);
   return [x.pick?`The model ${soon?'gives':'gave'} ${school(x.pick)} ${an(n)} ${n}% chance.`:'',
     !over?(soon?'Who do you have?':'How do you see it ending?'):x.pick&&!x.hit||!by?'Did you see that coming?':`Did you see ${an(by)} ${by}\u2011point win coming?`].filter(Boolean)}
-// What else is on, as many as the panel has room for: finals after a game, the
-// next games before one.
+// What else is on, as many as the panel has room for: finals first after a game,
+// the next games first before one, and the other kind under them.
 function doorMore(){
   const x=GAME,same=(h,a)=>x&&bbNameMatches(h,x.home)&&bbNameMatches(a,x.away),now=Date.now();
   const past=()=>PAST.filter(p=>!same(p.home,p.away)).map(p=>[[p.away,p.as,p.hs],[p.home,p.hs,p.as]].sort((a,b)=>b[1]-a[1]).map(([n,v,o])=>[n,String(v),v<o]));
   const next=()=>(g_(()=>MATCHDAY_TRDLAB_PICKS)||[]).filter(p=>p.sport===(currentSportKey()==='ncaam'?'ncaam':'ncaaf')&&Date.parse(p.kickoff)>now&&!same(p.home,p.away)&&(!HALL||inHall({home:p.home,away:p.away,at:Date.parse(p.kickoff)})))
-    .sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff)).slice(0,10).map(p=>[[`${school(p.away)} at ${school(p.home)}`,'',false],[spotWhen(p.kickoff),'',true]]);
+    .sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff)).slice(0,10).map(p=>{const[day,...at]=spotWhen(p.kickoff).split(' ');return[[p.away,day,false],[p.home,at.slice(0,2).join(' '),false]]});
   const a=['More finals',past],b=['Coming up',next];
-  for(const [name,list] of x&&x.state!=='FINAL'?[b,a]:[a,b]){const l=list();if(l.length)return [name,l]}
-  return null}
+  return (x&&x.state!=='FINAL'?[b,a]:[a,b]).map(([name,list])=>[name,list()]).filter(([,l])=>l.length)}
 let DOOR='';
 function drawJoin(){
   if(!root||JOINED)return;
   const n=regulars.length,at=HALL?`in the ${hallName(HALL)} room`:'inside';
   $$('joinWho').textContent=(REG_STATE==='ok'?(n?`${n} ${n===1?'fan':'fans'} ${at}. `:`Nobody ${at} yet. `):'')+(HIDDEN||PRIVATE?'Other fans cannot see you.':'Fans see you once you join.');
-  const x=GAME,m=screenMatch(),over=x?.state==='FINAL',num=x&&x.hs!=null,home=num&&x.hs>=x.as,more=doorMore(),room=Math.max(0,Math.floor(($$('joinMore').clientHeight-56)/56));
+  const x=GAME,m=screenMatch(),over=x?.state==='FINAL',num=x&&x.hs!=null,home=num&&x.hs>=x.as,more=doorMore(),high=$$('joinMore').clientHeight-32;
   const see=$$('joinSee');see.hidden=!m;see.textContent=pickable(m)?'Make your pick':'See the matchup';
-  const key=JSON.stringify([x,more,room]);if(key===DOOR)return;DOOR=key;
+  const key=JSON.stringify([x,more,high]);if(key===DOOR)return;DOOR=key;
   const top=$$('joinGame'),list=$$('joinList');top.textContent='';list.textContent='';
   if(!x)top.append(el('p','lgText','The next slate goes up here.'));
   else{
@@ -2637,8 +2649,11 @@ function drawJoin(){
     const rows=[[x.away,x.as,x.hs],[x.home,x.hs,x.as]].map(([t,v,o])=>{const r=teamRow(x,t,v);if(over&&v<o)r.classList.add('lost');return r});
     const ask=el('p','lgText');doorLine(x).forEach((t,i)=>{if(i)ask.append(el('br'));ask.append(t)});
     top.append(line,el('p','lgWhen',when),...rows,ask)}
-  $$('joinMoreName').textContent=more?more[0]:'';
-  (more?more[1].slice(0,room):[]).forEach(rows=>{const li=el('li');rows.forEach(([t,v,low])=>{const r=el('div','lgPastRow'+(low?' lost':''));r.append(el(!v&&low?'small':'b','',t));if(v)r.append(el('span','',v));li.append(r)});list.append(li)});
+  // Each game takes 64 pixels of height and a heading 30; stop when the panel is full.
+  let left=high;
+  more.forEach(([name,games])=>{if(left<30+64)return;left-=30;list.append(el('li','lgLabel',name));
+    games.slice(0,Math.floor(left/64)).forEach(rows=>{left-=64;const li=el('li','lgDoorGame');
+      rows.forEach(([t,v,low])=>{const c=teamCols(t)||HOUSE,r=el('div','lgDoorRow'+(low?' lost':'')+(/^\d+$/.test(v)?'':' when')),d=el('i','lgChip',teamColors(t)?.abbr||school(t).slice(0,3).toUpperCase());d.style.background=c[0];d.style.color=c[1];r.append(d,el('b','',school(t)),el('span','',v));li.append(r)});list.append(li)})});
   $$('joinMore').classList.toggle('none',!list.children.length)}
 function presence(){
   if(!JOINED){if(active()&&Date.now()-regsAt>30000&&Date.now()-touchedAt<120000)loadRegs();return}
@@ -3974,7 +3989,7 @@ function build(host){
  <section class="lgPop" data-lg="juke" aria-label="Jukebox" hidden><h3>Set the mood</h3><div class="lgRow" data-lg="moods"></div><div class="lgRow"><button type="button" class="lgBtn" data-close>Leave</button></div></section>
  <section class="lgPop lgRooms" data-lg="rooms" aria-label="Rooms" hidden><div class="lgRoomsHead"><h3>Pick a room</h3><button type="button" class="lgBtn" data-close>Close</button></div><div class="lgRoomList" data-lg="roomList"></div></section></div>
 <section class="lgJoin" data-lg="join" aria-label="Join the Lounge"><div class="lgJoinTop"><div class="lgJoinGame" data-lg="joinGame"></div><button type="button" class="lgBtn" data-lg="joinSee" hidden>See the matchup</button></div>
- <div class="lgJoinMore" data-lg="joinMore"><h3 class="lgLabel" data-lg="joinMoreName"></h3><ul data-lg="joinList"></ul></div>
+ <div class="lgJoinMore" data-lg="joinMore"><ul data-lg="joinList" aria-label="Other games"></ul></div>
  <div class="lgJoinGo"><p data-lg="joinWho" role="status"></p><button type="button" class="lgBtn main" data-lg="joinGo">Join Lounge</button><button type="button" class="lgBtn" data-lg="joinRooms">Change room</button><button type="button" class="lgBtn" data-lg="joinLocker">Locker room</button></div></section>
 <aside class="lgSide" aria-label="Lounge panel"><header class="lgHead"><h3 data-lg="zone" tabindex="-1"></h3><div class="lgHeadBtns"><button type="button" class="lgBtn" data-lg="stand">Stand up</button><button type="button" class="lgBtn" data-lg="sideHide">Hide</button></div></header>
  <div class="lgPanes lgDesk" role="group" aria-label="What the panel shows"><button type="button" class="lgPane" data-desk="chat" aria-pressed="true">Chat<b data-lg="unread" hidden></b></button><button type="button" class="lgPane" data-desk="room" aria-pressed="false">What's on</button></div>

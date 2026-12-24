@@ -414,10 +414,21 @@ class PageTests(unittest.TestCase):
 
     def test_the_drawn_bar_has_its_pictures_and_keeps_real_seat_names(self):
         block = CLIENT[CLIENT.index("const BAKED={"):CLIENT.index("const ALL=[...SEATS]")]
-        name = re.search(r"file:'(\w+)'", block).group(1)
+        # The Matchday bar and the five power conferences. Each room has its own pictures.
+        bars = dict(re.findall(r"^ '([A-Z0-9 ]+)':\['([\w-]+)'", block, re.M))
+        self.assertEqual(set(bars), {"BIG TEN", "SEC", "ACC", "BIG 12", "BIG EAST"})
+        names = [re.search(r"file:'(\w+)'", block).group(1), *bars.values()]
         for part in ("quiet", "pre", "live", "half", "close", "final", "near"):
-            picture = ROOT / "assets" / "lounge" / f"{name}-{part}.webp"
-            self.assertLess(picture.stat().st_size, 250_000, picture.name)
+            seen = set()
+            for name in names:
+                picture = ROOT / "assets" / "lounge" / f"{name}-{part}.webp"
+                self.assertLess(picture.stat().st_size, 250_000, picture.name)
+                seen.add(picture.read_bytes())
+            # Drawing two rooms in one run once saved one under the other's name.
+            self.assertEqual(len(seen), len(names), part)
+        for hall, schools in (("BIG TEN", 18), ("SEC", 16), ("ACC", 18), ("BIG 12", 16), ("BIG EAST", 11)):
+            flags = re.search(rf"^ '{hall}':\[.*\],'([^']+)'\],$", block, re.M).group(1)
+            self.assertEqual(len(flags.split(",")), schools, hall)
         for workflow in ("deploy.yml", "publish-snapshot.yml"):
             self.assertIn("cp assets/lounge/*.webp _site/assets/lounge/", (ROOT / ".github/workflows" / workflow).read_text(encoding="utf-8"))
         # A seat here has to be one the server already knows.
