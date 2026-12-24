@@ -33,7 +33,9 @@ the right, football on the left). The panel shows one thing at a time:
 | Final | Result |
 
 On a phone the chat is one of the tabs, and the one that opens in play. The chart
-ends at the current moment. Stats are four rows. Until someone speaks, the fans
+ends at the current moment and is a thin flowing line, never solid blocks; picks
+are numbers over a slim bar. Fans show as their own profile pictures (approved
+ones only) or the avatar they chose. Stats are four rows. Until someone speaks, the fans
 fill the room. Dropped: power ranking, last five, projected score, venue, the
 season/game switch, Talk questions, the matchup link, the second cheer.
 

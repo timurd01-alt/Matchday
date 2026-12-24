@@ -182,8 +182,9 @@ export async function loungeHere(db, ownerId, body, now = Date.now()) {
 export async function loungeRegulars(db, handleOf, now = Date.now()) {
   const rows = (await db.query(
     `SELECT p.public_id, p.display_name, p.handle, a.handle AS account_handle, p.favorite_team,
-            p.lounge_look, p.lounge_seat, p.lounge_room
+            p.lounge_look, p.lounge_seat, p.lounge_room, p.avatar, p.frame, pp.version AS picture_version
      FROM profiles p LEFT JOIN accounts a ON a.owner_key = p.owner_id
+     LEFT JOIN profile_pictures pp ON pp.public_id = p.public_id AND pp.status = 'approved'
      WHERE p.lounge_at > $1 AND NOT p.is_private AND NOT p.lounge_hidden
      ORDER BY p.lounge_at DESC LIMIT ${REGULARS_MAX}`, [now - HERE_MS]
   )).rows;
@@ -192,6 +193,9 @@ export async function loungeRegulars(db, handleOf, now = Date.now()) {
     regulars: rows.filter(row => PUBLIC_ID_RE.test(row.public_id)).map(row => ({
       pid: row.public_id, name: shownName(row, handleOf(row.account_handle || row.handle)),
       team: row.favorite_team || null, look: unpackLook(row.lounge_look), seat: row.lounge_seat || "", room: isRoom(row.lounge_room) ? row.lounge_room : "",
+      // Their profile picture, once approved; the same rule as the Fans page.
+      avatar: row.avatar === "photo" && !row.picture_version ? "mono-lime" : row.avatar, frame: row.frame,
+      picture: row.picture_version ? Number(row.picture_version) : null,
     })),
   };
 }

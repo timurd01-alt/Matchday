@@ -84,6 +84,12 @@ class LayoutTests(unittest.TestCase):
     def test_each_part_of_a_game_opens_on_what_fits_it(self):
         self.assertIn("{pre:'game',wait:'game',half:'stats',final:'game'}[S.phase]||'run'", PAGE)
 
+    def test_fans_are_their_own_profile_pictures(self):
+        self.assertIn("profileAvatarHTML(f,'md')", PAGE)
+        self.assertNotIn("<svg viewBox=\"0 0 56 56\"", PAGE)
+        # Only a picture the founder approved ever leaves the server.
+        self.assertIn("pp.status = 'approved'", LOUNGE[LOUNGE.index("function loungeRegulars"):])
+
     def test_the_chat_is_only_about_the_game(self):
         self.assertNotIn("debate-topics", PAGE)
 

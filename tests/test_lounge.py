@@ -130,7 +130,7 @@ const db={query:async(q,a)=>{args=[q,a];return {rows:[
  {public_id:'bad id',display_name:'No',handle:'x',lounge_seat:'t1:1',lounge_at:String(now)}]}}};
 const out=await l.loungeRegulars(db,h=>h,now);
 assert.equal(out.regulars.length,1);
-assert.deepEqual(Object.keys(out.regulars[0]).sort(),['look','name','pid','room','seat','team']);
+assert.deepEqual(Object.keys(out.regulars[0]).sort(),['avatar','frame','look','name','picture','pid','room','seat','team']);
 assert.equal(out.regulars[0].room,'SEC');
 assert.ok(l.ROOMS.has('')&&!l.ROOMS.has('ROOF'));
 assert.ok(!JSON.stringify(out).includes('mdx-secret'));

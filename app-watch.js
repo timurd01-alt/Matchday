@@ -63,7 +63,6 @@ function paints(home,away){
   for(const c of [second(away),'#c9d1d8'])if(far(a,b)<110&&c&&far(a,c)>=110)b=c;
   return [a,b];
 }
-const inkOn=c=>_contrast(c,'#ffffff')>=_contrast(c,'#111111')?'#ffffff':'#111111';
 function team(m,k){
   const name=m[k].name,bg=teamRowColour(name),own=teamColors(name)?.fg;
   return {k:k==='home'?'h':'a',name,short:homeShort(name),letters:teamLetters(name),record:m[k].record||'',bg,ink:own&&_contrast(own,bg)>=4.5?own:'#ffffff'};
@@ -186,24 +185,33 @@ function drawRun(){
   if(!w)return;
   const g=cx();if(E.chart.width!==Math.round(w*d)||E.chart.height!==Math.round(hh*d)){E.chart.width=Math.round(w*d);E.chart.height=Math.round(hh*d)}
   g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,hh);
-  const pad=4,edge=30,X=t=>pad+t/end*(w-pad*2),gap=k=>Math.max(0,...[...list.map(q=>q.s),S.s].map(s=>k*(s[0]-s[1])))+1,
+  const pad=4,edge=34,X=t=>pad+t/end*(w-pad*2-6),gap=k=>Math.max(0,...[...list.map(q=>q.s),S.s].map(s=>k*(s[0]-s[1])))+1,
     unit=(hh-edge*2)/(gap(1)+gap(-1)),mid=edge+gap(1)*unit,Y=v=>mid-v*unit;
   const R=RULES[S.sport];
+  g.fillStyle='#2b3440';g.fillRect(pad,mid-.5,w-pad*2,1);
+  for(let i=1;i<R.n&&i*R.len<end;i++)g.fillRect(X(i*R.len)-.5,i*2===R.n?22:mid-6,1,i*2===R.n?hh-26:12);
+  // A jump too big for one read means part of the game went by unseen: a gap.
+  const runs=[];let run=null;
   list.forEach((q,i)=>{
-    const next=list[i+1],v=q.s[0]-q.s[1];
-    // A jump too big for one read means part of the game went by unseen: a gap.
-    if(next&&next.s[0]+next.s[1]-q.s[0]-q.s[1]>R.jump)return;
-    if(!v)return;const x=X(q.t),to=X(next?next.t:Math.max(q.t,now));g.fillStyle=S.col[v>0?0:1];g.fillRect(x,Math.min(mid,Y(v)),Math.max(1,to-x+.5),Math.abs(Y(v)-mid));
+    const next=list[i+1],y=Y(q.s[0]-q.s[1]),x=X(q.t);if(run)run.push([x,y]);else runs.push(run=[[x,y]]);
+    if(next&&next.s[0]+next.s[1]-q.s[0]-q.s[1]>R.jump){run=null;return}
+    run.push([X(next?next.t:Math.max(q.t,now)),y]);
   });
-  g.fillStyle='#8f99a3';g.fillRect(pad,mid-.5,w-pad*2,1);
-  g.fillStyle='#4b5664';for(let i=1;i<R.n&&i*R.len<end;i++)g.fillRect(X(i*R.len)-.5,i*2===R.n?20:mid-10,1,i*2===R.n?hh-24:20);
+  // The lead is one flowing line, level while the score stands, over a light fade
+  // of the leader's color. Level at zero is nobody's, so it is gray.
+  const trace=r=>{g.moveTo(...r[0]);let at=r[0][0];for(let i=1;i<r.length-1;i+=2){const [x,y]=r[i],to=r[i+1][1],end=(r[i+2]||r[i+1])[0],a=Math.min(26,(x-r[i-1][0])/2),b=Math.min(26,(end-x)/2);g.lineTo(x-a,y);g.bezierCurveTo(x+(b-a)/2,y,x+(b-a)/2,to,x+b,to);at=x+b}if(r.at(-1)[0]>at)g.lineTo(...r.at(-1))};
+  g.lineWidth=phone()?2.5:3;g.lineJoin=g.lineCap='round';
+  runs.forEach(r=>{g.beginPath();trace(r);g.strokeStyle='#8f99a3';g.stroke()});
+  [[0,mid-1.5,0],[mid+1.5,hh,1]].forEach(([top,foot,k])=>{
+    const c=lighter(S.col[k],4),far=Y(k?-gap(-1):gap(1)),fade=g.createLinearGradient(0,far,0,mid);fade.addColorStop(0,c+'4d');fade.addColorStop(1,c+'00');
+    g.save();g.beginPath();g.rect(0,top,w,foot-top);g.clip();
+    runs.forEach(r=>{g.beginPath();trace(r);g.lineTo(r.at(-1)[0],mid);g.lineTo(r[0][0],mid);g.closePath();g.fillStyle=fade;g.fill();g.beginPath();trace(r);g.strokeStyle=c;g.stroke()});g.restore();
+  });
   g.font='600 14px Inter,sans-serif';
   {g.fillStyle='#e2e7eb';g.textAlign='left';g.fillText(`${S.H.short} ahead`,pad,14);g.fillText(`${S.A.short} ahead`,pad,hh-4);
     g.fillStyle='#b9c2ca';if(S.phase==='final'){g.textAlign='right';g.fillText('End',w-pad,14)}
     if(X(R.n*R.len/2)<w-60){g.textAlign='center';g.fillText('Half',X(R.n*R.len/2),14)}}
-  if(S.phase!=='final'){
-    const x=X(now);g.fillStyle='#fff';g.fillRect(x-1,4,2,hh-8);
-  }
+  if(S.s){const v=S.s[0]-S.s[1],x=Math.min(X(now),w-10);g.beginPath();g.arc(x,Y(v),6,0,7);g.fillStyle=v?lighter(S.col[v>0?0:1],4):'#fff';g.fill();g.lineWidth=2.5;g.strokeStyle='#fff';g.stroke()}
   const tip=E.tip;tip.classList.toggle('on',scrub!=null&&list.length>1);
   if(scrub!=null&&list.length>1){
     const t=Math.max(0,Math.min(now,scrub)),q=[...list].reverse().find(q=>q.t<=t)||list[0],x=X(t);g.fillStyle='#fff';g.fillRect(x-.5,0,1,hh);
@@ -301,9 +309,9 @@ async function loadStats(){
 /* ---------- what matters right now ---------- */
 // A split between the two schools, with the numbers on it.
 function split(title,a,b,unit=''){
-  const w=el('div','wpSplit'),bar=el('div','wpSplitBar');
-  [[a,S.col[0],'a'],[b,S.col[1],'b']].forEach(([v,c,k])=>{if(!v&&unit)return;const i=el('i',k),n=el('small','',k==='a'?S.H.letters:S.A.letters);i.append(...(k==='a'?[n,v+unit]:[v+unit,n]));i.style.cssText=`flex-grow:${v};background:${c};color:${inkOn(c)}`;bar.append(i)});
-  w.append(el('span','',title),bar);w.setAttribute('role','img');w.setAttribute('aria-label',`${title}: ${S.H.short} ${a}${unit}, ${S.A.short} ${b}${unit}`);return w;
+  const w=el('div','wpSplit'),bar=el('div','wpSplitBar'),n=(T,v)=>{const x=el('b','',v+unit);x.append(el('small','',T.letters));return x};
+  [a,b].forEach((v,i)=>{const p=el('i');p.style.cssText=`flex-grow:${v};background:${S.col[i]}`;if(v)bar.append(p)});
+  w.append(n(S.H,a),el('span','',title),n(S.A,b),bar);w.setAttribute('role','img');w.setAttribute('aria-label',`${title}: ${S.H.short} ${a}${unit}, ${S.A.short} ${b}${unit}`);return w;
 }
 const start=()=>RULES[S.sport].start;
 const modelSplit=()=>S.model&&split(`The model, before ${start()}`,S.model.h,S.model.a,'%');
@@ -352,29 +360,15 @@ const mineToo=pid=>!!pid&&(pid===MYPID||pid===myProfileId());
 const here=()=>REGS.filter(r=>r&&r.room===GAME&&!mineToo(r.pid)&&!muted().has(r.pid));
 const muted=()=>{try{return new Set(JSON.parse(localStorage.getItem('matchday.lounge.muted')||'[]'))}catch(e){return new Set()}};
 function mute(pid){const s=muted();pid?s.add(pid):s.clear();try{localStorage.setItem('matchday.lounge.muted',JSON.stringify([...s].slice(-200)))}catch(e){}MSG_OPEN='';drawChat();drawStands()}
-// A fan in the stands: shoulders, hair and colors from their Lounge look. No face.
-const SKIN={1:'#fbdcc0',2:'#f3c9a5',3:'#d9a06f',4:'#a86f45',5:'#8a5535',6:'#6b4129',7:'#7fc46a',8:'#6fa8e6',9:'#a987d8'};
-const HAIR={black:'#3a3550',brown:'#6e4226',auburn:'#ad5a2c',blond:'#e4b954',silver:'#9aa1b0',red:'#c8322f',blue:'#3f7fd0',white:'#e9ecf2',green:'#3f9a55',pink:'#e077a8',purple:'#7d52b8',orange:'#e8812c'};
-const CLOTH={red:'#c8322f',orange:'#e8812c',gold:'#f0bd3e',green:'#2f7d4a',teal:'#24808a',sky:'#6fb4e6',blue:'#335ea8',navy:'#24304f',purple:'#6b3f98',pink:'#e077a8',white:'#eceae2',gray:'#8a92a0',black:'#2a2c36',brown:'#6e4526',tan:'#c9a878'};
-const LONG=new Set(['long','wavy','ringlets','bangs','braids','pigtails','locs']),BOB=new Set(['bob','shag','bowl','mullet']),UP=new Set(['bun','topknot','pony','puffs']),BIG=new Set(['afro','curls']);
-function bust(look,school){
-  const L=look||{},c=teamColors(school),kit=(v,auto)=>CLOTH[v]||(v==='trim'?c?.fg:null)||auto,top=kit(L.topc,c?.bg||'#46536a'),trim=kit(L.trimc,c?.fg||'#e7edf4'),hat=kit(L.hatc,c?.bg||'#46536a');
-  const skin=SKIN[L.skin]||SKIN[2],hair=HAIR[L.hair]||HAIR.brown,style=L.style||'short',p=[];
-  if(LONG.has(style))p.push(`<path d="M17 20q0-12 11-12t11 12l1 22H16z" fill="${hair}"/>`);else if(BOB.has(style))p.push(`<path d="M16 20q0-13 12-13t12 13v11q-12 4-24 0z" fill="${hair}"/>`);else if(BIG.has(style))p.push(`<circle cx="28" cy="16" r="13" fill="${hair}"/>`);
-  p.push(`<g class="hand"><path d="M46 40L49 10" stroke="${top}" stroke-width="8" stroke-linecap="round"/><circle cx="49.5" cy="6" r="4.4" fill="${skin}"/></g>`,`<path d="M4 56q0-17 15-19l9-3 9 3q15 2 15 19z" fill="${top}"/><path d="M23 28h10v8q-5 6-10 0z" fill="${skin}"/><path d="M23 31q5 4 10 0v3q-5 4-10 0z" fill="#000" opacity=".16"/><ellipse cx="28" cy="21" rx="8.6" ry="11" fill="${skin}"/>`);
-  if(L.kit==='hoodie')p.push('<path d="M17 38q11 11 22 0l2 5q-13 10-26 0z" fill="#fff" opacity=".16"/>');else if(L.kit==='varsity'||L.kit==='sleeves')p.push(`<path d="M4 56q0-14 9-18l3 18zM52 56q0-14-9-18l-3 18z" fill="${trim}"/>`);else if(L.kit==='flannel')p.push('<path d="M16 38v18M28 44v12M40 38v18M6 48h44" stroke="#000" opacity=".3" stroke-width="3"/>');else p.push(`<path d="M21 37l7 7 7-7" fill="none" stroke="${trim}" stroke-width="2.4"/>`);
-  if(['goatee','beard','big'].includes(L.beard))p.push(`<path d="M19.6 22q0 11 8.4 11t8.4-11q-2 5-8.4 5t-8.4-5z" fill="${HAIR[L.beardc]||hair}"/>`);
-  if(L.hat==='beanie'||L.hat==='crown'||L.hat==='tophat')p.push(`<path d="M18.6 17q0-11 9.4-11t9.4 11z" fill="${hat}"/><path d="M18 14.6h20v4.4H18z" fill="${hat}"/><path d="M18 14.6h20v4.4H18z" fill="#fff" opacity=".22"/>`);
-  else if(L.hat&&L.hat!=='none'&&L.hat!=='headband')p.push(`<path d="M18.6 18q0-10 9.4-10t9.4 10z" fill="${hat}"/>${L.hat==='backwards'?'':`<path d="M27 16.5h15q1 3-2 3H27z" fill="${hat}"/>`}`);
-  else{if(style!=='bald')p.push(`<path d="M18.8 ${style==='fade'?17:20}q-1-12.5 9.2-12.5t9.2 12.5q-2-6-5-7-8 2-13.4 7z" fill="${hair}"/>`);if(UP.has(style))p.push(`<circle cx="28" cy="6" r="4.2" fill="${hair}"/>`);if(L.hat==='headband')p.push(`<path d="M19 13h18v4H19z" fill="${hat}"/>`)}
-  return `<svg viewBox="0 0 56 56" aria-hidden="true">${p.join('')}</svg>`;
-}
+// A fan is their own profile picture, or the avatar they chose; the site's own drawing of it.
+const face=f=>profileAvatarHTML(f,'md');
+const myself=()=>REGS.find(r=>r&&mineToo(r.pid))||(typeof PROFILE_ME!=='undefined'&&PROFILE_ME)||{name:guestHandle(),team:ME?.team};
 const onSide=t=>!t||!S?1:bbNameMatches(t,S.H.name)?0:bbNameMatches(t,S.A.name)?2:1;
 function drawStands(){
   const list=here().sort((a,b)=>onSide(a.team)-onSide(b.team)),room=phone()?99:list.length>13?12:13,off=muted().size;
-  const key=JSON.stringify([GAME,phone(),JOINED,REGS_STATE,ME,off,list.map(f=>[f.pid,f.name,f.team])]);if(key===KEYS.stands)return;KEYS.stands=key;
-  const seat=(f,me)=>{const b=me?el('div','wpFan you'):btn('wpFan','',()=>fanCard(f));b.dataset.pid=me?'you':f.pid;b.innerHTML=bust(f.look,f.team);b.append(el('span','',me?'You':f.name));if(!me)b.title=f.name;return b};
-  const out=[JOINED?seat({look:ME?.look,team:ME?.team},true):null,...list.slice(0,room).map(f=>seat(f))];
+  const key=JSON.stringify([GAME,phone(),JOINED,REGS_STATE,ME,off,[...list,JOINED?myself():{}].map(f=>[f.pid,f.name,f.team,f.avatar,f.frame,f.picture])]);if(key===KEYS.stands)return;KEYS.stands=key;
+  const seat=(f,me)=>{const b=me?el('div','wpFan you'):btn('wpFan','',()=>fanCard(f));b.dataset.pid=me?'you':f.pid;b.innerHTML=face(f);b.append(el('span','',me?'You':f.name));if(!me)b.title=f.name;return b};
+  const out=[JOINED?seat(myself(),true):null,...list.slice(0,room).map(f=>seat(f))];
   if(list.length>room)out.push(el('span','wpNone',`and ${list.length-room} more`));
   if(!list.length)out.push(el('p','wpNone',REGS_STATE==='ok'?(JOINED?'You are the first one here.':'Nobody else is here yet.'):REGS_STATE==='failed'?'Could not load who is here.':'Loading…'));
   kids(E.stands,out);
@@ -386,7 +380,7 @@ async function loadRegs(){
   regsBusy=false;if(onScreen)drawStands();
 }
 const shown=()=>ME&&!ME.hidden&&!ME.private;
-function sayHere(){if(!JOINED||!shown())return;hereAt=Date.now();lbPost('lounge-here',{...who(),room:GAME,seat:''}).then(d=>{if(d?.pid)MYPID=d.pid})}
+function sayHere(){if(!JOINED||!shown())return;hereAt=Date.now();lbPost('lounge-here',{...who(),room:GAME,seat:''}).then(d=>{if(d?.pid&&d.pid!==MYPID){MYPID=d.pid;loadRegs()}})}
 // You are in the room only after pressing Join in or saying something. Nothing
 // is sent before the page knows whether you asked not to be shown.
 function join(){
@@ -472,8 +466,8 @@ function drawFoot(){
 /* ---------- a fan's card ---------- */
 let backTo=null;
 function fanCard(f){
-  if(!f?.pid)return;backTo=document.activeElement;const top=el('div','wpCardTop'),face=el('div','wpFace');face.innerHTML=bust(f.look,f.team);
-  const t=el('div');t.append(el('h2','',f.name),f.team?el('p','',`${homeShort(f.team)} fan`):'');top.append(face,t);
+  if(!f?.pid)return;backTo=document.activeElement;const top=el('div','wpCardTop'),pic=el('div','wpFace');pic.innerHTML=face(REGS.find(r=>r?.pid===f.pid)||f);
+  const t=el('div');t.append(el('h2','',f.name),f.team?el('p','',`${homeShort(f.team)} fan`):'');top.append(pic,t);
   const two=el('div','wpTwo');two.append(btn('wpGo','See profile',()=>{shut();openProfile(f.pid)}),btn('wpOpt','Mute this fan',()=>{shut();mute(f.pid)}));
   kids(E.card,[top,two,btn('wpOpt','Close',shut)]);E.card.setAttribute('aria-label',f.name);E.sheet.hidden=false;two.firstChild.focus();
 }
