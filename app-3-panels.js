@@ -1093,8 +1093,9 @@ function renderLounge(){
   host.innerHTML='<div class="empty">Loading…</div>';
   const css=document.createElement('link'),js=document.createElement('script');
   css.rel='stylesheet';css.href=matchdayAsset('lounge.css');js.src=matchdayAsset('app-lounge.js');
+  const css2=css.cloneNode(),js2=document.createElement('script');css2.href=matchdayAsset('lounge-play.css');js2.src=matchdayAsset('lounge-play.js');
   const ready=file=>new Promise((ok,no)=>{file.onload=ok;file.onerror=no;document.head.appendChild(file)});
-  Promise.all([ready(css),ready(js)]).then(()=>{if(VIEW==='lounge')window.MatchdayLounge.open(host);else delete VIEW_STAMPS.lounge})
+  Promise.all([ready(css),ready(css2),ready(js2)]).then(()=>ready(js)).then(()=>{if(VIEW==='lounge')window.MatchdayLounge.open(host);else delete VIEW_STAMPS.lounge})
     .catch(()=>{css.remove();js.remove();host.innerHTML='<div class="empty">The Lounge could not load.<br><button type="button" class="gamesTextLink" onclick="renderLounge()">Try again</button></div>'})
     .finally(()=>{LOUNGE_LOADING=false});
 }

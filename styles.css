@@ -5433,6 +5433,7 @@ nav.srOnly:focus-within a{color:var(--text)}
 .gameLink:hover{background:var(--panel2)}
 .gameLink i{flex:0 0 64px;height:48px;border-radius:9px;display:grid;place-items:center;color:#fff;font:var(--fw-bold) var(--fs-2xl)/1 var(--display)}
 .gameLinkAsk{background:linear-gradient(135deg,#1c5a52,#102b2c)}
+.gameLinkWatch{background:linear-gradient(135deg,#7a3a1c,#2b1512)}
 .gameLinkRoom{background:url(assets/welcome/lounge-room-small.webp) 50%/cover}
 .gameLink>span{min-width:0}.gameLink b{display:block;font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:1.25}
 .gameLink small{display:block;margin-top:2px;color:var(--muted);font-size:var(--fs-sm);line-height:1.35}

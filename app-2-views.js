@@ -205,6 +205,9 @@ function gameAskKeep(id,topic,side){
 }
 function gameRoomGroup(m){return [m.home,m.away].map(t=>String(t?.group||'')).find(g=>g&&!/^(none|fbs|fcs)$|independent/i.test(g))||''}
 function gameTeamsKnown(m){return [m.home,m.away].every(t=>t?.name&&!/^(tbd|tba|winner|loser)\b/i.test(t.name))}
+// The game's own page with its fans: while it is on, and the day before it.
+function gameWatchOpen(m){const at=kickMs(m)-Date.now(),s=liveScore(m);return !!window.MATCHDAY_LOUNGE_ENABLED&&!!watchSport(String(m?.id))&&(s?!s.final:m?.status==='UPCOMING'&&at>0&&at<864e5&&gameTeamsKnown(m))}
+function gameWatchGo(id){closeMatchModal();setWatchGame(id);setView('watch')}
 function gameLinksHTML(m){
   const live=!!liveScore(m)&&!liveScore(m).final,soon=m?.status==='UPCOMING'&&kickMs(m)>Date.now()&&gameTeamsKnown(m);
   const room=!!window.MATCHDAY_LOUNGE_ENABLED&&(live||soon);
@@ -214,9 +217,11 @@ function gameLinksHTML(m){
 function gameLinksInner(m,ask,room){
   const id=String(m.id),comp=String(m._comp||DATA.comp_key||'').toLowerCase(),sides=GAME_ASK_SIDES[comp]||[],mine=gameAskMine()[id],open=GAME_ASK.id===id;
   const group=gameRoomGroup(m),go='<span aria-hidden="true">\u2192</span>';
+  const watch=gameWatchOpen(m);
   let h='';
   if(ask)h+=`<button type="button" class="gameLink" aria-expanded="${open}" onclick="gameAskToggle('${esc(id)}')"><i class="gameLinkAsk" aria-hidden="true">?</i><span><b>What decides this game?</b><small>${mine?`You said ${esc(sides[mine[1]]||'')}`:'One tap, then see what fans said'}</small></span><em>${open?'Close':`${mine?'Results':'Answer'} ${go}`}</em></button>`;
-  if(room)h+=`<button type="button" class="gameLink" onclick="gameRoomGo('${esc(id)}')"><i class="gameLinkRoom" aria-hidden="true"></i><span><b>Meet in the ${group?`${esc(group)} room`:'Lounge'}</b><small>Hang out with ${group?`${esc(group)} fans`:'other fans'}</small></span><em>Go ${go}</em></button>`;
+  if(watch)h+=`<button type="button" class="gameLink" onclick="gameWatchGo('${esc(id)}')"><i class="gameLinkWatch" aria-hidden="true">\u25b6</i><span><b>Watch Party</b><small>Follow this game with other fans</small></span><em>Open ${go}</em></button>`;
+  if(room&&!(watch&&ask))h+=`<button type="button" class="gameLink" onclick="gameRoomGo('${esc(id)}')"><i class="gameLinkRoom" aria-hidden="true"></i><span><b>Meet in the ${group?`${esc(group)} room`:'Lounge'}</b><small>Hang out with ${group?`${esc(group)} fans`:'other fans'}</small></span><em>Go ${go}</em></button>`;
   if(ask&&open){
     const s=GAME_ASK.split,err=GAME_ASK.error?`<p class="gameAskErr" role="alert">${esc(GAME_ASK.error)}</p>`:'';
     h+=`<div class="gameAsk">`+(mine?(s?`${talkBarsHTML(sides,s.counts||[],s.n||0,mine[1])}<div class="gameAskFoot"><span role="status">${s.n} fan${s.n===1?'':'s'} answered</span><button type="button" class="gamesTextLink" onclick="gameAskOpen('${esc(id)}')">Add your take ${go}</button></div>`:GAME_ASK.error?'':'<p class="gameAskWait" role="status">Loading\u2026</p>')

@@ -35,14 +35,19 @@ class FileTests(unittest.TestCase):
         self.assertEqual(flat(CLIENT), flat(SERVER))
 
     def test_the_lounge_calls_still_fit_the_lounge(self):
-        # Once the calls are in app-lounge.js for good, HOOKS in demo.py goes.
-        for name, pairs in (("app-lounge.js", demo.HOOKS), ("app-3-panels.js", demo.LOADER)):
-            text = (ROOT / name).read_text(encoding="utf-8", errors="replace")
-            for old, _ in pairs:
-                self.assertEqual(text.count(old), 1, f"{name}: {old[:60]}")
+        lounge = (ROOT / "app-lounge.js").read_text(encoding="utf-8")
+        for call in ("LoungePlay.start({", "LoungePlay.enter(HALL)", "LoungePlay.enter(null)", "LoungePlay.hear(d.play)", "LoungePlay.paint(g,", "LoungePlay.card()"):
+            self.assertIn(call, lounge)
+        loader = (ROOT / "app-3-panels.js").read_text(encoding="utf-8", errors="replace")
+        self.assertIn("ready(js2)]).then(()=>ready(js))", loader)
+        for flow in ("deploy.yml", "publish-snapshot.yml"):
+            text = (ROOT / ".github" / "workflows" / flow).read_text(encoding="utf-8")
+            self.assertIn("lounge-play.js", text)
+            self.assertIn("lounge-play.css", text)
 
     def test_every_call_names_a_function_the_page_has(self):
-        used = {m for _, new in demo.HOOKS for m in re.findall(r"LoungePlay\.(\w+)\(", new)}
+        used = set(re.findall(r"LoungePlay\.(\w+)\(", (ROOT / "app-lounge.js").read_text(encoding="utf-8")))
+        self.assertGreater(len(used), 8)
         api = CLIENT[CLIENT.index("window.LoungePlay={"):]
         for name in used:
             self.assertRegex(api, rf"\b{name}[(:,]")

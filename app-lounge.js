@@ -2426,6 +2426,7 @@ const pets=()=>[...regulars.filter(p=>p.pal).map(p=>p.pal),...(pup&&JOINED?[pup]
 // What people inside are busy with when nothing else is going on.
 function habits(now){
  const open=k=>root&&!$$(k).hidden,talk=open('talk');sully.act=talk&&WHO==='keep'?'Talk':ORDERS.some(o=>o.state==='pour')?'Pour':!sully.path.length&&(now/5200|0)%3?'Polish':'';[dot,sully].forEach(p=>{if(p.load)p.act='Carry'});dot.act=dot.load?'Carry':talk&&WHO==='dot'?'Talk':!dot.path.length&&now<(dot.wipe||0)?'Wipe':'';cook.act=cook.path.length?'':'Cook';me.act=open('arcade')||open('juke')?'Play':'';
+ [me,...regulars].forEach(p=>{const d=LoungePlay.doing(p===me?MYPID:p.pid);if(d==='High five')p.em={k:d,t:now-300};else if(d==='Shoot'&&p!==me&&!calm&&!(p.em&&now-p.em.t<1700))p.em={k:d,t:now}});
  if(!calm)regulars.forEach((p,i)=>{if(p.seat&&!p.seat.sofa&&(now+i*5300)%23000<40&&!(p.em&&now-p.em.t<2500))p.em={k:'Drink',t:now}})}
 function draw(now){spent=0;habits(now);if(BAR)return drawBar(now);
  if(dirty){dirty=false;PC.clear();const k=sc*dpr;bg.width=Math.ceil((W+2*MX)*k);bg.height=Math.ceil((H+2*MY)*k);const b=bg.getContext("2d");b.setTransform(k,0,0,k,MX*k,MY*k);still(b)}
@@ -2441,10 +2442,11 @@ function draw(now){spent=0;habits(now);if(BAR)return drawBar(now);
 function overHeads(g,now){
  placed=[];const mb=bodyBox(me),mk=Math.max(1,.9/sc);g.font=S(11*mk,600);const mw=g.measureText(me.name).width+12*mk,mine=JOINED&&[mb,{x:mb.x+11-mw/2,y:mb.y-16*mk-2,w:mw,h:16*mk}];
  regulars.forEach(p=>nameTag(g,p,mine));if(JOINED&&!me.away)nameTag(g,me);const said=[];[...(JOINED?[me]:[]),...regulars].forEach(p=>sayBubble(g,p,now,said));
+ LoungePlay.paint(g,pid=>{const p=playFan(pid);if(!p||p===me&&!JOINED)return null;const b=bodyBox(p);return{x:b.x+b.w/2,y:Math.min(b.y,p.tag?p.tag.y:b.y)}},now,sc);
  if(dog.love&&now-dog.love<2600){const q=iso(dog.x,dog.y);icon(g,q[0],q[1]-24,"heart")}
  if(ring&&!ring.hidden)placeRing();if(fanUp)placeFan()}
 let last=0,ran=0,looping=false;
-function busy(now){return me.path.length||me.em&&now-me.em.t<1800||now-shot<1500||Object.values(keys).some(Boolean)}
+function busy(now){return LoungePlay.moving(now)||me.path.length||me.em&&now-me.em.t<1800||now-shot<1500||Object.values(keys).some(Boolean)}
 /* 60 frames a second while you move, 30 otherwise, and none at all while
    another page, the locker room or another browser tab is in front */
 function loop(now){if(!active()){looping=false;return}requestAnimationFrame(loop);if(now-ran<(busy(now)?14:31))return;const dt=Math.min(.13,(now-last)/1000);last=ran=now;move(dt);draw(now)}
@@ -2455,7 +2457,8 @@ function act(k,p=me,delay=0){p.em={k,t:performance.now()+delay};kick()}
 const near=(p,d)=>[sully,dot].filter(q=>Math.hypot(q.x-p.x,q.y-p.y)<d);
 const EMOTES=[['Cheer','Cheer'],['Wave','Wave'],['High five','High five'],['Raise a glass','Toast'],['Groan','Groan']];
 let ring=null;
-function emote(k){act(k);if(k==='High five'||k==='Raise a glass')near(me,4).forEach((q,i)=>act(k,q,200+i*150));tell(EMOTES.find(e=>e[0]===k)[1])}
+const playFan=pid=>pid&&(pid===MYPID||pid===g_(()=>myProfileId()))?me:regulars.find(p=>p.pid===pid)||null;
+function emote(k){if(k==='High five'){const f=regulars.map(p=>[Math.hypot(p.x-me.x,p.y-me.y),p]).sort((a,b)=>a[0]-b[0])[0];if(f&&f[0]<4)return LoungePlay.five(f[1].pid)}act(k);if(k==='High five'||k==='Raise a glass')near(me,4).forEach((q,i)=>act(k,q,200+i*150));tell(EMOTES.find(e=>e[0]===k)[1])}
 function placeRing(){const p=iso(me.x,me.y,34),half=112,x=Math.max(half,Math.min(vw-half,p[0]*sc+cx)),y=Math.max(half,Math.min(vh-half-48,p[1]*sc+cy));ring.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`}
 function showRing(on,focus){if(!on===ring.hidden)return;ring.hidden=!on;$$('emote').setAttribute('aria-expanded',String(on));if(on){[...ring.children].forEach((b,i)=>{const c=b.querySelector('canvas'),q=c.getContext('2d');q.clearRect(0,0,c.width,c.height);q.imageSmoothingEnabled=false;const f=sprite(me,false,false,false,0,EMOTES[i][0],false),m=f.fx+f.x0;framed(c,f,m-24,Math.min(f.head[1]-8,f.sy-26),m+24,f.sy+16)});placeRing();if(focus)ring.firstChild.focus()}else if(focus)$$('emote').focus()}
 /* ---------- the side panel ---------- */
@@ -2486,7 +2489,8 @@ function gameCard(){
   if(ROOM.name)head.append(el('b','lgLeague',ROOM.name+' game'));
   const line=!x.pick?'':over?(x.hit?`The model had ${school(x.pick)} at ${Math.round(x.pct)}% and got it right.`:`The model had ${school(x.pick)} at ${Math.round(x.pct)}% and missed.`)
     :`The model gives ${school(x.pick)} a ${Math.round(x.pct)}% chance.`+(x.market!=null?` The market's chance is ${Math.round(x.market)}%.`:'');
-  box.append(head,row(x.away,x.as),row(x.home,x.hs),...(x.pick?[el('p','lgText',line)]:[]),screenMatch()?btn('lgBtn wide',pickable(screenMatch())?'Make your pick':'See the matchup',openScreen):btn('lgBtn wide',over?'See results':x.state==='LIVE'?'See live scores':'See the games',()=>setView(over?'results':x.state==='LIVE'?'pending':'matches')));return box}
+  const sm=screenMatch(),party=sm&&g_(()=>gameWatchOpen(sm))?[btn('lgBtn main wide','Open the Watch Party',()=>gameWatchGo(sm.id))]:[];
+  box.append(head,row(x.away,x.as),row(x.home,x.hs),...party,...(x.pick?[el('p','lgText',line)]:[]),screenMatch()?btn('lgBtn wide',pickable(screenMatch())?'Make your pick':'See the matchup',openScreen):btn('lgBtn wide',over?'See results':x.state==='LIVE'?'See live scores':'See the games',()=>setView(over?'results':x.state==='LIVE'?'pending':'matches')));return box}
 function leadersCard(){
   const box=el('section','lgBlock');box.append(label("Pick 'Em leaders"));
   if(!LEADERS.length)box.append(el('p','lgText',"No graded picks yet this season."));
@@ -2505,6 +2509,7 @@ function drawSide(){
   else if(zone==='bar')p.append(barCard(),leadersCard(),crowdCard(zone),gameCard());
   else if(zone==='couch')p.append(gameCard(),barCard(),crowdCard(zone));
   else p.append(barCard(),crowdCard(zone),gameCard());
+  p.prepend(LoungePlay.card());
   if(had&&!p.contains(document.activeElement))$$('zone').focus();
   const h=$$('show');h.checked=!HIDDEN&&!PRIVATE;h.disabled=PRIVATE||!LEADERBOARD_URL;$$('showText').textContent=PRIVATE?'Your profile is private, so you are never shown':'Show me to other fans'}
 function setZone(){const z=me.seat?me.seat.z:'';if(z!==zone||!root)zone=z;drawSide()}
@@ -2518,13 +2523,13 @@ const muted=()=>new Set(g_(()=>JSON.parse(store.get('muted')||'[]'))||[]);
 const mute=pid=>{const s=muted();pid?s.add(pid):s.clear();store.set('muted',JSON.stringify([...s].slice(-200)));MSG_OPEN='';drawChat()};
 const words=m=>SETTINGS.censor===false&&m.bodyRaw||m.body;
 const mineToo=m=>!!m.pid&&(m.pid===MYPID||m.pid===g_(()=>myProfileId()));
-const chatWait=()=>{const quiet=Date.now()-wordAt;return quiet<120000?4000:quiet<600000?8000:12000};
+const chatWait=()=>{if(LoungePlay.busy())return 4000;const quiet=Date.now()-wordAt;return quiet<120000?4000:quiet<600000?8000:12000};
 function chatTick(){if(!JOINED||!LEADERBOARD_URL||chatBusy||Date.now()-chatAt<chatWait()||Date.now()-touchedAt>CHAT_REST)return;chatLoad()}
 async function chatLoad(){
   const room=HALL;chatBusy=true;chatAt=Date.now();let d=null;
   try{d=await(await fetch(LEADERBOARD_URL+'?action=lounge-chat&room='+encodeURIComponent(room))).json()}catch(e){}
   chatBusy=false;if(room!==HALL){chatAt=0;return}
-  if(d?.ok)hear(d.messages||[]);else if(MSGS_STATE==='loading'){MSGS_STATE='failed';drawChat()}}
+  if(d?.ok){hear(d.messages||[]);LoungePlay.hear(d.play)}else if(MSGS_STATE==='loading'){MSGS_STATE='failed';drawChat()}}
 // The list is the room as the server has it, a few seconds old: what you just
 // said stays until it turns up there.
 function hear(list){
@@ -2597,9 +2602,9 @@ const crowd=()=>[sully,dot,...regulars,...(JOINED?[me]:[])];
 function here(left){if(!LEADERBOARD_URL||!left&&(!JOINED||HIDDEN||PRIVATE))return;hereAt=Date.now();lbPost('lounge-here',left?{...who(),left:true}:{...who(),room:HALL,seat:me.seat?.id||''}).then(d=>{if(d?.pid)MYPID=d.pid})}
 function tookSeat(s){tell('You sat down. '+zoneName(s.z)+'.');clearTimeout(seatTimer);seatTimer=setTimeout(()=>{if(me.seat===s)here()},2000)}
 function join(){
-  JOINED=true;touchedAt=Date.now();root.classList.remove('out');$$('join').hidden=true;people=crowd();chatAt=0;here();setSide(store.get('side')!=='off');drawSide();drawChat();wake();cv.focus({preventScroll:true});tell(`You joined the ${hallName(HALL)} Lounge.`)}
+  JOINED=true;LoungePlay.enter(HALL);touchedAt=Date.now();root.classList.remove('out');$$('join').hidden=true;people=crowd();chatAt=0;here();setSide(store.get('side')!=='off');drawSide();drawChat();wake();cv.focus({preventScroll:true});tell(`You joined the ${hallName(HALL)} Lounge.`)}
 function leave(){
-  if(!JOINED)return;here(true);JOINED=false;if(MODE==='locker')openLocker(false);showFan(null);showRing(false);enter(HALL);root.classList.add('out');$$('join').hidden=false;drawJoin();size();kick();if(active())$$('joinGo').focus({preventScroll:true})}
+  if(!JOINED)return;here(true);JOINED=false;LoungePlay.enter(null);if(MODE==='locker')openLocker(false);showFan(null);showRing(false);enter(HALL);root.classList.add('out');$$('join').hidden=false;drawJoin();size();kick();if(active())$$('joinGo').focus({preventScroll:true})}
 const an=n=>/^(8\d?|11|18)$/.test(String(n))?'an':'a';
 // The question at the door, about whatever the big screen shows.
 function doorLine(x){
@@ -2659,7 +2664,7 @@ function seatOne(r){
 function enter(h,say){
   HALL=h;if(me.seat){me.seat.by=null;me.seat=null}clearTimeout(seatTimer);me.path=[];me.then=null;setBar();[me.x,me.y]=BAR?BAR.door:[14.4,10.5];me.dir=1;if(pup){pup.x=me.x;pup.y=me.y;pup.path=[]}
   MSGS=[];MSGS_STATE='loading';chatAt=0;wordAt=Date.now();UNREAD=0;MSG_OPEN='';me.say=null;ORDERS=[];if(root){fed();show(null);chatNote('');drawChat()}zone='';PANE='game';GAME=bigGame();PAST=pastResults();redress();if(BAR)setUpBar();else arrange();seatRegulars();dirty=true;if(!root)return;
-  showFan(null);$$('door').textContent='Room: '+hallName(h);drawSide();kick();drawJoin();if(JOINED)here();if(say&&JOINED)tell(`You walked into the ${hallName(h)} Lounge.`)}
+  showFan(null);$$('door').textContent='Room: '+hallName(h);drawSide();kick();drawJoin();if(JOINED){here();LoungePlay.enter(HALL)}if(say&&JOINED)tell(`You walked into the ${hallName(h)} Lounge.`)}
 // Rooms with fans in them come first, the fullest at the top, then your own
 // conference, then rooms with a game on. You are not counted in your own room.
 const roomOrder=(list,fans,live,home)=>[...list].sort((a,b)=>(fans.get(b)||0)-(fans.get(a)||0)||(b===home)-(a===home)||live.has(b)-live.has(a));
@@ -2809,7 +2814,8 @@ function showFan(f){
 function drawFan(f,failed){
   const box=$$('fan'),p=FANS.get(f.pid)?.p;box.style.setProperty('--k',cardColour(f));box.replaceChildren(...cardParts(f,p));
   if(!p)box.append(el('p','lgFanBio',failed?'The rest of this profile could not load.':'Loading…'));
-  box.append(btn('lgBtn wide','View full profile',()=>openProfile(f.pid)));placeFan()}
+  const two=el('div','lgRow');two.append(btn('lgBtn main',LoungePlay.waiting(f.pid)?'High five back':'High five',()=>{showFan(null);LoungePlay.five(f.pid)}),btn('lgBtn main','Pop-a-shot',()=>{showFan(null);LoungePlay.challenge(f.pid)}));
+  box.append(two,btn('lgBtn wide','View full profile',()=>openProfile(f.pid)));placeFan()}
 function placeFan(){
   if(!regulars.includes(fanUp))return showFan(null);
   const box=$$('fan'),b=bodyBox(fanUp),l=b.x*sc+cx,r=(b.x+b.w)*sc+cx,w=box.offsetWidth,h=box.offsetHeight;
@@ -3740,7 +3746,7 @@ function openTalk(food){
   lore();showRing(false);if(me.seat||food)return start();const s=SEATS.find(s=>s.bar&&!s.by);if(!s)return start();sitAt(me,s);start()}
 /* ---------- things to do ---------- */
 let popped=null;const POPS=['arcade','juke','rooms','talk'];
-function show(id){const pop=id==='hoops';if(pop)id='arcade';POPS.forEach(k=>$$(k).hidden=k!==id);PLAY=null;if(id==='arcade')drawArcade();if(id==='rooms')drawRooms();if(id==='juke')drawMoods();if(id){popped=document.activeElement;($$(id).querySelector('[aria-pressed=true]')||$$(id).querySelector(id==='talk'?'.lgSaid button':id==='arcade'?'.lgGame':'button'))?.focus()}else if(popped){popped=null;cv.focus({preventScroll:true})};if(pop){startGame('pop');$$('arcBack').hidden=true}}
+function show(id){if(id==='hoops'){show(null);return LoungePlay.shoot()}const pop=false;if(pop)id='arcade';POPS.forEach(k=>$$(k).hidden=k!==id);PLAY=null;if(id==='arcade')drawArcade();if(id==='rooms')drawRooms();if(id==='juke')drawMoods();if(id){popped=document.activeElement;($$(id).querySelector('[aria-pressed=true]')||$$(id).querySelector(id==='talk'?'.lgSaid button':id==='arcade'?'.lgGame':'button'))?.focus()}else if(popped){popped=null;cv.focus({preventScroll:true})};if(pop){startGame('pop');$$('arcBack').hidden=true}}
 function pet(){show(null);dog.path=[];const q=[[.7,0,2],[-.7,0,0],[0,.7,3],[0,-.7,1]].find(o=>!blocked(dog.x+o[0],dog.y+o[1]));if(q)walk(me,dog.x+q[0],dog.y+q[1],()=>{me.dir=q[2];dog.path=[];dog.dir=(q[2]+2)%4;dog.love=performance.now();act('Pet');tell('Blitz wags his tail.');kick()})}
 function standUp(){if(!me.seat)return;const s=me.seat;walk(me,s.ax,s.ay)}
 
@@ -3955,7 +3961,7 @@ const inBox=(p,b,h)=>{const[a,c]=iso(b.x+b.w/2,b.y+b.d/2,h/2);return Math.abs(p.
 const onTv=p=>{const[a,b]=iso(TV.x,0,TV.z),x=p.sx-a,y=p.sy-b-x*.5;return x>-3&&x<TV.w+3&&y>-3&&y<TV.h+3};
 const inPass=p=>{const[a,b]=iso(kitX(),0,PASS.z+PASS.h),x=p.sx-a,y=p.sy-b-x*.5;return x>0&&x<PASS.w*TW&&y>0&&y<PASS.h};
 const onDot=p=>{const b=bodyBox(dot),m=touch?10/sc:2;return p.sx>b.x-m&&p.sx<b.x+b.w+m&&p.sy>b.y-m&&p.sy<b.y+b.h+m};
-function click(e){if(!JOINED||me.away)return;if(!ring.hidden)return showRing(false);const p=spot(e),f=fanAt(p);if(f)return touch?showFan(f===fanUp?null:f):openProfile(f.pid);if(touch&&fanUp)return showFan(null);if(onDot(p))return openDot();if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(BAR?onBarTv(p):onTv(p))return showPane('past');if(!p.s&&Math.hypot(p.sx-iso(sully.x,sully.y)[0],(p.sy-iso(sully.x,sully.y,30)[1])*.6)<18)return openTalk();if(BAR)return barClick(p);if(!p.s&&inPass(p))return openTalk(1);if(inWc(p))return toWc();if(PLAYS[extras()[0]]&&BIG.x<p.x+1&&inBig(p))return go(PLAYS[extras()[0]]);const t=[[JUKE,62,'juke'],[CAB,70,'arcade'],[HOOP,70,'hoops']].filter(([b,h])=>b.x>0&&inBox(p,b,h)).map(([b,,k])=>[Math.abs(p.sx-iso(b.x+b.w/2,b.y+b.d/2)[0]),k]).sort((a,b)=>a[0]-b[0])[0];if(t)return go(t[1]);if(oldCabs()&&inBox(p,FOOS,58))return go('arcade',[FOOS.x+.9,FOOS.y+1.3],3);show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
+function click(e){if(!JOINED||me.away)return;if(!ring.hidden)return showRing(false);const p=spot(e),f=fanAt(p);if(f&&LoungePlay.waiting(f.pid))return LoungePlay.five(f.pid);if(f)return touch?showFan(f===fanUp?null:f):openProfile(f.pid);if(touch&&fanUp)return showFan(null);if(onDot(p))return openDot();if(p.s&&!p.s.by)return show(null),sitAt(me,p.s);if(Math.hypot(p.sx-iso(dog.x,dog.y)[0],p.sy-iso(dog.x,dog.y)[1]+9)<17)return pet();if(BAR?onBarTv(p):onTv(p))return showPane('past');if(!p.s&&Math.hypot(p.sx-iso(sully.x,sully.y)[0],(p.sy-iso(sully.x,sully.y,30)[1])*.6)<18)return openTalk();if(BAR)return barClick(p);if(!p.s&&inPass(p))return openTalk(1);if(inWc(p))return toWc();if(PLAYS[extras()[0]]&&BIG.x<p.x+1&&inBig(p))return go(PLAYS[extras()[0]]);const t=[[JUKE,62,'juke'],[CAB,70,'arcade'],[HOOP,70,'hoops']].filter(([b,h])=>b.x>0&&inBox(p,b,h)).map(([b,,k])=>[Math.abs(p.sx-iso(b.x+b.w/2,b.y+b.d/2)[0]),k]).sort((a,b)=>a[0]-b[0])[0];if(t)return go(t[1]);if(oldCabs()&&inBox(p,FOOS,58))return go('arcade',[FOOS.x+.9,FOOS.y+1.3],3);show(null);if(!blocked(p.x,p.y))walk(me,p.x,p.y)}
 function build(host){
   host.innerHTML=`<div class="lgPage out"><h2 class="srOnly">Lounge</h2>
 <div class="lgStage" data-lg="stage"><canvas data-lg="c" tabindex="0" role="application" aria-label="The Lounge. Arrow keys walk. Enter goes to the nearest seat or thing. Keys 1 to 5 are emotes. T writes in the chat."></canvas>
@@ -3979,6 +3985,9 @@ function build(host){
  <div class="lgWardrobe"><header class="lgHead"><h3>Locker room</h3><div class="lgHeadBtns"><button type="button" class="lgBtn" data-lg="lshuffle">Shuffle</button><button type="button" class="lgBtn" data-lg="lundo">Undo changes</button></div></header><div class="lgGroups" data-lg="lgroups" role="group" aria-label="Part of your look"></div><div class="lgTabs" data-lg="ltabs" role="group" aria-label="What to change"></div><div class="lgBox" data-lg="lbox"></div><footer class="lgSave"><p data-lg="lnote" role="status"></p><button type="button" class="lgBtn" data-lg="lback">Cancel</button><button type="button" class="lgBtn main" data-lg="lsave">Save look</button></footer></div></section>
 <p class="srOnly" data-lg="status" role="status"></p></div>`;
   root=host.firstElementChild;cv=$$('c');g=cv.getContext('2d');bg=document.createElement('canvas');ring=$$('ring');
+  LoungePlay.start({mount:$$('stage'),post:(a,b)=>lbPost(a,{...who(),...b}),me:()=>MYPID||g_(()=>myProfileId())||'',name:myName,muted,tell,
+    cols:pid=>{const p=playFan(pid);return p&&cols(p)},face:pid=>{const p=playFan(pid);return p&&avatar(p)},act:(pid,k)=>{const p=playFan(pid);if(p)act(k,p)},fan:(g,pid,x,y,u,pose)=>{const p=playFan(pid);if(p)blit(g,sprite({...p,seat:null},false,false,false,0,pose||'',false),x,y,u)},
+    refresh:()=>{chatAt=0},look:()=>{regsAt=0},touch:()=>{touchedAt=Date.now()},changed:()=>{if(DESK==='room')drawSide();kick()}});
   EMOTES.forEach(([k,n],i)=>{const b=btn('','',()=>{emote(k);showRing(false);cv.focus({preventScroll:true})}),c=el('canvas');c.width=c.height=136;c.setAttribute('aria-hidden','true');const a=-Math.PI/2+i*Math.PI*2/5;b.style.left=Math.round(Math.cos(a)*78)+'px';b.style.top=Math.round(Math.sin(a)*78)+'px';b.append(c,el('span','',n));ring.append(b)});
   GROUPS.forEach((n,i)=>{const b=btn('lgPane',n,()=>{TAB=LAST[i];drawLocker()});b.dataset.key='group:'+i;$$('lgroups').append(b)});TABS.forEach(([k,n,,group])=>{const b=btn('lgTab',n,()=>{TAB=k;drawLocker()});b.dataset.key='tab:'+k;b.dataset.group=group;$$('ltabs').append(b)});
   Object.keys(MOODS).forEach(m=>$$('moods').append(btn('lgBtn',m,()=>{mood=m;STAGE.key='';store.set('mood',m);dirty=true;drawMoods();kick()})));

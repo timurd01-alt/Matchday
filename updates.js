@@ -4,6 +4,53 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1228E",
+  "tag": "New",
+  "title": "Watch Party: follow one game with other fans",
+  "items": [
+   "One page for a game with its score, stats, picks and its own chat. It changes as the game goes: before, in play, halftime, close and final.",
+   "Open it from a game's window, on the day of the game or while it is on, or from the big screen in the Lounge."
+  ]
+ },
+ {
+  "date": "Build 1228D",
+  "tag": "New",
+  "title": "Things to do together in the Lounge",
+  "items": [
+   "Tap a fan to high five them or challenge them to Pop-a-shot.",
+   "Start a trivia round for the whole room. It ends on a winners' stand."
+  ]
+ },
+ {
+  "date": "Build 1228C",
+  "tag": "New",
+  "title": "New fans and a bigger locker room",
+  "items": [
+   "Fans are redrawn, slimmer and sharper.",
+   "Many more hairstyles, faces, hats, jerseys and shoes, and something to hold: a foam finger, a sign, a cowbell.",
+   "Looks you already saved stay as they are."
+  ]
+ },
+ {
+  "date": "Build 1228B",
+  "tag": "New",
+  "title": "The Matchday Lounge is now a proper sports bar",
+  "items": [
+   "The main room is redrawn: a long bar, booths, a couch facing the big screen, a pool table, a jukebox and a hoop game, with a snowy campus town outside.",
+   "The big screen shows the game with its real score and clock. Two small screens go through past results.",
+   "The lights follow the game: warm before it starts, dim when it gets close late, bright on a quiet afternoon."
+  ]
+ },
+ {
+  "date": "Build 1228A",
+  "tag": "Fix",
+  "title": "Busy Lounge rooms come first",
+  "items": [
+   "The room list shows a live game and the number of fans together. Before, a live game hid the count.",
+   "Rooms with fans in them move to the top, then your own conference, then rooms with a game on."
+  ]
+ },
+ {
   "date": "Build 1227Z",
   "tag": "Research",
   "title": "Is this lead safe?",

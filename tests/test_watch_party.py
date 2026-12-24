@@ -33,10 +33,11 @@ class AddressTests(unittest.TestCase):
         self.assertIn("(v!=='watch'||window.MATCHDAY_LOUNGE_ENABLED)", CORE)
         self.assertIn("setWatchGame", START)
 
-    def test_no_other_page_links_to_it_yet(self):
-        for path in [*ROOT.glob("app-*.js"), *ROOT.glob("*.html")]:
-            if path.name not in ("app-watch.js", "app-1-core.js", "app-3-panels.js", "app-4-features.js"):
-                self.assertNotRegex(path.read_text(encoding="utf-8", errors="replace"), r"view=watch|MatchdayWatch", path.name)
+    def test_the_game_window_and_the_lounge_open_it(self):
+        views = read("app-2-views.js")
+        self.assertIn("function gameWatchGo(id){closeMatchModal();setWatchGame(id);setView('watch')}", views)
+        self.assertIn("gameWatchOpen(m)", views)
+        self.assertIn("gameWatchGo(sm.id)", read("app-lounge.js"))
 
 
 class HonestPageTests(unittest.TestCase):
