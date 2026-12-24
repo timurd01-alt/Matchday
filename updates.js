@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227T",
+  "tag": "Design",
+  "title": "Research fits the page better",
+  "items": [
+   "Text and titles on every Research tab are a size smaller, and the charts run the full width of their box.",
+   "See all and Share sit at the top of each box, so nothing ends in an empty strip.",
+   "This week shows four underdogs instead of three, or five games to watch when the market has no number yet.",
+   "Close games and records against top teams show one block per game."
+  ]
+ },
+ {
   "date": "Build 1227S",
   "tag": "Design",
   "title": "The Lounge opens with the game",

@@ -1376,10 +1376,10 @@ function rsWatchCalls(){
   const featured=fp?[fp.m?.home?.name||fp.p?.home,fp.m?.away?.name||fp.p?.away].filter(Boolean):[];
   const isFeatured=c=>featured.length===2&&featured.every(n=>bbNameMatches(n,c.home)||bbNameMatches(n,c.away));
   const calls=(u&&u.available?bbSportRows((u.picks&&u.picks.length)?u.picks:[u.pick].filter(Boolean)):[]).filter(c=>!isFeatured(c)&&Date.parse(c.kickoff)>Date.now()&&(rsTeamOK(c.home)||rsTeamOK(c.away)));
-  // Always three: the engine's upset card can carry fewer, so the list is
+  // Always four: the engine's upset card can carry fewer, so the list is
   // filled from this week's picks with the same rule -- an underdog the model
   // rates above the market -- by the size of that gap.
-  const WATCH=3;
+  const WATCH=4;
   const gameP4=c=>rsHasP4(c.home,c.away);
   const mixed=()=>calls.some(gameP4)&&calls.some(c=>!gameP4(c));
   if(calls.length<WATCH||!mixed()){
@@ -1418,7 +1418,9 @@ function rsWatchCalls(){
     }
   }
   // Engine calls lead each side; Power Four and other games alternate.
-  calls.splice(0,calls.length,...rsMixP4(calls,gameP4,WATCH));
+  // Without the market's number a row is one bar tall, so a fifth game fits.
+  const four=rsMixP4(calls,gameP4,WATCH);
+  calls.splice(0,calls.length,...(four.some(c=>c.market_pct!=null)?four:rsMixP4(calls,gameP4,WATCH+1)));
   return calls;
 }
 // [label, record] for the graded picks that agreed and disagreed with the market.

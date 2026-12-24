@@ -95,9 +95,9 @@ function rsGfxCircle(D){
   if(!loops.length)return '';
   const names=loops.map(c=>c.conf),conf=names.includes(RS_GFX_STATE[D.sport].loop)?RS_GFX_STATE[D.sport].loop:names[0];
   // Phones get a smaller ring and two-line names, so the text stays readable.
-  const tall=RS_TALL.matches,R=tall?116:182,cx=tall?200:300,cy=tall?170:246,dot=tall?12:13,off=tall?16:20;
+  const tall=RS_TALL.matches,R=tall?116:182,Ry=tall?116:226,cx=tall?200:300,cy=tall?170:290,dot=tall?12:13,off=tall?16:20;
   const loop=loops.find(c=>c.conf===conf).loop,n=loop.length;
-  const at=i=>{const a=i/n*2*Math.PI-Math.PI/2;return [cx+R*Math.cos(a),cy+R*Math.sin(a),a]};
+  const at=i=>{const a=i/n*2*Math.PI-Math.PI/2;return [cx+R*Math.cos(a),cy+Ry*Math.sin(a),a]};
   const label=(name,x,y,side)=>{
     const w=name.split(' '),cut=tall&&side!=='middle'&&name.length>9&&w.length>1?Math.ceil(w.length/2):0;
     return cut?`<tspan x="${x}" y="${(y-7).toFixed(1)}">${esc(w.slice(0,cut).join(' '))}</tspan><tspan x="${x}" y="${(y+7).toFixed(1)}">${esc(w.slice(cut).join(' '))}</tspan>`:esc(name);
@@ -114,7 +114,7 @@ function rsGfxCircle(D){
   const short=esc(rrConfName(conf));
   return `<section class="rrBox" data-gfx-block="loop"><h3>All ${n} ${short} teams beat the next one, all the way around</h3>`
     +(names.length>1?rrChips('loop','Conference',names.map(c=>[c,esc(rrConfName(c))]),conf):'')
-    +`<div class="rsGfxPlot"><svg viewBox="${tall?'-8 14 416 312':'-6 24 612 446'}" role="img" aria-label="${esc(conf)}: ${n} teams, each beat the next"><defs><marker id="rsLoopTip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="rsLoopTip" d="M0 0L8 4L0 8z"/></marker></defs>${lines}${teams}<text class="rsLoopMid" x="${cx}" y="${cy+2}" text-anchor="middle">${short}</text><text class="rsGfxAxis" x="${cx}" y="${cy+24}" text-anchor="middle">${n} teams, one loop</text></svg></div>`
+    +`<div class="rsGfxPlot"><svg viewBox="${tall?'-8 14 416 312':'-6 24 612 534'}" role="img" aria-label="${esc(conf)}: ${n} teams, each beat the next"><defs><marker id="rsLoopTip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="rsLoopTip" d="M0 0L8 4L0 8z"/></marker></defs>${lines}${teams}<text class="rsLoopMid" x="${cx}" y="${cy+2}" text-anchor="middle">${short}</text><text class="rsGfxAxis" x="${cx}" y="${cy+24}" text-anchor="middle">${n} teams, one loop</text></svg></div>`
     +`<ol class="srOnly">${list.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></section>`;
 }
 function rsGfxScores(D,full){

@@ -47,23 +47,26 @@ function rrOpen(btn,key){
 const rrNo=['#',(r,i)=>i+1,1],rrRank=['Rank',r=>r.rank??r.row?.rank??'–'],rrTeam=['Team',r=>`<span class="rrTm">${rrMark(r.name,30)}${rrName(r.name)}</span>`,1];
 const rrMore=(rows,shown,title,cols)=>rows.length>shown?rrAll('See all '+rows.length,title,cols,rows):'';
 const rrFoot=(more,share)=>more||share?`<div class="rrFoot">${more||'<span></span>'}${share&&typeof rsShareBtn==='function'?rsShareBtn(share):''}</div>`:'';
-const rrBox=(title,cap,body,foot='',cls='',attr='')=>`<section class="rrBox${cls}"${attr}><h3>${title}</h3>${cap?`<p class="rrCap">${cap}</p>`:''}${body}${foot}</section>`;
+const rrBox=(title,cap,body,foot='',cls='',attr='')=>`<section class="rrBox${cls}"${attr}><h3>${title}</h3>${foot?`<div class="rrBar"><p class="rrCap">${cap}</p>${foot}</div>`:cap?`<p class="rrCap">${cap}</p>`:''}${body}</section>`;
 const rrWait=title=>rsTeamFilterOn()?rrBox(title,'','<p class="rrNone">None of these teams has anything here yet.</p>'):'';
 const rrFill=(w,tone='')=>`<span class="rrBr${tone?' '+tone:''}" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,w)).toFixed(1)}%"></i></span>`;
 const rrLine=(name,num,w,tone)=>`<li class="rrRw">${rrMark(name)}${rrName(name)}${rrFill(Math.max(2,w),tone)}<em>${num}</em></li>`;
-const rrDots=(name,w,l)=>`<li class="rrRw rrWl">${rrMark(name)}${rrName(name)}<span class="rrDt" aria-hidden="true">${'<i class="w"></i>'.repeat(w)}${'<i></i>'.repeat(l)}</span><em>${w}-${l}</em></li>`;
+// One block per game, on the same track as the bars: wins filled, losses hollow.
+const rrDots=(name,w,l,most)=>`<li class="rrRw rrWl">${rrMark(name)}${rrName(name)}<span class="rrDt" style="--n:${Math.max(most,3)}" aria-hidden="true">${'<i class="w"></i>'.repeat(w)}${'<i></i>'.repeat(l)}</span><em>${w}-${l}</em></li>`;
 const rrList=rows=>`<ol class="rrL">${rows.join('')}</ol>`;
 const rrVs=(label,v,mkt)=>`<div class="rrM"><span>${label}</span>${rrFill(v,mkt?'grey':'')}<em>${Math.min(99.9,v).toFixed(1)}%</em></div>`;
-const rrHd=(label,name,val)=>`<div class="rrHd" style="--c:${rrColor(name).bg}"><h3>${label}</h3><div>${rrMark(name,50)}<strong>${rrN(name)}</strong><em>${val}</em></div></div>`;
+const rrHd=(label,name,val,foot='')=>`<div class="rrHd" style="--c:${rrColor(name).bg}"><div class="rrHt"><h3>${label}</h3>${foot}</div><div>${rrMark(name,50)}<strong>${rrN(name)}</strong><em>${val}</em></div></div>`;
 // A leader in its team's colour, then the next four.
-function rrLead(label,rows,val,share,cols){
+function rrLead(label,rows,val,share,cols,size){
+  // size: the number behind each row, for a card wide enough to carry a bar.
+  const most=size&&rows.length?Math.max(...rows.slice(0,5).map(size)):0;
   if(!rows.length)return rrWait(label);
-  return `<section class="rrCard">${rrHd(label,rows[0].name,val(rows[0]))}<div class="rrRest"><ol class="rrL">${rows.slice(1,5).map((r,i)=>`<li class="rrLn"><s>${i+2}</s>${rrMark(r.name,34)}${rrName(r.name)}<em>${val(r)}</em></li>`).join('')}</ol>${rrFoot(rrMore(rows,5,label,cols||[rrNo,rrTeam,['',val]]),share)}</div></section>`;
+  return `<section class="rrCard">${rrHd(label,rows[0].name,val(rows[0]),rrFoot(rrMore(rows,5,label,cols||[rrNo,rrTeam,['',val]]),share))}<div class="rrRest"><ol class="rrL">${rows.slice(1,5).map((r,i)=>`<li class="rrLn${most?' rrLb2':''}"><s>${i+2}</s>${rrMark(r.name,34)}${rrName(r.name)}${most?rrFill(100*size(r)/most):''}<em>${val(r)}</em></li>`).join('')}</ol></div></section>`;
 }
 /* Named teams are badges, nudged apart; everyone else is a dot. Each mark
    carries the values rsScatterPoint shows on hover or tap. */
 function rrChart(pts,o){
-  const ph=RR_PHONE.matches,mid=!ph&&RR_MID.matches,W=ph?340:mid?640:900,H=ph?320:mid?380:420,r=ph?14:mid?16:19,L=ph?10:18,R=ph?10:16,T=30,B=40;
+  const ph=RR_PHONE.matches,mid=!ph&&RR_MID.matches,W=ph?340:mid?1040:1400,H=ph?300:mid?330:360,r=ph?14:mid?16:19,L=ph?10:18,R=ph?10:16,T=28,B=30;
   const span=k=>{const v=pts.map(p=>p[k]).concat(k==='y'&&o.zero?[0]:[],o.zone?[o.zone[k]]:[]),a=Math.min(...v),b=Math.max(...v),m=(b-a)*.06||1;return [a-m,b+m]};
   const [x0,x1]=span('x'),[y0,y1]=span('y'),X=v=>L+(W-L-R)*(v-x0)/(x1-x0),Y=v=>H-B-(H-B-T)*(v-y0)/(y1-y0);
   const at=pts.map(p=>({p,x:X(p.x),y:Y(p.y),on:o.named.has(p.name)})),B2=at.filter(q=>q.on),gap=r*2+2;
@@ -78,7 +81,7 @@ function rrChart(pts,o){
     +at.filter(q=>!q.on).map(q=>`<circle class="rrPt" cx="${f(q.x)}" cy="${f(q.y)}" r="${ph?3:4.5}" ${info(q.p)}/>`).join('')
     +B2.sort((a,b)=>(b.p.row?.rank||999)-(a.p.row?.rank||999)).map(q=>{const c=rrColor(q.p.name),t=teamLetters(q.p.name),s=r*(t.length>3?.54:.64);
       return `<g><circle class="rrDisc" cx="${f(q.x)}" cy="${f(q.y)}" r="${r}" fill="${c.bg}" stroke="${c.ring}"/><text class="rrTx" x="${f(q.x)}" y="${f(q.y+s*.36)}" font-size="${f(s)}" fill="${c.fg}">${esc(t)}</text><circle class="rrHit" style="r:${r}px" cx="${f(q.x)}" cy="${f(q.y)}" r="${r}" ${info(q.p)}/></g>`}).join('')
-    +`<text class="rrLb" x="${L}" y="18">${o.top}</text>${o.bot?`<text class="rrLb" x="${L+10}" y="${H-B-9}">${o.bot}</text>`:''}${o.left&&!ph?`<text class="rrLb" x="${L}" y="${H-12}">${o.left}</text>`:''}<text class="rrLb" x="${W-R}" y="${H-12}" text-anchor="end">${o.right}</text></svg>`;
+    +`<text class="rrLb" x="${L}" y="18">${o.top}</text>${o.bot?`<text class="rrLb" x="${L+10}" y="${H-B-9}">${o.bot}</text>`:''}${o.left&&!ph?`<text class="rrLb" x="${L}" y="${H-6}">${o.left}</text>`:''}<text class="rrLb" x="${W-R}" y="${H-6}" text-anchor="end">${o.right}</text></svg>`;
 }
 const rrSplit=(left,chart,kind)=>`<section class="rrBox rrBig rrSplit"${kind?` data-chart="${kind}" data-zoom="all"`:''}><div class="rrSay">${left}</div><div class="rrPlot">${chart}<div class="rsReadout" aria-live="polite"></div></div></section>`;
 const rrWho=(name,big,small)=>`<div>${rrMark(name,44)}<span><b>${big}</b><small>${small}</small></span></div>`;
@@ -100,7 +103,7 @@ function rrFeatured(){
   const home=m.home?.name||p.home||'',away=m.away?.name||p.away||'',pick=rrN(p.pick_name),kick=kickIn(p.kickoff||m.kickoff);
   const head=!priced?`We give ${pick} ${/^8|^11\b|^18\b/.test(us.toFixed(0))?'an':'a'} ${us.toFixed(0)}% chance`:Math.abs(gap)<2?`We agree with the market on ${pick}`:`We give ${pick} a ${gap>0?'better':'smaller'} chance than the market does`;
   const side=n=>{const r=rsTeamRowFor(n),rec=r?.record||(r?.wins!=null?`${r.wins}-${r.losses}`:'');return `<div class="rrT">${rrMark(n,84)}<strong>${rrN(n)}</strong><span>${[r?rrOrd(r.rank):'',esc(rec)].filter(Boolean).join(' · ')}</span></div>`};
-  return `<section class="rrBox rrBig rrGame" style="--a:${rrColor(away).bg};--b:${rrColor(home).bg}"><h3>${head}</h3><div class="rrVs">${side(away)}<div class="rrMid"><p>${pick} to win${!kick||/result/.test(kick)?'':' · '+kick}</p>${rrVs('Matchday',us)}${priced?rrVs('Market',mk,1):''}`
+  return `<section class="rrBox rrBig rrGame" style="--a:${rrColor(away).bg};--b:${rrColor(home).bg}"><div class="rrVs">${side(away)}<div class="rrMid"><h3>${head}</h3><p>${pick} to win${!kick||/result/.test(kick)?'':' · '+kick}</p>${rrVs('Matchday',us)}${priced?rrVs('Market',mk,1):''}`
     +(currentSportKey()==='ncaaf'&&m.id?`<button type="button" class="rrAll" onclick="openMatchModal('${esc(String(m.id))}')">Open matchup <span aria-hidden="true">→</span></button>`:'')+`</div>${side(home)}</div></section>`;
 }
 function rrDogs(){
@@ -124,7 +127,7 @@ function rrMovers(){
   const f=M.field,R=M.riser,when=M.period==='This week'?'this week':'since the preseason',up=M.up(3),down=M.down(3);
   const col=(label,rows,cls,sign)=>`<div><h4>${label} ${when}</h4>${rows.length?rrList(rows.map(r=>`<li class="rrRw rrMv">${rrMark(r.name)}${rrName(r.name)}<em class="${cls}">${sign}${Math.abs(Number(r[f]))}</em></li>`)):'<p class="rrNone">Nobody yet</p>'}</div>`;
   const note=!M.played?'Weekly moves appear after games are played.':'No moves this week.';
-  return `<section class="rrCard">${rrHd('Biggest climb since the preseason',R.name,'↑'+Number(R.movement_since_preseason))}<div class="rrRest">${up.length||down.length?`<div class="rrUd">${col('Up',up,'up','↑')}${col('Down',down,'dn','↓')}</div>${rrFoot('','movers')}`:`<p class="rrNone">${note}</p>`}</div></section>`;
+  return `<section class="rrCard">${rrHd('Biggest climb since the preseason',R.name,'↑'+Number(R.movement_since_preseason),up.length||down.length?rrFoot('','movers'):'')}<div class="rrRest">${up.length||down.length?`<div class="rrUd">${col('Up',up,'up','↑')}${col('Down',down,'dn','↓')}</div>`:`<p class="rrNone">${note}</p>`}</div></section>`;
 }
 function rrUpsets(){
   const U=rsUpsetsData();if(!U.length)return rrWait('The biggest upsets');
@@ -169,7 +172,7 @@ function rrZone(){
 function rrSchedules(){
   const D=rsSchedulesData();if(!D)return rrWait('Hardest schedules');
   const T=D.top,hi=Number(T[0].sos),val=r=>Number(r.sos).toFixed(1),g=rrGroup();
-  return rrBox(`${rrN(T[0].name)} has played the hardest schedule${g?' in '+g:''}`,'How good their opponents are, on average',rrList(T.slice(0,5).map(r=>rrLine(r.name,val(r),hi>0?100*r.sos/hi:0))),rrFoot(rrMore(T,5,'Hardest schedules',[rrNo,rrTeam,rrRank,['Schedule',val]]),'schedules'));
+  return rrBox(`${rrN(T[0].name)} has played the hardest schedule${g?' in '+g:''}`,'Average opponent rating',rrList(T.slice(0,5).map(r=>rrLine(r.name,val(r),hi>0?100*r.sos/hi:0))),rrFoot(rrMore(T,5,'Hardest schedules',[rrNo,rrTeam,rrRank,['Schedule',val]]),'schedules'));
 }
 function rrConferences(){
   const D=rsConferencesData();if(!D)return rrWait('Strongest conferences');
@@ -189,8 +192,8 @@ function rrBigWins(){
   const w=t=>t.tiers[i][0],l=t=>t.tiers[i][1],T=D.teams.filter(t=>w(t)+l(t)>0).sort((a,b)=>w(b)-w(a)||l(a)-l(b)||a.rank-b.rank);
   const best=T.filter(t=>w(t)===w(T[0])&&l(t)===l(T[0])),rec=rrNw(`${w(T[0])}-${l(T[0])}`),H=D.hoops?['Top 25','26–50','51–100']:['Top 10','11–25','26–50'];
   const all=D.teams.filter(t=>t.tiers.some(x=>x[0]+x[1])).sort((a,b)=>w(b)-w(a)||l(a)-l(b)||a.rank-b.rank);
-  return rrBox(best.length>3?`${best.length} teams are ${rec} against ${L[i]}`:`${rrAnd(best.map(t=>rrN(t.name)))} ${best.length>1?'are':'is'} ${rec} against ${L[i]}`,`Most wins against ${L[i]}`,
-    rrList(T.slice(0,5).map(t=>rrDots(t.name,w(t),l(t)))),rrFoot(rrMore(all,5,'Records against good teams',[rrRank,rrTeam,...H.map((h,k)=>[h,t=>t.tiers[k][0]+t.tiers[k][1]?t.tiers[k].join('-'):'–'])]),'qualityWins'));
+  return rrBox(best.length>3?`${best.length} teams are ${rec} against ${L[i]}`:`${rrAnd(best.map(t=>rrN(t.name)))} ${best.length>1?'are':'is'} ${rec} against ${L[i]}`,'Wins and losses',
+    rrList(T.slice(0,5).map((t,_,a)=>rrDots(t.name,w(t),l(t),Math.max(...a.map(x=>w(x)+l(x)))))),rrFoot(rrMore(all,5,'Records against good teams',[rrRank,rrTeam,...H.map((h,k)=>[h,t=>t.tiers[k][0]+t.tiers[k][1]?t.tiers[k].join('-'):'–'])]),'qualityWins'));
 }
 function rrVoters(){
   const D=rsResumeData(),on=rsTeamFilterOn();if(!D)return rrWait('Voters and us');
@@ -260,17 +263,17 @@ function rrLuckChart(){
 }
 function rrLucky(){
   const T=(rsResumeData()?.teams||[]).slice().sort((a,b)=>b.luck-a.luck),val=t=>rsSigned(t.luck,1),cols=[rrNo,rrTeam,['Record',t=>t.record],['Luck',val]];
-  return rrRow([6,rrLead('Luckiest: extra wins',T.filter(t=>t.luck>0),val,T.length>=10?'luck':'',cols)],[6,rrLead('Unluckiest: missing wins',T.filter(t=>t.luck<0).reverse(),val,'',cols)]);
+  return rrRow([6,rrLead('Luckiest: extra wins',T.filter(t=>t.luck>0),val,T.length>=10?'luck':'',cols,t=>Math.abs(t.luck))],[6,rrLead('Unluckiest: missing wins',T.filter(t=>t.luck<0).reverse(),val,'',cols,t=>Math.abs(t.luck))]);
 }
 function rrClose(){
   const D=rsResumeData(),T=(D?.teams||[]).filter(t=>t.cw+t.cl>0).sort((a,b)=>(b.cw-b.cl)-(a.cw-a.cl)||b.cw-a.cw||a.rank-b.rank);if(!T.length)return rrWait('Close games');
-  return rrBox(`${rrN(T[0].name)} is ${rrNw(`${T[0].cw}-${T[0].cl}`)} in close games`,`Decided by ${D.close} points or fewer`,rrList(T.slice(0,6).map(t=>rrDots(t.name,t.cw,t.cl))),rrFoot(rrMore(T,6,'Close games',[rrNo,rrTeam,['Record',t=>t.record],['Close games',t=>`${t.cw}-${t.cl}`]]),T.length>=10?'closeGames':''));
+  return rrBox(`${rrN(T[0].name)} is ${rrNw(`${T[0].cw}-${T[0].cl}`)} in close games`,`Decided by ${D.close} points or fewer`,rrList(T.slice(0,6).map((t,_,a)=>rrDots(t.name,t.cw,t.cl,Math.max(...a.map(x=>x.cw+x.cl))))),rrFoot(rrMore(T,6,'Close games',[rrNo,rrTeam,['Record',t=>t.record],['Close games',t=>`${t.cw}-${t.cl}`]]),T.length>=10?'closeGames':''));
 }
 function rrSteady(){
   const T=(rsResumeData()?.teams||[]).filter(t=>(rsTeamFilterOn()||t.rank<=40)&&t.swing!=null).sort((a,b)=>a.swing-b.swing);if(!T.length)return rrWait('Steady and wild');
   const n=T.length,show=n<=6?T:T.slice(0,3).concat(T.slice(-3)),hi=T[n-1].swing||1,A=T[0],Z=T[n-1];
   const bar=t=>{const e=(50-48*t.swing/hi).toFixed(1);return `<li class="rrRw">${rrMark(t.name)}${rrName(t.name)}<span class="rrSw" aria-hidden="true"><i style="left:${e}%;right:${e}%"></i></span><em>±${t.swing.toFixed(0)}</em></li>`};
-  return rrBox(n>1?`You know what you'll get from ${rrN(A.name)}. Not from ${rrN(Z.name)}`:`${rrN(A.name)} usually lands within ${A.swing.toFixed(0)} points`,'How far a normal game lands from what we expect, in points',rrList(show.map(bar)),rrFoot(rrMore(T,6,'Steady and wild',[rrNo,rrTeam,rrRank,['Points off',t=>'±'+t.swing.toFixed(1)]]),n>=10&&!rsTeamFilterOn()?'consistency':''));
+  return rrBox(n>1?`You know what you'll get from ${rrN(A.name)}. Not from ${rrN(Z.name)}`:`${rrN(A.name)} usually lands within ${A.swing.toFixed(0)} points`,'Usual miss from our forecast, in points',rrList(show.map(bar)),rrFoot(rrMore(T,6,'Steady and wild',[rrNo,rrTeam,rrRank,['Points off',t=>'±'+t.swing.toFixed(1)]]),n>=10&&!rsTeamFilterOn()?'consistency':''));
 }
 const rrLuck=()=>rrRow([12,rrLuckChart()])+rrLucky()+rrRow([6,rrClose()],[6,rrSteady()]);
 
