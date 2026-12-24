@@ -7,42 +7,43 @@ import { lockedReason, shownName, PUBLIC_ID_RE } from "./_profiles.js";
 // A saved look stores each choice by its place in its list, so only ever add
 // to the end of one, and add new lists after the last.
 export const LOOK_LISTS = {
-  style: ["bald", "buzz", "short", "spiky", "curls", "afro", "long", "bob", "pony", "bun", "mohawk", "locs", "fade", "pomp", "part", "slick", "topknot", "mullet", "shag", "bowl", "receding", "cornrows", "puffs", "pigtails", "braids", "bangs", "wavy", "ringlets"],
-  hair: ["black", "brown", "auburn", "blond", "silver", "red", "blue", "white", "green", "pink", "purple", "orange"],
-  skin: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-  eyec: ["dark", "brown", "blue", "green", "gray", "violet", "amber", "teal", "red", "pink"],
-  beard: ["none", "stubble", "mustache", "goatee", "beard", "big"],
-  beardc: ["auto", "black", "brown", "auburn", "blond", "silver", "red", "blue", "white", "green", "pink", "purple", "orange"],
-  hat: ["none", "cap", "backwards", "beanie", "headband", "visor", "bucket", "cowboy", "hardhat", "tophat", "helmet", "crown"],
-  hatc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
-  eyew: ["none", "glasses", "round", "shades", "aviators", "wrap"],
-  paint: ["none", "stripes", "halves", "band"],
-  ears: ["none", "hoops", "phones"],
-  neck: ["none", "chain", "scarf", "medal"],
-  back: ["none", "pack", "cape", "wings"],
-  kit: ["plain", "stripe", "number", "sleeves", "sash", "hoops", "varsity", "tux", "gold", "tank", "hoodie", "flannel"],
-  topc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
-  trimc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
-  legs: ["jeans", "slacks", "track", "shorts", "gym", "skirt"],
-  legc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
-  shoes: ["sneakers", "hightops", "slides", "boots", "western"],
-  shoec: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  style: ["bald", "buzz", "short", "spiky", "curls", "afro", "long", "bob", "pony", "bun", "mohawk", "locs", "fade", "pomp", "part", "slick", "topknot", "mullet", "shag", "bowl", "receding", "cornrows", "puffs", "pigtails", "braids", "bangs", "wavy", "ringlets", "crew", "temples", "waves", "twists", "pixie", "shoulder", "lowbun", "lowpony"],
+  hair: ["black", "brown", "auburn", "blond", "silver", "red", "blue", "white", "green", "pink", "purple", "orange", "dark", "sandy", "ash", "copper"],
+  skin: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"],
+  eyec: ["dark", "brown", "blue", "green", "gray", "violet", "amber", "teal", "red", "pink", "hazel", "honey", "ice", "navy"],
+  beard: ["none", "stubble", "mustache", "goatee", "beard", "big", "trimmed", "salt", "handlebar", "strap", "burns", "soul"],
+  beardc: ["auto", "black", "brown", "auburn", "blond", "silver", "red", "blue", "white", "green", "pink", "purple", "orange", "dark", "sandy", "ash", "copper"],
+  hat: ["none", "cap", "backwards", "beanie", "headband", "visor", "bucket", "cowboy", "hardhat", "tophat", "helmet", "crown", "classic", "trucker", "cuffed", "striped", "flat", "trapper", "camo", "script", "rally", "dome", "durag", "fedora", "batting", "leather", "foamball", "foamhoop", "straw", "earband"],
+  hatc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan", "maroon", "crimson", "forest", "olive", "cream", "charcoal", "royal", "copper"],
+  eyew: ["none", "glasses", "round", "shades", "aviators", "wrap", "half", "retro", "clear", "goggles", "shield", "square"],
+  paint: ["none", "stripes", "halves", "band", "black", "dots", "full", "tiger", "whiskers", "bars", "freckles", "rosy"],
+  ears: ["none", "hoops", "phones", "studs", "buds", "headset"],
+  neck: ["none", "chain", "scarf", "medal", "beads", "lanyard", "bandana", "whistle", "net", "towel", "bigchain", "tags"],
+  back: ["none", "pack", "cape", "wings", "sling", "flag", "batbag", "ballbag"],
+  kit: ["plain", "stripe", "number", "sleeves", "sash", "hoops", "varsity", "tux", "gold", "tank", "hoodie", "flannel", "college", "crew", "football", "basketball", "satin", "windbreaker", "raglan", "zip", "polo", "denim", "overshirt", "vest", "bomber", "puffer", "blazer", "henley", "ringer", "baseball", "hockey", "ref", "shooting", "warmup", "pads", "rugby"],
+  topc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan", "maroon", "crimson", "forest", "olive", "cream", "charcoal", "royal", "copper"],
+  trimc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan", "maroon", "crimson", "forest", "olive", "cream", "charcoal", "royal", "copper"],
+  legs: ["jeans", "slacks", "track", "shorts", "gym", "skirt", "joggers", "cargo", "ripped", "cords", "camo", "wide", "sweatshorts", "board", "football", "knickers", "tearaway", "leggings"],
+  legc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan", "maroon", "crimson", "forest", "olive", "cream", "charcoal", "royal", "copper"],
+  shoes: ["sneakers", "hightops", "slides", "boots", "western", "runners", "retro", "canvas", "skate", "cleats", "slidesocks", "chelsea"],
+  shoec: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan", "maroon", "crimson", "forest", "olive", "cream", "charcoal", "royal", "copper"],
   pet: ["none", "brown", "gray", "golden", "black", "spotted", "husky", "ginger", "midnight", "smoke", "siamese", "snowbun", "hazelbun", "fox", "arctic", "raccoon", "panda", "piglet", "spotpig", "duckling", "mallard", "penguin", "icepenguin", "turtle", "tortoise", "goat", "darkgoat", "gator", "whitegator"],
-  eyesh: ["classic", "round", "tall", "wide", "sleepy", "sharp", "lashes", "dots"],
-  browsh: ["classic", "straight", "arched", "angry", "worried", "none"],
-  browc: ["auto", "black", "brown", "auburn", "blond", "silver", "red", "blue", "white", "green", "pink", "purple", "orange"],
-  nosesh: ["classic", "button", "straight", "wide", "pointed", "none"],
-  mouthsh: ["smirk", "smile", "grin", "flat", "frown", "open", "tongue", "lips"],
+  eyesh: ["classic", "round", "tall", "wide", "sleepy", "sharp", "lashes", "dots", "almond", "hooded", "upturned", "downturned", "narrow", "bright", "tired", "focused"],
+  browsh: ["classic", "straight", "arched", "angry", "worried", "none", "bushy", "thin", "slanted", "notched", "joined", "raised"],
+  browc: ["auto", "black", "brown", "auburn", "blond", "silver", "red", "blue", "white", "green", "pink", "purple", "orange", "dark", "sandy", "ash", "copper"],
+  nosesh: ["classic", "button", "straight", "wide", "pointed", "none", "broken", "flat", "upturned", "strong", "long", "round"],
+  mouthsh: ["smirk", "smile", "grin", "flat", "frown", "open", "tongue", "lips", "guard", "gum", "half", "pout", "yell", "teeth", "toothpick", "wide"],
   mouthc: ["auto", "red", "pink", "purple", "orange", "blue", "brown", "black"],
-  eyewc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
-  paintc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
-  earsc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
-  neckc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
-  backc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  eyewc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan", "maroon", "crimson", "forest", "olive", "cream", "charcoal", "royal", "copper"],
+  paintc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan", "maroon", "crimson", "forest", "olive", "cream", "charcoal", "royal", "copper"],
+  earsc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan", "maroon", "crimson", "forest", "olive", "cream", "charcoal", "royal", "copper"],
+  neckc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan", "maroon", "crimson", "forest", "olive", "cream", "charcoal", "royal", "copper"],
+  backc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan", "maroon", "crimson", "forest", "olive", "cream", "charcoal", "royal", "copper"],
   cardbg: ["plain", "stripes", "stadium", "court", "sunset", "night", "lockers", "pennants"],
-  cardc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan"],
+  cardc: ["auto", "team", "trim", "red", "orange", "gold", "green", "teal", "sky", "blue", "navy", "purple", "pink", "white", "gray", "black", "brown", "tan", "maroon", "crimson", "forest", "olive", "cream", "charcoal", "royal", "copper"],
   pose: ["stand", "cheer", "wave", "toast", "five", "groan"],
-  headsh: ["classic", "round", "oval", "square", "long", "heart", "diamond", "pear", "chisel"],
+  headsh: ["classic", "round", "oval", "square", "long", "heart", "diamond", "pear", "chisel", "slender", "broad", "vline", "soft", "angular", "blocky"],
+  hold: ["none", "football", "basketball", "finger", "poms", "towel", "pennant", "cup", "helmet", "glove", "megaphone", "clipboard", "trophy", "popcorn", "sign", "cowbell"],
 };
 // Levels are the profile's own (300 XP each). Keep in step with LOUNGE_UNLOCKS
 // in app-lounge.js; test_lounge.py compares the two.
@@ -64,6 +65,18 @@ export const LOUNGE_UNLOCKS = {
   "pet:mallard": { level: 9 }, "pet:penguin": { level: 19 }, "pet:icepenguin": { level: 28 }, "pet:turtle": { level: 6 },
   "pet:tortoise": { level: 17 }, "pet:goat": { level: 12 }, "pet:darkgoat": { level: 21 }, "pet:gator": { level: 24 },
   "pet:whitegator": { level: 35 },
+  "hat:cuffed": { level: 2 }, "hat:trucker": { level: 3 }, "hat:striped": { level: 4 }, "hat:flat": { level: 6 }, "hat:trapper": { level: 10 },
+  "kit:denim": { level: 3 }, "kit:vest": { level: 4 }, "kit:windbreaker": { level: 5 }, "kit:satin": { level: 8 },
+  "shoes:retro": { level: 3 },
+  "hat:script": { level: 2 }, "hat:rally": { level: 5 }, "hat:dome": { level: 5 }, "hat:camo": { level: 4 }, "hat:fedora": { level: 9 },
+  "kit:bomber": { level: 6 }, "kit:puffer": { level: 5 }, "kit:blazer": { level: 9 }, "kit:ref": { level: 4 }, "kit:hockey": { level: 7 }, "kit:pads": { level: 12 },
+  "neck:beads": { level: 2 }, "neck:whistle": { level: 5 }, "neck:lanyard": { level: 7 },
+  "back:sling": { level: 3 }, "back:flag": { level: 8 }, "shoes:chelsea": { level: 3 },
+  "hat:batting": { level: 6 }, "hat:leather": { level: 11 }, "hat:foamball": { level: 7 }, "hat:foamhoop": { level: 7 },
+  "eyew:shield": { level: 10 }, "ears:headset": { level: 9 }, "neck:net": { level: 18 }, "neck:bigchain": { level: 14 },
+  "back:batbag": { level: 6 }, "back:ballbag": { level: 7 },
+  "hold:finger": { level: 1 }, "hold:poms": { level: 2 }, "hold:pennant": { level: 2 }, "hold:sign": { level: 3 }, "hold:glove": { level: 4 },
+  "hold:megaphone": { level: 5 }, "hold:cowbell": { level: 6 }, "hold:clipboard": { level: 7 }, "hold:helmet": { level: 10 }, "hold:trophy": { level: 24 },
 };
 export const LOOK_KEYS = Object.keys(LOOK_LISTS);
 // Body, head and face sliders: eleven steps each, one character a slider.
@@ -89,7 +102,7 @@ export async function ensureLoungeSchema(db) {
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS lounge_hidden BOOLEAN NOT NULL DEFAULT false");
 }
 
-const BASE = { style: "short", hair: "brown", skin: "2", eyec: "dark", beard: "none", beardc: "auto", hat: "none", hatc: "auto", eyew: "none", paint: "none", ears: "none", neck: "none", back: "none", kit: "plain", topc: "auto", trimc: "auto", legs: "jeans", legc: "auto", shoes: "sneakers", shoec: "auto", pet: "none", eyesh: "classic", browsh: "classic", browc: "auto", nosesh: "classic", mouthsh: "smirk", mouthc: "auto", eyewc: "auto", paintc: "auto", earsc: "auto", neckc: "auto", backc: "auto", cardbg: "plain", cardc: "auto", pose: "stand", headsh: "classic", num: 12, shape: "555555555555555555", show: "111111" };
+const BASE = { style: "short", hair: "brown", skin: "2", eyec: "dark", beard: "none", beardc: "auto", hat: "none", hatc: "auto", eyew: "none", paint: "none", ears: "none", neck: "none", back: "none", kit: "plain", topc: "auto", trimc: "auto", legs: "jeans", legc: "auto", shoes: "sneakers", shoec: "auto", pet: "none", eyesh: "classic", browsh: "classic", browc: "auto", nosesh: "classic", mouthsh: "smirk", mouthc: "auto", eyewc: "auto", paintc: "auto", earsc: "auto", neckc: "auto", backc: "auto", cardbg: "plain", cardc: "auto", pose: "stand", headsh: "classic", hold: "none", num: 12, shape: "555555555555555555", show: "111111" };
 // A look from before the character creator had six parts, with hats among the
 // hair and one extra. It becomes the same outfit in the new parts.
 const OLD_KEYS = ["style", "hair", "skin", "extra", "kit", "pet"];
@@ -112,8 +125,8 @@ export function cleanLook(raw) {
   if (!from) return null;
   const look = {};
   for (const key of LOOK_KEYS) {
-    // A look saved, or a page opened, before head shapes existed has none.
-    const value = String(from[key] ?? (key === "headsh" ? BASE.headsh : ""));
+    // A look saved, or a page opened, before one of these lists existed has none.
+    const value = String(from[key] ?? (key === "headsh" || key === "hold" ? BASE[key] : ""));
     if (!LOOK_LISTS[key].includes(value)) return null;
     look[key] = value;
   }
@@ -126,13 +139,13 @@ export function cleanLook(raw) {
   look.show = from.show;
   return look;
 }
-// "2.<a character a choice>.<sliders>.<number>.<card>": 67 characters, so it fits the
+// "2.<a character a choice>.<sliders>.<number>.<card>": 68 characters, so it fits the
 // column the older looks were saved in.
 export const packLook = look => ["2", LOOK_KEYS.map(key => LOOK_LISTS[key].indexOf(look[key]).toString(36)).join(""), look.shape, look.num, look.show].join(".");
 export function unpackLook(text) {
   const parts = String(text || "").split(".");
   if (parts[0] === "2") {
-    if (parts.length !== 5 || ![LOOK_KEYS.length, LOOK_KEYS.length - 1].includes(parts[1].length) || !/^\d{1,2}$/.test(parts[3])) return null;
+    if (parts.length !== 5 || parts[1].length > LOOK_KEYS.length || parts[1].length < LOOK_KEYS.length - 2 || !/^\d{1,2}$/.test(parts[3])) return null;
     return cleanLook({ ...Object.fromEntries(LOOK_KEYS.slice(0, parts[1].length).map((key, i) => [key, LOOK_LISTS[key][parseInt(parts[1][i], 36)]])), shape: parts[2], num: parts[3], show: parts[4] });
   }
   if (parts.length !== OLD_KEYS.length + 1) return null;
