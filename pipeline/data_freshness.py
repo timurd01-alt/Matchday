@@ -337,6 +337,20 @@ def _unsettled(match: dict, now: datetime.datetime) -> bool:
     return (home is None and away is None) or (home == 0 and away == 0)
 
 
+def _unscored_small_opponent(match: dict) -> bool:
+    """A Division I team's game against a school outside it, never scored.
+
+    CBBD sometimes leaves these "scheduled" at 0-0 for good (Baylor-Ozarks and
+    Kennesaw State-Paine, December 2026), so there is no result to fetch and
+    failing every run hides real faults. Exactly one side lacks a conference; a
+    stalled feed also leaves Division I games unscored, and those still fail.
+    """
+    if str(match.get("status") or "").upper() not in UPCOMING_STATUSES:
+        return False
+    groups = [(match.get(side) or {}).get("group") for side in ("home", "away")]
+    return bool(groups[0]) != bool(groups[1])
+
+
 def inspect_payload(
     key: str,
     results: list[dict],
@@ -366,9 +380,12 @@ def inspect_payload(
 
     raw = [m for m in matches if _unsettled(m, now)]
     remaining = [m for m in raw if not _settled_by_handoff(m, results)]
+    unscored = [m for m in remaining if _unscored_small_opponent(m)]
+    remaining = [m for m in remaining if not _unscored_small_opponent(m)]
+    finding["never_scored_by_provider"] = len(unscored)
     finding["unsettled_in_payload"] = len(raw)
     finding["unsettled_after_handoff"] = len(remaining)
-    finding["repaired_by_handoff"] = len(raw) - len(remaining)
+    finding["repaired_by_handoff"] = len(raw) - len(remaining) - len(unscored)
     finding["examples"] = [
         {
             "kickoff": m.get("kickoff"),
@@ -491,7 +508,8 @@ def render(report: dict[str, Any]) -> str:
             f"  {finding['sport']:<6} {finding['state']:<10} age={age_text:<9}"
             f" matches={finding.get('matches', 0):<4}"
             f" unsettled={finding.get('unsettled_after_handoff', 0)}"
-            f" (handoff repaired {finding.get('repaired_by_handoff', 0)})"
+            f" (handoff repaired {finding.get('repaired_by_handoff', 0)},"
+            f" never scored by provider {finding.get('never_scored_by_provider', 0)})"
         )
         for problem in finding["problems"]:
             lines.append(f"           - {problem}")

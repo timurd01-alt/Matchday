@@ -24,6 +24,6 @@
         <ul class="wsParts">${LAUNCHER.map(([b,s])=>`<li><b>${b}</b><small>${s}</small></li>`).join('')}</ul></div>
         <div class="wsWin" aria-hidden="true"><div class="wsBar"><i></i><i></i><i></i><span>Matchday Launcher</span></div><div class="wsBody"><div class="wsSide"><b>Library</b><span>Overlays</span><span>Widgets</span><span>Rooms</span><span>Themes</span></div>
           <div class="wsTiles"><div class="ws-score"><em>7</em><em>0</em><b>Score overlay</b></div><div class="ws-rank"><u></u><u></u><u></u><u></u><b>Rankings widget</b></div><div class="ws-room"><b>Fan-made room</b></div><div class="ws-theme"><b>Theme pack</b></div></div></div></div></section>
-      <div class="wsTwo"><section class="wsBox"><h2>Waiting on a data source</h2><p>Player pages, injury reports, play-by-play and in-game win chances.</p></section><section class="wsBox"><h2>Not planned</h2><p>Betting tips, ads, paid tiers and private messages.</p></section></div>`;
+      <div class="wsTwo"><section class="wsBox"><h2>Waiting on a data source</h2><p>Player pages, injury reports, play-by-play and in-game win chances.</p></section><section class="wsBox"><h2>Not planned</h2><p>Betting tips and private messages.</p></section></div>`;
   };
 })();

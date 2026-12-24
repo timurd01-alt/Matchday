@@ -178,6 +178,21 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(finding["state"], "stale")
         self.assertEqual(finding["unsettled_after_handoff"], 1)
 
+    def _grouped(self, home_group, away_group):
+        m = _match("Baylor", "Ozarks", "2026-09-03T23:00:00Z", score={"home": 0, "away": 0})
+        m["home"]["group"], m["away"]["group"] = home_group, away_group
+        _handoff(self.root, [])
+        _write(self.root, "ncaam", "2026-09-05T11:30:00+00:00", [m])
+        return data_freshness.inspect_payload("ncaam", [], NOW, self.root)
+
+    def test_a_small_school_game_the_provider_never_scores_is_counted_not_failed(self):
+        finding = self._grouped("Big 12", None)
+        self.assertEqual((finding["state"], finding["never_scored_by_provider"]), ("ok", 1))
+
+    def test_a_missing_division_one_result_still_fails(self):
+        self.assertEqual(self._grouped("Big 12", "SEC")["state"], "stale")
+        self.assertEqual(self._grouped(None, None)["state"], "stale")
+
     def test_old_payload_is_stale_even_with_no_fixtures(self):
         """The five-day stall had an empty slate for days; age alone must fire."""
         _write(self.root, "ncaam", "2026-07-24T19:53:52+00:00", [])

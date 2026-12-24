@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227W",
+  "tag": "Fix",
+  "title": "Clearer plans in the Workshop",
+  "items": [
+   "The Workshop's Not planned list is now betting tips and private messages.",
+   "How it works and Legal describe how the site is run today, without promises about ads or paid features later."
+  ]
+ },
+ {
   "date": "Build 1227V",
   "tag": "Research",
   "title": "New share images",
