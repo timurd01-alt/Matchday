@@ -3355,21 +3355,11 @@ span.rsSignal,:is(#view-score,#view-news,#view-teams) span.rsSignal,.scGap .scUn
 .fsPanel .hipVerdict{line-height:1.5}
 
 /* ---- Learn: lesson cards and the lesson window ---------------------------- */
-.lnCard{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:0;padding:24px;text-align:left;cursor:pointer;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s,background .15s}
-.lnCard:hover{border-color:var(--line2);background:var(--panel2)}
-.lnCard:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
-.lnTopic{display:flex;align-items:center;gap:9px;color:var(--signal);font:var(--fw-semibold) var(--fs-xs) var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:24px}
-.lnTopic svg{width:22px;height:22px;flex-shrink:0}
-.lnCard .lnDescription{font:var(--fw-regular) var(--fs-md)/1.6 var(--sans);color:var(--muted);margin:10px 0 20px}
-.lnRead{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;font:var(--fw-bold) var(--fs-sm) var(--mono);color:var(--signal)}
-.lnRead span{font-size:var(--fs-xl);color:var(--signal)}
 /* A last card alone on its row spans the row, so no row is left mostly empty. */
 /* Three cards on the last row: the last one takes the empty fourth slot too. */
 a.lnGo{text-decoration:none}
-@media(max-width:520px){.lnCard{min-height:0;padding:22px}}
 .lnCount{font-family:var(--mono);font-size:var(--fs-2xs);letter-spacing:.1em;color:var(--signal);font-weight:var(--fw-bold)}
 
-.lnCard strong{font:var(--fw-semibold) var(--fs-xl)/1.3 var(--sans);letter-spacing:0}
 
 .lnGlossary{max-width:900px}
 .lnSearch{width:100%;max-width:420px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2);color:var(--text);font-family:var(--sans);font-size:var(--fs-md)}
@@ -3394,10 +3384,6 @@ a.lnGo{text-decoration:none}
 @media(max-width:600px){.lnHead,.lnBody{padding-left:18px;padding-right:18px}.lnHead h2{font-size:var(--fs-4xl)}}
 /* Learn, Matchday findings: three across (two, then one, on narrower screens) so six articles fill whole rows. */
 .lnFindings{margin:0 0 32px}
-.lnFindGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.lnFindGrid[aria-busy]{min-height:440px}
-@media(max-width:1100px){.lnFindGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lnFindGrid>.lnCard:last-child:nth-child(odd){grid-column:1/-1}}
-@media(max-width:520px){.lnFindGrid{grid-template-columns:1fr}}
 .lnSection .lnCode{margin:12px 0 0;padding:14px 16px;overflow-x:auto;background:var(--bg2);border:1px solid var(--line);border-radius:10px;font-family:var(--mono);font-size:var(--fs-sm);line-height:1.55;color:var(--text);white-space:pre}
 .lnSection p+p,.lnSection p+.lnTableWrap,.lnSection .lnTableWrap+p,.lnSection .lnCode+p,.lnSection p+.lnList,.lnSection .lnList+p{margin-top:12px}
 .lnTableWrap{display:inline-block;max-width:100%;margin-top:12px;overflow-x:auto;vertical-align:top}
@@ -5819,10 +5805,38 @@ nav.srOnly:focus-within a{color:var(--text)}
   .lnMenu button{min-height:44px;font-size:17px}
   .lnStage{padding:20px 16px 16px}.lnStage h2{font-size:34px}.lnStage p{min-height:0;margin-top:10px;font-size:16.5px}.lnArt{padding:20px 0}.lnFoot{flex-wrap:wrap;gap:10px}.lnFoot>span{flex:1 0 auto}.lnFoot :is([data-step="back"]~.lnStep.ghost,[data-step="back"]~.lnStep.onward){flex:1 0 100%}
 }
+/* Findings on the same board: the list, then the picked one with its chart. */
+.lnFindHost[aria-busy]{min-height:760px}.fdNone{padding:24px;font:500 17px/1.5 var(--sans);color:#c5ced9}
+.fdBoard{grid-template-columns:430px minmax(0,1fr)}
+.fdBoard .lnMenu{display:flex;flex-direction:column}.fdBoard .lnMenu button{display:flex;flex:1 1 auto;align-items:center;justify-content:space-between;gap:12px;min-height:46px;max-height:62px}
+.fdBoard .lnMenu small{flex:none;font:600 14px/1 var(--sans);color:#a9b5c3}.fdBoard .lnMenu [aria-current] small{color:#0a0e14}
+.fdSport{font:700 15px/1 var(--sans);color:var(--signal)}.fdStage h2{margin-top:10px}.fdStage{min-height:710px}.fdStage>p{min-height:0}
+.fdArt{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:300px;padding:26px 0}.fdStage .fdCap{min-height:0;margin:18px 0 0;font:600 15px/1.2 var(--sans);color:#a9b5c3}
+.fdRows{display:grid;gap:24px}.fdRows>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 16px;align-items:baseline}.fdRows span{font:700 19px/1.1 var(--sans);color:#fff}.fdRows b{font:800 36px/1 var(--display);color:#fff}
+.fdRows u{grid-column:1/-1;height:20px;border-radius:10px;background:#1f2937;overflow:hidden;text-decoration:none}.fdRows u i{display:block;height:100%;border-radius:10px}
+.fdRows:has(>:nth-child(4)){gap:13px}.fdRows:has(>:nth-child(4))>div{gap:5px 16px}.fdRows:has(>:nth-child(4)) b{font-size:27px}.fdRows:has(>:nth-child(4)) u{height:14px}
+.fdRows:not(:has(>:nth-child(3))){gap:34px}.fdRows:not(:has(>:nth-child(3))) span{font-size:23px}.fdRows:not(:has(>:nth-child(3))) b{font-size:50px}.fdRows:not(:has(>:nth-child(3))) u{height:32px;border-radius:16px}.fdRows:not(:has(>:nth-child(3))) u i{border-radius:16px}
+.fdCols,.fdPairs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:22px;height:250px}.fdCols>div,.fdPairs>div{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:11px;align-items:end;text-align:center}
+.fdCols i,.fdPairs i{display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;border-radius:10px 10px 4px 4px;font-style:normal}.fdCols b{font:800 36px/1 var(--display);color:#07130c}.fdCols span,.fdPairs span{font:600 16px/1 var(--sans);color:#d5dde6}
+.fdPairs u{display:flex;gap:5px;align-items:flex-end;height:100%;text-decoration:none}.fdPairs i{flex:1;background:#44546a}.fdPairs i.won{background:#2fb76b}.fdPairs b{font:800 25px/1 var(--display);color:#fff}.fdPairs .won b{color:#07130c}
+.fdKey{display:flex;gap:22px;margin-top:18px}.fdKey span{display:flex;align-items:center;gap:8px;font:600 15px/1 var(--sans);color:#d5dde6}.fdKey i{width:14px;height:14px;border-radius:4px;background:#44546a}.fdKey i.won{background:#2fb76b}
+.fdSquares{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.fdSquares div{display:grid;gap:8px;align-content:center;min-height:118px;padding:12px;border-radius:12px;background:#253243;text-align:center}.fdSquares .bad{background:#ff5d6c}.fdSquares b{font:800 23px/1.05 var(--display);color:#fff}.fdSquares span{font:600 14px/1.1 var(--sans);color:#c5ced9}.fdSquares .bad :is(b,span){color:#1c0509}
+.fdRange{display:grid;gap:26px}.fdRange p{display:flex;justify-content:space-between;min-height:0;max-width:none;margin:0 0 -12px;font:700 17px/1 var(--sans)}.fdStage .fdRange p span:first-child{color:#43cf82}.fdStage .fdRange p span:last-child{color:#ff7482}.fdRange div{display:grid;gap:11px}.fdRange div span{font:700 18px/1.1 var(--sans);color:#fff}
+.fdRange u{position:relative;height:42px;border-radius:12px;background:linear-gradient(90deg,#17452f,#18212d 50%,#4b2029);text-decoration:none}.fdRange s{position:absolute;left:calc(50% - 1.5px);top:-5px;bottom:-5px;width:3px;background:#fff}.fdRange i{position:absolute;top:16px;height:10px;border-radius:5px;background:#93a1b2}.fdRange em{position:absolute;top:9px;width:24px;height:24px;transform:translateX(-50%);border-radius:50%;background:var(--signal)}
+.fdSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}.fdSteps li{display:grid;gap:12px;justify-items:center;padding:36px 12px;border-radius:14px;background:#18222f;text-align:center}.fdSteps i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--signal);font:800 34px/1 var(--display);color:#0a0e14}.fdSteps b{font:800 32px/1 var(--display);color:#fff}.fdSteps span{font:500 16px/1.2 var(--sans);color:#c5ced9}
+.fdBell{display:block;width:100%;height:215px}
+.fdFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.fdFacts div{padding:18px 20px;border-radius:12px;background:#121b26}.fdFacts b{display:block;font:800 26px/1 var(--display);color:#fff}.fdFacts span{display:block;margin-top:8px;font:500 15.5px/1.4 var(--sans);color:#c5ced9}
+.fdFoot{display:flex;gap:12px;margin-top:22px}
+@media(max-width:1300px){.fdStage{min-height:760px}.fdStage h2{font-size:40px}}
+@media(max-width:1100px){.fdBoard{grid-template-columns:300px minmax(0,1fr)}.fdStage{min-height:750px}.fdStage h2{font-size:40px}.fdFacts b{font-size:22px}.fdFacts div{padding:14px}.fdSquares{gap:8px}.fdSquares b{font-size:19px}}
+@media(max-width:700px){
+  .fdBoard .lnMenu{display:none}.fdBoard.picking .lnMenu{display:block}.fdBoard .lnMenu button{max-height:none}
+  .fdStage{min-height:0}.fdStage h2{font-size:34px}.fdArt{min-height:0;padding:22px 0}.fdRows.fdRows{gap:18px}.fdRows:not(:has(>:nth-child(3))) span{font-size:18px}.fdRows:not(:has(>:nth-child(3))) b{font-size:34px}.fdRows:not(:has(>:nth-child(3))) u{height:20px}.fdRows span{font-size:16.5px}.fdRows b{font-size:27px}.fdRows u{height:15px}.fdCols,.fdPairs{gap:9px;height:210px}.fdCols b{font-size:25px}.fdCols span,.fdPairs span{font-size:13px}.fdPairs{gap:7px}.fdPairs u{gap:2px}.fdPairs b{font-size:17px}
+  .fdSquares{grid-template-columns:repeat(2,minmax(0,1fr))}.fdSquares div{min-height:70px;gap:5px}.fdRange u{height:34px}.fdRange i{top:12px}.fdRange em{top:5px}.fdRange div span{font-size:16px}
+  .fdSteps{grid-template-columns:1fr;gap:10px}.fdSteps li{grid-template-columns:46px auto 1fr;align-items:center;justify-items:start;padding:14px 16px;text-align:left}.fdSteps i{width:46px;height:46px;font-size:25px}.fdSteps b{font-size:25px}.fdBell{height:150px}
+  .fdFacts{grid-template-columns:1fr;gap:10px}.fdFoot .lnStep{flex:1;padding:0 12px}
+}
 /* Findings and Glossary in the board's look: the same dark boxes, readable text. */
-#view-learn .lnCard{border-color:#263244}#view-learn .lnTopic{margin-bottom:16px;font:700 14px/1 var(--sans);letter-spacing:0;text-transform:none}
-#view-learn .lnCard strong{font:800 28px/1.08 var(--display)}#view-learn .lnCard .lnDescription{font-size:var(--fs-lg);color:#c5ced9}
-#view-learn .lnRead{font:700 15px/1 var(--sans)}
 #view-learn .learnGlossary>div{padding:18px 20px;border-color:#263244;background:#0c1118}
 #view-learn .learnGlossary dt{margin-bottom:6px;font:800 22px/1.1 var(--display);letter-spacing:0;text-transform:none;color:#fff}
 #view-learn .learnGlossary dd{font-size:var(--fs-lg);color:#c5ced9}

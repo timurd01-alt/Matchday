@@ -19,6 +19,13 @@ class HomeWeekTests(unittest.TestCase):
         cls.core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         cls.week = _section(cls.core, "let HOME_WEEK_TAB=", "function gamesFeaturedHTML(")
 
+    def test_a_tab_press_redraws_only_its_section_and_holds_the_page(self):
+        press = _section(self.core, "function setHomeWeekTab(", "function homeWeekTabKey(")
+        self.assertIn("homeHoldPlace(", press)
+        # A computer scrolls the .content panel, never the window.
+        self.assertIn("document.querySelector('.content')", press)
+        self.assertNotIn("scrollTo(0,y)", press)
+
     def test_home_renders_the_week_before_the_games_summary(self):
         home = _section(self.core, "function renderHome(){", "let HOME_WEEK_TAB=")
         self.assertIn("+homeWeekHTML()", home)

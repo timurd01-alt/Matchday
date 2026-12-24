@@ -73,6 +73,14 @@ class LearnBoard(unittest.TestCase):
         self.assertNotIn("three and a half", self.js)
         self.assertIn("about three points in football", self.js)
 
+    def test_every_finding_has_a_chart_the_board_can_draw_and_three_facts(self):
+        charts = self.js[self.js.index("const FIND_CHART={"):self.js.index("let FINDING=")]
+        for f in bsp.load_findings(ROOT / "learn-findings.json"):
+            board = f["board"]
+            self.assertRegex(charts, r"\n    " + board["chart"]["kind"] + r":", f["id"])
+            self.assertEqual(len(board["facts"]), 3, f["id"])
+            self.assertLessEqual(len(f["hook"]), 100, f["id"])
+
     def test_the_drawings_say_what_they_show(self):
         self.assertIn('role="img" aria-label="${say}"', self.js)
         self.assertIn('aria-live="polite"', self.js)

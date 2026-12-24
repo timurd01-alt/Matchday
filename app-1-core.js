@@ -1452,7 +1452,10 @@ function spotlightShow(k,byHand){
   const host=$('#view-home'),spot=host&&host.querySelector('.spot');if(!spot)return;
   const slides=spotlightSlides(SPOT_FEED);if(!slides.length)return;
   SPOT_SLIDE=((k%slides.length)+slides.length)%slides.length;
-  spot.querySelector('.spotSlide').innerHTML=spotlightSlideHTML(slides[SPOT_SLIDE],SPOT_SLIDE,slides.length);
+  // The box never shrinks between slides: a shorter one pulled the page up on a phone.
+  const box=spot.querySelector('.spotSlide'),wide=String(innerWidth);
+  box.style.minHeight=!box.dataset.w||box.dataset.w===wide?box.offsetHeight+'px':'';box.dataset.w=wide;
+  box.innerHTML=spotlightSlideHTML(slides[SPOT_SLIDE],SPOT_SLIDE,slides.length);
   spot.querySelectorAll('.spotDots button').forEach((b,j)=>b.setAttribute('aria-current',String(j===SPOT_SLIDE)));
   if(byHand)SPOT_HELD=1;
 }
@@ -2329,13 +2332,28 @@ function homeWeekHydrate(){
 }
 function setHomeWeekTab(tab){
   HOME_WEEK_TAB=HOME_WEEK_TABS.some(([key])=>key===tab)?tab:'recap';
-  // Redrawn with Home: the tab changes the section's height, and the columns
-  // below are re-balanced after every Home render.
-  // The page stays where it is (owner, 2026-12-16: pressing a tab "moves my screen").
-  const y=scrollY;
-  renderHome();
-  document.getElementById('homeWeekTab-'+HOME_WEEK_TAB)?.focus({preventScroll:true});
-  scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y));
+  // Only this section is redrawn, and the button stays where it was pressed.
+  // Redrawing all of Home moved the page (owner, 2026-12-16 and 2026-12-24).
+  const old=document.querySelector('#view-home [data-home-week]');if(!old){renderHome();return}
+  const id='homeWeekTab-'+HOME_WEEK_TAB;
+  homeHoldPlace(()=>document.getElementById(id),()=>{old.outerHTML=homeWeekHTML();homeWeekHydrate();balanceHomeSupport()});
+  document.getElementById(id)?.focus({preventScroll:true});
+}
+/* Redraw part of Home with one element kept at the same height on screen. A
+   computer scrolls the .content panel, a phone the window. When the new content
+   is shorter the page would run out and slide, so room is left at the very
+   bottom, and it goes away as the visitor scrolls up. */
+function homeHoldPlace(anchor,draw){
+  const panel=document.querySelector('.content'),inner=panel&&/auto|scroll/.test(getComputedStyle(panel).overflowY);
+  const box=inner?panel:document.scrollingElement,host=$('#view-home'),top=()=>anchor()?.getBoundingClientRect().top||0,was=top();
+  let room=host.querySelector('.homeRoom');
+  if(!room){room=document.createElement('div');room.className='homeRoom';room.setAttribute('aria-hidden','true');host.append(room);
+    const on=inner?panel:window,trim=()=>{if(!room.isConnected){on.removeEventListener('scroll',trim);return}
+      const h=room.offsetHeight,spare=box.scrollHeight-box.clientHeight-box.scrollTop;if(h&&spare>0)room.style.height=Math.max(0,h-Math.floor(spare))+'px'};
+    on.addEventListener('scroll',trim,{passive:true});room.trim=trim}
+  const kept=room.offsetHeight;draw();
+  const hold=()=>{box.scrollTop+=top()-was;const short=top()-was;if(short>1){room.style.height=room.offsetHeight+Math.ceil(short)+'px';box.scrollTop+=short}};
+  if(kept)room.style.height=kept+'px';hold();requestAnimationFrame(()=>{hold();room.trim()});
 }
 function homeWeekTabKey(event){
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;

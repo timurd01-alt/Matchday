@@ -354,15 +354,61 @@
     const f=(FINDINGS||[]).find(x=>x.id===id);if(f){showSheet(id,findingHTML(f));return}
     if(!FINDINGS)loadFindings().then(()=>{const g=FINDINGS.find(x=>x.id===id);if(g)showSheet(id,findingHTML(g))});
   };
-  const findingCards=()=>(FINDINGS||[]).map(f=>`<button type="button" class="lnCard" onclick="window.__findingOpen('${f.id}')"><span class="lnTopic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7 15h10"/></svg>${esc(f.sport)}</span><strong>${esc(f.title)}</strong><span class="lnDescription">${esc(f.hook)}</span><span class="lnRead">Read finding <span aria-hidden="true">↗</span></span></button>`).join('');
+  /* The board (owner picked it 2026-12-24): findings on the left, the picked one on
+     the right with its chart. Words, numbers and charts come from each article's
+     `board`; the two charts about our own record read the live Scorecard. */
+  const FIND_GROUPS=[['What we found',f=>f.sport!=='Both sports'],['Do it yourself',f=>f.sport==='Both sports']];
+  const FC={green:GREEN,red:RED,soft:'#7d8b9c'};
+  const fdRows=items=>`<div class="fdRows">${items.map(([l,v,p,c])=>`<div><span>${esc(l)}</span><b>${esc(v)}</b><u><i style="width:${Math.max(2,p)}%;background:${FC[c]||LIME}"></i></u></div>`).join('')}</div>`;
+  const FIND_CHART={
+    rows:c=>fdRows(c.items),
+    cols:c=>`<div class="fdCols">${c.items.map(([l,v,p,k])=>`<div><i style="height:${p}%;background:${FC[k]||LIME}"><b>${esc(v)}</b></i><span>${esc(l)}</span></div>`).join('')}</div>`,
+    squares:c=>`<div class="fdSquares">${c.items.map(([l,v])=>`<div class="${v==='worse'?'bad':''}"><b>${esc(l)}</b><span>${v==='worse'?'Made it worse':'No help'}</span></div>`).join('')}</div>`,
+    range:c=>{const at=v=>50+50*v/c.max;return `<div class="fdRange"><p><span>Helped</span><span>Hurt</span></p>${c.items.map(([l,lo,mid,hi])=>`<div><u><s></s><i style="left:${at(lo)}%;width:${at(hi)-at(lo)}%"></i><em style="left:${at(mid)}%"></em></u><span>${esc(l)}</span></div>`).join('')}</div>`},
+    pairs:()=>{const b=card()?.by_confidence||[];return b.length?`<div class="fdPairs">${b.map(x=>`<div><u><i style="height:${x.expected_hit_rate_pct}%"><b>${Math.round(x.expected_hit_rate_pct)}</b></i><i class="won" style="height:${x.hit_rate_pct}%"><b>${Math.round(x.hit_rate_pct)}</b></i></u><span>${esc(x.band)}</span></div>`).join('')}</div>`:''},
+    market:()=>{const v=card()?.versus_market||{},r=(l,b,c)=>b?.picks?[l,rec(b),b.hit_rate_pct,c]:null,rowsOf=[r('We agreed',v.agreed_with_market,'green'),r('We disagreed',v.disagreed_with_market,'red')].filter(Boolean);return rowsOf.length?fdRows(rowsOf):''},
+    steps:c=>`<ol class="fdSteps">${c.items.map(([b,t],i)=>`<li><i>${i+1}</i><b>${esc(b)}</b><span>${esc(t)}</span></li>`).join('')}</ol>`,
+    bell:()=>{const pts=[];for(let x=0;x<=600;x+=6)pts.push([x,176-160*Math.exp(-(((x-330)/115)**2)/2)]);const at=q=>q.map(([x,y])=>`${x} ${y.toFixed(1)}`).join('L'),z=222;
+      return `<svg class="fdBell" viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true"><path d="M0 178L${at(pts.filter(q=>q[0]<=z))}L${z} 178Z" fill="#44546a"/><path d="M${z} 178L${at(pts.filter(q=>q[0]>=z))}L600 178Z" fill="${GREEN}"/></svg><div class="fdKey"><span><i></i>Loses</span><span><i class="won"></i>Wins</span></div>`},
+  };
+  let FINDING='';
+  const picked=()=>FINDINGS.find(f=>f.id===FINDING)||FINDINGS[0];
+  function findingStage(f){
+    const c=f.board?.chart,art=c&&FIND_CHART[c.kind]?FIND_CHART[c.kind](c):'',key=c?.kind==='pairs'?'<div class="fdKey"><span><i></i>We said</span><span><i class="won"></i>They won</span></div>':'';
+    return `<small class="fdSport">${esc(f.sport)}</small><h2>${esc(f.title)}</h2><p>${esc(f.hook)}</p><div class="fdArt">${art}${art?key:''}${art&&c.cap&&!key?`<p class="fdCap">${esc(c.cap)}</p>`:''}</div>
+      <div class="fdFacts">${(f.board?.facts||[]).map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('')}</div>
+      <div class="fdFoot"><button type="button" class="lnStep" onclick="window.__findingOpen('${f.id}')">${f.sport==='Both sports'?'Read the guide':'Read the full study'}</button><button type="button" class="lnStep ghost" onclick="window.__findingShare('${f.id}')"><span role="status">Share</span></button></div>`;
+  }
+  const findingBoard=()=>`<div class="lnBoard fdBoard" id="fdBoard"><button type="button" class="lnPick" aria-expanded="false" aria-controls="fdMenu" onclick="window.__findingMenu()"><span></span></button>
+      <nav class="lnMenu" id="fdMenu" aria-label="Findings">${FIND_GROUPS.map(([h,is])=>`<h3>${h}</h3>${FINDINGS.filter(is).map(f=>`<button type="button" data-finding="${f.id}" onclick="window.__findingPick('${f.id}')"><span>${esc(f.title)}</span>${f.sport==='Both sports'?'':`<small>${esc(f.sport)}</small>`}</button>`).join('')}`).join('')}</nav>
+      <section class="lnStage fdStage" id="fdStage" aria-live="polite"></section></div>`;
+  function findingMenu(open){
+    const b=document.getElementById('fdBoard'),pick=b?.querySelector('.lnPick');if(!pick)return;
+    b.classList.toggle('picking',open);pick.setAttribute('aria-expanded',String(open));pick.firstElementChild.textContent=open?'Pick a finding':picked().title;
+  }
+  function paintFinding(){
+    const board=document.getElementById('fdBoard');if(!board)return;const f=picked(),stage=document.getElementById('fdStage');
+    stage.innerHTML=findingStage(f);stage.classList.toggle('hoops',f.sport==='Basketball');
+    board.querySelectorAll('[data-finding]').forEach(b=>{if(b.dataset.finding===f.id)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+    findingMenu(false);
+  }
+  window.__findingMenu=()=>findingMenu(!document.getElementById('fdBoard')?.classList.contains('picking'));
+  window.__findingPick=id=>{FINDING=id;paintFinding();const b=document.getElementById('fdBoard');if(b&&b.getBoundingClientRect().top<0)b.scrollIntoView({block:'start'})};
+  window.__findingShare=async id=>{
+    const f=(FINDINGS||[]).find(x=>x.id===id),say=document.querySelector('#fdStage [role="status"]');if(!f)return;
+    const url=`${location.origin}/learn/findings/${encodeURIComponent(id)}/`;
+    try{if(navigator.share&&PHONE.matches){await navigator.share({title:f.title,url});return}await navigator.clipboard.writeText(url);if(say)say.textContent='Link copied'}
+    catch(e){if(e?.name!=='AbortError'&&say)say.textContent='Could not copy'}
+  };
   let findingLinked=false;
   const fillFindings=()=>{
-    const grid=document.getElementById('lnFindGrid');if(!grid||!FINDINGS)return;
-    const wrap=grid.closest('.lnFindings');if(!FINDINGS.length){if(wrap)wrap.hidden=true;return}
-    grid.innerHTML=findingCards();grid.removeAttribute('aria-busy');
-    // A shared link (?view=learn&finding=<id>) opens its article once.
-    const want=new URLSearchParams(location.search).get('finding');
-    if(want&&!findingLinked){findingLinked=true;window.__findingOpen(want)}
+    const host=document.getElementById('lnFindGrid');if(!host||!FINDINGS)return;
+    if(!FINDINGS.length){host.innerHTML='<p class="fdNone">The findings did not load. Try again in a moment.</p>';return}
+    // A shared link (?view=learn&finding=<id>) opens on its article, once.
+    const want=new URLSearchParams(location.search).get('finding'),linked=want&&!findingLinked&&FINDINGS.some(f=>f.id===want);
+    if(linked)FINDING=want;
+    host.innerHTML=findingBoard();host.removeAttribute('aria-busy');paintFinding();
+    if(linked){findingLinked=true;window.__findingOpen(want)}
   };
   (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>loadFindings());
   window.__learnClose=()=>{const host=document.getElementById('learnModal');if(host)host.classList.remove('show');OPEN=null;lastFocus?.focus?.()};
@@ -374,7 +420,7 @@
     // A shared link to a finding opens on its tab.
     if(!findingLinked&&new URLSearchParams(location.search).get('finding'))TAB='findings';
     const tabs=[['lessons','Lessons'],['findings','Findings'],['glossary','Glossary']].map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${k===TAB}" onclick="window.__learnTab('${k}')">${l}</button>`).join('');
-    const body=TAB==='findings'?`<section class="lnFindings" aria-label="Matchday findings"><div class="lnFindGrid" id="lnFindGrid"${FINDINGS?'':' aria-busy="true"'}></div></section>`
+    const body=TAB==='findings'?`<section class="lnFindings" aria-label="Matchday findings"><div class="lnFindHost" id="lnFindGrid"${FINDINGS?'':' aria-busy="true"'}></div></section>`
       :TAB==='glossary'?`<div class="lnGlossary"><input type="search" class="lnSearch" value="${esc(QUERY)}" placeholder="Search the glossary" aria-label="Search the glossary" oninput="window.__learnFilter(this.value)"><dl class="learnGlossary">${termsHTML()}</dl></div>`
       :boardHTML();
     host.innerHTML=`<div class="vhead pageHead" role="heading" aria-level="1">Learn</div><div class="lnTabs" role="group" aria-label="Learn sections">${tabs}</div>${body}`;

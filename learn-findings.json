@@ -1,6 +1,966 @@
 {
  "articles": [
   {
+   "id": "things-that-dont-repeat",
+   "title": "Close-game records are mostly luck",
+   "sport": "Basketball",
+   "hook": "What a team did in the first half of a season said almost nothing about the second.",
+   "summary": "A split-half test on the 2025-26 men's basketball season: close-game record (r = 0.03), consistency (r ≈ 0.1) and team-specific home court (r = 0.075) barely repeat; rest days show no effect.",
+   "sections": [
+    [
+     "The test",
+     [
+      {
+       "p": "If a team trait is real, it shows up in both halves of a season. If it is luck, a team's first half says almost nothing about its second. So we split the 2025-26 men's basketball season (about 5,750 games between Division I teams) in two, measured each trait in each half, and correlated the halves. A correlation near 1 is a stable trait; near 0 is noise."
+      },
+      {
+       "p": "Each trait was measured against a margin rating with a fitted home edge (2.7 points), so a team is judged on how it did compared with expectation, not on how good it is."
+      }
+     ]
+    ],
+    [
+     "Close-game record: r = 0.03",
+     [
+      {
+       "p": "Wins minus losses in games decided by five points or fewer, across 358 teams. The first half predicts the second at r = 0.03, which is nothing. A team that went 7-1 in close games is not clutch; it is a team whose close games went its way, and its next close games are close to a coin flip."
+      }
+     ]
+    ],
+    [
+     "Consistency: r ≈ 0.1",
+     [
+      {
+       "p": "How far a team's results scatter around its rating. Split by halves, r = 0.08; split by alternate games, r = 0.12. There is a sliver of a real trait there, but far too little to rank teams by. A \"most consistent teams\" list would mostly be a list of lucky ones."
+      }
+     ]
+    ],
+    [
+     "Home court: r = 0.075",
+     [
+      {
+       "p": "How much better a team did at home than on the road, beyond the league-wide home edge, across 273 teams with enough of both. r = 0.075. Every arena is a tough place to play by about the same amount; the \"toughest place to play\" rankings that circulate each winter are mostly measuring luck."
+      }
+     ]
+    ],
+    [
+     "Rest days: no effect",
+     [
+      {
+       "p": "Teams on zero or one day of rest against teams on two or more: the largest difference we found was +0.85 points, with a standard error of 0.63. Nothing measurable."
+      }
+     ]
+    ],
+    [
+     "Why it matters",
+     [
+      {
+       "p": "Each of these tells a good story after the fact, and each would make a rating worse if it were fed in as a trait. The real skill — how good a team is — is already in the rating. What is left over is mostly noise, and noise does not repeat."
+      }
+     ]
+    ]
+   ],
+   "date": "2026-12-04",
+   "board": {
+    "chart": {
+     "kind": "rows",
+     "cap": "How much carried over, from 0 to 100%",
+     "items": [
+      [
+       "Close-game record",
+       "3%",
+       3
+      ],
+      [
+       "Home-court edge",
+       "8%",
+       8
+      ],
+      [
+       "Consistency",
+       "10%",
+       10
+      ]
+     ]
+    },
+    "facts": [
+     [
+      "5,750 games",
+      "The full 2025-26 men's season"
+     ],
+     [
+      "How we tested",
+      "Measured each half on its own, then compared the two"
+     ],
+     [
+      "What it means",
+      "A 7–1 record in close games says little about the next one"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "metrics-that-matter",
+   "title": "Efficiency beats turnovers",
+   "sport": "Football",
+   "hook": "The better team per play kept winning. A big turnover margin told us much less.",
+   "summary": "Which season-to-date football stats best predict the next game (EPA, success rate, yards per play, turnovers), and how to compute possessions and the four factors in basketball.",
+   "sections": [
+    [
+     "Rates, not totals",
+     [
+      {
+       "p": "A fast team piles up yards and points; a slow one does not. Totals measure pace as much as quality. Rates — per play in football, per possession in basketball — compare teams on the same footing, and they settle faster because there are hundreds of plays for every game."
+      }
+     ]
+    ],
+    [
+     "Football: EPA and success rate",
+     [
+      {
+       "p": "Expected points added (EPA) values every play by how much it changed the points the offence could expect from that down, distance and field position. A 4-yard run on 3rd and 2 is worth far more than a 4-yard run on 3rd and 10, and EPA says so."
+      },
+      {
+       "p": "Success rate is simpler: a play succeeds if it gains half the yards needed on first down, 70% on second, and all of them on third or fourth. It measures staying on schedule, and it ignores how big a big play was."
+      }
+     ]
+    ],
+    [
+     "The test",
+     [
+      {
+       "p": "For every 2026 game between FBS teams from September 20 on, we took each team's average over its earlier games only, offence minus defence, and compared the two teams. Which stat best predicted the next result? (604 games; raw averages, not adjusted for opponents; play data from CollegeFootballData.com.)"
+      },
+      {
+       "table": {
+        "head": [
+         "Season-to-date stat, net",
+         "Correlation with next margin",
+         "Picks the winner"
+        ],
+        "rows": [
+         [
+          "EPA per play",
+          "0.51",
+          "65.9%"
+         ],
+         [
+          "Point margin per game",
+          "0.48",
+          "66.1%"
+         ],
+         [
+          "Yards per play",
+          "0.45",
+          "65.2%"
+         ],
+         [
+          "Success rate",
+          "0.45",
+          "65.1%"
+         ],
+         [
+          "Turnover margin per game",
+          "0.21",
+          "56.9%"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "EPA per play edges out point margin as a predictor of the next margin; the winner rates are within a point of each other. Turnover margin is far behind: forcing turnovers is partly skill, but much of a season's turnover margin is bounces that do not repeat. A team that won its games on turnovers is a candidate to regress."
+      },
+      {
+       "p": "None of these is opponent-adjusted here. Adjusting for schedule, as a rating does, is what turns these rates into a usable model.",
+       "note": true
+      }
+     ]
+    ],
+    [
+     "Basketball: possessions",
+     [
+      {
+       "p": "Both teams get almost the same number of possessions in a game, so points per possession is the cleanest measure of quality. Possessions are estimated from the box score:"
+      },
+      {
+       "code": "possessions = FGA - offensive_rebounds + turnovers + 0.475 * FTA\noffense_per_100 = 100 * points / possessions\n\neffective_fg = (FGM + 0.5 * threes_made) / FGA\nturnover_rate = turnovers / possessions\noff_rebound_rate = offensive_rebounds / (offensive_rebounds + opponent_defensive_rebounds)\nfree_throw_rate = FTA / FGA"
+      },
+      {
+       "p": "The last four lines are the four factors: shooting, turnovers, offensive rebounding and getting to the line, each for the offence and against the defence. Shooting matters most, then turnovers, then rebounding, then free throws. The four-factor charts on the basketball Research tab use these rates."
+      }
+     ]
+    ],
+    [
+     "What to leave out",
+     [
+      {
+       "list": [
+        "Total yards and points per game, without pace.",
+        "Time of possession: it follows from the score and the style, not the other way round.",
+        "Turnover margin as a measure of strength.",
+        "Any stat measured over three or four games and treated as settled."
+       ]
+      }
+     ]
+    ]
+   ],
+   "date": "2026-12-04",
+   "board": {
+    "chart": {
+     "kind": "rows",
+     "cap": "How often that team won its next game",
+     "items": [
+      [
+       "Better per play",
+       "65.9%",
+       65.9,
+       "green"
+      ],
+      [
+       "Better turnover margin",
+       "56.9%",
+       56.9,
+       "soft"
+      ]
+     ]
+    },
+    "facts": [
+     [
+      "604 games",
+      "2026 football, from September 20 on"
+     ],
+     [
+      "How we tested",
+      "Used only the games each team had already played"
+     ],
+     [
+      "What it means",
+      "A team living on turnovers is likely to slow down"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "splits-add-almost-nothing",
+   "title": "Ten extra stats, no help",
+   "sport": "Football",
+   "hook": "We tried ten more football stats on top of our ratings. None made the picks better.",
+   "summary": "Ten football splits and nine basketball box fields tested against Matchday's locked 2026 forecasts, out of sample. None improved them; two made them worse.",
+   "sections": [
+    [
+     "The question",
+     [
+      {
+       "p": "College football data is full of splits: rushing against passing, standard downs against passing downs, havoc, explosiveness, finishing drives. If a good rating already uses opponent-adjusted efficiency, do these add anything?"
+      }
+     ]
+    ],
+    [
+     "The test",
+     [
+      {
+       "p": "For each of 586 graded 2026 football picks, each split was computed as the difference between the two teams' averages over games played before the pick. It was then fitted against what the locked forecast missed on picks before October 20, and scored on picks after it. Play data from CollegeFootballData.com: 286,387 plays across all 1,616 completed games."
+      },
+      {
+       "table": {
+        "head": [
+         "Split",
+         "Change in Brier after Oct 20",
+         "95% interval"
+        ],
+        "rows": [
+         [
+          "Rush EPA, net",
+          "−0.00004",
+          "−0.0003 to +0.0003"
+         ],
+         [
+          "Pass EPA, net",
+          "0",
+          "—"
+         ],
+         [
+          "Standard-down success, net",
+          "+0.0002",
+          "−0.0008 to +0.0012"
+         ],
+         [
+          "Passing-down success, net",
+          "+0.0007",
+          "−0.0005 to +0.0017"
+         ],
+         [
+          "Explosiveness, net",
+          "+0.00004",
+          "—"
+         ],
+         [
+          "Havoc, made minus allowed",
+          "+0.0002",
+          "−0.0004 to +0.0008"
+         ],
+         [
+          "Field-goal %",
+          "+0.00002",
+          "—"
+         ],
+         [
+          "Fumble luck",
+          "+0.0039",
+          "−0.0001 to +0.0084"
+         ],
+         [
+          "Finishing drives",
+          "+0.0039",
+          "+0.0003 to +0.0072"
+         ],
+         [
+          "Luck by postgame win probability",
+          "+0.0033",
+          "+0.0006 to +0.0059"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "A negative change would be an improvement. Nothing improved. Three made the forecasts worse, and two of those did so with intervals clear of zero."
+      }
+     ]
+    ],
+    [
+     "Why",
+     [
+      {
+       "p": "A rating built on opponent-adjusted EPA per play already contains what the splits know. Rushing EPA and passing EPA are parts of total EPA; success rate and explosiveness are two views of the same plays. Splitting the data again mostly divides the sample and adds noise."
+      }
+     ]
+    ],
+    [
+     "Basketball too",
+     [
+      {
+       "p": "The same check on the 2026-27 basketball forecasts: nine box-score fields (own and opponents' three-point and free-throw percentages, and steal, block, assist, three-point attempt and foul rates) on 401 matched picks, and two measures of how variable a team is (three-point reliance and tempo) on 774. None improved the forecasts out of sample. The three-point attempt rate made them worse."
+      }
+     ]
+    ],
+    [
+     "Still worth looking at",
+     [
+      {
+       "p": "Splits are bad inputs and good descriptions. They explain how a team wins, which is what the match window and team pages show. One example: summing CollegeFootballData.com's postgame win probabilities gives a team's \"deserved\" wins. LSU is 7-5 with 8.9 deserved wins; UTSA and Texas each have about two more wins than their play earned. It is a fair verdict on a season. It just does not predict the next game."
+      }
+     ]
+    ]
+   ],
+   "date": "2026-12-04",
+   "board": {
+    "chart": {
+     "kind": "squares",
+     "items": [
+      [
+       "Rushing",
+       "no help"
+      ],
+      [
+       "Passing",
+       "no help"
+      ],
+      [
+       "Early downs",
+       "no help"
+      ],
+      [
+       "Late downs",
+       "no help"
+      ],
+      [
+       "Big plays",
+       "no help"
+      ],
+      [
+       "Havoc",
+       "no help"
+      ],
+      [
+       "Field goals",
+       "no help"
+      ],
+      [
+       "Fumble luck",
+       "worse"
+      ],
+      [
+       "Finishing drives",
+       "worse"
+      ],
+      [
+       "Game luck",
+       "worse"
+      ]
+     ]
+    },
+    "facts": [
+     [
+      "586 picks",
+      "2026 football, 286,387 plays"
+     ],
+     [
+      "How we tested",
+      "Learned before October 20, scored on the picks after"
+     ],
+     [
+      "What it means",
+      "A good rating already knows what these stats say"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "playing-fast-does-not-win-games",
+   "title": "Playing fast doesn't win games",
+   "sport": "Football",
+   "hook": "We added each team's pace to our forecast. The picks got no better.",
+   "summary": "Does tempo help predict college football winners? Tested on 349 locked 2026 picks and 1,473 games from 2023 to 2026: no improvement, and the margins got worse.",
+   "board": {
+    "chart": {
+     "kind": "range",
+     "cap": "Did pace change our picks?",
+     "max": 2.6,
+     "items": [
+      [
+       "The faster team",
+       -1.44,
+       -0.05,
+       1.76
+      ],
+      [
+       "A fast game for the better team",
+       -0.19,
+       1.11,
+       2.39
+      ]
+     ]
+    },
+    "facts": [
+     [
+      "349 picks",
+      "Late-season 2026 football, after learning on 195"
+     ],
+     [
+      "Four seasons too",
+      "1,473 games from 2023 to 2026 said the same"
+     ],
+     [
+      "What it means",
+      "Pace shapes the total score, not who wins"
+     ]
+    ]
+   },
+   "sections": [
+    [
+     "The question",
+     [
+      {
+       "p": "Some teams hurry to the line, others let the clock run. Two ideas sound reasonable: the faster team has an edge, or a fast game helps the better team because it gets more chances to show it."
+      }
+     ]
+    ],
+    [
+     "The test",
+     [
+      {
+       "p": "We counted plays per game before each game, using only games already played, and added both ideas to our locked forecasts. They were fitted on 195 picks made before October 20 and scored on the 349 after it. The score is the Brier score, where lower is better, so a positive change is worse."
+      },
+      {
+       "table": {
+        "head": [
+         "Idea",
+         "Change in Brier",
+         "95% range"
+        ],
+        "rows": [
+         [
+          "The faster team has an edge",
+          "−0.00005",
+          "−0.0014 to +0.0018"
+         ],
+         [
+          "A fast game helps the better team",
+          "+0.0011",
+          "−0.0002 to +0.0024"
+         ]
+        ]
+       }
+      }
+     ]
+    ],
+    [
+     "Four seasons said the same",
+     [
+      {
+       "p": "We repeated it on 1,473 second-half games from 2023 to 2026, this time trying to predict the final margin. The pace gap between the teams made the forecast clearly worse. The second idea made no difference we could measure."
+      }
+     ]
+    ],
+    [
+     "Why",
+     [
+      {
+       "p": "A fast team runs more plays, and so does its opponent. More plays mean more points for both sides. What decides the winner is how much each play is worth, and our ratings already measure that."
+      }
+     ]
+    ],
+    [
+     "Where pace does matter",
+     [
+      {
+       "p": "Pace belongs in a projected total: more plays, more points. That is where we use it. It is also a good way to describe how a team plays, which is why it is on the site."
+      }
+     ]
+    ]
+   ],
+   "date": "2026-12-24"
+  },
+  {
+   "id": "wind-does-not-change-who-wins",
+   "title": "Wind doesn't change who wins",
+   "sport": "Football",
+   "hook": "Neither did rain or snow, once we knew how good both teams were.",
+   "summary": "3,138 college football games from 2023 to 2026: wind, rain and snow did not help forecast the winner once team strength was known.",
+   "board": {
+    "chart": {
+     "kind": "range",
+     "cap": "Did the weather change our picks?",
+     "max": 1.3,
+     "items": [
+      [
+       "Wind",
+       -0.9,
+       -0.1,
+       0.7
+      ],
+      [
+       "Rain or snow",
+       -0.1,
+       0,
+       0.1
+      ]
+     ]
+    },
+    "facts": [
+     [
+      "3,138 games",
+      "Four football seasons, 2023 to 2026"
+     ],
+     [
+      "How we tested",
+      "Learned on past seasons, scored on the next one"
+     ],
+     [
+      "What it means",
+      "A windy day is no reason to pick the underdog"
+     ]
+    ]
+   },
+   "sections": [
+    [
+     "The question",
+     [
+      {
+       "p": "Bad weather is supposed to level a game. If passes sail and the ball is wet, the better team should lose some of its edge, and more underdogs should win."
+      }
+     ]
+    ],
+    [
+     "The test",
+     [
+      {
+       "p": "We took the wind, rain and snow recorded at 3,138 games and let each one shrink the favorite's expected margin. How much was learned from earlier seasons only, then scored on the next season. A negative change would be an improvement."
+      },
+      {
+       "table": {
+        "head": [
+         "Weather",
+         "Change in Brier",
+         "95% range"
+        ],
+        "rows": [
+         [
+          "Wind above 10 mph",
+          "−0.0001",
+          "−0.0009 to +0.0007"
+         ],
+         [
+          "Rain or snow",
+          "0.0000",
+          "−0.0001 to +0.0001"
+         ]
+        ]
+       }
+      }
+     ]
+    ],
+    [
+     "What we found",
+     [
+      {
+       "p": "Nothing. Both ranges sit on zero. Favorites were as good in bad weather as our ratings said they should be."
+      }
+     ]
+    ],
+    [
+     "What about scoring?",
+     [
+      {
+       "p": "Wind may still lower the score. In every season we looked at, windier games finished with fewer points than the teams' averages suggested. Adding weather did not make our test forecasts of the total better, so we do not count it as a finding. It needs a fresh test on new games."
+      }
+     ]
+    ],
+    [
+     "A caveat",
+     [
+      {
+       "p": "We used the weather that was measured, not the forecast from the day before. A real forecast would be a little less accurate, so it could only do worse than this. Weather data comes from CollegeFootballData.com."
+      }
+     ]
+    ]
+   ],
+   "date": "2026-12-24"
+  },
+  {
+   "id": "first-games-are-the-hardest",
+   "title": "The first games are the hardest",
+   "sport": "Basketball",
+   "hook": "Our misses shrink by almost a third once both teams have played nine games.",
+   "summary": "How far Matchday's 2026-27 men's basketball forecasts miss by how many games teams have played: 13.1 points on average in the first few games, 9.2 after nine.",
+   "board": {
+    "chart": {
+     "kind": "cols",
+     "cap": "How far off our forecast was, in points",
+     "items": [
+      [
+       "0–2 games",
+       "13.1",
+       100,
+       "red"
+      ],
+      [
+       "3–5 games",
+       "10.8",
+       82
+      ],
+      [
+       "6–8 games",
+       "10.2",
+       78
+      ],
+      [
+       "9 or more",
+       "9.2",
+       70,
+       "green"
+      ]
+     ]
+    },
+    "facts": [
+     [
+      "1,680 games",
+      "November 2 to December 12, 2026"
+     ],
+     [
+      "How we tested",
+      "Compared our forecast margin with the real one"
+     ],
+     [
+      "What it means",
+      "Give November ratings time before you trust them"
+     ]
+    ]
+   },
+   "sections": [
+    [
+     "The question",
+     [
+      {
+       "p": "In November a team has a new roster and almost no results. Our ratings start from a preseason estimate and learn from each game. How long does it take before the forecasts settle down?"
+      }
+     ]
+    ],
+    [
+     "The test",
+     [
+      {
+       "p": "For every graded 2026-27 pick through December 12 we took the margin our win chance implied and compared it with the real one. Then we sorted the games by how many each team had played, using the team with fewer. Games where we gave a team more than 99.5% are left out, because their margin cannot be read back exactly."
+      },
+      {
+       "table": {
+        "head": [
+         "Games played",
+         "Games",
+         "Average miss"
+        ],
+        "rows": [
+         [
+          "0–2",
+          "501",
+          "13.1 points"
+         ],
+         [
+          "3–5",
+          "378",
+          "10.8 points"
+         ],
+         [
+          "6–8",
+          "504",
+          "10.2 points"
+         ],
+         [
+          "9 or more",
+          "297",
+          "9.2 points"
+         ]
+        ]
+       }
+      }
+     ]
+    ],
+    [
+     "What we found",
+     [
+      {
+       "p": "The first drop is the big one: two points better after only three games. From there the forecasts keep improving slowly."
+      },
+      {
+       "p": "Last season and the one before showed the same shape, with the widest misses in the first three games."
+      }
+     ]
+    ],
+    [
+     "Not all of it is learning",
+     [
+      {
+       "p": "Early schedules are full of mismatches. A strong team that wins by 45 instead of 32 counts as a 13-point miss, even though the pick was never in doubt. That is why the wide early misses barely change how often we pick the right winner."
+      }
+     ]
+    ],
+    [
+     "How to use it",
+     [
+      {
+       "p": "In November, read a rating as a range, not a rank. By the time conference games start, there is enough evidence to argue about a few places."
+      }
+     ]
+    ]
+   ],
+   "date": "2026-12-24"
+  },
+  {
+   "id": "our-70-percent-means-70-percent",
+   "title": "Our 70% really means 70%",
+   "sport": "Football",
+   "hook": "Every group of football picks won about as often as we said it would.",
+   "summary": "A calibration check on Matchday's 800 locked 2026 college football picks: in every ten-point band, the picks won within about three points of the stated chance.",
+   "board": {
+    "chart": {
+     "kind": "pairs",
+     "cap": "What we said, and how often they won"
+    },
+    "facts": [
+     [
+      "800 picks",
+      "Every graded 2026 football pick"
+     ],
+     [
+      "How we tested",
+      "Grouped picks by the chance we gave, then counted wins"
+     ],
+     [
+      "What it means",
+      "When we say 70%, expect three losses in ten"
+     ]
+    ]
+   },
+   "sections": [
+    [
+     "The question",
+     [
+      {
+       "p": "A win chance is only useful if it is honest. When we say a team has a 70% chance, teams like that should win about seven times in ten. If they win nine in ten we were too timid; if they win five in ten we were too sure."
+      }
+     ]
+    ],
+    [
+     "The test",
+     [
+      {
+       "p": "Each football pick is locked before kickoff with its chance attached. We put the 2026 picks into groups by that chance, then counted how often each group won. These are the 800 picks graded through December 24."
+      },
+      {
+       "table": {
+        "head": [
+         "We said",
+         "Picks",
+         "Average chance",
+         "Won"
+        ],
+        "rows": [
+         [
+          "50–60%",
+          "187",
+          "55.0%",
+          "54.0%"
+         ],
+         [
+          "60–70%",
+          "215",
+          "64.8%",
+          "66.5%"
+         ],
+         [
+          "70–80%",
+          "157",
+          "75.1%",
+          "75.8%"
+         ],
+         [
+          "80–90%",
+          "139",
+          "84.7%",
+          "87.8%"
+         ],
+         [
+          "90–100%",
+          "102",
+          "95.3%",
+          "92.2%"
+         ]
+        ]
+       }
+      }
+     ]
+    ],
+    [
+     "What we found",
+     [
+      {
+       "p": "Every group landed within about three points of what we said. The biggest gaps are at the top, where favorites between 80% and 90% won a little more often than expected and those above 90% a little less. Gaps that size are normal luck for groups of 100 to 140 games."
+      }
+     ]
+    ],
+    [
+     "Basketball was too sure at first",
+     [
+      {
+       "p": "In the first month of the 2026-27 basketball season the same check looked worse. Picks between 70% and 80% won 68% of the time, not 75%. November ratings still lean on preseason estimates. The Scorecard shows both sports as the games come in."
+      }
+     ]
+    ],
+    [
+     "What it does not show",
+     [
+      {
+       "p": "Honest chances are not the same as being right more often than anyone else. A forecast can be perfectly calibrated and still know less than the market. That is a separate test: see The market wins our disagreements."
+      }
+     ]
+    ]
+   ],
+   "date": "2026-12-24"
+  },
+  {
+   "id": "market-wins-our-disagreements",
+   "title": "The market wins our disagreements",
+   "sport": "Football",
+   "hook": "When we picked against the market's favorite, we were usually wrong.",
+   "summary": "In 2026 college football, Matchday's picks went 526–183 when they agreed with the market's favorite and 20–37 when they did not. What that says about the model.",
+   "board": {
+    "chart": {
+     "kind": "market",
+     "cap": "Our football record this season"
+    },
+    "facts": [
+     [
+      "The honest test",
+      "Agreeing with a favorite proves nothing"
+     ],
+     [
+      "How we tested",
+      "Compared each locked pick with the market's favorite"
+     ],
+     [
+      "What it means",
+      "The market knew something we did not"
+     ]
+    ]
+   },
+   "sections": [
+    [
+     "The question",
+     [
+      {
+       "p": "Most of our picks are also the market's favorite, so a good record can hide a simple fact: anyone could have picked those teams. The games that test a model are the ones where it goes the other way."
+      }
+     ]
+    ],
+    [
+     "The test",
+     [
+      {
+       "p": "Each pick is locked before kickoff. We compared it with the market's favorite at that same moment, never a later one. These are the 2026 football picks graded through December 24 that had a market chance."
+      },
+      {
+       "table": {
+        "head": [
+         "Our pick",
+         "Won",
+         "Lost",
+         "Win rate"
+        ],
+        "rows": [
+         [
+          "Same as the market's favorite",
+          "526",
+          "183",
+          "74.2%"
+         ],
+         [
+          "Against the market's favorite",
+          "20",
+          "37",
+          "35.1%"
+         ]
+        ]
+       }
+      }
+     ]
+    ],
+    [
+     "What we found",
+     [
+      {
+       "p": "When we disagreed we won about one game in three. We expected to win 58% of them. With only 57 games luck plays a part, but the likely range, 24% to 48%, still sits below even."
+      }
+     ]
+    ],
+    [
+     "What we ruled out",
+     [
+      {
+       "p": "Being less confident does not fix it. In basketball we tested four ways of toning down the chances on this season's games, and none did better than what we already use. The gap looks like missing information, not misplaced confidence."
+      }
+     ]
+    ],
+    [
+     "What we do with it",
+     [
+      {
+       "p": "We could copy the market and the record would look better. Then the site would have nothing of its own to say. We keep our own number, show the market's chance next to it, and publish this record on the Scorecard."
+      }
+     ]
+    ]
+   ],
+   "date": "2026-12-24"
+  },
+  {
    "id": "build-your-own-rating",
    "title": "Build your own power rating",
    "sport": "Both sports",
@@ -121,13 +1081,55 @@
      ]
     ]
    ],
-   "date": "2026-12-04"
+   "date": "2026-12-04",
+   "board": {
+    "chart": {
+     "kind": "rows",
+     "cap": "Points better than an average team, 2025-26 men's season",
+     "items": [
+      [
+       "Michigan",
+       "+31.7",
+       100
+      ],
+      [
+       "Duke",
+       "+29.1",
+       91.8
+      ],
+      [
+       "Arizona",
+       "+28.6",
+       90.2
+      ],
+      [
+       "Florida",
+       "+26.9",
+       84.9
+      ]
+     ]
+    },
+    "facts": [
+     [
+      "What you need",
+      "Every final score from one season"
+     ],
+     [
+      "The code",
+      "About thirty lines of Python, all on the page"
+     ],
+     [
+      "What you get",
+      "A ranking you can check against the results"
+     ]
+    ]
+   }
   },
   {
    "id": "rating-to-win-chance",
    "title": "From a rating to a win chance",
    "sport": "Both sports",
-   "hook": "How a points gap becomes a percentage, and how to check that the percentages are honest.",
+   "hook": "How a points gap becomes a percentage, and how to check that it is honest.",
    "summary": "Turning a predicted margin into a win probability with one number, the spread of results, and checking calibration against 2,399 locked Matchday picks.",
    "sections": [
     [
@@ -277,13 +1279,33 @@
      ]
     ]
    ],
-   "date": "2026-12-04"
+   "date": "2026-12-04",
+   "board": {
+    "chart": {
+     "kind": "bell",
+     "cap": "Favored by 10 points in basketball: wins 83% of the time"
+    },
+    "facts": [
+     [
+      "One number",
+      "How far real scores land from the forecast"
+     ],
+     [
+      "The step",
+      "The share of outcomes where the favorite still wins"
+     ],
+     [
+      "Then check it",
+      "Do the 70% picks win 70% of the time?"
+     ]
+    ]
+   }
   },
   {
    "id": "testing-a-model-honestly",
    "title": "Testing a model honestly",
    "sport": "Both sports",
-   "hook": "Lock before kickoff, test on games the model never saw, and distrust a pattern until it survives.",
+   "hook": "Lock before kickoff, test on games the model never saw, and keep score.",
    "summary": "Pre-game locks, walk-forward testing, leakage, Brier scores and confidence intervals, with a real 2026 football pattern that looked predictive and then reversed.",
    "sections": [
     [
@@ -355,289 +1377,40 @@
      ]
     ]
    ],
-   "date": "2026-12-04"
-  },
-  {
-   "id": "metrics-that-matter",
-   "title": "Metrics that matter",
-   "sport": "Both sports",
-   "hook": "Per play and per possession beat totals. A test on 604 football games, and the basketball formulas.",
-   "summary": "Which season-to-date football stats best predict the next game (EPA, success rate, yards per play, turnovers), and how to compute possessions and the four factors in basketball.",
-   "sections": [
-    [
-     "Rates, not totals",
-     [
-      {
-       "p": "A fast team piles up yards and points; a slow one does not. Totals measure pace as much as quality. Rates — per play in football, per possession in basketball — compare teams on the same footing, and they settle faster because there are hundreds of plays for every game."
-      }
+   "date": "2026-12-04",
+   "board": {
+    "chart": {
+     "kind": "steps",
+     "items": [
+      [
+       "Lock it",
+       "before kickoff"
+      ],
+      [
+       "Play it",
+       "and change nothing"
+      ],
+      [
+       "Grade it",
+       "wins and misses"
+      ]
      ]
-    ],
-    [
-     "Football: EPA and success rate",
+    },
+    "facts": [
      [
-      {
-       "p": "Expected points added (EPA) values every play by how much it changed the points the offence could expect from that down, distance and field position. A 4-yard run on 3rd and 2 is worth far more than a 4-yard run on 3rd and 10, and EPA says so."
-      },
-      {
-       "p": "Success rate is simpler: a play succeeds if it gains half the yards needed on first down, 70% on second, and all of them on third or fourth. It measures staying on schedule, and it ignores how big a big play was."
-      }
-     ]
-    ],
-    [
-     "The test",
+      "Never peek",
+      "Use only what was known before the game"
+     ],
      [
-      {
-       "p": "For every 2026 game between FBS teams from September 20 on, we took each team's average over its earlier games only, offence minus defence, and compared the two teams. Which stat best predicted the next result? (604 games; raw averages, not adjusted for opponents; play data from CollegeFootballData.com.)"
-      },
-      {
-       "table": {
-        "head": [
-         "Season-to-date stat, net",
-         "Correlation with next margin",
-         "Picks the winner"
-        ],
-        "rows": [
-         [
-          "EPA per play",
-          "0.51",
-          "65.9%"
-         ],
-         [
-          "Point margin per game",
-          "0.48",
-          "66.1%"
-         ],
-         [
-          "Yards per play",
-          "0.45",
-          "65.2%"
-         ],
-         [
-          "Success rate",
-          "0.45",
-          "65.1%"
-         ],
-         [
-          "Turnover margin per game",
-          "0.21",
-          "56.9%"
-         ]
-        ]
-       }
-      },
-      {
-       "p": "EPA per play edges out point margin as a predictor of the next margin; the winner rates are within a point of each other. Turnover margin is far behind: forcing turnovers is partly skill, but much of a season's turnover margin is bounces that do not repeat. A team that won its games on turnovers is a candidate to regress."
-      },
-      {
-       "p": "None of these is opponent-adjusted here. Adjusting for schedule, as a rating does, is what turns these rates into a usable model.",
-       "note": true
-      }
-     ]
-    ],
-    [
-     "Basketball: possessions",
+      "Score the chances",
+      "Not just how many picks won"
+     ],
      [
-      {
-       "p": "Both teams get almost the same number of possessions in a game, so points per possession is the cleanest measure of quality. Possessions are estimated from the box score:"
-      },
-      {
-       "code": "possessions = FGA - offensive_rebounds + turnovers + 0.475 * FTA\noffense_per_100 = 100 * points / possessions\n\neffective_fg = (FGM + 0.5 * threes_made) / FGA\nturnover_rate = turnovers / possessions\noff_rebound_rate = offensive_rebounds / (offensive_rebounds + opponent_defensive_rebounds)\nfree_throw_rate = FTA / FGA"
-      },
-      {
-       "p": "The last four lines are the four factors: shooting, turnovers, offensive rebounding and getting to the line, each for the offence and against the defence. Shooting matters most, then turnovers, then rebounding, then free throws. The four-factor charts on the basketball Research tab use these rates."
-      }
-     ]
-    ],
-    [
-     "What to leave out",
-     [
-      {
-       "list": [
-        "Total yards and points per game, without pace.",
-        "Time of possession: it follows from the score and the style, not the other way round.",
-        "Turnover margin as a measure of strength.",
-        "Any stat measured over three or four games and treated as settled."
-       ]
-      }
+      "Expect to be fooled",
+      "Most patterns vanish on new games"
      ]
     ]
-   ],
-   "date": "2026-12-04"
-  },
-  {
-   "id": "things-that-dont-repeat",
-   "title": "Three things that don't repeat",
-   "sport": "Basketball",
-   "hook": "Close-game records, consistency and home-court edges look like traits. A full season says they are mostly noise.",
-   "summary": "A split-half test on the 2025-26 men's basketball season: close-game record (r = 0.03), consistency (r ≈ 0.1) and team-specific home court (r = 0.075) barely repeat; rest days show no effect.",
-   "sections": [
-    [
-     "The test",
-     [
-      {
-       "p": "If a team trait is real, it shows up in both halves of a season. If it is luck, a team's first half says almost nothing about its second. So we split the 2025-26 men's basketball season (about 5,750 games between Division I teams) in two, measured each trait in each half, and correlated the halves. A correlation near 1 is a stable trait; near 0 is noise."
-      },
-      {
-       "p": "Each trait was measured against a margin rating with a fitted home edge (2.7 points), so a team is judged on how it did compared with expectation, not on how good it is."
-      }
-     ]
-    ],
-    [
-     "Close-game record: r = 0.03",
-     [
-      {
-       "p": "Wins minus losses in games decided by five points or fewer, across 358 teams. The first half predicts the second at r = 0.03, which is nothing. A team that went 7-1 in close games is not clutch; it is a team whose close games went its way, and its next close games are close to a coin flip."
-      }
-     ]
-    ],
-    [
-     "Consistency: r ≈ 0.1",
-     [
-      {
-       "p": "How far a team's results scatter around its rating. Split by halves, r = 0.08; split by alternate games, r = 0.12. There is a sliver of a real trait there, but far too little to rank teams by. A \"most consistent teams\" list would mostly be a list of lucky ones."
-      }
-     ]
-    ],
-    [
-     "Home court: r = 0.075",
-     [
-      {
-       "p": "How much better a team did at home than on the road, beyond the league-wide home edge, across 273 teams with enough of both. r = 0.075. Every arena is a tough place to play by about the same amount; the \"toughest place to play\" rankings that circulate each winter are mostly measuring luck."
-      }
-     ]
-    ],
-    [
-     "Rest days: no effect",
-     [
-      {
-       "p": "Teams on zero or one day of rest against teams on two or more: the largest difference we found was +0.85 points, with a standard error of 0.63. Nothing measurable."
-      }
-     ]
-    ],
-    [
-     "Why it matters",
-     [
-      {
-       "p": "Each of these tells a good story after the fact, and each would make a rating worse if it were fed in as a trait. The real skill — how good a team is — is already in the rating. What is left over is mostly noise, and noise does not repeat."
-      }
-     ]
-    ]
-   ],
-   "date": "2026-12-04"
-  },
-  {
-   "id": "splits-add-almost-nothing",
-   "title": "What box-score splits add: almost nothing",
-   "sport": "Football",
-   "hook": "Havoc, rushing and passing splits, explosiveness, finishing drives: tested against locked forecasts, none helped.",
-   "summary": "Eleven football splits and nine basketball box fields tested against Matchday's locked 2026 forecasts, out of sample. None improved them; two made them worse.",
-   "sections": [
-    [
-     "The question",
-     [
-      {
-       "p": "College football data is full of splits: rushing against passing, standard downs against passing downs, havoc, explosiveness, finishing drives. If a good rating already uses opponent-adjusted efficiency, do these add anything?"
-      }
-     ]
-    ],
-    [
-     "The test",
-     [
-      {
-       "p": "For each of 586 graded 2026 football picks, each split was computed as the difference between the two teams' averages over games played before the pick. It was then fitted against what the locked forecast missed on picks before October 20, and scored on picks after it. Play data from CollegeFootballData.com: 286,387 plays across all 1,616 completed games."
-      },
-      {
-       "table": {
-        "head": [
-         "Split",
-         "Change in Brier after Oct 20",
-         "95% interval"
-        ],
-        "rows": [
-         [
-          "Rush EPA, net",
-          "−0.00004",
-          "−0.0003 to +0.0003"
-         ],
-         [
-          "Pass EPA, net",
-          "0",
-          "—"
-         ],
-         [
-          "Standard-down success, net",
-          "+0.0002",
-          "−0.0008 to +0.0012"
-         ],
-         [
-          "Passing-down success, net",
-          "+0.0007",
-          "−0.0005 to +0.0017"
-         ],
-         [
-          "Explosiveness, net",
-          "+0.00004",
-          "—"
-         ],
-         [
-          "Havoc, made minus allowed",
-          "+0.0002",
-          "−0.0004 to +0.0008"
-         ],
-         [
-          "Field-goal %",
-          "+0.00002",
-          "—"
-         ],
-         [
-          "Fumble luck",
-          "+0.0039",
-          "−0.0001 to +0.0084"
-         ],
-         [
-          "Finishing drives",
-          "+0.0039",
-          "+0.0003 to +0.0072"
-         ],
-         [
-          "Luck by postgame win probability",
-          "+0.0033",
-          "+0.0006 to +0.0059"
-         ]
-        ]
-       }
-      },
-      {
-       "p": "A negative change would be an improvement. Nothing improved. Three made the forecasts worse, and two of those did so with intervals clear of zero."
-      }
-     ]
-    ],
-    [
-     "Why",
-     [
-      {
-       "p": "A rating built on opponent-adjusted EPA per play already contains what the splits know. Rushing EPA and passing EPA are parts of total EPA; success rate and explosiveness are two views of the same plays. Splitting the data again mostly divides the sample and adds noise."
-      }
-     ]
-    ],
-    [
-     "Basketball too",
-     [
-      {
-       "p": "The same check on the 2026-27 basketball forecasts: nine box-score fields (own and opponents' three-point and free-throw percentages, and steal, block, assist, three-point attempt and foul rates) on 401 matched picks, and two measures of how variable a team is (three-point reliance and tempo) on 774. None improved the forecasts out of sample. The three-point attempt rate made them worse."
-      }
-     ]
-    ],
-    [
-     "Still worth looking at",
-     [
-      {
-       "p": "Splits are bad inputs and good descriptions. They explain how a team wins, which is what the match window and team pages show. One example: summing CollegeFootballData.com's postgame win probabilities gives a team's \"deserved\" wins. LSU is 7-5 with 8.9 deserved wins; UTSA and Texas each have about two more wins than their play earned. It is a fair verdict on a season. It just does not predict the next game."
-      }
-     ]
-    ]
-   ],
-   "date": "2026-12-04"
+   }
   }
  ]
 }
