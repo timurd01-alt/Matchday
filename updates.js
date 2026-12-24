@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227Y",
+  "tag": "Games",
+  "title": "A game now leads somewhere",
+  "items": [
+   "A game's window links to both team pages, asks what decides the game in one tap, and takes you to the home team's conference room in the Lounge.",
+   "The first answer starts that game's debate in Talk, where fans can add a take.",
+   "Games open from debates, from the Scorecard's recent results and from the picks on a fan's profile, while the site still lists them."
+  ]
+ },
+ {
   "date": "Build 1227X",
   "tag": "Learn",
   "title": "Findings you can see",

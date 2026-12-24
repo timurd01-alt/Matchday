@@ -19,6 +19,7 @@ class HomePageTests(unittest.TestCase):
             text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
             self.assertIn(" app-home.js ", text)
             self.assertIn("assets/welcome/lounge-room.webp", text)
+            self.assertIn("assets/welcome/lounge-room-small.webp", text)
         self.assertTrue((ROOT / "assets/welcome/lounge-room.webp").exists())
 
     def test_opening_home_never_wakes_the_database(self):

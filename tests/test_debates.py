@@ -201,6 +201,54 @@ class PageTests(unittest.TestCase):
             self.assertNotIn(word, CLIENT.lower(), word)
 
 
+class GameDebateTests(unittest.TestCase):
+    """One debate per game, answered from the game window (Build 1227Y)."""
+    VIEWS = (ROOT / "app-2-views.js").read_text(encoding="utf-8")
+
+    def test_the_answers_read_the_same_on_server_and_page(self):
+        def sides(text, start, quote):
+            body = section(text, start, "};")
+            return {k: re.findall(quote + r"([^" + quote + r"]+)" + quote, v)
+                    for k, v in re.findall(r"(ncaaf|ncaam): ?\[([^\]]*)\]", body)}
+        server = sides(DEBATES, "export const GAME_SIDES", '"')
+        self.assertEqual(set(server), {"ncaaf", "ncaam"})
+        self.assertEqual(server, sides(self.VIEWS + "};", "const GAME_ASK_SIDES", "'"))
+
+    def test_the_window_asks_the_server_only_after_a_tap(self):
+        drawn = section(self.VIEWS, "function gameLinksHTML(", "async function gameAskToggle(")
+        self.assertNotIn("lbPost(", drawn)
+        self.assertNotIn("commFetch(", drawn)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_a_game_gets_one_topic_and_only_before_it_starts(self):
+        script = r"""
+import assert from 'node:assert/strict';
+const d=await import(new URL('./api/_debates.js', process.argv[1]).href);
+const now=1e12, game={id:'cbbd-1',status:'UPCOMING',kickoff:new Date(now+36e5).toISOString(),home:{name:'Virginia Tech'},away:{name:'Louisville'}};
+const t=d.gameTopicFor('ncaam',game,now);
+assert.equal(t.question,'What decides Louisville at Virginia Tech?');
+assert.equal(t.id,d.gameTopicId('ncaam','cbbd-1'));assert.ok(d.isTopicId(t.id));
+assert.notEqual(d.gameTopicId('ncaaf','cbbd-1'),t.id);
+assert.equal(d.parseStance(t,{side:'3'}),'3');assert.equal(d.parseStance(t,{side:'4'}),null);
+assert.match(d.gameTopicFor('ncaam',{...game,neutral:true},now).question,/Louisville vs Virginia Tech/);
+for(const bad of [{status:'FINISHED'},{status:'LIVE'},{kickoff:new Date(now-1).toISOString()},{home:{name:'TBD'}},{away:null}])
+  assert.equal(d.gameTopicFor('ncaam',{...game,...bad},now),null,JSON.stringify(bad));
+assert.equal(d.gameTopicFor('ncaam',null,now),null);assert.equal(d.gameTopicFor('nfl',game,now),null);
+const calls=[];await d.saveGameTopic({query:async(q,v)=>{calls.push([q,v]);return {rows:[]}}},t);
+assert.equal(calls.length,1);assert.match(calls[0][0],/ON CONFLICT DO NOTHING/);
+const cols=calls[0][0].match(/debate_topics\(([^)]*)\)/)[1].split(',').length;
+assert.equal(cols,13);assert.equal(calls[0][1].length,10);assert.equal(calls[0][1][9],'cbbd-1');
+"""
+        result = subprocess.run(["node", "--input-type=module", "-e", script, ROOT.as_uri() + "/"],
+                                capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+        self.assertEqual(result.returncode, 0, result.stderr[-1500:])
+
+    def test_a_bad_answer_never_creates_a_topic(self):
+        stance = section(BOARD, "async function setStance(", "async function postTake(")
+        self.assertLess(stance.index("parseStance("), stance.index("saveGameTopic("))
+        self.assertLess(stance.index("consumeLimit("), stance.index("saveGameTopic("))
+
+
 class ServerSyntaxTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
     def test_api_modules_parse(self):

@@ -193,6 +193,79 @@ function gamePickHTML(m){
   if((btmLoad().picks||{})[m.id])setTimeout(()=>gamePickCounts(m),0);
   return `<div class="gamePick" data-game="${esc(String(m.id))}" role="group" aria-label="Your pick">${buttons}</div>`;
 }
+/* Ways out of the game window (Build 1227Y, the owner's pick B): each team's
+   page, what decides the game in one tap, and the home conference's room.
+   Nothing here asks the server until the fan taps: an answer already given is
+   remembered in this browser. The answers match GAME_SIDES in api/_debates.js. */
+const GAME_ASK_SIDES={ncaaf:['Quarterback play','Run game','Turnovers','Defense'],ncaam:['Shooting','Rebounds','Turnovers','Defense']};
+let GAME_ASK={id:'',busy:false,error:'',split:null};
+function gameAskMine(){try{return JSON.parse(localStorage.getItem('matchday.gameAsk')||'{}')||{}}catch(e){return {}}}
+function gameAskKeep(id,topic,side){
+  try{const all=Object.entries({...gameAskMine(),[id]:[topic,side]}).slice(-80);localStorage.setItem('matchday.gameAsk',JSON.stringify(Object.fromEntries(all)))}catch(e){}
+}
+function gameRoomGroup(m){return [m.home,m.away].map(t=>String(t?.group||'')).find(g=>g&&!/^(none|fbs|fcs)$|independent/i.test(g))||''}
+function gameTeamsKnown(m){return [m.home,m.away].every(t=>t?.name&&!/^(tbd|tba|winner|loser)\b/i.test(t.name))}
+function gameLinksHTML(m){
+  const live=!!liveScore(m)&&!liveScore(m).final,soon=m?.status==='UPCOMING'&&kickMs(m)>Date.now()&&gameTeamsKnown(m);
+  const room=!!window.MATCHDAY_LOUNGE_ENABLED&&(live||soon);
+  if(!room&&!soon)return '';
+  return `<section class="gameLinks" data-game="${esc(String(m.id))}" aria-label="Fans of this game">${gameLinksInner(m,soon,room)}</section>`;
+}
+function gameLinksInner(m,ask,room){
+  const id=String(m.id),comp=String(m._comp||DATA.comp_key||'').toLowerCase(),sides=GAME_ASK_SIDES[comp]||[],mine=gameAskMine()[id],open=GAME_ASK.id===id;
+  const group=gameRoomGroup(m),go='<span aria-hidden="true">\u2192</span>';
+  let h='';
+  if(ask)h+=`<button type="button" class="gameLink" aria-expanded="${open}" onclick="gameAskToggle('${esc(id)}')"><i class="gameLinkAsk" aria-hidden="true">?</i><span><b>What decides this game?</b><small>${mine?`You said ${esc(sides[mine[1]]||'')}`:'One tap, then see what fans said'}</small></span><em>${open?'Close':`${mine?'Results':'Answer'} ${go}`}</em></button>`;
+  if(room)h+=`<button type="button" class="gameLink" onclick="gameRoomGo('${esc(id)}')"><i class="gameLinkRoom" aria-hidden="true"></i><span><b>Meet in the ${group?`${esc(group)} room`:'Lounge'}</b><small>Hang out with ${group?`${esc(group)} fans`:'other fans'}</small></span><em>Go ${go}</em></button>`;
+  if(ask&&open){
+    const s=GAME_ASK.split,err=GAME_ASK.error?`<p class="gameAskErr" role="alert">${esc(GAME_ASK.error)}</p>`:'';
+    h+=`<div class="gameAsk">`+(mine?(s?`${talkBarsHTML(sides,s.counts||[],s.n||0,mine[1])}<div class="gameAskFoot"><span role="status">${s.n} fan${s.n===1?'':'s'} answered</span><button type="button" class="gamesTextLink" onclick="gameAskOpen('${esc(id)}')">Add your take ${go}</button></div>`:GAME_ASK.error?'':'<p class="gameAskWait" role="status">Loading\u2026</p>')
+      :`<div class="gameAskOpts" role="group" aria-label="What decides this game?">${sides.map((x,i)=>`<button type="button" class="gamePickBtn"${GAME_ASK.busy?' disabled':''} onclick="gameAskVote('${esc(id)}',${i})">${esc(x)}</button>`).join('')}</div>`)+err+`</div>`;
+  }
+  return h;
+}
+function paintGameLinks(id,focus){
+  const box=[...document.querySelectorAll('#matchModal.show .gameLinks')].find(x=>x.dataset.game===String(id)),m=gamePickMatch(id);if(!box||!m)return;
+  const next=document.createElement('div');next.innerHTML=gameLinksHTML(m);box.replaceWith(...next.children);
+  if(focus)document.querySelector(`#matchModal.show .gameLinks ${focus}`)?.focus({preventScroll:true});
+}
+async function gameAskToggle(id){
+  const mine=gameAskMine()[id];
+  if(GAME_ASK.id===id){GAME_ASK.id='';return paintGameLinks(id,'.gameLink')}
+  GAME_ASK={id,busy:false,error:'',split:null};paintGameLinks(id,'.gameLink');
+  if(!mine)return;
+  const d=await lbPost('debate-topic',{deviceId:deviceId(),handle:guestHandle(),topicId:mine[0]});
+  if(GAME_ASK.id!==id)return;
+  if(d?.ok&&d.split)GAME_ASK.split=d.split;else GAME_ASK.error='The answers could not load. Try again in a moment.';
+  paintGameLinks(id);
+}
+async function gameAskVote(id,side){
+  const m=gamePickMatch(id);if(!m||GAME_ASK.busy)return;
+  GAME_ASK.busy=true;GAME_ASK.error='';paintGameLinks(id);
+  const d=await lbPost('debate-stance',{deviceId:deviceId(),handle:guestHandle(),comp:String(m._comp||DATA.comp_key||'').toLowerCase(),matchId:id,side:String(side),light:true});
+  if(d?.ok){gameAskKeep(id,d.topicId,side);if(typeof TALK_TOPICS_AT!=='undefined'){TALK_TOPICS_AT={};TALK_MINE_AT={}}}
+  if(GAME_ASK.id!==id)return;
+  GAME_ASK.busy=false;
+  if(d?.ok)GAME_ASK.split=d.split;else GAME_ASK.error='Your answer was not saved. Tap one to try again.';
+  paintGameLinks(id,d?.ok?'.gameAskFoot button':'.gameAskOpts button');
+}
+function gameAskOpen(id){const mine=gameAskMine()[id];if(!mine)return;closeMatchModal();talkOpen(mine[0])}
+function gameTeamLinkHTML(team){return team?.name&&typeof teamsRated==='function'&&teamsRated(team.name)?`<button type="button" class="gameTeamLink" data-team="${esc(team.name)}" aria-label="${esc(team.name)} team page" onclick="closeMatchModal();openTeamPage(this.dataset.team)">Team page <span aria-hidden="true">\u2192</span></button>`:''}
+// The Lounge keeps its room under this key and settles the conference's name.
+function gameRoomGo(id){
+  const m=gamePickMatch(id);if(!m)return;
+  try{localStorage.setItem('matchday.lounge.room',gameRoomGroup(m))}catch(e){}
+  closeMatchModal();window.MatchdayLounge?.go();setView('lounge');
+}
+// A game named somewhere else opens its window while the site still has it.
+function gameNamed(x){
+  if(!x?.home||!x?.away||x.comp&&String(x.comp).toLowerCase()!==String(DATA?.comp_key||'').toLowerCase())return null;
+  const at=new Date(x.kickoff);return Number.isFinite(+at)?homeFindMatch({event_id:x.id,home:x.home,away:x.away,kickoff:at.toISOString()}):null;
+}
+function gameOpenHTML(x){
+  const m=gameNamed(x);
+  return m?`<button type="button" class="gameOpen" aria-label="${esc(`Open ${x.away} at ${x.home}`)}" onclick="openMatchModal('${esc(String(m.id))}')"></button>`:'';
+}
 function paintGamePick(id){
   homePickPaint(id);
   const box=[...document.querySelectorAll('#matchModal.show .gamePick')].find(x=>x.dataset.game===String(id)),m=gamePickMatch(id);if(!box||!m)return;

@@ -243,15 +243,16 @@ function talkTopicRow(t){
     <button type="button" class="talkQ" onclick="talkOpen('${esc(t.id)}')">${esc(t.question)}</button>${body}
     <div class="talkTopicFoot"><span>${t.fans?`${t.fans} answer${t.fans===1?'':'s'} · `:''}${t.takes} take${t.takes===1?'':'s'}${t.starter?` · by ${esc(t.starter.name)}`:''} · ${talkAgo(t.activityAt)}</span><button type="button" class="talkSaveBtn${saved?' on':''}" aria-pressed="${!!saved}" onclick="talkSave('${esc(t.id)}',${!saved})">${saved?'Saved':'Save'}</button><button type="button" class="gamesTextLink" onclick="talkOpen('${esc(t.id)}')">${t.kind==='open'?'Join in':answered?'Takes and fanbases':'Takes'}</button></div></article>`;
 }
-function talkEvidenceHTML(ev){
+// `own` is a topic about this one game, whose question already names it.
+function talkEvidenceHTML(ev,own){
   if(!ev)return '';
   if(ev.game){
     const m=(DATA?.matches||[]).find(x=>String(x.id)===String(ev.game));
-    if(!m)return `<div class="talkGame"><span class="talkMeta">That game is no longer on the slate.</span></div>`;
+    if(!m)return own?'':`<div class="talkGame"><span class="talkMeta">That game is no longer on the slate.</span></div>`;
     const p=typeof communityPickProbs==='function'?communityPickProbs(m):null;
     const x=m.markets?.['1x2']||{},mk=x.home_pct!=null&&x.away_pct!=null?{h:Math.round(+x.home_pct),a:Math.round(+x.away_pct)}:null;
     const final=m.status==='FINISHED'&&m.score?` · Final ${m.score.home}–${m.score.away}`:'';
-    return `<div class="talkGame"><b>${esc(m.away?.name||'')} at ${esc(m.home?.name||'')}</b><span class="talkMeta">${esc(m.stage||'')}${final}</span>${p&&p.h!=null?`<div class="talkGameRow"><span>Model</span><span>${esc(m.home?.name||'')} <em>${Math.round(p.h)}%</em></span><span>${esc(m.away?.name||'')} <em>${Math.round(p.a)}%</em></span></div>`:''}${mk?`<div class="talkGameRow"><span>Market's chance</span><span>${esc(m.home?.name||'')} <em>${mk.h}%</em></span><span>${esc(m.away?.name||'')} <em>${mk.a}%</em></span></div>`:''}</div>`;
+    return `<div class="talkGame"><button type="button" class="talkGameOpen" onclick="openMatchModal('${esc(String(m.id))}')">${esc(m.away?.name||'')} at ${esc(m.home?.name||'')} <span aria-hidden="true">→</span></button><span class="talkMeta">${esc(m.stage||'')}${final}</span>${p&&p.h!=null?`<div class="talkGameRow"><span>Model</span><span>${esc(m.home?.name||'')} <em>${Math.round(p.h)}%</em></span><span>${esc(m.away?.name||'')} <em>${Math.round(p.a)}%</em></span></div>`:''}${mk?`<div class="talkGameRow"><span>Market's chance</span><span>${esc(m.home?.name||'')} <em>${mk.h}%</em></span><span>${esc(m.away?.name||'')} <em>${mk.a}%</em></span></div>`:''}</div>`;
   }
   const teams=ev.teams||[];if(!teams.length)return '';
   const rows=(typeof teamsTable==='function'&&teamsTable()?.rankings)||[];
@@ -342,6 +343,7 @@ function talkTopicHTML(){
   let h=`<button type="button" class="gamesTextLink talkBack" onclick="talkBack()">← All topics</button>`;
   h+=`<header class="talkTopicPage"><span class="talkCat">${esc(talkBoardLabel(topic.board))}${tags}</span><h3 class="talkTitle">${esc(topic.question)}</h3><div class="talkTopicFoot"><span>${esc(TALK_FORMATS[topic.format]||'')} · started by ${talkWho(topic.starter)} · ${all.length} take${all.length===1?'':'s'}${topic.status==='pending'?' · <b class="talkPendingTag">Waiting for review</b>':''}</span>${topic.status==='live'?`<button type="button" class="talkSaveBtn${T.saved?' on':''}" aria-pressed="${!!T.saved}" onclick="talkSave('${esc(topic.id)}',${!T.saved})">${T.saved?'Saved':'Save'}</button>`:''}</div>`;
   h+=`</header>`;
+  if(topic.game)h+=talkEvidenceHTML({game:topic.game},true);
   // Moderation sits at the bottom of the page, apart from what fans use (owner, 2026-12-17).
   const mod=!founder?'':`<section class="talkMod" aria-label="Moderation"><span>Moderation</span><span class="talkActs">${topic.status==='pending'?`<button type="button" class="talkAct on" onclick="talkModerate('approve-topic','${esc(topic.id)}')">Approve</button><button type="button" class="talkAct quiet" onclick="talkModerate('remove-topic','${esc(topic.id)}')">Remove</button>`:`<button type="button" class="talkAct quiet" onclick="if(confirm('Remove this topic?'))talkModerate('remove-topic','${esc(topic.id)}')">Remove topic</button>`}</span></section>`;
   if(TALK_FLASH)h+=`<div class="commFlash" role="status">${esc(TALK_FLASH)}</div>`;

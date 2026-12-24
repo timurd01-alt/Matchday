@@ -76,6 +76,36 @@ export const FORMATS = {
   pick: { kind: "pick" },
   open: { kind: "open" },
 };
+// Every game can have one debate (Build 1227Y): what decides it, answered in
+// one tap from the game window. Its words are fixed here, never typed, and its
+// id comes from the game, so two fans answering at once share one topic. The
+// row is written with the first answer, so there are never empty ones.
+export const GAME_SIDES = {
+  ncaaf: ["Quarterback play", "Run game", "Turnovers", "Defense"],
+  ncaam: ["Shooting", "Rebounds", "Turnovers", "Defense"],
+};
+export const gameTopicId = (comp, matchId) => toId(crypto.createHash("sha256").update(`game:${comp}:${matchId}`).digest().subarray(0, 10));
+// The topic a game would have, for a fixture that has not started. Null for
+// anything else, or while a team is still to be decided.
+export function gameTopicFor(comp, match, now = Date.now()) {
+  const kickoff = Date.parse(match?.kickoff || "");
+  const [away, home] = [match?.away, match?.home].map(t => String(t?.name || "").replace(/\s+/g, " ").trim().slice(0, 60));
+  if (!GAME_SIDES[comp] || match?.status !== "UPCOMING" || !(kickoff > now)) return null;
+  if (!home || !away || [home, away].some(name => /^(tbd|tba|winner|loser)\b/i.test(name))) return null;
+  return {
+    id: gameTopicId(comp, String(match.id)), comp, board: "games", kind: "sides", format: "poll",
+    question: `What decides ${away} ${match.neutral === true ? "vs" : "at"} ${home}?`,
+    sides: JSON.stringify(GAME_SIDES[comp]), tags: JSON.stringify(["Pregame"]), owner_id: null, status: "live",
+    created_at: now, activity_at: now, game_id: String(match.id), unsaved: true,
+  };
+}
+export async function saveGameTopic(db, t) {
+  await db.query(
+    `INSERT INTO debate_topics(id,comp,board,kind,format,question,sides,tags,owner_id,status,created_at,activity_at,game_id)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,NULL,'live',$9,$9,$10) ON CONFLICT DO NOTHING`,
+    [t.id, t.comp, t.board, t.kind, t.format, t.question, t.sides, t.tags, t.created_at, t.game_id]
+  );
+}
 export const MARKS = ["fair", "learned", "report"];
 export const FANBASE_MIN = 10;
 const GAME_ID_RE = /^[A-Za-z0-9_.:-]{1,40}$/;
@@ -205,6 +235,7 @@ export async function ensureDebateSchema(db) {
   )`);
   await db.query("CREATE INDEX IF NOT EXISTS debate_stops_key_idx ON debate_stops(ip_key)");
   await db.query("ALTER TABLE debate_topics ADD COLUMN IF NOT EXISTS ip_key TEXT");
+  await db.query("ALTER TABLE debate_topics ADD COLUMN IF NOT EXISTS game_id VARCHAR(100)");
   await db.query("ALTER TABLE debate_takes ADD COLUMN IF NOT EXISTS ip_key TEXT");
   // Device fingerprints (Build 1218A), as keyed hashes; stops carry a kind.
   await db.query("ALTER TABLE debate_topics ADD COLUMN IF NOT EXISTS fp_key TEXT");

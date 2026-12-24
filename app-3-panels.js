@@ -965,7 +965,7 @@ function _scRecent(rows){
         : `<div class="scTeam"><span>${esc(r.event_name||'')}</span><b>${esc(r.score||'')}</b></div>`;
       return `<li class="scGame ${won?'hit':'miss'}${i>=8?' rsExtra':''}">${teams}`
         +`<div class="scGamePick"><span>Pick · ${esc(typeof rsShortName==='function'?rsShortName(r.selection):(r.selection||''))}${Number.isFinite(p)?` ${modelPctLabel(p)}`:''}</span>`
-        +`<b>${won?'✓ Won':'✗ Lost'}</b></div></li>`;
+        +`<b>${won?'✓ Won':'✗ Lost'}</b></div>${gameOpenHTML({away,home,kickoff:r.starts_at,comp:r.sport})}</li>`;
     }).join('')+`</ul>`
     +(list.length>8?rsMoreBtn(list.length,'View all','Recent results'):'')+`</section>`;
 }
@@ -2548,10 +2548,10 @@ function gameShareSpec(id){
     home:{name:f.homeName,meta:meta(m.home),pct:f.hp,pts:f.pts?.home},away:{name:f.awayName,meta:meta(m.away),pct:f.ap,pts:f.pts?.away}};
 }
 function details(m){
-  if(awaitingResult(m))return liveScore(m)&&!liveScore(m).final?liveStatsHTML(m):'<p class="hint">Awaiting a confirmed final score.</p>';
+  if(awaitingResult(m))return liveScore(m)&&!liveScore(m).final?liveStatsHTML(m)+gameLinksHTML(m):'<p class="hint">Awaiting a confirmed final score.</p>';
   const bb=trdlabReadFor(m);
   const read=bb?trdlabModelRead(m,bb):(finishedPanel(m)||trdlabNoReadPanel());
-  return `<div class="detailGrid v4Detail modernExpandedView"><div class="expandedDecision"><div class="readCard modelReadCard">${read.replace(/<\/section>$/,()=>gamePickHTML(m)+'</section>')}</div></div>${matchupTape(m)||matchProfilePanel(m)}</div>`;
+  return `<div class="detailGrid v4Detail modernExpandedView"><div class="expandedDecision"><div class="readCard modelReadCard">${read.replace(/<\/section>$/,()=>gamePickHTML(m)+'</section>')}</div></div>${gameLinksHTML(m)}${matchupTape(m)||matchProfilePanel(m)}</div>`;
 }
 /* dedup */
 

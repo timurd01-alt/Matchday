@@ -28,7 +28,7 @@ import {
 import {
   BOARDS, MARKS, REPLY_MAX, TAKE_MAX, TRUSTED_AFTER, REPORTS_TO_HIDE, recordStrike, strikeMessage, stopWriter, connectionStopped, liftStop,
   isTopicId, newId, parseTopic, parseStance, parseEvidence, parseList, splitFor, crossSide, tagsFor,
-  conferenceMap, fanbasesFor,
+  conferenceMap, fanbasesFor, gameTopicId, gameTopicFor, saveGameTopic,
 } from "./_debates.js";
 import { checkText, maskSwears } from "./_names.js";
 import { alertsFor } from "./_alerts.js";
@@ -515,10 +515,18 @@ async function loadTopic(db, topicId) {
   return (await db.query("SELECT * FROM debate_topics WHERE id=$1", [topicId])).rows[0] || null;
 }
 
+// A game's own debate: the stored one, or the one its first answer will store.
+async function loadGameTopic(db, body) {
+  const comp = String(body?.comp || "").toLowerCase(), matchId = String(body?.matchId || "");
+  if (!ALLOWED_COMPS.has(comp) || !MATCH_RE.test(matchId)) return null;
+  return await loadTopic(db, gameTopicId(comp, matchId))
+    || gameTopicFor(comp, findMatch(await loadCompetition(comp), matchId));
+}
+
 function topicFields(row) {
   return {
     id: row.id, comp: row.comp, board: row.board, kind: row.kind, format: row.format, question: row.question,
-    sides: parseList(row.sides), tags: parseList(row.tags) || [],
+    sides: parseList(row.sides), tags: parseList(row.tags) || [], game: row.game_id || null,
     createdAt: Number(row.created_at), activityAt: Number(row.activity_at),
   };
 }
@@ -711,7 +719,7 @@ async function startTopic(db, body, req) {
 async function setStance(db, body, req) {
   const owner = await resolveOwner(db, body);
   if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
-  const topic = await loadTopic(db, String(body?.topicId || ""));
+  const topic = body?.matchId ? await loadGameTopic(db, body) : await loadTopic(db, String(body?.topicId || ""));
   if (!topic || topic.status !== "live") return { status: 404, payload: { ok: false, error: "That topic is not open." } };
   if (topic.kind === "open") return { status: 409, payload: { ok: false, error: "A discussion has no vote." } };
   const side = parseStance(topic, body);
@@ -721,6 +729,7 @@ async function setStance(db, body, req) {
     return { status: 429, payload: { ok: false, error: "That's a lot of answers for one hour. Take a break and come back." } };
   }
   await ensureProfile(db, owner.ownerId, owner.handle);
+  if (topic.unsaved) await saveGameTopic(db, topic);
   const before = (await db.query("SELECT side FROM debate_stances WHERE topic_id=$1 AND owner_id=$2", [topic.id, owner.ownerId])).rows[0];
   const now = Date.now();
   await db.query(

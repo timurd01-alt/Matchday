@@ -33,6 +33,8 @@ jobs:
         run: DATABASE_URL="$LIVE" node tests/db/signin_flow.mjs
       - name: Lounge chat
         run: DATABASE_URL="$LIVE" node tests/db/lounge_chat.mjs
+      - name: Game debates
+        run: DATABASE_URL="$LIVE" node tests/db/game_debate.mjs
       - name: Back up and restore
         run: |
           DATABASE_URL="$READY" node --input-type=module -e "import {newClient,ensureSchema} from './api/_accounts.js'; const db=newClient(); await db.connect(); await ensureSchema(db); await db.end()"

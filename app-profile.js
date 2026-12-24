@@ -464,7 +464,7 @@ function casePinned(p,st,mine){
   const status=x.hidden?'Locked in · shown at kickoff':!x.result?'Waiting on the final':x.result===x.pick?'<em class="profRes w">Right</em>':'<em class="profRes l">Wrong</em>';
   const call=backed?`<b>${esc(short(backed))}</b>`:side==='d'?'<b>Draw</b>':x.hidden&&!mine?'<b>Hidden until kickoff</b>':'';
   const body=`<div class="profNgRow">${tm(x.away,false)}<div class="profNgMid"><div class="k">${esc(when)}</div><div class="w">${esc(sport)}</div></div>${tm(x.home,true)}</div>
-    <div class="profNgYou"><span class="q">${mine?'Your call':'Their call'}${call?` · ${call}`:''}</span><span class="q">${status}</span></div>`;
+    ${gameOpenHTML(x)}<div class="profNgYou"><span class="q">${mine?'Your call':'Their call'}${call?` · ${call}`:''}</span><span class="q">${status}</span></div>`;
   return head('',body,change);
 }
 // What kind of fan: built from graded picks on the server (fanDna).
@@ -516,7 +516,7 @@ function caseSeason(st){
       +'<i class="profWk u" aria-hidden="true"></i>'.repeat(total-d.weeks.length);
     strip=`<div class="profWeeks" style="--n:${total};--half:${Math.ceil(total/2)}">${squares}</div>`;
     if(open>=0){const w=d.weeks[open],all=w.picks||[],cap=PROFILE_DIARY_ALL?all.length:6;
-      const picks=all.slice(0,cap).map(x=>`<li><span>${esc(x.away)} at ${esc(x.home)}<small>${esc(profileDay(x.kickoff))}</small></span><span class="profWkYou">${esc(profileSideName(x))}</span>${profileResult(x)}</li>`).join('');
+      const picks=all.slice(0,cap).map(x=>`<li><span>${esc(x.away)} at ${esc(x.home)}<small>${esc(profileDay(x.kickoff))}</small></span><span class="profWkYou">${esc(profileSideName(x))}</span>${profileResult(x)}${gameOpenHTML({comp:d.comp,...x})}</li>`).join('');
       week=`<div class="profWkHead"><span>Week of ${esc(profileWeekDay(w.start))}</span><b>${w.hits} of ${w.graded} right</b></div><ul class="profWkList">${picks}</ul>${all.length>6?`<button type="button" class="profMore" onclick="PROFILE_DIARY_ALL=!PROFILE_DIARY_ALL;renderProfile(true)">${PROFILE_DIARY_ALL?'Show fewer':`Show all ${all.length}`}</button>`:''}`;}
   } else if(meta) strip=`<div class="profSeasonMeta"><span>${meta}</span></div>`;
   const body=st.graded||st.picks?`${strip}${week}`:'<p class="profEmpty">No picks yet. Make some in Pick \'Em and your season shows here.</p>';
@@ -530,12 +530,12 @@ function caseRivalry(p,st,mine){
   const r=st.rival||{graded:0,hits:0},g=st.rivalGame;
   const body=`<div class="profRiv">${p.team?`<div>${teamMark(p.team,'profRivMark')}<b>${esc(homeShort(p.team))}</b></div><span>vs</span>`:''}<div>${teamMark(p.rival,'profRivMark')}<b>${esc(homeShort(p.rival))}</b></div></div>
     <div class="profRivMeta"><span>On ${esc(homeShort(p.rival))} games</span><b class="win">${profileRecord(r)}</b></div>
-    ${g?`<div class="profRivMeta"><span>Last: ${esc(g.away)} at ${esc(g.home)}</span>${profileResult(g)}</div>`:''}`;
+    ${g?`<div class="profRivMeta"><span>Last: ${esc(g.away)} at ${esc(g.home)}</span>${profileResult(g)}${gameOpenHTML(g)}</div>`:''}`;
   return profileCase('Rivalry',body,'rivalry');
 }
 function caseMemories(st,mine){
   const list=st.memories||[];
-  const body=list.length?`<ul class="profMem">${list.map(x=>`<li><b>${esc(x.away)} at ${esc(x.home)}</b><span>${esc(profileDay(x.kickoff))} · Took ${esc(profileSideName(x))}</span>${profileResult(x)}</li>`).join('')}</ul>`
+  const body=list.length?`<ul class="profMem">${list.map(x=>`<li><b>${esc(x.away)} at ${esc(x.home)}</b><span>${esc(profileDay(x.kickoff))} · Took ${esc(profileSideName(x))}</span>${profileResult(x)}${gameOpenHTML(x)}</li>`).join('')}</ul>`
     :`<p class="profEmpty">${mine?'Choose up to three of your graded picks in Edit profile.':'None chosen yet.'}</p>`;
   return profileCase("Games I'll never forget",body,'memories');
 }

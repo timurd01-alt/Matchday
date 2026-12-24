@@ -78,7 +78,8 @@ function sidesOf(x,m=matchFor(x.home,x.away,x.at)){
 // not play the sport on the page has no room there.
 let HALL='',REGS=[];
 const halls=()=>leagueRows().map(x=>x[0]).sort((a,b)=>a.localeCompare(b));
-const hallNow=()=>{const h=store.get('room')||'';return h&&halls().includes(h)?h:''};
+// A game's window leaves the conference as the fixtures spell it (1227Y).
+const hallNow=()=>{const h=LEAGUE_OF.get((store.get('room')||'').toLowerCase())||'';return h&&halls().includes(h)?h:''};
 const hallName=h=>!h?'Matchday':h==='SOCON'?'SoCon':h==='PAC-12'?'Pac-12':h.split(' ').length>1||/^(AMERICAN|HORIZON|PATRIOT|SOUTHLAND|SUMMIT)$/.test(h)?h.toLowerCase().replace(/(^| )\w/g,c=>c.toUpperCase()):h;
 const inHall=(x,m)=>HALL?sidesOf(x,m).filter(k=>k===HALL).length:2;
 const PLAIN={name:'',wall:['#17211f','#111917'],glow:'#defa10',core:'#f3ff8a',seat:'#8c332a',key:'#9c3b2a',rug:['#23372c','#d9c9a0','#2f5b45','#d9c9a0','#264a38'],mat:['#1c2417','#2c381c'],bulbs:null};
@@ -3719,6 +3720,8 @@ function build(host){
 window.MatchdayLounge={
   open(host){if(!root||!host.contains(root)){me.name=myName();build(host);size()}me.name=myName();load();wake()},
   live(){if(root&&VIEW==='lounge')refreshGame()},
+  // The way in from a game: walk over if the Lounge is already open.
+  go(){const h=hallNow();if(root&&h!==HALL)enter(h,true)},
   wake(){if(root){if(MODE==='room')size();wake()}},
   censor(){if(root)drawChat()},
   ask:{squad:(h,k)=>{HALL=h;return rowsHere(k).map(r=>r.name)},team:(n,k)=>[report(n,k),sideOf(n,k,'o'),sideOf(n,k,'d'),lastOut(n,k),nextUp(n,k),verdict(n,k)],room:k=>[bestAt,movers,bigWin].map(f=>f(rowsHere(k),k).t),takes,school,stories:STORIES,voices:VOICE},
