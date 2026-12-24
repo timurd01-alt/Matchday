@@ -54,29 +54,24 @@ class MarketLinesTest(unittest.TestCase):
         self.assertEqual([p for p, _ in fake.calls], ["/games", "/lines"])
         self.assertEqual(fake.calls[1][1]["startDateRange"], "2026-12-18T00:00:00Z")
 
-    def test_archive_ids_give_the_provider_number(self):
-        self.assertEqual(ml.provider_id("cbbd-377909"), "377909")
-        self.assertEqual(ml.provider_id("ncaam-377909"), "377909")
-        self.assertEqual(ml.provider_id("legacyfeed-377909"), "")
-        self.assertEqual(ml.provider_id(None), "")
-
     def test_extras_carry_the_chance_for_that_game_only(self):
         def g(number, home, opponent, day):
             return {"id": f"cbbd-{number}", "date": day, "kickoff": day + "T20:00:00Z", "home": home,
                     "opponent": opponent, "for": 70, "against": 60, "post": False}
-        season = {"games": {"A": [g(1, True, "B", "2026-12-01"), g(2, False, "C", "2026-12-03")]}}
+        season = {"games": {"A": [g(1, True, "B", "2026-12-01"), g(2, False, "C", "2026-12-03")]}, "names": {"a": "A"}}
         sport = types.SimpleNamespace(key="ncaam", teams=[], table={"season": 2027}, past=None, tourney_as_of="",
                                       factor_rank={}, rank={}, tourney={})
         with mock.patch.object(bsp, "load_archive_season", return_value=season), \
                 mock.patch.object(ml, "load", return_value={"1": 64.3, "9": 20.0}):
             extras = bsp.team_extras(sport)
-        self.assertEqual(extras["season_games"], [["2026-12-01T20:00:00Z", "A", "B", 70, 60, 64.3],
-                                                  ["2026-12-03T20:00:00Z", "C", "A", 60, 70]])
-        self.assertEqual(extras["line_ahead"], {"9": 20.0})
+        self.assertEqual(extras["lines"], {"1": 64.3, "9": 20.0})
+        self.assertEqual(extras["names"], {"a": "A"})
+        # Never the games themselves (Build 1227G).
+        self.assertNotIn("season_games", extras)
 
     def test_the_lock_always_wins_and_the_publisher_reads_the_lines(self):
         source = (ROOT / "app-teams.js").read_text(encoding="utf-8")
-        self.assertIn("const g=r.market==null&&lined.find(", source)
+        self.assertIn("r.market??=r.line??null;", source)
         self.assertIn("if(g.market!=null)continue;", source)
         workflow = (ROOT / ".github/workflows/publish-snapshot.yml").read_text(encoding="utf-8")
         self.assertLess(workflow.index("market_lines.py"), workflow.index("Persist the private game archive"))

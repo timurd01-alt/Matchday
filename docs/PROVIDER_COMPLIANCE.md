@@ -1,6 +1,6 @@
 # Matchday provider compliance
 
-Reviewed: 2026-12-22. Owner rule: Matchday and the TRDLab engine use only
+Reviewed: 2026-12-23. Owner rule: Matchday and the TRDLab engine use only
 providers whose published terms grant the right to show their data on a public
 website. No scraping, no unofficial or reverse-engineered endpoints, no relays
 of someone else's site, no RSS headlines, no photos, no broadcast listings, no
@@ -12,7 +12,8 @@ every source they covered was removed; they remain in git history.
 
 ## Allowed sources
 
-Terms were read on 2026-12-14. Quotes are short; follow the links for the text.
+Terms were read on 2026-12-14; CFBD, CBBD, The Odds API and Open-Meteo again
+on 2026-12-23. Quotes are short; follow the links for the text.
 
 | Provider | Used for | What the terms allow | Attribution | Limits that bind us |
 |---|---|---|---|---|
@@ -69,6 +70,14 @@ privately on the owner's PC.
   server-side caching: one stored board per sport, refreshed at most once a
   minute, with a daily cap and a 5,000-call reserve. The key lives only in the
   Vercel project's `CFBD_API_KEY`. `tests/test_live_scores.py` checks all of it.
+- Live team stats (`api/_stats.js`, 2026-12-23) come from CFBD `/live/plays` and
+  CBBD `/games/teams`: a "reasonable portion" of factual data plus rates worked
+  out here, for one open game at a time. No player lines (Section 8 grants no
+  rights to player names), and never CFBD's own win chance. Read at most every
+  two minutes, with a daily cap, and only from what live scores leave over.
+- The engine's results are encrypted in the committed handoff and absent from
+  the committed snapshot (`pipeline/sealed_results.py`, 2026-12-23); no public
+  JSON lists the season's games. `tests/test_sealed_results.py` checks both.
 
 ## Before adding a source
 

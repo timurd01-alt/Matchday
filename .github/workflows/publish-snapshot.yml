@@ -138,6 +138,10 @@ jobs:
           key: matchday-private-archive-${{ github.run_id }}-${{ github.run_attempt }}
           path: archive
       - name: Exclude incomplete scores and paused feeds
+        env:
+          # Opens the engine's sealed results for the published snapshot.
+          CFBD_KEY: ${{ secrets.CFBD_KEY }}
+          MATCHDAY_SITE_BUILD: '1'
         run: |
           python - <<'PY'
           import json, pathlib

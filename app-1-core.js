@@ -3007,7 +3007,6 @@ const LEADERBOARD_URL = "https://matchday-lake-omega.vercel.app/api/leaderboard"
 // Nothing polls when no game is in play or the tab is hidden; if the
 // service is down the games simply read as awaiting a result.
 const LIVE_URL="https://matchday-lake-omega.vercel.app/api/live";
-const LIVE_BOX_URL=''; // No box-score polling: no licensed live box feed.
 const LIVE_POLL_MS=45000;
 function liveSportsNeeded(now=Date.now()){
   const need=new Set();
@@ -3039,130 +3038,62 @@ function paintLiveScores(){
   const modal=document.getElementById('matchModal'),key=modal?.dataset.matchId;
   if(modal&&key&&modal.classList.contains('show')){
     const m=BYID[key]||(DATA.matches||[]).find(x=>String(x.id)===String(key)),L=liveScore(m);
-    if(L){const b=modal.querySelector('.bigScore');if(b)b.textContent=scorePlainText(m);const st=modal.querySelector('.modalStatus');if(st)st.textContent=L.label}
+    if(L){const b=modal.querySelector('.bigScore');if(b)b.textContent=scorePlainText(m);const st=modal.querySelector('.modalStatus');if(st)st.textContent=L.label;
+      // Opened before the first score arrived: the stats take the waiting line's place.
+      const line=modal.querySelector('.modalBody>.hint');if(line&&!L.final)line.outerHTML=liveStatsHTML(m)}
   }
 }
-// Team box totals for a game in play, shown first in the match window and
-// refreshed with the scores while it is open (api/live.js `game=` route).
-// Hidden until the first read arrives, so a slow or missing feed leaves no
-// empty block behind.
-var LIVE_BOX={};
-// A game in progress, or a final.
-function liveBoxWanted(m){return !!(LIVE_BOX_URL&&m&&liveKey(m)&&(m.status==='FINISHED'||liveScore(m)))}
-function liveBoxStats(m,b){
-  const f=!!m.live_flip,h=f?b.away:b.home,a=f?b.home:b.away;
-  const v=x=>x==null?'—':String(x),ma=(x,y)=>x==null||y==null?'—':`${x}-${y}`,pc=(x,y)=>x==null||!y?null:x/y;
-  // [group, short, label, home text, away text, home value, away value, higher is better]
-  const S=(g,k,label,l,r,lv,rv,higher)=>({g,k,label,l,r,lv,rv,higher});
-  if(String(m._comp||DATA?.comp_key||'').toUpperCase()==='NCAAF')return [
-    S('Offense','Yds','Total yards',v(h.yds),v(a.yds),h.yds,a.yds,true),
-    S('Offense','Pass','Passing yards',v(h.py),v(a.py),h.py,a.py,true),
-    S('Offense','Rush','Rushing yards',v(h.ry),v(a.ry),h.ry,a.ry,true),
-    S('Offense','1st','First downs',v(h.fd),v(a.fd),h.fd,a.fd,true),
-    S('Offense','3rd','Third down',ma(h.tdc,h.tda),ma(a.tdc,a.tda),pc(h.tdc,h.tda),pc(a.tdc,a.tda),true),
-    S('Offense','4th','Fourth down',ma(h.fdc,h.fda),ma(a.fdc,a.fda),null,null,null),
-    S('Ball control','TO','Turnovers',v(h.to),v(a.to),h.to,a.to,false),
-    S('Ball control','Pen','Penalties',ma(h.pen,h.peny),ma(a.pen,a.peny),h.peny,a.peny,false),
-    S('Ball control','Sck','Sacks',v(h.sacks),v(a.sacks),h.sacks,a.sacks,true),
-  ];
-  return [
-    S('Shooting','FG','Field goals',ma(h.fgm,h.fga),ma(a.fgm,a.fga),pc(h.fgm,h.fga),pc(a.fgm,a.fga),true),
-    S('Shooting','3PT','Three pointers',ma(h.tpm,h.tpa),ma(a.tpm,a.tpa),pc(h.tpm,h.tpa),pc(a.tpm,a.tpa),true),
-    S('Shooting','FT','Free throws',ma(h.ftm,h.fta),ma(a.ftm,a.fta),pc(h.ftm,h.fta),pc(a.ftm,a.fta),true),
-    S('Possession','Reb','Rebounds',v(h.reb),v(a.reb),h.reb,a.reb,true),
-    S('Possession','Oreb','Offensive rebounds',v(h.orb),v(a.orb),h.orb,a.orb,true),
-    S('Possession','Ast','Assists',v(h.ast),v(a.ast),h.ast,a.ast,true),
-    S('Possession','TO','Turnovers',v(h.to),v(a.to),h.to,a.to,false),
-    S('Possession','Stl','Steals',v(h.stl),v(a.stl),h.stl,a.stl,true),
-    S('Possession','Blk','Blocks',v(h.blk),v(a.blk),h.blk,a.blk,true),
-    S('Possession','PF','Fouls',v(h.pf),v(a.pf),h.pf,a.pf,false),
-  ];
+// Team stats for a game in play (Design A, 2026-12-23): both teams' numbers with
+// a bar for who leads. api/live.js works them out and sends only these; until
+// the first read arrives, or when a game has none, the window keeps its line.
+var LIVE_STATS={};
+const LIVE_STATS_BUSY={};
+// [key, label, higher is better (null: neither), text]
+const LIVE_STAT_ROWS=(()=>{
+  const pct=v=>v+'%',plain=v=>String(v),made=v=>v.join('-'),epa=v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(2);
+  return {
+    ncaaf:[['Who is playing better',[['epa','EPA per play',true,epa],['success','Success rate',true,pct],['chance','Points per scoring chance',true,v=>v.toFixed(1)],['pass','EPA per pass',true,epa]]],
+      ['Team stats',[['rush','EPA per rush',true,epa],['chances','Scoring chances',true,plain],['plays','Plays',null,plain],['drives','Drives',null,plain]]]],
+    ncaam:[['Who is playing better',[['ppp','Points per possession',true,v=>v.toFixed(2)],['efg','Effective shooting',true,pct],['tov','Turnover rate',false,pct],['orb','Offensive rebound rate',true,pct]]],
+      ['Team stats',[['fg','Field goals',true,made],['three','Threes',true,made],['reb','Rebounds',true,plain],['to','Turnovers',false,plain]]]]};
+})();
+const LIVE_STAT_HELP={
+  ncaaf:'EPA is expected points added: how much each play helped a team score. Success rate is the share of plays that kept the offense on track. A scoring chance is a drive that got close enough to score. Updates about every two minutes. Data provided by CollegeFootballData.com.',
+  ncaam:'Effective shooting counts a three as worth more than a two. Turnover rate is turnovers per 100 possessions; lower is better. Offensive rebound rate is the share of a team\u2019s own misses it got back. Updates about every two minutes. Data provided by CollegeBasketballData.com.'};
+function liveStatRow([key,label,higher,text],stats,flip){
+  const p=stats[key];if(!Array.isArray(p)||p[0]==null||p[1]==null)return '';
+  const [l,r]=flip?[p[1],p[0]]:p,share=v=>Array.isArray(v)?(v[1]?v[0]/v[1]:0):v;
+  let a=share(l),b=share(r);
+  const lead=higher==null||a===b?'':(higher?a>b:a<b)?'l':'r';
+  // EPA runs below zero, so its bar is split by the gap, not by the ratio.
+  if(a<0||b<0||/^EPA/.test(label)){const half=Math.max(-.4,Math.min(.4,(a-b)*.8));a=.5+half;b=.5-half}
+  const wide=a+b>0?Math.max(6,Math.min(94,a/(a+b)*100)):50,on=k=>lead===k?' class="lead"':'';
+  return `<div class="lsRow" role="row"><b role="cell"${on('l')}>${esc(text(l))}</b><span role="rowheader">${esc(label)}</span><b role="cell"${on('r')}>${esc(text(r))}</b><div class="lsBar" aria-hidden="true"><i${on('l')} style="flex:${wide.toFixed(1)} 0 0"></i><i${on('r')} style="flex:${(100-wide).toFixed(1)} 0 0"></i></div></div>`;
 }
-// Wide screens: one line per team, a column per stat (a three-column tape
-// would leave its values hundreds of pixels from their labels). Narrow
-// screens: the match window's head-to-head tape. CSS shows one of the two.
-function liveBoxRows(m,b){
-  if(!b||!b.home||!b.away)return '';
-  const stats=liveBoxStats(m,b),home=m.home?.name||'Home',away=m.away?.name||'Away';
-  const lead=s=>s.higher==null||s.lv==null||s.rv==null||s.lv===s.rv?'':((s.higher?s.lv>s.rv:s.lv<s.rv)?'l':'r');
-  const cell=(s,side)=>`<td${lead(s)===side?' class="lead"':''}>${esc(side==='l'?s.l:s.r)}</td>`;
-  const line=`<table class="boxLine" aria-label="Box score: team totals"><thead><tr><th scope="col">Box score</th>${stats.map(s=>`<th scope="col" title="${esc(s.label)}"><abbr title="${esc(s.label)}">${esc(s.k)}</abbr></th>`).join('')}</tr></thead><tbody>`
-    +`<tr><th scope="row">${esc(home)}</th>${stats.map(s=>cell(s,'l')).join('')}</tr><tr><th scope="row">${esc(away)}</th>${stats.map(s=>cell(s,'r')).join('')}</tr></tbody></table>`;
-  const groups=[...new Set(stats.map(s=>s.g))].map(g=>tapeGroup(g,stats.filter(s=>s.g===g).map(s=>tapeRow(s.label,s.l,s.r,s.lv,s.rv,s.higher)).join(''))).join('');
-  const tape=`<div class="boxTape"><div class="mTapeHead"><b>${esc(home)}</b><span>Box score</span><b>${esc(away)}</b></div><div role="table" aria-label="Box score: team totals">${groups}</div></div>`;
-  return line+tape+liveBoxPlayers(m,b);
+function liveStatsInner(m){
+  const comp=String(m._comp||DATA?.comp_key||'').toLowerCase(),d=LIVE_STATS[liveKey(m)],groups=LIVE_STAT_ROWS[comp];
+  const boxes=d&&groups?groups.map(([title,rows])=>{const html=rows.map(r=>liveStatRow(r,d.stats,!!m.live_flip)).join('');
+    return html?`<div class="lsBox" role="table" aria-label="${esc(title)}: ${esc(m.home?.name||'Home')} on the left, ${esc(m.away?.name||'Away')} on the right"><h4>${esc(title)}</h4>${html}</div>`:''}).filter(Boolean):[];
+  if(!boxes.length)return '<p class="hint">In play. The score updates about once a minute.</p>';
+  return `<div class="lsTop"><h3>Live stats</h3><details class="readHelp"><summary aria-label="About these stats">?</summary><p>${LIVE_STAT_HELP[comp]}</p></details></div><div class="lsCols${boxes.length<2?' one':''}">${boxes.join('')}</div>`;
 }
-// Player lines, one team at a time (the switch keeps the window short).
-// Both teams are drawn into the same grid cell and the switch only flips
-// which one is visible, so the window keeps the taller team's height and
-// the columns stay put: nothing moves when you change team.
-var LIVE_BOX_SIDE={};
-function liveBoxSide(id,side){
-  LIVE_BOX_SIDE[id]=side;
-  document.querySelectorAll(`[data-live-box="${CSS.escape(String(id))}"]`).forEach(box=>{
-    box.querySelectorAll('.boxTeams .chip').forEach(c=>{const on=c.dataset.side===side;c.classList.toggle('on',on);c.setAttribute('aria-pressed',String(on))});
-    box.querySelectorAll('.boxSide').forEach(el=>el.classList.toggle('off',el.dataset.side!==side));
-  });
+function liveStatsHTML(m){
+  setTimeout(()=>{try{fetchLiveStats(m)}catch(e){}},0);
+  return `<section class="liveStats" data-live-stats="${esc(String(m.id))}">${liveStatsInner(m)}</section>`;
 }
-function liveBoxTeamLines(list){
-  const v=x=>x==null?'—':String(x),ma=(x,y)=>x==null||y==null?'—':`${x}-${y}`;
-  const table=(label,cols,rows,cls='')=>rows.length?`<div class="boxPlayersScroll"><table class="boxPlayers${cls}" aria-label="${esc(label)}"><thead><tr><th scope="col">${esc(label)}</th>${cols.map(c=>`<th scope="col"><abbr title="${esc(c[1])}">${esc(c[0])}</abbr></th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'';
-  const row=(name,cells,cls='')=>`<tr${cls?` class="${cls}"`:''}><th scope="row">${esc(name)}</th>${cells.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`;
-  if(Array.isArray(list)){
-    const played=list.filter(p=>p.st||(p.min||0)>0).sort((x,y)=>(y.st-x.st)||((y.min||0)-(x.min||0)));
-    if(!played.length)return '';
-    const firstBench=played.findIndex(p=>!p.st);
-    return table('Player',[['Min','Minutes'],['Pts','Points'],['Reb','Rebounds'],['Ast','Assists'],['FG','Field goals'],['3PT','Three pointers'],['FT','Free throws'],['Stl','Steals'],['Blk','Blocks'],['TO','Turnovers'],['PF','Fouls']],
-      played.map((p,i)=>row(p.n,[p.min==null?'—':String(Math.round(p.min)),v(p.pts),v(p.reb),v(p.ast),ma(p.fgm,p.fga),ma(p.tpm,p.tpa),ma(p.ftm,p.fta),v(p.stl),v(p.blk),v(p.to),v(p.pf)],i===firstBench&&i>0?'bench':'')),' boxHoops');
-  }
-  if(!list)return '';
-  const by=a=>[...(a||[])].sort((x,y)=>(y.yds||0)-(x.yds||0));
-  const pass=table('Passing',[['C/Att','Completions / attempts'],['Yds','Yards'],['TD','Touchdowns'],['Int','Interceptions']],by(list.pass).map(p=>row(p.n,[ma(p.cmp,p.att),v(p.yds),v(p.td),v(p.int)])),' boxGrid');
-  const rush=table('Rushing',[['Car','Carries'],['Yds','Yards'],['TD','Touchdowns'],['Long','Longest']],by(list.rush).map(p=>row(p.n,[v(p.car),v(p.yds),v(p.td),v(p.lng)])),' boxGrid');
-  const rec=table('Receiving',[['Rec','Receptions'],['Yds','Yards'],['TD','Touchdowns'],['Long','Longest']],by(list.rec).map(p=>row(p.n,[v(p.rec),v(p.yds),v(p.td),v(p.lng)])),' boxGrid');
-  const parts=[[pass,list.pass],[rush,list.rush],[rec,list.rec]].filter(([h])=>h).map(([h,a])=>({h,n:(a||[]).length+1}));
-  if(!parts.length)return '';
-  // One table spans the width; two or more split into two columns balanced by
-  // row count. A fixed split (passing and rushing left, receiving right) left
-  // a tall empty gap under receiving whenever a team ran more than it threw
-  // (2026-12-05). Passing leads the left column; ties keep the usual order.
-  if(parts.length===1)return `<div class="boxFootball one">${parts[0].h}</div>`;
-  const splits=parts.length===2?[[[0],[1]]]:[[[0,1],[2]],[[0,2],[1]],[[0],[1,2]]];
-  const rows=ix=>ix.reduce((s,i)=>s+parts[i].n,0);
-  const [left,right]=splits.reduce((best,s)=>Math.abs(rows(s[0])-rows(s[1]))<Math.abs(rows(best[0])-rows(best[1]))?s:best);
-  const col=ix=>`<div>${ix.map(i=>parts[i].h).join('')}</div>`;
-  return `<div class="boxFootball">${col(left)}${col(right)}</div>`;
-}
-function liveBoxPlayers(m,b){
-  const P=b.players;if(!P)return '';
-  const id=String(m.id),side=LIVE_BOX_SIDE[id]==='a'?'a':'h',f=!!m.live_flip;
-  const lines={h:liveBoxTeamLines(f?P.away:P.home),a:liveBoxTeamLines(f?P.home:P.away)};
-  if(!lines.h&&!lines.a)return '';
-  const chip=(k,name)=>`<button type="button" class="chip${side===k?' on':''}" data-side="${k}" aria-pressed="${side===k}" onclick="liveBoxSide('${esc(id).replace(/'/g,'&#39;')}','${k}')">${esc(name)}</button>`;
-  const head=`<div class="boxPlayersHead"><span>Players</span><div class="boxTeams" role="group" aria-label="Team">${chip('h',m.home?.name||'Home')}${chip('a',m.away?.name||'Away')}</div></div>`;
-  const pane=k=>`<div class="boxSide${side===k?'':' off'}" data-side="${k}">${lines[k]||'<p class="boxNone">No player lines yet.</p>'}</div>`;
-  return `<div class="boxPlayersWrap">${head}<div class="boxPlayersStack">${pane('h')}${pane('a')}</div></div>`;
-}
-function liveBoxHTML(m){
-  if(!liveBoxWanted(m))return '';
-  const inner=liveBoxRows(m,LIVE_BOX[liveKey(m)]);
-  setTimeout(()=>{try{fetchLiveBox(m)}catch(e){}},0);
-  return `<section class="mTape liveBox" data-live-box="${esc(String(m.id))}" aria-label="Box score"${inner?'':' hidden'}>${inner}</section>`;
-}
-function paintLiveBox(m){
-  const html=liveBoxRows(m,LIVE_BOX[liveKey(m)]);if(!html)return;
-  document.querySelectorAll(`[data-live-box="${CSS.escape(String(m.id))}"]`).forEach(el=>{el.innerHTML=html;el.hidden=false});
-}
-const LIVE_BOX_BUSY={};
-async function fetchLiveBox(m){
-  if(!LIVE_BOX_URL||!liveBoxWanted(m)||LIVE_BOX_BUSY[liveKey(m)]||LIVE_BOX[liveKey(m)]?.s==='final')return;
-  const comp=String(m._comp||DATA?.comp_key||'').toLowerCase();if(comp!=='ncaam'&&comp!=='ncaaf')return;
-  LIVE_BOX_BUSY[liveKey(m)]=true;
+async function fetchLiveStats(m){
+  const key=liveKey(m),comp=String(m?._comp||DATA?.comp_key||'').toLowerCase(),L=liveScore(m);
+  if(!LIVE_URL||!key||!L||L.final||!LIVE_STAT_ROWS[comp]||LIVE_STATS_BUSY[key])return;
+  LIVE_STATS_BUSY[key]=true;
   try{
-    const r=await fetch(`${LIVE_BOX_URL}?sport=${comp}&game=${encodeURIComponent(liveKey(m))}`);if(!r.ok)return;
-    const d=await r.json();if(!d||!d.ok)return;
-    LIVE_BOX[liveKey(m)]=d;paintLiveBox(m);
-  }catch(e){}finally{LIVE_BOX_BUSY[liveKey(m)]=false}
+    const r=await fetch(`${LIVE_URL}?sport=${comp}&game=${encodeURIComponent(key)}`);if(!r.ok)return;
+    const d=await r.json();if(!d?.ok||!d.stats||LIVE_STATS[key]?.at===d.at)return;
+    LIVE_STATS[key]=d;
+    document.querySelectorAll(`[data-live-stats="${CSS.escape(String(m.id))}"]`).forEach(el=>{
+      const open=!!el.querySelector('.readHelp')?.open;el.innerHTML=liveStatsInner(m);
+      if(open){const h=el.querySelector('.readHelp');if(h)h.open=true}
+    });
+  }catch(e){}finally{LIVE_STATS_BUSY[key]=false}
 }
 let LIVE_BUSY=false;
 async function pollLiveScores(){
@@ -3184,9 +3115,9 @@ async function pollLiveScores(){
   if(changed){try{paintLiveScores()}catch(e){}}
   // Every pass, so a score that stopped updating also leaves the list.
   if(VIEW==='pending'){try{renderPending()}catch(e){}}
-  // The open match window's box score refreshes on the same clock.
+  // The open match window's stats refresh on the same clock.
   const modal=document.getElementById('matchModal'),key=modal?.dataset.matchId;
-  if(modal&&key&&modal.classList.contains('show')){const m=BYID[key]||(DATA.matches||[]).find(x=>String(x.id)===String(key));if(m)fetchLiveBox(m)}
+  if(modal&&key&&modal.classList.contains('show')){const m=BYID[key]||(DATA.matches||[]).find(x=>String(x.id)===String(key));if(m)fetchLiveStats(m)}
 }
 if(LIVE_URL&&typeof window!=='undefined'){
   setInterval(pollLiveScores,LIVE_POLL_MS);

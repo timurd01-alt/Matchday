@@ -18,6 +18,7 @@ import {
   OWNER_RE, mergeGuestDevice, setRecoveryCode, recoveryOwner, recoveryMadeAt,
 } from "./_accounts.js";
 import crypto from "node:crypto";
+import { loadFinals } from "./_finals.js";
 import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_bracket.js";
 import {
   PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, privateProfile, pickChance, scorecardChances, chanceFromScorecard, levelFor, roleFor, longestRun,
@@ -112,11 +113,8 @@ function findMatch(data, matchId) {
 // ncaaf-401858521), so a pick is matched on that number within its sport.
 async function loadSeasonFinals() {
   try {
-    const response = await fetch(`${PUBLIC_DATA_ORIGIN}/team-form-history.json`, {
-      headers: { Accept: "application/json" }, redirect: "error",
-    });
-    if (!response.ok) return {};
-    const history = await response.json();
+    const history = await loadFinals(PUBLIC_DATA_ORIGIN);
+    if (!history) return {};
     const finals = {};
     for (const comp of ALLOWED_COMPS) {
       const byNumber = new Map();
@@ -209,7 +207,7 @@ async function fillPickTeams(db, limit = 300) {
     [limit]
   );
   if (!missing.rows.length) return 0;
-  const history = await publicJson("team-form-history.json");
+  const history = await loadFinals(PUBLIC_DATA_ORIGIN).catch(() => null);
   const names = new Map();
   for (const comp of new Set(missing.rows.map(row => row.comp))) {
     const slate = await loadCompetition(comp);
@@ -438,12 +436,8 @@ async function gameNames(comp, matchIds) {
       if (match?.home?.name && match?.away?.name) names.set(String(match.id), { home: match.home.name, away: match.away.name });
     }
     if (matchIds.every(id => names.has(id))) return names;
-    const response = await fetch(`${PUBLIC_DATA_ORIGIN}/team-form-history.json`, {
-      headers: { Accept: "application/json" }, redirect: "error",
-    });
-    if (!response.ok) return names;
     const byNumber = new Map();
-    for (const game of (await response.json())?.[comp] || []) {
+    for (const game of (await loadFinals(PUBLIC_DATA_ORIGIN))?.[comp] || []) {
       const number = numericId(game?.id);
       if (number && game?.home?.name && game?.away?.name) byNumber.set(number, { home: game.home.name, away: game.away.name });
     }

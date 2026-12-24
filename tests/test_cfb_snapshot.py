@@ -3,6 +3,7 @@ import json
 import unittest
 
 import build_cfb_snapshot
+import sealed_results
 
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -39,9 +40,10 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         # used to name Michigan State's September loss and failed the
         # 2026-11-29 ship, holding back the conference championship picks.
         # What the record reconciliation needs is non-conference finals at all.
-        football = [r for r in handoff["results"] if r.get("sport") == "ncaaf"]
-        self.assertTrue(any(r.get("conference_game") is False and r.get("winner")
-                            and r.get("home_score") is not None for r in football))
+        # Sealed in the committed file, so only a machine with the key can look.
+        football = [r for r in sealed_results.unseal(handoff)["results"] if r.get("sport") == "ncaaf"]
+        self.assertTrue(not football or any(r.get("conference_game") is False and r.get("winner")
+                                            and r.get("home_score") is not None for r in football))
         panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
         self.assertIn("resultRecords=new Map(),seenResults=new Set()", panels)
         self.assertIn("completedRecord(r.name,played)", panels)

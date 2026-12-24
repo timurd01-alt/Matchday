@@ -38,6 +38,7 @@ from statistics import NormalDist
 from typing import Any
 
 import scorecard_corrections
+import sealed_results
 
 # Handoff major versions this reader understands. A document outside this set
 # is refused whole: a partly-understood pick is worse than no pick.
@@ -246,7 +247,7 @@ def load(path: str = DEFAULT_HANDOFF_PATH,
         return None
     try:
         with open(path, encoding="utf-8") as handle:
-            document = json.load(handle)
+            document = sealed_results.unseal(json.load(handle))
     except (OSError, json.JSONDecodeError) as error:
         raise HandoffError(f"{path} could not be read: {error}") from error
 

@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
 import game_archive
+import sealed_results
 
 
 def _load_json(path: Path) -> Any:
@@ -228,7 +229,7 @@ def source_handoff() -> list[dict[str, Any]]:
     """
     import trdlab_handoff as handoff
 
-    document = _load_json(Path(handoff.DEFAULT_HANDOFF_PATH))
+    document = sealed_results.unseal(_load_json(Path(handoff.DEFAULT_HANDOFF_PATH)))
     if not isinstance(document, dict):
         print("  - no handoff present; skipping")
         return []

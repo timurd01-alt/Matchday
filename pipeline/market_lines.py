@@ -41,12 +41,6 @@ def load(label: str, root: Path = ROOT) -> dict[str, float]:
     return rows if isinstance(rows, dict) else {}
 
 
-def provider_id(game_id: object) -> str:
-    """The provider's own number in an archive id: "cbbd-377909" -> "377909"."""
-    match = re.fullmatch(r"(?:cbbd|ncaam)-(\d+)", str(game_id or ""))
-    return match.group(1) if match else ""
-
-
 def _implied(american: object) -> float | None:
     try:
         value = float(american)

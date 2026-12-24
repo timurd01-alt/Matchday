@@ -38,6 +38,8 @@ import os
 import pathlib
 import sys
 
+import sealed_results
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UNSCORED_GRACE_HOURS = 6       # a game this long past kickoff should be final
 MAX_UNSCORED = 2               # one postponement is not a missing week
@@ -192,7 +194,7 @@ def check(doc: dict, now: dt.datetime, sports: set[str] | None = None) -> tuple[
 
 
 def main() -> int:
-    doc = json.loads((ROOT / "trdlab_picks.json").read_text(encoding="utf-8"))
+    doc = sealed_results.unseal(json.loads((ROOT / "trdlab_picks.json").read_text(encoding="utf-8")))
     shipped = {s.strip() for s in os.environ.get("TRDLAB_SPORTS", "").split(",") if s.strip()}
     ok, lines = check(doc, dt.datetime.now(dt.timezone.utc), shipped or None)
     for line in lines:

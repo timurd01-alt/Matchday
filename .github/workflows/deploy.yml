@@ -202,6 +202,8 @@ jobs:
       # circumstances it exists for. Rebuilding it here costs no provider quota:
       # the handoff is a committed file, not a fetch.
       - name: Rebuild the TRDLab repair layer from the committed handoff
+        env:
+          MATCHDAY_SITE_BUILD: '1'
         run: python pipeline/build_cfb_snapshot.py
 
       # The snapshot holds only the current ratings edition, so each one is
@@ -376,16 +378,7 @@ jobs:
           mkdir -p _site
           # team-form-history.js supplies all archived current-season finals.
           python pipeline/build_team_form.py _site
-          # Never publish an empty finals file over a full one: keep the live copy.
-          python - <<'PY'
-          import json, pathlib, urllib.request
-          built = json.loads(pathlib.Path('_site/team-form-history.json').read_text(encoding='utf-8'))
-          if not any(built.values()):
-              for name in ('team-form-history.js', 'team-form-history.json'):
-                  body = urllib.request.urlopen('https://matchdayterminal.com/' + name, timeout=30).read()
-                  pathlib.Path('_site', name).write_bytes(body)
-              print('::warning::archive empty in this run; kept the published team form')
-          PY
+          # (An empty archive keeps the published copy instead.)
           cp index.html styles.css bracketology.css profile.css lounge.css research-signals.css article-links.js translations.js updates.js legal.html qa.html manifest.json _site/
           cp robots.txt sitemap.xml _site/
           cp 404.html _site/

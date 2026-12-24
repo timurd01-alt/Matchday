@@ -729,7 +729,7 @@ def load_archive_season(key: str, label: str, teams: list[dict], archive: pathli
                 "for": int(float(r[f"{side}_score"])), "against": int(float(r[f"{other}_score"])),
                 "post": (r.get("stage") or "").lower() == "postseason",
             })
-    return {"label": label, "games": games}
+    return {"label": label, "games": games, "names": full_for}
 
 
 def _past_summary(name: str, sport: "Sport") -> dict | None:
@@ -1602,31 +1602,17 @@ def team_extras(sport: "Sport") -> dict:
                               "S16": rounds.get("S16"), "F4": rounds.get("F4"), "champion": rounds.get("champion")}
         if row:
             teams[name] = row
-    # This season's finals, once per game. The app's own results list is the
-    # engine's latest 1,200 games across both sports, which in basketball
-    # reaches back only a couple of weeks; the archive keeps every final.
+    # The app holds the finals itself (team-form-history.js); this adds what it
+    # cannot work out: which rated team each archive name is, and the home
+    # side's chance from CollegeBasketballData's pregame line by the provider's
+    # game number, for games whose lock holds no market number
+    # (market_lines.py). Never the list of games: a public file of every final
+    # is the dataset the providers' terms forbid (Build 1227G).
     label = _current_label(sport.key, sport.table.get("season"))
-    season = load_archive_season(sport.key, label, sport.teams)
-    # The home side's chance from CollegeBasketballData's pregame line, for
-    # games whose lock holds no market number (market_lines.py).
+    names = load_archive_season(sport.key, label, sport.teams).get("names") or {}
     lines = market_lines.load(label) if sport.key == "ncaam" and label else {}
-    seen, games, finished = set(), [], set()
-    for name, rows in (season.get("games") or {}).items():
-        for g in rows:
-            home, away = (name, g["opponent"]) if g["home"] else (g["opponent"], name)
-            score = [g["for"], g["against"]] if g["home"] else [g["against"], g["for"]]
-            # The archive holds a few games twice, home and away reversed by two
-            # sources; one pairing on one day is one game.
-            if (g["date"], frozenset((home, away))) not in seen:
-                seen.add((g["date"], frozenset((home, away))))
-                number = market_lines.provider_id(g["id"])
-                finished.add(number)
-                chance = lines.get(number)
-                games.append([g["kickoff"] or g["date"], home, away, *score] + ([chance] if chance is not None else []))
-    games.sort()
-    return {"sport": sport.key, "edition": sport.table.get("published_on") or "", "season_games": games,
-            # Games still ahead, by the provider's game number.
-            "line_ahead": {k: v for k, v in sorted(lines.items()) if k not in finished},
+    return {"sport": sport.key, "edition": sport.table.get("published_on") or "",
+            "names": dict(sorted(names.items())), "lines": dict(sorted(lines.items())),
             "past_label": (sport.past or {}).get("label") or "", "tourney_as_of": sport.tourney_as_of,
             "factors_ranked": len(sport.factor_rank.get("efg") or {}), "teams": teams}
 

@@ -207,7 +207,7 @@ def _load(paths: Sequence[str]) -> list[dict[str, Any]]:
     documents = []
     for path in paths:
         with open(path, encoding="utf-8") as handle:
-            documents.append(json.load(handle))
+            documents.append(archive_backfill.sealed_results.unseal(json.load(handle)))
     return documents
 
 

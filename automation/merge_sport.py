@@ -27,6 +27,10 @@ def merge(sport, fresh, published):
 if __name__ == "__main__":
     sport, source, destination = sys.argv[1:]
     target = Path(destination)
-    data = merge(sport, json.loads(Path(source).read_text(encoding="utf-8-sig")),
-                 json.loads(target.read_text(encoding="utf-8-sig")))
+    # The published handoff's results are encrypted (pipeline/sealed_results.py);
+    # the other sport's have to be opened to be carried over.
+    sys.path.insert(0, str(target.resolve().parent / "pipeline"))
+    import sealed_results
+    published = sealed_results.unseal(json.loads(target.read_text(encoding="utf-8-sig")))
+    data = merge(sport, json.loads(Path(source).read_text(encoding="utf-8-sig")), published)
     target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

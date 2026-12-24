@@ -186,9 +186,8 @@ function teamGamesRows(name){
     .sort((a,b)=>String(b.kickoff||b.played_on).localeCompare(String(a.kickoff||a.played_on)))
     .map(r=>({...r,ms:Date.parse(r.kickoff||r.played_on)}));
   // The engine's results list keeps only the latest 1,200 games across both
-  // sports, so the rest of the season comes from Matchday's game archive:
-  // every final, already in rated names, from team_extras (written at
-  // deploy), then the app's own form archive for anything newer than that.
+  // sports, so the rest of the season comes from Matchday's game archive
+  // (team-form-history.js), under the rated names team_extras gives.
   // Names, not strings: an unrated opponent is "Merrimack Warriors" in the
   // engine's results and "Merrimack" in the archive, and Wake Forest's 77-0
   // was listed twice. Within 36 hours one name match on each side is one game.
@@ -200,38 +199,34 @@ function teamGamesRows(name){
   // Georgia played FGCU).
   const same=(r,home,away,ms)=>Math.abs(r.ms-ms)<3*3600e3
     ||(near(r.ms,ms)&&((nm(r.home,home)&&nm(r.away,away))||(nm(r.home,away)&&nm(r.away,home))));
-  for(const [when,home,away,hs,as] of (TEAM_EXTRAS[key]?.season_games||[])){
-    if(home!==name&&away!==name)continue;
-    const ms=Date.parse(when.length<=10?when+'T12:00:00Z':when);
-    if(!results.some(r=>same(r,home,away,ms)))results.push({home,away,ms,home_score:hs,away_score:as,winner:hs>as?home:as>hs?away:'',neutral:false});
-  }
+  const ex=TEAM_EXTRAS[key]||{},lineOf=id=>ex.lines?.[String(id).replace(/^\D+/,'')];
   const cutoff=competitionSeasonCutoff(DATA.comp_key).getTime();
   for(const m of (window.MATCHDAY_TEAM_FORM?.[key]||[])){
     const ms=Date.parse(m.kickoff),hs=m.score?.home,as=m.score?.away;
     if(m.status!=='FINISHED'||!(ms>=cutoff)||!Number.isFinite(hs)||!Number.isFinite(as))continue;
     // Resolved to the rated team, not matched loosely: "Southern" starts
     // "Southern Illinois" too, and pulled the Jaguars' games onto its page.
-    const rh=teamsRated(m.home?.name)?.name,ra=teamsRated(m.away?.name)?.name;
+    const rh=ex.names?.[m.home?.name]||teamsRated(m.home?.name)?.name,ra=ex.names?.[m.away?.name]||teamsRated(m.away?.name)?.name;
     if(rh!==name&&ra!==name)continue;
     const home=rh===name?name:(rh||m.home?.name);
     const away=ra===name&&home!==name?name:(ra||m.away?.name);
-    if(results.some(r=>same(r,home,away,ms)))continue;
-    results.push({home,away,ms,home_score:hs,away_score:as,winner:hs>as?home:as>hs?away:'',neutral:false});
+    // The home side's pregame-line chance, turned to this team's side.
+    const pct=lineOf(m.id),line=pct==null?null:home===name?pct:100-pct;
+    const known=results.find(r=>same(r,home,away,ms));
+    if(known){known.line??=line;continue}
+    results.push({home,away,ms,home_score:hs,away_score:as,winner:hs>as?home:as>hs?away:'',neutral:false,line});
   }
   results.sort((a,b)=>b.ms-a.ms);
   // A game locked without a market number shows the pregame line's chance
   // instead (team_extras, pipeline/market_lines.py). The lock itself is unchanged.
-  const lined=(TEAM_EXTRAS[key]?.season_games||[]).filter(g=>g[5]!=null&&(g[1]===name||g[2]===name));
   for(const r of results){
     const l=lockFor(r.home,r.away,r.ms);r.model=lockedPct(l,'probability_pct');r.market=lockedPct(l,'market_probability_pct');
-    const g=r.market==null&&lined.find(x=>same(r,x[1],x[2],Date.parse(x[0])));
-    if(g)r.market=g[1]===name?g[5]:100-g[5];
+    r.market??=r.line??null;
   }
-  const lineAhead=TEAM_EXTRAS[key]?.line_ahead||{};
   for(const g of upcoming){
     if(g.market!=null)continue;
     const m=(DATA.matches||[]).find(x=>near(Date.parse(x.kickoff),g.ms)&&nm(x.home?.name,g.home)&&nm(x.away?.name,g.away));
-    const pct=m&&lineAhead[String(m.id).replace(/^\D+/,'')];
+    const pct=m&&lineOf(m.id);
     if(pct!=null)g.market=g.home===name?pct:100-pct;
   }
   return {upcoming,results};

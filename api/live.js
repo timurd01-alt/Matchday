@@ -1,4 +1,6 @@
 // Live scores for games in play: score, period and clock, from CFBD and CBBD.
+// With `game=`, that game's team stats instead (_stats.js), read at most every
+// two minutes and only while someone has the game open.
 //
 // Not a public feed. It answers Matchday's own pages only, returns only what a
 // score line shows, and keeps the provider key on the server
@@ -7,6 +9,7 @@
 // the Vercel project it answers ok:false and the site shows no live scores.
 import { isTrustedOrigin, newClient, recordAwake, setHeaders } from "./_accounts.js";
 import { boardHolds, LIVE_SOURCES, mayCall, refreshAfter, shapeBoard } from "./_live.js";
+import { mayReadStats, shapeStats, STATS_EVERY, statsUrl } from "./_stats.js";
 
 let tableReady;
 function ensureLiveTable(db) {
@@ -57,6 +60,59 @@ async function readBoard(db, sport) {
   return row;
 }
 
+let statsReady;
+function ensureStatsTable(db) {
+  if (!statsReady) {
+    statsReady = db.query(`CREATE TABLE IF NOT EXISTS live_stats(
+      slot VARCHAR(24) PRIMARY KEY,
+      sport VARCHAR(8) NOT NULL,
+      games JSONB,
+      stats_at BIGINT NOT NULL DEFAULT 0,
+      claimed_at BIGINT NOT NULL DEFAULT 0,
+      day CHAR(10) NOT NULL DEFAULT '',
+      spent INT NOT NULL DEFAULT 0
+    )`).catch(error => { statsReady = undefined; throw error; });
+  }
+  return statsReady;
+}
+
+// One game's stats, or null. Only a game the stored board has in play is ever
+// read, so a made-up number costs nothing.
+async function readStats(db, sport, game) {
+  const board = (await readBoard(db, sport)).board;
+  await ensureStatsTable(db);
+  const slot = sport === "ncaaf" ? game : sport;
+  const now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
+  let row = (await db.query("SELECT * FROM live_stats WHERE slot=$1", [slot])).rows[0];
+  const stored = () => ({ at: Number(row?.stats_at || 0), stats: row?.games?.[game] || null });
+  if (board?.games?.[game]?.s !== "live" || now - Number(row?.claimed_at || 0) < STATS_EVERY) return stored();
+  const spent = (await db.query("SELECT COALESCE(SUM(spent),0)::int AS n FROM live_stats WHERE sport=$1 AND day=$2", [sport, today])).rows[0].n;
+  const pool = (await db.query("SELECT remaining FROM live_board WHERE day=$1 AND remaining IS NOT NULL ORDER BY claimed_at DESC LIMIT 1", [today])).rows[0];
+  if (!mayReadStats(sport, pool?.remaining, spent, now)) return stored();
+  if (!row) await db.query("INSERT INTO live_stats(slot,sport) VALUES($1,$2) ON CONFLICT DO NOTHING", [slot, sport]);
+  // One request wins the claim; the rest serve what is stored.
+  const claim = await db.query(
+    "UPDATE live_stats SET claimed_at=$2, spent=CASE WHEN day=$3 THEN spent+1 ELSE 1 END, day=$3 WHERE slot=$1 AND claimed_at=$4 RETURNING slot",
+    [slot, now, today, row?.claimed_at || 0]
+  );
+  if (!claim.rowCount) return stored();
+  try {
+    const response = await fetch(statsUrl(sport, game, board.starts || {}, now), {
+      headers: { Authorization: `Bearer ${process.env.CFBD_API_KEY}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error(`stats ${response.status}`);
+    const games = shapeStats(sport, await response.json());
+    if (Object.keys(games).length) {
+      await db.query("UPDATE live_stats SET games=$2, stats_at=$3 WHERE slot=$1", [slot, JSON.stringify(games), now]);
+      row = { games, stats_at: now };
+    }
+  } catch (error) {
+    console.error("live stats", sport, error?.message);
+  }
+  return stored();
+}
+
 const memory = new Map();
 function answer(res, row, until) {
   const seconds = Math.max(1, Math.round((until - Date.now()) / 1000));
@@ -71,15 +127,22 @@ export default async function handler(req, res) {
   if (!isTrustedOrigin(String(req.headers.origin || ""))) return res.status(403).json({ ok: false });
   const sport = String(req.query?.sport || "");
   if (!Object.hasOwn(LIVE_SOURCES, sport)) return res.status(400).json({ ok: false });
+  const game = String(req.query?.game || "");
+  if (game && !new RegExp(`^${LIVE_SOURCES[sport].prefix}-\\d{1,12}$`).test(game)) return res.status(400).json({ ok: false });
   if (!process.env.CFBD_API_KEY) return res.status(200).json({ ok: false });
   // This server's own copy first: between refreshes nothing in the database
   // has changed, and asking it anyway is what keeps it awake.
-  const kept = memory.get(sport);
+  const kept = !game && memory.get(sport);
   if (kept && Date.now() < kept.until) return answer(res, kept.row, kept.until);
   const db = newClient();
   try {
     await db.connect();
     await recordAwake(db);
+    if (game) {
+      const { at, stats } = await readStats(db, sport, game);
+      res.setHeader("Cache-Control", "public, s-maxage=30");
+      return res.status(200).json({ ok: !!stats, at, stats });
+    }
     const row = await readBoard(db, sport);
     const until = Date.now() + boardHolds(row.board, Number(row.board_at));
     memory.set(sport, { row, until });

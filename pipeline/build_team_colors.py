@@ -20,6 +20,8 @@ import re
 import sys
 from pathlib import Path
 
+import sealed_results
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
 OUT = ROOT / "team-colors.js"
@@ -142,7 +144,7 @@ def basketball_names():
     """Full names from the engine handoff, school names from the published schedule."""
     full, schools = set(), set()
     try:
-        doc = json.loads((ROOT / "trdlab_picks.json").read_text(encoding="utf-8"))
+        doc = sealed_results.unseal(json.loads((ROOT / "trdlab_picks.json").read_text(encoding="utf-8")))
     except (OSError, ValueError):
         doc = {}
     for row in (doc.get("fixtures") or []) + (doc.get("picks") or []) + (doc.get("results") or []):

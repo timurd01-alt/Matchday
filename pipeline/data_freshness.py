@@ -44,6 +44,8 @@ import json
 import pathlib
 from typing import Any
 
+import sealed_results
+
 
 def time_unknown(kickoff: dt.datetime | None) -> bool:
     """True for the midnight-Eastern stamp a schedule carries before a time is set.
@@ -258,7 +260,7 @@ def load_handoff_results(path: pathlib.Path = HANDOFF_PATH) -> tuple[list[dict],
     if not path.exists():
         return [], None
     try:
-        document = json.loads(path.read_text(encoding="utf-8"))
+        document = sealed_results.unseal(json.loads(path.read_text(encoding="utf-8")))
     except (OSError, ValueError):
         return [], None
     if document.get("source") not in ("trdlab", "sigmalab", "betbetter"):

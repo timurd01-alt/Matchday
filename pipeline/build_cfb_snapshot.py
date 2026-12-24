@@ -26,12 +26,14 @@ import os
 import pathlib
 import re
 import sys
+import urllib.request
 
 import line_movement
 import trdlab_handoff
 import cfp_poll
 import ap_poll
 import roster_talent
+import sealed_results
 
 SNAPSHOT = pathlib.Path("matchday-cfb-snapshot.js")
 BEGIN = "  /* BEGIN GENERATED RANKINGS -- build_cfb_snapshot.py */"
@@ -303,6 +305,28 @@ def _stored(path: pathlib.Path) -> dict:
 DATA_FOOTBALL = pathlib.Path("data_ncaaf.json")
 
 
+# What the pages read from a result (app-1-core, app-2-views, app-3-panels,
+# app-teams, app-lounge, build_static_pages).
+RESULT_FIELDS = ("event_id", "sport", "season", "played_on", "kickoff", "home", "away",
+                 "home_score", "away_score", "winner", "neutral", "play_metrics")
+PUBLISHED = "https://matchdayterminal.com/matchday-cfb-snapshot.js"
+
+
+def published_results() -> str:
+    """The finals already on the site, for a build that cannot open the seal.
+
+    Raises when there are none either: a failed deploy leaves the last good
+    site up, and a page with no finals would replace it."""
+    print("::warning::engine results could not be opened; keeping the ones already on the site")
+    request = urllib.request.Request(PUBLISHED, headers={"User-Agent": "Matchday/1.0"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        text = response.read().decode("utf-8")
+    found = re.search(r"^  const MATCHDAY_TRDLAB_RESULTS=(\[.+\]);$", text, re.MULTILINE)
+    if not found or not json.loads(found[1]):
+        raise ValueError("no engine results here or on the site")
+    return found[1]
+
+
 def build(path: pathlib.Path = SNAPSHOT) -> str:
     document = trdlab_handoff.load()
     if not document:
@@ -416,8 +440,16 @@ def build(path: pathlib.Path = SNAPSHOT) -> str:
     results = [r for r in (document.get("results") or [])
                if r.get("home") and r.get("away")
                and r.get("home_score") is not None and r.get("away_score") is not None]
-    blocks.append("  const MATCHDAY_TRDLAB_RESULTS="
-                  + json.dumps(results, ensure_ascii=False) + ";")
+    # Only the site build carries the finals: the committed copy of this file is
+    # in a public repository, where a list of every game is the dataset the
+    # providers' terms forbid (sealed_results.py). The site gets the fields its
+    # pages read and nothing else.
+    if os.environ.get("MATCHDAY_SITE_BUILD") == "1":
+        blocks.append("  const MATCHDAY_TRDLAB_RESULTS=" + (
+            json.dumps([{k: r[k] for k in RESULT_FIELDS if r.get(k) is not None} for r in results],
+                       ensure_ascii=False, separators=(",", ":")) if results else published_results()) + ";")
+    else:
+        blocks.append("  const MATCHDAY_TRDLAB_RESULTS=[];")
 
     # The editorial underdog call and the owner's own picks. Both ship whole --
     # the upset carries a caveat that must be rendered verbatim, and the picks
@@ -536,5 +568,8 @@ def build_scorecard(path: pathlib.Path = SNAPSHOT) -> str:
 
 
 if __name__ == "__main__":
+    # A ship runs this between writing the handoff and committing it.
+    if os.environ.get("MATCHDAY_SITE_BUILD") != "1" and sealed_results.seal_file(pathlib.Path(trdlab_handoff.DEFAULT_HANDOFF_PATH)):
+        print("engine results sealed in the handoff")
     print(build_scorecard() if '--scorecard-only' in sys.argv else build())
     sys.exit(0)

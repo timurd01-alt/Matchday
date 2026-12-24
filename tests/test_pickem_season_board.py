@@ -10,6 +10,9 @@ import csv
 import datetime as dt
 import json
 import pathlib
+import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 
@@ -37,10 +40,23 @@ class SeasonFinalsFeedTests(unittest.TestCase):
                     "status": "UPCOMING"})
             out = root / "_site"
             build_team_form.build(out, root, today=dt.date(2026, 11, 15))
-            published = json.loads((out / "team-form-history.json").read_text(encoding="utf-8"))
-            self.assertEqual([g["id"] for g in published["ncaaf"]], ["ncaaf-401858521"])
-            self.assertEqual(published["ncaaf"][0]["score"], {"home": 14, "away": 21})
-            self.assertTrue((out / "team-form-history.js").exists())
+            script = (out / "team-form-history.js").read_text(encoding="utf-8")
+            packed = json.loads(re.search(r"^window\.MATCHDAY_FINALS=(\{.*\});$", script, re.MULTILINE)[1])
+            self.assertEqual(packed["ncaaf"], {"t": ["Michigan State", "Washington"],
+                                               "g": [[401858521, 29911590, 0, 1, 14, 21]]})
+            # Never a plain data file of every game: the providers' terms forbid it.
+            self.assertEqual([p.name for p in out.iterdir()], ["team-form-history.js"])
+            if shutil.which("node"):
+                check = """
+                import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm';
+                import { readFinals } from %s;
+                const script=fs.readFileSync(%s,'utf8'), page={}; page.window=page; vm.runInNewContext(script,page);
+                const game={id:'ncaaf-401858521',status:'FINISHED',home:{name:'Michigan State'},away:{name:'Washington'},score:{home:14,away:21}};
+                assert.deepEqual(JSON.parse(JSON.stringify(page.MATCHDAY_TEAM_FORM.ncaaf)),[{...game,kickoff:'2026-11-14T22:30:00Z'}]);
+                assert.deepEqual(readFinals(script),{ncaaf:[game],ncaam:[]});
+                assert.equal(readFinals('nothing'),null);
+                """ % (json.dumps((ROOT / "api" / "_finals.js").as_uri()), json.dumps(str(out / "team-form-history.js")))
+                subprocess.run(["node", "--input-type=module", "-e", check], check=True, timeout=20)
 
 
 class ServerGradingTests(unittest.TestCase):
@@ -54,8 +70,9 @@ class ServerGradingTests(unittest.TestCase):
         self.assertIn("await loadSeasonFinals()", grade)
         self.assertIn("numericId(row.match_id)", grade)
         loader = self.source[self.source.index("async function loadSeasonFinals("):self.source.index("async function lockPick(")]
-        self.assertIn("${PUBLIC_DATA_ORIGIN}/team-form-history.json", loader)
-        self.assertIn('redirect: "error"', loader)
+        self.assertIn("loadFinals(PUBLIC_DATA_ORIGIN)", loader)
+        finals = (ROOT / "api" / "_finals.js").read_text(encoding="utf-8")
+        self.assertIn('team-form-history.js`, { redirect: "error" }', finals)
 
     def test_a_tied_final_never_grades(self):
         winner = self.source[self.source.index("function finalWinner("):self.source.index("async function lockPick(")]

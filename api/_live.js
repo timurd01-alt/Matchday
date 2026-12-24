@@ -25,7 +25,8 @@ function periodLabel(sport, period, clock) {
 // Only what a score line shows. Never the provider's response: their terms bar
 // passing raw data on, and a page has no use for the rest.
 export function shapeBoard(sport, rows, now = Date.now()) {
-  const games = {};
+  // `starts` stays on the server: when each game in play began (_stats.js).
+  const games = {}, starts = {};
   let playing = 0, nextStart = null;
   for (const g of Array.isArray(rows) ? rows : []) {
     const start = Date.parse(g?.startDate);
@@ -42,6 +43,7 @@ export function shapeBoard(sport, rows, now = Date.now()) {
     const row = { s: final ? "final" : "live", h, a };
     if (!final) {
       playing += 1;
+      starts[`${LIVE_SOURCES[sport].prefix}-${g.id}`] = { t: start };
       row.p = periodLabel(sport, g.period, g.clock);
       const clock = String(g.clock || "").trim();
       // College football overtime is untimed; a clock there means nothing.
@@ -49,7 +51,7 @@ export function shapeBoard(sport, rows, now = Date.now()) {
     }
     games[`${LIVE_SOURCES[sport].prefix}-${g.id}`] = row;
   }
-  return { games, playing, nextStart };
+  return { games, playing, nextStart, starts };
 }
 
 // How long the stored board stands before one visitor's request may refresh it.

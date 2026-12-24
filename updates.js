@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227G",
+  "tag": "New",
+  "title": "Live team stats in the game window",
+  "items": [
+   "Open a game in play to see live team stats, with a bar for who leads each one. Football compares efficiency and scoring chances; basketball compares shooting, turnovers and rebounds when the numbers come in during the game.",
+   "In the game window, the score now sits level with the two teams' big letters, and the clock level with their names.",
+   "The Legal page lists every kind of data the site uses from each provider."
+  ]
+ },
+ {
   "date": "Build 1227F",
   "tag": "New",
   "title": "New alerts: your teams, you and this week",

@@ -29,6 +29,10 @@ class Guards(unittest.TestCase):
         # Basketball every day, football on ten game days.
         self.assertLessEqual(basketball * 31 + football * 10, 30000 - reserve + 200)
 
+    def test_only_a_game_in_play_is_ever_read_for_stats(self):
+        self.assertLess(LIVE.index("?.s !== \"live\""), LIVE.index("fetch(statsUrl("))
+        self.assertIn("mayReadStats(sport, pool?.remaining, spent, now)", LIVE)
+
     def test_an_old_score_is_not_shown_as_live(self):
         self.assertIn("x.s!=='final'&&!(Date.now()-x.at<LIVE_STALE_MS)", CORE)
 
@@ -64,6 +68,34 @@ class Rules(unittest.TestCase):
         assert.equal(boardHolds(quiet(null),now-16*M,now),20000);
         assert.equal(mayCall(null),true); assert.equal(mayCall(900),false); assert.equal(mayCall(29000),true);
         """ % json.dumps((ROOT / "api" / "_live.js").as_uri())
+        subprocess.run(["node", "--input-type=module", "-e", script], check=True, timeout=20)
+
+    def test_team_stats(self):
+        script = """
+        import assert from 'node:assert/strict';
+        import { shapeStats, mayReadStats, statsUrl, STATS_DAILY } from %s;
+        const f=(m,a)=>({made:m,attempted:a,pct:0}), box=(pts,fg,three,ft,orb,drb,to)=>({points:{total:pts},fieldGoals:f(...fg),
+          threePointFieldGoals:f(...three),freeThrows:f(...ft),rebounds:{total:orb+drb,offensive:orb,defensive:drb},turnovers:{total:to}});
+        const h=box(61,[23,48],[8,19],[7,10],8,19,11), a=box(49,[18,50],[5,18],[8,11],12,16,13);
+        const want={ppp:[1.09,.88],efg:[56,41],tov:[20,23],orb:[33,39],fg:[[23,48],[18,50]],three:[[8,19],[5,18]],reb:[27,28],to:[11,13]};
+        const rows=[{gameId:7,isHome:false,teamStats:a,opponentStats:h},{gameId:7,isHome:true,teamStats:h,opponentStats:a},
+          {gameId:8,isHome:true,teamStats:{...h,turnovers:{total:null}},opponentStats:a},{gameId:9,isHome:true,teamStats:null,opponentStats:null}];
+        assert.deepEqual(shapeStats('ncaam',rows),{'cbbd-7':want});
+        assert.deepEqual(shapeStats('ncaam',{error:1}),{});
+        const t=(homeAway,x)=>({homeAway,team:'x',deserveToWin:.9,plays:47,drives:8,epaPerPlay:.1371,successRate:.4894,pointsPerOpportunity:4.8,
+          epaPerPass:.21,epaPerRush:null,scoringOpportunities:5,...x});
+        const g=shapeStats('ncaaf',{id:5,teams:[t('away',{epaPerPlay:-.031}),t('home',{})]})['cfbd-5'];
+        assert.deepEqual(g.epa,[.14,-.03]); assert.deepEqual(g.success,[49,49]); assert.deepEqual(g.rush,[null,null]);
+        assert.ok(!JSON.stringify(g).includes('.9')&&Object.keys(g).length===8);
+        assert.deepEqual(shapeStats('ncaaf',{id:5,teams:[t('home',{plays:0}),t('away',{plays:0})]}),{});
+        // Scores keep their share of the month: stats stop first.
+        const early=Date.parse('2027-01-01T01:00:00Z'), late=Date.parse('2026-12-24T01:00:00Z');
+        assert.equal(mayReadStats('ncaam',30000,0,early),true); assert.equal(mayReadStats('ncaam',20000,0,early),false);
+        assert.equal(mayReadStats('ncaam',9500,0,late),true); assert.equal(mayReadStats('ncaam',8900,0,late),false);
+        assert.equal(mayReadStats('ncaaf',30000,STATS_DAILY.ncaaf,early),false); assert.equal(mayReadStats('ncaaf',null,0,early),false);
+        assert.equal(statsUrl('ncaaf','cfbd-401',{}),'https://api.collegefootballdata.com/live/plays?gameId=401');
+        assert.ok(statsUrl('ncaam','cbbd-7',{'cbbd-7':{t:late-3600e3}},late).endsWith('startDateRange=2026-12-23T23:50:00Z&endDateRange=2026-12-24T01:10:00Z'));
+        """ % json.dumps((ROOT / "api" / "_stats.js").as_uri())
         subprocess.run(["node", "--input-type=module", "-e", script], check=True, timeout=20)
 
     def test_labels(self):

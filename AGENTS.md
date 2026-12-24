@@ -60,10 +60,20 @@ source, and does nothing once the engine regrades it. Locks are never changed.
 | Need | Source |
 |---|---|
 | Graded pick record (what the Scorecard page shows) | `trdlab_picks.json` → `scorecard.sports.<sport>.recent` (also in `matchday-cfb-snapshot.js` as `MATCHDAY_TRDLAB_SCORECARD`) |
-| Every final score this season, with EPA/success rate | `trdlab_picks.json` → `results` |
+| The last 1,200 finals, with EPA/success rate | `trdlab_picks.json` → `results`, **encrypted in the committed file**: read it with `trdlab_handoff.load()` (or `sealed_results.unseal()`), never raw `json.load` |
 | Upcoming picks | `trdlab_picks.json` → `picks` (upcoming only) |
 | Raw game record across seasons | `archive/games/<comp>/<season>.csv` |
 | What production is serving right now | `https://matchdayterminal.com/data_<comp>.json` and `/matchday-cfb-snapshot.js` |
+
+**No list of games in this public repository or as a public data file
+(2026-12-23).** The providers' terms forbid a standalone dataset, so
+`pipeline/sealed_results.py` encrypts the handoff's `results` with a key derived
+from `CFBD_KEY`; `build_cfb_snapshot.py` seals a freshly shipped handoff and
+writes an empty results block. Only the two publish workflows, which set
+`MATCHDAY_SITE_BUILD=1`, put the finals into the site's snapshot, trimmed to the
+fields pages read. `team-form-history.js` is packed for the pages and for
+`api/_finals.js`; do not publish a JSON copy, and do not put games back into
+`team_extras_<sport>.json`. `tests/test_sealed_results.py` holds the line.
 
 Do **not** research from: `picks_log_*.json` or `ratings_elo*/ratings_h2h*`
 (retired 2026-09-25; stale copies linger in old checkouts), local

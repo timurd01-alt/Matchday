@@ -188,7 +188,7 @@ class BuiltSite(unittest.TestCase):
             rated = {t["name"] for t in (self.snap.get(cfg["rankings"]) or {}).get("rankings") or []}
             self.assertTrue(set(extras["teams"]) <= rated, key)
             # The Odds API allows a derived price on a page, not in a data file. The
-            # one chance a season_games row may end with is CollegeBasketballData's
+            # chances in `lines` are CollegeBasketballData's
             # (market_lines.py), whose terms allow showing derived values.
             self.assertNotIn("market", json.dumps(extras).lower(), key)
             sport = bsp.Sport(key, self.snap, history=bsp._load_json(bsp.HISTORY))
@@ -197,9 +197,8 @@ class BuiltSite(unittest.TestCase):
                 if points:
                     self.assertEqual([p[2] for p in row["history"]["points"]], [p[2] for p in points])
                     self.assertEqual(row["history"]["preseason"], preseason)
-            # Each final once, whichever side's archive row it came from.
-            keys = [(g[0][:10], frozenset(g[1:3])) for g in extras["season_games"]]
-            self.assertEqual(len(keys), len(set(keys)), key)
+            # A public file of every final is the dataset the terms forbid.
+            self.assertNotIn("season_games", extras, key)
         source = (ROOT / "app-teams.js").read_text(encoding="utf-8")
         self.assertIn("fetch(`team_extras_${key}.json`", source)
         workflow = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
