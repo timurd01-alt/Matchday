@@ -26,6 +26,7 @@ import os
 import pathlib
 import re
 import sys
+from datetime import datetime, timezone
 import urllib.request
 
 import line_movement
@@ -34,6 +35,7 @@ import cfp_poll
 import ap_poll
 import roster_talent
 import sealed_results
+import team_percentages
 
 SNAPSHOT = pathlib.Path("matchday-cfb-snapshot.js")
 BEGIN = "  /* BEGIN GENERATED RANKINGS -- build_cfb_snapshot.py */"
@@ -327,11 +329,14 @@ def published_results() -> str:
     return found[1]
 
 
-def build(path: pathlib.Path = SNAPSHOT) -> str:
+def build(path: pathlib.Path = SNAPSHOT, ledger: pathlib.Path | None = None) -> str:
     document = trdlab_handoff.load()
     if not document:
         raise SystemExit("no TRDLab handoff found; nothing regenerated")
     trdlab_handoff.hold_back(document, _stored(DATA_FOOTBALL).get("matches"))
+    if ledger:
+        # The next handoff drops these once they kick off; the team pages keep them.
+        team_percentages.remember(document.get("picks"), datetime.now(timezone.utc), ledger)
 
     # Raw box totals are CBBD's data and stay private; the site shows the rates
     # derived from them (team profiles, and `box_rates` on each result).
@@ -571,5 +576,5 @@ if __name__ == "__main__":
     # A ship runs this between writing the handoff and committing it.
     if os.environ.get("MATCHDAY_SITE_BUILD") != "1" and sealed_results.seal_file(pathlib.Path(trdlab_handoff.DEFAULT_HANDOFF_PATH)):
         print("engine results sealed in the handoff")
-    print(build_scorecard() if '--scorecard-only' in sys.argv else build())
+    print(build_scorecard() if '--scorecard-only' in sys.argv else build(ledger=team_percentages.LEDGER))
     sys.exit(0)

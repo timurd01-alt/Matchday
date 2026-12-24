@@ -2,7 +2,7 @@
 import tempfile
 import types
 import unittest
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -53,6 +53,15 @@ class MarketLinesTest(unittest.TestCase):
         ml.refresh(fake, "2026-27", date(2026, 12, 22), self.root)
         self.assertEqual([p for p, _ in fake.calls], ["/games", "/lines"])
         self.assertEqual(fake.calls[1][1]["startDateRange"], "2026-12-18T00:00:00Z")
+
+    def test_football_reads_the_season_at_most_every_six_hours(self):
+        fake = FakeAdapter([], [{**row(1), "gameId": None, "id": 401}])
+        noon = datetime(2026, 12, 22, 12, tzinfo=timezone.utc)
+        self.assertEqual(ml.refresh_football(fake, "2026-27", noon, self.root), 1)
+        self.assertEqual(ml.load("2026-27", self.root, "ncaaf"), {"401": 64.3})
+        self.assertEqual([p["seasonType"] for _, p in fake.calls], ["regular", "postseason"])
+        self.assertIsNone(ml.refresh_football(fake, "2026-27", noon.replace(hour=13), self.root))
+        self.assertEqual(len(fake.calls), 2)
 
     def test_extras_carry_the_chance_for_that_game_only(self):
         def g(number, home, opponent, day):

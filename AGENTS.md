@@ -83,6 +83,17 @@ in this repo (empty — the engine's working DB lives with the engine). A
 research pass that finds "too little data" has almost certainly read one of
 these; check the table above first.
 
+### The two chances on a team page (2026-12-23)
+
+`pipeline/team_percentages.py` joins every final to its pick; the browser only
+looks the answer up. A new spelling in the pick record goes in its `ALIASES`
+(never loosen the matching). A game that missed the lock shows the last forecast
+published before kickoff, kept in `pregame_picks.json`: each ship appends to it
+and commits it, it holds no prices or scores, and it is never graded.
+`picks_check.py` (hourly) opens an issue naming any team whose pages go blank,
+or if the exported graded record is cut short. Never fill a dash with a forecast
+made after the game, or with a neutral-site basketball line (30% are swapped).
+
 ## Departments
 
 Specialist subagents are organized into de facto departments. Each agent's file

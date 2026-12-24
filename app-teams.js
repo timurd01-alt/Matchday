@@ -168,25 +168,33 @@ function teamHistoryHTML(name,h){
 // (newest first). A locked card outranks the live read for the same game.
 function teamGamesRows(name){
   const key=currentSportKey(),now=Date.now(),near=(a,b)=>Math.abs(a-b)<36*3600e3;
+  // The pick record spells some teams its own way ("Sam Houston State", "Michigan
+  // St"); team_extras says which rated team each one is (team_percentages.py).
+  const rec=n=>TEAM_EXTRAS[key]?.record?.[n]||TEAM_EXTRAS[key]?.names?.[n]||n;
   const card=(typeof MATCHDAY_TRDLAB_SCORECARD!=='undefined'?MATCHDAY_TRDLAB_SCORECARD?.sports?.[key]?.recent:null)||[];
-  const locks=card.map(r=>{const s=String(r.event_name||''),at=s.indexOf(' at ');return at<0?null:{away:s.slice(0,at),home:s.slice(at+4),ms:Date.parse(r.starts_at),r}})
+  const locks=card.map(r=>{const s=String(r.event_name||''),at=s.indexOf(' at ');return at<0?null:{away:rec(s.slice(0,at)),home:rec(s.slice(at+4)),ms:Date.parse(r.starts_at),r}})
     .filter(x=>x&&(x.home===name||x.away===name));
   // The card and the schedule can name the opponent differently ("Kennesaw St
   // Owls" against "Kennesaw State Owls"), so the opponent matches loosely; and
   // a team plays one game at a time, so a lock within three hours is that game.
   const opp=(h,a)=>h===name?a:h;
-  const lockFor=(home,away,ms)=>locks.find(x=>Math.abs(x.ms-ms)<3*3600e3)
+  // The named opponent comes first: tournaments leave a team two locks hours apart.
+  const lockFor=(home,away,ms)=>locks.find(x=>near(x.ms,ms)&&opp(x.home,x.away)===opp(home,away))
+    ||locks.find(x=>Math.abs(x.ms-ms)<3*3600e3)
     ||locks.find(x=>near(x.ms,ms)&&bbNameMatches(opp(x.home,x.away),opp(home,away)));
-  const lockedPct=(l,field)=>{const p=l?.r?.[field];return p==null?null:(l.r.selection===name?Number(p):100-Number(p))};
-  const ahead=new Map();
+  const lockedPct=(l,field)=>{const p=l?.r?.[field];return p==null?null:(rec(l.r.selection)===name?Number(p):100-Number(p))};
+  const ahead=new Map(),published=[];
   for(const l of locks)if(l.ms>now)ahead.set(`${l.home}|${l.away}|${l.ms}`,{home:l.home,away:l.away,ms:l.ms,model:lockedPct(l,'probability_pct'),market:lockedPct(l,'market_probability_pct'),locked:true});
   for(const p of (typeof MATCHDAY_TRDLAB_PICKS!=='undefined'?MATCHDAY_TRDLAB_PICKS:[])||[]){
-    const ms=Date.parse(p.kickoff);
-    if(p.sport!==key||!(ms>now)||(p.home!==name&&p.away!==name)||p.model_pct==null)continue;
-    if([...ahead.values()].some(g=>near(g.ms,ms)&&(g.home===p.home||g.home===p.away)))continue;
+    const ms=Date.parse(p.kickoff),home=rec(p.home),away=rec(p.away);
+    if(p.sport!==key||(home!==name&&away!==name)||p.model_pct==null)continue;
+    if(ms>now&&[...ahead.values()].some(g=>near(g.ms,ms)&&(g.home===home||g.home===away)))continue;
     // By side of the field, not by spelling: "Coppin St" is Coppin State here.
-    const side=(p.sides||[]).find(s=>s.model_pct!=null&&(s.selection===name||s.is_home===(p.home===name)));
-    ahead.set(`${p.home}|${p.away}|${ms}`,{home:p.home,away:p.away,ms,model:side?side.model_pct:null,market:p.market_pct==null?null:((p.pick==='h')===(p.home===name)?p.market_pct:100-p.market_pct),locked:false});
+    const side=(p.sides||[]).find(s=>s.model_pct!=null&&s.is_home===(home===name));
+    const game={home,away,ms,model:side?side.model_pct:null,market:p.market_pct==null?null:((p.pick==='h')===(home===name)?p.market_pct:100-p.market_pct),locked:false};
+    if(ms>now)ahead.set(`${home}|${away}|${ms}`,game);
+    // Played since the last update, so not graded yet: the forecast stands.
+    else if(Date.parse(p.generated_at)<ms)published.push(game);
   }
   const upcoming=[...ahead.values()].sort((a,b)=>a.ms-b.ms);
   const results=((typeof MATCHDAY_TRDLAB_RESULTS!=='undefined'?MATCHDAY_TRDLAB_RESULTS:[])||[])
@@ -207,28 +215,36 @@ function teamGamesRows(name){
   // Georgia played FGCU).
   const same=(r,home,away,ms)=>Math.abs(r.ms-ms)<3*3600e3
     ||(near(r.ms,ms)&&((nm(r.home,home)&&nm(r.away,away))||(nm(r.home,away)&&nm(r.away,home))));
-  const ex=TEAM_EXTRAS[key]||{},lineOf=id=>ex.lines?.[String(id).replace(/^\D+/,'')];
+  const ex=TEAM_EXTRAS[key]||{},gameNo=id=>String(id).replace(/^\D+/,''),lineOf=id=>ex.lines?.[gameNo(id)];
+  // A team the archive already names cannot also be a name that only looks like
+  // it: Mercy's loss at Fordham was on Mercyhurst's page.
+  const claimed=new Set(Object.values(ex.names||{}));
+  const ratedName=n=>{if(ex.names?.[n])return ex.names[n];const t=teamsRated(n)?.name;return t&&(t===n||!claimed.has(t))?t:undefined};
   const cutoff=competitionSeasonCutoff(DATA.comp_key).getTime();
   for(const m of (window.MATCHDAY_TEAM_FORM?.[key]||[])){
     const ms=Date.parse(m.kickoff),hs=m.score?.home,as=m.score?.away;
     if(m.status!=='FINISHED'||!(ms>=cutoff)||!Number.isFinite(hs)||!Number.isFinite(as))continue;
     // Resolved to the rated team, not matched loosely: "Southern" starts
     // "Southern Illinois" too, and pulled the Jaguars' games onto its page.
-    const rh=ex.names?.[m.home?.name]||teamsRated(m.home?.name)?.name,ra=ex.names?.[m.away?.name]||teamsRated(m.away?.name)?.name;
+    const rh=ratedName(m.home?.name),ra=ratedName(m.away?.name);
     if(rh!==name&&ra!==name)continue;
     const home=rh===name?name:(rh||m.home?.name);
     const away=ra===name&&home!==name?name:(ra||m.away?.name);
     // The home side's pregame-line chance, turned to this team's side.
-    const pct=lineOf(m.id),line=pct==null?null:home===name?pct:100-pct;
+    const mine=pct=>pct==null?null:home===name?pct:100-pct,line=mine(lineOf(m.id)),chance=mine(ex.chances?.[gameNo(m.id)]);
     const known=results.find(r=>same(r,home,away,ms));
-    if(known){known.line??=line;continue}
-    results.push({home,away,ms,home_score:hs,away_score:as,winner:hs>as?home:as>hs?away:'',neutral:false,line});
+    if(known){known.line??=line;known.chance??=chance;continue}
+    results.push({home,away,ms,home_score:hs,away_score:as,winner:hs>as?home:as>hs?away:'',neutral:false,line,chance});
   }
   results.sort((a,b)=>b.ms-a.ms);
   // A game locked without a market number shows the pregame line's chance
   // instead (team_extras, pipeline/market_lines.py). The lock itself is unchanged.
   for(const r of results){
     const l=lockFor(r.home,r.away,r.ms);r.model=lockedPct(l,'probability_pct');r.market=lockedPct(l,'market_probability_pct');
+    // A game that missed the lock shows the last forecast published before
+    // kickoff (team_percentages.py); it is not part of the graded record.
+    const p=published.find(x=>same(r,x.home,x.away,x.ms));
+    r.model??=p?.model??r.chance??null;r.market??=p?.market??null;
     r.market??=r.line??null;
   }
   for(const g of upcoming){
@@ -247,7 +263,7 @@ function teamGameCell(home,away,ms){
 function teamGamesHTML(name,games){
   const {upcoming,results}=games||teamGamesRows(name);
   if(!upcoming.length&&!results.length)return '';
-  const pct=v=>v==null?'<span class="tpFaint">—</span>':`<span class="tmPct">${tmPct(v)}</span>`;
+  const pct=v=>v==null?'<span class="tpFaint">—</span>':`<span class="tmPct">${tmPct(v<=0?.01:v)}</span>`;
   const up=upcoming.map(g=>{const home=g.home===name;return `<tr class="teamUpcoming"><td>${teamGameCell(g.home,g.away,g.ms)}</td><td>${tmOpp(home?'vs':'at',home?g.away:g.home)}</td><td><span class="teamWhen">${kickIn(new Date(g.ms).toISOString())}${esc(watchTag(g))}</span></td><td>${pct(g.model)}${g.locked?' <span class="tpFaint">locked</span>':''}</td><td>${pct(g.market)}</td></tr>`}).join('');
   const done=results.map(r=>{const home=r.home===name,mine=home?r.home_score:r.away_score,theirs=home?r.away_score:r.home_score,won=r.winner===name;
     return `<tr><td>${teamGameCell(r.home,r.away,r.ms)}</td><td>${tmOpp(home||r.neutral?'vs':'at',home?r.away:r.home)}</td><td><span class="${won?'tmWin':'tmLoss'}">${won?'W':'L'}</span> ${Math.round(mine)}–${Math.round(theirs)}</td><td>${pct(r.model)}</td><td>${pct(r.market)}</td></tr>`}).join('');
@@ -574,6 +590,7 @@ function teamExplainHTML(name,row,total){
     row.sos!=null?`Its opponents so far average a rating of ${tmNum(row.sos,2)}. ${tmLesson('sos','Why schedule matters')}`:'',
     row.adj_o!=null?`Against an average opponent it would be expected to score about ${tmNum(row.adj_o)} points and allow about ${tmNum(row.adj_d)}.`:'',
     Number(row.preseason_rank)>0?`Its first preseason rank was ${tmOrd(row.preseason_rank)} of ${total}. ${tmLesson('preseason','How preseason ratings are built')}`:'',
+    `A dash under Matchday means no forecast was made before the game. A game that missed the pick lock shows the last forecast published before it started, and does not count in the scorecard. A dash under Market means there was no pregame price we could verify.`,
     `A win chance is how often a team would win the same game played many times. ${tmLesson('probability','Reading a win probability')}`,
     `In the schedule, Matchday is the model's chance for this team: the pick locked before kickoff, or the current read for a game ahead. Market is the sportsbook price as a chance${currentSportKey()==='ncaam'?': the one saved with the pick, or the pregame line from CollegeBasketballData when none was saved. Some neutral-site games stay blank because that source can mix up the two teams':''}. A dash means no pick or no price.`,
     currentSportKey()==='ncaam'?`Four-factor ranks run from 1st, the best in Division I: the lowest turnover rate on offense, the most turnovers forced on defense. ${tmLesson('basketball','The four factors explained')}`

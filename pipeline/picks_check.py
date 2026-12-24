@@ -29,6 +29,7 @@ AHEAD_HOURS = 36
 MISSING_SHARE = 0.25     # a normal day misses about 2%
 MISSING_GAMES = 3        # and a quiet bowl day can miss one of two
 MAX_AGE_DAYS = 8         # one weekly ship, plus a day's grace
+TEAM_GAMES = 4           # finals against rated teams before a team is judged
 
 
 def _const(source: str, name: str):
@@ -83,14 +84,44 @@ def problems(snapshot: str, schedules: dict[str, dict], now: dt.datetime) -> lis
     return out
 
 
+def percentages(snapshot: str, extras: dict[str, dict]) -> list[str]:
+    """Teams whose pages lost the model's chance, and a graded record cut short.
+
+    On 2026-12-23 seven football teams showed a dash on nearly every game (the
+    record spelled them differently) and basketball had lost every pick before
+    Nov 8 (the export stopped at 2,000 rows). Nothing said so.
+    """
+    out = []
+    cards = (_const(snapshot, "MATCHDAY_TRDLAB_SCORECARD") or {}).get("sports") or {}
+    for sport, label in SPORTS.items():
+        card = cards.get(sport) or {}
+        graded = sum(r.get("result") in ("win", "loss") for r in card.get("recent") or [])
+        total = int((card.get("record") or {}).get("picks") or 0)
+        if graded < total * 0.98:
+            out.append(f"{label}: the graded record lists {graded} of its {total} picks, so older games lose theirs")
+        coverage = (extras.get(sport) or {}).get("coverage") or {}
+        teams = sorted(t for t, (played, blank) in (coverage.get("teams") or {}).items()
+                       if played >= TEAM_GAMES and blank / played > 0.5)
+        recent = coverage.get("recent") or [0, 0]
+        if teams:
+            out.append(f"{label}: {len(teams)} team page(s) show no model chance on most games "
+                       f"({', '.join(teams[:5])}); a spelling is probably missing from team_percentages.ALIASES")
+        if recent[1] >= 10 and recent[1] / recent[0] > MISSING_SHARE:
+            out.append(f"{label}: {recent[1]} of {recent[0]} games played in the last 14 days "
+                       "have no model chance on the team pages")
+    return out
+
+
 def main() -> int:
     try:
         snapshot = uptime_check.fetch(f"{uptime_check.SITE}/matchday-cfb-snapshot.js")[1]
         schedules = {s: json.loads(uptime_check.fetch(f"{uptime_check.SITE}/data_{s}.json")[1]) for s in SPORTS}
+        extras = {s: json.loads(uptime_check.fetch(f"{uptime_check.SITE}/team_extras_{s}.json")[1]) for s in SPORTS}
     except Exception as exc:  # the site check reports an outage
         print(f"Could not read the site ({type(exc).__name__}); picks not checked")
         return 0
-    found = problems(snapshot, schedules, dt.datetime.now(dt.timezone.utc))
+    now = dt.datetime.now(dt.timezone.utc)
+    found = problems(snapshot, schedules, now) + percentages(snapshot, extras)
     if not found:
         print("Picks are current")
         return 0

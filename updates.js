@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227K",
+  "tag": "Fix",
+  "title": "Team pages: the missing percentages are back",
+  "items": [
+   "Every football team shows the model's chance on every game against another rated team. Sam Houston, App State, Louisiana, Hawai'i, San José State, Southern Miss and Massachusetts were blank on almost all of theirs.",
+   "Basketball games from the first week of November show their picks again, on team pages and on the Scorecard.",
+   "A game shows its pick as soon as it ends, instead of a dash until the next update.",
+   "More football games show the market's chance.",
+   "Fixed: a game by Mercy College was listed on Mercyhurst's page."
+  ]
+ },
+ {
   "date": "Build 1227J",
   "tag": "Fix",
   "title": "Your team matches the rest of Home",

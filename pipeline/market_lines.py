@@ -1,4 +1,4 @@
-"""The market's chance for basketball games whose pick was locked without one.
+"""The market's chance for games whose pick was locked without one.
 
 The Odds API does not list every college basketball game, and bought none on
 some November days, so those games had a dash under Market on a team's page.
@@ -12,7 +12,13 @@ scorecard and every model-against-market comparison are untouched.
 
 Neutral-site games are left out: checked 2026-12-22 against 508 prices frozen
 at the lock, 15 of the 16 lines that were clearly wrong had the two teams
-swapped at a neutral site. A dash beats a number for the wrong team.
+swapped at a neutral site. A dash beats a number for the wrong team. (Checked
+again 2026-12-23: 28 of 94 neutral lines were swapped, and nothing in the feed
+says which.)
+
+Football reads CollegeFootballData's `/lines` the same way. Against 717 locked
+prices they differed by 1.4 points on average with no pair swapped, so football
+keeps every line. One season is two calls, made at most every six hours.
 """
 from __future__ import annotations
 
@@ -28,14 +34,14 @@ BOOKS = ("draftkings", "draft kings", "bovada")
 BACK_DAYS, AHEAD_DAYS = 4, 3
 
 
-def lines_path(label: str, root: Path = ROOT) -> Path:
-    return Path(root) / "ncaam" / f"{label}.json"
+def lines_path(label: str, root: Path = ROOT, sport: str = "ncaam") -> Path:
+    return Path(root) / sport / f"{label}.json"
 
 
-def load(label: str, root: Path = ROOT) -> dict[str, float]:
+def load(label: str, root: Path = ROOT, sport: str = "ncaam") -> dict[str, float]:
     """{provider game id: home side's chance in percent}. Empty when unreadable."""
     try:
-        rows = json.loads(lines_path(label, root).read_text(encoding="utf-8"))
+        rows = json.loads(lines_path(label, root, sport).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
     return rows if isinstance(rows, dict) else {}
@@ -96,9 +102,36 @@ def refresh(adapter, label: str, today: date, root: Path = ROOT) -> int:
     return len(stored) - len(before)
 
 
+def refresh_football(adapter, label: str, now: datetime, root: Path = ROOT) -> int | None:
+    """The season's football lines, or None when the stored ones are recent enough."""
+    stored = load(label, root, "ncaaf")
+    if stored and now.hour % 6:
+        return None
+    found = dict(stored)
+    for kind in ("regular", "postseason"):
+        for row in adapter._get("/lines", {"year": int(label[:4]), "seasonType": kind}) or []:
+            chance = home_chance({**row, "gameId": row.get("id")})
+            if chance is not None and row.get("id") is not None:
+                found[str(row["id"])] = chance
+    if found != stored:
+        path = lines_path(label, root, "ncaaf")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(found, sort_keys=True, separators=(",", ":")), encoding="utf-8")
+    return len(found) - len(stored)
+
+
 def main(today: date | None = None) -> int:
     import private_archive
-    today = today or datetime.now(timezone.utc).date()
+    now = datetime.now(timezone.utc)
+    today = today or now.date()
+    try:
+        label = game_archive.season_for("ncaaf", today.isoformat())
+        adapter = private_archive.adapter_for("ncaaf", today)
+        added = refresh_football(adapter, label, now) if adapter else None
+        print("football market lines: " + ("not read this run" if added is None else f"{added} new game(s)")
+              + f", {len(load(label, sport='ncaaf'))} held")
+    except Exception as exc:  # noqa: BLE001 - the publish must go on
+        print(f"::warning::football market lines not updated ({type(exc).__name__}: {exc})")
     label = game_archive.season_for("ncaam", today.isoformat())
     try:
         adapter = private_archive.adapter_for("ncaam", today)

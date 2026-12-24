@@ -41,6 +41,7 @@ import sys
 import unicodedata
 
 import market_lines
+import team_percentages
 from post_layout import BASE_URL, SOCIAL_IMAGE_URL, _esc
 
 SNAPSHOT = pathlib.Path("matchday-cfb-snapshot.js")
@@ -451,6 +452,7 @@ class Sport:
         self.weeks = _weekly(((history or {}).get(key) or {}).get("editions") or {}, self.cfg["opens"])
         self.tourney = _tourney_by_name(bracketology) if key == "ncaam" else {}
         self.tourney_as_of = str((bracketology or {}).get("as_of") or "")[:10]
+        self.picks = [p for p in snap.get("MATCHDAY_TRDLAB_PICKS") or [] if p.get("sport") == key]
         self.games = self._games(snap)
         self.short = short_names([t["name"] for t in self.teams]
                                  + [g[side] for g in self.games.values() for side in ("home", "away")], load_name_rule())
@@ -1604,15 +1606,26 @@ def team_extras(sport: "Sport") -> dict:
             teams[name] = row
     # The app holds the finals itself (team-form-history.js); this adds what it
     # cannot work out: which rated team each archive name is, and the home
-    # side's chance from CollegeBasketballData's pregame line by the provider's
+    # side's chance from the licensed provider's pregame line by the provider's
     # game number, for games whose lock holds no market number
     # (market_lines.py). Never the list of games: a public file of every final
     # is the dataset the providers' terms forbid (Build 1227G).
     label = _current_label(sport.key, sport.table.get("season"))
-    names = load_archive_season(sport.key, label, sport.teams).get("names") or {}
-    lines = market_lines.load(label) if sport.key == "ncaam" and label else {}
+    season = load_archive_season(sport.key, label, sport.teams)
+    names = season.get("names") or {}
+    lines = market_lines.load(label, sport=sport.key) if label else {}
+    # How the pick record spells each team, and the model's chance for games the
+    # record holds no lock for, by the same game number (team_percentages.py).
+    card, picks = (getattr(sport, "card", None) or {}).get("recent") or [], getattr(sport, "picks", None) or []
+    rated = team_percentages.Names(sport.key, [t["name"] for t in sport.teams], names)
+    chances, coverage = team_percentages.unlocked(
+        season.get("games") or {}, rated, card,
+        team_percentages.from_ledger(team_percentages.load_ledger(), sport.key)
+        + [team_percentages.from_pick(p) for p in picks])
     return {"sport": sport.key, "edition": sport.table.get("published_on") or "",
-            "names": dict(sorted(names.items())), "lines": dict(sorted(lines.items())),
+            "names": dict(sorted(names.items())),
+            "record": team_percentages.spellings(rated, card, picks), "lines": dict(sorted(lines.items())),
+            "chances": chances, "coverage": coverage,
             "past_label": (sport.past or {}).get("label") or "", "tourney_as_of": sport.tourney_as_of,
             "factors_ranked": len(sport.factor_rank.get("efg") or {}), "teams": teams}
 

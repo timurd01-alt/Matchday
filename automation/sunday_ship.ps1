@@ -232,7 +232,7 @@ try {
     } elseif ($LASTEXITCODE -ne 0) { throw 'Could not inspect shipment changes' }
     Run 'test suite' $tree $PythonPath @('-m','unittest','discover','-p','test_*.py')
 
-    git add -- trdlab_picks.json matchday-cfb-snapshot.js updates updates.js
+    git add -- trdlab_picks.json matchday-cfb-snapshot.js pregame_picks.json updates updates.js
     if ($LASTEXITCODE -ne 0) { throw 'Could not stage shipment' }
     if (Test-Path ap_poll_snapshot.json) { git add -- ap_poll_snapshot.json; if ($LASTEXITCODE -ne 0) { throw 'Could not stage AP snapshot' } }
     if (Test-Path bracketology_ncaam.json) { git add -- bracketology_ncaam.json; if ($LASTEXITCODE -ne 0) { throw 'Could not stage bracketology' } }
