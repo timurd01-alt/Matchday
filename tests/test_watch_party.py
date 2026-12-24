@@ -136,7 +136,7 @@ class ScriptTests(unittest.TestCase):
             import assert from 'node:assert/strict';
             import fs from 'node:fs';
             import vm from 'node:vm';
-            const w={kickMs:m=>m.k};w.window=w;w.document={};w.localStorage={};
+            const w={kickMs:m=>m.k,setInterval(){},setTimeout(){}};w.window=w;w.document={};w.localStorage={};
             vm.runInNewContext(fs.readFileSync('app-watch.js','utf8'),w);
             const {gone,phaseOf,periodName}=w.MatchdayWatch._test,m={k:1000,status:'UPCOMING'},at=(s,p,c,h,a)=>phaseOf(s,m,{s:'live',p,c,h,a},5000);
             assert.equal(phaseOf('ncaam',m,null,500),'pre');
