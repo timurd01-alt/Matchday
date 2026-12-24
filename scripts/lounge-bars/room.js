@@ -218,4 +218,4 @@ const MOODS={
   final:mo({amb:.22,ac0:'#b4b2ff'},{pend:[1.15],pool:[1],bar:[1.25],shelf:[1],tv:[.7],hoop:[.6],wl:[.3],win:[.12],st:[1.1],path:[1.1],fill:[.45]}),
 };
 
-MOODS.quiet.map=new Map([['#33456b','#9fbbe0'],['#4b5b80','#c3d3ea'],['#262b40','#7d6a6a'],['#2a3146','#8fa6c6']].map(([a,b])=>[ramp(a),ramp(b)]));
+MOODS.quiet.map=new Map([['#33456b','#9fbbe0'],['#4b5b80','#c3d3ea'],['#262b40','#7d6a6a'],['#2a3146','#8fa6c6'],['#ffca72','#7f97bb'],['#ffe0a0','#c4ccd8']].map(([a,b])=>[ramp(a),ramp(b)]));

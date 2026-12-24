@@ -22,8 +22,8 @@ MOODS = ("quiet", "pre", "live", "half", "close", "final")
 
 def main():
     facts_only = "--facts" in sys.argv
-    # --live draws one mood only, for a quick look.
-    moods = ("live",) if "--live" in sys.argv else MOODS
+    # --only=live draws one mood, for a quick look or a small fix.
+    moods = [a[7:] for a in sys.argv if a.startswith("--only=")] or MOODS
     rooms = [a for a in sys.argv[1:] if not a.startswith("-")] or ["main"]
     OUT.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(4) as pool, sync_playwright() as p:
@@ -36,7 +36,7 @@ def main():
             size = (facts["w"], facts["h"])
             if not facts_only:
                 save = lambda mode, data, name: pool.submit(lambda: Image.frombytes(mode, size, base64.b64decode(data)).save(
-                    OUT / f"{room}-{name}.webp", lossless=True, quality=100, method=4))
+                    OUT / f"{room}-{name}.webp", lossless=True, quality=100, method=6))
                 for mood in moods:
                     save("RGB", page.evaluate("m=>still(m)", mood), mood)
                 save("L", page.evaluate("near()"), "near")
