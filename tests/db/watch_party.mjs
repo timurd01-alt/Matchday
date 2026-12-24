@@ -44,7 +44,7 @@ const tests = {
     const deviceId = `mdx-${crypto.randomBytes(12).toString("hex")}`, room = "cbbd-7";
     const here = await call(board, "POST", { action: "lounge-here" }, { deviceId, room, seat: "" });
     assert.equal(here.status, 200, JSON.stringify(here.body));
-    const said = await call(board, "POST", { action: "lounge-say" }, { deviceId, room, text: "What a start" });
+    const said = await call(board, "POST", { action: "lounge-say" }, { deviceId, room, body: "What a start" });
     assert.ok(said.body.ok, JSON.stringify(said.body));
     const read = async r => (await call(board, "GET", { action: "lounge-chat", room: r })).body;
     assert.equal((await read(room)).messages.length, 1);
