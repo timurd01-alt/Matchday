@@ -555,6 +555,15 @@ function matchupBlockHTML(){
     +`<div class="cmpSite" role="group" aria-label="Where the game is played">${siteBtn(1,at(a.name))}${siteBtn(0,'Neutral')}${siteBtn(-1,at(b.name))}</div>${more('table')}</div>${more('rest')}`
     +`</section>`;
 }
+// The rating rows of a two-team share image, from the published rankings:
+// [label, first, second, which is better]. Empty unless both teams are rated.
+function shareStatRows(aName,bName){
+  const t=_matchupTable(),find=n=>t?.rows.find(r=>r.name===n)||t?.rows.find(r=>rsShortName(r.name)===rsShortName(n)),a=find(aName),b=find(bName);if(!a||!b||typeof comparePlace!=='function')return [];
+  return [['Rating','rating',1],['Points scored','adj_o',1],['Points allowed','adj_d',0],['Schedule','sos',1]].flatMap(([label,key,high])=>{
+    const x=comparePlace(t.rows,key,high,a),y=comparePlace(t.rows,key,high,b);
+    return x&&y?[[label,x.value.toFixed(1),y.value.toFixed(1),x.rank===y.rank?-1:x.rank<y.rank?0:1]]:[];
+  });
+}
 // Share card (research-share.js 'matchup'): the pairing on screen, drawn by
 // the game-forecast painter.
 function matchupShareSpec(){
@@ -562,11 +571,11 @@ function matchupShareSpec(){
   const st=_matchupState[t.key]||{},byName=new Map(t.rows.map(r=>[r.name,r])),a=byName.get(st.a),b=byName.get(st.b);if(!a||!b)return null;
   const site=[1,0,-1].includes(st.site)?st.site:0,short=n=>typeof homeShort==='function'?homeShort(n):n;
   const pa=matchupWinProb(t.key,Number(a.rating),Number(b.rating),site),margin=matchupMargin(t.key,Number(a.rating),Number(b.rating),site);
-  const fav=Math.abs(margin)<0.05?'Even':`${short(margin>0?a.name:b.name)} by ${Math.abs(margin).toFixed(1)}`;
-  const meta=r=>`#${r.rank} · Rating ${Number(r.rating).toFixed(1)}`;
-  return {title:`${short(a.name)} vs ${short(b.name)}`,sub:[site===1?`At ${short(a.name)}`:site===-1?`At ${short(b.name)}`:'Neutral site',`Projected margin: ${fav}`].join(' · '),
-    home:{name:a.name,meta:meta(a),pct:100*pa},away:{name:b.name,meta:meta(b),pct:100*(1-pa)},
-    legend:[{text:'Matchday power rating · a matchup, not a scheduled game'}]};
+  const by=Math.abs(margin).toFixed(1),won=margin>0?a:b,lost=margin>0?b:a,home=site===1?a:site===-1?b:null;
+  const title=by==='0.0'?`${short(a.name)} and ${short(b.name)} are even`:`${short(won.name)} by ${by} ${home===won?'at home against':home?'at':'over'} ${short(lost.name)}`;
+  const meta=r=>`#${r.rank}${r.record?' · '+r.record:''}`;
+  return {title,name:`${short(a.name)} vs ${short(b.name)}`,rows:shareStatRows(a.name,b.name),sub:(site===1?`At ${short(a.name)}`:site===-1?`At ${short(b.name)}`:'Neutral site'),
+    home:{name:a.name,meta:meta(a),pct:100*pa},away:{name:b.name,meta:meta(b),pct:100*(1-pa)}};
 }
 function _matchupRender(focus){
   homeRepaint('jtCompare',homeCompareTile());
@@ -616,11 +625,9 @@ function cfpShareSpec(){
   const base=_cfpOdds(_cfpBracketTree());if(!base)return null;
   const official=_cfpOfficial();
   const field=base.teams.slice().sort((a,b)=>a.seed-b.seed),top=Math.max(...field.map(t=>t.title))||1;
-  const row=t=>({name:t.name,rank:t.seed,frac:t.title/top,good:true,value:_cfpPct(t.title)+'%',meta:t.seed<=4?'Bye':`Rating ${t.rating.toFixed(1)}`});
-  const source=typeof MATCHDAY_CFB_BRACKET_SOURCE!=='undefined'&&MATCHDAY_CFB_BRACKET_SOURCE?MATCHDAY_CFB_BRACKET_SOURCE:'the AP Poll';
-  return {title:official?'Playoff field':'Projected playoff field',
-    sub:official?`Title chance from Matchday's power rating`:`Seeded from ${source} · title chance`,
-    lists:[{label:'Seeds 1–6',rows:field.slice(0,6).map(row)},{label:'Seeds 7–12',rows:field.slice(6).map(row)}]};
+  const row=t=>({name:t.name,frac:t.title/top,value:_cfpPct(t.title)+'%'}),best=field.find(t=>t.title===top)||field[0];
+  return {title:`${rsShortName(best.name)} is the title favorite`,lead:best.name,
+    cap:official?'Title chance':'Title chance, projected field',lists:[{rows:field.sort((a,b)=>b.title-a.title||a.seed-b.seed).slice(0,8).map(row)}]};
 }
 function _renderCFPBracket(host){
   cfpxLoad();

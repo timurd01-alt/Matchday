@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227V",
+  "tag": "Research",
+  "title": "New share images",
+  "items": [
+   "Every Share image has a new look: Matchday Terminal large across the top, a short headline, the teams and their numbers.",
+   "Game and Compare images show the two teams on a field or court in their colors, with each side's win chance below.",
+   "Charts come in one wide image with a readable badge for each team shown.",
+   "The debate on Home now changes every few seconds."
+  ]
+ },
+ {
   "date": "Build 1227U",
   "tag": "Research",
   "title": "The schedule chart covers the top 25",

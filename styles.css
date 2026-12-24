@@ -5585,6 +5585,8 @@ nav.srOnly:focus-within a{color:var(--text)}
 .jtVote{margin-top:auto}
 .jtVote button,.homePickBtns button{min-width:0;min-height:46px;padding:4px 8px;border:1px solid #3a4a5e;border-radius:12px;background:#141c27;color:#fff;font:var(--fw-bold) var(--fs-lg)/1.15 var(--sans);cursor:pointer;touch-action:manipulation}
 .jtVote button:hover,.homePickBtns button:hover{border-color:var(--signal)}
+/* Room for two lines, so the page holds still as the debates take turns. */
+.jtDebate .jtCard strong{min-height:2.5em}
 .jtDebate .talkBars{margin:auto 0 0}
 .jtAfter{display:flex;justify-content:space-between;gap:10px}
 .jtAfter button{min-height:28px;padding:0;border:0;background:none;color:var(--signal);font:var(--fw-bold) var(--fs-md)/1 var(--mono)}

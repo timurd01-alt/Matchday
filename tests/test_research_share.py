@@ -19,7 +19,7 @@ class ResearchShareTests(unittest.TestCase):
         self.assertIn("RS_SHARE_SITE='matchdayterminal.com'", self.src)
         # Drawn by the frame every card goes through. The independence line
         # was removed as repetitive (owner, 2026-12-12).
-        frame = self.src[self.src.index("function rsShareFrame"):self.src.index("function rsShareScatterSpec")]
+        frame = self.src[self.src.index("function rsShareFrame"):self.src.index("function rsSharePaintChart")]
         self.assertIn("RS_SHARE_SITE", frame)
         self.assertIn("rsShareDate()", frame)
         self.assertNotIn("not affiliated with any team or league", frame)
@@ -47,8 +47,6 @@ class ResearchShareTests(unittest.TestCase):
         for kind in ("closeGames", "conferences", "consistency", "contender", "defence", "efficiency", "heat", "luck",
                      "luckChart", "movers", "netEff", "pollGap", "qualityWins", "rating", "schedules"):
             self.assertIn(f"'{kind}'", read_js)
-        # The image is drawn off the page: its colors come from this class.
-        self.assertIn("host.className='rsZoomBlock'", self.src)
         for fn in ("rsMoversData", "rsSchedulesData", "rsConferencesData"):
             self.assertIn(f"function {fn}()", self.views)
         # Build 1204E: the game window and the CFP tab carry their own cards.
@@ -66,13 +64,16 @@ class ResearchShareTests(unittest.TestCase):
         self.assertIn("rsShareBtn('bracketology')", bracketology)
         self.assertIn("function shareSpec()", bracketology)
 
-    def test_zoomed_images_show_logos_only(self):
-        # Build 1201G: gray dots for teams past the logo cut read as stray
-        # marks on a shared image, so a zoomed card draws logos only, fits its
-        # axes to them, and states how many of the corner's teams it shows.
-        self.assertIn("if(key!=='all'&&tag==='circle')continue;", self.src)
-        self.assertIn("zoomSet:()=>shown,allLogos:true", self.src)
-        self.assertIn("top ${shown} of ${zoomN} teams by power rating", self.src)
+    def test_every_research_image_is_the_box_on_the_page(self):
+        # Build 1227V: a box hands its own title, caption and rows to its
+        # image, so the two cannot drift apart.
+        read_js = (ROOT / "research-read.js").read_text(encoding="utf-8")
+        for kind in ("closeGames", "conferences", "consistency", "contender", "efficiency", "heat", "luck",
+                     "luckChart", "movers", "netEff", "pollGap", "qualityWins", "rating", "schedules"):
+            self.assertIn(f"rrShare('{kind}',", read_js, kind)
+        self.assertIn("share:'defence'", read_js)
+        self.assertIn("rrShare(o.share,", read_js)
+        self.assertIn("RR_CARD.get(kind)", self.src)
 
 
 if __name__ == "__main__":

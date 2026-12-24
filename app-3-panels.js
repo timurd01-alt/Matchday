@@ -2541,11 +2541,11 @@ function gameShareSpec(id){
   const meta=t=>{try{return (teamStandingsMeta(t,m._comp,{})||[]).join(' · ')}catch(e){return ''}};
   const k=Date.parse(m.kickoff||'');
   const when=Number.isFinite(k)?new Date(k).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):'';
-  const venue=typeof m.venue==='string'?m.venue:m.venue?.name||'';
   const short=n=>typeof rsShortName==='function'?rsShortName(n):n;
-  return {title:`${short(f.homeName)} vs ${short(f.awayName)}`,sub:[when,venue,m.neutral?'Neutral site':''].filter(Boolean).join(' · '),
-    home:{name:f.homeName,meta:meta(m.home),pct:f.hp,pts:f.pts?.home},away:{name:f.awayName,meta:meta(m.away),pct:f.ap,pts:f.pts?.away},
-    legend:[{text:'Matchday forecast'}]};
+  const fav=f.hp>=f.ap?[f.homeName,f.awayName]:[f.awayName,f.homeName];
+  return {title:f.hp===f.ap?`${short(f.homeName)} and ${short(f.awayName)} are even`:`${short(fav[0])} over ${short(fav[1])}`,name:`${short(f.homeName)} vs ${short(f.awayName)}`,
+    rows:typeof shareStatRows==='function'?shareStatRows(f.homeName,f.awayName):[],sub:[f.pts?.home!=null&&f.pts?.away!=null?`Projected ${f.pts.home}–${f.pts.away}`:'',when].filter(Boolean).join(' · '),
+    home:{name:f.homeName,meta:meta(m.home),pct:f.hp,pts:f.pts?.home},away:{name:f.awayName,meta:meta(m.away),pct:f.ap,pts:f.pts?.away}};
 }
 function details(m){
   if(awaitingResult(m))return liveScore(m)&&!liveScore(m).final?liveStatsHTML(m):'<p class="hint">Awaiting a confirmed final score.</p>';

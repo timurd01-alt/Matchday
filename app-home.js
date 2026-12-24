@@ -27,11 +27,26 @@ function homeLoungeTile(){
 }
 
 // ---- Settle a debate: Matchday's own two-sided topics, answered in one tap.
-let HOME_DEBATE='',HOME_DEBATE_BUSY=false,HOME_DEBATE_ERR='';
+// Open debates take turns; an answered one stays up until the visitor moves on.
+let HOME_DEBATE='',HOME_DEBATE_BUSY=false,HOME_DEBATE_ERR='',HOME_DEBATE_TURN=0,HOME_DEBATE_TIMER=0;
 function homeDebatesDone(){try{const a=JSON.parse(localStorage.getItem('matchday.homeDebates')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function homeDebatesOpen(){
+  const done=homeDebatesDone(),mine=talkMine()?.stances||{};
+  return (SPOT_FEED?.debates?.[homeSport()]||[]).filter(t=>!done.includes(t.id)&&mine[t.id]==null);
+}
 function homeDebateTopic(){
-  const list=SPOT_FEED?.debates?.[homeSport()]||[],done=homeDebatesDone(),mine=talkMine()?.stances||{};
-  return list.find(t=>t.id===HOME_DEBATE)||list.find(t=>!done.includes(t.id)&&mine[t.id]==null)||null;
+  const open=homeDebatesOpen();
+  return (SPOT_FEED?.debates?.[homeSport()]||[]).find(t=>t.id===HOME_DEBATE)||open[HOME_DEBATE_TURN%open.length]||null;
+}
+// The next open debate every eight seconds, as the big game's slides do: never
+// for reduced motion, and it waits while the tile is pointed at or in use.
+function homeDebateHydrate(){
+  clearInterval(HOME_DEBATE_TIMER);if(prefersReducedMotion())return;
+  HOME_DEBATE_TIMER=setInterval(()=>{
+    const tile=document.querySelector('#view-home .jtDebate');
+    if(!tile||VIEW!=='home'||document.hidden||HOME_DEBATE||HOME_DEBATE_BUSY||homeDebatesOpen().length<2||tile.matches(':hover,:focus-within'))return;
+    HOME_DEBATE_TURN++;homeRepaint('jtDebate',homeDebateTile());
+  },8000);
 }
 function homeDebateTile(){
   const t=homeDebateTopic();
@@ -169,7 +184,7 @@ function homeJumpHTML(){
   const rise=homeRiserTile();
   return `<section class="jp${rise?'':' noRise'}" aria-labelledby="jumpTitle"><h2 id="jumpTitle">Jump in</h2>${homeLoungeTile()}${homeDebateTile()}${rise}${homeCompareTile()}${homeBracketTile()}${homeFanTile()}</section>`;
 }
-function homeJumpHydrate(){if(SPOT_FEED===undefined)return;homeBracketHydrate();homeFanHydrate()}
+function homeJumpHydrate(){if(SPOT_FEED===undefined)return;homeBracketHydrate();homeFanHydrate();homeDebateHydrate()}
 
 /* ---- Pick this week's games: the same pick as Pick 'Em and the game window.
    The feed ranks the games; a game that has started, or that this browser cannot

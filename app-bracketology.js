@@ -361,9 +361,9 @@ connectBracket(host,d);if(typeof ResizeObserver!=='undefined'){state.observer=ne
     const d=current();if(!d||expired()||d.mock)return null;
     const field=(d.field||[]).slice().sort((a,b)=>a.overall_seed-b.overall_seed).slice(0,16);if(field.length<16)return null;
     const title=f=>Number(d.teams?.[f.team_key]?.odds?.rounds?.champion)||0,top=Math.max(...field.map(title))||1;
-    const row=f=>{const t=d.teams?.[f.team_key]||{};return {name:t.team_name||f.team_name,rank:f.seed,frac:title(f)/top,good:true,value:(100*title(f)).toFixed(1)+'%',meta:f.region||''}};
-    return {title:'Bracketology',sub:`Projected top seeds · chance to win the title, from ${Number(d.simulations)?Number(d.simulations).toLocaleString('en-US')+' ':''}simulated tournaments`,
-      lists:[{label:'Seeds 1–2',rows:field.slice(0,8).map(row)},{label:'Seeds 3–4',rows:field.slice(8).map(row)}]};
+    const row=f=>{const t=d.teams?.[f.team_key]||{};return {name:t.team_name||f.team_name,frac:title(f)/top,value:(100*title(f)).toFixed(1)+'%'}},best=row(field.find(f=>title(f)===top)||field[0]);
+    return {title:`${rsShortName(best.name)} is the title favorite`,lead:best.name,cap:'Title chance, projected field',
+      lists:[{rows:field.sort((a,b)=>title(b)-title(a)).slice(0,8).map(row)}]};
   }
   return {render:load,validate,formatOdds:odds,projectedTopSeeds,snapshot,shareSpec};
 })();
