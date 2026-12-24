@@ -2138,7 +2138,8 @@ function nameTag(g,p,mine){
 let cv,g,bg,sc=1,dpr=1,vw=0,vh=0,cx=0,cy=0,hover=null,dirty=true;
 function size(){const r=$$('stage').getBoundingClientRect();if(!r.width||!r.height)return;vw=r.width;vh=r.height;dpr=Math.min(window.devicePixelRatio||1,1.25);cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
  sc=Math.min(1.7,Math.max(Math.min(vw/W,vh/H),.8));MX=Math.max(0,(vw/sc-W)/2)+4;MY=Math.max(0,(vh/sc-H)/2)+4;dirty=true}
-function camera(){const p=JOINED?iso(me.x,me.y):iso(RW/2,RD/2),w=W*sc,h=H*sc;cx=w<=vw?(vw-w)/2:Math.max(vw-w,Math.min(0,vw/2-p[0]*sc));cy=h<=vh?(vh-h)/2:Math.max(vh-h,Math.min(0,vh/2-p[1]*sc));cx=Math.round(cx*dpr)/dpr;cy=Math.round(cy*dpr)/dpr}
+// From the door you look at the big screen, so all of it is in view.
+function camera(){const p=JOINED?iso(me.x,me.y):iso(RW/2,RD/2),w=W*sc,h=H*sc;cx=w<=vw?(vw-w)/2:Math.max(vw-w,Math.min(0,vw/2-p[0]*sc));cy=h<=vh?(vh-h)/2:Math.max(vh-h,Math.min(0,Math.max(vh/2-p[1]*sc,JOINED?-1e9:30-iso(SCREEN_X,0,146)[1]*sc)));cx=Math.round(cx*dpr)/dpr;cy=Math.round(cy*dpr)/dpr}
 // Whoever stands nearer to you is drawn in front, everywhere in the room: past
 // a piece's right or front edge is in front of it, otherwise behind it.
 const ahead=(p,b)=>{const x=p.x>=b.x+b.w,y=p.y>=b.y+b.d;return x&&p.y<b.y||y&&p.x<b.x?0:x||y?1:-1};
@@ -2195,17 +2196,23 @@ function pastCard(box){
   const list=el('ul','lgPast');PAST.forEach(x=>{const r=el('li');r.append(el('small','',spotDay(new Date(x.at).toISOString())));
     [[x.away,x.as,x.hs],[x.home,x.hs,x.as]].forEach(([n,s,o])=>{const t=el('div','lgPastRow'+(s<o?' lost':''));t.append(el('b','',n),el('span','',String(s)));r.append(t)});list.append(r)});
   box.append(list,btn('lgBtn wide','All results',()=>setView('results')));return box}
+function teamRow(x,name,score){const ranks=ranksOf(x.sport);const r=el('div','lgTeam');const c=teamCols(name)||HOUSE,d=el('i','lgChip',teamColors(name)?.abbr||school(name).slice(0,3).toUpperCase());d.style.background=c[0];d.style.color=c[1];const b=el('b','',(ranks.get(name)<=25?'#'+ranks.get(name)+' ':'')+school(name));r.append(d,b,el('span','',score!=null?String(score):name===x.pick?Math.round(x.pct)+'%':''));return r}
+// The game on the big screen, in its own window over the room, so nobody loses
+// their seat or the chat by looking.
+const screenMatch=()=>GAME?matchFor(GAME.home,GAME.away,GAME.at):null;
+const pickable=m=>!!m&&GAME?.state==='NEXT UP'&&!g_(()=>(btmLoad().picks||{})[m.id])&&!!g_(()=>gamePickButtons(m));
+function openScreen(){const m=screenMatch();if(!m)return;const pick=pickable(m);openMatchModal(m.id);if(pick)setTimeout(()=>document.querySelector('#matchModal.show .gamePick button')?.focus(),60)}
 function gameCard(){
   const box=el('section','lgBlock'),tabs=el('div','lgPanes');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','What the TVs show');
   [['game',GAME?.state==='LIVE'?'Live score':'Big screen'],['past','Past results']].forEach(([k,n])=>{const b=btn('lgPane',n,()=>showPane(k));b.dataset.pane=k;b.setAttribute('aria-pressed',String(PANE===k));tabs.append(b)});
   box.append(tabs);if(PANE==='past')return pastCard(box);
   if(!GAME){box.append(el('p','lgText','The next slate goes up here.'));return box}
-  const x=GAME,over=x.state==='FINAL',ranks=ranksOf(x.sport),row=(name,score)=>{const r=el('div','lgTeam');const c=teamCols(name)||HOUSE,d=el('i','lgChip',teamColors(name)?.abbr||school(name).slice(0,3).toUpperCase());d.style.background=c[0];d.style.color=c[1];const b=el('b','',(ranks.get(name)<=25?'#'+ranks.get(name)+' ':'')+school(name));r.append(d,b,el('span','',score!=null?String(score):name===x.pick?Math.round(x.pct)+'%':''));return r};
+  const x=GAME,over=x.state==='FINAL',row=(name,score)=>teamRow(x,name,score);
   const head=el('p','lgWhen',over?'Final, '+gameWhen(x):x.state==='LIVE'?'Live, '+gameWhen(x):gameWhen(x));
   if(ROOM.name)head.append(el('b','lgLeague',ROOM.name+' game'));
   const line=!x.pick?'':over?(x.hit?`The model had ${school(x.pick)} at ${Math.round(x.pct)}% and got it right.`:`The model had ${school(x.pick)} at ${Math.round(x.pct)}% and missed.`)
     :`The model gives ${school(x.pick)} a ${Math.round(x.pct)}% chance.`+(x.market!=null?` The market's chance is ${Math.round(x.market)}%.`:'');
-  box.append(head,row(x.away,x.as),row(x.home,x.hs),...(x.pick?[el('p','lgText',line)]:[]),btn('lgBtn wide',over?'See results':x.state==='LIVE'?'See live scores':'See the games',()=>setView(over?'results':x.state==='LIVE'?'pending':'matches')));return box}
+  box.append(head,row(x.away,x.as),row(x.home,x.hs),...(x.pick?[el('p','lgText',line)]:[]),screenMatch()?btn('lgBtn wide',pickable(screenMatch())?'Make your pick':'See the matchup',openScreen):btn('lgBtn wide',over?'See results':x.state==='LIVE'?'See live scores':'See the games',()=>setView(over?'results':x.state==='LIVE'?'pending':'matches')));return box}
 function leadersCard(){
   const box=el('section','lgBlock');box.append(label("Pick 'Em leaders"));
   if(!LEADERS.length)box.append(el('p','lgText',"No graded picks yet this season."));
@@ -2319,7 +2326,41 @@ function join(){
   JOINED=true;touchedAt=Date.now();root.classList.remove('out');$$('join').hidden=true;people=crowd();chatAt=0;here();setSide(store.get('side')!=='off');drawSide();drawChat();wake();cv.focus({preventScroll:true});tell(`You joined the ${hallName(HALL)} Lounge.`)}
 function leave(){
   if(!JOINED)return;here(true);JOINED=false;if(MODE==='locker')openLocker(false);showFan(null);showRing(false);enter(HALL);root.classList.add('out');$$('join').hidden=false;drawJoin();size();kick();if(active())$$('joinGo').focus({preventScroll:true})}
-function drawJoin(){if(!root||JOINED)return;const n=regulars.length;$$('joinRoom').textContent=hallName(HALL)+' Lounge';$$('joinWho').textContent=REG_STATE==='ok'?(n?`${n} ${n===1?'fan':'fans'} inside`:'Nobody inside yet'):''}
+const an=n=>/^(8\d?|11|18)$/.test(String(n))?'an':'a';
+// The question at the door, about whatever the big screen shows.
+function doorLine(x){
+  const over=x.state==='FINAL',soon=x.state==='NEXT UP',by=Math.abs(x.hs-x.as),n=Math.round(x.pct);
+  return [x.pick?`The model ${soon?'gives':'gave'} ${school(x.pick)} ${an(n)} ${n}% chance.`:'',
+    !over?(soon?'Who do you have?':'How do you see it ending?'):x.pick&&!x.hit||!by?'Did you see that coming?':`Did you see ${an(by)} ${by}\u2011point win coming?`].filter(Boolean)}
+// What else is on, as many as the panel has room for: finals after a game, the
+// next games before one.
+function doorMore(){
+  const x=GAME,same=(h,a)=>x&&bbNameMatches(h,x.home)&&bbNameMatches(a,x.away),now=Date.now();
+  const past=()=>PAST.filter(p=>!same(p.home,p.away)).map(p=>[[p.away,p.as,p.hs],[p.home,p.hs,p.as]].sort((a,b)=>b[1]-a[1]).map(([n,v,o])=>[n,String(v),v<o]));
+  const next=()=>(g_(()=>MATCHDAY_TRDLAB_PICKS)||[]).filter(p=>p.sport===(currentSportKey()==='ncaam'?'ncaam':'ncaaf')&&Date.parse(p.kickoff)>now&&!same(p.home,p.away)&&(!HALL||inHall({home:p.home,away:p.away,at:Date.parse(p.kickoff)})))
+    .sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff)).slice(0,10).map(p=>[[`${school(p.away)} at ${school(p.home)}`,'',false],[spotWhen(p.kickoff),'',true]]);
+  const a=['More finals',past],b=['Coming up',next];
+  for(const [name,list] of x&&x.state!=='FINAL'?[b,a]:[a,b]){const l=list();if(l.length)return [name,l]}
+  return null}
+let DOOR='';
+function drawJoin(){
+  if(!root||JOINED)return;
+  const n=regulars.length,at=HALL?`in the ${hallName(HALL)} room`:'inside';
+  $$('joinWho').textContent=(REG_STATE==='ok'?(n?`${n} ${n===1?'fan':'fans'} ${at}. `:`Nobody ${at} yet. `):'')+(HIDDEN||PRIVATE?'Other fans cannot see you.':'Fans see you once you join.');
+  const x=GAME,m=screenMatch(),over=x?.state==='FINAL',num=x&&x.hs!=null,home=num&&x.hs>=x.as,more=doorMore(),room=Math.max(0,Math.floor(($$('joinMore').clientHeight-56)/56));
+  const see=$$('joinSee');see.hidden=!m;see.textContent=pickable(m)?'Make your pick':'See the matchup';
+  const key=JSON.stringify([x,more,room]);if(key===DOOR)return;DOOR=key;
+  const top=$$('joinGame'),list=$$('joinList');top.textContent='';list.textContent='';
+  if(!x)top.append(el('p','lgText','The next slate goes up here.'));
+  else{
+    const when=(over?'Final, ':x.state==='LIVE'?'Live, ':'')+gameWhen(x),line=el('div','lgJoinLine');
+    line.append(el('b','',num?(home?[[x.home,x.hs],[x.away,x.as]]:[[x.away,x.as],[x.home,x.hs]]).map(([t,v])=>`${school(t)} ${v}`).join(', '):`${school(x.away)} at ${school(x.home)}`),el('span','',over?'Final':gameWhen(x)));
+    const rows=[[x.away,x.as,x.hs],[x.home,x.hs,x.as]].map(([t,v,o])=>{const r=teamRow(x,t,v);if(over&&v<o)r.classList.add('lost');return r});
+    const ask=el('p','lgText');doorLine(x).forEach((t,i)=>{if(i)ask.append(el('br'));ask.append(t)});
+    top.append(line,el('p','lgWhen',when),...rows,ask)}
+  $$('joinMoreName').textContent=more?more[0]:'';
+  (more?more[1].slice(0,room):[]).forEach(rows=>{const li=el('li');rows.forEach(([t,v,low])=>{const r=el('div','lgPastRow'+(low?' lost':''));r.append(el(!v&&low?'small':'b','',t));if(v)r.append(el('span','',v));li.append(r)});list.append(li)});
+  $$('joinMore').classList.toggle('none',!list.children.length)}
 function presence(){
   if(!JOINED){if(active()&&Date.now()-regsAt>30000&&Date.now()-touchedAt<120000)loadRegs();return}
   if(VIEW!=='lounge'||Date.now()-touchedAt>(document.hidden?600000:1800000))return leave();
@@ -2353,7 +2394,7 @@ function drawRooms(){
 let loadedAt=0;
 // Called on a timer, and by paintLiveScores() whenever the live board changes.
 function refreshGame(){const h=hallNow();if(!JOINED&&h!==HALL)return enter(h);const p=pastResults();if(JSON.stringify(p)!==JSON.stringify(PAST)){PAST=p;kick();if(root&&PANE==='past'&&$$('panel').querySelector('.lgPast'))drawSide()}
-  const x=bigGame(),was=GAME;if(JSON.stringify(x)===JSON.stringify(was))return;GAME=x;redress();kick();if(!root)return;drawSide();if(x&&was&&x.home===was.home&&x.hs!=null&&(x.hs!==was.hs||x.as!==was.as))act('Cheer',sully)}
+  const x=bigGame(),was=GAME;if(JSON.stringify(x)===JSON.stringify(was))return;GAME=x;redress();kick();if(!root)return;drawSide();drawJoin();if(x&&was&&x.home===was.home&&x.hs!=null&&(x.hs!==was.hs||x.as!==was.as))act('Cheer',sully)}
 async function load(){
   if(!JOINED)enter(hallNow());
   if(!LEADERBOARD_URL||Date.now()-loadedAt<60000){drawSide();return}loadedAt=Date.now();
@@ -3412,7 +3453,7 @@ function openTalk(food){
   lore();showRing(false);if(me.seat||food)return start();const s=SEATS.find(s=>s.bar&&!s.by);if(!s)return start();sitAt(me,s);start()}
 /* ---------- things to do ---------- */
 let popped=null;const POPS=['arcade','juke','rooms','talk'];
-function show(id){const pop=id==='hoops';if(pop)id='arcade';if(!JOINED)$$('join').hidden=!!id;POPS.forEach(k=>$$(k).hidden=k!==id);PLAY=null;if(id==='arcade')drawArcade();if(id==='rooms')drawRooms();if(id==='juke')drawMoods();if(id){popped=document.activeElement;($$(id).querySelector('[aria-pressed=true]')||$$(id).querySelector(id==='talk'?'.lgSaid button':id==='arcade'?'.lgGame':'button'))?.focus()}else if(popped){popped=null;cv.focus({preventScroll:true})};if(pop){startGame('pop');$$('arcBack').hidden=true}}
+function show(id){const pop=id==='hoops';if(pop)id='arcade';POPS.forEach(k=>$$(k).hidden=k!==id);PLAY=null;if(id==='arcade')drawArcade();if(id==='rooms')drawRooms();if(id==='juke')drawMoods();if(id){popped=document.activeElement;($$(id).querySelector('[aria-pressed=true]')||$$(id).querySelector(id==='talk'?'.lgSaid button':id==='arcade'?'.lgGame':'button'))?.focus()}else if(popped){popped=null;cv.focus({preventScroll:true})};if(pop){startGame('pop');$$('arcBack').hidden=true}}
 function pet(){show(null);dog.path=[];const q=[[.7,0,2],[-.7,0,0],[0,.7,3],[0,-.7,1]].find(o=>!blocked(dog.x+o[0],dog.y+o[1]));if(q)walk(me,dog.x+q[0],dog.y+q[1],()=>{me.dir=q[2];dog.path=[];dog.dir=(q[2]+2)%4;dog.love=performance.now();act('Pet');tell('Blitz wags his tail.');kick()})}
 function standUp(){if(!me.seat)return;const s=me.seat;walk(me,s.ax,s.ay)}
 
@@ -3638,8 +3679,10 @@ function build(host){
  <section class="lgFanCard" data-lg="fan" aria-label="Fan card" hidden></section>
  <section class="lgPop lgArcade" data-lg="arcade" aria-label="Arcade" hidden><div class="lgRoomsHead"><h3 data-lg="arcName">Arcade</h3><div class="lgHeadBtns"><button type="button" class="lgBtn" data-lg="arcBack" hidden>All games</button><button type="button" class="lgBtn" data-close>Leave</button></div></div><div class="lgGames" data-lg="arcGames"></div><div class="lgPlay" data-lg="arcPlay" hidden><canvas data-lg="arcScreen" tabindex="0" role="application"></canvas><p data-lg="arcSay" role="status"></p><div class="lgRow" data-lg="arcKeys"></div><button type="button" class="lgBtn main wide" data-lg="arcAgain" hidden>Play again</button></div></section>
  <section class="lgPop" data-lg="juke" aria-label="Jukebox" hidden><h3>Set the mood</h3><div class="lgRow" data-lg="moods"></div><div class="lgRow"><button type="button" class="lgBtn" data-close>Leave</button></div></section>
- <section class="lgPop lgRooms" data-lg="rooms" aria-label="Rooms" hidden><div class="lgRoomsHead"><h3>Pick a room</h3><button type="button" class="lgBtn" data-close>Close</button></div><div class="lgRoomList" data-lg="roomList"></div></section>
- <section class="lgPop lgJoin" data-lg="join" aria-label="Join the Lounge"><h3 data-lg="joinRoom"></h3><p data-lg="joinWho" role="status"></p><button type="button" class="lgBtn main" data-lg="joinGo">Join Lounge</button><div class="lgRow"><button type="button" class="lgBtn" data-lg="joinRooms">Change room</button><button type="button" class="lgBtn" data-lg="joinLocker">Locker room</button></div></section></div>
+ <section class="lgPop lgRooms" data-lg="rooms" aria-label="Rooms" hidden><div class="lgRoomsHead"><h3>Pick a room</h3><button type="button" class="lgBtn" data-close>Close</button></div><div class="lgRoomList" data-lg="roomList"></div></section></div>
+<section class="lgJoin" data-lg="join" aria-label="Join the Lounge"><div class="lgJoinTop"><div class="lgJoinGame" data-lg="joinGame"></div><button type="button" class="lgBtn" data-lg="joinSee" hidden>See the matchup</button></div>
+ <div class="lgJoinMore" data-lg="joinMore"><h3 class="lgLabel" data-lg="joinMoreName"></h3><ul data-lg="joinList"></ul></div>
+ <div class="lgJoinGo"><p data-lg="joinWho" role="status"></p><button type="button" class="lgBtn main" data-lg="joinGo">Join Lounge</button><button type="button" class="lgBtn" data-lg="joinRooms">Change room</button><button type="button" class="lgBtn" data-lg="joinLocker">Locker room</button></div></section>
 <aside class="lgSide" aria-label="Lounge panel"><header class="lgHead"><h3 data-lg="zone" tabindex="-1"></h3><div class="lgHeadBtns"><button type="button" class="lgBtn" data-lg="stand">Stand up</button><button type="button" class="lgBtn" data-lg="sideHide">Hide</button></div></header>
  <div class="lgPanes lgDesk" role="group" aria-label="What the panel shows"><button type="button" class="lgPane" data-desk="chat" aria-pressed="true">Chat<b data-lg="unread" hidden></b></button><button type="button" class="lgPane" data-desk="room" aria-pressed="false">What's on</button></div>
  <section class="lgChat" data-lg="chat" aria-label="Room chat"><ul class="lgLog" data-lg="log" role="log" tabindex="0" aria-label="Messages"></ul><form class="lgSend" data-lg="sendForm"><p class="lgErr" data-lg="sayErr" role="alert" hidden></p><div class="lgRow"><input data-lg="word" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Your message" placeholder="Say something"><button type="submit" class="lgBtn main" data-lg="send">Send</button></div></form></section>
@@ -3655,14 +3698,14 @@ function build(host){
   root.querySelectorAll('[data-desk]').forEach(b=>b.addEventListener('click',()=>setDesk(b.dataset.desk)));$$('sendForm').addEventListener('submit',e=>{e.preventDefault();sendWord()});$$('word').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();cv.focus({preventScroll:true})}});
   ['pointermove','pointerdown','keydown'].forEach(t=>root.addEventListener(t,()=>{touchedAt=Date.now()},{passive:true}));
   root.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>show(null)));
-  $$('emote').addEventListener('click',()=>showRing(ring.hidden,true));$$('door').addEventListener('click',()=>{showRing(false);show($$('rooms').hidden?'rooms':null)});$$('openLocker').addEventListener('click',()=>openLocker(true));$$('lback').addEventListener('click',()=>openLocker(false)/* the draft is dropped: the saved look was never touched */);$$('lsave').addEventListener('click',saveLook);$$('lshuffle').addEventListener('click',shuffleLook);$$('lundo').addEventListener('click',()=>{TRY={...me.look};TURN=0;drawLocker()});$$('lturn').addEventListener('click',()=>{TURN=1-TURN;paintBig()});arcadeKeys();$$('bite').addEventListener('click',bite);$$('stand').addEventListener('click',standUp);$$('joinGo').addEventListener('click',join);$$('leave').addEventListener('click',leave);$$('joinRooms').addEventListener('click',()=>show('rooms'));$$('joinLocker').addEventListener('click',()=>openLocker(true));$$('sideHide').addEventListener('click',()=>setSide(false,true));$$('sideShow').addEventListener('click',()=>setSide(true,true));
+  $$('emote').addEventListener('click',()=>showRing(ring.hidden,true));$$('door').addEventListener('click',()=>{showRing(false);show($$('rooms').hidden?'rooms':null)});$$('openLocker').addEventListener('click',()=>openLocker(true));$$('lback').addEventListener('click',()=>openLocker(false)/* the draft is dropped: the saved look was never touched */);$$('lsave').addEventListener('click',saveLook);$$('lshuffle').addEventListener('click',shuffleLook);$$('lundo').addEventListener('click',()=>{TRY={...me.look};TURN=0;drawLocker()});$$('lturn').addEventListener('click',()=>{TURN=1-TURN;paintBig()});arcadeKeys();$$('bite').addEventListener('click',bite);$$('stand').addEventListener('click',standUp);$$('joinGo').addEventListener('click',join);$$('joinSee').addEventListener('click',openScreen);$$('leave').addEventListener('click',leave);$$('joinRooms').addEventListener('click',()=>show('rooms'));$$('joinLocker').addEventListener('click',()=>openLocker(true));$$('sideHide').addEventListener('click',()=>setSide(false,true));$$('sideShow').addEventListener('click',()=>setSide(true,true));
   $$('show').addEventListener('change',async e=>{const hidden=!e.target.checked;HIDDEN=hidden;const d=await lbPost('lounge-save',{...who(),hidden});if(!d?.ok){HIDDEN=!hidden;tell('That did not save. Try again.')}else {tell(hidden?'Other fans cannot see you.':'Other fans can see you.');here()}drawSide()});
   cv.addEventListener('pointerdown',e=>{touch=e.pointerType!=='mouse'});$$('stage').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')overFan(null)});$$('fan').addEventListener('pointerenter',()=>clearTimeout(fanTimer));
   cv.addEventListener('pointermove',e=>{if(!JOINED)return;const q=spot(e),f=fanAt(q),h=f?null:q.s;if(e.pointerType==='mouse'){overFan(f);cv.style.cursor='pointer'}if(h!==hover){hover=h;kick()}});cv.addEventListener('click',click);
   cv.addEventListener('keydown',e=>{if(!JOINED||e.ctrlKey||e.metaKey||e.altKey)return;keys.Shift=e.shiftKey;if(e.key.startsWith('Arrow')){keys[e.key]=true;if(!e.repeat)move(.07);e.preventDefault();kick()}else if(e.key.toLowerCase()==='t'){setSide(true);setDesk('chat',true);e.preventDefault()}else if(e.key==='Enter'){useNear();e.preventDefault()}else if(/^[1-5]$/.test(e.key)){emote(EMOTES[e.key-1][0]);e.preventDefault()}});
   root.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!ring.hidden)showRing(false,true);else if(POPS.some(k=>!$$(k).hidden))show(null);else if(MODE==='locker')openLocker(false)});
   addEventListener('keyup',e=>{keys[e.key]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});document.addEventListener('visibilitychange',wake);
-  new ResizeObserver(()=>{if(MODE==='room'&&VIEW==='lounge'){size();kick()}}).observe($$('stage'));
+  new ResizeObserver(()=>{if(MODE==='room'&&VIEW==='lounge'){size();drawJoin();kick()}}).observe($$('stage'));
   new ResizeObserver(()=>{if(MODE==='locker'&&VIEW==='lounge')paintBig()}).observe($$('big').parentElement);
   if(document.fonts)document.fonts.ready.then(()=>{dirty=true;kick()});
   const pickSpot=()=>{for(let i=0;i<20;i++){const x=1+Math.random()*14,y=3+Math.random()*8;if(!blocked(x,y)&&!SEATS.some(s=>Math.hypot(s.x-x,s.y-y)<.8)&&!PLANTS.some(p=>Math.hypot(p.x+.22-x,p.y+.22-y)<1.3))return[x,y]}},every=(ms,f)=>setInterval(()=>{if(active())f()},ms);

@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227S",
+  "tag": "Design",
+  "title": "The Lounge opens with the game",
+  "items": [
+   "Nothing covers the bar before you join. The way in now sits beside the room, or under it on a phone.",
+   "It starts with the game on the big screen: the score or kickoff, what the model gave, and what else is on.",
+   "See the matchup and Make your pick open that game over the Lounge, so you keep your seat and the chat."
+  ]
+ },
+ {
   "date": "Build 1227R",
   "tag": "New",
   "title": "Search links open Matchday itself",

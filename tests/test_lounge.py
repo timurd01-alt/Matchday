@@ -680,6 +680,21 @@ console.log(JSON.stringify({heads,bad:bad.slice(0,5),crossings,chats,undrawn:use
                 self.fail("lounge.css styles the shared class .lg")
         self.assertIn('class="lgPage out"', (ROOT / "app-lounge.js").read_text(encoding="utf-8"))
 
+    def test_nothing_covers_the_room_before_you_join(self):
+        # Owner, 2026-12-24: the door sits beside the room, not on top of it.
+        script = (ROOT / "app-lounge.js").read_text(encoding="utf-8")
+        page = script[script.index('host.innerHTML=`<div class="lgPage out">'):]
+        stage, door = page.index('data-lg="stage"'), page.index('data-lg="join"')
+        inside = page[stage:door]
+        self.assertEqual(inside.count("<div") + 1, inside.count("</div>"))
+        self.assertNotIn("lgPop lgJoin", script)
+
+    def test_the_screens_game_opens_over_the_room(self):
+        script = (ROOT / "app-lounge.js").read_text(encoding="utf-8")
+        body = script[script.index("function openScreen()"):].split("\n", 1)[0]
+        self.assertIn("openMatchModal(m.id)", body)
+        self.assertNotIn("setView", body)
+
     def test_the_script_parses(self):
         result = subprocess.run(["node", "--check", str(ROOT / "app-lounge.js")], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
