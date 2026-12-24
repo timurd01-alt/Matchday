@@ -33,6 +33,7 @@ import {
 import { checkText, maskSwears } from "./_names.js";
 import { alertsFor } from "./_alerts.js";
 import { SAY_A_DAY, readRoom, sayIn, reportMessage, chatQueue, judgeMessage } from "./_lounge_chat.js";
+import { PLAY_A_DAY, playIn, readPlay } from "./_lounge_play.js";
 import { cleanLook, packLook, unpackLook, lookLocked, loungeHere, loungeRegulars, loungeMe } from "./_lounge.js";
 
 const ALLOWED_COMPS = new Set(["ncaaf", "ncaam"]);
@@ -1422,6 +1423,18 @@ async function loungeReport(db, body) {
   return reportMessage(db, { owner, founder: await isFounder(db, owner), id: String(body?.id || "") });
 }
 
+// High fives, Pop-a-shot challenges and trivia rounds: see _lounge_play.js.
+async function loungePlay(db, body, req) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const profile = await ensureProfile(db, owner.ownerId, owner.handle);
+  return playIn(db, {
+    owner, profile, founder: !!profile && roleFor(profile.public_id) === "founder", body, people: debatePeople,
+    ipKey: opaqueKey(requestIp(req)), loadHistory: comp => publicJson(`team_history_${comp}.json`),
+    allowed: () => consumeLimit(db, `lounge-play:${opaqueKey(owner.ownerId).slice(0, 60)}`, 86400000, PLAY_A_DAY),
+  });
+}
+
 // Community: everyone who has played or named themselves, busiest first.
 async function players(db) {
   const rows = await db.query(
@@ -1508,6 +1521,8 @@ export default async function handler(req, res) {
     if (String(req.query.action || "") === "lounge-chat" && req.method === "GET") {
       if (!await consumeLimit(db, `ip:${opaqueKey(requestIp(req))}:chat-read`, 60000, 120)) return res.status(429).json({ ok: false, error: "slow down" });
       const payload = await readRoom(db, String(req.query.room ?? ""), debatePeople);
+      // What the room is playing rides along; chat still loads if it cannot.
+      if (payload.ok) payload.play = await readPlay(db, payload.room, debatePeople).catch(error => { console.error("lounge play", error?.message); return null; });
       res.setHeader("Access-Control-Allow-Origin", "*");
       res.setHeader("Cache-Control", payload.ok ? "public, s-maxage=3, stale-while-revalidate=3" : "no-store");
       return res.status(payload.ok ? 200 : 400).json(payload);
@@ -1525,7 +1540,9 @@ export default async function handler(req, res) {
     const chatting = String(req.query.action || "") === "lounge-say";
     // So does being in the Lounge, which is said once a minute.
     const present = String(req.query.action || "") === "lounge-here";
-    const ipKey = `ip:${opaqueKey(requestIp(req))}:${reads ? "read" : chatting ? "chat" : present ? "here" : "write"}`;
+    // And so does playing together, so a trivia night never costs a pick.
+    const playing = String(req.query.action || "") === "lounge-play";
+    const ipKey = `ip:${opaqueKey(requestIp(req))}:${reads ? "read" : chatting ? "chat" : present ? "here" : playing ? "play" : "write"}`;
     // A dorm, a campus or a phone network shares one address, so these stop a
     // flood, not a crowd (2026-12-22: 30 and 500 writes would have refused a
     // busy dorm). Each device and account keeps its own tighter limit below,
@@ -1533,7 +1550,7 @@ export default async function handler(req, res) {
     if (!await consumeLimit(db, ipKey, 60000, reads ? 600 : 120)) {
       return res.status(429).json({ ok: false, error: "slow down" });
     }
-    if (!await consumeLimit(db, `${ipKey}:day`, 86400000, reads || present ? 20000 : 3000)) {
+    if (!await consumeLimit(db, `${ipKey}:day`, 86400000, reads || present || playing ? 20000 : 3000)) {
       return res.status(429).json({ ok: false, error: "daily limit reached" });
     }
     // The retention sweep rides on the same durable counter the rate limiter
@@ -1607,14 +1624,14 @@ export default async function handler(req, res) {
     // a busy day of edits used it up and the owner's profile then refused to
     // load until the next day (2026-12-16). The per-minute guard above stays.
     const readOnly = OWN_READS.has(action);
-    if (DEVICE_RE.test(deviceId) && !readOnly && !chatting && !present && !await consumeLimit(db, `device:${opaqueKey(deviceId)}:day`, 86400000, PERSON_A_DAY)) {
+    if (DEVICE_RE.test(deviceId) && !readOnly && !chatting && !present && !playing && !await consumeLimit(db, `device:${opaqueKey(deviceId)}:day`, 86400000, PERSON_A_DAY)) {
       return res.status(429).json({ ok: false, error: "daily limit reached" });
     }
     const token = String(body.token || "");
     if (token && !await consumeLimit(db, `session:${opaqueKey(token)}`, 60000, PERSON_A_MINUTE)) {
       return res.status(429).json({ ok: false, error: "slow down" });
     }
-    if (token && !readOnly && !chatting && !present && !await consumeLimit(db, `session:${opaqueKey(token)}:day`, 86400000, PERSON_A_DAY)) {
+    if (token && !readOnly && !chatting && !present && !playing && !await consumeLimit(db, `session:${opaqueKey(token)}:day`, 86400000, PERSON_A_DAY)) {
       return res.status(429).json({ ok: false, error: "daily limit reached" });
     }
     if (action === "signout" && req.method === "POST") {
@@ -1646,6 +1663,7 @@ export default async function handler(req, res) {
       : action === "lounge-here" && req.method === "POST" ? await loungePresent(db, body)
       : action === "lounge-say" && req.method === "POST" ? await loungeSay(db, body, req)
       : action === "lounge-report" && req.method === "POST" ? await loungeReport(db, body)
+      : action === "lounge-play" && req.method === "POST" ? await loungePlay(db, body, req)
       : action === "recovery-create" && req.method === "POST" ? await makeRecoveryCode(db, body)
       : action === "recovery-redeem" && req.method === "POST" ? await redeemRecoveryCode(db, body, req)
       : action === "picture-upload" && req.method === "POST" ? await uploadPicture(db, body, req)

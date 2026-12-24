@@ -115,7 +115,8 @@ def quote(name: str) -> str:
 
 # ---- Backup -----------------------------------------------------------------
 # Lounge chat is deleted from the site after a day, so no copy of it is kept.
-NOT_KEPT = {"lounge_chat", "lounge_chat_reports"}
+# Neither is what fans play together there; only the weekly records are.
+NOT_KEPT = {"lounge_chat", "lounge_chat_reports"} | {"lounge_play", "lounge_play_fans"}
 
 
 def dump(conn) -> dict:

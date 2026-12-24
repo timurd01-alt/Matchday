@@ -632,7 +632,7 @@ console.log(JSON.stringify({heads,bad:bad.slice(0,5),crossings,chats,undrawn:use
         self.assertIn("if(VIEW!=='lounge'||", CLIENT[CLIENT.index("function presence(){"):])
         # Said once a minute, so it must not spend the day's writes: 100 minutes
         # in the bar would have refused the fan's next pick.
-        self.assertEqual(BOARD.count("!readOnly && !chatting && !present && !await consumeLimit"), 2)
+        self.assertEqual(BOARD.count("!readOnly && !chatting && !present && !playing && !await consumeLimit"), 2)
         # Saving a look must not put anyone in a room.
         save = BOARD[BOARD.index("async function loungeSave("):BOARD.index("async function loungePresent(")]
         self.assertNotIn("lounge_at", save)
