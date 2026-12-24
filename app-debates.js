@@ -85,6 +85,7 @@ async function talkLoadQueue(){TALK_QUEUE=false;const d=await lbPost('debate-que
 function talkAfter(d,keepDraft){
   TALK_BUSY=false;
   if(d&&d.ok){TALK_T=d;TALK_TOPIC=d.topic.id;TALK_ERR='';TALK_FLASH=d.flash||'';
+    try{localStorage.setItem('matchday.talked','1')}catch(e){} // the bell asks for replies only if you have joined in
     if(!keepDraft){TALK_DRAFT.body='';TALK_DRAFT.teams=['',''];TALK_DRAFT.game='';TALK_DRAFT.attach='';TALK_DRAFT.reply='';TALK_REPLY=''}
     const mine=talkMine();if(mine&&d.stance){mine.stances[d.topic.id]=d.stance.side;if(d.split)TALK_SPLITS[d.topic.id]=d.split}
     if(mine)d.saved?mine.saved.add(d.topic.id):mine.saved.delete(d.topic.id);

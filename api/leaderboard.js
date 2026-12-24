@@ -30,6 +30,7 @@ import {
   conferenceMap, fanbasesFor,
 } from "./_debates.js";
 import { checkText, maskSwears } from "./_names.js";
+import { alertsFor } from "./_alerts.js";
 import { SAY_A_DAY, readRoom, sayIn, reportMessage, chatQueue, judgeMessage } from "./_lounge_chat.js";
 import { cleanLook, packLook, unpackLook, lookLocked, loungeHere, loungeRegulars, loungeMe } from "./_lounge.js";
 
@@ -1233,6 +1234,22 @@ async function makeRecoveryCode(db, body) {
 
 // Picks still open on the restored record, so the Pick 'Em tab on the new
 // device shows them as made rather than inviting a second pick.
+// The bell's own group. Finished picks are graded first, so last week's record
+// does not wait for the fan to open Pick 'Em.
+async function myAlerts(db, body) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  const due = (await db.query(
+    "SELECT device_id,comp,match_id FROM verified_picks WHERE device_id=$1 AND result IS NULL AND kickoff < $2 LIMIT 500",
+    [owner.ownerId, Date.now() - 2 * 3600000]
+  )).rows;
+  if (due.length) {
+    try { await gradeRows(db, due); }
+    catch (error) { console.error("alerts grading skipped", error?.message); }
+  }
+  return { status: 200, payload: { ok: true, ...await alertsFor(db, owner.ownerId) } };
+}
+
 async function openPicksFor(db, ownerId) {
   const rows = await db.query(
     "SELECT comp, match_id, pick FROM verified_picks WHERE device_id=$1 AND result IS NULL AND kickoff > $2 LIMIT 300",
@@ -1450,7 +1467,7 @@ async function players(db) {
 }
 
 // POST actions that only read the caller's own data (see the rate limits).
-export const OWN_READS = new Set(["profile-mine", "session", "bracket-mine", "debate-topic", "debate-queue", "debate-mine", "lounge-mine"]);
+export const OWN_READS = new Set(["profile-mine", "session", "bracket-mine", "debate-topic", "debate-queue", "debate-mine", "lounge-mine", "alerts-mine"]);
 
 export default async function handler(req, res) {
   setHeaders(req, res);
@@ -1618,6 +1635,7 @@ export default async function handler(req, res) {
       : action === "session" && req.method === "POST" ? await sessionState(db, body)
       : action === "reshuffle" && req.method === "POST" ? await reshuffle(db, body)
       : action === "delete-account" && req.method === "POST" ? await removeAccount(db, body)
+      : action === "alerts-mine" && req.method === "POST" ? await myAlerts(db, body)
       : action === "profile-mine" && req.method === "POST" ? await ownProfile(db, body)
       : action === "profile-save" && req.method === "POST" ? await editProfile(db, body)
       : action === "lounge-mine" && req.method === "POST" ? await loungeMine(db, body)

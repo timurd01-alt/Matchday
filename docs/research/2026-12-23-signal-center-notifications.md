@@ -1,7 +1,8 @@
 # Signal center: what is wrong and how to make alerts worth having
 
 2026-12-23. Read from `origin/main` (de857a6f) and the live site. Build 1227B repaired the main fault, the
-upset picks, the links to games and late finals (and the same blocked lookup in Learn). The rest is open.
+upset picks, the links to games and late finals (and the same blocked lookup in Learn). Build 1227F built the three groups
+below with game tiles (the owner's pick). Phone notifications are still open.
 
 ## Main finding: the weekly alerts have been blocked since 2026-12-05
 

@@ -31,7 +31,7 @@ function runCarousel(key,items,host,renderFn,intervalMs){
     host.dataset.carouselBound='1';
   }
 }
-const DEFAULT_SETTINGS={accent:'lime',density:'normal',panel:'glass',defaultView:'home',refresh:900,showFinished:false,showDetails:false,favoriteTeam:'',favoriteTeams:[],alertsKickoff:true,alertsLive:false,alertsUpset:false,alertsModel:true,alertsData:true,censor:true};
+const DEFAULT_SETTINGS={accent:'lime',density:'normal',panel:'glass',defaultView:'home',refresh:900,showFinished:false,showDetails:false,favoriteTeam:'',favoriteTeams:[],alertsToday:true,alertsFinal:true,alertsRank:true,alertsPicks:true,alertsReplies:true,alertsBadges:true,alertsWeek:true,censor:true};
 let SETTINGS={...DEFAULT_SETTINGS};try{SETTINGS={...DEFAULT_SETTINGS,...JSON.parse(localStorage.getItem('matchday.settings')||'{}')}}catch(e){}
 // Lime (the logo colour) replaced green as the default accent; green now means
 // a good result. Saved settings still on the old default move to lime once.
@@ -39,11 +39,6 @@ if(SETTINGS.accent==='green'&&SETTINGS.accentV!==2)SETTINGS.accent='lime';SETTIN
 // Refresh cadence is product-controlled so visitors cannot accidentally create
 // excessive polling or make the dashboard feel stale.
 SETTINGS.refresh=900;
-// The analysis format intentionally has no in-game score or upset alerts.
-// Clear older locally-saved preferences so the removed alert types cannot
-// quietly reappear for returning visitors.
-SETTINGS.alertsLive=false;
-SETTINGS.alertsUpset=false;
 let LANG='';try{LANG=localStorage.getItem('matchday.lang')||''}catch(e){}
 function translateUiText(source,dict){
   if(!LANG||!dict||!source)return source;
@@ -271,7 +266,7 @@ function changeSport(v){DATA_FILE=/^(ncaaf|ncaam)$/.test(v)?('data_'+v+'.json'):
 const COLORS={lime:'#b4d62c',orange:'#ffb02e',blue:'#4cc2ff',green:'#3ad17a',red:'#ff4d5e',purple:'#b16cff'};
 function saveSettings(){localStorage.setItem('matchday.settings',JSON.stringify(SETTINGS))}
 function applySettings(){document.documentElement.style.setProperty('--signal',COLORS[SETTINGS.accent]||COLORS.lime);document.body.classList.toggle('compact',SETTINGS.density==='compact');document.body.classList.toggle('spacious',SETTINGS.density==='spacious');$('#app').classList.toggle('flat',SETTINGS.panel==='flat');document.body.classList.toggle('hideStats',!SETTINGS.showDetails)}
-function updateSetting(k,v){if(k==='refresh')return;if(k==='showDetails'||k==='showFinished'||k.startsWith('alerts'))v=!!v;SETTINGS[k]=v;saveSettings();applySettings();renderCurrent();if(k.startsWith('alerts'))renderAlerts();scheduleNextLoad()}
+function updateSetting(k,v){if(k==='refresh')return;if(k==='showDetails'||k==='showFinished'||k.startsWith('alerts'))v=!!v;SETTINGS[k]=v;saveSettings();applySettings();renderCurrent();if(k.startsWith('alerts'))renderAlerts();if(k==='favoriteTeams'){ALERT_BOARD=null;renderAlerts();alertBoardLoad()}scheduleNextLoad()}
 function resetSettings(){SETTINGS={...DEFAULT_SETTINGS};saveSettings();applySettings();setView(SETTINGS.defaultView);scheduleNextLoad()}
 // Feeds hand over headlines with HTML entities still in them ("Ducks&#39;"),
 // and esc() would then print the entity itself. Decode once, on load.
@@ -2728,18 +2723,7 @@ function gameStarMenu(el,id){
   menu.querySelector('button')?.focus();
 }
 function wlToggle(team){let a=wlLoad();if(a.includes(team))a=a.filter(t=>t!==team);else a.push(team);wlSave(a);renderCurrent();renderAlerts();}
-function computeAlerts(){const out=[];const now=Date.now();
-  (DATA.matches||[]).forEach(m=>{const watched=wlHas(m.home.name)||wlHas(m.away.name)||isFavoriteMatch(m);
-    if(!watched)return;
-    if(m.status==='UPCOMING'&&m.kickoff){const mins=Math.round((new Date(m.kickoff)-now)/60000);
-      if(mins>0&&mins<=90)out.push({t:'soon',txt:`${esc(m.home.name)} v ${esc(m.away.name)} — kickoff in ${mins}m`,id:m.id});}
-  });
-  return out.slice(0,6);}
-function renderAlerts(){const bar=$('#alertBar');if(!bar)return;const a=computeAlerts();
-  if(!a.length){bar.style.display='none';return;}
-  bar.style.display='';bar.innerHTML=a.map(x=>`<span class="alertPill ${x.t}" onclick="openMatchModal('${x.id}')">${x.t==='upset'?'&#9889; ':x.t==='live'?'&#128308; ':'&#9203; '}${x.txt}</span>`).join('');}
-// Alert center, probability movement, and alert preferences. These override
-// the original compact alert renderer above while retaining its watchlist API.
+// What the model's chance did between visits (the small line on a game card).
 let MATCH_SIGNAL_CHANGES={},SCORE_SIGNAL_CHANGES={},LIVE_ENTRY_CHANGES={},MODEL_HISTORY={},LAST_SIGNAL_CAPTURE='';
 function _signalId(m){return `${m?._comp||DATA.comp_key||'sport'}:${m?.id||''}`}
 function _alertReadJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch(e){return fallback}}
@@ -2774,109 +2758,6 @@ function probabilitySparkline(m){
   const delta=Math.round(vals[vals.length-1]-vals[0]),cls=delta>0?'up':delta<0?'down':'flat';
   return `<span class="probTrend ${cls}" title="Model probability movement: ${delta>0?'+':''}${delta} points"><svg viewBox="0 0 56 20" aria-hidden="true"><polyline points="${coords}"/></svg><b>${delta>0?'+':''}${delta}</b></span>`;
 }
-// The bell reports what changed for a reader: a new ratings edition, a new AP
-// poll, this week's picks, results, and starred teams. Site-maintenance notes
-// (quota reserves, fixture counts) belong on the QA page, not here -- they sat
-// in the bell every visit and said nothing a reader could use.
-//
-// Every alert carries a stable `key` that never includes relative text such as
-// "3h ago". The old key was the alert's text, so the clock alone minted a new,
-// unread alert on each refresh.
-function _alertEnabled(type){if(type==='live')return false;const map={soon:'alertsKickoff',final:'alertsKickoff',model:'alertsModel',market:'alertsModel',data:'alertsData'};return map[type]?SETTINGS[map[type]]!==false:true}
-function _alertIcon(type){return ({soon:'&#9203;',final:'&#10003;',model:'&#8597;',market:'&#8644;',data:'&#9888;',pick:'&#9733;',result:'&#9873;',ratings:'&#9776;',poll:'&#9650;',ballot:'&#9998;',gotw:'&#9737;'})[type]||'&#8226;'}
-function _alertLabel(type){return ({soon:'Kickoff',final:'Final',model:'Model moved',market:'Model vs market',data:'Data',pick:'Upset watch',result:'Upset watch graded',ratings:'Power ratings',poll:'AP Top 25',ballot:'Matchday Terminal Poll',gotw:'Game of the week'})[type]||type}
-function _alertKey(a){return a.key||`${a.t}:${a.id||'app'}`}
-function _alertSeen(){return new Set(_alertReadJSON('matchday.alertsSeen',[]))}
-// Read by name, one by one: these are top-level consts, so window[name] misses
-// them, and looking a name up with Function() or eval() is blocked by the page's
-// security policy (that emptied the bell from 1205R to 1227B).
-const _alertFeed={
-  upset:()=>typeof MATCHDAY_TRDLAB_UPSET!=='undefined'?MATCHDAY_TRDLAB_UPSET:null,
-  gotw:()=>typeof MATCHDAY_TRDLAB_GAME_OF_THE_WEEK!=='undefined'?MATCHDAY_TRDLAB_GAME_OF_THE_WEEK:null,
-  ratings:()=>typeof MATCHDAY_CFB_RANKINGS!=='undefined'?MATCHDAY_CFB_RANKINGS:null,
-  ap:()=>typeof MATCHDAY_CFB_AP_POLL!=='undefined'?MATCHDAY_CFB_AP_POLL:null,
-  ballot:()=>typeof MATCHDAY_TRDLAB_BALLOT!=='undefined'?MATCHDAY_TRDLAB_BALLOT:null,
-  synced:()=>typeof MATCHDAY_TRDLAB_GENERATED_AT!=='undefined'?MATCHDAY_TRDLAB_GENERATED_AT:null,
-};
-// The final on the board, from the hourly file or the live scoreboard.
-function _alertFinal(m){
-  const live=m&&liveScore(m);if(live)return live.final?{home:live.home,away:live.away}:null;
-  return m?.status==='FINISHED'&&m.score?.home!=null&&m.score.away!=null?{home:m.score.home,away:m.score.away}:null;
-}
-// A team plays once at a time, so one side's name and the exact kickoff settle a
-// game whose other side the two sources spell differently ("San José St").
-function _alertMatch(p){
-  const at=Date.parse(p.kickoff);
-  return homeFindMatch(p)||(DATA.matches||[]).find(m=>Date.parse(m.kickoff)===at&&(homeSame(m.home?.name,p.home)||homeSame(m.away?.name,p.away)))||null;
-}
-function _alertDay(iso){const v=String(iso||''),d=new Date(v.length===10?v+'T12:00:00':v);return Number.isFinite(d.getTime())?d.toLocaleDateString(uiLocale(),{month:'short',day:'numeric'}):''}
-function _alertPct(v){const n=Number(v);return Number.isFinite(n)?n.toFixed(1)+'%':'—'}
-// The weekly college content lives in the football snapshot, so apart from
-// each sport's own upset picks it is shown only while the football board is open.
-function _collegeAlerts(){
-  const out=[],sport=currentSportKey();
-  // The upset list carries both sports; each board shows only its own picks
-  // (basketball upsets used to sit in the football bell).
-  const upset=_alertFeed.upset();
-  if(upset?.available&&upset.recorded){
-    (upset.picks&&upset.picks.length?upset.picks:[upset.pick]).filter(p=>p&&(p.sport||'ncaaf')===sport).forEach(p=>{
-      const m=_alertMatch(p),id=m?.id||'',slot=p.slot||1,atHome=p.selection===p.home,other=atHome?p.away:p.home,key=`${upset.week}:${sport==="ncaam"?"ncaam:":""}${slot}`;
-      // The engine grades these once a week; until then the board's final settles
-      // it. A game under way, or one with no final yet, is not still to come.
-      const final=p.result&&p.home_score!=null?{home:p.home_score,away:p.away_score}:_alertFinal(m);
-      if(p.result||final){
-        const us=final&&(atHome?final.home:final.away),them=final&&(atHome?final.away:final.home);
-        const won=p.result?/win|hit|won/i.test(p.result):us>them;
-        out.push({t:'result',key:`result:${key}`,id,view:'home',txt:`${p.selection} ${won?'beat':'lost to'} ${other}${final?`, ${us}–${them}`:''}. The model had ${_alertPct(p.model_pct)}, the market ${_alertPct(p.market_pct)}.`});
-      }else if(Date.parse(p.kickoff)>Date.now())out.push({t:'pick',key:`pick:${key}`,id,view:'home',txt:`${p.selection} over ${other} (${_alertDay(p.kickoff)}). Model ${_alertPct(p.model_pct)} vs market ${_alertPct(p.market_pct)}.`});
-    });
-  }
-  if(sport==='ncaam')return out;
-  const gotw=_alertFeed.gotw();
-  if(gotw?.available&&gotw.game&&Date.parse(gotw.game.kickoff)>Date.now()){const g=gotw.game,rk=t=>t?.rank?` (#${t.rank})`:'';out.push({t:'gotw',key:`gotw:${g.event_id}`,id:_alertMatch({event_id:g.event_id,kickoff:g.kickoff,home:g.home?.team,away:g.away?.team})?.id||'',view:'home',txt:`${g.away?.team}${rk(g.away)} at ${g.home?.team}${rk(g.home)}, ${_alertDay(g.kickoff)}.`})}
-  const ratings=_alertFeed.ratings();
-  if(ratings?.available&&ratings.published_on&&ratings.rankings?.length)out.push({t:'ratings',key:`ratings:${ratings.published_on}`,view:'groups',txt:`New edition, ${_alertDay(ratings.published_on)}. Top three: ${ratings.rankings.slice(0,3).map(r=>r.name).join(', ')}.`});
-  const ap=_alertFeed.ap();
-  if(ap?.fetched_on&&ap.rankings?.length){
-    const hasHistory=ap.rankings.some(r=>r.previous_rank!=null);
-    const riser=ap.rankings.filter(r=>Number(r.movement)>0).sort((x,y)=>y.movement-x.movement)[0];
-    const newcomers=hasHistory?ap.rankings.filter(r=>r.previous_rank==null):[];
-    let txt=`No. 1 ${ap.rankings[0].name}.`;
-    if(riser)txt+=` Biggest riser: ${riser.name}, up ${riser.movement} to No. ${riser.rank}.`;
-    if(newcomers.length)txt+=` New: ${newcomers.slice(0,3).map(r=>r.name).join(', ')}.`;
-    out.push({t:'poll',key:`poll:${ap.rankings.map(r=>r.name).join('|')}`,view:'groups',txt});
-  }
-  const ballot=_alertFeed.ballot();
-  if(ballot?.available&&ballot.published_on)out.push({t:'ballot',key:`ballot:${ballot.published_on}`,view:'groups',txt:`New ballot, ${_alertDay(ballot.published_on)}.`});
-  return out;
-}
-function computeSignalAlerts(){
-  const out=[],now=Date.now(),watchedNames=new Set(wlLoad());
-  // Freshness is the newer of the provider fetch and the engine handoff. The
-  // college board is driven by the handoff, so a CFBD fetch frozen by its
-  // monthly quota is not "stale data" while the handoff keeps arriving.
-  const synced=_alertFeed.synced(),updatedIso=[DATA.updated,synced].filter(Boolean).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||'',updated=Date.parse(updatedIso);
-  // Only a genuinely stale site is worth a reader's attention. Keyed by the
-  // update it describes, so it is read once rather than once per refresh.
-  if(_alertEnabled('data')&&Number.isFinite(updated)&&(now-updated)>24*3600000)out.push({t:'data',key:`data:stale:${updatedIso}`,txt:`Game data has not refreshed since ${_alertDay(updatedIso)}. Predictions shown may be out of date.`});
-  (DATA.matches||[]).forEach(m=>{
-    const watched=watchedNames.has(m.home?.name)||watchedNames.has(m.away?.name)||isFavoriteMatch(m);
-    if(!watched)return;
-    if(_alertEnabled('soon')&&m.status==='UPCOMING'&&m.kickoff){const mins=Math.round((new Date(m.kickoff)-now)/60000);if(mins>0&&mins<=180)out.push({t:'soon',key:`soon:${m.id}`,id:m.id,txt:`${m.away?.name} at ${m.home?.name} kicks off in ${mins>=90?Math.round(mins/60)+'h':mins+'m'}.`});}
-    const final=_alertFinal(m);
-    if(_alertEnabled('final')&&final&&m.kickoff&&now-Date.parse(m.kickoff)<48*3600000)out.push({t:'final',key:`final:${m.id}`,id:m.id,txt:`${m.away?.name} ${final.away}, ${m.home?.name} ${final.home}.`});
-    // Both alerts describe the engine's read, because that is the only read the
-    // site publishes. The gap alert states the two numbers rather than ranking
-    // on the gap: a wider gap has predicted worse results, so it is context.
-    const change=probabilityMovement(m),bb=typeof trdlabReadFor==='function'?trdlabReadFor(m):null;
-    if(_alertEnabled('model')&&change&&bb)out.push({t:'model',key:`model:${m.id}:${bb.pick_name}:${change.delta}`,id:m.id,txt:`${bb.pick_name||'Model read'} moved ${change.delta>0?'+':''}${change.delta} probability points.`});
-    if(_alertEnabled('market')&&bb){const gap=Number(bb.edge_points);if(Number.isFinite(gap)&&Math.abs(gap)>=8)out.push({t:'market',key:`market:${m.id}:${bb.pick_name}`,id:m.id,txt:`Model ${modelPctLabel(bb.model_pct)} and market ${Number(bb.market_pct).toFixed(1)}% on ${bb.pick_name}.`});}
-  });
-  out.push(..._collegeAlerts());
-  return out.filter((a,i,list)=>list.findIndex(b=>_alertKey(b)===_alertKey(a))===i).slice(0,14);
-}
-function openAlertMatch(id,view){toggleAlertCenter(false);if(id&&(BYID[id]||(DATA.matches||[]).some(m=>String(m.id)===String(id)))){openMatchModal(id);return}if(view)setView(view)}
-function markAlertsRead(alerts=computeSignalAlerts(),render=true){try{const keys=alerts.map(_alertKey),kept=[..._alertSeen()].filter(k=>!keys.includes(k));localStorage.setItem('matchday.alertsSeen',JSON.stringify(kept.concat(keys).slice(-200)))}catch(e){}if(render)renderSignalAlerts()}
 // The menu's panels: a box under its button on a wide screen, a sheet above
 // the bar on a phone. One is open at a time.
 function navSheetOpen(){return !!document.querySelector('.navPanel:not([hidden])')}
@@ -2899,26 +2780,220 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&navSheetOpen())clos
 document.addEventListener('click',e=>{if(navSheetOpen()&&!e.target.closest('.navPanel,.navTop'))closeNavSheet()});
 document.addEventListener('focusout',e=>{const p=e.target.closest?.('.navPanel');if(p&&e.relatedTarget&&!e.relatedTarget.closest('.navPanel,.navTop'))closeNavSheet()});
 window.addEventListener('resize',()=>closeNavSheet());
+// The bell (Build 1227F, the owner's pick of three groups with game tiles):
+// Your teams, You and This week, for football and basketball together whichever
+// one is open. An alert stays new until it is tapped or "Mark all read".
+//
+// Every alert carries a stable `key` that never includes relative text such as
+// "3h ago": keyed on its text, the clock alone minted a new alert each refresh.
+//
+// Published data is read by name, one by one: these are top-level consts, so
+// window[name] misses them, and looking a name up with Function() or eval() is
+// blocked by the page's security policy (that emptied the bell from 1205R to 1227B).
+const ALERT_SWITCHES=[
+  ['Your teams',[['alertsToday','Game today','Once, the day they play'],['alertsFinal','Final scores','When the game ends'],['alertsRank','Ranking moves','When a new Top 25 has them moving']]],
+  ['You',[['alertsPicks',"Pick 'Em results",'When your week is graded'],['alertsReplies','Replies in Talk','When someone answers your take'],['alertsBadges','Badges','When you earn one']]],
+  ['This week',[['alertsWeek','Ratings, poll and picks','One alert a week']]],
+];
+const ALERT_MINE_KEY='matchday.alertsMine',ALERT_MINE_MS=30*60e3,ALERT_BOARD_MS=15*60e3;
+let ALERT_SETTINGS_OPEN=false,ALERT_BOARD=null,ALERT_BOARD_BUSY=false,ALERT_MINE_BUSY=false,ALERT_LIST=[];
+const alertOn=k=>SETTINGS[k]!==false;
+function _alertSeen(){return new Set(_alertReadJSON('matchday.alertsSeen',[]))}
+function _alertRatings(sport){const t=sport==='ncaam'?(typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'?MATCHDAY_NCAAM_RANKINGS:null):(typeof MATCHDAY_CFB_RANKINGS!=='undefined'?MATCHDAY_CFB_RANKINGS:null);return t?.available&&t.rankings?.length?t:null}
+function _alertPoll(sport){const p=sport==='ncaam'?(typeof MATCHDAY_NCAAM_AP_POLL!=='undefined'?MATCHDAY_NCAAM_AP_POLL:null):(typeof MATCHDAY_CFB_AP_POLL!=='undefined'?MATCHDAY_CFB_AP_POLL:null);return p?.rankings?.length?p:null}
+function _alertAgo(ms){const m=Math.max(0,Math.round((Date.now()-ms)/60000));return !Number.isFinite(m)?'':m<60?`${Math.max(1,m)}m`:m<1440?`${Math.floor(m/60)}h`:`${Math.floor(m/1440)}d`}
+function _alertDayName(ms){
+  const day=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5},back=day(Date.now())-day(ms);
+  return back<=0?'Today':back===1?'Yesterday':new Date(ms).toLocaleDateString(uiLocale(),{weekday:'short'});
+}
+// The final on the board, from the hourly file or the live scoreboard.
+function _alertFinal(m){
+  const live=m&&liveScore(m);if(live)return live.final?{home:live.home,away:live.away}:null;
+  return m?.status==='FINISHED'&&m.score?.home!=null&&m.score.away!=null?{home:m.score.home,away:m.score.away}:null;
+}
+// Teams are followed as "New Mexico" from a game card and "New Mexico Lobos"
+// from the account menu, so they are compared as names, not as text.
+function _alertFollows(){
+  const names=[...new Set([...favoriteTeams(),...wlLoad()])],known=new Map();
+  return name=>{if(!names.length||!name)return false;let hit=known.get(name);if(hit===undefined){hit=names.some(f=>homeSame(f,name));known.set(name,hit)}return hit};
+}
+const alertSport=m=>String(m._comp||'').toLowerCase()==='ncaam'||/^cbbd-/.test(String(m.id))?'ncaam':'ncaaf';
+const alertSportName=s=>s==='ncaam'?'Basketball':'Football';
+// Both boards: the one on screen, and the other one if a team is followed.
+function _alertBoards(){
+  const here=currentSportKey(),other=here==='ncaam'?'ncaaf':'ncaam';
+  const kept=ALERT_BOARD?.sport===other?ALERT_BOARD.matches:SPORT_DATA_CACHE[`data_${other}.json`]?.matches||[];
+  return [[here,DATA.matches||[]],[other,kept]];
+}
+async function alertBoardLoad(){
+  const other=currentSportKey()==='ncaam'?'ncaaf':'ncaam',file=`data_${other}.json`;
+  if(ALERT_BOARD_BUSY||document.visibilityState==='hidden'||!(alertOn('alertsToday')||alertOn('alertsFinal'))||!(favoriteTeams().length||wlLoad().length))return;
+  if(ALERT_BOARD?.sport===other&&Date.now()-ALERT_BOARD.at<ALERT_BOARD_MS)return;
+  ALERT_BOARD_BUSY=true;
+  try{
+    const d=await SPORT_PREFETCH[file]||await fetch(file,REVALIDATE).then(r=>r.ok?r.json():null);
+    // Only what an alert shows, not a second copy of a multi-megabyte board.
+    const follows=_alertFollows();
+    if(d?.matches)ALERT_BOARD={sport:other,at:Date.now(),matches:d.matches.filter(m=>follows(m.home?.name)||follows(m.away?.name)).map(m=>({id:m.id,_comp:other.toUpperCase(),kickoff:m.kickoff,time_tbd:m.time_tbd,status:m.status,score:m.score,live_flip:m.live_flip,home:{name:m.home?.name},away:{name:m.away?.name}}))};
+  }catch(e){}finally{ALERT_BOARD_BUSY=false}
+  renderAlerts();
+}
+// The fan's own group comes from the server, and only for a browser that has
+// played: a visitor with no pick, take or profile has nothing to ask about.
+const alertWho=()=>(typeof myProfileId==='function'&&myProfileId())||(authToken()?'signed-in':'guest');
+function _alertMine(){const c=_alertReadJSON(ALERT_MINE_KEY,null);return c&&c.who===alertWho()?c:null}
+async function alertMineLoad(){
+  if(!LEADERBOARD_URL||ALERT_MINE_BUSY||document.visibilityState==='hidden'||!['alertsPicks','alertsReplies','alertsBadges'].some(alertOn))return;
+  let talked=false;try{talked=localStorage.getItem('matchday.talked')==='1'}catch(e){}
+  if(!authToken()&&!talked&&!(typeof myProfileId==='function'&&myProfileId())&&!Object.keys(btmLoad().picks||{}).length)return;
+  const kept=_alertMine();if(kept&&Date.now()-kept.at<ALERT_MINE_MS)return;
+  ALERT_MINE_BUSY=true;const who=alertWho();
+  const d=await lbPost('alerts-mine',{deviceId:deviceId(),handle:guestHandle()});
+  ALERT_MINE_BUSY=false;
+  // A failed read waits its turn too, keeping what was already known.
+  if(who!==alertWho())return;
+  const next=d?.ok?{picks:d.picks||null,replies:d.replies||[],badges:d.badges||[]}:{picks:kept?.picks||null,replies:kept?.replies||[],badges:kept?.badges||[]};
+  try{localStorage.setItem(ALERT_MINE_KEY,JSON.stringify({who,at:Date.now(),...next}))}catch(e){}
+  renderAlerts();
+}
+function _alertTeams(){
+  const out=[],now=Date.now(),follows=_alertFollows();
+  for(const [sport,matches] of _alertBoards())for(const raw of matches){
+    if(!follows(raw.home?.name)&&!follows(raw.away?.name))continue;
+    const m=raw._comp?raw:{...raw,_comp:sport.toUpperCase()},at=kickMs(m);if(!at)continue;
+    const final=_alertFinal(m),live=!final&&liveScore(m),base={g:'teams',m,sport,at};
+    if(final){
+      if(!alertOn('alertsFinal')||now-at>48*36e5)continue;
+      // Only a locked, graded pick gets a verdict; until then there is none.
+      const pick=typeof bbLockedPickFor==='function'?bbLockedPickFor(m):null,won=final.home>final.away?m.home.name:m.away.name;
+      const hit=pick?.selection&&final.home!==final.away?homeSame(pick.selection,won):null;
+      out.push({...base,t:'final',key:`final:${m.id}`,final,hit});
+    }else if(alertOn('alertsToday')&&(live||at>now&&_alertDayName(at)==='Today'&&new Date(at).toDateString()===new Date().toDateString()))out.push({...base,t:'today',key:`today:${m.id}`,live});
+  }
+  // Tonight's games first, soonest first; then finals, newest first.
+  out.sort((a,b)=>(a.t==='final')-(b.t==='final')||(a.t==='final'?b.at-a.at:a.at-b.at));
+  if(alertOn('alertsRank'))for(const sport of ['ncaaf','ncaam']){
+    const poll=_alertPoll(sport),date=Date.parse(`${poll?.published_on||poll?.fetched_on||''}T12:00:00`);
+    if(!poll||!(now-date<8*864e5)||!poll.rankings.some(r=>r.previous_rank!=null))continue;
+    for(const r of poll.rankings){
+      if(!follows(r.name)||Number(r.previous_rank)===Number(r.rank))continue;
+      const fresh=r.previous_rank==null,by=fresh?0:r.previous_rank-r.rank,name=homeShort(r.name);
+      out.push({g:'teams',t:'rank',key:`rank:${sport}:${r.name}:${r.previous_rank??'new'}:${r.rank}`,sport,at:date,team:r.name,
+        title:fresh?`${name} joined the Top 25`:`${name} ${by>0?'up':'down'} ${Math.abs(by)} to No. ${r.rank}`,sub:fresh?`No. ${r.rank} in the AP poll`:`AP Top 25 · ${alertSportName(sport)}`});
+    }
+  }
+  return out;
+}
+function _alertYou(){
+  const d=_alertMine(),out=[];if(!d)return out;
+  if(alertOn('alertsPicks')&&d.picks?.graded){
+    const from=new Date(`${d.picks.week}T12:00:00`),to=new Date(from.getTime()+6*864e5),day=(x,o)=>x.toLocaleDateString(uiLocale(),o);
+    const same=from.getMonth()===to.getMonth();
+    out.push({g:'you',t:'picks',key:`picks:${d.picks.week}`,at:d.picks.at,title:`You went ${d.picks.hits} for ${d.picks.graded} in Pick 'Em`,sub:`Week of ${day(from,{month:'short',day:'numeric'})}–${day(to,same?{day:'numeric'}:{month:'short',day:'numeric'})}`});
+  }
+  if(alertOn('alertsReplies'))for(const r of d.replies||[])out.push({g:'you',t:'reply',key:`reply:${r.takeId}:${r.at}`,at:r.at,topic:r.topicId,title:r.n>1?`${r.n} replies to your take`:'New reply to your take',sub:`“${r.text}”`});
+  if(alertOn('alertsBadges')&&typeof PROFILE_BADGES!=='undefined')for(const b of d.badges||[])if(PROFILE_BADGES[b.id])out.push({g:'you',t:'badge',key:`badge:${b.id}:${b.at}`,at:b.at,badge:b.id,title:`New badge: ${PROFILE_BADGES[b.id].name}`,sub:'Added to your profile'});
+  return out.sort((a,b)=>b.at-a.at).slice(0,6);
+}
+function _alertWeek(){
+  const sport=currentSportKey(),t=_alertRatings(sport);if(!alertOn('alertsWeek')||!t?.published_on)return [];
+  const day=new Date(`${t.published_on}T12:00:00Z`);if(!Number.isFinite(day.getTime()))return [];
+  day.setUTCDate(day.getUTCDate()-(day.getUTCDay()+6)%7);
+  return [{g:'week',t:'week',key:`week:${sport}:${day.toISOString().slice(0,10)}`,sport}];
+}
+function computeSignalAlerts(){
+  const list=[..._alertTeams(),..._alertYou(),..._alertWeek()];
+  return list.filter((a,i)=>list.findIndex(b=>b.key===a.key)===i);
+}
+function markAlertsRead(keys=ALERT_LIST.map(a=>a.key)){
+  try{const kept=[..._alertSeen()].filter(k=>!keys.includes(k));localStorage.setItem('matchday.alertsSeen',JSON.stringify(kept.concat(keys).slice(-200)))}catch(e){}
+  renderAlerts();
+}
+// Each alert opens what it names, switching sport first when it has to.
+function openAlert(i,view){
+  const a=ALERT_LIST[i];if(!a)return;
+  toggleAlertCenter(false);markAlertsRead([a.key]);
+  if(a.m){if(BYID[a.m.id])openMatchModal(a.m.id);else spotlightOpenGame({sport:a.sport,kick:a.m.kickoff,home:a.m.home.name,away:a.m.away.name,homeShort:a.m.home.name,awayShort:a.m.away.name});return}
+  if(a.t==='reply'){if(typeof talkOpen==='function')talkOpen(a.topic);return}
+  if(a.t==='badge'){openMyProfile();return}
+  if(a.t==='picks'){setView('community');return}
+  if(a.sport&&a.sport!==currentSportKey())pickSport(a.sport);
+  setView(view||'groups');
+}
+function setAlertSwitch(k,on){SETTINGS[k]=!!on;saveSettings();renderAlertCount();if(on){alertBoardLoad();alertMineLoad()}}
+function openAlertSettings(on){ALERT_SETTINGS_OPEN=on;renderAlerts();$('#alertCenter')?.querySelector(on?'.alBack':'.alGear')?.focus()}
 function toggleAlertCenter(force){
   const panel=$('#alertCenter'),bell=$('#alertBell');if(!panel)return;
-  const open=force===undefined?panel.hidden:!!force;panel.hidden=!open;
+  const was=!panel.hidden,open=force===undefined?!was:!!force;panel.hidden=!open;ALERT_SETTINGS_OPEN=false;
   if(open&&!$('#acctPanel')?.hidden)toggleAccountMenu(false);
   if(bell){bell.setAttribute('aria-expanded',String(open));bell.setAttribute('aria-label',open?'Close alerts':'Open alerts')}
-  if(open){renderSignalAlerts();markAlertsRead(computeSignalAlerts(),false);const c=$('#alertCount');if(c)c.hidden=true;panel.querySelector('.alertCenterClose')?.focus()}else renderSignalAlerts()
+  renderAlerts();
+  if(open){alertBoardLoad();alertMineLoad();panel.querySelector('.alertCenterClose')?.focus()}
 }
-function renderSignalAlerts(){
-  const bar=$('#alertBar'),panel=$('#alertCenter'),bell=$('#alertBell'),count=$('#alertCount'),alerts=computeSignalAlerts(),seen=_alertSeen();
-  const unseen=alerts.filter(a=>!seen.has(_alertKey(a))).length;
-  if(count){count.textContent=unseen;count.hidden=!unseen}bell?.classList.toggle('hasAlerts',!!alerts.length);bell?.classList.toggle('hasUnseen',unseen>0);
-  // Alerts live in the bell only. The pill bar above every tab repeated them
-  // ("Tulsa 6, Arkansas 34.") on every page until dismissed.
-  if(bar){const urgent=[];bar.style.display='none';bar.innerHTML=urgent.map(a=>`<button class="alertPill ${a.t}" onclick="openAlertMatch('${esc(a.id||'')}','${esc(a.view||'')}')">${_alertIcon(a.t)} ${esc(a.txt)}</button>`).join('')}
-  if(panel)panel.innerHTML=`<div class="alertCenterHead"><div><span>Signal center</span><b>${unseen?`${unseen} new`:alerts.length?'All caught up':'All quiet'}</b></div><button class="alertCenterClose" onclick="toggleAlertCenter(false)" aria-label="Close alerts">&times;</button></div><div class="alertCenterList">${alerts.length?[...alerts].sort((x,y)=>seen.has(_alertKey(x))-seen.has(_alertKey(y))).map(a=>{const old=seen.has(_alertKey(a));return `<button class="alertItem ${a.t}${old?' read':''}" onclick="openAlertMatch('${esc(a.id||'')}','${esc(a.view||'')}')"><i>${_alertIcon(a.t)}</i><span><b>${_alertLabel(a.t)}${old?'':' <em class="alertNew">new</em>'}</b><small>${esc(a.txt)}</small></span></button>`}).join(''):`<div class="alertEmpty"><span>&#10003;</span><b>No active signals</b><p>New ratings, AP polls and weekly picks show up here. Star a team for kickoff and final-score alerts.</p></div>`}</div><div class="alertCenterFoot"><button onclick="markAlertsRead()">Mark all read</button><button onclick="toggleAlertCenter(false);toggleAccountMenu(true)">Your teams</button></div>`;
+const ALERT_ICONS={picks:'<path d="M5 12.5l4.500 4.500L19 7.500"/>',reply:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',star:'<path d="M12 4l2.500 5.200 5.500.700-4 3.900 1 5.600-5-2.700-5 2.700 1-5.600-4-3.900 5.500-.700z"/>'};
+const alertIcon=k=>`<span class="alIcon"><svg viewBox="0 0 24 24" aria-hidden="true">${ALERT_ICONS[k]}</svg></span>`;
+const alertDot=on=>on?'<i class="alDot"><span class="srOnly">New</span></i>':'';
+function alertRowHTML(a,i,isNew){
+  let mark,title=a.title,sub=esc(a.sub||''),when=_alertAgo(a.at);
+  if(a.m){
+    const us=_alertFollows()(a.m.home.name)?'home':'away',them=us==='home'?'away':'home',name=k=>a.m[k].name;
+    mark=teamMark(name(us));when=a.t==='final'?_alertDayName(a.at):'';
+    if(a.t==='final'){const [w,l]=a.final.home>=a.final.away?['home','away']:['away','home'];title=`${name(w)} ${a.final[w]}, ${name(l)} ${a.final[l]}`;sub=alertSportName(a.sport)+(a.hit==null?'':` · ${alertVerdict(a.hit)}`)}
+    else{title=`${name(us)} ${a.live?'is playing now':'plays today'}`;sub=esc(`${alertSportName(a.sport)} vs ${name(them)}, ${alertClock(a)}`)}
+  }else mark=a.t==='rank'?teamMark(a.team):a.t==='badge'?`<span class="alIcon alBadge">${profileBadgeImg(a.badge)}</span>`:alertIcon(a.t);
+  return `<button type="button" class="alRow${isNew?'':' read'}" onclick="openAlert(${i})">${mark}<span class="alText"><b>${esc(title)}</b><small>${sub}</small></span><span class="alWhen">${esc(when)}${alertDot(isNew)}</span></button>`;
 }
-computeAlerts=computeSignalAlerts;
-renderAlerts=renderSignalAlerts;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#alertCenter')?.hidden)toggleAlertCenter(false)});
-document.addEventListener('click',e=>{const panel=$('#alertCenter');if(panel&&!panel.hidden&&!e.target.closest('#alertCenter,#alertBell'))toggleAlertCenter(false)});
+const alertVerdict=hit=>`<em class="${hit?'hit':'miss'}">${hit?'Model got it right':'Model missed'}</em>`;
+function alertClock(a){if(a.live)return `${a.live.away}–${a.live.home}`;return kickoffTimeTbd(a.m)?'time TBD':new Date(a.at).toLocaleTimeString(uiLocale(),{hour:'numeric',minute:'2-digit'})}
+function alertTileHTML(a,i,isNew){
+  const side=k=>`<span class="alSide"><strong>${esc(teamLetters(a.m[k].name))}</strong><span>${esc(a.m[k].name)}</span></span>`,color=k=>teamColors(a.m[k].name)?.bg||'#2f3b4c';
+  const tag=a.t==='final'?'Final':a.live?'In play':new Date(a.at).getHours()>=17?'Tonight':'Today';
+  const mid=a.t==='final'?`<span class="alScore">${a.final.away}–${a.final.home}</span>`:`<span class="alScore${a.live?'':' time'}">${esc(alertClock(a))}</span>`;
+  return `<button type="button" class="alTile${isNew?'':' read'}" onclick="openAlert(${i})"><span class="alTop"><em>${tag} · ${alertSportName(a.sport)}</em><span class="alWhen">${a.t==='final'?_alertDayName(a.at):esc(a.live?.label||'')}${alertDot(isNew)}</span></span>`
+    +`<span class="alGame" style="--a:${color('away')};--b:${color('home')}">${side('away')}${mid}${side('home')}</span><span class="alFoot">${a.t==='final'&&a.hit!=null?alertVerdict(a.hit):a.t==='final'?'See the game':'See the matchup'}</span></button>`;
+}
+function alertWeekHTML(a,i,isNew){
+  const top=_alertRatings(a.sport)?.rankings[0],poll=_alertPoll(a.sport),list=poll?.rankings||[],known=list.some(r=>r.previous_rank!=null);
+  const came=known&&list.find(r=>r.previous_rank==null),up=known&&[...list].filter(r=>r.previous_rank-r.rank>0&&r.previous_rank!=null).sort((x,y)=>(y.previous_rank-y.rank)-(x.previous_rank-x.rank))[0];
+  const who=came||up||list[0],box=(mark,title,sub,view)=>`<button type="button" class="alBox3" onclick="openAlert(${i},'${view}')">${mark}<b>${title}</b><small>${esc(sub)}</small></button>`;
+  return `<div class="alWeek${isNew?'':' read'}">${box(teamMark(top.name),'Ratings',`${homeShort(top.name)} No. 1`,'groups')}${who?box(teamMark(who.name),'AP Top 25',came?`${homeShort(who.name)} in`:up?`${homeShort(who.name)} up ${up.previous_rank-up.rank}`:`${homeShort(who.name)} No. 1`,'groups'):''}${box(alertIcon('star'),'Picks','See this week','matches')}</div>`;
+}
+function alertListHTML(seen){
+  const at=g=>ALERT_LIST.map((a,i)=>({a,i,isNew:!seen.has(a.key)})).filter(x=>x.a.g===g),rows=list=>list.length?`<div class="alBox">${list.map(x=>alertRowHTML(x.a,x.i,x.isNew)).join('')}</div>`:'';
+  const teams=at('teams'),you=at('you'),week=at('week'),tiles=teams.filter(x=>x.a.m).slice(0,2),following=favoriteTeams().length||wlLoad().length;
+  const none=`<div class="alNone"><b>${following?'No games today':'Follow a team'}</b>${following?'':`<button type="button" class="alPick" onclick="toggleAlertCenter(false);toggleAccountMenu(true)">Pick your teams</button>`}</div>`;
+  return `<h3>Your teams</h3>${tiles.map(x=>alertTileHTML(x.a,x.i,x.isNew)).join('')}${rows(teams.filter(x=>!tiles.includes(x)))}${teams.length?'':none}`
+    +(you.length?`<h3>You</h3>${rows(you)}`:'')
+    +(week.length?`<h3>This week${alertDot(week[0].isNew)}</h3>${alertWeekHTML(week[0].a,week[0].i,week[0].isNew)}`:'');
+}
+function alertSettingsHTML(){
+  return ALERT_SWITCHES.map(([group,list])=>`<h3>${group}</h3><div class="alBox">${list.map(([k,title,sub])=>`<label class="alRow alSwitch"><span class="alText"><b>${esc(title)}</b><small>${sub}</small></span><input type="checkbox"${alertOn(k)?' checked':''} onchange="setAlertSwitch('${k}',this.checked)"><i aria-hidden="true"></i></label>`).join('')}</div>`).join('');
+}
+function renderAlertCount(){
+  ALERT_LIST=computeSignalAlerts();
+  const bell=$('#alertBell'),count=$('#alertCount'),seen=_alertSeen(),unseen=ALERT_LIST.filter(a=>!seen.has(a.key)).length;
+  if(count){count.textContent=unseen;count.hidden=!unseen}bell?.classList.toggle('hasAlerts',!!ALERT_LIST.length);bell?.classList.toggle('hasUnseen',unseen>0);
+  return {seen,unseen};
+}
+function renderAlerts(){
+  const {seen,unseen}=renderAlertCount(),bar=$('#alertBar'),panel=$('#alertCenter');
+  // The strip above every tab only ever carries the "connection failed" notice.
+  if(bar){bar.style.display='none';bar.innerHTML=''}
+  if(!panel||panel.hidden)return;
+  const list=panel.querySelector('.alertCenterList'),top=list&&panel.dataset.pane===String(ALERT_SETTINGS_OPEN)?list.scrollTop:0,held=panel.contains(document.activeElement)&&document.activeElement.getAttribute('onclick');
+  panel.dataset.pane=String(ALERT_SETTINGS_OPEN);
+  panel.innerHTML=`<div class="alertCenterHead"><h2>${ALERT_SETTINGS_OPEN?'Alert settings':'Alerts'}</h2>${unseen&&!ALERT_SETTINGS_OPEN?'<button type="button" class="alAll" onclick="markAlertsRead()">Mark all read</button>':''}<button type="button" class="alertCenterClose" onclick="toggleAlertCenter(false)" aria-label="Close alerts">&times;</button></div>`
+    +`<div class="alertCenterList">${ALERT_SETTINGS_OPEN?alertSettingsHTML():alertListHTML(seen)}</div>`
+    +`<div class="alertCenterFoot">${ALERT_SETTINGS_OPEN?'<button type="button" class="alBack" onclick="openAlertSettings(false)">Back to alerts</button>':'<button type="button" onclick="toggleAlertCenter(false);toggleAccountMenu(true)">Your teams</button><button type="button" class="alGear" onclick="openAlertSettings(true)">Alert settings</button>'}</div>`;
+  if(top)panel.querySelector('.alertCenterList').scrollTop=top;
+  if(held)([...panel.querySelectorAll('button')].find(b=>b.getAttribute('onclick')===held)||panel.querySelector('.alertCenterClose'))?.focus({preventScroll:true});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#alertCenter')?.hidden){toggleAlertCenter(false);$('#alertBell')?.focus()}});
+// A button that redraws the panel is gone by the time its click gets here.
+document.addEventListener('click',e=>{const panel=$('#alertCenter');if(panel&&!panel.hidden&&e.target.isConnected&&!e.target.closest('#alertCenter,#alertBell'))toggleAlertCenter(false)});
+function alertsRefresh(){alertBoardLoad();alertMineLoad()}
+setTimeout(alertsRefresh,5000);setInterval(alertsRefresh,ALERT_BOARD_MS);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')alertsRefresh()});
 
 // ---- Beat the Model (local, server-ready) --------------------------------
 // All persistence flows through these two seams. Tier 2 swaps their bodies to

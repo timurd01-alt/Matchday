@@ -485,12 +485,6 @@ renderCustomize=function(){
     card.innerHTML=favMarkup;
     if(language)language.insertAdjacentElement('afterend',card);else grid.prepend(card);
   }
-  if(!grid.querySelector('.alertSettings')){
-    const alerts=document.createElement('div');
-    alerts.className='setcard alertSettings';
-    alerts.innerHTML=`<label>Alert preferences</label><div class="alertSettingList"><label><span>Kickoff reminders<small>Watched and favorite teams</small></span><input type="checkbox" ${checked(SETTINGS.alertsKickoff)} onchange="updateSetting('alertsKickoff',this.checked)"></label><label><span>Model movement<small>Pregame probability and market gaps</small></span><input type="checkbox" ${checked(SETTINGS.alertsModel)} onchange="updateSetting('alertsModel',this.checked)"></label><label><span>Data health<small>Delayed or stale published analysis</small></span><input type="checkbox" ${checked(SETTINGS.alertsData)} onchange="updateSetting('alertsData',this.checked)"></label></div><div class="hint">Alerts stay inside Matchday for now. Live score and in-game upset alerts are intentionally not offered.</div>`;
-    grid.append(alerts);
-  }
 };
 
 /* ---- College board modules -------------------------------------------------

@@ -4,6 +4,7 @@ import pathlib
 import re
 import shutil
 import subprocess
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -25,37 +26,82 @@ class Policy(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("node"), "requires Node")
-class Bell(unittest.TestCase):
-    def test_weekly_alerts_and_results(self):
-        bell = CORE[CORE.index("function _alertEnabled("):CORE.index("function openAlertMatch(")]
-        script = """
-        const assert=require('node:assert/strict'),vm=require('node:vm');
-        const H=3600e3,now=Date.now(),iso=h=>new Date(now+h*H).toISOString();
-        const pick=(slot,kick,x={})=>({slot,sport:'ncaaf',home:`H${slot}`,away:`A${slot}`,selection:`A${slot}`,kickoff:iso(kick),model_pct:40,market_pct:30,result:null,...x});
-        const match=(n,status,score,kick=-4)=>({id:`m${n}`,status,kickoff:iso(kick),home:{name:`H${n}`},away:{name:`A${n}`},score});
-        const box={SETTINGS:{},probabilityMovement:()=>null,wlLoad:()=>['H6'],isFavoriteMatch:()=>false,uiLocale:()=>'en-US',currentSportKey:()=>'ncaaf',
-          _alertReadJSON:(k,f)=>f,liveScore:m=>m.live||null,
-          homeSame:(a,b)=>a===b,homeFindMatch:p=>box.DATA.matches.find(m=>m.home.name===p.home&&m.away.name===p.away)||null,
-          DATA:{updated:iso(0),matches:[match(1,'UPCOMING',{},5),match(2,'FINISHED',{home:20,away:27}),match(3,'UPCOMING',{},-1),
-            match(5,'FINISHED',{home:9,away:3}),{...match(6,'UPCOMING',{}),live:{home:7,away:10,final:true}}]}};
-        // Code generation off, as the page's policy has it.
-        const ctx=vm.createContext(box,{codeGeneration:{strings:false}});
-        vm.runInContext(`const MATCHDAY_TRDLAB_UPSET=${JSON.stringify({available:true,recorded:true,week:'W',picks:[pick(1,5),pick(2,-4,{home:'H2 St'}),pick(3,-1),pick(4,-9),
-            pick(5,-4,{selection:'H5',result:'win',home_score:9,away_score:3})]})};
-          const MATCHDAY_CFB_RANKINGS={available:true,published_on:'2026-12-21',rankings:[{name:'X'}]};
-          const MATCHDAY_TRDLAB_GAME_OF_THE_WEEK={available:true,game:{event_id:'g',kickoff:'${iso(5)}',home:{team:'H1'},away:{team:'A1'}}};
-          const MATCHDAY_CFB_AP_POLL={fetched_on:'2026-12-06',rankings:[{name:'X',rank:1}]};
-          const MATCHDAY_TRDLAB_BALLOT={available:true,published_on:'2026-12-06'};`,ctx);
-        vm.runInContext(BELL,ctx);
-        const got=vm.runInContext('computeSignalAlerts()',ctx),of=t=>got.filter(a=>a.t===t);
-        for(const t of ['ratings','poll','ballot','gotw'])assert.equal(of(t).length,1,t);
-        assert.equal(of('gotw')[0].id,'m1');
-        assert.deepEqual([...of('pick').map(a=>[a.key,a.id])].map(String),['pick:W:1,m1']);
-        assert.deepEqual([...of('result').map(a=>a.txt.split('. ')[0])],['A2 beat H2 St, 27\\u201320','H5 beat A5, 9\\u20133']);
-        assert.deepEqual([...of('final').map(a=>a.txt)],['A6 10, H6 7.']);
-        """.replace("runInContext(BELL", "runInContext(" + json.dumps(bell))
-        result = subprocess.run(["node", "-e", script], capture_output=True, text=True, encoding="utf-8", timeout=60)
+class Behaviour(unittest.TestCase):
+    def run_node(self, script):
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "check.mjs"
+            path.write_text(script, encoding="utf-8")
+            result = subprocess.run(["node", str(path)], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_the_three_groups(self):
+        start = CORE.index("const ALERT_SWITCHES=")
+        bell = CORE[start:CORE.index("function markAlertsRead(", start)]
+        self.run_node("const bell=" + json.dumps(bell) + r""";
+import assert from 'node:assert/strict'; import vm from 'node:vm';
+const H=3600e3,now=Date.parse('2026-12-23T18:00:00Z');
+class Clock extends Date{constructor(...a){a.length?super(...a):super(now)} static now(){return now}}
+const iso=h=>new Date(now+h*H).toISOString();
+const match=(id,h,a,kick,status='UPCOMING',score={},x={})=>({id,kickoff:iso(kick),status,score,home:{name:h},away:{name:a},...x});
+const store={};
+const box={Date:Clock,console,SETTINGS:{},LEADERBOARD_URL:'x',document:{visibilityState:'visible'},REVALIDATE:{},SPORT_DATA_CACHE:{},SPORT_PREFETCH:{},
+  localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v},_alertReadJSON:(k,f)=>JSON.parse(store[k]||JSON.stringify(f)),
+  favoriteTeams:()=>['Lobos U Lobos'],wlLoad:()=>[],homeSame:(a,b)=>a.startsWith(b)||b.startsWith(a),homeShort:n=>n,liveScore:m=>m.live||null,
+  kickMs:m=>Date.parse(m.kickoff),uiLocale:()=>'en-US',currentSportKey:()=>'ncaaf',myProfileId:()=>'me',authToken:()=>'',btmLoad:()=>({}),
+  bbLockedPickFor:m=>m.id==='cbbd-1'?{selection:'Lobos U'}:m.id==='cbbd-2'?{selection:'Rival'}:null,renderAlerts(){},deviceId:()=>'d',guestHandle:()=>'g',
+  PROFILE_BADGES:{'pick-six':{name:'Pick Six'}},
+  DATA:{matches:[match('cfbd-1','Lobos U','Flames',2),match('cfbd-2','Other','Nobody',2),match('cfbd-3','Lobos U','Late',60),match('cfbd-4','Lobos U','Began',-1),
+    match('cfbd-5','Lobos U','Going',-1,'UPCOMING',{},{live:{home:7,away:3,final:false,label:'2nd'}})]}};
+// Code generation off, as the page's policy has it.
+const ctx=vm.createContext(box,{codeGeneration:{strings:false}});
+vm.runInContext(`const MATCHDAY_CFB_RANKINGS={available:true,published_on:'2026-12-21',rankings:[{name:'X'}]};
+  const MATCHDAY_CFB_AP_POLL={fetched_on:'2026-12-06',rankings:[{name:'Lobos U',rank:25,previous_rank:null},{name:'X',rank:1,previous_rank:1}]};
+  const MATCHDAY_NCAAM_AP_POLL={published_on:'2026-12-21',rankings:[{name:'Lobos U',rank:4,previous_rank:7},{name:'X',rank:1,previous_rank:1}]};`,ctx);
+vm.runInContext(bell,ctx);
+// The other sport's board, kept for followed teams only.
+let asked=0;box.fetch=async()=>{asked++;return {ok:true,json:async()=>({matches:[match('cbbd-1','Lobos U','B',-20,'FINISHED',{home:73,away:61}),match('cbbd-2','Lobos U','Rival',-30,'FINISHED',{home:80,away:70}),
+  match('cbbd-3','Lobos U','C',-40,'FINISHED',{home:1,away:2}),match('cbbd-4','Lobos U','Old',-90,'FINISHED',{home:1,away:2}),match('cbbd-9','Not','Mine',-3,'FINISHED',{home:1,away:2})]})}};
+await vm.runInContext('alertBoardLoad()',ctx);await vm.runInContext('alertBoardLoad()',ctx);assert.equal(asked,1);
+// The fan's own group: asked once, and kept.
+let posts=0;box.lbPost=async a=>{posts++;assert.equal(a,'alerts-mine');return {ok:true,picks:{week:'2026-12-14',graded:10,hits:7,at:now-H},replies:[{topicId:'t',takeId:'k',n:2,at:now-2*H,text:'Best defense'}],badges:[{id:'pick-six',at:now-3*H},{id:'gone',at:now}]}};
+await vm.runInContext('alertMineLoad()',ctx);await vm.runInContext('alertMineLoad()',ctx);assert.equal(posts,1);
+const all=()=>[...vm.runInContext('computeSignalAlerts()',ctx)],keys=g=>all().filter(a=>a.g===g).map(a=>a.key);
+assert.deepEqual(keys('teams'),['today:cfbd-5','today:cfbd-1','final:cbbd-1','final:cbbd-2','final:cbbd-3','rank:ncaam:Lobos U:7:4']);
+assert.deepEqual(all().filter(a=>a.t==='final').map(a=>a.hit),[true,false,null]);
+assert.deepEqual(all().filter(a=>a.g==='you').map(a=>a.title),["You went 7 for 10 in Pick 'Em",'2 replies to your take','New badge: Pick Six']);
+assert.equal(all().find(a=>a.t==='picks').sub,'Week of Dec 14–20');
+assert.deepEqual(keys('week'),['week:ncaaf:2026-12-21']);
+// Every switch turns off its own alert and nothing else.
+const kinds={alertsToday:'today',alertsFinal:'final',alertsRank:'rank',alertsPicks:'picks',alertsReplies:'reply',alertsBadges:'badge',alertsWeek:'week'};
+for(const [k,t] of Object.entries(kinds)){box.SETTINGS={[k]:false};const left=new Set(all().map(a=>a.t));assert.ok(!left.has(t),k);assert.equal(left.size,6,k)}
+// Another person on this browser never sees the last one's alerts.
+box.SETTINGS={};box.myProfileId=()=>'someone-else';assert.deepEqual(keys('you'),[]);
+""")
+
+    def test_the_server_side(self):
+        self.run_node("""
+import assert from 'node:assert/strict';
+import { alertsFor, pickWeek, weekOf } from %s;
+const now=Date.parse('2026-12-23T18:00:00Z'), at=s=>Date.parse(s);
+assert.equal(weekOf(at('2026-12-21T05:30:00Z')),'2026-12-14'); // still Sunday night in Chicago
+assert.equal(weekOf(at('2026-12-21T06:30:00Z')),'2026-12-21');
+const row=(k,pick,result,g=5)=>({kickoff:String(at(k)),pick,result,graded_at:result?String(g):null});
+const last=[row('2026-12-19T18:00:00Z','h','h',9),row('2026-12-20T18:00:00Z','h','a',4)];
+assert.deepEqual(pickWeek([...last,row('2026-12-22T18:00:00Z','h','h')],now),{week:'2026-12-14',graded:2,hits:1,at:9});
+const waiting=[...last,row('2026-12-20T20:00:00Z','a',null)];
+assert.equal(pickWeek(waiting,at('2026-12-21T18:00:00Z')),null);
+assert.equal(pickWeek(waiting,now).graded,2);
+assert.equal(pickWeek([],now),null);
+const db={query:async(sql,args)=>{assert.equal(args[0],'owner');
+  if(sql.includes('FROM verified_picks'))return {rows:last};
+  if(sql.includes('FROM debate_takes')){assert.ok(sql.includes('r.owner_id<>$1'));return {rows:[{take_id:'k',topic_id:'t',body:'x'.repeat(200),n:2,latest:'7'}]}}
+  if(sql.includes('FROM profile_badges'))return {rows:[{badge:'welcome',earned_at:'8'},{badge:'pick-six',earned_at:'6'},{badge:'made-up',earned_at:'6'}]};
+  throw new Error(sql)}};
+const got=await alertsFor(db,'owner',now);
+assert.deepEqual(got.badges,[{id:'pick-six',at:6}]);
+assert.equal(got.replies[0].text.length,80);assert.equal(got.replies[0].at,7);
+assert.ok(!JSON.stringify(got).includes('owner'));
+""" % json.dumps((ROOT / "api" / "_alerts.js").as_uri()))
 
 
 if __name__ == "__main__":

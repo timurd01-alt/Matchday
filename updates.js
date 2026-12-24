@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227F",
+  "tag": "New",
+  "title": "New alerts: your teams, you and this week",
+  "items": [
+   "The bell now has three groups: your teams' games, your own news, and what's new this week.",
+   "Games and finals for teams you follow show in the bell for football and basketball together, whichever one you have open.",
+   "See how your Pick 'Em week went, who replied to your take, and new badges.",
+   "An alert stays new until you tap it. Turn off any you don't want in Alert settings, at the bottom of the bell."
+  ]
+ },
+ {
   "date": "Build 1227E",
   "tag": "New",
   "title": "Compare any two teams, in Research",
