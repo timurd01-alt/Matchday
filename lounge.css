@@ -37,14 +37,14 @@
 .lgRoom:hover,.lgRoom[aria-pressed=true]{border-color:var(--signal);border-left-color:var(--c)}
 .lgRoom b{font:var(--fw-semibold) var(--fs-sm)/1.2 var(--sans)}.lgRoom span{color:var(--faint);font-size:var(--fs-xs)}.lgRoom span:empty{display:none}.lgRoom.live span{color:var(--signal)}
 /* talking to the bartender: a box along the bottom of the room */
-.lgTalk{position:absolute;z-index:3;left:var(--gap);bottom:var(--gap);width:min(372px,calc(100% - 24px));max-height:calc(100% - 24px);display:grid;grid-template-columns:44px minmax(0,1fr) 24px;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:8px;padding:10px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
+.lgTalk{position:absolute;z-index:3;left:var(--gap);bottom:var(--gap);width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);display:grid;grid-template-columns:44px minmax(0,1fr) 24px;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:8px;padding:10px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
 .lgTalk.up{left:auto;right:var(--gap);bottom:auto;top:var(--gap)}
 .lgTalk>canvas{width:44px;height:44px;border-radius:var(--r);background:var(--panel2);image-rendering:pixelated}
 .lgSay{display:grid;gap:2px;min-height:44px;align-content:start}.lgSay h3{margin:0;color:var(--signal);font:var(--fw-bold) var(--fs-md)/1.1 var(--display)}
 .lgSay p{margin:0;color:var(--text);font-size:var(--fs-sm);line-height:1.35}
-.lgSaid{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;min-height:0;max-height:148px;overflow:auto;padding:2px}.lgSaid .lgBtn{min-height:28px;padding:0 10px;font-size:var(--fs-xs)}
+.lgSaid{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;min-height:0;max-height:148px;overflow:auto;padding:2px}.lgSaid .lgBtn{flex:1 1 auto;min-height:28px;padding:0 10px;font-size:var(--fs-xs)}
 .lgTalk .lgX{align-self:start;min-height:24px;height:24px;width:24px;padding:0;font-size:var(--fs-md);line-height:1}
-.lgSaid.many{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.lgSaid.many .lgBtn{padding:4px 6px}
+.lgSaid.many .lgBtn{flex:1 1 92px;padding:4px 6px}
 .lgSaid.food .lgBtn{display:grid;justify-items:center;align-content:center;gap:2px}.lgDish{width:30px;height:30px;display:block}
 .lgKeep{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--gap)}.lgKeep div{display:grid;gap:2px}.lgKeep span{color:var(--faint);font-size:var(--fs-xs)}
 .lgKeep.dot{grid-template-columns:auto minmax(0,1fr) auto}

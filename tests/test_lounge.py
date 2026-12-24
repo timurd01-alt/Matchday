@@ -100,9 +100,13 @@ assert.deepEqual(l.cleanLook({...look,owner:'x'}),look);
 const was=l.unpackLook('crown.black.4.cape.gold.golden.23');
 assert.deepEqual([was.hat,was.style,was.back,was.kit,was.pet,was.num,was.skin],['crown','short','cape','gold','golden',23,'4']);
 assert.equal(l.unpackLook('beanie.blue.3.headphones.number.none.12').ears,'phones');
+// A look saved, or sent by an open page, before head shapes existed still loads.
+const packed=l.packLook({...look,style:'locs',pet:'gray'}).split('.');packed[1]=packed[1].slice(0,-1);const before=l.unpackLook(packed.join('.'));
+assert.deepEqual([before.style,before.pet,before.headsh],['locs','gray','classic']);
+const{headsh:_h,...without}=look;assert.equal(l.cleanLook(without).headsh,'classic');
 // A stored look never changes meaning: lists only grow at the end.
 const wild=l.cleanLook({...look,style:'locs',hair:'pink',skin:'9',eyec:'violet',beard:'big',beardc:'silver',hat:'crown',hatc:'navy',eyew:'wrap',paint:'band',ears:'phones',neck:'medal',back:'wings',kit:'flannel',topc:'teal',trimc:'tan',legs:'skirt',legc:'sky',shoes:'western',shoec:'pink',pet:'golden',eyesh:'lashes',browsh:'arched',browc:'white',nosesh:'button',mouthsh:'grin',mouthc:'blue',eyewc:'gold',paintc:'red',earsc:'tan',neckc:'trim',backc:'team',cardbg:'pennants',cardc:'green',pose:'groan',num:0,shape:'0123456789a5555555',show:'101010'});
-assert.equal(l.packLook(wild).split('.')[1],'b98555ba53233b7h584c362812553h21765');
+assert.equal(l.packLook(wild).split('.')[1],'b98555ba53233b7h584c362812553h217650');
 assert.deepEqual(l.unpackLook(l.packLook(wild)),wild);
 assert.ok(l.packLook({...wild,num:99}).length<=80);
 for(const bad of [null,[],'x',{},{...look,style:'<b>'},{...look,mouthsh:'x'},{...look,num:100},{...look,num:-1},{...look,num:1.5},{...look,num:88},{...look,num:'x'},{...look,shape:'5'},{...look,shape:S.slice(1)+'b'},{...look,shape:null},{...look,show:'11'},{...look,show:undefined},{...old,extra:'wings'}])
@@ -144,7 +148,7 @@ await l.loungeHere(db,'me',{left:true},now);assert.ok(/lounge_at=NULL/.test(args
         # and cheering: nothing throws and nothing reaches the edge of the frame.
         lists = CLIENT[CLIENT.index("const SK={"):CLIENT.index("// A fan who has not picked")]
         drawing = CLIENT[CLIENT.index("const DIG=["):CLIENT.index("// How far someone has walked")]
-        script = "const document={createElement:()=>({getContext:()=>({fillRect(){},set fillStyle(v){if(!/^#[0-9a-f]{3,6}$/.test(v))throw Error('colour '+v)}})})},cols=()=>['#ffc627','#8c1d40'];" + lists + drawing + r"""
+        script = "const document={createElement:()=>({getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}})})},cols=()=>['#ffc627','#8c1d40'];" + lists + drawing + r"""
 const at=(o,back,sit,step,e)=>{const c=sprite({look:{...BASE,...o}},back,false,sit,step,e,false);if(c.x0<1||c.y0<1||c.x0+c.cw>FW-1||c.y0+c.ch>FH-1)throw Error('cut off: '+JSON.stringify([o,back,step,e,c.x0,c.y0,c.cw,c.ch]))};
 let n=7;const r=m=>(n=n*16807%2147483647)%m;
 for(const k of LOOK_KEYS)for(const v in LOOKS[k])for(const b of [false,true])at({[k]:v},b,false,0,'');
