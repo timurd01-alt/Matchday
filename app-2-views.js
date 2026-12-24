@@ -1531,7 +1531,7 @@ function rsLongshots(){
    placeholder instead of vanishing, so the grid keeps its shape. Medians and
    cuts that are defined over the whole field (the contender zone) stay so. */
 let RS_TEAM_FILTER={sport:'',v:'all'};
-const RS_TEAM_FILTER_CACHE={table:null,byName:null,find:null};
+const RS_TEAM_FILTER_CACHE={table:null,byName:null,find:null,looked:null};
 function rsTeamFilterValue(){return RS_TEAM_FILTER.sport===currentSportKey()?RS_TEAM_FILTER.v:'all'}
 function rsTeamFilterOn(){return rsTeamFilterValue()!=='all'}
 // Under a filter any panel with at least one team shows it (FBS Independents
@@ -1541,9 +1541,16 @@ function rsTeamRowFor(name){
   const table=collegeRankingTable(),rows=table?.rankings||[];
   if(RS_TEAM_FILTER_CACHE.table!==table){
     RS_TEAM_FILTER_CACHE.table=table;RS_TEAM_FILTER_CACHE.byName=new Map(rows.map(r=>[r.name,r]));
-    RS_TEAM_FILTER_CACHE.find=bbNameFinder(rows,r=>r.name);
+    RS_TEAM_FILTER_CACHE.find=bbNameFinder(rows,r=>r.name);RS_TEAM_FILTER_CACHE.looked=new Map();
   }
   const hit=RS_TEAM_FILTER_CACHE.byName.get(name);if(hit)return hit;
+  // Each other spelling is worked out once: a filter asks for every team in
+  // every final, and reading the whole table each time took 600ms (1227H).
+  const looked=RS_TEAM_FILTER_CACHE.looked;
+  if(!looked.has(name))looked.set(name,rsTeamRowLookup(rows,name));
+  return looked.get(name);
+}
+function rsTeamRowLookup(rows,name){
   // Whole words first: "Jackson State" is Jackson State Tigers, never
   // Jacksonville State, and "Southern" is Southern Jaguars, not Southern
   // Illinois (the loose finder let both through the filter, 2026-12-16).
@@ -2293,10 +2300,14 @@ const RS_FINAL_ALIASES={'St. Thomas Tommies':'St. Thomas-Minnesota','LSU New Orl
 function rsFinalNameMap(R,finals){
   const norm=s=>String(s).toLowerCase().replace(/[.'’]/g,'').replace(/&/g,'and').replace(/\s+/g,' ').trim();
   const shorts=[...new Set(finals.flatMap(g=>[g?.home?.name,g?.away?.name]).filter(Boolean))];
-  const cand=new Map();
+  // Each short name is cleaned once and looked up by whole-word prefix, longest
+  // first. Cleaning every one again for every team was half of a topic switch
+  // on a basketball board (1227H).
+  const cand=new Map(),known=new Set(shorts),byNorm=new Map();
+  for(const s of shorts){const n=norm(s);if(n&&!byNorm.has(n))byNorm.set(n,s)}
   for(const t of R){
-    const full=norm(t.name),alias=RS_FINAL_ALIASES[t.name];let best=shorts.includes(alias)?alias:null,bestLen=best?Infinity:0;
-    for(const s of shorts){const n=norm(s);if((full===n||full.startsWith(n+' '))&&n.length>bestLen){best=s;bestLen=n.length}}
+    const alias=RS_FINAL_ALIASES[t.name];let best=known.has(alias)?alias:null;
+    for(let n=norm(t.name);!best&&n;n=n.slice(0,Math.max(0,n.lastIndexOf(' '))))best=byNorm.get(n)||null;
     if(best){if(!cand.has(best))cand.set(best,[]);cand.get(best).push(t)}
   }
   const words=t=>t.name.split(' ').length;

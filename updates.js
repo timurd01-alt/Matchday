@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227H",
+  "tag": "Fix",
+  "title": "The site stays fast after you open a fan's profile",
+  "items": [
+   "Fixed: opening a fan with a glowing ring made every other tab lag until you reloaded.",
+   "Research topics and team pages open faster, most of all in basketball.",
+   "A team opened from Bracketology appears right away.",
+   "Every site change is now checked for lag before it goes live."
+  ]
+ },
+ {
   "date": "Build 1227G",
   "tag": "New",
   "title": "Live team stats in the game window",

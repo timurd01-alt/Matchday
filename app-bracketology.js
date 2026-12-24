@@ -262,12 +262,25 @@ window.MatchdayBracketology=(()=>{
     return closedBox+multiGrid||'<section class="bkSupport"><h3>Eliminated teams</h3><p class="bkHint">No eliminated teams supplied.</p></section>'}
   function resume(key){
     const d=current(),t=d.teams[key];if(!t||expired())return;
-    let dialog=document.getElementById('bk-resume');if(dialog)dialog.remove();
+    let dialog=document.getElementById('bk-resume');if(dialog)dialog.parentElement.remove();
     dialog=document.createElement('dialog');dialog.id='bk-resume';dialog.className='bkResume';dialog.setAttribute('aria-labelledby','bk-resume-title');
     const f=d.field.find(f=>f.team_key===key),seedKeys=Array.from({length:d.max_seed},(_,i)=>String(i+1)).concat('out');
     const games=(label,rows)=>`<section><h3>${label}</h3>${rows?.length?`<ul class="bkResults">${rows.map(g=>`<li><b>${h(g.opponent||'Opponent unavailable')}</b><span>${h([g.site,g.date].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>`:'<p class="bkHint">None supplied.</p>'}</section>`;
     dialog.innerHTML=`<header><div>${teamMark(t.logo_key||t.team_name)}<h2 id="bk-resume-title">${h(t.team_name)}</h2></div><button type="button" data-close aria-label="Close résumé">×</button></header><div class="bkResumeBody">${d.mock?'<p class="bkMock">Design preview · Not a forecast</p>':''}<p class="bkHint">${h(t.conference)} · ${h(t.record||'Record unavailable')}${f?` · ${d.bracket.kind==='official'?'':'Projected '}seed ${h(f.seed)}`:''}</p>${status(t)}${movement(t.movement)}${['eliminated','tournament_eliminated'].includes(t.status)?`<p>${h(t.eliminated_reason||'Reason unavailable')} · ${h(t.eliminated_on||'Date unavailable')}</p>`:''}<div class="bkRatingPair"><section><span>Who is best ${help('power rating','Opponent-adjusted, tempo-free team strength supplied by the engine. It is separate from tournament selection.')}</span><strong>${value(t.power_rating)}</strong><b>Power rating</b></section><section><span>Who earned a spot ${help('résumé rank','The model’s résumé measure of results earned. This is not the NCAA NET.')}</span><strong>${t.resume_rank!=null?'#'+value(t.resume_rank):'Unavailable'}</strong><b>Résumé rank</b></section></div><div class="bkQuadGrid">${['Q1','Q2','Q3','Q4'].map(q=>`<div><span>${q}</span><b>${record(t.quadrants?.[q])}</b></div>`).join('')}</div><dl class="bkStats"><div><dt>Strength of schedule</dt><dd>${t.sos_rank!=null?'#'+value(t.sos_rank):'Unavailable'}</dd></div><div><dt>Strength of record</dt><dd>${t.sor_rank!=null?'#'+value(t.sor_rank):'Unavailable'}</dd></div><div><dt>Make field</dt><dd>${odds(t.odds?.make_field)}</dd></div><div><dt>Auto bid</dt><dd>${odds(t.odds?.auto_bid)}</dd></div></dl><section><h3>Seed odds ${help('seed odds','Each bar is the supplied chance of that seed, including missing the field. Unavailable values are not zero.')}</h3><div class="bkSeedChart">${seedKeys.map(seed=>{const p=t.odds?.seed?.[seed];return `<div><span>${seed==='out'?'Out':seed}</span><span class="bkBar" aria-hidden="true"><i style="width:${number(p)?p*100:0}%"></i></span><b>${odds(p)}</b></div>`}).join('')}</div></section><section><h3>Tournament odds</h3><dl class="bkRoundOdds">${d.odds_rounds.map(r=>`<div><dt>${h(r.label)}</dt><dd>${odds(t.odds?.rounds?.[r.key])}</dd></div>`).join('')}</dl></section>${games('Best wins',t.best_wins)}${games('Worst losses',t.bad_losses)}</div>`;
-    document.body.append(dialog);dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{dialog.remove();if(state.opener?.isConnected)state.opener.focus()});dialog.showModal();
+    // A layer over the page, like the site's other windows. showModal() makes
+    // everything behind it inert, which restyles every element on the site:
+    // 100-350ms to open and again to close (1227H).
+    const layer=document.createElement('div');layer.className='bkResumeLayer';layer.append(dialog);dialog.setAttribute('aria-modal','true');
+    const keys=e=>{
+      if(e.key==='Escape'){e.preventDefault();dialog.close();return}
+      if(e.key!=='Tab')return;
+      const stops=[...dialog.querySelectorAll('button:not([disabled]),a[href],summary,[tabindex="0"]')].filter(x=>x.offsetParent);if(!stops.length)return;
+      const first=stops[0],last=stops[stops.length-1],on=document.activeElement;
+      if(!dialog.contains(on)||on===(e.shiftKey?first:last)){e.preventDefault();(e.shiftKey?last:first).focus()}
+    };
+    layer.onclick=e=>{if(e.target===layer)dialog.close()};dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+    dialog.addEventListener('close',()=>{document.removeEventListener('keydown',keys);layer.remove();document.body.classList.toggle('modalOpen',!!document.querySelector('.matchModal.show'));if(state.opener?.isConnected)state.opener.focus()});
+    document.addEventListener('keydown',keys);document.body.append(layer);document.body.classList.add('modalOpen');dialog.show();
   }
   function draw(host){
     if(!host.isConnected)return;

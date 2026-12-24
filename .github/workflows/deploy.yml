@@ -456,6 +456,16 @@ jobs:
       - name: Strip comments from the shipped stylesheets
         run: python pipeline/css_minify.py _site/*.css
 
+      # Lag kept coming back because a later change quietly undid an earlier
+      # speed fix. Every site change is opened in the runner's own Chrome and
+      # stopped if a known cause is back. Hourly data runs skip it: they ship
+      # the same code, and stale data is worse.
+      - name: Check the built site for lag
+        if: github.event_name == 'push'
+        run: |
+          python -m pip install --quiet playwright==1.63.0 || echo "::warning::Playwright did not install; the lag check will be skipped"
+          python pipeline/speed_check.py _site
+
       # v3's action.yml internally calls actions/upload-artifact@v4 (an
       # unpinned tag) to build the artifact -- fine on its own, but the repo's
       # policy now requires every action pinned to a full SHA and validates

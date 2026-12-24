@@ -26,17 +26,21 @@ function teamsTable(){
 }
 // One resolution per name per ratings edition: the team view resolves every
 // archived game's two names, and the loose pass below scans the whole table.
-const TEAMS_RATED_MEMO={rows:null,map:new Map()};
+const TEAMS_RATED_MEMO={rows:null,map:new Map(),names:new Map(),keys:new Map()};
 function teamsRated(name){
   const rows=teamsTable()?.rankings||[];
-  if(TEAMS_RATED_MEMO.rows!==rows){TEAMS_RATED_MEMO.rows=rows;TEAMS_RATED_MEMO.map=new Map()}
+  if(TEAMS_RATED_MEMO.rows!==rows){
+    const names=new Map(),keys=new Map();
+    for(const r of rows){const k=teamKey(r.name);if(!names.has(r.name))names.set(r.name,r);if(!keys.has(k))keys.set(k,r)}
+    Object.assign(TEAMS_RATED_MEMO,{rows,map:new Map(),names,keys});
+  }
   const memo=TEAMS_RATED_MEMO.map,k=String(name||'');
   if(!memo.has(k))memo.set(k,teamsRatedFind(rows,name));
   return memo.get(k);
 }
 function teamsRatedFind(rows,name){
   const key=teamKey(name);
-  const exact=rows.find(r=>r.name===name)||rows.find(r=>teamKey(r.name)===key);
+  const exact=TEAMS_RATED_MEMO.names.get(name)||TEAMS_RATED_MEMO.keys.get(key);
   if(exact)return exact;
   // The name matcher reads a short name as a prefix, so "Southern" matches
   // Southern Jaguars and Southern Illinois Salukis alike, and "Jackson State"
@@ -97,7 +101,11 @@ const tmNum=(v,d=1,sign=false)=>{const n=Number(v);if(v==null||!Number.isFinite(
 const tmPct=v=>{const n=Number(v);return v==null||!Number.isFinite(n)?'—':n>99.9?'>99.9%':n>0&&n<0.1?'<0.1%':n.toFixed(1)+'%'};
 const tmOrd=n=>{n=Number(n);const t=n%100;return n+((t>=11&&t<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'))};
 const tmChance=p=>{if(p==null)return '—';const v=Number(p)*100;return v>0&&v<0.1?'<0.1%':v>99.9&&v<100?'>99.9%':v.toFixed(1)+'%'};
-const tmDay=iso=>{const d=new Date(iso.length<=10?iso+'T12:00:00Z':iso);return d.toLocaleDateString(uiLocale(),{month:'short',day:'numeric'})};
+// One formatter per language: toLocaleDateString builds a new one on every call,
+// and a team page writes dozens of dates (1227H).
+const TM_DAY_FORMATS=new Map();
+const tmDay=iso=>{const d=new Date(iso.length<=10?iso+'T12:00:00Z':iso);if(isNaN(d))return String(d);const l=uiLocale();
+  if(!TM_DAY_FORMATS.has(l))TM_DAY_FORMATS.set(l,new Intl.DateTimeFormat(l,{month:'short',day:'numeric'}));return TM_DAY_FORMATS.get(l).format(d)};
 const tmTile=(label,value,sub='')=>`<div class="tpStat"><span class="tpStatLbl">${esc(label)}</span><b>${value}</b>${sub?`<small>${sub}</small>`:''}</div>`;
 const tmTeamBtn=name=>teamsRated(name)?`<button type="button" class="teamLink" onclick="openTeamPage(this.dataset.team)" data-team="${esc(name)}">${esc(name)}</button>`:esc(name);
 // An opponent with its logo, as on the Games tab.

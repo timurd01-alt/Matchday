@@ -24,6 +24,12 @@ html{font-size:var(--fs-md);-webkit-text-size-adjust:100%}body{height:100vh;over
    stopped part way down (8 of 48 switches; 0 of 96 clipped). The view stays
    laid out, so returning is still quick; parkViewsInert() makes it inert. */
 .view.viewParked{height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:clip!important;contain:strict}
+/* Nothing animates in a parked page (1227H). One spinning ring left on the
+   hidden Fans page made the browser restyle every other tab 60 times a second
+   until a reload. Every endless animation must be listed here;
+   tests/test_site_speed.py fails if one is missing. The parts are named, never
+   .viewParked *, which would restyle a whole page on each switch. */
+.viewParked .pf-neon::before,.viewParked .pf-holo,.viewParked .loadingBoard span,.viewParked .pill.LIVE .blink{animation-play-state:paused}
 /* Conference standings: off-screen tables are not laid out or painted until
    scrolled near. The placeholder height is the table's own: a header plus one
    row a team (--rows, set in renderGroups in app-3-panels.js). Change it with
