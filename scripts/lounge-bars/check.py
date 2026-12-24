@@ -27,9 +27,17 @@ const src=LAMPS.concat(REC.filter(r=>/street lamp|path light|Pop-a-shot/.test(r.
 out.lightsWithoutLamp=LIGHTS.filter(l=>!l.from&&!src.some(s=>Math.hypot(s[0]-(l.at?l.at[0]:l.x),s[1]-(l.at?l.at[1]:l.y),s[2]-l.z)<.8)).map(l=>l.k+' '+[l.x,l.y,l.z]);
 const lit=REC.filter(r=>r.n==='path light'&&r.b[2]>1.1);out.lampsWithoutLight=lit.filter(r=>!LIGHTS.some(l=>Math.hypot(l.x-(r.b[0]+r.b[3])/2,l.y-(r.b[1]+r.b[4])/2)<.3)).map(r=>r.n+' '+r.b);
 out.furniture=[];BLOCK.forEach((a,i)=>BLOCK.slice(0,i).forEach(b=>{if(Math.min(a[2],b[2])-Math.max(a[0],b[0])>.06&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>.06)out.furniture.push(a+' | '+b)}));
-const roads=[[13.1,-24,18.4,40],[-24,11.1,40,16.6],[-24,-5.2,40,-2]],cross=[[8.4,11.1,10.4,16.6],[13.1,6.4,18.4,8.4]],over=(b,r)=>Math.min(b[3],r[2])-Math.max(b[0],r[0])>.03&&Math.min(b[4],r[3])-Math.max(b[1],r[1])>.03;
-out.inTheRoad=REC.filter(r=>!skip.has(r.n)&&r.n!=='car'&&r.b[2]<.5&&roads.some(q=>over(r.b,q))).map(r=>r.n+' '+r.b.map(v=>v.toFixed(1)));
-out.carOnCrossing=REC.filter(r=>r.n==='car'&&cross.some(q=>over(r.b,q))).map(r=>r.b.map(v=>v.toFixed(1))+'');
+const over=(b,r)=>Math.min(b[3],r[2])-Math.max(b[0],r[0])>.03&&Math.min(b[4],r[3])-Math.max(b[1],r[1])>.03,hit=(p,q)=>over([p[0],p[1],0,p[2],p[3]],q),show=r=>r.n+' '+r.b.map(v=>v.toFixed(1));
+const street=REC.filter(r=>r.n!=='ground'&&r.n!=='car'&&r.b[2]<.5);
+out.inTheRoad=street.filter(r=>ROADS.some(q=>over(r.b,q))).map(show);
+out.buildingOverRoad=REC.filter(r=>/campus|shops/.test(r.n)&&ROADS.some(q=>over(r.b,q))).map(show);
+const cars=REC.filter(r=>r.n==='car');out.carOnCrossing=cars.filter(r=>[...CROSS,...MEET].some(q=>over(r.b,q))).map(show);
+out.carOffTheRoad=cars.filter(r=>!ROADS.some(q=>r.b[0]>q[0]&&r.b[3]<q[2]&&r.b[1]>q[1]&&r.b[4]<q[3])).map(show);
+out.paintWhereStreetsMeet=[...LANES,...STOPS].filter(l=>[...MEET,...CROSS].some(q=>hit(l,q))).map(String);
+out.paintOffTheRoad=[...LANES,...STOPS,...CROSS].filter(l=>!ROADS.some(q=>l[0]>=q[0]&&l[1]>=q[1]&&l[2]<=q[2]&&l[3]<=q[3])).map(String);
+const paved=(x,y)=>x>-1.7&&x<12.9&&y>-1.7&&y<10.9||CORNERS.some(r=>inside(x,y,...r));
+out.crossingToNowhere=CROSS.flatMap(([a,b,c,d,k])=>(k?[[(a+c)/2,b-.35],[(a+c)/2,d+.35]]:[[a-.35,(b+d)/2],[c+.35,(b+d)/2]])).filter(q=>!paved(...q)).map(String);
+out.crossingBlocked=CROSS.flatMap(([a,b,c,d,k])=>k?[[a,b-.7,c,b],[a,d,c,d+.7]]:[[a-.7,b,a,d],[c,b,c+.7,d]]).flatMap(q=>street.filter(r=>over(r.b,q)).map(show));
 const outdoor=/car|street|tree|bench|path light|hedge|fence|trash|statue|bike|mailbox|hydrant|newspaper|bus|snowman|fountain|campus|shops|left-out/,cover={};
 for(let i=0;i<N;i++){const n=NAMES[WHO[i]];if(!n||!outdoor.test(n))continue;const u=(i%W+.5-OX)/UX,v=((i/W|0)+.5-OY)/UY,x=(u+v)/2,y=(v-u)/2;if(x>0&&x<RX&&y>0&&y<RY)cover[n]=(cover[n]||0)+1}
 out.coversTheRoom=Object.entries(cover).map(p=>p.join(' '));
