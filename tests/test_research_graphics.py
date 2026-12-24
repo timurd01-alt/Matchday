@@ -29,15 +29,10 @@ class ResearchGraphics(unittest.TestCase):
         for label in ("This week", "Strength", "Playing style", "Luck", "Just for fun"):
             self.assertIn(f"'{label}']", self.views)
         body = self.views[self.views.index("const topics={"):self.views.index("const label=RS_TOPICS")]
-        for panel in ("rsFeatured", "rsModelMarketWatch", "rsStat", "rsLongshots", "rsHeat", "rsHeatNotes", "rsScatter", "rsScatterNotes",
-                      "rsContender", "rsContenderNotes", "rsSchedules", "rsConferences", "rsQualityWins", "rsPollGap", "rsEfficiency",
-                      "rsEfficiencyNotes", "rsDefence", "rsDefenceNotes", "rsFootballTempo", "rsBasketballTempo", "rsBasketballDefense",
-                      "rsLuckChart", "rsLuck", "rsCloseGames", "rsConsistency"):
-            self.assertIn(f"{panel}()", body)
-        for panel in ("rsGfxChain(D)", "rsGfxCircle(D,6)", "rsGfxScores(D,", "rsGfxWeather(12)", "rsGfxTwins(D,12)"):
+        for call in ("rrWeek(football)", "matchupBlockHTML()", "rrStrength(football)", "rrStyle(football)", "rrLuck()", "rsGraphics('fun')"):
+            self.assertIn(call, body)
+        for panel in ("rsGfxChain(D)", "rsGfxCircle(D)", "rsGfxScores(D,", "rsGfxWeather()", "rsGfxTwins(D)"):
             self.assertIn(panel, self.src)
-        self.assertIn("rsGraphics('fun')", body)
-        self.assertIn("rsGraphics('twins')", body)
 
     def test_final_names_no_prefix_reaches_match_the_page_builder(self):
         import sys

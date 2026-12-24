@@ -4379,7 +4379,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   body .app .teamFind input:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
   body .app .teamFind button{width:44px;border:0;background:var(--signal);display:grid;place-items:center;cursor:pointer}
   body .app .teamFind svg{width:18px;height:18px;fill:none;stroke:#0b0f06;stroke-width:2.4;stroke-linecap:round}
-  body .app .sidebar{grid-area:strip;grid-row:2;align-self:center;justify-self:start;margin-left:var(--topPad);max-width:calc(100vw - 2 * var(--topPad) - var(--findW) - 32px);width:auto;height:auto;flex-direction:row;align-items:center;gap:28px;padding:0;border:0;background:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;z-index:13}
+  body .app .sidebar{grid-area:strip;grid-row:2;align-self:center;justify-self:start;margin-left:calc(var(--topPad) - 6px);max-width:calc(100vw - 2 * var(--topPad) - var(--findW) - 20px);width:auto;height:auto;flex-direction:row;align-items:center;gap:28px;padding:6px;border:0;background:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;z-index:13}
   body .app .sidebar::-webkit-scrollbar{display:none}
   body .app .sidebar .navbtn{display:flex;width:auto;height:auto;min-height:40px;padding:8px 0;gap:0;border:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-radius:0;background:none;color:#c9d2dc;font:var(--fw-bold) var(--fs-3xl)/1 var(--display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
   body .app .sidebar .navbtn .lbl{font:inherit;letter-spacing:inherit;text-transform:inherit;opacity:1;width:auto;max-width:none;overflow:visible;text-overflow:clip}

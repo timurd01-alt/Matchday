@@ -67,7 +67,10 @@ function rsGfxData(){
   return D;
 }
 function rsGfxSelect(kind,label,options,value){
-  return `<select class="rsFilterConf rsGfxPick" data-gfx="${kind}" aria-label="${esc(label)}" onchange="rsGfxSet(this)">${options.map(n=>`<option value="${esc(n)}"${n===value?' selected':''}>${esc(rsShortName(n))}</option>`).join('')}</select>`;
+  return `<select class="rrSel" data-gfx="${kind}" aria-label="${esc(label)}" onchange="rsGfxSet(this)">${options.map(n=>`<option value="${esc(n)}"${n===value?' selected':''}>${esc(rsShortName(n))}</option>`).join('')}</select>`;
+}
+function rrChips(kind,label,options,value){
+  return `<div class="rrChips" role="group" aria-label="${label}">${options.map(([v,text])=>`<button type="button" data-gfx="${kind}" data-value="${esc(v)}" aria-pressed="${v===value}" onclick="rsGfxSet(this)">${text}</button>`).join('')}</div>`;
 }
 function rsGfxPicked(kind,options,fallback){
   const v=RS_GFX_STATE[currentSportKey()]?.[kind];
@@ -80,12 +83,13 @@ function rsGfxChain(D){
   if(!options.length)return '';
   const team=rsGfxPicked('chain',options,linked[linked.length-1]),steps=[];
   for(let t=team;D.next.get(t);t=D.next.get(t))steps.push([t,...D.beat.get(t).get(D.next.get(t))]);
-  const cell=(name,extra='')=>`<span class="rsChainTeam${extra}">${teamMark(name)}<b>${esc(rsShortName(name))}</b></span>`;
-  return `<section class="rsBlock rsSpan12" data-gfx-block="chain">${rsTop('We beat a team that beat a team','current',`${linked.length} of ${D.ranked.length-1} teams reach No. 1`)}`
-    +`<div class="rsGfxBar">${rsGfxSelect('chain','Team to start the chain from',options,team)}</div>`
-    +`<ol class="rsChain">${steps.map(([t,w,l])=>`<li>${cell(t)}<span class="rsChainBeat">beat <b>${w}–${l}</b> <i aria-hidden="true">→</i></span></li>`).join('')}<li>${cell(D.top,' rsChainTop')}</li></ol></section>`;
+  const n=steps.length+1,fill=c=>c-(n-1)%c,
+    // The last tile stretches over whatever its row has left.
+    tile=(name,text,end='')=>`<li class="rrTile${end}" style="--c:${rrColor(name).bg}${end?`;--s5:${n<5?1:fill(5)};--s4:${n<5?1:fill(4)};--s2:${fill(2)}`:''}"><div>${rrMark(name)}${rrName(name)}</div><span>${text}</span></li>`;
+  return `<section class="rrBox rrBig" data-gfx-block="chain"><div class="rrPick"><h3>${rrN(team)} can say they're better than ${rrN(D.top)}</h3>${rsGfxSelect('chain','Team to start the chain from',options,team)}</div>`
+    +`<ol class="rrTiles rrChain" data-n="${Math.min(n,5)}">${steps.map(([t,w,l])=>tile(t,`beat <b class="rrNw">${w}–${l}</b> <i aria-hidden="true">→</i>`)).join('')}${tile(D.top,'Our No. 1',' rrEnd')}</ol></section>`;
 }
-function rsGfxCircle(D,span){
+function rsGfxCircle(D){
   const v=rsTeamFilterValue(),only=v.startsWith('conf:')?v.slice(5):'';
   const loops=D.loops.filter(c=>!only||c.conf===only);
   if(!loops.length)return '';
@@ -107,12 +111,13 @@ function rsGfxCircle(D,span){
     teams+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${dot}" fill="${tc?.bg||'var(--bg2)'}" stroke="${tc?.ring||'var(--line2)'}"/><text class="rsZDiscTxt" x="${f1(x)}" y="${f1(y+fs*.365)}" text-anchor="middle" font-size="${fs}" fill="${tc?.fg||'var(--text)'}">${esc(letters)}</text>`
       +(()=>{const mid=Math.abs(c)<.2,side=mid?'middle':c>0?'start':'end',lx=f1(x+off*c),near=tall&&Math.abs(c)<.6,two=near&&label(rsShortName(t),0,0,side).includes('<tspan'),ly=y+(mid?(tall?22:24):near?(two?27:20):tall?15:18)*Math.sin(a)+5;return `<text class="rsGfxName" x="${lx}" y="${f1(ly)}" text-anchor="${side}">${label(rsShortName(t),lx,ly,side)}</text>`})();
   });
-  return `<section class="rsBlock rsSpan${span}" data-gfx-block="loop">${rsTop('Circle of chaos','current','Each team beat the next')}`
-    +`<div class="rsGfxBar" role="group" aria-label="Conference">${names.map(c=>`<button type="button" class="rsFilterChip" data-gfx="loop" data-value="${esc(c)}" aria-pressed="${c===conf}" onclick="rsGfxSet(this)">${esc(c.replace(/ Conference$/,''))}</button>`).join('')}</div>`
-    +`<div class="rsGfxPlot"><svg viewBox="${tall?'-8 14 416 312':'-6 24 612 446'}" role="img" aria-label="${esc(conf)}: ${n} teams, each beat the next"><defs><marker id="rsLoopTip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="rsLoopTip" d="M0 0L8 4L0 8z"/></marker></defs>${lines}${teams}<text class="rsLoopMid" x="${cx}" y="${cy+2}" text-anchor="middle">${esc(conf.replace(/ Conference$/,''))}</text><text class="rsGfxAxis" x="${cx}" y="${cy+24}" text-anchor="middle">${n} teams, one loop</text></svg></div>`
+  const short=esc(rrConfName(conf));
+  return `<section class="rrBox" data-gfx-block="loop"><h3>All ${n} ${short} teams beat the next one, all the way around</h3>`
+    +(names.length>1?rrChips('loop','Conference',names.map(c=>[c,esc(rrConfName(c))]),conf):'')
+    +`<div class="rsGfxPlot"><svg viewBox="${tall?'-8 14 416 312':'-6 24 612 446'}" role="img" aria-label="${esc(conf)}: ${n} teams, each beat the next"><defs><marker id="rsLoopTip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="rsLoopTip" d="M0 0L8 4L0 8z"/></marker></defs>${lines}${teams}<text class="rsLoopMid" x="${cx}" y="${cy+2}" text-anchor="middle">${short}</text><text class="rsGfxAxis" x="${cx}" y="${cy+24}" text-anchor="middle">${n} teams, one loop</text></svg></div>`
     +`<ol class="srOnly">${list.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></section>`;
 }
-function rsGfxScores(D,span){
+function rsGfxScores(D,full){
   const on=rsTeamFilterOn(),games=on?D.games.filter(g=>(g.win&&rsTeamOK(g.win))||(g.lose&&rsTeamOK(g.lose))):D.games;
   if(!games.length)return '';
   const seen=new Map();
@@ -123,7 +128,7 @@ function rsGfxScores(D,span){
   const hoops=D.sport==='ncaam',q=(vals,p)=>vals.slice().sort((a,b)=>a-b)[Math.min(vals.length-1,Math.floor(vals.length*p))];
   const x0=hoops?Math.floor(q(games.map(g=>g.ws),.005)/10)*10:0,x1=Math.ceil((q(games.map(g=>g.ws),.99)+1)/10)*10;
   const y0=hoops?Math.floor(q(games.map(g=>g.ls),.005)/10)*10:0,y1=Math.ceil((q(games.map(g=>g.ls),.995)+1)/10)*10;
-  const W=span===12&&!RS_TALL.matches?1140:560,H=446,L=40,B=40,T=22,sx=(W-L-4)/(x1-x0),sy=(H-B-T)/(y1-y0),X=v=>L+(v-x0)*sx,Y=v=>H-B-(v-y0+1)*sy;
+  const W=full&&!RS_TALL.matches?1140:560,H=446,L=40,B=40,T=22,sx=(W-L-4)/(x1-x0),sy=(H-B-T)/(y1-y0),X=v=>L+(v-x0)*sx,Y=v=>H-B-(v-y0+1)*sy;
   let g='';
   for(let v=x0;v<x1;v+=10)g+=`<text class="rsGfxAxis" x="${(X(v)+sx/2).toFixed(1)}" y="${H-B+16}" text-anchor="middle">${v}</text>`;
   for(let v=y0;v<y1;v+=10)g+=`<text class="rsGfxAxis" x="${L-7}" y="${(Y(v)+sy/2+4).toFixed(1)}" text-anchor="end">${v}</text>`;
@@ -134,9 +139,11 @@ function rsGfxScores(D,span){
     g+=`<rect class="rsScoreCell" x="${X(c.ws).toFixed(1)}" y="${Y(c.ls).toFixed(1)}" width="${(sx-.8).toFixed(1)}" height="${(sy-.8).toFixed(1)}" rx="1" opacity="${(.32+.68*(most.n>1?(c.n-1)/(most.n-1):1)).toFixed(2)}" data-gfx-tip="${esc(tip)}"/>`;
   }
   g+=`<text class="rsGfxAxis" x="${(L+W)/2}" y="${H-4}" text-anchor="middle">Winner's points${out?` · ${out} game${out===1?'':'s'} off the grid`:''}</text><text class="rsGfxAxis" x="${L}" y="12">Loser's points</text>`;
-  return `<section class="rsBlock rsSpan${span}" data-gfx-block="scores">${rsTop('Every final score','current',`${games.length.toLocaleString('en-US')} games`)}`
-    +`<dl class="rsSummary"><div><dt>Different scores</dt><dd>${cells.length.toLocaleString('en-US')}</dd></div><div><dt>Happened once</dt><dd>${once.toLocaleString('en-US')}</dd></div><div><dt>Most common</dt><dd>${most.ws}–${most.ls}${most.n>1?` (${most.n})`:''}</dd></div></dl>`
-    +`<div class="rsGfxPlot"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grid of ${cells.length} final scores. Most common: ${most.ws} to ${most.ls}, ${most.n} times.">${g}</svg></div></section>`;
+  const tied=cells.filter(c=>c.n===most.n).sort((a,b)=>b.ws-a.ws).map(c=>`${c.ws}–${c.ls}`);
+  const title=most.n<2?'No two games have ended the same':tied.length===1?`${tied[0]} is the most common score`:tied.length<4?`${rrAnd(tied)} are the most common scores`:`${tied.length} scores are tied for most common`;
+  return `<section class="rrBox" data-gfx-block="scores"><h3>${title}</h3><p class="rrCap">Every final this season${most.n>1?'. Brighter means it happened more':''}</p>`
+    +`<div class="rsGfxPlot"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grid of ${cells.length} final scores. ${esc(title)}.">${g}</svg></div>`
+    +`<div class="rrQs"><div class="rrQ"><b>${most.n>1?most.n:games.length}</b>${most.n>1?'games ended '+(tied.length>1?'each way':'that way'):games.length===1?'game played':'games played'}</div><div class="rrQ"><b>${once.toLocaleString('en-US')}</b>${once===1?'score':'scores'} happened only once</div></div></section>`;
 }
 function rsGfxWeatherLoad(){
   if(RS_GFX_WEATHER!==undefined)return;
@@ -146,21 +153,22 @@ function rsGfxWeatherLoad(){
     if(currentSportKey()==='ncaaf')rsGfxRedraw();
   });
 }
-function rsGfxWeather(span){
+// [the games, points by wind], each its own panel.
+function rsGfxWeather(){
   rsGfxWeatherLoad();
   const d=RS_GFX_WEATHER;
-  if(d===false)return '';
-  if(!d)return rsWaiting('Weather games','current',span,'Loading the weather.');
-  const tabs=[['coldest','Coldest',g=>`${Math.round(g.temp)}°F`],['windiest','Windiest',g=>`${Math.round(g.wind)} mph`],['wettest','Wettest',g=>`${g.wet.toFixed(2)} in${g.snow?' snow':''}`]].filter(t=>d[t[0]]?.length);
+  if(!d)return d===false?['','']:['',rrBox('Weather games','','<p class="rrNone">Loading the weather.</p>')];
+  const tabs=[['coldest','Coldest',g=>`${Math.round(g.temp)}°`,g=>`The coldest game was ${Math.round(g.temp)}°F`],['windiest','Windiest',g=>`${Math.round(g.wind)} mph`,g=>`The windiest game was ${Math.round(g.wind)} mph`],
+    ['wettest','Wettest',g=>`${g.wet.toFixed(2)} in${g.snow?' snow':''}`,g=>`The wettest game had ${g.wet.toFixed(2)} inches of ${g.snow?'rain and snow':'rain'}`]].filter(t=>d[t[0]]?.length);
   const tab=tabs.find(t=>t[0]===RS_GFX_STATE.ncaaf.weather)||tabs[0];
   const day=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
-  const bands=d.bands.filter(b=>b.points!=null),max=Math.max(...bands.map(b=>b.points));
-  const side=(g,home)=>{const won=home?g.hs>g.as:g.as>g.hs;return `<span class="${won?'rsWxWon':''}">${esc(home?g.home:g.away)} ${home?g.hs:g.as}</span>`};
-  return `<section class="rsBlock rsSpan${span}" data-gfx-block="weather">${rsTop('Weather games','current',`${d.season} season`)}`
-    +`<div class="rsGfxBar" role="group" aria-label="Weather">${tabs.map(t=>`<button type="button" class="rsFilterChip" data-gfx="weather" data-value="${t[0]}" aria-pressed="${t===tab}" onclick="rsGfxSet(this)">${t[1]}</button>`).join('')}</div>`
-    +`<div class="rsWxCols"><ol class="rsWx">${d[tab[0]].map(g=>`<li><b class="rsNum">${tab[2](g)}</b><span class="rsWxGame">${side(g,false)}<i>at</i>${side(g,true)}</span><span class="rsNum rsMuted">${day(g.date)}</span></li>`).join('')}</ol>`
-    +`<div class="rsWxWind"><h4 class="rsWxHead">Points per game by wind, since ${d.since}</h4>`
-    +`<ul class="rsWxBands">${bands.map(b=>`<li><span>${esc(b.label)} mph</span><i class="rsBar" aria-hidden="true"><b style="width:${(b.points/max*100).toFixed(1)}%"></b></i><b class="rsNum">${b.points.toFixed(1)}</b><span class="rsNum rsMuted">${b.games.toLocaleString('en-US')} games</span></li>`).join('')}</ul></div></div></section>`;
+  const side=(g,home)=>{const won=home?g.hs>g.as:g.as>g.hs,t=`${esc(home?g.home:g.away)} ${home?g.hs:g.as}`;return won?`<b>${t}</b>`:t};
+  const list=tab?`<section class="rrBox" data-gfx-block="weather"><h3>${tab[3](d[tab[0]][0])} at ${esc(d[tab[0]][0].home)}</h3>${rrChips('weather','Weather',tabs.map(t=>[t[0],t[1]]),tab[0])}`
+    +`<ol class="rrL">${d[tab[0]].slice(0,6).map(g=>`<li class="rrWx"><em>${tab[2](g)}</em><span>${side(g,false)} at ${side(g,true)}</span><small>${day(g.date)}</small></li>`).join('')}</ol></section>`:'';
+  const B=d.bands.filter(b=>b.points!=null);if(B.length<2)return [list,''];
+  const max=Math.max(...B.map(b=>b.points)),less=Math.round(B[0].points-B[B.length-1].points);
+  return [list,rrBox(less>=1?`Windy games have ${less} fewer point${less===1?'':'s'} than calm ones`:'Wind hardly changes how many points are scored',`Average points a game since ${d.since}`,
+    `<ol class="rrL">${B.map(b=>`<li class="rrRc"><span><b>${esc(b.label)} mph</b><small>${b.games.toLocaleString('en-US')} games</small></span><em>${b.points.toFixed(1)}</em>${rrFill(100*b.points/max)}</li>`).join('')}</ol>`)];
 }
 function rsGfxStyleTeams(sport){
   const P=sport==='ncaam'?(typeof MATCHDAY_TRDLAB_NCAAM_PROFILES!=='undefined'?MATCHDAY_TRDLAB_NCAAM_PROFILES:null):(typeof MATCHDAY_TRDLAB_TEAM_PROFILES!=='undefined'?MATCHDAY_TRDLAB_TEAM_PROFILES:null);
@@ -174,30 +182,29 @@ function rsGfxStyleTeams(sport){
   rows.forEach(t=>{t.z=t.v.map((x,i)=>(x-mean[i])/sd[i]);t.p=t.v.map((x,i)=>sorted[i].filter(y=>y<x).length/(rows.length-1))});
   return rows;
 }
-function rsGfxTwins(D,span){
+// A team and its two closest matches, each trait on its own line.
+function rsGfxTwins(D){
   const rows=rsGfxStyleTeams(D.sport),F=RS_GFX_STYLE[D.sport];
   const options=rsGfxTeams(rows.map(t=>t.name));if(!options.length)return '';
   const name=rsGfxPicked('twins',options,D.top),me=rows.find(t=>t.name===name);
   const gap=t=>Math.hypot(...t.z.map((x,i)=>x-me.z[i]));
-  const show=[me,...rows.filter(t=>t!==me).sort((a,b)=>gap(a)-gap(b)).slice(0,3)];
-  const shape=t=>{
-    const at=(r,i)=>{const a=i/F.length*2*Math.PI-Math.PI/2;return [100+r*Math.cos(a),100+r*Math.sin(a)]},pts=t.p.map((p,i)=>at(16+p*68,i));
-    return `<svg viewBox="2 2 196 196" role="img" aria-label="${esc(rsShortName(t.name))}: ${F.map((f,i)=>`${f[0]} above ${Math.round(t.p[i]*100)}% of teams`).join(', ')}">${[16,50,84].map(r=>`<circle class="rsTwinRing" cx="100" cy="100" r="${r}"/>`).join('')}`
-      +`<path class="rsTwinShape" d="M${pts.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}Z"/>${pts.map((p,i)=>`<circle class="rsTwinDot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4"/><circle class="rsTwinHit" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="14" data-gfx-tip="${esc(`${F[i][0]}: above ${Math.round(t.p[i]*100)}% of teams`)}"/><text class="rsTwinNum" x="${at(92,i)[0].toFixed(1)}" y="${(at(92,i)[1]+3.5).toFixed(1)}" text-anchor="middle">${i+1}</text>`).join('')}</svg>`;
+  const show=[me,...rows.filter(t=>t!==me).sort((a,b)=>gap(a)-gap(b)).slice(0,2)],ends={Pace:['Slower','Faster'],Shooting:['Worse','Better']};
+  // Badges that would overlap are moved apart, never off the line.
+  const track=i=>{
+    const P=show.map(t=>({t,x:3+94*t.p[i]})),min=RR_PHONE.matches?14:RR_MID.matches?7:4.8;
+    for(let n=0;n<60;n++)P.forEach((a,k)=>P.slice(k+1).forEach(b=>{const d=b.x-a.x,s=d<0?-1:1;if(Math.abs(d)<min){const m=(min-Math.abs(d))/2;a.x-=s*m;b.x+=s*m}}));
+    const lo=Math.min(...P.map(a=>a.x)),hi=Math.max(...P.map(a=>a.x)),by=lo<3?3-lo:hi>97?97-hi:0;
+    return P.map(a=>`<span style="left:${(a.x+by).toFixed(1)}%" data-gfx-tip="${esc(`${rsShortName(a.t.name)}: above ${Math.round(a.t.p[i]*100)}% of teams`)}">${rrMark(a.t.name)}</span>`).join('');
   };
-  return `<section class="rsBlock rsSpan${span}" data-gfx-block="twins">${rsTop('Style twins','current','Teams that play most alike')}`
-    +`<div class="rsGfxBar">${rsGfxSelect('twins','Team to find style twins for',options,name)}</div>`
-    +`<ol class="rsTwinKey">${F.map((f,i)=>`<li><b>${i+1}</b>${f[0]}</li>`).join('')}</ol>`
-    +`<div class="rsTwins">${show.map((t,i)=>`<figure${i?'':' class="rsTwinMe"'}>${shape(t)}<figcaption>${teamMark(t.name)}<span><b>${esc(rsShortName(t.name))}</b><small>${i?`Twin ${i} · `:''}PR #${t.rank}</small></span></figcaption></figure>`).join('')}</div></section>`;
+  return `<section class="rrBox rrBig" data-gfx-block="twins"><div class="rrPick"><h3>${rrN(name)} plays most like ${rrAnd(show.slice(1).map(t=>rrN(t.name)))}</h3>${rsGfxSelect('twins','Team to find style twins for',options,name)}</div>`
+    +`<ol class="rrTw">${F.map((f,i)=>{const [a,b]=ends[f[0]]||['Fewer','More'];return `<li><b>${f[0]}</b><small>${a}</small><div role="img" aria-label="${esc(show.map(t=>`${rsShortName(t.name)} above ${Math.round(t.p[i]*100)}%`).join(', '))} of teams">${track(i)}</div><small>${b}</small></li>`}).join('')}</ol></section>`;
 }
 // part: 'fun' (chain, loop, scores, weather) or 'twins'.
 function rsGraphics(part){
   const D=rsGfxData();if(!D)return '';
-  const row=(...c)=>{const x=c.filter(Boolean);return x.length?`<div class="rsRow">${x.join('')}</div>`:''};
   // The score grid takes the whole row when no conference has a loop to sit beside it.
-  const loop=part==='fun'?rsGfxCircle(D,6):'';
-  const body=part==='twins'?row(rsGfxTwins(D,12))
-    :row(rsGfxChain(D))+row(loop,rsGfxScores(D,loop?6:12))+(D.sport==='ncaaf'?row(rsGfxWeather(12)):'');
+  const loop=part==='fun'?rsGfxCircle(D):'',[games,wind]=part==='fun'&&D.sport==='ncaaf'?rsGfxWeather():['',''];
+  const body=part==='twins'?rrRow([12,rsGfxTwins(D)]):rrRow([12,rsGfxChain(D)])+rrRow([6,loop],[6,rsGfxScores(D,!loop)])+rrRow([7,games],[5,wind]);
   return body?`<div class="rsGfx" data-part="${part}">${body}</div>`:'';
 }
 function rsGfxRedraw(){

@@ -1287,23 +1287,15 @@ function rsMethodology(football){
   const col1=''
     +`<p><b>Power rating.</b> Points better than an average team against an average opponent, adjusted for who each team played. It starts from last season and updates with every ${yr} game, so early on it still leans on last year.</p>`
     +`<p><b>Strength of schedule.</b> The average rating of the opponents a team has faced.</p>`
-    +`<p><b>Chart lines.</b> Each chart has two dashed lines at the median of each measure, so half the teams sit on each side of each line. The four groups beside a chart are the four corners those lines make.</p>`;
+    +`<p><b>Groups.</b> The four groups beside a chart compare each team with the middle team on both measures.</p>`
+    +`<p><b>Luck.</b> Wins above or below what a team's points scored and allowed would normally give.</p>`
+    +(RS_TOPIC==='compare'?`<p><b>Compare.</b> The rating gap becomes a projected margin, ${football?'at 0.85 points per rating point, and home field adds about 3 points. Real margins land about 17 points':'and home court adds 3.2 points. Real margins land about 11 points'} either side of it. It uses the rating only, so injuries, rest and travel are not in it, and a forecast on the Games tab can differ. <a class="tpPageLink" href="/${football?'college-football':'college-basketball'}/data/">Every rating as CSV <span aria-hidden="true">→</span></a></p>`:'');
   const col2=''
     +(football?`<p><b>Success rate.</b> The share of plays that gain enough to stay on schedule for a first down. <b>Net points per success</b> is how much a successful play is worth on average.</p>`
-      +`<p><b>EPA allowed.</b> Expected points a defense gives up per play; below zero means it wins the average snap. <b>Stop rate</b> is the share of plays it stops short of success.</p>`
+      +`<p><b>Stopped plays.</b> The share of plays a defense keeps short of success. Offense and defense numbers are adjusted for the opponents faced.</p>`
       :`<p><b>Contender zone.</b> Road form is a team's away-game results per 100 possessions, adjusted for each opponent's rating. The zone is the top 5% in both road form and rating. Over the 2022–26 tournaments it held every champion on Selection Sunday, but a zone drawn from the rating alone did almost as well, so it describes teams rather than predicts.</p>`
       +`<p><b>Heat index.</b> A team's last five games, each adjusted for the opponent, minus its own rating, in points per 100 possessions. Tested on 2022–26, about 8% of a team's heat carried into its next two weeks beyond the rating, so it shows who is playing above or below their level rather than predicting.</p>`);
   return `<details class="scMethod"><summary>Methodology <span aria-hidden="true">ⓘ</span></summary><div class="scMethodGrid"><div class="scMethodCol">${col1}</div><div class="scMethodCol">${col2}</div></div></details>`;
-}
-// The football week ("Week 4") from the next game on the schedule. The
-// engine's own week is a calendar week ("2026-W39"), which reads as week 39.
-// Basketball has no numbered weeks, so it shows nothing rather than a guess.
-function rsSeasonWeek(){
-  const next=(DATA.matches||[]).filter(m=>typeof isVisibleUpcoming==='function'?isVisibleUpcoming(m):m.status==='UPCOMING')
-    .sort((a,b)=>String(a.kickoff||'').localeCompare(String(b.kickoff||'')))
-    .find(m=>/\bWeek\s*\d+/i.test(String(m.stage||'')));
-  const w=next&&String(next.stage).match(/\bWeek\s*(\d+)/i);
-  return w?`Week ${w[1]}`:'';
 }
 function rsChip(kind){
   const yr=String(collegeRankingTable()?.season||new Date().getFullYear());
@@ -1323,47 +1315,28 @@ function rsTop(title,kind,aside,phoneTitle,share){
   const t=phoneTitle?`<span class="rsDeskTitle">${rsTitleCase(title)}</span><span class="rsPhoneTitle">${rsTitleCase(phoneTitle)}</span>`:rsTitleCase(title);
   return `<div class="rsTop"><h3 class="rsTitle">${t}</h3><span class="rsTopAside">${aside?`<span class="rsAside">${aside}</span>`:''}${share&&typeof rsShareBtn==='function'?rsShareBtn(share):''}</span></div>`;
 }
-function rsTeamRow(name){
-  const t=(collegeRankingTable()?.rankings||[]).find(r=>bbNameMatches(r.name,name));
-  if(!t)return '';
-  const standing=currentSportKey()==='ncaam'?(DATA.standings||[]).filter(g=>!isPollTable(g)).flatMap(g=>g.teams||[]).find(r=>teamKey(r.name)===teamKey(name)):null;
-  if(currentSportKey()==='ncaam')return [`PR #${t.rank}`,standing?.record].filter(Boolean).join(' · ');
-  return `PR #${t.rank} · ${esc(standing?.record||t.record||`${t.wins}-${t.losses}`)}`;
-}
 // Under a Research filter the featured game is the next game of a filtered
 // team (the biggest Matchday-market gap first), never a game outside it.
+// How little a game with no market number is worth showing: two well-rated teams
+// and an open result come first, a team outside the ratings last.
+function rsGameDull(p){
+  const a=rsTeamRowFor(p.home),b=rsTeamRowFor(p.away);
+  return a&&b?Number(a.rank)+Number(b.rank)+4*Math.max(0,Math.abs(Number(p.model_pct)-50)-20):1e4;
+}
 function rsFeaturedFiltered(){
   const picks=typeof MATCHDAY_TRDLAB_PICKS!=='undefined'&&typeof bbSportRows==='function'?bbSportRows(MATCHDAY_TRDLAB_PICKS):[];
   const now=Date.now(),week=now+7*86400000;
   const cand=picks.filter(p=>{const t=Date.parse(p.kickoff);return t>now&&t<week&&p.model_pct!=null&&(rsTeamOK(p.home)||rsTeamOK(p.away))});
   if(!cand.length)return null;
   const gap=p=>p.edge_points==null?-1:Math.abs(Number(p.edge_points));
-  cand.sort((a,b)=>gap(b)-gap(a)||Date.parse(a.kickoff)-Date.parse(b.kickoff));
+  cand.sort((a,b)=>gap(b)-gap(a)||rsGameDull(a)-rsGameDull(b)||Date.parse(a.kickoff)-Date.parse(b.kickoff));
   const p=cand[0];
   const m=(DATA?.matches||[]).find(x=>typeof bbNameMatches==='function'&&bbNameMatches(x.home?.name,p.home)&&bbNameMatches(x.away?.name,p.away))||{home:{name:p.home},away:{name:p.away},kickoff:p.kickoff};
   return {m,p};
 }
-function rsFeatured(){
-  const fp=rsTeamFilterOn()?rsFeaturedFiltered():(typeof featuredPick==='function'?featuredPick(currentSportKey()==='ncaam'):null);
-  if(!fp)return '';
-  const {m,p}=fp;
-  const model=Number(p.model_pct),market=p.market_pct==null?NaN:Number(p.market_pct),gap=!Number.isFinite(market)||p.edge_points==null?NaN:Number(p.edge_points);
-  const home=m.home?.name||m.home||p.home||'',away=m.away?.name||m.away||p.away||'';
-  const team=rsShortName(p.pick_name);
-  const read=Number.isFinite(gap)&&Math.abs(gap)>=0.5
-    ?`Matchday is ${Math.abs(gap).toFixed(1)} points ${gap<0?'lower':'higher'} on ${esc(team)} than the market.`
-    :`Matchday and the market give ${esc(team)} almost the same chance.`;
-  const kick=p.kickoff||m.kickoff;
-  const hoops=currentSportKey()==='ncaam';
-  const when=kick?kickIn(kick)+watchTag(m.id?m:p):'';
-  const side=(name,label)=>`<div class="rsFeatSide">${typeof teamMark==='function'?teamMark(name):''}<div><span class="rsKicker">${label}</span><b>${esc(rsShortName(name))}</b><span>${rsTeamRow(name)}</span></div></div>`;
-  const open=!hoops&&m.id?`<button type="button" class="rsMoreBtn" onclick="openMatchModal('${esc(String(m.id))}')">Open matchup <span aria-hidden="true">→</span></button>`:'';
-  return `<section class="rsBlock rsFeatured rsSpan12">${rsTop('Featured read','live',when)}`
-    +`<div class="rsSplit"><div class="rsSplitMain"><div class="rsFeatTeams">${side(away,'Away')}<span class="rsAt">${hoops&&m.neutral===true?'vs':'at'}</span>${side(home,'Home')}</div>`
-    +`</div><div class="rsSplitSide"><div class="rsCompare"><div><span class="rsKicker">Matchday</span><b>${communityModelPctLabel(model)}</b><span>${esc(team)} win</span></div>`
-    +(Number.isFinite(market)?`<div><span class="rsKicker">Market</span><b>${market.toFixed(1)}%</b><span>no-vig price</span></div>`:hoops?'<div><span class="rsKicker">Market</span><b>—</b><span>No price available</span></div>':'')
-    +(Number.isFinite(gap)?`<div><span class="rsKicker">Difference</span><b class="${gap>0?'rsGapUp':gap<0?'rsGapDown':''}">${gap>0?'+':gap<0?'−':''}${Math.abs(gap).toFixed(1)}</b><span>points</span></div>`:hoops?'<div><span class="rsKicker">Difference</span><b>—</b><span>points</span></div>':'')+`</div>`
-    +`<div class="rsFoot">${open}</div></div></div></section>`;
+// The featured game, or the week's widest gap with the market when there is none.
+function rsFeaturedPair(){
+  return (rsTeamFilterOn()?null:featuredPick(currentSportKey()==='ncaam'))||rsFeaturedFiltered();
 }
 /* Model–market watch: the week's largest disagreements with the price.
    Framed as research on purpose -- these are calls to watch and grade, and
@@ -1396,10 +1369,10 @@ function rsMixP4(list,isP4,n=Infinity){
   }
   return out;
 }
-function rsModelMarketWatch(){
+function rsWatchCalls(){
   const u=(typeof MATCHDAY_TRDLAB_UPSET!=='undefined')?MATCHDAY_TRDLAB_UPSET:null;
   // The featured read already covers its game, so that game never repeats here.
-  const fp=typeof featuredPick==='function'?featuredPick(currentSportKey()==='ncaam'):null;
+  const fp=rsFeaturedPair();
   const featured=fp?[fp.m?.home?.name||fp.p?.home,fp.m?.away?.name||fp.p?.away].filter(Boolean):[];
   const isFeatured=c=>featured.length===2&&featured.every(n=>bbNameMatches(n,c.home)||bbNameMatches(n,c.away));
   const calls=(u&&u.available?bbSportRows((u.picks&&u.picks.length)?u.picks:[u.pick].filter(Boolean)):[]).filter(c=>!isFeatured(c)&&Date.parse(c.kickoff)>Date.now()&&(rsTeamOK(c.home)||rsTeamOK(c.away)));
@@ -1430,7 +1403,7 @@ function rsModelMarketWatch(){
   if(currentSportKey()==='ncaam'&&(calls.length<WATCH||!mixed())){
     const upcoming=bbSportRows(MATCHDAY_TRDLAB_PICKS).filter(p=>Date.parse(p.kickoff)>Date.now()&&p.model_pct!=null&&!isFeatured(p)&&(rsTeamOK(p.home)||rsTeamOK(p.away)));
     const key=p=>[teamKey(p.home),teamKey(p.away)].sort().join('|')+'|'+String(p.kickoff).slice(0,10);
-    const seen=new Set(calls.map(key));
+    const seen=new Set(calls.map(key)),soon=p=>Date.parse(p.kickoff)<Date.now()+7*86400000;
     const candidates=upcoming.map(p=>{
       const priced=p.market_pct>0&&p.market_pct<100;
       const flip=priced&&p.model_pct<p.market_pct;
@@ -1438,44 +1411,24 @@ function rsModelMarketWatch(){
       return {...p,selection:flip?other:p.pick_name,model_pct:flip?100-p.model_pct:p.model_pct,
         market_pct:priced?(flip?100-p.market_pct:p.market_pct):null,
         disagreement_points:priced?Math.abs(p.model_pct-p.market_pct):null};
-    }).sort((a,b)=>Number(b.market_pct!=null)-Number(a.market_pct!=null)
-      ||b.disagreement_points-a.disagreement_points||Date.parse(a.kickoff)-Date.parse(b.kickoff));
+    }).sort((a,b)=>Number(b.market_pct!=null)-Number(a.market_pct!=null)||Number(soon(b))-Number(soon(a))
+      ||b.disagreement_points-a.disagreement_points||rsGameDull(a)-rsGameDull(b)||Date.parse(a.kickoff)-Date.parse(b.kickoff));
     for(const p of candidates){
       if(!seen.has(key(p))){calls.push(p);seen.add(key(p));}
     }
   }
   // Engine calls lead each side; Power Four and other games alternate.
   calls.splice(0,calls.length,...rsMixP4(calls,gameP4,WATCH));
-  if(!calls.length&&currentSportKey()!=='ncaam')return '';
-  const rows=calls.map(p=>{
-    const model=Number(p.model_pct),market=p.market_pct==null?NaN:Number(p.market_pct),gap=p.disagreement_points==null?NaN:Number(p.disagreement_points);
-    // By name, not spelling: an exact compare once took Kansas State as its own
-    // opponent and printed "Kansas St vs Kansas State" for Seton Hall's game.
-    const sel=String(p.selection||'').toLowerCase(),same=n=>sel===String(n||'').toLowerCase();
-    const away=same(p.away)||(!same(p.home)&&bbNameMatches(p.selection,p.away));
-    const status=p.market_pct==null?'Awaiting price':typeof upsetStatusText==='function'?upsetStatusText(p,away):'';
-    // Both teams: the underdog the model likes first, then its opponent.
-    const opp=away?p.home:p.away,mark=n=>typeof teamMark==='function'?teamMark(n):'';
-    return `<li class="rsGapRow"><div class="rsGapGame"><div class="rsWatchTeams"><b class="rsLogoName">${mark(p.selection)}<span class="rsWN">${esc(rsShortName(p.selection))}</span></b>`
-      +`<i>${away?'at':'vs'}</i><b class="rsLogoName rsWatchOpp">${mark(opp)}<span class="rsWN">${esc(rsShortName(opp))}</span></b>`
-      // Timing on the same line, so each row is one line and its numbers sit level with the teams.
-      +`${status?`<span class="rsWatchWhen">${esc(status)}</span>`:''}</div>`
-      // Phones: two bars comparing the model's chance with the market's, so
-      // the disagreement reads at a glance without a three-column table.
-      +`<div class="rsWatchBars" aria-hidden="true"><span>Matchday</span><i><b style="width:${Number.isFinite(model)?Math.max(2,Math.min(100,model)):0}%"></b></i><em>${communityModelPctLabel(model)}</em>`
-      +`<span>Market</span><i><b class="mkt" style="width:${Number.isFinite(market)?Math.max(2,Math.min(100,market)):0}%"></b></i><em>${Number.isFinite(market)?market.toFixed(1)+'%':'—'}</em></div></div>`
-      +`<span class="rsNum"><b>${communityModelPctLabel(model)}</b></span>`
-      +`<span class="rsNum"><b>${Number.isFinite(market)?market.toFixed(1)+'%':'—'}</b></span>`
-      // The gap is what puts a game on this list, so it carries the highlight.
-      +`<span class="rsNum"><b class="rsSignal">${Number.isFinite(gap)?'+'+gap.toFixed(1):'—'}</b></span></li>`;
-  }).join('');
+  return calls;
+}
+// [label, record] for the graded picks that agreed and disagreed with the market.
+function rsWatchRecord(){
   // How disagreement has actually graded, so the live list is read against
   // the record rather than as a tip sheet.
   const sc=typeof trdlabScorecard==='function'?trdlabScorecard():null;
   // Disagreeing with the market's pick is the same as backing its underdog in a
   // two-team game, so one row covers both; the whole record closes the list.
   const vm=sc?.versus_market||{};
-  const bar=(l,b)=>`<div class="rsSplitBar"><div><span class="rsKicker">${l}</span><b>${esc(b.wins)}–${esc(b.losses)}</b></div><i><b style="width:${Math.max(0,Math.min(100,Number(b.hit_rate_pct)))}%"></b></i><em>${Math.round(Number(b.hit_rate_pct))}%</em></div>`;
   // Picks the market never had a number for sit in neither split; their own
   // row closes the gap so the three rows above add up to All picks.
   const rest=(()=>{const all=sc?.record,a=vm.agreed_with_market,d=vm.disagreed_with_market;if(!all||!a||!d)return null;
@@ -1490,16 +1443,11 @@ function rsModelMarketWatch(){
     const mk=r=>r.market_probability_pct==null?NaN:Number(r.market_probability_pct);
     filtered=[['Agreed with market',tally(r=>mk(r)>=50)],['Disagreed with market',tally(r=>mk(r)<50)],['No market to compare',tally(r=>!Number.isFinite(mk(r)))],['All picks',tally(()=>true)]];
   }
-  const hist=(filtered||[['Agreed with market',vm.agreed_with_market],['Disagreed with market',vm.disagreed_with_market],['No market to compare',rest],['All picks',sc?.record]])
-    .filter(([,b])=>b&&b.picks).map(([l,b])=>bar(l,b)).join('');
-  return `<section class="rsBlock rsSpan12">${rsTop('<span title="To watch and grade, not recommended bets.">Model–market watch</span>','live',esc(rsSeasonWeek()))}`
-    +`<div class="rsSplit"${hist?'':' style="grid-template-columns:1fr"'}><div class="rsSplitMain">`
-    // One header row instead of a gray label under every number.
-    +`<ul class="rsList rsWatchList"><li class="rsGapRow rsWatchHead"><span></span><span>Matchday</span><span>Market</span><span>Gap</span></li>${rows}</ul>${rows?'':'<p class="rsWaitingNote">No upcoming underdogs with a qualifying market price this week.</p>'}</div>`
-    +`<div class="rsSplitSide">${hist?`<div class="rsHistBars"><div class="rsHistHead"><span>How disagreement has graded</span></div>${hist}</div>`:''}`
-    +`</div></div></section>`;
+  return (filtered||[['Agreed with market',vm.agreed_with_market],['Disagreed with market',vm.disagreed_with_market],['No market to compare',rest],['All picks',sc?.record]])
+    .filter(([,b])=>b&&b.picks);
 }
-function rsLongshots(){
+// Every win by a team the market gave less than an even chance, longest odds first.
+function rsUpsetsData(){
   const board=(typeof MATCHDAY_TRDLAB_UPSETS!=='undefined'&&MATCHDAY_TRDLAB_UPSETS)||{};
   let shots=String(DATA.comp_key||'').toUpperCase()==='NCAAF'?(board.upsets||[]).slice().sort((a,b)=>a.winner_pregame_pct-b.winner_pregame_pct):(trdlabScorecard()?.recent||[]).flatMap(r=>{
     if(!['win','loss'].includes(r.result)||r.market_probability_pct==null)return [];
@@ -1511,18 +1459,7 @@ function rsLongshots(){
     const homeWon=scores[0]>scores[1];
     return [{winner:homeWon?home:away,loser:homeWon?away:home,winner_score:Math.max(...scores),loser_score:Math.min(...scores),winner_pregame_pct:chance,played_on:r.starts_at}];
   }).sort((a,b)=>a.winner_pregame_pct-b.winner_pregame_pct);
-  // Biggest upsets first on each side, alternating Power Four and other games.
-  shots=shots.filter(x=>rsTeamOK(x.winner)||rsTeamOK(x.loser));
-  shots=rsMixP4(shots,x=>rsHasP4(x.winner,x.loser));
-  if(!shots.length)return '';
-  const card=(x,i)=>`<li class="rsShot${i>=8?' rsExtra':''}"><b class="rsShotPct">${Number.isFinite(Number(x.winner_pregame_pct))?Math.round(Number(x.winner_pregame_pct))+'%':'—'}</b>`
-    +`<span class="rsShotTeam rsLogoName">${(typeof teamMark==='function'?teamMark(x.winner):'')}${esc(rsShortName(x.winner))}</span>`
-    +`<span class="rsShotSub">beat ${esc(rsShortName(x.loser))} ${Number(x.winner_score)}–${Number(x.loser_score)}</span>`
-    +`<span class="rsShotDate">${esc(String(x.played_on||'').slice(5,10).replace('-','/'))}</span></li>`;
-  return `<section class="rsBlock rsExpandable rsSpan8">${rsTop('Longshots that won','current')}`
-    +`<ul class="rsShots">${shots.map(card).join('')}</ul>`
-    +`<div class="rsFoot">`
-    +((shots.length>8||currentSportKey()==='ncaam')?rsMoreBtn(shots.length,'View all','Longshots that won'):'')+`</div></section>`;
+  return shots.filter(x=>rsTeamOK(x.winner)||rsTeamOK(x.loser));
 }
 /* One team filter for the whole Research page (1216P). It filters the data
    each panel and chart is built from, so the share images follow it too.
@@ -1620,75 +1557,6 @@ function rsMoversData(){
   return {riser,climbers:byMove.filter(r=>Number(r.movement_since_preseason)>0&&r.preseason_rank!=null).slice(0,3),path,played,field,period,hasPrevious,
     up:n=>rsMixP4(upAll,p4,n),down:n=>rsMixP4(downAll,p4,n)};
 }
-/* Longshots that won fills the height of the block beside it (1207A).
-   It showed a fixed eight cards; when Risers & fallers beside it grew taller,
-   the eight stretched with empty space inside each one. After Research
-   renders and on resize, whole rows of the remaining longshots are shown
-   while the block still fits that neighbour's natural height. Never fewer
-   than eight; a block alone in its row (phones) keeps eight. */
-/* A chart keeps its shape, so a list beside it that runs longer left a blank
-   band under the chart (owner, 2026-12-16). Trim the list's trailing rows into
-   its View all until the two panels end level. Wide screens only. */
-function rsFitChartRows(){
-  if(innerWidth<1100)return;
-  document.querySelectorAll('#view-news .rsRow').forEach(row=>{
-    const kids=[...row.children];const chart=kids.find(b=>b.querySelector(':scope > .rsPlot'));
-    const list=kids.find(b=>b!==chart&&b.querySelector(':scope > ul, :scope > ol, :scope > .rsScrollX'));
-    if(!chart||!list||!list.querySelector('.rsMoreBtn'))return;
-    list.querySelectorAll('[data-rs-fit]').forEach(x=>{x.classList.remove('rsExtra');x.removeAttribute('data-rs-fit')});
-    const svg=chart.querySelector('.rsPlot svg');if(!svg)return;
-    const need=()=>{const vb=svg.viewBox.baseVal,w=svg.getBoundingClientRect().width;return vb&&vb.width?w*vb.height/vb.width:0};
-    // Height the chart panel wants: everything but the plot, plus the drawn plot.
-    const plot=chart.querySelector(':scope > .rsPlot');
-    const want=chart.getBoundingClientRect().height-plot.getBoundingClientRect().height+need();
-    const rows=[...list.querySelectorAll('li:not(.rsExtra), tr:not(.rsExtra)')].filter(x=>!x.closest('thead')&&!/Head/.test(x.className));
-    let guard=rows.length-4;list.style.alignSelf='start';
-    while(guard-->0&&list.getBoundingClientRect().height>want+2){const r=rows.pop();r.classList.add('rsExtra');r.setAttribute('data-rs-fit','1')}
-    list.style.alignSelf='';
-  });
-}
-function rsFitLongshots(){
-  const list=document.querySelector('#view-news .rsShots');if(!list)return;
-  const block=list.closest('.rsBlock'),cards=[...list.children],grid=block.parentElement;
-  // Re-fit whenever the grid's width changes: window resize, the sidebar,
-  // or the view becoming visible. Height changes are ours, so ignored.
-  if(typeof ResizeObserver==='function'&&grid&&!grid._rsFitObs){
-    let w=-1;grid._rsFitObs=new ResizeObserver(e=>{const nw=Math.round(e[0].contentRect.width);if(nw!==w){w=nw;clearTimeout(RS_LONGSHOT_TIMER);RS_LONGSHOT_TIMER=setTimeout(rsFitLongshots,100)}});
-    grid._rsFitObs.observe(grid);
-  }
-  cards.forEach((c,i)=>c.classList.toggle('rsExtra',i>=8));
-  if(!block?.offsetParent||cards.length<=8)return;
-  const top=block.getBoundingClientRect().top;
-  const peers=[...grid.children].filter(b=>b!==block&&b.offsetParent&&Math.abs(b.getBoundingClientRect().top-top)<2);
-  if(!peers.length)return;
-  const cols=getComputedStyle(list).gridTemplateColumns.split(' ').length;
-  const all=[block,...peers],saved=all.map(b=>b.style.alignSelf),ls=[list.style.flex,list.style.gridAutoRows];
-  all.forEach(b=>b.style.alignSelf='start');list.style.flex='none';list.style.gridAutoRows='auto';
-  try{
-    const target=Math.max(...peers.map(b=>b.getBoundingClientRect().height));
-    for(let shown=8;shown<cards.length;){
-      const next=cards.slice(shown,shown+cols);
-      next.forEach(c=>c.classList.remove('rsExtra'));
-      if(block.getBoundingClientRect().height>target+2){next.forEach(c=>c.classList.add('rsExtra'));break}
-      shown+=next.length;
-    }
-  }finally{all.forEach((b,i)=>b.style.alignSelf=saved[i]);[list.style.flex,list.style.gridAutoRows]=ls}
-}
-let RS_LONGSHOT_TIMER=0;
-function rsStat(){
-  const M=rsMoversData();if(!M)return '';
-  const {riser,path,played,field,period,hasPrevious}=M;
-  const up=M.up(3),down=M.down(3);
-  const li=(r,cls,sign)=>`<li>${(typeof teamMark==='function'?teamMark(r.name):'')}<span class="rsMvName">${esc(rsShortName(r.name))}</span><small class="rsMvRank">Power #${r.rank}</small><b class="rsMvChg ${cls}">${sign}${Math.abs(Number(r[field]))}</b></li>`;
-  const lists=(up.length||down.length)
-    ?`<div class="rsMovers"><div><span class="rsKicker">${period} · up</span><ul>${up.map(r=>li(r,'rsWin','↑')).join('')}</ul></div>`
-      +`<div><span class="rsKicker">${period} · down</span><ul>${down.map(r=>li(r,'rsLoss','↓')).join('')}</ul></div></div>`:'';
-  const note=lists?'':`<p class="rsMovementNote">${!played?'Weekly movement appears after games are played.':!hasPrevious?'Weekly movement appears after a previous edition is recorded.':'No weekly rank changes recorded in this edition.'}</p>`;
-  return `<section class="rsBlock rsMove rsSpan4${lists?'':' rsMoveCompact'}">${rsTop('Risers &amp; fallers','blend','','',lists?'movers':'')}`
-    +`<span class="rsKicker rsMoveLabel">Biggest move since the preseason</span>`
-    +`<div class="rsMoveHead"><b class="rsMoveTeam rsLogoName">${(typeof teamMark==='function'?teamMark(riser.name):'')}${esc(rsShortName(riser.name))}</b><span class="rsMoveBig rsSignal">↑${Number(riser.movement_since_preseason)}</span></div>`
-    +`<div class="rsPath">${path}</div>${lists}${note}</section>`;
-}
 // Small tick numbers on both chart axes: "nice" steps (1, 2 or 5 x 10^n)
 // that land inside the data range, drawn faint so the dots stay the subject.
 function rsNiceTicks(lo,hi,n=5){
@@ -1700,11 +1568,6 @@ function rsNiceTicks(lo,hi,n=5){
 function rsAxisTicks(sx,sy,x0,x1,y0,y1,W,H,PL,PB,fx,fy){
   return rsNiceTicks(x0,x1).map(v=>`<text class="scTick" x="${sx(v).toFixed(1)}" y="${H-PB+15}" text-anchor="middle">${fx(v)}</text>`).join('')
     +rsNiceTicks(y0,y1).map(v=>`<text class="scTick" x="${PL-6}" y="${(sy(v)+3.5).toFixed(1)}" text-anchor="end">${fy(v)}</text>`).join('');
-}
-function rsScatter(){
-  const c=RS_ZOOM_CHARTS.rating();
-  if(!c)return '';
-  return rsZoomBlock('rating',c,'Rating vs schedule','blend',`${c.pts.length} teams`);
 }
 /* Zoomable scatter charts. The full chart shows every team, the top ten in
    the power rating as logos; tapping one of the four median-split corners
@@ -1870,98 +1733,8 @@ function rsHeatData(){
   _rsHeatCache={F,data};
   return data;
 }
-function rsHeat(){
-  const D0=rsHeatData();if(!D0)return '';
-  const D={...D0,teams:D0.teams.filter(t=>rsTeamOK(t.name))};if(D.teams.length<rsFilterMin(10))return '';
-  const n=Math.min(RS_HEAT.show,Math.ceil(D.teams.length/2)),hot=D.teams.slice(0,n),cold=D.teams.slice(-n).reverse();
-  const max=Math.max(...hot.concat(cold).map(t=>Math.abs(t.heat)))||1;
-  const row=(t,i,cls)=>`<li class="rsHeatRow"><span class="rsRank">${i+1}</span><span class="rsLogoName">${teamMark(t.name)}<span>${esc(rsShortName(t.name))}</span></span>`
-    +`<span class="rsNum rsMuted" title="Last ${RS_HEAT.games} games, won-lost">${t.form}</span>`
-    +`<span class="rsHeatBar ${cls}" aria-hidden="true"><b style="width:${(100*Math.abs(t.heat)/max).toFixed(1)}%"></b></span>`
-    +`<b class="rsNum ${cls}">${rsSigned(t.heat,1)}</b></li>`;
-  const col=(label,list,cls)=>`<div class="rsHeatCol"><div class="rsHeatHead"><span>${label}</span><span>Last ${RS_HEAT.games}</span><span></span><span>Heat</span></div><ol class="rsHeatList">${list.map((t,i)=>row(t,i,cls)).join('')}</ol></div>`;
-  return `<section class="rsBlock rsSpan8 rsHeat">${rsTop('Heat index','current',`last ${RS_HEAT.games} games vs rating · ${D.teams.length} teams`,'','heat')}`
-    +`<div class="rsHeatCols">${col('Running hot',hot,'rsWin')}${col('Running cold',cold,'rsLoss')}</div>`
-    +`<div class="rsLegend"><span>Heat: points per 100 possessions above or below the team's own rating, each game adjusted for the opponent</span></div></section>`;
-}
-function rsHeatNotes(){
-  const D0=rsHeatData();if(!D0)return '';
-  const D={...D0,teams:D0.teams.filter(t=>rsTeamOK(t.name))};
-  const R=RS_HEAT.record,top=new Set((collegeRankingTable()?.rankings||[]).filter(r=>Number(r.rank)<=25).map(r=>r.name));
-  const shape=t=>({name:t.name,rank:t.row.rank,a:rsSigned(t.heat,1),b:t.form});
-  const groups=[
-    {label:'Top 25 · hot',what:'Top-25 teams playing above their rating.',rows:D.teams.filter(t=>top.has(t.name)&&t.heat>0).map(shape)},
-    {label:'Top 25 · cold',what:'Top-25 teams playing below their rating.',rows:D.teams.filter(t=>top.has(t.name)&&t.heat<0).reverse().map(shape)},
-    {label:'Hot · +10 or more',what:'Ten or more points per 100 above their rating.',rows:D.teams.filter(t=>t.heat>=10).map(shape)},
-    {label:'Cold · −10 or less',what:'Ten or more points per 100 below their rating.',rows:D.teams.filter(t=>t.heat<=-10).reverse().map(shape)},
-  ];
-  if(rsTeamFilterOn())groups.unshift({label:'Filtered teams',what:'Every team in this filter, hottest first.',rows:D.teams.map(shape)});
-  const stat=(v,l)=>`<div class="rsBigStat"><b>${v}</b><span>${l}</span></div>`;
-  return `<section class="rsBlock rsSpan4 rsHeatNotes">${rsTop('Does heat last?','',`tested ${R.years}`)}`
-    +`<span class="rsKicker">Next two weeks, beyond the rating</span>`
-    +`<div class="rsZoneStats">${stat(R.carry,'Of the heat carries on')}${stat(R.seasons,'Seasons it held')}${stat(R.error,'Less prediction error')}</div>`
-    +`<p class="rsZoneNote">Real but small: the rating already knows most of it. Descriptive, not a forecast.</p>`
-    +rsQuadTabs('heat',groups,'Heat','Last 5',5)+`</section>`;
-}
-function rsContender(){
-  const c=RS_ZOOM_CHARTS.contender();if(!c)return '';
-  const D=rsContenderData();
-  return `<section class="rsBlock rsSpan8 rsChartBlock rsZoomBlock rsContender" data-chart="contender" data-zoom="all">${rsTop('Contender zone','blend',`${c.pts.length} teams · median ${D.roadGames} road game${D.roadGames===1?'':'s'}`,'','contender')}`
-    +`<div class="rsZoomHead"></div><div class="rsPlot">${rsZoomCharts(c,'all')}</div>`
-    +`<div class="rsLegend"><span><i class="rsZoneKey" aria-hidden="true"></i>Top 5% in rating and road form</span><span>Road form: away results, opponent-adjusted</span><span>Tap the zone to zoom in</span>${rsLogoToggle(false)}</div>`
-    +`<div class="rsReadout" aria-live="polite"></div></section>`;
-}
-function rsContenderNotes(){
-  const D=rsContenderData();if(!D)return '';
-  const R=RS_CONTENDER.record,rank=t=>`#${t.roadRank}`;
-  const shape=t=>({name:t.name,rank:t.row.rank,a:t.rating.toFixed(1),b:rank(t)});
-  const byRating=list=>list.filter(t=>rsTeamOK(t.name)).sort((p,q)=>q.rating-p.rating).map(shape);
-  const groups=[
-    {label:'In the zone',what:'Top 5% in rating and in road form.',rows:byRating(D.teams.filter(t=>t.zone))},
-    {label:'Just outside',what:'Top 10% on both, not in the zone.',rows:byRating(D.teams.filter(t=>t.near))},
-    {label:'Rating only',what:'Top 5% in rating, road form below the cut.',rows:byRating(D.teams.filter(t=>!t.zone&&t.rating>=D.cutRating))},
-    {label:'Road only',what:'Top 5% in road form, rating below the cut.',rows:byRating(D.teams.filter(t=>!t.zone&&t.road>=D.cutRoad))},
-  ];
-  // Under a filter few teams reach these groups, so the filtered teams come
-  // first, all of them, with where each stands (owner, 2026-12-16).
-  if(rsTeamFilterOn())groups.unshift({label:'Filtered teams',what:'Every team in this filter, by rating, with its road-form rank.',rows:byRating(D.teams)});
-  const stat=(v,l)=>`<div class="rsBigStat"><b>${v[0]}/${v[1]}</b><span>${l}</span></div>`;
-  return `<section class="rsBlock rsSpan4 rsContenderNotes">${rsTop('Zone record','',`tested ${R.seasons}`)}`
-    +`<span class="rsKicker">Inside the zone on Selection Sunday, ${R.seasons}</span>`
-    +`<div class="rsZoneStats">${stat(R.champ,'Champions')}${stat(R.f4,'Final Four')}${stat(R.e8,'Elite Eight')}</div>`
-    +`<p class="rsZoneNote">A rating-only zone of the same size caught ${R.ratingOnly.join(' · ')}. Descriptive, not a forecast.</p>`
-    +rsQuadTabs('contender',groups,'Rating','Road',5)+`</section>`;
-}
-function rsZoomBlock(kind,c,title,chip,aside){
-  return `<section class="rsBlock rsSpan8 rsChartBlock rsZoomBlock" data-chart="${kind}" data-zoom="all">${rsTop(title,chip,aside,'',kind)}`
-    +`<div class="rsZoomHead"></div><div class="rsPlot">${rsZoomCharts(c,'all')}</div>`
-    +`<div class="rsLegend">${currentSportKey()==='ncaam'?'<span>Basketball teams</span>':'<span><i class="dotKeyP"></i>Power Four</span><span><i class="dotKeyG"></i>Group of Five</span>'}<span class="rsLogoNote">${rsLogoNote('all',false)}</span>${rsLogoToggle(false)}</div><div class="rsReadout" aria-live="polite"></div>`
-    +`</section>`;
-}
-/* Every team's logo, on the full chart as well as in a zoomed corner (owner,
-   2026-12-04): one switch in the legend line, so it adds no row of its own. */
-function rsLogoToggle(all){
-  return `<button type="button" class="rsZoomBack rsLogoToggle" aria-pressed="${all}" onclick="rsZoomAllLogos(this)">${all?'Fewer badges':'Show all badges'}</button>`;
-}
-function rsLogoNote(key,all){
-  return all?'Badges: every team':key==='all'?'Badges: top 10 · tap a corner to zoom in':'Badges: top 40 in this corner';
-}
-// Wide for desktop, mid for tablets, tall for phones: the same limits as the
-// stylesheet. Only the size on screen is drawn; crossing a limit redraws.
-const RS_TALL=matchMedia('(max-width:600px)'),RS_WIDE=matchMedia('(min-width:1280.02px)');
-function rsChartsResize(){
-  document.querySelectorAll('.rsZoomBlock').forEach(b=>{const plot=b.querySelector('.rsPlot');if(plot)rsZoomSet(plot,b.dataset.zoom||'all')});
-}
-RS_TALL.addEventListener?.('change',rsChartsResize);RS_WIDE.addEventListener?.('change',rsChartsResize);
-function rsZoomCharts(c,key){
-  // The full chart leaves a strip above the plot for the top two corner labels.
-  const pt=key==='all'?30:16;
-  // A crowded corner (basketball) gets more height so its logos can spread.
-  const big=key!=='all'&&(c.zoomSet?c.zoomSet(key):c.pts.filter(p=>{const hi=p.y>=c.my,r=p.x>=c.mx;return key==='e'?hi&&r:key==='s'?hi&&!r:key==='t'?!hi&&r:!hi&&!r})).length>40?1.3:1;
-  if(RS_WIDE.matches)return rsZoomDraw(c,key,1000,Math.round((440+pt-16)*big),56,16,pt,44,'rsWide');
-  if(!RS_TALL.matches)return rsZoomDraw(c,key,640,Math.round((380+pt-16)*big),52,14,pt,44,'rsMid');
-  return rsZoomDraw(c,key,340,Math.round(((key==='all'?380:420)+pt-16)*big),38,14,pt,40,'rsTall');
-}
+const RS_TALL=matchMedia('(max-width:600px)');
+// The full scatter, as a share image draws it (research-share.js).
 function rsZoomDraw(c,key,W,H,PL,PR,PT,PB,cls){
   const inGroup=(p,g)=>{const hi=p.y>=c.my,right=p.x>=c.mx;
     return g==='e'?hi&&right:g==='s'?hi&&!right:g==='t'?!hi&&right:!hi&&!right};
@@ -1985,13 +1758,13 @@ function rsZoomDraw(c,key,W,H,PL,PR,PT,PB,cls){
     const zx=Math.max(PL,sx(c.zone.x)),zy=Math.min(H-PB,sy(c.zone.y));
     g+=`<rect class="rsZone" x="${zx.toFixed(1)}" y="${PT}" width="${(W-PR-zx).toFixed(1)}" height="${(zy-PT).toFixed(1)}"/>`
       +`<line class="rsZoneEdge" x1="${zx.toFixed(1)}" y1="${PT}" x2="${zx.toFixed(1)}" y2="${zy.toFixed(1)}"/><line class="rsZoneEdge" x1="${zx.toFixed(1)}" y1="${zy.toFixed(1)}" x2="${W-PR}" y2="${zy.toFixed(1)}"/>`;
-    if(!zoom)g+=`<rect class="rsZq" x="${zx.toFixed(1)}" y="${PT}" width="${(W-PR-zx).toFixed(1)}" height="${(zy-PT).toFixed(1)}" onclick="rsZoomSet(this,'z')"><title>Zoom into the contender zone</title></rect>`
+    if(!zoom)g+=`<rect class="rsZq" x="${zx.toFixed(1)}" y="${PT}" width="${(W-PR-zx).toFixed(1)}" height="${(zy-PT).toFixed(1)}"><title>Zoom into the contender zone</title></rect>`
       +`<text class="rsZqL" x="${(W-PR-6).toFixed(1)}" y="${PT-8}" text-anchor="end">Contender zone ${c.zone.n} ›</text>`;
   }else if(!zoom){
     const mx=sx(c.mx),my=sy(c.my);
     [['s',PL,PT,mx-PL,my-PT],['e',mx,PT,W-PR-mx,my-PT],['u',PL,my,mx-PL,H-PB-my],['t',mx,my,W-PR-mx,H-PB-my]].forEach(([k,x,y,w,h])=>{
       const right=k==='e'||k==='t',topRow=k==='e'||k==='s',n=c.pts.filter(p=>inGroup(p,k)).length;
-      g+=`<rect class="rsZq" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" onclick="rsZoomSet(this,'${k}')"><title>Zoom into ${esc(c.groups[k])}</title></rect>`
+      g+=`<rect class="rsZq" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"><title>Zoom into ${esc(c.groups[k])}</title></rect>`
         +`<text class="rsZqL" x="${(right?x+w-6:x+6).toFixed(1)}" y="${(topRow?PT-8:y+h-7).toFixed(1)}" text-anchor="${right?'end':'start'}">${esc((!wide&&c.short?c.short:c.groups)[k])} ${n} ›</text>`;
     });
     g+=`<line class="scMed" x1="${mx.toFixed(1)}" y1="${PT}" x2="${mx.toFixed(1)}" y2="${H-PB}"/><line class="scMed" x1="${PL}" y1="${my.toFixed(1)}" x2="${W-PR}" y2="${my.toFixed(1)}"/>`;
@@ -2037,114 +1810,6 @@ function rsZoomLogoNext(img){
   dot.setAttribute('r','3.4');dot.setAttribute('class','dotG');
   img.replaceWith(dot);
 }
-// The full chart shows the top 10 logos and a crowded corner the top 40 by
-// default; this switches to every team's logo (and back), kept across zooms.
-function rsZoomAllLogos(el){
-  const block=el.closest('.rsZoomBlock');if(!block)return;
-  block.dataset.allLogos=block.dataset.allLogos==='1'?'0':'1';
-  rsZoomSet(el,block.dataset.zoom||'all');
-}
-function rsZoomSet(el,key){
-  const block=el.closest('.rsZoomBlock');if(!block)return;
-  const c=RS_ZOOM_CHARTS[block.dataset.chart||'rating']();if(!c)return;
-  block.dataset.zoom=key;
-  c.allLogos=block.dataset.allLogos==='1';
-  block.querySelector('.rsPlot').innerHTML=rsZoomCharts(c,key);
-  const n=key==='all'?0:block.querySelectorAll('.rsPlot svg [data-team]').length;
-  block.querySelector('.rsZoomHead').innerHTML=key==='all'?''
-    :`<button type="button" class="rsZoomBack" onclick="rsZoomSet(this,'all')">‹ All teams</button><span>${esc(c.groups[key])} · ${n} teams${n>40&&!c.allLogos?' · logos for the top 40, dots for the rest':''}</span>`;
-  const toggle=block.querySelector('.rsLogoToggle');
-  if(toggle)toggle.outerHTML=rsLogoToggle(c.allLogos);
-  const note=block.querySelector('.rsLogoNote');
-  if(note)note.textContent=rsLogoNote(key,c.allLogos);
-}
-/* What the chart shows, stated: the two quadrants that matter and the
-   top-25 extremes, all read from the same rows the chart plots. */
-/* Group tabs for a two-measure chart. The medians split the teams into four
-   groups; each tab lists its group's teams, deepest into the group first,
-   with both measures. Beside the chart on desktop; in place of it on phones,
-   where a few hundred dots are too small to tap. Top-25 teams carry a rank
-   badge so the highlighted dots on the chart can be found in the list. */
-function rsQuadTabs(key,groups,colA,colB,show=7){
-  const first=groups.findIndex(g=>g.rows.length);if(first<0)return '';
-  const tabs=groups.map((g,i)=>`<button type="button" class="rsQuadTab" aria-pressed="${i===first}" data-g="${i}" title="${esc(g.what)}" onclick="rsQuadPick(this)"><span>${esc(g.label)}</span><b>${g.rows.length}</b></button>`).join('');
-  // Only the open tab's preview is built; the others wait for rsQuadPick and
-  // the full lists for "Show all".
-  const panes=groups.map((g,i)=>{
-    const row=(r,n)=>`<li><span class="rsQuadN">${n+1}</span><span class="rsLogoName">${typeof teamMark==='function'?teamMark(r.name):''}${esc(rsShortName(r.name))}${r.rank&&r.rank<=25?`<i class="rsQuadRank">#${esc(r.rank)}</i>`:''}</span><span class="rsNum">${r.a}</span><span class="rsNum rsMuted">${r.b}</span></li>`;
-    const list=i===first?rsDeferredList(g.rows,show,row):{attr:'',html:''};
-    if(i!==first){const key='rs'+(++RS_DEFERRED_SEQ);RS_DEFERRED_ROWS.set(key,()=>rsDeferredList(g.rows,show,row));list.attr=` data-rs-pane="${key}"`}
-    const more=g.rows.length>show?`<button type="button" class="rsQuadMore" aria-haspopup="dialog" data-title="${esc(g.label)}" onclick="rsQuadOpenAll(this)">Show all ${g.rows.length} <span aria-hidden="true">→</span></button>`:'';
-    return `<div class="rsQuadPane" data-g="${i}"${i===first?'':' hidden'}><div class="rsQuadHead"><span>#</span><span>Team</span><span>${esc(colA)}</span><span>${esc(colB)}</span></div><ol class="rsQuadList"${list.attr}>${list.html}</ol>${more}</div>`;
-  }).join('');
-  return `<div class="rsQuad" data-key="${esc(key)}"><div class="rsQuadTabs" role="group" aria-label="Team groups">${tabs}</div>${panes}</div>`;
-}
-/* Filter at the right end of the chart's legend row: fade every dot that
-   is not in the chosen tier or conference, so one league can be read at a time. */
-function rsPlotFilter(confs,tiers=true){
-  const list=[...new Set(confs.filter(Boolean))].sort();
-  const chip=(v,l,on)=>`<button type="button" class="rsFilterChip" aria-pressed="${on}" data-f="${v}" onclick="rsPlotFilterSet(this,this.dataset.f)">${l}</button>`;
-  return `<div class="rsFilter" role="group" aria-label="Filter teams">${chip('all','All',true)}${tiers?chip('tier:power','Power Four',false)+chip('tier:g5','Group of Five',false):''}`
-    +(list.length?`<select class="rsFilterConf" aria-label="Conference" onchange="rsPlotFilterSet(this,this.value?'conf:'+this.value:'all')"><option value="">Conference</option>${list.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>`:'')+`</div>`;
-}
-function rsPlotFilterSet(el,f){
-  const plot=el.closest('.rsBlock');
-  plot.querySelectorAll('.rsFilterChip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)));
-  const sel=plot.querySelector('.rsFilterConf');if(sel&&!f.startsWith('conf:'))sel.value='';
-  const [kind,val]=f==='all'?['all','']:[f.slice(0,f.indexOf(':')),f.slice(f.indexOf(':')+1)];
-  plot.querySelector('.rsPlot')?.classList.toggle('rsFiltered',kind!=='all');
-  plot.querySelectorAll('circle[data-team]').forEach(c=>{
-    const on=kind==='all'||(kind==='tier'?c.dataset.tier===val:c.dataset.conf===val);
-    c.classList.toggle('rsFadeOut',!on);
-  });
-}
-function rsQuadOpenAll(btn){
-  const pane=btn.closest('.rsQuadPane'),block=btn.closest('.rsBlock');
-  const head=pane.querySelector('.rsQuadHead').cloneNode(true),list=pane.querySelector('.rsQuadList').cloneNode(true);
-  if(list.dataset.rsMore)list.insertAdjacentHTML('beforeend',rsDeferredHTML(list.dataset.rsMore));
-  const section=block?.querySelector('.rsTitle')?.textContent||'Teams';
-  rsShowDialog(`${section} · ${btn.dataset.title}`,[head,list],btn);
-}
-function rsQuadPick(btn){
-  const box=btn.closest('.rsQuad');const g=btn.dataset.g;
-  box.querySelectorAll('.rsQuadTab').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-  const list=box.querySelector(`.rsQuadPane[data-g="${g}"] .rsQuadList[data-rs-pane]`);
-  if(list){
-    const built=RS_DEFERRED_ROWS.get(list.dataset.rsPane)();
-    list.outerHTML=`<ol class="rsQuadList"${built.attr}>${built.html}</ol>`;
-  }
-  box.querySelectorAll('.rsQuadPane').forEach(p=>{p.hidden=p.dataset.g!==g});
-}
-// Rows in one quadrant, deepest first: distance past both medians, each axis
-// scaled to its range, so neither measure dominates.
-function rsQuadRows(rows,x,y,mx,my,sx,sy){
-  const xs=rows.map(x),ys=rows.map(y);
-  const rx=(Math.max(...xs)-Math.min(...xs))||1,ry=(Math.max(...ys)-Math.min(...ys))||1;
-  const depth=r=>sx*(x(r)-mx)/rx+sy*(y(r)-my)/ry;
-  return rows.filter(r=>(sx>0?x(r)>=mx:x(r)<mx)&&(sy>0?y(r)>=my:y(r)<my)).sort((a,b)=>depth(b)-depth(a));
-}
-function rsScatterNotes(){
-  const rows=(collegeRankingTable()?.rankings||[]).filter(r=>Number.isFinite(Number(r.rating))&&Number.isFinite(Number(r.sos)));
-  if(rows.length<12)return '';
-  const x=r=>Number(r.sos),y=r=>Number(r.rating);
-  const mx=rsMedian(rows.map(x)),my=rsMedian(rows.map(y));
-  const shape=r=>({name:r.name,rank:r.rank,a:Number(r.rating).toFixed(1),b:Number(r.sos).toFixed(2)});
-  // Each group lists its teams by rating, best first, so #1 matches the first
-  // column. The shared quadrant order (distance from the chart's centre) mixed
-  // rating and schedule: Alabama sat above Texas though Texas had the tougher
-  // schedule and Alabama the better rating was not what the order said either.
-  const byRating=list=>list.filter(r=>rsTeamOK(r.name)).sort((p,q)=>y(q)-y(p)||x(q)-x(p));
-  const groups=[
-    {label:'Earned it',what:'Above-median rating against an above-median schedule.',rows:byRating(rsQuadRows(rows,x,y,mx,my,1,1)).map(shape)},
-    {label:'Soft schedule',what:'Above-median rating built against a below-median schedule.',rows:byRating(rsQuadRows(rows,x,y,mx,my,-1,1)).map(shape)},
-    {label:'Tested, fell short',what:'Below-median rating against an above-median schedule.',rows:byRating(rsQuadRows(rows,x,y,mx,my,1,-1)).map(shape)},
-    {label:'Unproven',what:'Below-median rating against a below-median schedule.',rows:byRating(rsQuadRows(rows,x,y,mx,my,-1,-1)).map(shape)},
-  ];
-  return `<section class="rsBlock rsSpan4">${rsTop('Schedule groups','blend','','Rating vs schedule')}${rsQuadTabs('rating',groups,'Rating','SoS')}</section>`;
-}
-/* Hover anywhere on the chart: the nearest dot within reach is highlighted
-   and described in a floating card. Dots are a few pixels wide, so matching the
-   cursor to the closest one beats making readers hit each dot exactly. */
 function rsScatterTip(){
   let tip=document.getElementById('rsScatterTip');
   if(!tip){tip=document.createElement('div');tip.id='rsScatterTip';tip.className='rsScatterTip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip)}
@@ -2163,7 +1828,7 @@ function rsScatterPoint(e){
     if(d<bestD){bestD=d;best=c}
   });
   svg.querySelectorAll('circle.rsActive').forEach(c=>{if(c!==best)c.classList.remove('rsActive')});
-  const readout=svg.closest('.rsBlock')?.querySelector('.rsReadout');
+  const readout=svg.closest('.rrBox')?.querySelector('.rsReadout');
   const phone=readout&&matchMedia('(max-width:600px)').matches;
   const tip=rsScatterTip();
   if(!best){tip.hidden=true;return}
@@ -2189,13 +1854,15 @@ document.addEventListener('pointerdown',rsScatterPoint);
 function rsConferencesData(){
   const table=collegeRankingTable();
   // Under a Research filter the landscape is rebuilt from the filtered teams
-  // only (a conference with one filtered team counts).
+  // only.
   const on=rsTeamFilterOn();
   const rows=(table?.rankings||[]).filter(r=>r.conference&&Number.isFinite(Number(r.rating))&&(!on||rsTeamOK(r.name)));
   if(rows.length<(on?1:20))return null;
   const by={};rows.forEach(r=>{(by[r.conference]||=[]).push(r)});
   if(on&&Object.keys(by).length===1)return {single:Object.keys(by)[0],teams:rows.slice().sort((a,b)=>Number(b.rating)-Number(a.rating))};
-  const confs=Object.entries(by).filter(([,v])=>v.length>=(on?1:4)).map(([name,v])=>{
+  // Independents are not a conference, and one filtered team says little about its league.
+  const list=Object.entries(by).filter(([name])=>!/independent/i.test(name)),two=list.filter(([,v])=>v.length>1),least=two.length>2?2:1;
+  const confs=list.filter(([,v])=>v.length>=(on?least:4)).map(([name,v])=>{
     const mean=v.reduce((a,r)=>a+Number(r.rating),0)/v.length;
     const sd=Math.sqrt(v.reduce((a,r)=>a+(Number(r.rating)-mean)**2,0)/v.length);
     return {name,n:v.length,mean,sd};
@@ -2207,85 +1874,11 @@ function rsConferencesData(){
   const parity=confs.filter(c=>c.n>=(on?3:6)).slice().sort((a,b)=>a.sd-b.sd);
   return {confs,parity};
 }
-function rsConferences(){
-  const D=rsConferencesData();if(!D)return '';
-  // One conference chosen: its teams, strongest first, on the same bars.
-  if(D.single){
-    const T=D.teams,hi=Number(T[0].rating),lo=Math.min(...T.map(t=>Number(t.rating)));
-    const mean=T.reduce((a,t)=>a+Number(t.rating),0)/T.length;
-    const row=(t,i)=>`<li class="rsConfRow${i>=10?' rsExtra':''}"><span class="rsLogoName">${typeof teamMark==='function'?teamMark(t.name):''}${esc(rsShortName(t.name))}</span><i class="rsBar"><b style="width:${Math.max(3,Math.round((Number(t.rating)-lo)/((hi-lo)||1)*100))}%"></b></i><span class="rsNum"><b>${Number(t.rating).toFixed(1)}</b></span><span class="rsNum">#${esc(t.rank)}</span></li>`;
-    return `<section class="rsBlock rsExpandable rsSpan7">${rsTop(esc(D.single.replace(/ Conference$/,''))+' landscape','blend','Power rating','','conferences')}`
-      +`<dl class="rsSummary"><div><dt>Strongest</dt><dd>${esc(rsShortName(T[0].name))}</dd></div><div><dt>Average rating</dt><dd>${mean.toFixed(1)}</dd></div><div><dt>Teams</dt><dd>${T.length}</dd></div></dl>`
-      +`<div class="rsScrollX"><div class="rsConfHead"><span>Team</span><span></span><span>Rating</span><span>Power</span></div>`
-      +`<ul class="rsConf">${T.map(row).join('')}</ul></div>`
-      +(T.length>10?rsMoreBtn(T.length,'View all',D.single+' · power rating'):'')+`</section>`;
-  }
-  const {confs,parity}=D;
-  const hi=Math.max(...confs.map(c=>c.mean)),lo=Math.min(...confs.map(c=>c.mean));
-  // Basketball has ~30 conferences; listing them all made this block 1,700px
-  // tall and stretched Toughest schedules beside it. Ten shown (all of
-  // football's), the rest behind View all.
-  const row=(c,i)=>`<li class="rsConfRow${i>=10?' rsExtra':''}"><span>${esc(c.name)}</span><i class="rsBar"><b style="width:${Math.max(3,Math.round((c.mean-lo)/((hi-lo)||1)*100))}%"></b></i><span class="rsNum"><b>${c.mean.toFixed(1)}</b></span><span class="rsNum rsMuted"><b>${c.n}</b></span></li>`;
-  return `<section class="rsBlock rsExpandable rsSpan7">${rsTop('Conference landscape','blend',rsTeamFilterOn()?rsTeamFilterLabel():'Mean power rating','','conferences')}`
-    +`<dl class="rsSummary"><div><dt>Strongest</dt><dd>${esc(confs[0].name)}</dd></div>`
-    +(parity.length?`<div title="Smallest spread of team ratings"><dt>Most balanced</dt><dd>${esc(parity[0].name)}</dd></div><div title="Largest spread of team ratings"><dt>Widest spread</dt><dd>${esc(parity[parity.length-1].name)}</dd></div>`:'')+`</dl>`
-    +`<div class="rsScrollX"><div class="rsConfHead"><span>Conference</span><span></span><span>Avg. rating</span><span>Teams</span></div>`
-    +`<ul class="rsConf">${confs.map(row).join('')}</ul></div>`
-    +(confs.length>10?rsMoreBtn(confs.length,'View all','Conference landscape · mean power rating'):'')+`</section>`;
-}
-function basketballSeasonSchedules(){
-  // This season's CollegeBasketballData finals (team-form-history.js); the
-  // box-score file this once read was retired with the unlicensed sources.
-  const finals=typeof MATCHDAY_TEAM_FORM==='undefined'?[]:MATCHDAY_TEAM_FORM.ncaam||[];
-  const teams=new Map();
-  for(const g of finals){
-    const h=Number(g?.score?.home),a=Number(g?.score?.away);
-    if(!g?.home?.name||!g?.away?.name||!Number.isFinite(h)||!Number.isFinite(a))continue;
-    const sides=[[g.home.name,h],[g.away.name,a]];
-    sides.forEach(([name,points],i)=>{
-      const t=teams.get(name)||{name,margin:0,opponents:[]};
-      t.margin+=points-sides[1-i][1];t.opponents.push(sides[1-i][0]);teams.set(name,t);
-    });
-  }
-  // Fit current-season scoring margins with a three-game zero-centred ridge.
-  // No previous-season results or ratings enter this calculation.
-  let ratings=new Map([...teams.keys()].map(name=>[name,0]));
-  for(let iteration=0;iteration<80;iteration++){
-    ratings=new Map([...teams.values()].map(t=>[t.name,
-      (t.margin+t.opponents.reduce((sum,name)=>sum+ratings.get(name),0))/(t.opponents.length+3)]));
-  }
-  return [...teams.values()].map(t=>({name:t.name,games:t.opponents.length,
-    sos:t.opponents.reduce((sum,name)=>sum+ratings.get(name),0)/t.opponents.length}));
-}
+// Every team, hardest schedule first: the average rating of the teams it has faced.
 function rsSchedulesData(){
-  const hoops=currentSportKey()==='ncaam';
-  const table=collegeRankingTable();
-  const rows=(hoops?basketballSeasonSchedules():table?.rankings||[]).filter(r=>Number.isFinite(Number(r.sos)));
-  if(rows.length<10)return null;
-  // Every schedule row against every top-40 team was ~15,000 name comparisons
-  // per Research render; the finder asks only the plausible ones.
-  const top40=hoops?bbNameFinder((table?.rankings||[]).filter(team=>Number(team.rank)<=40),team=>team.name||team.team_name):null;
-  const pool=hoops?rows.filter(r=>top40(r.name)!==undefined):rows.filter(r=>(r.rank||999)<=40);
-  const d1=hoops?rsBasketballD1():null;
-  let top=(pool.length>=10?pool:hoops?rows.filter(r=>d1(r.name)):rows).slice().sort((a,b)=>Number(b.sos)-Number(a.sos));
-  // Under a filter the list is every matching team, not the top 40.
-  if(rsTeamFilterOn())top=(hoops?rows.filter(r=>d1(r.name)):rows).filter(r=>rsTeamOK(r.name)).sort((a,b)=>Number(b.sos)-Number(a.sos));
-  if(top.length<rsFilterMin(4))return null;
-  return {hoops,top,rows};
-}
-function rsSchedules(){
-  const D=rsSchedulesData();if(!D)return '';
-  const {hoops,top}=D;
-  const shown=hoops?8:6;
-  const row=(r,i)=>`<li class="rsSchedRow"><span class="rsRank">${i+1}</span>`
-    +`<span class="rsSchedTeam">${typeof teamMark==='function'?teamMark(r.name):''}<b>${esc(rsShortName(r.name))}</b></span>`
-    +`<span class="rsNum rsMuted" title="${hoops?'Completed games':'Power rating rank'}"><b>${hoops?r.games:'#'+r.rank}</b></span>`
-    +`<span class="rsNum"><b>${Number(r.sos).toFixed(2)}</b></span></li>`;
-  const list=rsDeferredList(top,shown,row);
-  return `<section class="rsBlock rsExpandable rsSpan5 rsSchedulesPanel${shown===8?' rsSchedulesBasketball':''}">${rsTop('Toughest schedules',hoops?'current':'blend',rsTeamFilterOn()?rsTeamFilterLabel():hoops?'Top 40 · games since Nov 1':'Power top 40 only','','schedules')}`
-    +`<div class="rsSchedHead"><span></span><span>Team</span><span>${hoops?'Games':'Power rk'}</span><span title="${hoops?'Average opponent rating fitted from current-season scoring margins, shrunk toward zero for small samples':'Strength of schedule'}">SoS</span></div>`
-    +`<ol class="rsSched"${list.attr}>${list.html}</ol>`
-    +(top.length>shown?rsMoreBtn(top.length,'View all',hoops?'Toughest schedules · current season':'Toughest schedules · power rating top 40'):'')+`</section>`;
+  const rows=(collegeRankingTable()?.rankings||[]).filter(r=>r.sos!=null&&Number.isFinite(Number(r.sos)));
+  const top=rows.filter(r=>rsTeamOK(r.name)).sort((a,b)=>Number(b.sos)-Number(a.sos));
+  return rows.length<10||!top.length?null:{hoops:currentSportKey()==='ncaam',top,rows};
 }
 /* Results vs reality: five reads built only from this season's final scores
    (team-form-history.js, CFBD/CBBD) and the power rating already on the page.
@@ -2368,91 +1961,6 @@ function rsResumeDataAll(){
 }
 // Every rated team: all of Division I in basketball, all of FBS in football.
 function rsResumePool(D){return D.teams}
-function rsResumeList(cls,head,rows,shown,more){
-  const list=rsDeferredList(rows,shown,(cells,i)=>`<li class="rsSchedRow${cls}"><span class="rsRank">${cells.rank??i+1}</span>`
-      +`<span class="rsSchedTeam">${typeof teamMark==='function'?teamMark(cells.name):''}<b>${esc(rsShortName(cells.name))}</b></span>`
-      +(cells.bar?`<i class="rsBar${cells.bar.bad?' rsBarLoss':''}" aria-hidden="true"><b style="width:${Math.max(3,Math.round(cells.bar.frac*100))}%"></b></i>`:'')
-      +cells.nums.map(n=>`<span class="rsNum${n[1]?' rsMuted':''}"><b>${n[0]}</b></span>`).join('')+`</li>`);
-  return `<div class="rsSchedHead${cls}">${head.map(h=>`<span${h[1]?` title="${esc(h[1])}"`:''}>${esc(h[0])}</span>`).join('')}</div>`
-    +`<ol class="rsSched"${list.attr}>${list.html}</ol>`
-    +(rows.length>shown?rsMoreBtn(rows.length,'View all',more):'');
-}
-const rsResumeSummary=pairs=>`<dl class="rsSummary">${pairs.filter(p=>p[1]).map(([dt,dd,title])=>`<div${title?` title="${esc(title)}"`:''}><dt>${esc(dt)}</dt><dd>${esc(rsShortName(dd))}</dd></div>`).join('')}</dl>`;
-function rsLuckChart(){
-  const c=RS_ZOOM_CHARTS.luckChart();if(!c)return '';
-  return rsZoomBlock('luckChart',c,'Luck chart','current',`${c.pts.length} teams`);
-}
-function rsLuck(){
-  const D=rsResumeData();if(!D)return '';
-  const rows=rsResumePool(D).slice().sort((a,b)=>b.luck-a.luck);
-  if(rows.length<rsFilterMin(10))return '';
-  const lmax=Math.max(...rows.map(r=>Math.abs(r.luck)),.1);
-  return `<section class="rsBlock rsExpandable rsSpan4">${rsTop('Luck','current',rsTeamFilterLabel()||(D.hoops?'All teams':'FBS'),'','luck')}`
-    +rsResumeSummary([['Luckiest',rows[0].name,`${rsSigned(rows[0].luck,1)} wins`],['Unluckiest',rows[rows.length-1].name,`${rsSigned(rows[rows.length-1].luck,1)} wins`]])
-    +rsResumeList(' rsResumeBars',[['',''],['Team',''],['',''],['Record',''],['Luck','Wins above or below what points scored and allowed would give']],
-      rows.map(r=>({name:r.name,bar:{frac:Math.abs(r.luck)/lmax,bad:r.luck<0},nums:[[r.record,1],[rsSigned(r.luck,1)]]})),8,'Luck · wins vs points scored and allowed')+`</section>`;
-}
-function rsCloseGames(){
-  const D=rsResumeData();if(!D)return '';
-  const rows=rsResumePool(D).filter(r=>r.cw+r.cl>0).sort((a,b)=>(b.cw-b.cl)-(a.cw-a.cl)||b.cw-a.cw||a.rank-b.rank);
-  if(rows.length<rsFilterMin(10))return '';
-  const worst=rows.slice().sort((a,b)=>(a.cw-a.cl)-(b.cw-b.cl)||b.cl-a.cl)[0];
-  return `<section class="rsBlock rsExpandable rsSpan5">${rsTop('Close games','current',`By ${D.close} or fewer`,'','closeGames')}`
-    +rsResumeSummary([['Best finisher',rows[0].name,`${rows[0].cw}-${rows[0].cl}`],['Worst finisher',worst.name,`${worst.cw}-${worst.cl}`]])
-    +rsResumeList(' rsResumeBars',[['',''],['Team',''],['','Share of close games won'],['Record',''],['Close','']],
-      rows.map(r=>({name:r.name,bar:{frac:r.cw/(r.cw+r.cl),bad:r.cw<r.cl},nums:[[r.record,1],[`${r.cw}-${r.cl}`]]})),8,`Close games · decided by ${D.close} or fewer`)+`</section>`;
-}
-function rsQualityWins(){
-  const D=rsResumeData();if(!D)return '';
-  const rows=D.teams.filter(r=>rsTeamFilterOn()||r.rank<=25).sort((a,b)=>a.rank-b.rank);
-  if(rows.length<rsFilterMin(10))return '';
-  const top=rows.slice().sort((a,b)=>b.tiers[0][0]-a.tiers[0][0]||(b.tiers[0][0]+b.tiers[1][0])-(a.tiers[0][0]+a.tiers[1][0])||a.rank-b.rank)[0];
-  const L=D.tierLabels;
-  const head=[['PR',''],['Team','']].concat(L.map(l=>[l,`Record against the power rating's ${l}`]));
-  return `<section class="rsBlock rsExpandable rsSpan7">${rsTop('Quality wins','current',rsTeamFilterLabel()||'Power top 25','','qualityWins')}`
-    +rsResumeSummary([[`Most ${L[0].toLowerCase()} wins`,top.name]])
-    +`<div class="rsScrollX">${rsResumeList(' rsTierCols',head,
-      rows.map(r=>({name:r.name,rank:r.rank,nums:r.tiers.map((t,i)=>[t[0]+t[1]?`${t[0]}-${t[1]}`:'–',i>0])})),8,'Quality wins · power top 25')}</div></section>`;
-}
-function rsConsistency(){
-  const D=rsResumeData();if(!D)return '';
-  const rows=D.teams.filter(r=>(rsTeamFilterOn()||r.rank<=40)&&r.swing!=null).sort((a,b)=>a.swing-b.swing);
-  if(rows.length<rsFilterMin(10))return '';
-  const smax=Math.max(...rows.map(r=>r.swing));
-  return `<section class="rsBlock rsExpandable rsSpan5">${rsTop('Consistency','current',rsTeamFilterLabel()||'Power top 40','','consistency')}`
-    +rsResumeSummary([['Steadiest',rows[0].name],['Wildest',rows[rows.length-1].name]])
-    +rsResumeList(' rsResumeBars',[['',''],['Team',''],['',''],['PR',''],['Swing','Typical miss, in points, between a result and what the two ratings expected']],
-      rows.map(r=>({name:r.name,bar:{frac:r.swing/smax},nums:[['#'+r.rank,1],['±'+r.swing.toFixed(1)]]})),8,'Consistency · power top 40')+`</section>`;
-}
-function rsPollGap(){
-  const D=rsResumeData();
-  // A filter with too few AP teams: its teams by power rank, each marked
-  // unranked or ranked, so the panel still says where they stand.
-  if(rsTeamFilterOn()&&(!D||D.gaps.length<rsFilterMin(10))){
-    const ap=new Map((D?.gaps||[]).map(g=>[g.name,g.ap]));
-    const T=(collegeRankingTable()?.rankings||[]).filter(r=>rsTeamOK(r.name)).sort((a,b)=>Number(a.rank)-Number(b.rank));
-    if(!T.length)return '';
-    const total=(collegeRankingTable()?.rankings||[]).length||1;
-    return `<section class="rsBlock rsExpandable rsSpan7">${rsTop('Poll vs rating','blend',rsTeamFilterLabel(),'','pollGap')}`
-      +rsResumeSummary([['In the AP top 25',String(T.filter(t=>ap.has(t.name)).length)],['Closest to the poll',T[0].name]])
-      +`<div class="rsScrollX rsPollGap"><div class="rsConfHead"><span>Team</span><span></span><span>AP · PR</span><span>Poll</span></div>`
-      +`<ul class="rsConf">${T.map((t,i)=>`<li class="rsConfRow${i>=8?' rsExtra':''}"><span class="rsLogoName">${typeof teamMark==='function'?teamMark(t.name):''}<span>${esc(rsShortName(t.name))}</span></span>`
-        +`<i class="rsBar" aria-hidden="true"><b style="width:${Math.max(3,Math.round((1-(Number(t.rank)-1)/total)*100))}%"></b></i>`
-        +`<span class="rsNum rsMuted"><b>${ap.has(t.name)?ap.get(t.name):'–'} · ${esc(t.rank)}</b></span><span class="rsNum"><b>${ap.has(t.name)?'Ranked':'Unranked'}</b></span></li>`).join('')}</ul></div>`
-      +(T.length>8?rsMoreBtn(T.length,'View all','Poll vs rating · '+rsTeamFilterLabel()):'')+`</section>`;
-  }
-  if(!D||D.gaps.length<rsFilterMin(10))return '';
-  const rows=D.gaps.slice().sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap)||a.ap-b.ap);
-  const hi=Math.max(...rows.map(r=>Math.abs(r.gap)),1);
-  const up=D.gaps.slice().sort((a,b)=>b.gap-a.gap)[0],down=D.gaps.slice().sort((a,b)=>a.gap-b.gap)[0];
-  return `<section class="rsBlock rsExpandable rsSpan7">${rsTop('Poll vs rating','blend','AP top 25','','pollGap')}`
-    +rsResumeSummary([['Voters rate higher',up.gap>0?up.name:''],['Voters rate lower',down.gap<0?down.name:'']])
-    +`<div class="rsScrollX rsPollGap"><div class="rsConfHead"><span>Team</span><span></span><span>AP · PR</span><span title="Power rank minus AP rank: positive means voters rank the team higher">Gap</span></div>`
-    +`<ul class="rsConf">${rows.map((r,i)=>`<li class="rsConfRow${i>=8?' rsExtra':''}"><span class="rsLogoName">${typeof teamMark==='function'?teamMark(r.name):''}<span>${esc(rsShortName(r.name))}</span></span>`
-      +`<i class="rsBar${r.gap<0?' rsBarLoss':''}" aria-hidden="true"><b style="width:${Math.max(3,Math.round(Math.abs(r.gap)/hi*100))}%"></b></i>`
-      +`<span class="rsNum rsMuted"><b>${r.ap} · ${r.pr}</b></span><span class="rsNum"><b>${r.gap>0?'+':r.gap<0?'−':''}${Math.abs(r.gap)}</b></span></li>`).join('')}</ul></div>`
-    +(rows.length>8?rsMoreBtn(rows.length,'View all','Poll vs rating · AP top 25'):'')+`</section>`;
-}
 /* Team play-by-play profiles (MATCHDAY_TRDLAB_TEAM_PROFILES), FBS only:
    a team must be in the power rating table, which is FBS-only and supplies
    tier, conference and rank. Two games minimum so one result is not a
@@ -2492,22 +2000,6 @@ function rsEfficiencyData(){
   });
   return {rows,mx,my,x0,x1,y0,y1,pick};
 }
-function rsEfficiency(){
-  const c=RS_ZOOM_CHARTS.efficiency();if(!c)return '';
-  return rsZoomBlock('efficiency',c,'Efficiency vs net points per success','current',`${c.pts.length} FBS offenses · opponent-adjusted`);
-}
-function rsEfficiencyNotes(){
-  const D=rsEfficiencyData();if(!D)return '';
-  const x=r=>r.x,y=r=>r.y;
-  const shape=r=>({name:r.name,rank:r.row?.rank,a:(r.x*100).toFixed(1)+'%',b:rsSigned(r.y,2)});
-  const groups=[
-    {label:'Efficient and nets a lot',what:'Succeeds often and gains a lot when it does.',rows:rsQuadRows(D.rows,x,y,D.mx,D.my,1,1).map(shape)},
-    {label:'Scores in bursts',what:'Succeeds less often, but gains a lot when it does.',rows:rsQuadRows(D.rows,x,y,D.mx,D.my,-1,1).map(shape)},
-    {label:'Moves the chains',what:'Succeeds often, but rarely breaks a big one.',rows:rsQuadRows(D.rows,x,y,D.mx,D.my,1,-1).map(shape)},
-    {label:'Struggling',what:'Below median on both: plays fail often and gain little.',rows:rsQuadRows(D.rows,x,y,D.mx,D.my,-1,-1).map(shape)},
-  ];
-  return `<section class="rsBlock rsSpan4">${rsTop('Efficiency groups','current','','Efficiency vs net points per success')}${rsQuadTabs('efficiency',groups,'Success','Net / success')}</section>`;
-}
 /* Defence against a real zero. Expected points allowed per play has a true
    zero -- the average snap against this defence gains nothing -- so the bars
    diverge from zero, not from a median, on one scale for both halves. Stop
@@ -2524,44 +2016,8 @@ function rsDefenceData(){
   const sorted=rows.slice().sort((a,b)=>a.v-b.v),k=Math.min(8,Math.ceil(sorted.length/2));
   return {rows,best:sorted.slice(0,k),worst:sorted.slice(-k).reverse(),k,below:rows.filter(r=>r.v<0).length};
 }
-function rsDefence(){
-  const D=rsDefenceData();if(!D)return '';
-  const scale=Math.max(...[...D.best,...D.worst].map(r=>Math.abs(r.v)))||1;
-  const row=r=>{
-    const pct=Math.abs(r.v)/scale*50,neg=r.v<0;
-    return `<li class="rsDivRow"><span class="rsLogoName">${typeof teamMark==='function'?teamMark(r.name):''}<b>${esc(rsShortName(r.name))}</b></span>`
-      +`<i class="rsDivTrack"><b class="${neg?'good':'bad'}" style="${neg?`right:50%`:`left:50%`};width:${pct.toFixed(1)}%"></b></i>`
-      +`<span class="rsNum"><b class="${neg?'rsWin':'rsLoss'}">${r.v>0?'+':'−'}${Math.abs(r.v).toFixed(3)}</b></span>`
-      +`<span class="rsDivStop">${Math.round(r.stop*100)}% stopped</span></li>`;
-  };
-  return `<section class="rsBlock rsSpan8">${rsTop('Defense against a real zero','current','EPA allowed per play · opponent-adjusted','','defence')}`
-    +`<div class="rsDivHead"><span>Best ${D.k}</span><span>← defense wins the down · offense gains →</span><span></span><span>Stop rate</span></div>`
-    +`<ul class="rsDiv">${D.best.map(row).join('')}</ul>`
-    +`<div class="rsDivHead rsDivGap"><span>Worst ${D.k}</span><span></span><span></span><span></span></div>`
-    +`<ul class="rsDiv">${D.worst.map(row).join('')}</ul></section>`;
-}
-function rsDefenceNotes(){
-  const D=rsDefenceData();if(!D)return '';
-  // x: stop rate (higher is better); y: EPA allowed, negated so higher is better.
-  const x=r=>r.stop,y=r=>-r.v;
-  const mx=rsMedian(D.rows.map(x)),my=rsMedian(D.rows.map(y));
-  const shape=r=>({name:r.name,rank:r.rank,a:Math.round(r.stop*100)+'%',b:rsSigned(r.v,3)});
-  const groups=[
-    {label:'Shuts it down',what:'Stops more snaps than the median and gives up less per play.',rows:rsQuadRows(D.rows,x,y,mx,my,1,1).map(shape)},
-    {label:'Limits damage',what:'Stops fewer snaps, but gives up little when it is beaten.',rows:rsQuadRows(D.rows,x,y,mx,my,-1,1).map(shape)},
-    {label:'Gives up big plays',what:'Stops plenty of snaps, but pays for the ones it misses.',rows:rsQuadRows(D.rows,x,y,mx,my,1,-1).map(shape)},
-    {label:'Leaky',what:'Below median on both: rarely stops a play and gives up a lot.',rows:rsQuadRows(D.rows,x,y,mx,my,-1,-1).map(shape)},
-  ];
-  return `<section class="rsBlock rsSpan4">${rsTop('Defense groups','current')}${rsQuadTabs('defense',groups,'Stop rate','EPA',12)}</section>`;
-}
 function rsPart(num,label,body){
   return body?`<div class="rsPart"><h2 class="rsPartHead">${label}</h2>${body}</div>`:'';
-}
-/* Basketball preseason: a panel with nothing to show keeps its place in the
-   layout with a plain waiting note, so the page reads the same before and
-   after the first tipoff. Football never uses this; its panels hide. */
-function rsWaiting(title,kind,span,note){
-  return `<section class="rsBlock rsWaiting rsSpan${span}">${rsTop(title,kind)}<p class="rsWaitingNote">${esc(note)}</p></section>`;
 }
 /* Division I only (Build 1112W). Box scores include every game a D1 team
    played, so the other side of a D1-v-D3 or NAIA game got its own row: one
@@ -2580,44 +2036,6 @@ function rsBasketballTeams(){
   const d1=rsBasketballD1();
   return Object.entries(P.teams||{}).map(([name,t])=>({name,...t})).filter(t=>d1(t.name)&&rsTeamOK(t.name));
 }
-/* A ranked list panel: the first six rows, then "View all". */
-function rsRankList(title,items,cols,values,span,share){
-  return `<section class="rsBlock rsExpandable rsSpan${span}">${rsTop(title,'current',items.length+' teams','',share)}<div class="rsScrollX"><div class="rsSchedHead${cols.length===4?' rsEfficiencyColumns':''}"><span></span><span>Team</span>${cols.map(col=>`<span>${col}</span>`).join('')}</div>${(l=>`<ol class="rsSched"${l.attr}>${l.html}</ol>`)(rsDeferredList(items.map((t,i)=>`<li class="rsSchedRow${cols.length===4?' rsEfficiencyColumns':''}${i>=6?' rsExtra':''}"><span class="rsRank">${i+1}</span><span class="rsSchedTeam">${teamMark(t.name)}<b>${esc(rsShortName(t.name))}</b></span>${values(t).map(v=>`<span class="rsNum">${v}</span>`).join('')}</li>`),6))}</div>${items.length>6?rsMoreBtn(items.length,'View all',title):''}</section>`;
-}
-function rsBasketballTempo(){
-  const teams=rsBasketballTeams().filter(t=>[t.tempo,t.adj_o,t.adj_d].every(v=>v!=null&&Number.isFinite(Number(v)))).sort((a,b)=>b.tempo-a.tempo);
-  if(!teams.length)return '';
-  const net=t=>t.adj_o-t.adj_d;
-  return rsRankList('Pace',teams,['Games','Poss / 40'],t=>[t.games,t.tempo.toFixed(1)],5)
-    +rsRankList('Efficiency per 100 possessions',teams.slice().sort((a,b)=>net(b)-net(a)),['Games','Offense','Defense','Net'],t=>[t.games,t.adj_o.toFixed(1),t.adj_d.toFixed(1),(net(t)>=0?'+':'')+net(t).toFixed(1)],7,'netEff');
-}
-/* Football tempo: offensive snaps a game, beside how those snaps are called. */
-function rsFootballTempo(){
-  const teams=rsProfiles().filter(t=>t.snaps_per_game!=null&&t.style?.early_down_pass_rate!=null&&rsTeamOK(t.name));
-  if(!teams.length)return '';
-  const pct=v=>v==null?'—':(v*100).toFixed(1)+'%',by=f=>teams.slice().sort((a,b)=>f(b)-f(a));
-  return rsRankList('Pace',by(t=>t.snaps_per_game),['Games','Snaps / game'],t=>[t.games,Number(t.snaps_per_game).toFixed(1)],5)
-    +rsRankList('Play calling',by(t=>t.style.early_down_pass_rate),['Games','Early-down pass','Go on 4th','Explosive'],t=>[t.games,pct(t.style.early_down_pass_rate),pct(t.style.fourth_down_go_rate),pct(t.style.explosive_rate)],7);
-}
-function rsBasketballDefense(){
-  const c=RS_ZOOM_CHARTS.hoopsDefense();
-  if(!c)return '';
-  const groups=Object.entries(c.groups).map(([key,label])=>({
-    label,what:'Compared with the median opponent effective shooting and turnover rate.',
-    rows:c.pts.filter(p=>(p.y>=c.my?(p.x>=c.mx?'e':'s'):(p.x>=c.mx?'t':'u'))===key)
-      .sort((a,b)=>b.row.drb-a.row.drb).map(p=>({name:p.name,a:p.row.drb.toFixed(1)+'%',b:p.row.games}))
-  }));
-  const ranked=c.pts.slice().sort((a,b)=>a.x-b.x||b.y-a.y||a.name.localeCompare(b.name));
-  const chart=`<section class="rsBlock rsExpandable rsSpan8">${rsTop('Shooting defense & turnovers','current')}
-    <div class="rsScrollX"><div class="rsConfHead rsDefenseBars"><span>Team</span><span title="Opponent effective field goal percentage includes the extra value of three-pointers. Lower is better.">Opp. eFG% · lower is better</span><span title="Opponent turnovers per 100 estimated possessions">Forced TO%</span><span>Games</span></div>
-    ${(l=>`<ol class="rsConf"${l.attr}>${l.html}</ol>`)(rsDeferredList(ranked.map((p,i)=>`<li class="rsConfRow rsDefenseBars${i>=8?' rsExtra':''}">
-      <span class="rsLogoName">${teamMark(p.name)}<span>${esc(rsShortName(p.name))}</span></span>
-      <span class="rsDefenseBarValue"><i class="rsBar" aria-hidden="true"><b style="width:${Math.min(100,Math.max(0,p.x)).toFixed(1)}%"></b></i><b>${p.x.toFixed(1)}%</b></span>
-      <span class="rsNum">${p.y.toFixed(1)}%</span><span class="rsNum rsMuted">${p.row.games}</span></li>`),8))}</div>
-    ${ranked.length>8?rsMoreBtn(ranked.length,'View all','Shooting defense & turnovers'):''}</section>`;
-  return chart
-    +`<section class="rsBlock rsSpan4">${rsTop('Defensive rebounding','current')}${rsQuadTabs('hoopsDefense',groups,'DREB%','Games')}</section>`;
-}
 /* Research is read one topic at a time (1223Y). Only the open topic is built;
    the choice is kept while the visitor moves between sports and tabs. */
 const RS_TOPICS=[['week','This week'],['compare','Compare'],['strength','Strength'],['style','Playing style'],['luck','Luck'],['fun','Just for fun']];
@@ -2629,7 +2047,6 @@ function rsResearchRedraw(){
   const y=scrollY;
   el.outerHTML=collegeResearchModules();
   scrollTo(0,y);
-  requestAnimationFrame(()=>{rsFitLongshots();rsFitChartRows()});
   return true;
 }
 function rsTopicSet(key){
@@ -2641,36 +2058,14 @@ function collegeResearchModules(){
   if(!['NCAAF','NCAAM'].includes(String(DATA?.comp_key||'').toUpperCase()))return '';
   // A new Research page replaces the old one, and the stored rows with it.
   RS_DEFERRED_ROWS.clear();
-  // One 12-column grid. Each panel's span is set by what it holds (rsSpanN),
-  // so a finding and its supporting numbers share a row at sensible widths.
-  const grid=(...cells)=>{const c=cells.filter(Boolean);return c.length?`<div class="rsRow">${c.join('')}</div>`:''};
+  RR_ALL.clear();
   // Success rate, net points per success and EPA per play are football
   // play-by-play measures; basketball has no downs or snaps, so those panels
   // are football-only rather than showing football teams on the NCAAM page.
   const football=String(DATA?.comp_key||'').toUpperCase()==='NCAAF';
-  // Under a filter, a panel left without enough teams keeps its place.
-  const F=(html,title,chip,span)=>html||(rsTeamFilterOn()?rsWaiting(title,chip,span,'None of these teams has anything here yet.'):'');
-  // Two panels share a row evenly; one without its neighbour takes the whole row.
-  const span=(html,n)=>html.replace(/\brsSpan\d+\b/,'rsSpan'+n);
-  const pair=(a,b)=>a&&b?grid(span(a,6),span(b,6)):grid(span(a||b,12));
-  const topics={
-    week:()=>grid(rsFeatured(),rsModelMarketWatch())
-      +grid(F(rsStat(),'Risers & fallers','blend',4),F(rsLongshots(),'Longshots that won','current',8))
-      +(football?'':grid(F(rsHeat(),'Heat index','current',8),F(rsHeatNotes(),'Does heat last?','',4))),
-    compare:()=>typeof matchupBlockHTML==='function'?matchupBlockHTML():'',
-    strength:()=>grid(F(rsScatter(),'Rating vs schedule','blend',8),F(rsScatterNotes(),'Schedule groups','blend',4))
-      +(football?'':grid(F(rsContender(),'Contender zone','blend',8),F(rsContenderNotes(),'Zone record','',4)))
-      +grid(F(rsSchedules(),'Toughest schedules','current',5),rsConferences())
-      +pair(F(rsQualityWins(),'Quality wins','current',6),F(rsPollGap(),'Poll vs rating','blend',6)),
-    style:()=>(football?grid(F(rsEfficiency(),'Efficiency vs net points per success','current',8),F(rsEfficiencyNotes(),'Efficiency groups','current',4))
-        +grid(F(rsDefence(),'Defense against a real zero','current',8),F(rsDefenceNotes(),'Defense groups','current',4))+grid(rsFootballTempo())
-      :grid(rsBasketballTempo())+grid(rsBasketballDefense()))+(typeof rsGraphics==='function'?rsGraphics('twins'):''),
-    luck:()=>grid(F(rsLuckChart(),'Luck chart','current',8),F(rsLuck(),'Luck','current',4))
-      +pair(F(rsCloseGames(),'Close games','current',6),F(rsConsistency(),'Consistency','current',6)),
-    fun:()=>typeof rsGraphics==='function'?rsGraphics('fun'):''
-  };
+  const topics={week:()=>rrWeek(football),compare:()=>matchupBlockHTML(),strength:()=>rrStrength(football),style:()=>rrStyle(football),luck:()=>rrLuck(),fun:()=>rsGraphics('fun')};
   const label=RS_TOPICS.find(t=>t[0]===RS_TOPIC)[1];
-  const body=topics[RS_TOPIC]()||grid(rsWaiting(label,'',12,'Nothing here yet. It fills in as games are played.'));
+  const body=topics[RS_TOPIC]()||rrRow([12,rrBox(label,'','<p class="rrNone">Nothing here yet. It fills in as games are played.</p>')]);
   // Compare picks its own two teams, so the filter waits there, switched off.
   const tabs=`<div class="rsTopBar"><div class="rsTopics" role="group" aria-label="Research topics">${RS_TOPICS.map(([key,name])=>`<button type="button" aria-pressed="${key===RS_TOPIC}" onclick="rsTopicSet('${key}')">${name}</button>`).join('')}</div>${rsTeamFilterMenu(football,RS_TOPIC==='compare')}</div>`;
   return `<section class="collegeResearch" aria-label="College research">`

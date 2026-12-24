@@ -56,16 +56,6 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertIn("${ratings}<!-- matchday-advanced-profile -->${roster}", panels)
         self.assertIn("html.includes(slot)?html.replace(slot,advancedTape(m)):html", signals)
 
-    def test_longshots_fill_the_row_beside_them(self):
-        # 1207A: a fixed eight cards stretched when Risers & fallers grew; the
-        # block now adds whole rows up to its neighbour's height, never < 8.
-        views = (ROOT / "app-2-views.js").read_text(encoding="utf-8")
-        panels = (ROOT / "app-3-panels.js").read_bytes().decode("utf-8")
-        self.assertIn("function rsFitLongshots()", views)
-        self.assertIn("cards.forEach((c,i)=>c.classList.toggle('rsExtra',i>=8));", views)
-        self.assertIn("new ResizeObserver(", views)
-        self.assertIn("const fit=()=>{rsFitLongshots();rsFitChartRows()};\n    requestAnimationFrame(()=>{fit();", panels)
-
     def test_card_time_does_not_depend_on_a_comma(self):
         # 1206E: Safari writes "Tue, Dec 15 at 8:00 PM", so taking the text after
         # the last comma put the whole date across both team names on iPhones.
@@ -233,18 +223,12 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertIn('class="vhead">Research</div>', panels)
         self.assertIn("collegeResearchModules", panels)
         research = views[views.index("function collegeResearchModules(){"):]
-        # Every weekly feature stays reachable after the Research redesign:
-        # featured read, model-market watch, longshots that won, rating move,
-        # the rating/schedule chart, schedules, conferences (with parity),
-        # The model's own record lives on the Scorecard. "Matchday in public"
-        # (rsMyPicks) was removed on the owner's request, 2026-09-27.
-        for preserved in ("rsFeatured()", "rsModelMarketWatch()", "rsLongshots()",
-                          "rsStat()", "rsScatter()", "rsSchedules()",
-                          "rsConferences()"):
-            self.assertIn(preserved, research)
+        # Each topic's panels are listed in test_research_read.py. "Matchday in
+        # public" (rsMyPicks) was removed on the owner's request, 2026-09-27.
+        self.assertIn("rrWeek(football)", research)
         self.assertNotIn("rsMyPicks()", research)
         for source in ("MATCHDAY_TRDLAB_UPSET", "MATCHDAY_TRDLAB_UPSETS",
-                       "MATCHDAY_TRDLAB_USER_PICKS", "Most balanced"):
+                       "MATCHDAY_TRDLAB_USER_PICKS"):
             self.assertIn(source, views)
         self.assertIn("host.querySelector('.diagList')?.remove()", panels)
         self.assertIn("host.querySelector('.newsTools')?.remove()", panels)

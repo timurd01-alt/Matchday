@@ -27,7 +27,7 @@ const RS_SHARE_KINDS={
   efficiency:{title:'Efficiency vs net points per success',chip:'current',scatter:true},
   contender:{title:'Contender zone',chip:'blend',scatter:true},
   luckChart:{title:'Luck chart',chip:'current',scatter:true},
-  defence:{title:'Defense against a real zero',chip:'current',bars:()=>rsShareDefenceBars()},
+  defence:{title:'Plays stopped',chip:'current',bars:()=>rsShareDefenceBars()},
   heat:{title:'Heat index',chip:'current',bars:()=>rsShareHeatBars()},
   // Ranked lists from the rest of Research (1206E).
   movers:{title:'Risers & fallers',chip:'blend',bars:()=>rsShareMoversBars()},
@@ -201,6 +201,7 @@ async function rsSharePaintScatter(ctx,box,spec,block){
   const chart=shown?{...c,zoomSet:()=>shown,allLogos:true}:c;
   const svgHtml=rsZoomDraw(chart,key,W,H,56,16,key==='all'?30:16,44,'rsWide');
   const host=document.createElement('div');
+  host.className='rsZoomBlock'; // the stylesheet colors the chart through this class
   host.setAttribute('aria-hidden','true');
   host.style.cssText=`position:fixed;left:-20000px;top:0;width:${W}px;visibility:hidden;pointer-events:none`;
   host.innerHTML=svgHtml;
@@ -286,11 +287,10 @@ function rsShareScatterText(kind,spec){
    wide card, stacked on the tall ones. */
 function rsShareDefenceBars(){
   const D=typeof rsDefenceData==='function'?rsDefenceData():null;if(!D)return null;
-  const max=Math.max(...[...D.best,...D.worst].map(r=>Math.abs(r.v)))||1;
-  const row=r=>({name:r.name,frac:Math.abs(r.v)/max,good:r.v<0,value:rsSigned(r.v,3),meta:`${Math.round(r.stop*100)}% stopped`});
-  return {sub:`Opponent-adjusted EPA allowed per play · ${D.rows.length} teams`,
-    lists:[{label:'Best 8',rows:D.best.map(row)},{label:'Worst 8',rows:D.worst.map(row)}],
-    legend:[{text:'Below zero: the defense wins the average snap'}]};
+  const s=D.rows.slice().sort((a,b)=>b.stop-a.stop||a.v-b.v),k=D.k;
+  const row=good=>r=>({name:r.name,frac:r.stop,good,value:Math.round(r.stop*100)+'%',meta:`${rsSigned(r.v,2)} pts a play`});
+  return {title:'Plays stopped',sub:`Share of plays the defense keeps short of success · opponent-adjusted · ${s.length} teams`,
+    lists:[{label:`Most ${k}`,rows:s.slice(0,k).map(row(true))},{label:`Fewest ${k}`,rows:s.slice(-k).reverse().map(row(false))}]};
 }
 function rsShareHeatBars(){
   const D=typeof rsHeatData==='function'?rsHeatData():null;if(!D)return null;
@@ -323,9 +323,9 @@ function rsShareSchedulesBars(){
   const top=D.top.slice(0,10);if(top.length<4)return null;
   const all=D.rows.map(r=>Number(r.sos)),lo=Math.min(...all),hi=Math.max(...all);
   const rows=top.map((r,i)=>({name:r.name,rank:i+1,frac:(Number(r.sos)-lo)/((hi-lo)||1),good:true,
-    value:Number(r.sos).toFixed(2),meta:D.hoops?`${r.games} game${r.games===1?'':'s'}`:`PR #${r.rank}`}));
-  return {chip:D.hoops?'current':'blend',
-    sub:D.hoops?'Average opponent rating · top 40 teams':'Strength of schedule · power rating top 40',
+    value:Number(r.sos).toFixed(2),meta:`PR #${r.rank}`}));
+  return {chip:'blend',
+    sub:`Average rating of the teams they played · ${D.top.length} teams`,
     lists:rsShareHalves(rows,'Toughest'),legend:[{text:'Higher = tougher opponents'}]};
 }
 function rsShareConferenceBars(){
@@ -474,7 +474,10 @@ async function rsSharePaintBars(ctx,box,spec){
     let y=box.y+(side?0:spec.lists.slice(0,i).reduce((a,l)=>a+headH+14+l.rows.length*rowH,0));
     rsShareText(ctx,list.label.toUpperCase(),x,y+16,{font:`700 13px ${M}`,color:C.signal,spacing:1.3});
     y+=headH;
-    const logoS=plain?0:Math.min(tall?48:rowH>50?36:28,rowH-8),nameX=x+30+(plain?0:logoS+10),nameW=colW*(plain||side?.38:.34),valueW=tall?110:side?72:86,metaW=side?92:tall?190:150;
+    const logoS=plain?0:Math.min(tall?48:rowH>50?36:28,rowH-8),nameX=x+30+(plain?0:logoS+10),nameW=colW*(plain||side?.38:.34),valueW=tall?110:side?72:86;
+    // The note at the end of a row gets the room it needs; the bar gives way.
+    ctx.font=`500 ${tall?17:13}px ${M}`;
+    const noteW=Math.max(...list.rows.map(r=>ctx.measureText(r.meta||'').width)),metaW=Math.max(side?92:tall?190:150,Math.ceil(noteW)+14);
     const barX=nameX+6+nameW,barW=colW-(barX-x)-valueW-metaW-12;
     list.rows.forEach((r,j)=>{
       const cy=y+j*rowH+rowH/2,logo=logos[li++];
@@ -615,7 +618,7 @@ async function rsShareRender(kind,block,shape,src){
    share sheet from inside the tap itself. */
 function rsShareOpen(btn){
   const kind=btn.dataset.share,K=RS_SHARE_KINDS[kind];if(!K)return;
-  const block=btn.closest('.rsBlock'),src={...btn.dataset};
+  const block=btn.closest('.rsBlock,.rrBox'),src={...btn.dataset};
   // Cards outside Research name their own subject ("Utah vs Washington").
   const title=(()=>{try{return (K.card?K.card(src):K.bars?.())?.title||K.title}catch(e){return K.title}})();
   const wrap=document.createElement('div');wrap.className='rsShare';

@@ -43,18 +43,14 @@ class ResearchShareTests(unittest.TestCase):
     def test_every_card_kind_has_a_button_on_the_page(self):
         kinds = re.findall(r"^\s{2}(\w+):\{title:", self.src, re.M)
         self.assertEqual(sorted(kinds), ["bracketology", "cfp", "closeGames", "conferences", "consistency", "contender", "defence", "efficiency", "game", "heat", "luck", "luckChart", "matchup", "movers", "netEff", "pollGap", "qualityWins", "rating", "schedules"])
-        # Build 1216L: the five Results vs reality panels.
-        for kind in ("'contender'", "'heat'", "'defence'", "'schedules'", "'conferences'", "'luck'", "'closeGames'", "'qualityWins'", "'consistency'", "'pollGap'"):
-            self.assertIn(f"'',{kind})", self.views)
-        # Build 1206E: Risers & fallers (only when it has lists) and basketball
-        # net efficiency, which comes through the tempo list helper.
-        self.assertIn("rsTop('Risers &amp; fallers','blend','','',lists?'movers':'')", self.views)
-        self.assertIn("rsTop(title,'current',items.length+' teams','',share)", self.views)
-        self.assertIn(",7,'netEff')", self.views)
+        read_js = (Path(__file__).resolve().parents[1] / "research-read.js").read_text(encoding="utf-8")
+        for kind in ("closeGames", "conferences", "consistency", "contender", "defence", "efficiency", "heat", "luck",
+                     "luckChart", "movers", "netEff", "pollGap", "qualityWins", "rating", "schedules"):
+            self.assertIn(f"'{kind}'", read_js)
+        # The image is drawn off the page: its colors come from this class.
+        self.assertIn("host.className='rsZoomBlock'", self.src)
         for fn in ("rsMoversData", "rsSchedulesData", "rsConferencesData"):
             self.assertIn(f"function {fn}()", self.views)
-        # rating and efficiency come through rsZoomBlock's chart kind.
-        self.assertIn("rsTop(title,chip,aside,'',kind)", self.views)
         # Build 1204E: the game window and the CFP tab carry their own cards.
         root = Path(__file__).resolve().parents[1]
         panels = (root / "app-3-panels.js").read_bytes().decode("utf-8")
