@@ -227,10 +227,11 @@ function drawStandings(w){
     const all=roundPlayers(w),mineP=all.find(p=>p.me),show=[mineP,...all.filter(p=>!p.me).slice(0,2)],line=show.length===3?[show[1],show[0],show[2]]:show,t=S.at,wait=all.filter(p=>!p.me&&p.marks.endsWith('.')),over=isUp(t,w.qs.length)&&(!wait.length||now()>closes),best=Math.max(...all.map(p=>p.score)),alone=all.length===1,wins=p=>alone?w.score===played&&played>0:best>0&&p.score===best,won=wins(mineP);
     if(!calm)for(let i=0;i<w.qs.length;i++)if(isUp(t,i)&&S.heard<i){S.heard=i;const m=w.marks[i];if(m==='o')sfx('step',[...w.marks.slice(0,i+1)].filter(x=>x==='o').length);else if(m==='x')sfx('short')}
     if(over&&!S.done){S.done=true;S.cheer=t;w.players.hidden=all.length<=3;const tops=all.filter(wins);lead.className='lgpWon in';lead.textContent=alone?(won?'Perfect round':w.score*2>=played?'Good round':'Tough one'):!best?'Nobody got one that time':won?(tops.length>1?'You tied for the win':'You won the round'):`${tops.map(p=>p.name).join(' and ')} won the round`;
-      if(won||!alone&&best){if(won){sfx('won');buzz(60)}if(!calm)for(let i=0;i<110;i++)bits.push({side:i%2,x:null,vx:(i%2?-1:1)*(90+Math.random()*300),vy:-(240+Math.random()*260),a:Math.random()*6,s:Math.random()*9-4.5,c:['#defa10','#ffd046','#f4f6ee','#2bb366'][i%4]})}}
+      if(won||!alone&&best){if(won){sfx('won');buzz(60)}burst(bits)}}
     if(!S.done&&isUp(t,w.qs.length)&&wait.length){const say=`Waiting for ${wait.length===1?wait[0].name:wait.length+' fans'}`;if(lead.textContent!==say){lead.textContent=say;lead.className='lgpWon wait'}}
     stand(cv,line,w,S,bits,dt,wins)};
   raf=requestAnimationFrame(frame);const stop=w.stop;w.stop=()=>{stop?.();cancelAnimationFrame(raf)}}
+const burst=bits=>{if(!calm)for(let i=0;i<110;i++)bits.push({side:i%2,x:null,vx:(i%2?-1:1)*(90+Math.random()*300),vy:-(240+Math.random()*260),a:Math.random()*6,s:Math.random()*9-4.5,c:['#defa10','#ffd046','#f4f6ee','#2bb366'][i%4]})};
 function stand(cv,line,w,S,bits,dt,wins){
   const Wd=cv.clientWidth||320,Ht=cv.clientHeight||260,k=Math.min(3,devicePixelRatio||1);if(cv.width!==Math.round(Wd*k)||cv.height!==Math.round(Ht*k)){cv.width=Math.round(Wd*k);cv.height=Math.round(Ht*k)}
   const g=cv.getContext('2d'),t=S.at,floor=Ht-26,done=S.done,flare=done?Math.min(1,(t-S.cheer)*2.5):0;g.setTransform(k,0,0,k,0,0);
@@ -240,18 +241,18 @@ function stand(cv,line,w,S,bits,dt,wins){
   [[.12,1],[.88,-1],[.36,.5],[.64,-.5]].forEach(([x,d],i)=>{const a=d*(.42-flare*.2)+(calm?0:Math.sin(t*(.9+flare)+i*1.7)*.16),L=Ht*1.15,x0=Wd*x,x1=x0+Math.sin(a)*L,y1=14+Math.cos(a)*L,b=g.createLinearGradient(x0,14,x1,y1);b.addColorStop(0,done?'rgba(255,208,70,.38)':'rgba(222,250,16,.24)');b.addColorStop(1,'rgba(222,250,16,0)');g.fillStyle=b;g.beginPath();g.moveTo(x0-4,14);g.lineTo(x0+4,14);g.lineTo(x1+38,y1);g.lineTo(x1-38,y1);g.fill()});
   g.fillStyle='#070a0f';g.fillRect(0,0,Wd,18);const n=Math.round(Wd/20);for(let i=0;i<n;i++){const on=calm||(i+(t*(done?14:5)|0))%4;g.fillStyle=on?(done?'#ffd046':'#ffdf9a'):'#5a4526';g.beginPath();g.arc((i+.5)*Wd/n,9,2.6,0,7);g.fill()}
   q=g.createLinearGradient(0,floor-10,0,Ht);q.addColorStop(0,'#8a5a30');q.addColorStop(1,'#c98f52');g.fillStyle=q;g.fillRect(0,floor-10,Wd,Ht);g.fillStyle='#00000026';for(let x=-20;x<Wd;x+=34)g.fillRect(x+(x/34%2)*8,floor-10,1.5,40);g.fillStyle='#defa10';g.fillRect(0,floor-10,Wd,2);
-  const gap=line.length>2?6:14,bw=Math.min(150,(Wd-28-gap*(line.length-1))/line.length),x0=(Wd-bw*line.length-gap*(line.length-1))/2,u=Ht>320?1.75:1.5,base=66,step=(Ht-26-18-18-78*u-base)/Math.max(1,w.qs.length);
+  const gap=line.length>2?6:14,bw=Math.min(150,(Wd-28-gap*(line.length-1))/line.length),x0=(Wd-bw*line.length-gap*(line.length-1))/2,u=Ht>320?1.75:1.5,base=66,rise=Ht-26-18-18-78*u-base,step=rise/Math.max(1,w.qs?.length||1);
   line.forEach((p,i)=>{
-    const x=x0+i*(bw+gap),c=x+bw/2,[c1,c2]=colsOf(p.pid),shown_=[...p.marks].map((m,j)=>isUp(t,j)?m:'.'),n=shown_.filter(m=>m==='o').length,goal=base+n*step,cur=S.h.get(p.pid)??base,h=calm?goal:cur+(goal-cur)*Math.min(1,dt*9);S.h.set(p.pid,h);
-    const win=done&&wins(p),y=floor-h,late=shown_.filter(m=>m!=='.').length-1,fresh=!done&&late>=0&&t-(CLIMB[0]+late*CLIMB[1])<.34?p.marks[late]:'',hop=win&&!calm?Math.abs(Math.sin((t-S.cheer)*6+i))*12*Math.max(.35,1-(t-S.cheer)/5):0;
+    const x=x0+i*(bw+gap),c=x+bw/2,[c1,c2]=colsOf(p.pid),V=w.climb?.(p,t),shown_=V?[]:[...p.marks].map((m,j)=>isUp(t,j)?m:'.'),n=V?V.n:shown_.filter(m=>m==='o').length,goal=base+(V?V.k*rise:n*step),cur=S.h.get(p.pid)??base,h=calm?goal:cur+(goal-cur)*Math.min(1,dt*9);S.h.set(p.pid,h);
+    const win=done&&wins(p),y=floor-h,late=shown_.filter(m=>m!=='.').length-1,fresh=V?V.fresh:!done&&late>=0&&t-(CLIMB[0]+late*CLIMB[1])<.34?p.marks[late]:'',hop=win&&!calm?Math.abs(Math.sin((t-S.cheer)*6+i))*12*Math.max(.35,1-(t-S.cheer)/5):0;
     g.fillStyle='#00000055';g.beginPath();g.ellipse(c,floor+3,bw*.54,6,0,0,7);g.fill();
     if(win){const b=g.createRadialGradient(c,y-50,8,c,y-50,110);b.addColorStop(0,'rgba(255,208,70,.34)');b.addColorStop(1,'rgba(255,208,70,0)');g.fillStyle=b;g.fillRect(c-120,y-170,240,240)}
     // the block, in the fan's own colours
     g.fillStyle=c1;g.fillRect(x,y,bw,h);q=g.createLinearGradient(0,y,0,floor);q.addColorStop(0,'#ffffff30');q.addColorStop(.4,'#ffffff0c');q.addColorStop(1,'#00000050');g.fillStyle=q;g.fillRect(x,y,bw,h);g.fillStyle='#e9edf2';g.fillRect(x-4,y-7,bw+8,9);g.fillStyle='#aab3c0';g.fillRect(x-4,y,bw+8,2);g.fillStyle=win?'#ffd046':c2;g.fillRect(x,y+2,bw,4);
-    const lamp=Math.min(16,(bw-20)/w.qs.length-4),lx=c-(lamp+4)*w.qs.length/2+2,ly=floor-15;g.fillStyle='#070a0fd8';g.fillRect(x,ly-6,bw,lamp>12?24:20);
-    shown_.forEach((m,j)=>{const pop=!calm&&m!=='.'?Math.max(0,1-(t-CLIMB[0]-j*CLIMB[1])/.25):0,z=pop*3;g.fillStyle=m==='o'?'#2bb366':m==='x'?'#ff5d6c':m==='-'?'#1b2331':'#3a4454';g.beginPath();g.roundRect(lx+j*(lamp+4)-z,ly-1-z,lamp+z*2,11+z*2,3);g.fill()});
+    if(!V){const lamp=Math.min(16,(bw-20)/w.qs.length-4),lx=c-(lamp+4)*w.qs.length/2+2,ly=floor-15;g.fillStyle='#070a0fd8';g.fillRect(x,ly-6,bw,lamp>12?24:20);
+    shown_.forEach((m,j)=>{const pop=!calm&&m!=='.'?Math.max(0,1-(t-CLIMB[0]-j*CLIMB[1])/.25):0,z=pop*3;g.fillStyle=m==='o'?'#2bb366':m==='x'?'#ff5d6c':m==='-'?'#1b2331':'#3a4454';g.beginPath();g.roundRect(lx+j*(lamp+4)-z,ly-1-z,lamp+z*2,11+z*2,3);g.fill()});}
     g.font='700 15px "Barlow Condensed","Arial Narrow",sans-serif';let tag=p.me?'You':p.name;while(tag.length>3&&g.measureText(tag).width>bw-10)tag=tag.slice(0,-2)+'\u2026';text(g,tag,c+1,y+23,15,'#000000a0','center');text(g,tag,c,y+22,15,'#fff','center');
-    const room=h-22-30,z=Math.min(64,room*.95);if(z>12){text(g,String(n),c+1.5,y+25+room/2+z*.36+1.5,z,'#00000070','center');text(g,String(n),c,y+25+room/2+z*.36,z,win?'#ffd046':'#fff','center')}
+    const room=h-22-(V?10:30),z=Math.min(64,room*.95);if(z>12){text(g,String(n),c+1.5,y+25+room/2+z*.36+1.5,z,'#00000070','center');text(g,String(n),c,y+25+room/2+z*.36,z,win?'#ffd046':'#fff','center')}
     const pose=calm?(win?'Cheer:1':''):win?`Cheer:${(t*11|0)%4}`:fresh==='o'?'Cheer:1':fresh==='x'?`Groan:${(t*5|0)%2}`:done&&!n?`Groan:${(t*3|0)%2}`:done?`Wave:${(t*12|0)%8}`:'';
     g.imageSmoothingEnabled=false;H.fan?.(g,p.pid,c,y-5-hop,u,pose);g.imageSmoothingEnabled=true;});
   for(let i=bits.length-1;i>=0;i--){const b=bits[i];if(b.x==null){b.x=b.side?Wd:0;b.y=Ht*.75}b.vy+=430*dt;b.vx*=1-dt*.9;if(b.vy>95)b.vy=95;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.s*dt;if(b.y>Ht+10){bits.splice(i,1);continue}g.save();g.translate(b.x,b.y);g.rotate(b.a);g.fillStyle=b.c;g.fillRect(-4,-2.5*Math.abs(Math.cos(b.a*2))-.6,8,5*Math.abs(Math.cos(b.a*2))+1.2);g.restore()}}
@@ -348,16 +349,39 @@ async function finish(w,s,cv){
   w.score=s.score;w.seed=s.seed;w.log=s.log;const over=el('div','lgpOver');over.append(el('b','','Time'));cv.replaceWith(over);w.body.querySelector('.lgpKeys')?.remove();over.append(el('p','lgpWait','Counting\u2026'));
   const d=await send({do:'shot',id:w.id,log:s.log});if(d?.board)BOARD=d.board;H.refresh();quietAt=now();if(WIN!==w)return;w.done=d;if(d?.ok)w.score=d.score;w.match=d?.item?.to?d.item:w.match;drawScore(w)}
 function countUp(e,n){if(calm||!n){e.textContent=n;return}const t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/700);e.textContent=Math.round(n*easeOut(k));if(k<1&&e.isConnected)requestAnimationFrame(f)};e.textContent=0;requestAnimationFrame(f)}
+// A finished run read back from its shots: the score as it grew, and what it was made of.
+function readRun(seed,log){
+  const s=shotStart(seed),at=[],o={swish:0,best:0};let i=0;
+  while(!s.over){if(i<log.length&&s.t===log[i][0]&&s.hold==null)shotPress(s);if(s.hold!=null&&s.t>=log[i][1]){shotRelease(s,log[i][2]);i++;continue}shotStep(s);s.news.splice(0).forEach(e=>{if(e.what==='swish')o.swish++});o.best=Math.max(o.best,s.run);if(s.t%30===0)at.push(s.score)}
+  return{...o,made:s.made,thrown:s.thrown,at:[...at,s.score]}}
+// The end of a game: the blocks climb the way each score really grew.
+const REPLAY=2.8;
+function drawStand(w,people,d){
+  if(w.ended)return;w.ended=true;w.news=null;w.box.classList.add('finish');
+  const box=el('div','lgpEnd lgpFinish'),cv=el('canvas','lgpStand'),lead=el('p','lgpWon'),left=el('div'),side=el('div','lgpSide'),stats=el('div','lgpStats'+(people.length>1?' two':'')),row=el('div','lgpRow three'),duel=people.length>1,[a,b]=people,most=Math.max(...people.map(p=>p.score)),long=Math.max(...people.map(p=>p.read.at.length)),top=mine(BOARD?.top?.[0]||{}),// Alone, a full-height block is the room's best this week.
+    tall=duel?most:Math.max(most,d.best||0,BOARD?.top?.[0]?.score||0),won=duel?a.score>=most&&a.score>b.score:!!d.record;
+  cv.setAttribute('role','img');cv.setAttribute('aria-label',people.map(p=>`${mine(p)?'You':p.name}: ${plural(p.score,'point')}`).join(', '));lead.setAttribute('role','status');left.append(cv,lead);
+  if(duel){const h=el('div','lgpNames');h.append(el('b','me','You'),el('span'),el('b','',b.name));stats.append(h)}
+  [['Shots made',q=>`${q.made} of ${q.thrown}`],['Swishes',q=>q.swish],['Best run',q=>q.best]].forEach(([n,f])=>{const v=el('div',duel?'':'one');v.append(el('strong','',String(f(a.read))),el('span','',n));if(duel)v.append(el('strong','',String(f(b.read))));stats.append(v)});
+  side.append(stats,boardList());row.append(btn('lgBtn main','Play again',()=>duel?challenge(b.pid):shoot()));if(duel)row.append(btn('lgBtn','Watch both',()=>openMatch(w.match)));row.append(btn('lgBtn','Back to the room',()=>shut()));box.append(left,side,row);w.title('Pop\u2011a\u2011shot');w.body.replaceChildren(box);row.firstChild.focus({preventScroll:true});
+  const line=people.map(p=>({...p,me:mine(p)}));w.climb=(p,t)=>{const q=p.read.at,i=Math.floor(clamp((t-CLIMB[0])/REPLAY,0,1)*(long-1)),n=q[Math.min(i,q.length-1)],was=q[Math.max(0,Math.min(i,q.length-1)-3)];return{n,k:n/Math.max(1,tall),fresh:!w.stood&&n>was?'o':''}};
+  const bits=[],S={h:new Map(),at:calm?99:0,cheer:0};let raf=0,was=0,heard=0;
+  const wins=p=>duel?p.score===most&&most>0&&a.score!==b.score:won;
+  const frame=T=>{if(WIN!==w)return;raf=requestAnimationFrame(frame);const dt=was?Math.min(.05,(T-was)/1000):0;was=T;S.at+=dt;const t=S.at;
+    if(!calm&&t<CLIMB[0]+REPLAY&&t-heard>.2){const v=w.climb(line[0],t);if(v.fresh){heard=t;sfx('step',1+Math.round(v.k*5))}}
+    if(t>CLIMB[0]+REPLAY+.25&&!S.done){S.done=w.stood=true;S.cheer=t;lead.className='lgpWon in';lead.textContent=duel?(a.score===b.score?'A tie':won?'You win':`${b.name} wins`):d.record?'New room record':d.better?'Your best this week':`Your best this week is ${d.best}`;if(d.record&&duel&&top)lead.append(el('span','lgpRecord','New room record'));if(won||duel&&most>0&&a.score!==b.score)burst(bits);if(won){sfx('won');buzz(60)}}
+    stand(cv,line,w,S,bits,dt,wins)};
+  raf=requestAnimationFrame(frame);const stop=w.stop;w.stop=()=>{stop?.();cancelAnimationFrame(raf)}}
 function drawScore(w){
   if(WIN!==w)return;const d=w.done;if(!d)return;const x=ITEMS.find(o=>o.id===w.id)||w.match,box=el('div','lgpEnd'),duel=!!(x&&x.to);w.news=null;
   if(!d.ok){box.append(el('p','lgpLead',d.error||'That score did not send.'),btn('lgBtn main','Play again',()=>shoot()));w.body.replaceChildren(box);return}
-  const settled=duel&&x.state==='done',a=settled&&mySide(x),b=settled&&rival(x),won=settled&&a.score>b.score;
-  if(settled){w.title('Pop-a-shot');const two=el('div','lgpFinal');[a,b].forEach(p=>{const c=el('div',p.score>=Math.max(a.score,b.score)?'top':'');const[k,o]=colsOf(p.pid);c.style.setProperty('--c',k);c.style.setProperty('--on',o);const n=el('strong');c.append(face(p.pid),el('b','',mine(p)?'You':p.name),n);countUp(n,p.score);two.append(c)});box.append(el('p','lgpKicker','Final'),two,el('p','lgpLead',a.score===b.score?'A tie.':won?'You win.':`${b.name} wins.`))}
-  else{const n=el('b','lgpBig');box.append(el('p','lgpKicker','Your score'),n);countUp(n,d.score);box.append(el('p','lgpLead',duel?(w.gone?`${rival(x).name} can't play right now. Your score still counts for the week.`:rival(x).run==='playing'?`${rival(x).name} is playing now.`:`Waiting for ${rival(x).name} to play.`):d.record?'New room record.':d.better?'Your best this week.':`Your best this week is ${d.best}.`))}
-  if(d.record&&duel&&mine(BOARD?.top?.[0]||{}))box.append(el('p','lgpRecord','New room record'));
-  if((d.record||won)&&!w.cheered){w.cheered=true;confetti(w.box);sfx('won')}
-  const row=el('div','lgpRow');if(settled)row.append(btn('lgBtn main','Play again',()=>challenge(b.pid)),btn('lgBtn','Watch both',()=>openMatch(x)));else if(!duel)row.append(btn('lgBtn main','Play again',()=>shoot()));row.append(btn('lgBtn','Back to the room',()=>shut()));
-  box.append(boardList(),row);w.body.replaceChildren(box);if(duel&&!settled)w.news=()=>{const o=ITEMS.find(o=>o.id===w.id);const k=JSON.stringify([o?.state,o&&rival(o).run,w.gone]);if(k!==w.waitKey){w.waitKey=k;drawScore(w)}};row.firstChild.focus({preventScroll:true})}
+  const settled=duel&&x.state==='done';
+  if(settled){w.match=x;return drawStand(w,[mySide(x),rival(x)].map(p=>({...p,read:readRun(x.seed,p.log)})),d)}
+  if(!duel)return drawStand(w,[{pid:me(),name:H.name(),score:d.score,read:readRun(w.seed,w.log)}],d);
+  const n=el('b','lgpBig');box.append(el('p','lgpKicker','Your score'),n);countUp(n,d.score);box.append(el('p','lgpLead',w.gone?`${rival(x).name} can't play right now. Your score still counts for the week.`:rival(x).run==='playing'?`${rival(x).name} is playing now.`:`Waiting for ${rival(x).name} to play.`));
+  if(d.record&&mine(BOARD?.top?.[0]||{})){box.append(el('p','lgpRecord','New room record'));if(!w.cheered){w.cheered=true;confetti(w.box);sfx('won')}}
+  const row=el('div','lgpRow');row.append(btn('lgBtn','Back to the room',()=>shut()));box.append(boardList(),row);w.body.replaceChildren(box);
+  w.news=()=>{const o=ITEMS.find(o=>o.id===w.id);const k=JSON.stringify([o?.state,o&&rival(o).run,w.gone]);if(k!==w.waitKey){w.waitKey=k;drawScore(w)}};row.firstChild.focus({preventScroll:true})}
 
 // Watching a finished game back: the same shots, played again.
 function openMatch(x){
