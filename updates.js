@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227U",
+  "tag": "Research",
+  "title": "The schedule chart covers the top 25",
+  "items": [
+   "The Strength chart of team rating against schedule now shows a badge for every top 25 team, and names the hardest and easiest schedules among them, in football and basketball."
+  ]
+ },
+ {
   "date": "Build 1227T",
   "tag": "Design",
   "title": "Research fits the page better",

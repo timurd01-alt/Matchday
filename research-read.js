@@ -150,13 +150,13 @@ const rrWeek=football=>rrRow([12,rrFeatured()||(rsTeamFilterOn()?rrWait('The nex
 function rrStrengthChart(){
   const T=(collegeRankingTable()?.rankings||[]).filter(r=>Number.isFinite(Number(r.rating))&&Number.isFinite(Number(r.sos))&&rsTeamOK(r.name)).sort((a,b)=>a.rank-b.rank);
   if(!T.length)return rrWait('Rating and schedule');
-  const v=rsTeamFilterValue(),conf=v.startsWith('conf:'),pool=conf?T:T.slice(0,10),byS=pool.slice().sort((a,b)=>a.sos-b.sos),easy=byS[0],hard=byS[byS.length-1];
-  const where=conf?'in '+rrGroup():v.startsWith('tier:')?`of ${rrGroup()}'s best 10`:`in the top ${Math.min(10,T.length)}`;
+  const v=rsTeamFilterValue(),conf=v.startsWith('conf:'),pool=conf?T:T.slice(0,25),byS=pool.slice().sort((a,b)=>a.sos-b.sos),easy=byS[0],hard=byS[byS.length-1];
+  const where=conf?'in '+rrGroup():v.startsWith('tier:')?`of ${rrGroup()}'s best ${Math.min(25,T.length)}`:`in the top ${Math.min(25,T.length)}`;
   const title=T.length<2?`${rrN(easy.name)} is ${rrOrd(easy.rank)}`:easy.rank<=10?`${rrN(easy.name)} is ${rrOrd(easy.rank)}, but on the easiest schedule ${where}`:`${rrN(easy.name)} has the easiest schedule ${where}`;
   const pts=T.slice(0,25).map(r=>({name:r.name,row:r,x:Number(r.sos),y:Number(r.rating),data:`data-rating="${Number(r.rating).toFixed(1)}" data-sos="${Number(r.sos).toFixed(1)}"`}));
   return rrSplit(`<h3>${title}</h3><div class="rrTwo">${T.length>1?rrWho(hard.name,rrN(hard.name),'Hardest schedule '+where):''}${rrWho(easy.name,rrN(easy.name),T.length>1?'Easiest schedule '+where:'Rating '+Number(easy.rating).toFixed(1))}</div>`
     +rrFoot(rrMore(T,1,'Rating and schedule',[rrRank,rrTeam,['Rating',r=>Number(r.rating).toFixed(1)],['Schedule',r=>Number(r.sos).toFixed(1)]]).replace(/See all (\d+)/,'See all $1 teams'),'rating'),
-    rrChart(pts,{named:rrTopNames(pts),top:'↑ Better team',left:'← Easier',right:'Harder schedule →',label:'Team rating against schedule strength'}),'rating');
+    rrChart(pts,{named:rrTopNames(pts,25),top:'↑ Better team',left:'← Easier',right:'Harder schedule →',label:'Team rating against schedule strength'}),'rating');
 }
 function rrZone(){
   const D=rsContenderData();if(!D)return '';
