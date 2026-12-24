@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227A",
+  "tag": "New",
+  "title": "Search in the menu row, and more rising teams",
+  "items": [
+   "The team search now sits in the menu row, beside the pages.",
+   "See who's rising on Home shows the three biggest climbers since preseason.",
+   "Fixed: the picture on your Home fan card could trail behind while scrolling.",
+   "Fixed: the chance on the Your team card is centered between the teams, and hovering no longer changes the card's color."
+  ]
+ },
+ {
   "date": "Build 1226H",
   "tag": "Fix",
   "title": "Home on a phone: no cut-off text",

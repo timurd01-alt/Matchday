@@ -46,6 +46,18 @@ class HomePageTests(unittest.TestCase):
         self.assertIn("if(byHand)SPOT_HELD=1;", self.core)
         self.assertIn("if(SPOT_HELD||", self.core)
 
+    def test_the_rising_tile_lists_three_climbers(self):
+        views = (ROOT / "app-2-views.js").read_text(encoding="utf-8")
+        self.assertIn("climbers:byMove.filter(r=>Number(r.movement_since_preseason)>0&&r.preseason_rank!=null).slice(0,3)", views)
+        self.assertIn("rsMoversData()?.climbers", self.home)
+
+    def test_the_search_sits_in_the_menu_row(self):
+        self.assertIn("body .app .teamFind{grid-row:2;grid-column:1/-1;justify-self:end", self.css)
+        self.assertNotIn(".teamFind{grid-row:1", self.css)
+
+    def test_the_fan_card_picture_does_not_trail_the_page(self):
+        self.assertIn(".jt .jtWho .pf-neon::before{animation:none;will-change:auto}", self.css)
+
     def test_no_betting_words(self):
         words = re.sub(r"/\*.*?\*/|//[^\n]*", "", self.home, flags=re.S)
         self.assertIsNone(re.search(r"\b(bet|wager|odds|spread|break-even)\b", words, re.I))

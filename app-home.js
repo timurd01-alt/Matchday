@@ -57,11 +57,13 @@ function homeDebateNext(){HOME_DEBATE='';HOME_DEBATE_ERR='';homeRepaint('jtDebat
 
 // ---- See who's rising: Research's biggest climber since the preseason.
 function homeRiserTile(){
-  const r=rsMoversData()?.riser;if(!r)return '';
-  const steps=[['Preseason',r.preseason_rank],['Last week',r.previous_rank],['Now',r.rank]].filter(x=>x[1]!=null);
+  // The season's three biggest climbers in Matchday's rankings.
+  const [top,...rest]=rsMoversData()?.climbers||[];if(!top)return '';
+  const gain=r=>`<u aria-label="up ${Number(r.movement_since_preseason)} places">↑${Number(r.movement_since_preseason)}</u>`;
+  const path=r=>`#${Number(r.preseason_rank)} <i aria-label="to">→</i> <em>#${Number(r.rank)}</em>`;
   return homeTile('jtRise',"See who's rising",'homeOpenRisers()',
-    `<div class="jtRiser">${homeMark(r.name)}<b>${esc(homeShort(r.name))}</b><u aria-label="up ${Number(r.movement_since_preseason)} places">↑${Number(r.movement_since_preseason)}</u></div><div class="jtSteps">${steps.map(([k,v],i)=>`${i?'<i aria-hidden="true">→</i>':''}<span${k==='Now'?' class="now"':''}><small>${k}</small>#${v}</span>`).join('')}</div>`)
-    .replace('class="jt jtRise"',`class="jt jtRise" style="--c:${teamRowColour(r.name)}"`);
+    `<div class="jtRiser">${homeMark(top.name)}<span><b>${esc(homeShort(top.name))}</b><small>Preseason ${path(top)}</small></span>${gain(top)}</div>${rest.length?`<ul class="jtMore">${rest.map(r=>`<li>${homeMark(r.name)}<b>${esc(homeShort(r.name))}</b><small>${path(r)}</small>${gain(r)}</li>`).join('')}</ul>`:''}`)
+    .replace('class="jt jtRise"',`class="jt jtRise" style="--c:${teamRowColour(top.name)}"`);
 }
 function homeOpenRisers(){RS_TOPIC='week';if(VIEW_STAMPS.news)expireViews('news');navGo('news')}
 

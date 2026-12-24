@@ -1617,7 +1617,7 @@ function rsMoversData(){
   const upAll=moves.filter(r=>Number(r[field])>0).sort((a,b)=>Number(b[field])-Number(a[field]));
   const downAll=moves.filter(r=>Number(r[field])<0).sort((a,b)=>Number(a[field])-Number(b[field]));
   const hasPrevious=all.some(r=>r.previous_rank!=null&&Number.isFinite(Number(r.previous_rank)));
-  return {riser,path,played,field,period,hasPrevious,
+  return {riser,climbers:byMove.filter(r=>Number(r.movement_since_preseason)>0&&r.preseason_rank!=null).slice(0,3),path,played,field,period,hasPrevious,
     up:n=>rsMixP4(upAll,p4,n),down:n=>rsMixP4(downAll,p4,n)};
 }
 /* Longshots that won fills the height of the block beside it (1207A).
