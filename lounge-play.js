@@ -135,9 +135,11 @@ function prompts(){
     live('shot').filter(x=>x.to&&mine(x.to)&&x.to.run==='ready'&&x.state!=='done').slice(-1).forEach(x=>list.push({key:x.id,pid:x.by.pid,name:x.by.name,text:'wants to play you at Pop\u2011a\u2011shot',yes:['Play',()=>answerTo(x)],no:['Not now',()=>{asked.add(x.id);ITEMS=ITEMS.filter(o=>o!==x);send({do:'no',id:x.id});redraw()}]}));
     const r=roundOn();if(r&&!r.players.some(mine))list.push({key:r.id,pid:r.by.pid,name:r.by.name,text:'started a trivia round',yes:['Join',()=>trivia()]})}
   const open=list.filter(p=>!asked.has(p.key)).slice(0,2);if(NOTE)open.push({key:NOTE.key,pid:NOTE.pid,text:NOTE.text,yes:NOTE.go});
-  const box=H.asks,key=open.map(p=>p.key).join(),faces=open.map(p=>+!!(p.pid&&H.face(p.pid))).join();if(box.dataset.key===key&&box.dataset.faces===faces)return;const had=box.contains(document.activeElement),was=(box.dataset.key||'').split(',');box.dataset.key=key;box.dataset.faces=faces;
+  const box=H.asks,key=open.map(p=>p.key).join();
+  // A face that loads late slips in beside the words: the buttons stay put, so no tap is lost.
+  if(box.dataset.key===key){open.forEach((p,i)=>{const r=box.children[i],gap=r?.querySelector('.lgpBlank'),f=gap&&H.face(p.pid);if(f)gap.replaceWith(f)});return}const had=box.contains(document.activeElement),was=(box.dataset.key||'').split(',');box.dataset.key=key;
   box.replaceChildren(...open.map(p=>{
-    const r=el('div','lgpAsk'+(was.includes(p.key)?'':' new'));const f=p.pid?H.face(p.pid):null;if(f)r.append(f);
+    const r=el('div','lgpAsk'+(was.includes(p.key)?'':' new'));if(p.pid)r.append(face(p.pid));
     const t=el('p');if(p.name)t.append(el('b','',p.name));t.append(p.name?' '+p.text:p.text);r.append(t);const row=el('div','lgpRow');
     if(p.yes)row.append(btn('lgBtn main',p.yes[0],()=>{if(p.key===NOTE?.key)NOTE=null;p.yes[1]();prompts()}));if(p.no)row.append(btn('lgBtn',p.no[0],p.no[1]));
     else if(!p.key.startsWith('note:'))row.append(btn('lgBtn','Not now',()=>{asked.add(p.key);prompts()}));if(row.children.length)r.append(row);return r}));

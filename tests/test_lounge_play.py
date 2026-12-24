@@ -406,8 +406,12 @@ class PageTests(Live):
         b.wait_for_selector(".lgpAsk", timeout=15000)
         self.assertIn("wants a high five", b.inner_text(".lgpAsk"))
         b.click(".lgpAsk .main")
-        b.wait_for_timeout(700)
-        self.assertEqual(self.sql("SELECT state FROM lounge_play WHERE kind='five'"), [{"state": "back"}])
+        for _ in range(50):
+            b.wait_for_timeout(100)
+            if self.sql("SELECT state FROM lounge_play WHERE kind='five'") == [{"state": "back"}]:
+                break
+        else:
+            self.fail("the return was never saved")
         self.assertNotIn("wants", b.inner_text(".lgpAsks"))
 
     def test_2_windows_fit_and_close(self):
@@ -425,8 +429,7 @@ class PageTests(Live):
     def test_3_a_round_of_trivia_on_two_pages(self):
         a, b = self.fans
         a.evaluate("LoungePlay.trivia()")
-        b.wait_for_selector(".lgpAsk .main", timeout=15000)
-        b.click(".lgpAsk .main")
+        b.click(".lgpAsk .main:has-text('Join')", timeout=15000)
         for page in (a, b):
             page.wait_for_selector(".lgpAnswer", timeout=20000)
         self.assertEqual(a.inner_text(".lgpQ h4"), b.inner_text(".lgpQ h4"))
