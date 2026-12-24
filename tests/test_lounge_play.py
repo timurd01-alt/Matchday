@@ -405,6 +405,7 @@ class PageTests(Live):
         a.evaluate("p=>LoungePlay.five(p)", self.pids[1])
         b.wait_for_selector(".lgpAsk", timeout=15000)
         self.assertIn("wants a high five", b.inner_text(".lgpAsk"))
+        b.wait_for_selector(".lgpAsk canvas", timeout=40000)  # their face, once they are drawn
         b.click(".lgpAsk .main")
         for _ in range(50):
             b.wait_for_timeout(100)

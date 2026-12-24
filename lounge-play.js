@@ -415,9 +415,10 @@ function card(){
 const PALM=['...#.#....','.#.#.#.#..','.#.#.#.#..','.#.#.#.#..','.#######..','.#######.#','.########.','.#######..','..#####...','..#####...'];
 function palm(g,x,y,k,color,flip,turn=0){g.save();g.translate(x,y);g.rotate(turn);if(flip)g.scale(-1,1);const o=[[-1,0],[1,0],[0,-1],[0,1]];[['#0b0f16',o],[color,[[0,0]]]].forEach(([c,at])=>{g.fillStyle=c;at.forEach(([dx,dy])=>PALM.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='#')g.fillRect((i-5+dx)*k,(j-5+dy)*k,k*1.04,k*1.04)})))});g.restore()}
 function star(g,x,y,r,n,a,c){g.fillStyle=c;g.beginPath();for(let i=0;i<n*2;i++){const q=i%2?r*.42:r,t=a+i*Math.PI/n;g.lineTo(x+Math.cos(t)*q,y+Math.sin(t)*q)}g.closePath();g.fill()}
+let faceAt=0;
 const LONG={clap:1150,toss:900,win:1600,cards:1100};
 function paint(g,spot,t,scale=1){
-  if(!H)return;const u=1/scale,at=now();g.save();g.imageSmoothingEnabled=false;
+  if(!H)return;const u=1/scale,at=now();if(at-faceAt>400){faceAt=at;if(H.asks?.querySelector('.lgpBlank'))prompts()}g.save();g.imageSmoothingEnabled=false;
   // a hand held up, and how long it will stay up
   live('five').filter(x=>!x.back&&at-x.at<60000).forEach(x=>{const p=spot(x.by.pid);if(!p)return;const forMe=mine(x.to),k=1-(at-x.at)/60000,y=p.y-22*u-(calm?0:Math.abs(Math.sin(t/260))*3*u),r=17*u;
     g.fillStyle='#0c1118e8';g.beginPath();g.arc(p.x,y,r,0,7);g.fill();g.lineWidth=2.4*u;g.strokeStyle='#323e4f';g.beginPath();g.arc(p.x,y,r,0,7);g.stroke();g.strokeStyle=forMe?'#defa10':'#8a96a7';g.beginPath();g.arc(p.x,y,r,-Math.PI/2,-Math.PI/2+Math.PI*2*k);g.stroke();palm(g,p.x,y,2*u,forMe?'#defa10':'#f4f6ee',false,calm?0:Math.sin(t/260)*.14)});
