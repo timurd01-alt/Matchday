@@ -83,6 +83,9 @@ class HomePageTests(unittest.TestCase):
         for flow in ("deploy.yml", "publish-snapshot.yml"):
             self.assertIn(" app-compare.js ", (ROOT / ".github/workflows" / flow).read_text(encoding="utf-8"))
 
+    def test_your_team_boxes_match_the_cards_above(self):
+        self.assertIn("#view-home .ysA :is(.ysBoard,.ysTile,.ysAlso),#view-home .ysA .ysTiles .ysTile{background:#0c1118;border:1px solid #263244", self.css)
+
     def test_no_betting_words(self):
         words = re.sub(r"/\*.*?\*/|//[^\n]*", "", self.home, flags=re.S)
         self.assertIsNone(re.search(r"\b(bet|wager|odds|spread|break-even)\b", words, re.I))

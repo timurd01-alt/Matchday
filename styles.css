@@ -5822,3 +5822,12 @@ nav.srOnly:focus-within a{color:var(--text)}
   .cmpEdges,.cmpTwo{grid-template-columns:minmax(0,1fr);gap:12px}.cmpEdges strong{font-size:26px}
   .cmpPair .homeYourForm{gap:4px}.cmpPair .homeYourForm i{width:22px;height:26px;font-size:12px}.cmpPair{font-size:14px}
 }
+/* Your team in Home's own colours (owner, 2026-12-24): the near-black
+   box and thin edge of the cards above it. Only the boxes: the rest was fine. */
+#view-home .ysA :is(.ysBoard,.ysTile,.ysAlso),#view-home .ysA .ysTiles .ysTile{background:#0c1118;border:1px solid #263244;border-radius:14px}
+#view-home .homeYourTeam :is(.rgPicture,.rgRoot,.homeRootRow){background:#0c1118;border:1px solid #263244;border-radius:14px}
+@media(max-width:700px){
+  #view-home .ysA .ysTiles{background:#0c1118;border:1px solid #263244;border-radius:14px}
+  #view-home .ysA .ysTiles .ysTile{background:none;border:0;border-radius:0}
+  #view-home .ysA .ysTiles .ysTile+.ysTile{border-top:1px solid #222c3a}
+}
