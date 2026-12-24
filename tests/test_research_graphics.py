@@ -1,4 +1,6 @@
 """Research's topics, and its Just for fun graphics (research-graphics.js)."""
+import json
+import re
 import unittest
 from pathlib import Path
 
@@ -33,6 +35,21 @@ class ResearchGraphics(unittest.TestCase):
             self.assertIn(call, body)
         for panel in ("rsGfxChain(D)", "rsGfxCircle(D)", "rsGfxScores(D,", "rsGfxWeather()", "rsGfxTwins(D)"):
             self.assertIn(panel, self.src)
+
+    def test_a_bigger_lead_is_never_less_safe(self):
+        block = self.src[self.src.index("const RS_LEAD={"):self.src.index("function rsGfxLead()")]
+        lists = [json.loads(x) for x in re.findall(r"\[[\d.,]+\]", block)]
+        self.assertEqual(len(lists), 10)  # five moments, each a chance list and a count list
+        for chances, teams in zip(lists[::2], lists[1::2]):
+            self.assertEqual((len(chances), len(teams)), (25, 25))
+            self.assertEqual(chances, sorted(chances))
+            self.assertTrue(50 < chances[0] and chances[-1] < 100)
+            self.assertTrue(all(isinstance(n, int) and n >= 10 for n in teams))
+
+    def test_moving_the_slider_keeps_the_slider(self):
+        setter = self.src[self.src.index("function rsGfxLeadSet("):self.src.index("// part: 'fun'")]
+        self.assertIn("['h3','.rsLeadCols']", setter)
+        self.assertNotIn("rsGfxRedraw", setter)
 
     def test_final_names_no_prefix_reaches_match_the_page_builder(self):
         import sys

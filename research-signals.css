@@ -72,6 +72,23 @@
 .rrWx{flex:1;display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center;min-height:58px;border-top:1px solid #1c2633;font-size:18px}.rrWx em{font:800 28px/1 var(--display)}.rrWx span{color:#a9b5c3}.rrWx span b{color:#fff}.rrWx small{color:#a9b5c3;font-size:16px}
 .rrSw{position:relative;height:14px;border-radius:7px;background:#17212d}.rrSw i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--signal)}.rrSw::after{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:2px;background:#8492a4}
 .rrTable table{width:100%;border-collapse:collapse;color:#fff;font:400 16px/1.25 var(--sans);font-variant-numeric:tabular-nums}.rrTable th{position:sticky;top:-8px;z-index:1;padding:12px 8px;background:var(--panel);color:#a9b5c3;font-size:14px;font-weight:600;text-align:right}.rrTable td{padding:8px;border-top:1px solid #1c2633;text-align:right}.rrTable .rrLeft{text-align:left}.rrTm{display:flex;align-items:center;gap:10px}
+/* Is this lead safe? (research-graphics.js) */
+.rsLeadTop{display:flex;align-items:center;justify-content:space-between;gap:14px 24px}.rsLeadTop .rrChips{flex:none;margin:0}
+.rsLeadPick{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:16px;align-items:center;margin:20px 0}
+.rsLeadPick button{height:52px;border:1px solid #37465a;border-radius:12px;background:#121a24;color:#fff;font:700 26px/1 var(--sans);cursor:pointer}.rsLeadPick button:hover{background:#1a2533}
+.rsLeadPick input{appearance:none;width:100%;height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:pan-y}
+.rsLeadPick input::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--signal) var(--p),#263244 var(--p))}
+.rsLeadPick input::-webkit-slider-thumb{appearance:none;width:34px;height:34px;margin-top:-12px;border:7px solid var(--signal);border-radius:50%;background:#fff}
+.rsLeadPick input::-moz-range-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--signal) var(--p),#263244 var(--p))}
+.rsLeadPick input::-moz-range-thumb{box-sizing:border-box;width:34px;height:34px;border:7px solid var(--signal);border-radius:50%;background:#fff}
+.rsLeadPick :is(button,input):focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:12px}
+.rsLeadCols{display:grid;grid-template-columns:240px auto minmax(0,1fr);gap:36px;align-items:center}
+.rsLeadNum strong{display:block;font:800 128px/.86 var(--display);color:var(--win)}.rsLeadNum b{display:block;margin-top:14px;font-size:20px;line-height:1.3}.rsLeadNum span{display:block;margin-top:8px;color:#a9b5c3;font-size:16px;line-height:1.4}
+.rsLeadDots{display:grid;grid-template-columns:repeat(10,20px);gap:6px}.rsLeadDots i{width:20px;height:20px;border-radius:50%;background:var(--win)}.rsLeadDots .x{border:3px solid var(--loss);background:none}
+.rsLeadCols svg{display:block;width:100%;height:auto;overflow:visible}.rsLeadCols text{fill:#a9b5c3;font:600 15px var(--sans)}.rsLeadCols circle{fill:#fff;stroke:var(--signal);stroke-width:5}
+.rsLeadGrid{stroke:#222c3a}.rsLeadArea{fill:var(--win);opacity:.14}.rsLeadLine{fill:none;stroke:var(--win);stroke-width:4;stroke-linejoin:round}.rsLeadDrop{stroke:#fff;stroke-width:2;stroke-dasharray:4 5}
+@media(max-width:1280px){.rsLeadTop{align-items:flex-start;flex-direction:column}.rsLeadCols{grid-template-columns:210px auto minmax(0,1fr);gap:24px}.rsLeadNum strong{font-size:104px}.rsLeadDots{grid-template-columns:repeat(10,15px);gap:5px}.rsLeadDots i{width:15px;height:15px}}
+@media(max-width:700px){.rsLeadPick{grid-template-columns:46px minmax(0,1fr) 46px;gap:10px;margin:16px 0}.rsLeadCols{grid-template-columns:minmax(0,1fr) auto;gap:20px 14px}.rsLeadNum strong{font-size:84px}.rsLeadNum b{font-size:17px}.rsLeadDots{grid-template-columns:repeat(10,11px);gap:4px}.rsLeadDots i{width:11px;height:11px}.rsLeadDots .x{border-width:2px}.rsLeadCols svg{grid-column:1/-1}.rsLeadCols text{font-size:24px}}
 /* Charts in Just for fun (research-graphics.js). */
 .rsGfxPlot{flex:1;display:flex;align-items:center;justify-content:center}.rsGfxPlot svg{display:block;width:100%;height:auto;max-height:620px}.rsGfxPlot+.rrQs{margin-top:14px}
 .rsGfxAxis{fill:#a9b5c3;font:12px var(--sans)}.rsGfxName{fill:var(--text);font:600 13px var(--sans)}

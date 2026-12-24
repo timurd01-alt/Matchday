@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227Z",
+  "tag": "Research",
+  "title": "Is this lead safe?",
+  "items": [
+   "Research > Just for fun has a new slider: pick a lead from 1 to 25 points and see how often teams that far ahead went on to win.",
+   "Football shows leads after the 1st quarter, at halftime and after the 3rd. Basketball shows halftime and any point in the game."
+  ]
+ },
+ {
   "date": "Build 1227Y",
   "tag": "Games",
   "title": "A game now leads somewhere",

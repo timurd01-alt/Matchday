@@ -1,5 +1,5 @@
-/* Research: Just for fun, and Style twins under Playing style. Win chains, conference loops, every final score,
-   weather games and style twins. Everything is read from finals already on the
+/* Research: Just for fun, and Style twins under Playing style. How safe a lead is, win chains, conference loops, every final score,
+   weather games and style twins. Everything but the lead counts is read from finals already on the
    page (team-form-history.js), the team profiles in the snapshot, and
    research_weather_ncaaf.json (pipeline/weather_games.py). Nothing here is a
    forecast. Loaded straight after app-2-views.js, whose helpers it uses. */
@@ -199,12 +199,51 @@ function rsGfxTwins(D){
   return `<section class="rrBox rrBig" data-gfx-block="twins"><div class="rrPick"><h3>${rrN(name)} plays most like ${rrAnd(show.slice(1).map(t=>rrN(t.name)))}</h3>${rsGfxSelect('twins','Team to find style twins for',options,name)}</div>`
     +`<ol class="rrTw">${F.map((f,i)=>{const [a,b]=ends[f[0]]||['Fewer','More'];return `<li><b>${f[0]}</b><small>${a}</small><div role="img" aria-label="${esc(show.map(t=>`${rsShortName(t.name)} above ${Math.round(t.p[i]*100)}%`).join(', '))} of teams">${track(i)}</div><small>${b}</small></li>`}).join('')}</ol></section>`;
 }
-// part: 'fun' (chain, loop, scores, weather) or 'twins'.
+/* Is this lead safe? How often a team ahead by 1 to 25 points went on to win,
+   and how many teams that rests on. Our own counts from past finals, fixed
+   until they are worked out again. Each lead includes the ones a point either side
+   ("any" counts leads of that many or more), and a bigger lead is never shown
+   as less safe. */
+const RS_LEAD={
+  ncaaf:{since:'since 2021',at:{q1:['After the 1st quarter','after one quarter',[59.7,59.7,62.9,62.9,68.2,73.8,74.7,75.1,81.5,83.8,84.3,87.7,87.7,87.7,87.8,92.5,93.5,93.5,96.3,96.3,96.8,96.9,99.9,99.9,99.9],[140,820,1237,1222,670,1314,1369,1288,567,741,714,351,721,722,656,201,257,248,109,244,250,229,46,43,40]],
+    half:['At halftime','at halftime',[60.4,61.1,62.2,62.5,66.3,74.3,75.3,76.4,78.2,81.0,81.7,86.9,91.3,91.7,93.6,95.5,95.8,95.8,97.4,98.3,98.3,98.4,99.5,99.6,99.9],[250,781,1022,1002,646,869,933,823,564,705,682,426,610,636,564,359,450,431,274,357,362,312,209,245,224]],
+    q3:['After the 3rd quarter','going into the 4th',[60.6,63.6,65.1,65.9,68.9,77.5,80.6,82.3,87.7,88.2,89.0,90.5,94.5,95.3,96.4,97.5,98.0,98.0,98.2,98.9,99.2,99.9,99.9,99.9,99.9],[226,612,754,782,543,715,710,627,530,608,636,401,523,529,501,396,431,420,284,380,374,346,260,294,291]]}},
+  ncaam:{since:'since 2022-23',at:{half:['At halftime','at halftime',[56.6,58.4,61.8,65.0,68.5,72.1,76.4,79.6,83.3,85.2,87.4,89.1,90.8,92.5,94.4,95.4,96.1,96.6,97.9,98.8,99.0,99.1,99.5,99.6,99.7],[3751,5600,5516,5284,4963,4714,4457,4218,3869,3529,3216,2901,2665,2341,2053,1756,1554,1370,1198,1022,838,700,595,493,384]],
+    any:['Any point in the game','at any point',[55.5,57.4,61.4,65.2,68.9,72.6,76.1,79.5,82.5,85.2,87.9,90.2,92.1,93.7,95.1,96.1,97.0,97.8,98.3,98.8,99.3,99.5,99.6,99.8,99.9],[45168,43601,40506,37777,35226,32645,30146,27748,25574,23353,21262,19304,17540,15914,14421,13008,11748,10611,9549,8586,7675,6869,6179,5517,4919]]}}
+};
+function rsGfxLead(){
+  const sport=currentSportKey(),L=RS_LEAD[sport],pick=RS_GFX_STATE[sport]?.lead||{};if(!L)return '';
+  const at=L.at[pick.at]?pick.at:'half',n=pick.n||(sport==='ncaaf'?7:10),[,when,pct,teams]=L.at[at];
+  const held=Math.min(99,Math.round(pct[n-1])),v=pct[n-1],W=620,H=RS_TALL.matches?300:270,B=RS_TALL.matches?44:34;
+  const X=i=>(48+(i-1)/24*(W-64)).toFixed(1),Y=p=>(H-B-(p-50)/50*(H-B-26)).toFixed(1);
+  const line=pct.map((p,i)=>`${i?'L':'M'}${X(i+1)} ${Y(p)}`).join('');
+  const title=at==='any'?`Lead by ${n} at any point and you win ${held}% of the time`:`${[8,11,18].includes(n)?'An':'A'} ${n}-point lead ${when} holds up ${held}% of the time`;
+  const who=at==='any'?`${n} or more`:n===1?'1 or 2':`${n-1} to ${n+1}`;
+  return `<section class="rrBox rrBig rsLead" data-gfx-block="lead"><div class="rsLeadTop"><h3>${title}</h3><div class="rrChips" role="group" aria-label="When in the game">${Object.entries(L.at).map(([k,m])=>`<button type="button" data-lead-at="${k}" aria-pressed="${k===at}" onclick="rsGfxLeadSet({at:'${k}'})">${m[0]}</button>`).join('')}</div></div>`
+    +`<div class="rsLeadPick"><button type="button" aria-label="One point less" onclick="rsGfxLeadSet({step:-1})">−</button><input type="range" min="1" max="25" value="${n}" style="--p:${(n-1)/24*100}%" aria-label="Points ahead" aria-valuetext="${n} point${n===1?'':'s'} ahead" oninput="rsGfxLeadSet({n:Number(this.value)})"><button type="button" aria-label="One point more" onclick="rsGfxLeadSet({step:1})">+</button></div>`
+    +`<div class="rsLeadCols"><div class="rsLeadNum"><strong>${held}%</strong><b>${100-held} in 100 still lose</b><span>${teams[n-1].toLocaleString('en-US')} teams led by ${who}, ${L.since}</span></div>`
+    +`<div class="rsLeadDots" role="img" aria-label="${held} of 100 leads held">${Array.from({length:100},(_,i)=>i<held?'<i></i>':'<i class="x"></i>').join('')}</div>`
+    +`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="How often a lead held, from 1 point (${Math.round(pct[0])}%) to 25 points (${Math.min(99,Math.round(pct[24]))}%)">${[50,75,100].map(p=>`<path class="rsLeadGrid" d="M48 ${Y(p)}H${W-16}"/><text x="40" y="${+Y(p)+5}" text-anchor="end">${p}</text>`).join('')}${[1,5,10,15,20,25].map(i=>`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${i}</text>`).join('')}`
+    +`<path class="rsLeadArea" d="${line}L${X(25)} ${Y(50)}L${X(1)} ${Y(50)}Z"/><path class="rsLeadLine" d="${line}"/><path class="rsLeadDrop" d="M${X(n)} ${Y(v)}V${Y(50)}"/><circle cx="${X(n)}" cy="${Y(v)}" r="9"/></svg></div></section>`;
+}
+// Updates the box in place: replacing the slider would drop the fan's grip on it.
+function rsGfxLeadSet({at,n,step}){
+  const sport=currentSportKey(),box=document.querySelector('#view-news .rsLead');if(!box)return;
+  const input=box.querySelector('input'),next=Math.max(1,Math.min(25,n||Number(input.value)+(step||0)));
+  RS_GFX_STATE[sport].lead={at:at||RS_GFX_STATE[sport].lead?.at,n:next};
+  const t=document.createElement('template');t.innerHTML=rsGfxLead();
+  for(const q of ['h3','.rsLeadCols'])box.querySelector(q).replaceWith(t.content.querySelector(q));
+  const fresh=t.content.querySelector('input');
+  input.value=next;input.style.setProperty('--p',fresh.style.getPropertyValue('--p'));input.setAttribute('aria-valuetext',fresh.getAttribute('aria-valuetext'));
+  box.querySelectorAll('[data-lead-at]').forEach(b=>b.setAttribute('aria-pressed',t.content.querySelector(`[data-lead-at="${b.dataset.leadAt}"]`).getAttribute('aria-pressed')));
+}
+// part: 'fun' (lead, chain, loop, scores, weather) or 'twins'.
 function rsGraphics(part){
-  const D=rsGfxData();if(!D)return '';
+  const D=rsGfxData(),lead=part==='fun'?rrRow([12,rsGfxLead()]):'';
+  if(!D)return lead?`<div class="rsGfx" data-part="${part}">${lead}</div>`:'';
   // The score grid takes the whole row when no conference has a loop to sit beside it.
   const loop=part==='fun'?rsGfxCircle(D):'',[games,wind]=part==='fun'&&D.sport==='ncaaf'?rsGfxWeather():['',''];
-  const body=part==='twins'?rrRow([12,rsGfxTwins(D)]):rrRow([12,rsGfxChain(D)])+rrRow([6,loop],[6,rsGfxScores(D,!loop)])+rrRow([7,games],[5,wind]);
+  const body=part==='twins'?rrRow([12,rsGfxTwins(D)]):lead+rrRow([12,rsGfxChain(D)])+rrRow([6,loop],[6,rsGfxScores(D,!loop)])+rrRow([7,games],[5,wind]);
   return body?`<div class="rsGfx" data-part="${part}">${body}</div>`:'';
 }
 function rsGfxRedraw(){
