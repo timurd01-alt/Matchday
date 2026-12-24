@@ -1632,7 +1632,7 @@ function homeYourTeams(keys,anchor){
       const home=homeSame(g.home,team),us=home?g.home_score:g.away_score,them=home?g.away_score:g.home_score;
       return `${us>them?'Beat':'Lost to'} ${esc(homeShort(home?g.away:g.home))} ${us}–${them}`;
     });
-    return {team:row?.name||team,lines,rank:homeNum(row?.rank),prev:fresh?homeNum(row?.previous_rank):null};
+    return {team:row?.name||team,lines,form:String(row?.recent_form||'').replace(/[^WL]/g,'').slice(-5),rank:homeNum(row?.rank),prev:fresh?homeNum(row?.previous_rank):null};
   }).filter(Boolean);
 }
 function homeMoveTag(prev,rank){
@@ -1651,14 +1651,17 @@ function homeRecapHTML(){
     ?`<div class="homeWeekTile homeWeekRecord"><span>Model's week</span><div class="homeTileRow"><strong>${d.wins}–${d.losses}</strong><p><span>${hit.toFixed(0)}% of ${d.graded.length} locked picks</span> · <span>${d.expected.toFixed(0)}% expected</span></p></div><div class="homeHitBar" role="img" aria-label="Hit ${hit.toFixed(0)}% against ${d.expected.toFixed(0)}% expected"><i style="width:${Math.max(0,Math.min(100,hit)).toFixed(1)}%"></i><b style="left:${Math.max(0,Math.min(100,d.expected)).toFixed(1)}%"></b></div><small class="homeHitGap">${hit-d.expected>=0?'+':'−'}${Math.abs(hit-d.expected).toFixed(1)} pts against its own forecast</small></div>`
     :`<div class="homeWeekTile homeWeekRecord"><span>Model's week</span><p>No locked picks were graded this week.</p></div>`];
   // Each line runs edge to edge: the team on the left, the number on the right.
-  const call=(r,cls,label,mark,aria,right)=>`<div class="homeWeekTile ${cls}"${right?` title="Model ${modelPctLabel(r.probability_pct)}, ${right}"`:''}><span>${label}</span><div class="homeTileRow homeCallWho"><b>${teamMark(r.selection)}${esc(homeShort(r.selection))} <i aria-label="${aria}">${mark}</i></b></div><div class="homeTileRow homeCallNums"><strong title="Model">${modelPctLabel(r.probability_pct)}</strong>${right?`<small class="homeCallMkt">${right}</small>`:''}</div><div class="homeTileRow"><small>${homeGradedGame(r)}</small></div></div>`;
+  // The model's chance as a bar, the market's as the mark on it.
+  const p=r=>Number(r.probability_pct),cap=v=>Math.max(0,Math.min(100,v)).toFixed(1);
+  const bar=(v,mark,cls='')=>`<div class="homeHitBar ${cls}" aria-hidden="true"><i style="width:${cap(v)}%"></i>${mark!=null?`<b style="left:${cap(mark)}%"></b>`:''}</div>`;
+  const call=(r,cls,label,mark,aria,right)=>`<div class="homeWeekTile ${cls}"${right?` title="Model ${modelPctLabel(r.probability_pct)}, ${right}"`:''}><span>${label}</span><div class="homeTileRow homeCallWho"><b>${teamMark(r.selection)}${esc(homeShort(r.selection))} <i aria-label="${aria}">${mark}</i></b></div><div class="homeTileRow homeCallNums"><strong title="Model">${modelPctLabel(r.probability_pct)}</strong>${right?`<small class="homeCallMkt">${right}</small>`:''}</div>${bar(p(r),homeMarket(r))}<div class="homeTileRow"><small>${homeGradedGame(r)}</small></div></div>`;
   if(d.best)tiles.push(call(d.best,'hit','Best call','✓','correct',homeMarket(d.best)!=null?`market ${modelPctLabel(homeMarket(d.best))}`:''));
   if(d.miss)tiles.push(call(d.miss,'miss','Worst miss','✗','missed',homeMarket(d.miss)!=null?`market ${modelPctLabel(homeMarket(d.miss))}`:''));
   if(d.split.length){
     // The pick's own score first: event is "Away at Home", score is home–away.
     const own=r=>{const [away,home]=String(r.event_name||'').split(' at '),[hs,as]=String(r.score||'').split(/[–-]/).map(x=>homeNum(String(x).trim()));
       return home&&hs!=null&&as!=null?(homeSame(r.selection,home)?`${hs}–${as}`:`${as}–${hs}`):''};
-    tiles.push(`<div class="homeWeekTile homeWeekRecord homeWeekMarket" title="Picks where the market made the model's team the underdog: the games that test the model."><span>Against the market</span><div class="homeTileRow"><strong>${d.splitWins}–${d.split.length-d.splitWins}</strong><p>on ${d.split.length} ${d.split.length===1?'disagreement':'disagreements'}</p></div>`
+    tiles.push(`<div class="homeWeekTile homeWeekRecord homeWeekMarket" title="Picks where the market made the model's team the underdog: the games that test the model."><span>Against the market</span><div class="homeTileRow"><strong>${d.splitWins}–${d.split.length-d.splitWins}</strong><p>on ${d.split.length} ${d.split.length===1?'disagreement':'disagreements'}</p></div>${bar(d.splitWins/d.split.length*100,null,'isRecord')}`
       +(d.splits.length?`<ul class="homeSplits">${d.splits.slice(0,3).map(r=>{const w=String(r.result).toLowerCase()==='win';
         return `<li class="homeTileRow ${w?'hit':'miss'}" title="${esc(homeShort(r.selection))}: model ${modelPctLabel(r.probability_pct)}, market ${modelPctLabel(homeMarket(r))}, ${w?'won':'lost'} ${own(r)}"><small><b>${esc(homeShort(r.selection))}</b> ${Math.round(r.probability_pct)}%<span class="splitMkt"> vs ${Math.round(homeMarket(r))}%</span></small><small><i aria-label="${w?'won':'lost'}">${w?'✓':'✗'}</i> ${own(r)}</small></li>`}).join('')}</ul>`:'')+`</div>`);
   }else if(d.upsets.length)tiles.push(`<div class="homeWeekTile"><span>Other upsets</span><ul>${d.upsets.map(r=>`<li class="homeTileRow"><small>${homeGradedGame(r)}</small><small>had ${esc(homeShort(r.selection))} <b>${modelPctLabel(r.probability_pct)}</b></small></li>`).join('')}</ul></div>`);
@@ -1667,7 +1670,7 @@ function homeRecapHTML(){
   // The visitor's teams are one more cell of the strip, not a row of their
   // own: a single followed team left the rest of that row empty.
   const one=yours.length===1,rankTag=y=>`<span class="homeYourRank">${homeMoveTag(y.prev,y.rank)}${y.rank!=null?`<b>#${y.rank}</b>`:''}</span>`;
-  if(yours.length)tiles.push(`<div class="homeWeekTile homeWeekYours"><span class="homeTileLabel">Your ${one?'team':'teams'}${one?rankTag(yours[0]):''}</span><ul>${yours.map(y=>`<li class="homeTileRow"><span class="homeYourWho">${teamMark(y.team)}<b>${esc(homeShort(y.team))}</b></span>${one?'':rankTag(y)}</li><li class="homeTileRow homeYourNext"><small title="${y.lines.length?y.lines.join(' · '):''}">${y.lines.length?y.lines.map((l,i)=>`<span class="yrLine${i<y.lines.length-1?' yrOlder':''}">${l}</span>`).join('<span class="yrOlder"> · </span>'):'No game this week'}</small></li>${homeYourNextHTML(y.team)}`).join('')}</ul></div>`);
+  if(yours.length)tiles.push(`<div class="homeWeekTile homeWeekYours"><span class="homeTileLabel">Your ${one?'team':'teams'}${one?rankTag(yours[0]):''}</span><ul>${yours.map(y=>`<li class="homeTileRow"><span class="homeYourWho">${teamMark(y.team)}<b>${esc(homeShort(y.team))}</b></span>${one?'':rankTag(y)}</li><li class="homeTileRow homeYourNext"><small title="${y.lines.length?y.lines.join(' · '):''}">${y.lines.length?y.lines.map((l,i)=>`<span class="yrLine${i<y.lines.length-1?' yrOlder':''}">${l}</span>`).join('<span class="yrOlder"> · </span>'):'No game this week'}</small></li>${homeYourNextHTML(y.team)}`).join('')}</ul>${one&&yours[0].form?`<span class="homeYourForm" role="img" aria-label="Last ${yours[0].form.length} games, newest last: ${yours[0].form.split('').map(c=>c==='W'?'won':'lost').join(', ')}">${yours[0].form.split('').map(c=>`<i class="${c==='W'?'w':'l'}" aria-hidden="true">${c}</i>`).join('')}</span>`:''}</div>`);
   // Boxed strips like the Home overview above them, one cell per item, so
   // every cell is a filled panel and the row has no loose gaps.
   return `<div class="homeWeekRecap"><div class="homeWeekTiles t${tiles.length}" style="--n:${tiles.length}">${tiles.join('')}</div>${moves}</div>`;

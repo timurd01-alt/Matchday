@@ -58,6 +58,13 @@ class HomePageTests(unittest.TestCase):
     def test_the_fan_card_picture_does_not_trail_the_page(self):
         self.assertIn(".jt .jtWho .pf-neon::before{animation:none;will-change:auto}", self.css)
 
+    def test_last_week_boxes_fill_their_height(self):
+        # A bar in every box, the last five results in Your team (owner, 2026-12-23).
+        self.assertIn("${bar(p(r),homeMarket(r))}", self.core)
+        self.assertIn("null,'isRecord')", self.core)
+        self.assertIn("one&&yours[0].form", self.core)
+        self.assertIn("#view-home .homeWeekTiles>.homeWeekTile{gap:12px;padding:20px 20px 22px;align-content:space-between}", self.css)
+
     def test_no_betting_words(self):
         words = re.sub(r"/\*.*?\*/|//[^\n]*", "", self.home, flags=re.S)
         self.assertIsNone(re.search(r"\b(bet|wager|odds|spread|break-even)\b", words, re.I))

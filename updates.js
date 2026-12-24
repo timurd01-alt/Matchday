@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227D",
+  "tag": "New",
+  "title": "Bigger boxes on Home",
+  "items": [
+   "Last week, Ranking moves and Games that matter are larger and easier to read on a computer.",
+   "Best call and Worst miss show the model's chance as a bar, with the market's chance marked on it when there is one.",
+   "Your team shows its last five results.",
+   "Fixed: long names on the fan card show in full on a computer too."
+  ]
+ },
+ {
   "date": "Build 1227C",
   "tag": "New",
   "title": "The Lounge: new haircuts, head shapes and pets",

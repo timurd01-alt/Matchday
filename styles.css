@@ -3915,7 +3915,7 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   .homeWeekTiles,.homeWeekTiles.t4,.homeWeekTiles.t5{grid-template-columns:repeat(2,minmax(0,1fr))}
   .homeWeekTile{padding:14px}
   #view-home .homeWeekTile .homeTileRow>small:only-child{flex:1 1 100%;min-width:0;white-space:normal}
-  #view-home .jtWho b{white-space:normal;overflow-wrap:anywhere;font-size:var(--fs-2xl)}
+  #view-home .jtWho b{font-size:var(--fs-2xl)}
   .homeWeekTiles>.homeWeekTile:last-child:nth-child(odd){grid-column:1/-1!important}
   .homeWeekTiles.t5>.homeWeekTile,.homeWeekTiles.t5>.homeWeekTile:nth-child(n+4){grid-column:auto}
   .homeStakesGrid,.homeStakesGrid:not(.n1){grid-template-columns:1fr}
@@ -5759,7 +5759,7 @@ nav.srOnly:focus-within a{color:var(--text)}
    scrolling (owner, 2026-12-23), so on Home the frame holds still. */
 .jt .jtWho .pf-neon::before{animation:none;will-change:auto}.jt .jtWho .pf-holo{animation:none}
 .jtWho>span:nth-child(2){flex:1;min-width:0;display:grid;gap:5px;justify-items:start}
-.jtWho b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--fw-bold) 21px/1.05 var(--display)}
+.jtWho b{max-width:100%;overflow-wrap:anywhere;font:var(--fw-bold) 21px/1.05 var(--display)}
 .jtWho .roleTag{margin:0}
 .jtWho small{font:var(--fw-medium) var(--fs-lg)/1.2 var(--sans);color:#a3b0c0}
 .jtWho select{max-width:100%;height:34px;padding:0 24px 0 9px;background-position:right 8px center;font-size:var(--fs-base);border-color:#6b56b8;background-color:#1a1636}
@@ -5797,3 +5797,46 @@ nav.srOnly:focus-within a{color:var(--text)}
 #view-home .homeWeekRecord>.homeTileRow{justify-content:flex-start}
 @container (max-width:270px){.homeSplits .splitMkt{display:none}}
 @container (max-width:200px){#view-home .homeSplits>li>small:first-child{white-space:normal}}
+.homeCallNums+.homeHitBar>i{background:var(--signal)}.homeHitBar.isRecord{background:var(--loss)}.homeHitBar.isRecord>i{border-radius:4px 0 0 4px}
+#view-home .homeWeekYours .homeYourForm{padding:0;margin-top:6px;text-transform:none}
+/* Home's lower sections at the size of the page above them (1227B). Every box
+   in Last week fills its height: a bar, a third game or the last five. */
+@media(min-width:1240px){
+  #view-home .homeStakesGrid>.homeStakesGame{gap:16px;padding:20px 24px 24px}
+  #view-home .homeStakesGrid>.homeStakesGame .homeStakesHead :is(em,small){font-size:var(--fs-md)}
+  #view-home .homeStakesGrid>.homeStakesGame ul{gap:14px}
+  #view-home .homeStakesGrid>.homeStakesGame li{grid-template-columns:auto minmax(0,1fr) minmax(48px,.55fr) auto;gap:14px}
+  #view-home .homeStakesGrid>.homeStakesGame li .teamMark{width:46px;height:46px;flex:0 0 46px}
+  #view-home .homeStakesGrid>.homeStakesGame li>span>b{font-size:var(--fs-2xl)}
+  #view-home .homeStakesGrid>.homeStakesGame li small{font-size:var(--fs-md)}
+  #view-home .homeStakesGrid>.homeStakesGame li strong{min-width:3.1em;font-size:var(--fs-2xl)}
+  #view-home .homeStakesGrid>.homeStakesGame .homeStakesBar{height:9px;border-radius:5px}
+  #view-home .homeWeekTiles>.homeWeekTile{gap:12px;padding:20px 20px 22px;align-content:space-between}
+  #view-home .homeSplits>li:nth-child(n+3){display:flex}
+  #view-home .homeWeekYours .homeYourForm{gap:6px}#view-home .homeWeekYours .homeYourForm i{flex:1 1 0;height:30px;aspect-ratio:auto;font-size:var(--fs-md)}
+  #view-home .homeWeekTile>span,#view-home .homeTileLabel,#view-home .homeWeekMoves>span{font-size:var(--fs-md)}
+  #view-home .homeWeekTile .teamMark.teamMark{width:44px;height:44px;flex:0 0 44px}
+  #view-home .homeWeekTile .homeTileRow.homeTileRow>b,#view-home .homeWeekYours .homeYourWho.homeYourWho b{font-size:var(--fs-2xl)}
+  #view-home .homeWeekTile .homeCallNums.homeCallNums>strong{font-size:var(--fs-5xl)}
+  #view-home .homeWeekTile.homeWeekRecord.homeWeekRecord .homeTileRow>strong{font-size:var(--fs-6xl)}
+  #view-home .homeWeekTile.homeWeekTile .homeTileRow:not(#x)>:is(small,p),#view-home .homeWeekTile.homeWeekTile .homeSplits small:not(#x),#view-home .homeWeekTile .homeHitGap{font-size:var(--fs-lg);line-height:1.35;color:#a9b5c3}
+  #view-home .homeWeekTile .homeTileRow.homeYourNext.homeYourNext>strong{font-size:var(--fs-xl)}
+  #view-home .homeWeekYours li.homeYourNext{padding-left:0}
+  #view-home .homeHitBar{height:11px}
+  #view-home .homeWeekMovers{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #view-home .homeWeekMovers>li{min-height:68px}
+  #view-home .homeWeekMovers .teamMark.teamMark{width:40px;height:40px;flex:0 0 40px}
+  #view-home .homeWeekMovers b{font-size:var(--fs-xl)}
+  #view-home .homeWeekMovers small,#view-home .homeWeekMovers .homeWeekMove{font-size:var(--fs-lg)}
+}
+/* Between phone and wide windows the names come before the bar's length. */
+@media(min-width:1240px) and (max-width:1420px){
+  #view-home .homeStakesGrid>.homeStakesGame{padding-inline:18px}
+  #view-home .homeStakesGrid>.homeStakesGame li{grid-template-columns:auto minmax(0,1fr) 40px auto;gap:12px}
+  #view-home .homeStakesGrid>.homeStakesGame li .teamMark{width:40px;height:40px;flex:0 0 40px}
+  #view-home .homeStakesGrid>.homeStakesGame li>span>b,#view-home .homeStakesGrid>.homeStakesGame li strong{font-size:var(--fs-xl)}
+}
+@container (max-width:420px){#view-home .homeSplits .splitMkt{display:none}}
+/* One market game per line; a long name wraps rather than losing its end. */
+@container (min-width:400px){#view-home .homeSplits{grid-template-columns:minmax(0,1fr)}#view-home .homeSplits>li:nth-child(n+3){display:flex}}
+#view-home .homeSplits>li>small:first-child{white-space:normal;overflow:visible}
