@@ -1,0 +1,136 @@
+/* The Watch Party. Loaded with app-watch.js on the first visit. The page takes
+   the whole window while it is open: the score on top, the game on the left and
+   the people following it on the right; on a phone, the score and one tab. */
+.app.watching>:is(.livestrip,.sidebar),.app.watching>.content>:not(#view-watch),body:has(>.app.watching)>nav.srOnly{visibility:hidden}
+.wp{--wpa:#1b2430;--gap:12px;position:fixed;z-index:50;left:0;right:0;top:0;height:100vh;height:100dvh;padding:0 16px 16px;display:grid;gap:var(--gap);background:var(--bg);color:var(--text);font-family:var(--sans);
+  --run:clamp(140px,19.5vh,210px)}
+/* Each part of a game has its own layout. Before the start: picks beside the
+   season. Waiting and the last minutes: only the game, the picks and the chat.
+   Halftime: the stats come first. Final: the result comes first. Football keeps
+   the chat on the left, and in play shows a bigger chart with the stats under it. */
+@media(min-width:861px){
+  .wp{--c1:minmax(0,1.42fr);--c2:minmax(0,1fr);--c3:minmax(330px,1.12fr);grid-template-columns:var(--c1) var(--c2) var(--c3);grid-template-rows:44px auto var(--run) minmax(0,1fr) auto;grid-template-areas:"top top top" "score score score" "run run room" "stats now room" "stats now foot"}
+  .wp:is(.pre,.final.norun){--c1:minmax(0,1fr);--c2:minmax(0,1.3fr);grid-template-rows:44px auto minmax(0,1fr) auto;grid-template-areas:"top top top" "score score score" "now stats room" "now stats foot"}
+  .wp.fb:is(.pre,.final.norun){--c1:minmax(330px,1.12fr);--c2:minmax(0,1fr);--c3:minmax(0,1.3fr);grid-template-areas:"top top top" "score score score" "room now stats" "foot now stats"}
+  .wp.wait{grid-template-columns:minmax(0,1.25fr) minmax(330px,1fr);grid-template-rows:44px auto minmax(0,1fr) auto;grid-template-areas:"top top" "score score" "now room" "now foot"}
+  .wp.fb.wait{grid-template-columns:minmax(330px,1fr) minmax(0,1.25fr);grid-template-areas:"top top" "score score" "room now" "foot now"}
+  .wp.fb.live{--run:clamp(170px,27vh,300px);grid-template-columns:minmax(330px,1fr) minmax(0,2fr);grid-template-areas:"top top" "score score" "room run" "room stats" "foot stats"}
+  .wp.half{--run:clamp(150px,23vh,240px);--c1:minmax(0,1.4fr);--c2:minmax(0,1.15fr);grid-template-areas:"top top top" "score score score" "stats run room" "stats now room" "stats now foot"}
+  .wp.fb.half{--c1:minmax(330px,1.12fr);--c2:minmax(0,1.15fr);--c3:minmax(0,1.4fr);grid-template-areas:"top top top" "score score score" "room run stats" "room now stats" "foot now stats"}
+  .wp.close{--run:clamp(118px,16.5vh,200px);grid-template-columns:minmax(0,1.25fr) minmax(330px,1fr);grid-template-areas:"top top" "score score" "run run" "now room" "now foot"}
+  .wp.fb.close{grid-template-columns:minmax(330px,1fr) minmax(0,1.25fr);grid-template-areas:"top top" "score score" "run run" "room now" "foot now"}
+  .wp.final:not(.norun){--c1:minmax(0,1fr);--c2:minmax(0,1.42fr);grid-template-areas:"top top top" "score score score" "now run room" "now stats room" "now stats foot"}
+  .wp.fb.final:not(.norun){--c1:minmax(330px,1.12fr);--c3:minmax(0,1fr);grid-template-areas:"top top top" "score score score" "room run now" "room stats now" "foot stats now"}
+  .wp:is(.wait,.close) .wpStats,.wp.fb.live .wpNow{display:none}
+}
+.wp.nogame{grid-template-columns:minmax(0,1fr);grid-template-rows:44px minmax(0,1fr);grid-template-areas:"top" "none"}
+.wp.nogame>:is(.wpScore,.wpRun,.wpTabs,.wpStats,.wpNow,.wpRoom,.wpFoot){display:none}
+.wp [hidden]{display:none!important}
+.wp button{border:0;background:none;color:inherit;font-family:var(--sans);cursor:pointer}
+.wp button:disabled{opacity:.55;cursor:default}
+.wp :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.wp :is(h2,.wpBig){margin:0;color:var(--text);font:700 26px/1.1 var(--display)}
+.wp .wpBig{font-weight:600;font-size:24px}
+.wpCard{min-width:0;min-height:0;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.wpTop{grid-area:top;display:flex;align-items:center;gap:10px;padding:0 6px;font-size:15px}
+.wpTop img{border-radius:50%}.wpTop b{font:700 20px/1 var(--display);white-space:nowrap}
+.wpFresh{margin-left:auto;color:#b9c2ca;white-space:nowrap}.wpFresh.old{color:var(--warn);font-weight:600}
+.wpTop button{min-height:44px;padding:0 0 0 18px;color:#b9c2ca;font-weight:600;white-space:nowrap}.wpTop button:hover{color:var(--text)}
+/* the scoreboard: the two schools meet at the clock */
+.wpScore{grid-area:score;position:relative;display:grid;grid-template-columns:1fr auto 1fr;height:clamp(140px,18.5vh,200px);overflow:hidden;border-radius:14px;background:linear-gradient(90deg,var(--ha) 0,var(--ha) var(--far,38%),#0a0f12 47%,#0a0f12 53%,var(--hb) calc(100% - var(--far,38%)),var(--hb) 100%)}
+.wpLines{position:absolute;inset:0;opacity:.13;pointer-events:none}.wpLines svg{width:100%;height:100%;display:block}
+.wpSide{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px;min-width:0;padding:0 28px}
+.wpSide.b{grid-template-columns:auto minmax(0,1fr);text-align:right}.wpSide.bare{grid-template-columns:minmax(0,1fr)}
+.wpName{min-width:0;font:700 clamp(30px,4.1vw,64px)/.92 var(--display);overflow-wrap:break-word}.wpAbbr{display:none}
+.wpName small{display:block;margin-top:10px;color:#e2e7eb;font:600 14px/1.3 var(--sans)}
+.wpSide strong{display:block;min-width:1.02ch;font:700 clamp(110px,17vh,176px)/.8 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-align:center}
+.wpSide strong.pct{font-size:clamp(80px,13vh,130px)}.wpSide strong.pct i{font-style:normal;font-size:.5em}
+.wpSide.lose strong{opacity:.62}
+.wpSide.hit::before{content:"";position:absolute;inset:0;background:currentColor;opacity:0;animation:wpHit 1.1s ease-out}@keyframes wpHit{0%{opacity:.34}100%{opacity:0}}
+.wpSide.hit strong{animation:wpBump .5s cubic-bezier(.2,.9,.2,1)}@keyframes wpBump{0%{transform:translateY(38%);opacity:0}100%{transform:none;opacity:1}}
+.wpMid{position:relative;display:grid;align-content:center;justify-items:center;gap:6px;min-width:190px;text-align:center}
+.wpClock{color:#fff;font:700 clamp(46px,8vh,84px)/.88 var(--display);font-variant-numeric:tabular-nums}.wpMid small{color:#d3dade;font-size:14px;font-weight:500}.wpMid small:empty{display:none}
+.wpMid button{min-height:36px;color:#fff;font-size:14px;font-weight:600;text-decoration:underline;text-decoration-color:#77828c;text-underline-offset:4px}
+/* news shows in the bar above, never over the score */
+.wpBand{position:fixed;left:50%;top:4px;z-index:3;transform:translate(-50%,-48px);padding:0 22px;border-radius:99px;background:#f5f7f8;color:#0b0d10;font:700 23px/36px var(--display);white-space:nowrap;pointer-events:none;visibility:hidden;transition:transform .25s,visibility .25s}.wpBand.on{transform:translate(-50%,0);visibility:visible}
+.wp.close .wpScore{height:clamp(160px,23vh,250px)}.wp.close .wpSide strong{font-size:clamp(130px,22vh,236px)}.wp.close .wpClock{font-size:clamp(64px,11vh,112px);color:#ff6a50}.wp.close .wpName{font-size:clamp(28px,3.2vw,50px)}
+.wpHead{display:flex;align-items:center;justify-content:space-between;gap:6px 16px}.wpHead h2{min-width:0}.wpHead p{margin:0;color:#b9c2ca;font-size:15px}.wpHead .readHelp{flex:none}
+.wpHead .readHelp p{color:var(--text);font-size:14px}
+/* the run of the game */
+.wpRun{grid-area:run;display:flex;flex-direction:column;gap:6px;padding:12px 18px}
+.wpChart{position:relative;flex:1;min-height:0}.wpChart canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:crosshair}
+.wpTip{position:absolute;left:0;top:0;transform:translateX(-50%);margin:0;padding:4px 8px;border-radius:6px;background:#f5f7f8;color:#0b0d10;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;visibility:hidden}.wpTip.on{visibility:visible}
+.wpRunWait{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);margin:0;color:#b9c2ca;font-size:15px;white-space:nowrap}
+/* the numbers */
+.wpStats{grid-area:stats;display:flex;flex-direction:column;gap:8px;padding:14px 18px;overflow-y:auto}
+.wpWho{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:38px;font:700 19px/1 var(--display)}.wpWho b:last-child{text-align:right}.wpWho>span{color:#b9c2ca;font:600 15px var(--sans)}
+.wpGrid{flex:1;display:grid;grid-auto-rows:minmax(46px,1fr)}.wpGrid.none{place-items:center;text-align:center}
+.wpStat{display:grid;grid-template-columns:minmax(0,1fr) 206px minmax(0,1fr);align-content:center;align-items:baseline;gap:5px 4px;border-top:1px solid var(--line)}
+.wpStat b{color:#b9c2ca;font:700 28px/1 var(--display);font-variant-numeric:tabular-nums}.wpStat b.up{color:#fff}.wpStat b small{margin-left:7px;white-space:nowrap;color:#b9c2ca;font:500 14px/1 var(--sans)}.wpStat b:nth-of-type(2){grid-column:3;text-align:right}
+.wpStat span{color:#e2e7eb;font-size:15px;font-weight:600;text-align:center}
+.wpBar{position:relative;grid-row:2;height:10px;background:#1b2430}.wpBar.a{grid-column:1/3;margin-right:105px;border-radius:5px 0 0 5px}.wpBar.b{grid-column:2/4;margin-left:105px;border-radius:0 5px 5px 0}
+.wpBar i{position:absolute;top:0;bottom:0}.wpBar.a i{right:0;border-radius:5px 0 0 5px}.wpBar.b i{left:0;border-radius:0 5px 5px 0}.wpBar i.dim{opacity:.5}.wpBar u{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:#fff}
+/* what matters right now */
+.wpNow{grid-area:now;display:flex;flex-direction:column;justify-content:space-between;gap:13px;padding:14px 18px;overflow-y:auto}
+.wpLead{display:grid;gap:8px}.wpLead p{margin:0;color:#b9c2ca;font-size:15px}.wp .wpNow>.wpPick{flex:1 1 auto;max-height:150px}.wp .wpPick .wpOpt{font:700 24px/1.05 var(--display)}.wpSlot:empty{display:none}
+.wpSplit{flex:1 1 auto;max-height:132px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px;color:#e2e7eb;font-size:15px;font-weight:600}.wpSplitBar{display:flex;gap:3px;min-height:44px;overflow:hidden;border-radius:8px}
+.wpSplitBar i{flex-basis:0;min-width:44px;display:flex;align-items:center;padding:0 10px;font:700 23px/1 var(--display);font-style:normal}.wpSplitBar i.b{justify-content:flex-end}
+.wpFacts{flex:1 1 auto;display:grid;margin:0}.wpFacts div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.wpFacts dt{flex:none;color:#b9c2ca}.wpFacts dd{min-width:0;margin:0;font-weight:600;text-align:right}.wpFacts .win dd{color:var(--win)}
+.wpPick,.wpTwo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wp .wpOpt{min-height:44px;padding:10px 14px;border:1px solid #434c55;border-radius:10px;font-size:15px;font-weight:600}.wp .wpOpt:hover{border-color:#fff}.wp .wpOpt[aria-pressed=true]{border-color:var(--signal);background:var(--signal);color:#10140a}
+.wp .wpGo{min-height:44px;padding:10px 18px;border-radius:99px;background:var(--signal);color:#10140a;font-size:15px;font-weight:700;text-align:center}.wp .wpGo:not(:disabled):hover{background:#c8ec3c}
+.wpPills{display:flex;gap:6px}.wp .wpPills button{min-height:38px;padding:0 15px;border:1px solid #3b444d;border-radius:99px;font-size:15px;font-weight:600}.wp .wpPills button[aria-pressed=true]{border-color:var(--signal);background:var(--signal);color:#10140a}
+/* the room */
+.wpRoom{grid-area:room;display:flex;flex-direction:column;overflow:hidden}
+.wpStands{display:flex;flex-wrap:wrap;align-items:flex-end;padding:12px 12px 4px;border-bottom:1px solid var(--line)}
+.wp .wpFan{display:grid;justify-items:center;flex:1 0 50px;min-width:0;max-width:84px;padding:0}.wpFan svg{width:44px;height:44px;display:block}
+.wpFan span{max-width:100%;padding:4px 2px 6px;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600;white-space:nowrap}.wpFan:hover span{text-decoration:underline}.wpFan.you span{color:var(--signal);text-decoration:none}
+.wpFan .hand{opacity:0}.wpFan.up .hand{opacity:1}.wpFan.up svg{animation:wpUp .42s ease-in-out 5 alternate}@keyframes wpUp{to{transform:translateY(-9px)}}
+.wpNone{align-self:center;margin:0;padding:6px 8px 10px;color:#b9c2ca;font-size:15px}
+.wpTabs{display:none}
+.wpList{flex:1;min-height:0;display:flex;flex-direction:column;gap:13px;margin:0;padding:14px 16px;overflow-y:auto;list-style:none}.wpList>:first-child{margin-top:auto}.wpList:focus-visible{outline-offset:-3px}
+.wpMsg{display:grid;gap:2px;padding-left:12px;border-left:3px solid var(--tc,#48515a);font-size:16px}.wpMsg.me{border-left-color:var(--signal)}.wpMsg.same{margin-top:-9px}
+.wpBy{display:flex;align-items:baseline;gap:8px}.wp .wpBy :is(button,b){min-height:24px;padding:0;font-size:14px;font-weight:700}.wpBy button:hover{text-decoration:underline}.wpBy time{color:#b9c2ca;font-size:13px}
+.wpLine{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.wpLine p{min-width:0;margin:0;overflow-wrap:anywhere;line-height:1.4}.wp .wpDots{flex:none;width:28px;height:24px;padding:0;color:#b9c2ca;font-size:18px;line-height:1}.wpLine+.wpTwo{margin-top:6px}
+.wpMuted{display:flex;gap:10px;color:#b9c2ca;font-size:14px}.wp .wpLink{min-height:24px;padding:0;color:var(--text);font-size:14px;text-decoration:underline}
+.wpQuiet.some{flex:1 0 auto;min-height:120px;margin-bottom:auto}.wpQuiet{flex:1;display:flex;flex-direction:column;gap:12px;margin-top:0!important}
+.wp .wpTopic{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px 16px;border:1px solid #434c55;border-radius:10px;text-align:left}.wpTopic:hover{border-color:#fff}.wpTopic small{color:#b9c2ca;font-size:14px}.wpTopic b{font:700 26px/1.1 var(--display)}.wpTopic span{color:var(--signal);font-size:15px;font-weight:600}
+.wpFoot{grid-area:foot;display:grid;gap:8px;padding:12px 14px}.wpActs{display:flex;gap:8px}.wpActs>*{flex:1}
+.wpSay{display:flex;gap:8px}.wpSay input{flex:1;min-width:0;height:46px;padding:0 14px;border:1px solid #434c55;border-radius:10px;background:var(--bg);color:#fff;font:400 16px var(--sans)}.wpSay input::placeholder{color:#a9b2ba;opacity:1}
+.wpErr{margin:0;color:var(--loss);font-size:14px}.wpPriv{display:flex;align-items:center;min-height:30px;color:#b9c2ca;font-size:14px}.wpPriv label{display:flex;align-items:center;gap:8px;cursor:pointer}.wpPriv input{width:18px;height:18px;margin:0;accent-color:var(--signal)}
+/* a fan's card, and the games to pick from */
+.wpSheet{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.7)}
+.wpFanCard{width:min(380px,100%);display:grid;gap:14px;padding:18px;border:1px solid var(--line2);border-radius:14px;background:var(--panel)}.wpCardTop{display:flex;align-items:center;gap:14px}.wpCardTop p{margin:4px 0 0;color:#b9c2ca;font-size:15px}.wpFace svg{width:72px;height:72px;display:block}.wpFace .hand{opacity:0}
+.wpNoGame{grid-area:none;justify-self:center;align-self:start;width:min(640px,100%);max-height:100%;display:grid;gap:14px;margin-top:4vh;padding:18px;overflow-y:auto}
+.wpGames{display:grid;margin:0;padding:0;list-style:none}.wpGames li{border-top:1px solid var(--line)}.wp .wpGames button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 4px;text-align:left;font-size:15px}.wpGames button:hover b{text-decoration:underline}.wpGames b{font-weight:600}.wpGames span{flex:none;color:#b9c2ca;font-size:14px}.wpGames span.on{color:var(--signal);font-weight:600}
+@media(min-width:861px) and (max-height:760px){.wp,.wp.fb.live,.wp.half,.wp.close{--run:118px}.wpRun{gap:2px;padding:8px 18px}.wpScore{height:132px}.wp.close .wpScore{height:150px}.wp.close .wpSide strong{font-size:120px}.wp .wpGrid{grid-auto-rows:minmax(42px,1fr)}.wpStats{padding:10px 18px;gap:4px}.wpSplitBar{min-height:32px}.wpNow{gap:9px;padding:10px 18px}.wp h2{font-size:22px}.wpFacts div{padding:7px 0}.wpLead{gap:4px}.wp .wpGrid{grid-auto-rows:minmax(40px,1fr)}.wpStat{row-gap:2px}}
+@media(min-width:861px) and (max-width:1180px){
+  .wp:not(.nogame){overflow-y:auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:44px auto 190px max-content minmax(380px,1fr) auto;grid-template-areas:"top top" "score score" "run run" "stats now" "room room" "foot foot"}
+  .wp:is(.pre,.final.norun):not(.nogame){grid-template-rows:44px auto max-content minmax(380px,1fr) auto;grid-template-areas:"top top" "score score" "now stats" "room room" "foot foot"}
+  .wp.wait:not(.nogame){grid-template-rows:44px auto minmax(0,1fr) auto;grid-template-areas:"top top" "score score" "now room" "now foot"}
+  .wp.close:not(.nogame){grid-template-rows:44px auto 190px minmax(400px,1fr) auto;grid-template-areas:"top top" "score score" "run run" "now room" "now foot"}
+  .wp.fb.live:not(.nogame){grid-template-areas:"top top" "score score" "run run" "stats stats" "room room" "foot foot"}
+  .wp.half:not(.nogame){grid-template-areas:"top top" "score score" "stats run" "stats now" "room room" "foot foot"}
+  .wp.final:not(.norun):not(.nogame){grid-template-areas:"top top" "score score" "now run" "now stats" "room room" "foot foot"}
+  .wpScore{position:sticky;top:0;z-index:3}.wpName{font-size:40px}.wpStats,.wpNow{overflow:visible}}
+@media(max-width:860px){
+  .wp{padding:0;gap:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"top" "score" "run" "tabs" "main" "foot"}
+  .wp.nogame{grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top" "none"}.wpNoGame{margin-top:0}
+  .wpCard{border-width:0 0 1px;border-radius:0;background:none}
+  .wpTop{height:40px;gap:8px;padding:0 12px}.wpTop b{font-size:18px}.wpTop .wpLounge{display:none}.wpFresh{font-size:14px}.wpTop button{min-height:40px;padding-left:12px;font-size:15px}
+  .wpScore{--far:26%;height:100px;border-radius:0}.wp:is(.pre,.final) .wpScore{height:118px}.wp.final .wpSide strong{font-size:86px}.wp:is(.half,.final) .wpRun{height:92px}.wpSide,.wpSide.b{grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:3px;padding:0 6px;text-align:center}.wpSide.b .wpName{order:-1}
+  .wpName,.wp.close .wpName{max-width:100%;font-size:21px;line-height:1;white-space:nowrap}.wpName small,.wpName.long .wpFull{display:none}.wpName.long .wpAbbr{display:inline}
+  .wpSide strong{font-size:70px}.wpSide strong.pct{font-size:52px}.wpMid{min-width:84px;gap:1px}.wpClock{font-size:36px}.wpMid button{min-height:28px}
+  .wp.close .wpScore{height:130px}.wp.close .wpSide strong{font-size:102px}.wp.close .wpClock{font-size:48px}.wpBand{left:0;right:0;top:0;transform:translateY(-44px);padding:0 8px;border-radius:0;font-size:21px;line-height:40px;text-align:center}.wpBand.on{transform:none}
+  .wpRun{grid-area:run;height:66px;padding:0}.wpRun .wpHead{display:none}.wpRunWait{bottom:4px;font-size:14px}
+  .wpTabs{grid-area:tabs;display:flex;padding:0 8px;border-bottom:1px solid var(--line)}.wp .wpTabs button{flex:1;min-height:44px;padding:0;border-bottom:3px solid transparent;color:#b9c2ca;font-size:15px;font-weight:600;text-align:center}.wp .wpTabs button[aria-selected=true]{border-color:var(--signal);color:#fff}.wp .wpTabs button:focus-visible{outline-offset:-3px}
+  .wpStats,.wpNow,.wpRoom{grid-area:main;border:0;padding:14px}.wpRoom{padding:0}.wpStands{display:none}
+  .wp:not(.t-stats) .wpStats,.wp:not(.t-game) .wpNow,.wp:is(.t-stats,.t-game) .wpRoom,.wp.t-fans .wpList{display:none}
+  .wp.t-fans .wpStands{display:flex;flex:1;align-content:flex-start;gap:12px 4px;padding:14px 8px;border:0;overflow-y:auto}.wp.t-fans .wpFan{flex:0 0 calc(25% - 4px);max-width:none}.wp.t-fans .wpFan svg{width:56px;height:56px}
+  .wpNow{justify-content:flex-start}.wp h2{font-size:23px}
+  .wpStat{grid-template-columns:minmax(0,1fr) 168px minmax(0,1fr)}.wpBar.a{margin-right:86px}.wpBar.b{margin-left:86px}.wpStat b{font-size:27px}.wpStat b small{display:block;margin:3px 0 0}
+  .wpFoot{padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-width:1px 0 0}.wpPriv{min-height:26px}.wp.typing :is(.wpRun,.wpActs,.wpPriv,.wpTabs,.some){display:none}
+  .wpSheet{place-items:end stretch;padding:0}.wpFanCard{width:100%;border-width:1px 0 0;border-radius:14px 14px 0 0}
+}
+@media(max-width:1500px){.wp:has(.wpBand.on) .wpFresh{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.wpSide.hit::before,.wpSide.hit strong,.wpFan.up svg{animation:none}.wpBand{transition:none}}

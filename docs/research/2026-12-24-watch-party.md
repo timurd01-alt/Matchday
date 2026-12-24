@@ -1,0 +1,48 @@
+# The Watch Party page (2026-12-24)
+
+One page for one game: `/?view=watch&game=<game id>` (`app-watch.js`, `watch.css`,
+loaded on the first visit). Built from the approved prototype. Not linked from
+any other page yet.
+
+## Where each part comes from
+
+| Part | Source |
+|---|---|
+| Score, clock, "updated" time | the live board (`LIVE_SCORES`), then the final |
+| Chart of the lead | scores kept from board reads (`live_trail`) and scores seen while the page is open; a stretch nobody saw is a gap |
+| Points since a clock time | the same scores, five to ten minutes of play back |
+| Team stats in the game | `api/live?sport&game` |
+| Season stats, power ranking, last five | the published team profiles and rankings |
+| The model's chance | the pick or forecast from before the game, always labeled so |
+| Your pick, fans' picks | Pick 'Em (the fans' bar needs two or more picks) |
+| Fans and chat | the Lounge's own presence and chat, with the game as the room |
+| Talk questions in a quiet chat | live Talk topics |
+
+Left out, no real source: halftime vote, moment-of-the-night vote, cheer marks on
+the chart, longest run and lead changes, fans' pick records, a live win chance.
+
+## Layouts (owner, 2026-12-24: different layouts, some simpler, no empty space)
+
+| State | Basketball | Football (chat on the left) |
+|---|---|---|
+| Before | picks, season, chat | chat, picks, season |
+| Waiting (simple) | picks, chat | chat, picks |
+| In play | chart over stats and picks, chat | simple: chat, big chart over stats |
+| Halftime | stats first, chart over picks, chat | chat, chart over picks, stats |
+| Last five minutes, close (simple) | full-width chart, picks, chat | full-width chart, chat, picks |
+| Final | result first, chart over stats, chat | chat, chart over stats, result |
+
+On a phone the score stays on top and each state opens on its own tab: Picks
+before, Talk in play, Stats at halftime, Result at the end.
+
+## For the next pieces
+
+`#watchTogether` is an empty place in the picks card before the game, at halftime
+and after the final. The page sends a `matchday:watch` event when the state
+changes; `MatchdayWatch.state()` answers the same thing at any time.
+
+## Before publishing
+
+The API part must be live first (game rooms in `_lounge.js` and `_lounge_chat.js`,
+`live_trail` in `live.js`). Until then the page says the chat could not load.
+A release note is still to be added.

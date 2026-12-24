@@ -10,7 +10,7 @@
 // many fans are in a room, the server answers it once every few seconds.
 import { checkText, maskSwears } from "./_names.js";
 import { REPORTS_TO_HIDE, connectionStopped, isTopicId, newId, recordStrike, strikeMessage } from "./_debates.js";
-import { ROOMS, unpackLook } from "./_lounge.js";
+import { isRoom, unpackLook } from "./_lounge.js";
 
 export const SAY_MAX = 200, SHOWN_MAX = 60, SAY_A_DAY = 300;
 export const KEEP_MS = 86400000, HIDDEN_KEEP_MS = 30 * 86400000;
@@ -70,7 +70,7 @@ const SELECT = `SELECT c.id, c.body, c.created_at, c.owner_id, p.favorite_team, 
   FROM lounge_chat c JOIN profiles p ON p.owner_id = c.owner_id`;
 
 export async function readRoom(db, room, people, now = Date.now()) {
-  if (!ROOMS.has(room)) return { ok: false, error: "Pick a room from the list." };
+  if (!isRoom(room)) return { ok: false, error: "Pick a room from the list." };
   const rows = (await db.query(
     `${SELECT} WHERE c.room=$1 AND c.status='live' AND c.created_at > $2 ORDER BY c.created_at DESC LIMIT ${SHOWN_MAX}`,
     [room, now - KEEP_MS]
@@ -85,7 +85,7 @@ export async function sayIn(db, { owner, profile, founder, body, ipKey, fpKey, p
     return no(403, "Chat is off for you: something you wrote broke the fan code.", { stopped: true });
   }
   const room = String(body?.room ?? "");
-  if (!ROOMS.has(room)) return no(400, "Pick a room from the list.");
+  if (!isRoom(room)) return no(400, "Pick a room from the list.");
   const checked = checkText(String(body?.body ?? "").replace(/\s+/g, " "), { min: 1, max: SAY_MAX, what: "That", swearing: true });
   if (!checked.ok) {
     const strike = founder ? null : await recordStrike(db, owner.ownerId, checked.severity, "chat", ipKey, fpKey);

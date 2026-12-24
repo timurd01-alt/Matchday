@@ -75,6 +75,9 @@ privately on the owner's PC.
   out here, for one open game at a time. No player lines (Section 8 grants no
   rights to player names), and never CFBD's own win chance. Read at most every
   two minutes, with a daily cap, and only from what live scores leave over.
+- The Watch Party's score chart (`live_trail` in `api/live.js`, 2026-12-24) keeps
+  the scores those same board reads already brought in, for 36 hours, and answers
+  with one game's scores to Matchday's own pages only. It makes no provider call.
 - The engine's results are encrypted in the committed handoff and absent from
   the committed snapshot (`pipeline/sealed_results.py`, 2026-12-23); no public
   JSON lists the season's games. `tests/test_sealed_results.py` checks both.

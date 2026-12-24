@@ -1081,7 +1081,7 @@ function viewIsReusable(v){
   return !!(stamp&&host&&host.firstChild&&stamp.epoch===VIEW_EPOCH&&stamp.data===DATA&&stamp.lang===LANG&&stamp.sport===DATA_FILE&&Date.now()-stamp.at<viewReuseMs(v));
 }
 function renderViewChrome(){renderWelcome();highlightFavoriteRows();applyStaticI18n();tagPageHead()}
-const VIEW_RENDERERS={page:()=>{},home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),pending:()=>renderPending(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),talk:()=>window.renderTalk?.(),lounge:()=>renderLounge(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile(),workshop:()=>window.renderWorkshop?.()};
+const VIEW_RENDERERS={page:()=>{},home:()=>renderHome(),reactions:()=>window.renderReactions(),matches:()=>renderMatches(),pending:()=>renderPending(),results:()=>renderResults(),groups:()=>renderStandings(),standings:()=>renderStandings(),bracket:()=>renderBracket(),score:()=>renderScore(),news:()=>renderNews(),learn:()=>window.renderLearn?.(),talk:()=>window.renderTalk?.(),lounge:()=>renderLounge(),watch:()=>renderWatch(),community:()=>renderCommunity(),players:()=>renderPlayers(),profile:()=>renderProfile(),workshop:()=>window.renderWorkshop?.()};
 // The Lounge is a page of its own weight, so its script and styles are fetched
 // on the first visit and never by any other page. Its picture stops drawing
 // when it leaves the screen; setView() wakes it again.
@@ -1097,6 +1097,20 @@ function renderLounge(){
   Promise.all([ready(css),ready(js)]).then(()=>{if(VIEW==='lounge')window.MatchdayLounge.open(host);else delete VIEW_STAMPS.lounge})
     .catch(()=>{css.remove();js.remove();host.innerHTML='<div class="empty">The Lounge could not load.<br><button type="button" class="gamesTextLink" onclick="renderLounge()">Try again</button></div>'})
     .finally(()=>{LOUNGE_LOADING=false});
+}
+// The Watch Party, one game followed with other fans, is loaded the same way.
+let WATCH_LOADING=false;
+function renderWatch(){
+  const host=document.getElementById('view-watch');if(!host)return;
+  if(window.MatchdayWatch)return window.MatchdayWatch.open(host);
+  if(WATCH_LOADING)return;WATCH_LOADING=true;
+  host.innerHTML='<div class="empty">Loading…</div>';
+  const css=document.createElement('link'),js=document.createElement('script');
+  css.rel='stylesheet';css.href=matchdayAsset('watch.css');js.src=matchdayAsset('app-watch.js');
+  const ready=file=>new Promise((ok,no)=>{file.onload=ok;file.onerror=no;document.head.appendChild(file)});
+  Promise.all([ready(css),ready(js)]).then(()=>{if(VIEW==='watch')window.MatchdayWatch.open(host);else delete VIEW_STAMPS.watch})
+    .catch(()=>{css.remove();js.remove();host.innerHTML='<div class="empty">The Watch Party could not load.<br><button type="button" class="gamesTextLink" onclick="renderWatch()">Try again</button></div>'})
+    .finally(()=>{WATCH_LOADING=false});
 }
 function stampView(v){const stamp={epoch:VIEW_EPOCH,data:DATA,lang:LANG,sport:DATA_FILE,at:Date.now()};VIEW_STAMPS[v]=stamp;
   // renderGroups() builds Rankings and Conference standings together (it moves
@@ -1134,11 +1148,13 @@ function syncViewLocation(v,mode='push'){
   const team=safeView(v)==='teams'?(window.TEAM_SLUG||''):'';
   // So does one player's profile (app-profile.js); your own has none.
   const pid=safeView(v)==='profile'&&typeof PROFILE_PID!=='undefined'?PROFILE_PID:'';
-  if(here.get('view')===publicName&&here.get('sport')===sport&&(here.get('team')||'')===team&&(here.get('p')||'')===pid)return;
+  const game=safeView(v)==='watch'?WATCH_GAME:'';
+  if(here.get('view')===publicName&&here.get('sport')===sport&&(here.get('team')||'')===team&&(here.get('p')||'')===pid&&(here.get('game')||'')===game)return;
   url.pathname='/';url.hash='';url.searchParams.delete('topic');
   url.searchParams.set('view',publicName);if(sport)url.searchParams.set('sport',sport);url.searchParams.delete('match');
   if(team)url.searchParams.set('team',team);else url.searchParams.delete('team');
   if(pid)url.searchParams.set('p',pid);else url.searchParams.delete('p');
+  if(game)url.searchParams.set('game',game);else url.searchParams.delete('game');
   // i counts the entries this visit has pushed, so the team view's Back
   // button knows whether there is an in-app page to go back to.
   const i=(window.history.state?.i||0)+(mode==='replace'?0:1);
@@ -1159,6 +1175,7 @@ const BASE_DOC_TITLE=ENTRY?.home||document.title;
 function viewDocTitle(v){
   const own=entryTitle(v);if(own)return own;
   if(v==='teams'&&typeof teamDocTitle==='function')return teamDocTitle();
+  if(v==='watch'&&BYID[WATCH_GAME])return `${homeShort(BYID[WATCH_GAME].home?.name)} vs. ${homeShort(BYID[WATCH_GAME].away?.name)} Watch Party · Matchday Terminal`;
   if(v!=='community')return BASE_DOC_TITLE;
   const sport={ncaaf:'College Football',ncaam:'College Basketball'}[currentSportKey()]||'College';
   return `${sport} Pick 'Em · Matchday Terminal`;
@@ -1196,7 +1213,7 @@ let PARKED_INERT=false;
 function parkViewsInert(){if(PARKED_INERT)return;PARKED_INERT=true;document.querySelectorAll('.view.viewParked').forEach(el=>{el.inert=true})}
 document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='F3'||((e.ctrlKey||e.metaKey)&&/^[fg]$/i.test(e.key)))parkViewsInert()},true);
 function setView(v,options={}){VIEW=safeView(v);v=VIEW;try{document.title=viewDocTitle(v)}catch(e){}if(typeof closeNavSheet==='function')closeNavSheet();
-  $('#app')?.classList.toggle('gamesWide',v==='matches'||v==='home');syncNavState(v);const reuse=viewIsReusable(v),stale=!reuse&&viewIsShowable(v);
+  $('#app')?.classList.toggle('gamesWide',v==='matches'||v==='home');$('#app')?.classList.toggle('watching',v==='watch'&&!!window.MatchdayWatch);syncNavState(v);const reuse=viewIsReusable(v),stale=!reuse&&viewIsShowable(v);
   // Hidden views are parked clipped to nothing (.viewParked) rather than
   // display:none. display:none discards every computed style in the view, so
   // showing it again recalculated style and layout for the whole subtree

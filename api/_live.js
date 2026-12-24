@@ -54,6 +54,15 @@ export function shapeBoard(sport, rows, now = Date.now()) {
   return { games, playing, nextStart, starts };
 }
 
+// Every score the board has shown, for the Watch Party's chart: one row per game
+// each time its score or period changes. It comes from reads already made, so it
+// costs no provider call.
+export const TRAIL_KEEP_MS = 36 * 60 * MINUTE;
+export function trailRows(board) {
+  return Object.entries(board?.games || {}).filter(([, g]) => g.s === "final" || g.p)
+    .map(([game, g]) => ({ game, p: g.s === "final" ? "FINAL" : g.p, c: g.c || "", h: g.h, a: g.a }));
+}
+
 // How long the stored board stands before one visitor's request may refresh it.
 export function refreshAfter(sport, board, spentToday, now = Date.now()) {
   const cap = LIVE_SOURCES[sport].dailyCalls;

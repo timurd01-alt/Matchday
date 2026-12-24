@@ -33,13 +33,14 @@ class MobileNavigationTests(unittest.TestCase):
 
     def test_every_page_is_named_in_the_menu(self):
         """The five-section rail of 1211A was undone because it hid page
-        names, so each page is a named link in a panel or a tab of Games."""
+        names, so each page is a named link in a panel or a tab of Games. The
+        Watch Party is about one game, so it opens from a game, not a menu."""
         self.assertEqual(self.panel("navExplore"),
                          ["teams", "standings", "groups", "news", "score", "learn", "bracket", "workshop"])
         self.assertEqual(self.panel("navCommunity"), ["community", "talk", "lounge", "players"])
         views = set(re.search(r"const VIEWS=new Set\(\[(.*?)\]", self.core).group(1).replace("'", "").split(","))
         named = set(self.panel("navExplore") + self.panel("navCommunity"))
-        self.assertEqual(views - named, {"home", "reactions", "matches", "pending", "results", "profile"})
+        self.assertEqual(views - named, {"home", "reactions", "matches", "pending", "results", "profile", "watch"})
 
     def test_panels_close_and_say_whether_they_are_open(self):
         for name in ("explore", "community"):

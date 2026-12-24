@@ -816,7 +816,9 @@ function matchProfilePanel(m){
 }
 const startupParams=pageParams();
 const requestedView=startupParams.get('view');
-const requestedSport=String(startupParams.get('sport')||'').toLowerCase();
+// A Watch Party's game says its own sport, whatever else the address says.
+if(startupParams.get('view')==='watch')setWatchGame(startupParams.get('game'));
+const requestedSport=watchSport(WATCH_GAME)||String(startupParams.get('sport')||'').toLowerCase();
 const requestedMatch=startupParams.get('match');
 if(startupParams.get('team')&&typeof setTeamSlug==='function')setTeamSlug(startupParams.get('team'));
 if(startupParams.get('p')&&typeof setProfileId==='function')setProfileId(startupParams.get('p'));
@@ -843,7 +845,8 @@ load().then(()=>{
 window.addEventListener('popstate',()=>{
   if(window.matchWindowOnPop?.())return;
   const params=pageParams(),target=safeView(params.get('view')||'matches');
-  const sport=String(params.get('sport')||'').toLowerCase();
+  if(target==='watch')setWatchGame(params.get('game'));
+  const sport=(target==='watch'&&watchSport(WATCH_GAME))||String(params.get('sport')||'').toLowerCase();
   if(Object.prototype.hasOwnProperty.call(SPORT_LABELS,sport)&&currentSportKey()!==sport){
     DATA_FILE=`data_${sport}.json`;MATCH_VISIBLE=FIXTURE_PAGE_SIZE;RESULT_VISIBLE=FIXTURE_PAGE_SIZE;
     try{localStorage.setItem('matchday.sport',DATA_FILE)}catch(e){}

@@ -1,6 +1,7 @@
 // Live scores for games in play: score, period and clock, from CFBD and CBBD.
 // With `game=`, that game's team stats instead (_stats.js), read at most every
-// two minutes and only while someone has the game open.
+// two minutes and only while someone has the game open, and the scores it has
+// been through, kept from the board reads (live_trail).
 //
 // Not a public feed. It answers Matchday's own pages only, returns only what a
 // score line shows, and keeps the provider key on the server
@@ -8,7 +9,7 @@
 // sport; at most one request a minute refreshes it. Without CFBD_API_KEY in
 // the Vercel project it answers ok:false and the site shows no live scores.
 import { isTrustedOrigin, newClient, recordAwake, setHeaders } from "./_accounts.js";
-import { boardHolds, LIVE_SOURCES, mayCall, refreshAfter, shapeBoard } from "./_live.js";
+import { boardHolds, LIVE_SOURCES, mayCall, refreshAfter, shapeBoard, TRAIL_KEEP_MS, trailRows } from "./_live.js";
 import { mayReadStats, shapeStats, STATS_EVERY, statsUrl } from "./_stats.js";
 
 let tableReady;
@@ -25,6 +26,52 @@ function ensureLiveTable(db) {
     )`).catch(error => { tableReady = undefined; throw error; });
   }
   return tableReady;
+}
+
+// The scores a game has been through, for the Watch Party's chart. Nothing here
+// may ever cost a page its live score, so a failure is only logged.
+let trailReady;
+function ensureTrailTable(db) {
+  if (!trailReady) {
+    trailReady = db.query(`CREATE TABLE IF NOT EXISTS live_trail(
+      game VARCHAR(24) NOT NULL,
+      p VARCHAR(5) NOT NULL,
+      c VARCHAR(5) NOT NULL,
+      h INT NOT NULL,
+      a INT NOT NULL,
+      at BIGINT NOT NULL,
+      PRIMARY KEY(game, p, h, a)
+    )`).catch(error => { trailReady = undefined; throw error; });
+  }
+  return trailReady;
+}
+async function keepTrail(db, board, now) {
+  const rows = trailRows(board);
+  if (!rows.length) return;
+  try {
+    await ensureTrailTable(db);
+    const all = key => rows.map(row => row[key]);
+    const added = await db.query(
+      `INSERT INTO live_trail(game, p, c, h, a, at)
+       SELECT t.game, t.p, t.c, t.h, t.a, $6::bigint FROM unnest($1::text[], $2::text[], $3::text[], $4::int[], $5::int[]) AS t(game, p, c, h, a)
+       ON CONFLICT DO NOTHING`,
+      [all("game"), all("p"), all("c"), all("h"), all("a"), now]
+    );
+    if (added.rowCount) await db.query("DELETE FROM live_trail WHERE at < $1", [now - TRAIL_KEEP_MS]);
+  } catch (error) {
+    console.error("live trail", error?.message);
+  }
+}
+// One game's scores in order, as [period, clock, home, away].
+async function readTrail(db, game) {
+  try {
+    await ensureTrailTable(db);
+    const rows = (await db.query("SELECT p, c, h, a FROM live_trail WHERE game=$1 ORDER BY at, h + a LIMIT 300", [game])).rows;
+    return rows.map(row => [row.p, row.c, row.h, row.a]);
+  } catch (error) {
+    console.error("live trail", error?.message);
+    return [];
+  }
 }
 
 async function readBoard(db, sport) {
@@ -53,6 +100,7 @@ async function readBoard(db, sport) {
     const board = shapeBoard(sport, await response.json(), now);
     await db.query("UPDATE live_board SET board=$2, board_at=$3 WHERE sport=$1", [sport, JSON.stringify(board), now]);
     row = { ...row, board, board_at: now };
+    await keepTrail(db, board, now);
   } catch (error) {
     // The stored board stands; the page drops it once it is too old to be live.
     console.error("live board", sport, error?.message);
@@ -148,8 +196,9 @@ export default async function handler(req, res) {
     await recordAwake(db);
     if (game) {
       const { at, stats, note } = await readStats(db, sport, game);
+      const trail = await readTrail(db, game);
       res.setHeader("Cache-Control", "public, s-maxage=30");
-      return res.status(200).json({ ok: !!stats, at, stats, note });
+      return res.status(200).json({ ok: !!stats, at, stats, note, trail });
     }
     const row = await readBoard(db, sport);
     const until = Date.now() + boardHolds(row.board, Number(row.board_at));

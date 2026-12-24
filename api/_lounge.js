@@ -91,6 +91,10 @@ export const SEAT_RE = /^(t[1-4]:[0-5]|couch:[0-2]|bar:[0-4])$/;
 // The rooms: "" is the Matchday bar, the rest are the conferences. Keep in step
 // with LEAGUES in app-lounge.js; test_lounge.py compares the two.
 export const ROOMS = new Set(["", "SEC", "BIG TEN", "BIG 12", "ACC", "PAC-12", "BIG EAST", "AMERICAN", "MOUNTAIN WEST", "SUN BELT", "MAC", "CUSA", "A-10", "AMERICA EAST", "ASUN", "BIG SKY", "BIG SOUTH", "BIG WEST", "CAA", "HORIZON", "IVY LEAGUE", "MAAC", "MEAC", "MVC", "NEC", "OVC", "PATRIOT", "SOCON", "SOUTHLAND", "SUMMIT", "SWAC", "UAC", "WCC"]);
+// A Watch Party (app-watch.js) is a room too, named by its game, the same id the
+// scores use. Nobody types one: the page sends the game it shows.
+export const GAME_ROOM_RE = /^(cfbd|cbbd)-\d{1,11}$/;
+export const isRoom = room => ROOMS.has(room) || GAME_ROOM_RE.test(room);
 // A page in the room says so once a minute, so two missed calls means gone.
 export const HERE_MS = 150000, REGULARS_MAX = 200;
 
@@ -171,7 +175,7 @@ export async function loungeHere(db, ownerId, body, now = Date.now()) {
   }
   const seat = String(body?.seat ?? ""), room = String(body?.room ?? "");
   if (seat && !SEAT_RE.test(seat)) return { status: 400, payload: { ok: false, field: "seat", error: "Pick a seat in the room." } };
-  if (!ROOMS.has(room)) return { status: 400, payload: { ok: false, field: "room", error: "Pick a room from the list." } };
+  if (!isRoom(room)) return { status: 400, payload: { ok: false, field: "room", error: "Pick a room from the list." } };
   await db.query("UPDATE profiles SET lounge_seat=$2, lounge_at=$3, lounge_room=$4 WHERE owner_id=$1", [ownerId, seat || null, now, room]);
   return { status: 200, payload: { ok: true } };
 }
@@ -187,7 +191,7 @@ export async function loungeRegulars(db, handleOf, now = Date.now()) {
     ok: true,
     regulars: rows.filter(row => PUBLIC_ID_RE.test(row.public_id)).map(row => ({
       pid: row.public_id, name: shownName(row, handleOf(row.account_handle || row.handle)),
-      team: row.favorite_team || null, look: unpackLook(row.lounge_look), seat: row.lounge_seat || "", room: ROOMS.has(row.lounge_room) ? row.lounge_room : "",
+      team: row.favorite_team || null, look: unpackLook(row.lounge_look), seat: row.lounge_seat || "", room: isRoom(row.lounge_room) ? row.lounge_room : "",
     })),
   };
 }

@@ -3,7 +3,7 @@ window.MATCHDAY_REACTIONS_ENABLED=false;
 // The Lounge is open to everyone (owner, 2026-12-22). False closes the tab, the
 // view and its address.
 window.MATCHDAY_LOUNGE_ENABLED=true;
-const viewOpen=v=>(v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)&&(v!=='lounge'||window.MATCHDAY_LOUNGE_ENABLED);
+const viewOpen=v=>(v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)&&(v!=='lounge'||window.MATCHDAY_LOUNGE_ENABLED)&&(v!=='watch'||window.MATCHDAY_LOUNGE_ENABLED);
 
 const $=s=>document.querySelector(s);let DATA={matches:[],news:[],standings:[]},BYID={},VIEW='matches',LAST_OK=false,LAST_ERROR='',LOAD_TIMER=null,NEWS_FILTER='all';
 const CAROUSELS={};
@@ -143,14 +143,14 @@ const NAV_DEF={
   // Matchday covers college football and men's college basketball only. Every
   // profile exposes the same destinations. The established route keys remain
   // in place so saved preferences and bookmarks continue to work.
-  college:           ['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','lounge','community','players','profile','workshop'].filter(viewOpen),
-  college_basketball:['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','lounge','community','players','profile','workshop'].filter(viewOpen)
+  college:           ['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','lounge','watch','community','players','profile','workshop'].filter(viewOpen),
+  college_basketball:['home','reactions','matches','pending','groups','teams','standings','results','news','learn','score','bracket','talk','lounge','watch','community','players','profile','workshop'].filter(viewOpen)
 };
 // The only views that exist after the college pivot. A stored defaultView or a
 // bookmarked hash can still name a removed one (Customize let people save
 // 'news' or 'updates' for years), so every entry point clamps through this
 // rather than trusting what it was handed and rendering into a null host.
-const VIEWS=new Set(['home','reactions','matches','pending','results','groups','teams','standings','bracket','score','news','learn','talk','lounge','community','players','profile','workshop'].filter(viewOpen));
+const VIEWS=new Set(['home','reactions','matches','pending','results','groups','teams','standings','bracket','score','news','learn','talk','lounge','watch','community','players','profile','workshop'].filter(viewOpen));
 const VIEW_ALIASES={games:'matches',rankings:'groups',research:'news',fans:'players',roadmap:'workshop'};
 function safeView(v){v=VIEW_ALIASES[v]||v;return VIEWS.has(v)?v:'home';}
 // Every team, game, lesson and debate has an address of its own that serves this
@@ -163,6 +163,11 @@ function pageParams(){
   if(ENTRY&&location.pathname===ENTRY.path&&!params.has('view'))new URLSearchParams(ENTRY.search).forEach((v,k)=>{if(!params.has(k))params.set(k,v)});
   return params;
 }
+// The Watch Party (app-watch.js) is always about one game, named in its address:
+// ?view=watch&game=<the game's id>. The id says which sport it is.
+var WATCH_GAME='';
+const watchSport=id=>({cfbd:'ncaaf',cbbd:'ncaam'})[(/^(cfbd|cbbd)-\d{1,11}$/.exec(String(id||''))||[])[1]]||'';
+function setWatchGame(id){id=watchSport(id)?String(id):'';if(id===WATCH_GAME)return;WATCH_GAME=id;if(typeof VIEW_STAMPS!=='undefined')delete VIEW_STAMPS.watch}
 // The page keeps the title it was found under while it is the one on screen.
 function entryTitle(v){
   if(!ENTRY)return '';
@@ -195,7 +200,7 @@ function applySportNav(){syncSportChips();
       // data-en is what the translation pass reads, so it carries the sport's own label.
       const en=(b.dataset.v==='bracket'&&labels.bracket)||b.dataset.base;l.setAttribute('data-en',en);l.textContent=t(en)}});
   document.querySelectorAll('.navSet').forEach(s=>{s.hidden=!s.querySelector('.navLink:not([hidden])')});
-  const reachable=VIEW==='community'||sectionViews(sectionOf(VIEW)).includes(VIEW);
+  const reachable=VIEW==='community'||VIEW==='watch'||sectionViews(sectionOf(VIEW)).includes(VIEW);
   if(!allowed.includes(VIEW)||!reachable)setView('matches');
   else syncNavState(VIEW);
 }
