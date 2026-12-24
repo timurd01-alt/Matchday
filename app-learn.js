@@ -5,7 +5,17 @@
    the site the lesson explains. Every figure comes from data the site already
    publishes; a missing feed leaves its chart out rather than inventing one. */
 (function(){
-  const g=n=>{try{return (typeof window[n]!=='undefined'&&window[n])||eval(n)}catch(e){return null}};
+  // Named one by one: the page's security policy blocks eval(), and these are
+  // top-level consts, which window[name] cannot see.
+  const FEEDS={
+    MATCHDAY_CFB_RANKINGS:()=>typeof MATCHDAY_CFB_RANKINGS!=='undefined'?MATCHDAY_CFB_RANKINGS:null,
+    MATCHDAY_NCAAM_RANKINGS:()=>typeof MATCHDAY_NCAAM_RANKINGS!=='undefined'?MATCHDAY_NCAAM_RANKINGS:null,
+    MATCHDAY_TRDLAB_NCAAM_PROFILES:()=>typeof MATCHDAY_TRDLAB_NCAAM_PROFILES!=='undefined'?MATCHDAY_TRDLAB_NCAAM_PROFILES:null,
+    MATCHDAY_TRDLAB_PICKS:()=>typeof MATCHDAY_TRDLAB_PICKS!=='undefined'?MATCHDAY_TRDLAB_PICKS:null,
+    MATCHDAY_TRDLAB_RESULTS:()=>typeof MATCHDAY_TRDLAB_RESULTS!=='undefined'?MATCHDAY_TRDLAB_RESULTS:null,
+    MATCHDAY_TRDLAB_SCORECARD:()=>typeof MATCHDAY_TRDLAB_SCORECARD!=='undefined'?MATCHDAY_TRDLAB_SCORECARD:null,
+  };
+  const g=n=>FEEDS[n]();
   const cfb=()=>g('MATCHDAY_CFB_RANKINGS')?.rankings||[];
   const hoopsTeams=()=>g('MATCHDAY_TRDLAB_NCAAM_PROFILES')?.teams||{};
   const picks=()=>(g('MATCHDAY_TRDLAB_PICKS')||[]).filter(p=>p.sport==='ncaaf'&&p.model_pct!=null&&Date.parse(p.kickoff||'')>Date.now());

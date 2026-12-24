@@ -2792,8 +2792,28 @@ function _alertIcon(type){return ({soon:'&#9203;',final:'&#10003;',model:'&#8597
 function _alertLabel(type){return ({soon:'Kickoff',final:'Final',model:'Model moved',market:'Model vs market',data:'Data',pick:'Upset watch',result:'Upset watch graded',ratings:'Power ratings',poll:'AP Top 25',ballot:'Matchday Terminal Poll',gotw:'Game of the week'})[type]||type}
 function _alertKey(a){return a.key||`${a.t}:${a.id||'app'}`}
 function _alertSeen(){return new Set(_alertReadJSON('matchday.alertsSeen',[]))}
-function _alertGlobal(name){try{return Function('return typeof '+name+'!=="undefined"?'+name+':null')()}catch(e){return null}}
-function _alertMatchId(home,away){const m=(DATA.matches||[]).find(x=>x.home?.name===home&&x.away?.name===away);return m?m.id:''}
+// Read by name, one by one: these are top-level consts, so window[name] misses
+// them, and looking a name up with Function() or eval() is blocked by the page's
+// security policy (that emptied the bell from 1205R to 1227B).
+const _alertFeed={
+  upset:()=>typeof MATCHDAY_TRDLAB_UPSET!=='undefined'?MATCHDAY_TRDLAB_UPSET:null,
+  gotw:()=>typeof MATCHDAY_TRDLAB_GAME_OF_THE_WEEK!=='undefined'?MATCHDAY_TRDLAB_GAME_OF_THE_WEEK:null,
+  ratings:()=>typeof MATCHDAY_CFB_RANKINGS!=='undefined'?MATCHDAY_CFB_RANKINGS:null,
+  ap:()=>typeof MATCHDAY_CFB_AP_POLL!=='undefined'?MATCHDAY_CFB_AP_POLL:null,
+  ballot:()=>typeof MATCHDAY_TRDLAB_BALLOT!=='undefined'?MATCHDAY_TRDLAB_BALLOT:null,
+  synced:()=>typeof MATCHDAY_TRDLAB_GENERATED_AT!=='undefined'?MATCHDAY_TRDLAB_GENERATED_AT:null,
+};
+// The final on the board, from the hourly file or the live scoreboard.
+function _alertFinal(m){
+  const live=m&&liveScore(m);if(live)return live.final?{home:live.home,away:live.away}:null;
+  return m?.status==='FINISHED'&&m.score?.home!=null&&m.score.away!=null?{home:m.score.home,away:m.score.away}:null;
+}
+// A team plays once at a time, so one side's name and the exact kickoff settle a
+// game whose other side the two sources spell differently ("San José St").
+function _alertMatch(p){
+  const at=Date.parse(p.kickoff);
+  return homeFindMatch(p)||(DATA.matches||[]).find(m=>Date.parse(m.kickoff)===at&&(homeSame(m.home?.name,p.home)||homeSame(m.away?.name,p.away)))||null;
+}
 function _alertDay(iso){const v=String(iso||''),d=new Date(v.length===10?v+'T12:00:00':v);return Number.isFinite(d.getTime())?d.toLocaleDateString(uiLocale(),{month:'short',day:'numeric'}):''}
 function _alertPct(v){const n=Number(v);return Number.isFinite(n)?n.toFixed(1)+'%':'—'}
 // The weekly college content lives in the football snapshot, so apart from
@@ -2802,20 +2822,26 @@ function _collegeAlerts(){
   const out=[],sport=currentSportKey();
   // The upset list carries both sports; each board shows only its own picks
   // (basketball upsets used to sit in the football bell).
-  const upset=_alertGlobal('MATCHDAY_TRDLAB_UPSET');
+  const upset=_alertFeed.upset();
   if(upset?.available&&upset.recorded){
     (upset.picks&&upset.picks.length?upset.picks:[upset.pick]).filter(p=>p&&(p.sport||'ncaaf')===sport).forEach(p=>{
-      const id=_alertMatchId(p.home,p.away),slot=p.slot||1,other=p.selection===p.home?p.away:p.home;
-      if(p.result)out.push({t:'result',key:`result:${upset.week}:${sport==="ncaam"?"ncaam:":""}${slot}`,id,view:'home',txt:`${p.selection} ${/win|hit|won/i.test(p.result)?'won':'lost'} against ${other}, ${p.away_score??''}–${p.home_score??''}. The model had ${_alertPct(p.model_pct)}, the market ${_alertPct(p.market_pct)}.`});
-      else out.push({t:'pick',key:`pick:${upset.week}:${sport==="ncaam"?"ncaam:":""}${slot}`,id,view:'home',txt:`${p.selection} over ${other} (${_alertDay(p.kickoff)}). Model ${_alertPct(p.model_pct)} vs market ${_alertPct(p.market_pct)}.`});
+      const m=_alertMatch(p),id=m?.id||'',slot=p.slot||1,atHome=p.selection===p.home,other=atHome?p.away:p.home,key=`${upset.week}:${sport==="ncaam"?"ncaam:":""}${slot}`;
+      // The engine grades these once a week; until then the board's final settles
+      // it. A game under way, or one with no final yet, is not still to come.
+      const final=p.result&&p.home_score!=null?{home:p.home_score,away:p.away_score}:_alertFinal(m);
+      if(p.result||final){
+        const us=final&&(atHome?final.home:final.away),them=final&&(atHome?final.away:final.home);
+        const won=p.result?/win|hit|won/i.test(p.result):us>them;
+        out.push({t:'result',key:`result:${key}`,id,view:'home',txt:`${p.selection} ${won?'beat':'lost to'} ${other}${final?`, ${us}–${them}`:''}. The model had ${_alertPct(p.model_pct)}, the market ${_alertPct(p.market_pct)}.`});
+      }else if(Date.parse(p.kickoff)>Date.now())out.push({t:'pick',key:`pick:${key}`,id,view:'home',txt:`${p.selection} over ${other} (${_alertDay(p.kickoff)}). Model ${_alertPct(p.model_pct)} vs market ${_alertPct(p.market_pct)}.`});
     });
   }
   if(sport==='ncaam')return out;
-  const gotw=_alertGlobal('MATCHDAY_TRDLAB_GAME_OF_THE_WEEK');
-  if(gotw?.available&&gotw.game&&Date.parse(gotw.game.kickoff)>Date.now()){const g=gotw.game,rk=t=>t?.rank?` (#${t.rank})`:'';out.push({t:'gotw',key:`gotw:${g.event_id}`,id:_alertMatchId(g.home?.team,g.away?.team),view:'home',txt:`${g.away?.team}${rk(g.away)} at ${g.home?.team}${rk(g.home)}, ${_alertDay(g.kickoff)}.`})}
-  const ratings=_alertGlobal('MATCHDAY_CFB_RANKINGS');
+  const gotw=_alertFeed.gotw();
+  if(gotw?.available&&gotw.game&&Date.parse(gotw.game.kickoff)>Date.now()){const g=gotw.game,rk=t=>t?.rank?` (#${t.rank})`:'';out.push({t:'gotw',key:`gotw:${g.event_id}`,id:_alertMatch({event_id:g.event_id,kickoff:g.kickoff,home:g.home?.team,away:g.away?.team})?.id||'',view:'home',txt:`${g.away?.team}${rk(g.away)} at ${g.home?.team}${rk(g.home)}, ${_alertDay(g.kickoff)}.`})}
+  const ratings=_alertFeed.ratings();
   if(ratings?.available&&ratings.published_on&&ratings.rankings?.length)out.push({t:'ratings',key:`ratings:${ratings.published_on}`,view:'groups',txt:`New edition, ${_alertDay(ratings.published_on)}. Top three: ${ratings.rankings.slice(0,3).map(r=>r.name).join(', ')}.`});
-  const ap=_alertGlobal('MATCHDAY_CFB_AP_POLL');
+  const ap=_alertFeed.ap();
   if(ap?.fetched_on&&ap.rankings?.length){
     const hasHistory=ap.rankings.some(r=>r.previous_rank!=null);
     const riser=ap.rankings.filter(r=>Number(r.movement)>0).sort((x,y)=>y.movement-x.movement)[0];
@@ -2825,7 +2851,7 @@ function _collegeAlerts(){
     if(newcomers.length)txt+=` New: ${newcomers.slice(0,3).map(r=>r.name).join(', ')}.`;
     out.push({t:'poll',key:`poll:${ap.rankings.map(r=>r.name).join('|')}`,view:'groups',txt});
   }
-  const ballot=_alertGlobal('MATCHDAY_TRDLAB_BALLOT');
+  const ballot=_alertFeed.ballot();
   if(ballot?.available&&ballot.published_on)out.push({t:'ballot',key:`ballot:${ballot.published_on}`,view:'groups',txt:`New ballot, ${_alertDay(ballot.published_on)}.`});
   return out;
 }
@@ -2834,7 +2860,7 @@ function computeSignalAlerts(){
   // Freshness is the newer of the provider fetch and the engine handoff. The
   // college board is driven by the handoff, so a CFBD fetch frozen by its
   // monthly quota is not "stale data" while the handoff keeps arriving.
-  const synced=_alertGlobal('MATCHDAY_TRDLAB_GENERATED_AT'),updatedIso=[DATA.updated,synced].filter(Boolean).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||'',updated=Date.parse(updatedIso);
+  const synced=_alertFeed.synced(),updatedIso=[DATA.updated,synced].filter(Boolean).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||'',updated=Date.parse(updatedIso);
   // Only a genuinely stale site is worth a reader's attention. Keyed by the
   // update it describes, so it is read once rather than once per refresh.
   if(_alertEnabled('data')&&Number.isFinite(updated)&&(now-updated)>24*3600000)out.push({t:'data',key:`data:stale:${updatedIso}`,txt:`Game data has not refreshed since ${_alertDay(updatedIso)}. Predictions shown may be out of date.`});
@@ -2842,7 +2868,8 @@ function computeSignalAlerts(){
     const watched=watchedNames.has(m.home?.name)||watchedNames.has(m.away?.name)||isFavoriteMatch(m);
     if(!watched)return;
     if(_alertEnabled('soon')&&m.status==='UPCOMING'&&m.kickoff){const mins=Math.round((new Date(m.kickoff)-now)/60000);if(mins>0&&mins<=180)out.push({t:'soon',key:`soon:${m.id}`,id:m.id,txt:`${m.away?.name} at ${m.home?.name} kicks off in ${mins>=90?Math.round(mins/60)+'h':mins+'m'}.`});}
-    if(_alertEnabled('final')&&m.status==='FINISHED'&&m.kickoff&&now-Date.parse(m.kickoff)<48*3600000&&m.score&&m.score.home!=null)out.push({t:'final',key:`final:${m.id}`,id:m.id,txt:`${m.away?.name} ${m.score.away}, ${m.home?.name} ${m.score.home}.`});
+    const final=_alertFinal(m);
+    if(_alertEnabled('final')&&final&&m.kickoff&&now-Date.parse(m.kickoff)<48*3600000)out.push({t:'final',key:`final:${m.id}`,id:m.id,txt:`${m.away?.name} ${final.away}, ${m.home?.name} ${final.home}.`});
     // Both alerts describe the engine's read, because that is the only read the
     // site publishes. The gap alert states the two numbers rather than ranking
     // on the gap: a wider gap has predicted worse results, so it is context.
@@ -2928,7 +2955,7 @@ function paintLiveScores(){
   // A game that just went final leaves Games for Results: redraw the view once.
   let newFinal=false;
   for(const m of (DATA&&DATA.matches)||[]){if(isLiveFinal(m)&&!LIVE_FINALS_SEEN.has(liveKey(m))){LIVE_FINALS_SEEN.add(liveKey(m));newFinal=true}}
-  if(newFinal&&typeof renderCurrent==='function'){try{renderCurrent()}catch(e){}}
+  if(newFinal&&typeof renderCurrent==='function'){try{renderCurrent()}catch(e){}try{renderAlerts()}catch(e){}}
   for(const m of (DATA&&DATA.matches)||[]){
     const L=liveScore(m);if(!L)continue;
     const sel=`article.card[data-id="${CSS.escape(String(m.id))}"]`;

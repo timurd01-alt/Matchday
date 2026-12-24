@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1227B",
+  "tag": "Fix",
+  "title": "The alert bell works again",
+  "items": [
+   "New ratings, the AP poll, the game of the week and upset picks show up in the bell again. They had been missing since December 5.",
+   "An upset pick shows its result once the game ends, and opens the game when you tap it.",
+   "Finals for teams you follow reach the bell as soon as the live score does.",
+   "Fixed: numbers and charts missing from some lessons in Learn."
+  ]
+ },
+ {
   "date": "Build 1227A",
   "tag": "New",
   "title": "Search in the menu row, and more rising teams",
