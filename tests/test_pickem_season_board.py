@@ -95,18 +95,17 @@ class ClientBoardTests(unittest.TestCase):
         self.assertLess(load.index("pushScore()"), load.index("fetchLeaderboard("))
 
     def test_unqualified_players_render_unranked_with_their_own_row_kept(self):
-        render = self.views[self.views.index("function renderCommunity("):self.views.index("// Recent activity.")]
-        self.assertNotIn("No one has 10 graded picks yet.", render)
-        self.assertIn("r.qualified===false", render)
+        top = self.views[self.views.index("function topFansHTML("):self.views.index("function renderCommunity(")]
+        self.assertIn("r.qualified===false", top)
         # Matched by profile id, falling back to the handle on an older server.
-        self.assertIn("waiting.find(isMe)", render)
-        self.assertIn("myPid&&r.pid?r.pid===myPid:r.handle===me", render)
-        self.assertIn("rank<0?'–':rank+1", render)
+        self.assertIn("ordered.find(isMe)", top)
+        self.assertIn("myPid&&r.pid?r.pid===myPid:r.handle===me", top)
+        self.assertIn("place||'–'", top)
 
     def test_you_are_line_is_gone(self):
         # Owner, 2026-12-12: the "You are ... new name / choose your own" line
         # under the leaderboard was removed; names live on the profile.
-        render = self.views[self.views.index("function renderCommunity("):self.views.index("// Recent activity.")]
+        render = self.views[self.views.index("function renderCommunity("):self.views.index("function tournamentPlayerKey(")]
         self.assertNotIn("commYou", render)
         self.assertNotIn("choose your own", render)
         self.assertNotIn("reshuffleHandle()", render)

@@ -188,7 +188,7 @@ let PROFILE_FAILED='',PROFILE_FAIL_REASON='';
 let PROFILE_EDIT=null;         // a draft while editing
 let PROFILE_EDIT_ERR=null;     // {field,error}
 let PROFILE_SAVING=false;
-let PLAYERS=null,PLAYERS_FAILED=false,PLAYERS_AT=0,PLAYERS_QUERY='',PLAYERS_SORT='level';
+let PLAYERS=null,PLAYERS_FAILED=false,PLAYERS_AT=0,PLAYERS_QUERY='',PLAYERS_SORT='season';
 let PROFILE_CFP_FIELD=null;
 // Site roles come from the server (ROLES in api/_profiles.js); unknown ones are ignored.
 const PROFILE_ROLES={founder:'Founder'};
@@ -887,7 +887,7 @@ function applyRestore(d,flash){
   applyAccount(d);
   restoreOpenPicks(d.openPicks||[]);
   // Everything cached belonged to the identity this browser just left.
-  PROFILE_ME=null;PROFILE_SHOWN=null;PROFILE_RECOVERY=null;PROFILE_RECOVERY_AT=null;PLAYERS=null;PLAYERS_AT=0;
+  PROFILE_ME=null;PROFILE_SHOWN=null;PROFILE_RECOVERY=null;PROFILE_RECOVERY_AT=null;PLAYERS=null;PLAYERS_AT=0;FAN_BOARDS={};
   if(typeof COMM_BOARD!=='undefined'){COMM_BOARD=null;COMM_FETCHED=''}
   PROFILE_FLASH=flash||`Welcome back, ${d.name||d.handle||'player'}. Your profile is restored.`;
   setProfileId('');delete VIEW_STAMPS.profile;
@@ -1475,48 +1475,98 @@ async function moderateProfile(act){
 
 // ---- Community -------------------------------------------------------------
 function setPlayersQuery(v){PLAYERS_QUERY=String(v||'');renderPlayersList()}
-function setPlayersSort(v){PLAYERS_SORT=v;renderPlayers(true)}
+function setPlayersSort(v){PLAYERS_SORT=v;loadFanBoard(fansPeriod());renderPlayers(true)}
+// The full board (Build 1229M). Places come from the server's own leaderboard,
+// the one Pick 'Em shows five of, so the two pages cannot disagree.
+let FAN_BOARDS={};
+function fansPeriod(){return PLAYERS_SORT==='week'?'week':'all'}
+function fansNeeded(period){return period==='week'?3:10}
+function openFansBoard(period){PLAYERS_QUERY='';PLAYERS_SORT=period==='week'?'week':'season';setView('players')}
+async function loadFanBoard(period,force){
+  const had=FAN_BOARDS[period];
+  if(!LEADERBOARD_URL||had?.busy||(!force&&had?.rows&&Date.now()-had.at<60000))return;
+  const next=FAN_BOARDS[period]={rows:had?.rows||null,at:had?.at||0,busy:true,failed:false};
+  const rows=await fetchLeaderboard(period);
+  next.busy=false;
+  if(rows){next.rows=rows;next.at=Date.now()}else next.failed=true;
+  if(FAN_BOARDS[period]===next&&VIEW==='players')renderPlayersList();
+}
+function fansRetry(){loadPlayers(true);loadFanBoard(fansPeriod(),true);renderPlayersList()}
+// Every fan with a place in this period; those still short of one say how many
+// graded picks are left. `season` keeps the season's record beside a week's.
+function fansRanked(period){
+  const need=fansNeeded(period),known=new Map((PLAYERS||[]).map(p=>[p.pid,p])),seen=new Set();let place=0;
+  const listed=(FAN_BOARDS[period].rows||[]).map(r=>{
+    seen.add(r.pid);const p=known.get(r.pid)||{...r,name:r.name||r.handle},on=r.qualified!==false;
+    return {...p,season:p,graded:r.graded,hits:r.hits,place:on?++place:0,left:on?0:Math.max(1,need-r.graded)};
+  });
+  return [...listed,...(PLAYERS||[]).filter(p=>!seen.has(p.pid)).map(p=>({...p,season:p,graded:0,hits:0,place:0,left:need}))];
+}
 function playersFiltered(){
   const q=PLAYERS_QUERY.trim().toLowerCase();
-  const list=(PLAYERS||[]).filter(p=>!q||String(p.name).toLowerCase().includes(q)||String(p.team||'').toLowerCase().includes(q));
-  const pct=p=>p.graded?p.hits/p.graded:0;
-  if(PLAYERS_SORT==='rate')list.sort((a,b)=>(b.graded>=10)-(a.graded>=10)||pct(b)-pct(a)||b.graded-a.graded);
-  else if(PLAYERS_SORT==='new')list.sort((a,b)=>b.memberSince-a.memberSince);
-  else list.sort((a,b)=>b.level-a.level||b.picks-a.picks);
+  const list=fansRanked(fansPeriod()).filter(p=>!q||String(p.name).toLowerCase().includes(q)||String(p.team||'').toLowerCase().includes(q));
+  if(PLAYERS_SORT==='new')list.sort((a,b)=>(b.memberSince||0)-(a.memberSince||0));
+  else if(PLAYERS_SORT==='level')list.sort((a,b)=>(b.level||0)-(a.level||0)||(b.picks||0)-(a.picks||0));
   return list;
 }
-function playerCardHTML(p){
-  const me=p.pid&&p.pid===myProfileId();
-  // The card takes the player's team colour, like the profile it opens (1224).
-  const color=p.team&&typeof teamColors==='function'?teamColors(p.team):null;
-  return `<button type="button" class="playerCard${me?' me':''}"${color?` style="--card:${esc(color.bg)}"`:''} onclick="openProfile(${esc(JSON.stringify(p.pid))})">${profileAvatarHTML(p,'md')}
-    <span class="playerWho">${profileRoleTag(p,'sm')}<b>${esc(p.name)}</b><small>${p.team?`${esc(homeShort(p.team))} Fan`:'Matchday player'}</small></span>
-    ${profileLevelBadge(p.level,'lg')}
-    ${playerNumsHTML(p)}</button>`;
+// The card takes the fan's team colour, like the profile it opens (1224).
+function fanCardColor(p){const c=p.team&&typeof teamColors==='function'?teamColors(p.team):null;return c?` style="--card:${esc(c.bg)}"`:''}
+function fanTeamLabel(p){return p.team?`${esc(homeShort(p.team))} Fan`:'Matchday player'}
+function fanWait(p){return `${p.left} more pick${p.left===1?'':'s'} for a place`}
+function fanOpen(p){return p.pid?` onclick="openProfile(${esc(JSON.stringify(p.pid))})"`:' disabled'}
+function fanForm(p){
+  const form=Array.isArray(p.form)?p.form:[],right=form.filter(Boolean).length;
+  return form.length?`<span class="playerForm" role="img" aria-label="${right} right of the last ${form.length}">${form.map(hit=>`<u${hit?' class="hit"':''}></u>`).join('')}</span>`:'–';
 }
-// The numbers under a player card. A server answer without the newer ones
-// still draws the record and hit rate.
-function playerNumsHTML(p){
-  const cell=(value,label,cls='')=>`<span><b${cls?` class="${cls}"`:''}>${value}</b><i>${label}</i></span>`;
-  let h=cell(profileRecord(p),'Record')+cell(profilePct(p.hits,p.graded),'Hit rate',p.graded?'win':'');
-  if(p.bySport){
-    const form=Array.isArray(p.form)?p.form:[],right=form.filter(Boolean).length;
-    const sport=x=>x?.graded?profileRecord(x):'–';
-    h+=cell(p.bestRun?`${Number(p.bestRun)}`:'–','Best run')
-      +cell(sport(p.bySport.ncaaf),'Football')+cell(sport(p.bySport.ncaam),'Basketball')
-      +cell(form.length?`<span class="playerForm" role="img" aria-label="${right} right of the last ${form.length}">${form.map(hit=>`<u${hit?' class="hit"':''}></u>`).join('')}</span>`:'–',`Last ${form.length||5}`);
-  }
-  return `<span class="playerNums">${h}</span>`;
+// The numbers a card and a row both show: this week's beside the season's, or
+// the season's beside each sport's.
+function fanNumbers(p){
+  const week=fansPeriod()==='week',rec=x=>x?.graded?profileRecord(x):'–',s=p.season||p;
+  return {
+    record:[rec(p),week?'This week':'Record'],rate:[p.graded?profilePct(p.hits,p.graded):'–','Hit rate'],
+    a:week?[rec(s),'Season']:[rec(p.bySport?.ncaaf),'Football'],
+    b:week?[s.graded?profilePct(s.hits,s.graded):'–','Season rate']:[rec(p.bySport?.ncaam),'Basketball'],
+    run:[p.bestRun?`${Number(p.bestRun)}`:'–','Best run'],form:[fanForm(p),'Last 5'],
+  };
+}
+function playerCardHTML(p){
+  const me=p.pid&&p.pid===myProfileId(),n=fanNumbers(p),cell=([value,label],cls='')=>`<span><b${cls?` class="${cls}"`:''}>${value}</b><i>${label}</i></span>`;
+  return `<button type="button" class="playerCard${me?' me':''}"${fanCardColor(p)}${fanOpen(p)}><span class="fanFace">${p.place?`<span class="fanPlace${p.place===1?' first':''}" role="img" aria-label="Place ${p.place}">${p.place}</span>`:''}${profileAvatarHTML(p,'md')}</span>
+    <span class="playerWho">${profileRoleTag(p,'sm')}<b>${esc(p.name)}</b><small>${fanTeamLabel(p)}</small>${p.place?'':`<small class="fanWait">${fanWait(p)}</small>`}</span>
+    ${profileLevelBadge(p.level,'lg')}
+    <span class="playerNums">${cell(n.record)}${cell(n.rate,p.graded?'win':'')}${cell(n.run)}${cell(n.a)}${cell(n.b)}${cell(n.form)}</span></button>`;
+}
+// From the fourth fan down: one row each, the same numbers.
+function fanRowHTML(p){
+  const me=p.pid&&p.pid===myProfileId(),n=fanNumbers(p);
+  return `<button type="button" class="fanRow${me?' me':''}"${fanOpen(p)}><span class="fanNo">${p.place||'–'}</span><span class="fanWho">${profileAvatarHTML(p,'md')}<span class="fanName"><b>${esc(p.name)}</b><small>${p.place?fanTeamLabel(p):fanWait(p)}</small></span></span><span class="fanNum fanRec">${n.record[0]}</span><span class="fanNum fanRate${p.graded?' win':''}">${n.rate[0]}</span><span class="fanNum fanWide">${n.a[0]}</span><span class="fanNum fanWide">${n.b[0]}</span><span class="fanNum fanWide">${n.run[0]}</span><span class="fanFormCell">${n.form[0]}</span><span class="fanLevel">${profileLevelBadge(p.level)}</span></button>`;
+}
+function fansTableHTML(list){
+  if(!list.length)return '';
+  const n=fanNumbers(list[0]);
+  return `<div class="fanTable"><div class="fanRow fanCols" aria-hidden="true"><span></span><span>Fan</span><span>${n.record[1]}</span><span>Hit rate</span><span class="fanWide">${n.a[1]}</span><span class="fanWide">${n.b[1]}</span><span class="fanWide">Best run</span><span class="fanFormCell">Last 5</span><span class="fanLevel">Level</span></div>${list.map(fanRowHTML).join('')}</div>`;
+}
+// While the first five places are not all taken, the next one invites a pick.
+function fansOpenPlaceHTML(list){
+  const period=fansPeriod(),next=list.filter(p=>p.place).length+1;
+  if(PLAYERS_QUERY.trim()||!['season','week'].includes(PLAYERS_SORT)||next>5)return '';
+  return `<button type="button" class="fanOpenPlace" onclick="setView('community')"><span><b>${['1st','2nd','3rd','4th','5th'][next-1]} place is open</b><small>${fansNeeded(period)} graded picks${period==='week'?' this week':''} get you on the board.</small></span><em>Make picks <span aria-hidden="true">→</span></em></button>`;
 }
 function renderPlayersList(){
-  const box=document.getElementById('playersGrid');if(!box)return;
+  const box=document.getElementById('fansBoard');if(!box)return;
+  const board=FAN_BOARDS[fansPeriod()],count=document.getElementById('playersCount');
+  if(PLAYERS===null||!board?.rows){
+    const failed=PLAYERS===null&&PLAYERS_FAILED||board?.failed;
+    box.innerHTML=failed?`<div class="empty">Fans could not load.<br><button type="button" class="gamesTextLink" onclick="fansRetry()">Try again</button></div>`:`<div class="empty">Loading…</div>`;
+    if(count)count.textContent='';return;
+  }
   const list=playersFiltered();
-  box.innerHTML=list.length?list.map(playerCardHTML).join(''):`<div class="empty">${PLAYERS_QUERY?'No fans match that search.':'No fans yet. Make a pick to join.'}</div>`;
-  const count=document.getElementById('playersCount');if(count)count.textContent=`${list.length} fan${list.length===1?'':'s'}`;
+  box.innerHTML=(list.length?`<div class="playersGrid">${list.slice(0,3).map(playerCardHTML).join('')}</div>${fansTableHTML(list.slice(3))}`:`<div class="empty">${PLAYERS_QUERY?'No fans match that search.':'No fans yet. Make a pick to join.'}</div>`)+fansOpenPlaceHTML(list);
+  if(count)count.textContent=`${list.length} fan${list.length===1?'':'s'}`;
 }
 function renderPlayers(fromFetch){
   const host=$('#view-players');if(!host)return;
-  if(!fromFetch)loadPlayers();
+  if(!fromFetch){loadPlayers();loadFanBoard(fansPeriod())}
   if(!PROFILE_ME&&!PROFILE_LOADING)loadProfileQuietly();
   const me=PROFILE_ME,sortBtn=(id,label)=>`<button type="button" class="lbTab${PLAYERS_SORT===id?' on':''}" aria-pressed="${PLAYERS_SORT===id}" onclick="setPlayersSort('${id}')">${esc(label)}</button>`;
   let h=`<div class="vhead">Fans${ACCOUNTS_BETA_TAG}</div>`;
@@ -1524,10 +1574,9 @@ function renderPlayers(fromFetch){
   h+=me
     ?`<button type="button" class="playerMe" onclick="openMyProfile()">${profileAvatarHTML(me,'md')}<span class="playerWho"><small>You</small><b>${esc(me.name)}</b></span>${profileLevelBadge(me.stats?.level?.level||0)}<span class="playerMeGo">Your profile →</span></button>`
     :`<button type="button" class="playerMe" onclick="openMyProfile()"><span class="playerWho"><small>You</small><b>${esc(myShownName()||'Guest')}</b></span><span class="playerMeGo">Your profile →</span></button>`;
-  h+=`<div class="playersTools"><input type="search" class="playersSearch" placeholder="Search fans or teams" aria-label="Search fans" value="${esc(PLAYERS_QUERY)}" oninput="setPlayersQuery(this.value)"><div class="lbTabs" role="group" aria-label="Sort fans">${sortBtn('level','Level')}${sortBtn('rate','Hit rate')}${sortBtn('new','Newest')}</div><span id="playersCount" class="playersCount"></span></div></div>`;
+  h+=`<div class="playersTools"><input type="search" class="playersSearch" placeholder="Search fans or teams" aria-label="Search fans" value="${esc(PLAYERS_QUERY)}" oninput="setPlayersQuery(this.value)"><div class="lbTabs" role="group" aria-label="Sort fans">${sortBtn('season','Season')}${sortBtn('week','This week')}${sortBtn('level','Level')}${sortBtn('new','Newest')}</div><span id="playersCount" class="playersCount"></span></div></div>`;
   if(!LEADERBOARD_URL)h+=`<div class="empty">Community is unavailable right now.</div>`;
-  else if(PLAYERS===null)h+=PLAYERS_FAILED?`<div class="empty">Fans could not load.<br><button type="button" class="gamesTextLink" onclick="loadPlayers(true)">Try again</button></div>`:`<div class="empty">Loading…</div>`;
-  else h+=`<div id="playersGrid" class="playersGrid"></div>`;
+  else h+=`<div id="fansBoard"></div>`;
   host.innerHTML=h;
   renderPlayersList();
   if(VIEW==='players'&&typeof tagPageHead==='function')tagPageHead();

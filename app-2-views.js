@@ -102,12 +102,11 @@ function renderAccountRow(){
 }
 // Community answers one question: what are other Matchday users picking?
 // Model performance lives on Scorecard, rankings on Rankings, analysis on
-// Games -- so this page is three light sections and no dashboards:
+// Games -- so this page is two light sections and no dashboards:
 //   1. Community picks  -- the week's games, the community split beside the
 //      model, and your own pick. Picks are a draft until "Submit picks".
-//   2. Leaderboard      -- This week | Season, W-L only.
-//   3. Recent activity  -- who picked what, and yesterday's records.
-let COMM_ALL=false,COMM_FLASH='',COMM_OPEN='',COMM_CONSENSUS={},COMM_ACTIVITY=null,COMM_FETCHED='',COMM_FRESH=false;
+//   2. Top fans         -- the first five; the full board is the Fans page.
+let COMM_ALL=false,COMM_FLASH='',COMM_OPEN='',COMM_CONSENSUS={},COMM_FETCHED='',COMM_FRESH=false;
 function btmDraft(){try{return JSON.parse(localStorage.getItem('matchday.btmDraft')||'{}')||{}}catch(e){return {}}}
 function btmDraftSave(d){try{localStorage.setItem('matchday.btmDraft',JSON.stringify(d))}catch(e){}}
 // Tapping the team you already submitted is not a change: it clears any
@@ -354,8 +353,8 @@ function commLoad(comp){
   // A browser with no account, profile or pick has nothing to sync.
   const known=authToken()||(typeof myProfileId==='function'&&myProfileId())||Object.keys(btmLoad().picks||{}).length;
   const synced=!known||COMM_SYNCED&&Date.now()-COMM_SYNCED<6e5?Promise.resolve():(COMM_SYNCED=Date.now(),pushScore().catch(()=>{}));
-  synced.then(()=>Promise.all([commFetch('consensus',comp,fresh),commFetch('activity',comp,fresh),fetchLeaderboard(lbPeriod())])).then(([c,a,board])=>{
-    COMM_CONSENSUS=c?.games||{};COMM_ACTIVITY=a?.items||[];COMM_BOARD=board;
+  synced.then(()=>Promise.all([commFetch('consensus',comp,fresh),fetchLeaderboard(lbPeriod())])).then(([c,board])=>{
+    COMM_CONSENSUS=c?.games||{};COMM_BOARD=board;
     if(c&&c.ok)commForgetStalePicks(COMM_CONSENSUS);
     // A Pick 'Em view built before these arrived is out of date even if the
     // visitor has moved on, so it must not be reused on the way back.
@@ -392,6 +391,19 @@ function commPct(v){const n=Number(v)||0;return (n>=99.95?99.9:n<=0.05&&n>0?0.1:
 function commShort(m,side){return side==='h'?m.home.name:side==='a'?m.away.name:t('Draw')}
 function commAgo(ms){const s=Math.max(0,(Date.now()-ms)/1000);return s<3600?`${Math.max(1,Math.round(s/60))}m ago`:s<86400?`${Math.round(s/3600)}h ago`:`${Math.round(s/86400)}d ago`}
 let COMM_FLASH_SHOWN=false;
+// Fans under the minimum are listed unranked below the rest: a board that hid
+// them read as broken to a player with picks in (2026-11-15). A profile id
+// identifies a fan exactly; the handle is the fallback for one without.
+function topFansHTML(board,period){
+  const need=fansNeeded(period),me=myHandle(),myPid=myProfileId();
+  const isMe=r=>myPid&&r.pid?r.pid===myPid:r.handle===me;
+  const ranked=board.filter(r=>r.qualified!==false),ordered=[...ranked,...board.filter(r=>r.qualified===false)];
+  const rows=ordered.slice(0,5),mine=ordered.find(isMe);if(mine&&!rows.includes(mine))rows.push(mine);
+  return `<ol class="topFans">${rows.map(r=>{
+    const place=ranked.indexOf(r)+1,p={...r,name:r.name||r.handle};
+    return `<li><button type="button" class="topFan${isMe(r)?' me':''}"${fanCardColor(p)}${r.pid?` onclick="openProfile(${esc(JSON.stringify(r.pid))})"`:' disabled'}><span class="fanNo">${place||'–'}</span>${profileAvatarHTML(p,'md')}<span class="fanName"><b>${esc(p.name)}</b><small>${fanTeamLabel(p)}</small></span><span class="topFanNums"><b>${profileRecord(p)}</b><small${place?' class="win"':''}>${place?profilePct(p.hits,p.graded):`${need-r.graded} to go`}</small></span></button></li>`;
+  }).join('')}</ol>`;
+}
 function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH='';COMM_FLASH_SHOWN=false}ensureHandle();const host=$('#view-community');const db=btmScoped(btmGrade());const s=btmStats(db);
   const comp=String(DATA.comp_key||(/ncaam/.test(String(DATA_FILE||''))?'ncaam':'ncaaf')).toLowerCase();
   if(!fromFetch)commLoad(comp);
@@ -437,43 +449,14 @@ function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH=
     h+=`<div class="commSubmitBar${nDraft?' ready':''}"><span>${nDraft?`<b>${nDraft}</b> pick${nDraft===1?'':'s'} ready to submit`:'Open a game to make a pick'}</span>${nDraft?`<button type="button" class="commClear" onclick="clearDraft()">Clear</button>`:''}<button type="button" class="commSubmit" ${nDraft?'':'disabled'} onclick="submitDraft()">Submit picks</button></div>`;
   }
   h+=`</section><aside class="commSide">`;
-  // Leaderboard: This week | Season, W-L only.
+  // Top fans (Build 1229M): five, and your own place when it is further down.
   const period=lbPeriod()==='week'?'week':'all';
-  h+=`<section class="commBox" aria-labelledby="commBoardTitle"><div class="commHead"><h2 id="commBoardTitle">Leaderboard</h2><div class="lbTabs"><button class="lbTab ${period==='week'?'on':''}" onclick="setLbPeriod('week')">This week</button><button class="lbTab ${period==='all'?'on':''}" onclick="setLbPeriod('all')">Season</button></div></div>`;
+  h+=`<section class="commBox" aria-labelledby="commBoardTitle"><div class="commHead"><h2 id="commBoardTitle">Top fans</h2><div class="lbTabs" role="group" aria-label="Top fans"><button type="button" class="lbTab ${period==='week'?'on':''}" aria-pressed="${period==='week'}" onclick="setLbPeriod('week')">This week</button><button type="button" class="lbTab ${period==='all'?'on':''}" aria-pressed="${period==='all'}" onclick="setLbPeriod('all')">Season</button></div></div>`;
   if(!LEADERBOARD_URL)h+=`<div class="empty">Coming soon.</div>`;
   else if(COMM_BOARD===null)h+=`<div class="empty">Loading…</div>`;
   else if(!COMM_BOARD.length)h+=`<div class="empty">${period==='week'?'No graded picks this week yet.':'No graded picks yet this season.'}</div>`;
-  else{
-    // Players under the minimum are listed, unranked, below those past it: a
-    // Season board that hid them read as broken to a player with ten picks in
-    // and five still to be played (2026-11-15). Older servers send no
-    // `qualified`; everything they send already met the minimum.
-    const need=period==='week'?3:10,me=myHandle(),myPid=typeof myProfileId==='function'?myProfileId():'',ranked=COMM_BOARD.filter(r=>r.qualified!==false);
-    // A profile id identifies a player exactly; the handle is the fallback for
-    // a server that predates profiles.
-    const isMe=r=>myPid&&r.pid?r.pid===myPid:r.handle===me;
-    const waiting=COMM_BOARD.filter(r=>r.qualified===false);
-    const rows=[...ranked.slice(0,10),...waiting.slice(0,Math.max(0,10-ranked.length))];
-    const mine=waiting.find(isMe);if(mine&&!rows.includes(mine))rows.push(mine);
-    const nameOf=r=>typeof profileNameLink==='function'?profileNameLink(r.name||r.handle,r.pid):`<b>${esc(r.name||r.handle)}</b>`;
-    const row=r=>{const rank=ranked.indexOf(r);return `<li class="${[isMe(r)?'me':'',rank<0?'provisional':''].filter(Boolean).join(' ')}"${rank<0?` title="${need-r.graded} more graded pick${need-r.graded===1?'':'s'} to be ranked"`:''}><span>${rank<0?'–':rank+1}</span>${nameOf(r)}<em>${r.hits}–${Math.max(0,r.graded-r.hits)}</em></li>`};
-    h+=`<ol class="commBoard">${rows.map(row).join('')}</ol>`;
-    if(rows.some(r=>r.qualified===false))h+=`<p class="commBoardNote">Ranked from ${need} graded picks${period==='week'?' this week':''}; players marked – are still qualifying.</p>`;
-  }
-  // Your name and record live on your profile; the line under the board
-  // that repeated them was removed (owner, 2026-12-12).
-  h+=`${renderAccountRow()}</section>`;
-  // Recent activity.
-  const byId=new Map((DATA.matches||[]).map(m=>[String(m.id),m]));
-  const items=(COMM_ACTIVITY||[]).map(it=>{
-    const who=typeof profileNameLink==='function'?profileNameLink(it.name||it.handle,it.pid):`<b>${esc(it.name||it.handle)}</b>`;
-    if(it.kind==='day')return `<li>${who} went ${it.wins}–${it.losses} yesterday<small>${commAgo(it.at)}</small></li>`;
-    // A finished game has left the slate; the server sends its teams.
-    const m=byId.get(String(it.matchId)),home=m?.home?.name||it.home,away=m?.away?.name||it.away;if(!home||!away)return '';
-    const team=it.pick==='h'?home:it.pick==='a'?away:'a draw',other=it.pick==='h'?away:home;
-    return `<li>${who} picked ${esc(team)} over ${esc(other)}<small>${commAgo(it.at)}</small></li>`;
-  }).filter(Boolean);
-  h+=`<section class="commBox" aria-labelledby="commActTitle"><div class="commHead"><h2 id="commActTitle">Recent activity</h2></div>${COMM_ACTIVITY===null?'<div class="empty">Loading…</div>':items.length?`<ul class="commFeed">${items.slice(0,12).join('')}</ul>`:'<div class="empty">No picks yet this week. Be the first.</div>'}</section>`;
+  else h+=topFansHTML(COMM_BOARD,period);
+  h+=`<button type="button" class="topFansAll" onclick="openFansBoard('${period}')">See all fans <span aria-hidden="true">→</span></button>${renderAccountRow()}</section>`;
   h+=`</aside></div>`;
   host.innerHTML=h;
   // Re-renders from a fetch or the show-all toggle bypass renderCurrent(), which

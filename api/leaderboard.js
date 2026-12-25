@@ -374,6 +374,7 @@ async function leaderboard(db, period) {
       await storeMissingBadges(db, await cfpForProfiles());
     }
   } catch (error) { console.error("badge store sweep failed", error); }
+  // A private profile is on no board, as its own switch promises (Build 1229M).
   // Everyone with a graded pick is listed; only those past the minimum are
   // ranked. A Season board that hid everyone under ten graded picks showed
   // "No one has 10 graded picks yet" to a player with ten picks in, five of
@@ -384,23 +385,27 @@ async function leaderboard(db, period) {
   const rows = await db.query(
     `SELECT COALESCE(MAX(a.handle), MAX(v.handle)) AS handle,
             MAX(p.display_name) AS display_name, MAX(p.public_id) AS pid,
+            MAX(p.avatar) AS avatar, MAX(p.frame) AS frame, MAX(p.favorite_team) AS team, MAX(pp.version) AS picture_version,
             BOOL_OR(a.owner_key IS NOT NULL) AS verified,
             COUNT(*)::int AS graded,
             COUNT(*) FILTER (WHERE v.result=v.pick)::int AS hits
      FROM verified_picks v
      LEFT JOIN accounts a ON a.owner_key = v.device_id
      LEFT JOIN profiles p ON p.owner_id = v.device_id
+     LEFT JOIN profile_pictures pp ON pp.public_id = p.public_id AND pp.status = 'approved'
      WHERE v.result IS NOT NULL AND v.graded_at >= $1 AND v.comp IN ('ncaaf','ncaam')
+       AND NOT COALESCE(p.is_private, FALSE)
      GROUP BY v.device_id
      ORDER BY (COUNT(*) >= $2) DESC,
               (COUNT(*) FILTER (WHERE v.result=v.pick))::float / COUNT(*) DESC, COUNT(*) DESC
-     LIMIT 100`,
+     LIMIT 200`,
     [since, minimum]
   );
   return {
     ok: true, minimum, period: allowedPeriod,
-    board: rows.rows.map(({ display_name: chosen, ...row }) => ({
+    board: rows.rows.map(({ display_name: chosen, picture_version: version, ...row }) => ({
       ...row, handle: collegeHandle(row.handle), name: chosen || null, pid: row.pid || null,
+      avatar: row.avatar === "photo" && !version ? "mono-lime" : row.avatar, picture: version ? Number(version) : null,
       qualified: row.graded >= minimum, streak: 0,
     })),
   };

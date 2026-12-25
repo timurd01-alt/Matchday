@@ -66,9 +66,11 @@ class PickEmRepairTests(unittest.TestCase):
         self.assertIn('consumeLimit(db, "grade:everyone", 300000, 1)', self.board)
         self.assertIn("ORDER BY kickoff DESC LIMIT 500", self.board)
 
-    def test_recent_activity_names_finished_games(self):
-        self.assertIn("...(names.get(row.match_id) || {})", self.board)
-        self.assertIn("home=m?.home?.name||it.home,away=m?.away?.name||it.away", self.views)
+    def test_recent_activity_is_gone_from_the_page(self):
+        # 1229M: it mostly repeated one fan. The server still answers pages
+        # that were open before the change.
+        self.assertNotIn("commActTitle", self.views)
+        self.assertNotIn("commFetch('activity'", self.views)
 
     def test_teams_are_named_not_initialled(self):
         self.assertIn("function commShort(m,side){return side==='h'?m.home.name:side==='a'?m.away.name:t('Draw')}", self.views)
