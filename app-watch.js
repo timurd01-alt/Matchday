@@ -307,12 +307,21 @@ async function loadStats(){
 }
 
 /* ---------- what matters right now ---------- */
-// A split between the two schools, with the numbers on it.
-function split(title,a,b,unit=''){
-  const w=el('div','wpSplit'),bar=el('div','wpSplitBar'),n=(T,v)=>{const x=el('b','',v+unit);x.append(el('small','',T.letters));return x};
-  [a,b].forEach((v,i)=>{const p=el('i');p.style.cssText=`flex-grow:${v};background:${S.col[i]}`;if(v)bar.append(p)});
-  w.append(n(S.H,a),el('span','',title),n(S.A,b),bar);w.setAttribute('role','img');w.setAttribute('aria-label',`${title}: ${S.H.short} ${a}${unit}, ${S.A.short} ${b}${unit}`);return w;
+// A split between the two schools: a thin arc, the side in front named inside it.
+// over: how far past a half circle each end runs, in radians.
+function arc(from,to,color,over){
+  const turn=Math.PI+2*over,at=t=>{const r=Math.PI+over-turn*t;return `${(100+95*Math.cos(r)).toFixed(2)} ${(98-95*Math.sin(r)).toFixed(2)}`};
+  return `<path d="M${at(from)}A95 95 0 ${(to-from)*turn>Math.PI?1:0} 1 ${at(to)}" stroke="${color}"/>`;
 }
+function split(title,a,b,unit=''){
+  const w=el('div','wpSplit'),pic=el('div','wpArc'),n=(T,v)=>{const x=el('b','',v+unit);x.append(el('small','',T.letters));return x};
+  const mid=Math.max(.04,Math.min(.96,a/(a+b))),line=o=>!b?arc(0,1,S.col[0],o):!a?arc(0,1,S.col[1],o):arc(0,mid-.013,S.col[0],o)+arc(mid+.013,1,S.col[1],o);
+  // A tall dial on a computer, a half circle on a phone.
+  pic.innerHTML=`<svg class="tall" viewBox="0 0 200 150" aria-hidden="true">${line(.52)}</svg><svg class="half" viewBox="0 0 200 101" aria-hidden="true">${line(0)}</svg>`;
+  const says=el('div');says.append(el('strong','',a===b?'Even':(a>b?S.H:S.A).short),el('span','',title));pic.append(says);
+  w.append(pic,n(S.H,a),n(S.A,b));w.setAttribute('role','img');w.setAttribute('aria-label',`${title}: ${S.H.short} ${a}${unit}, ${S.A.short} ${b}${unit}`);return w;
+}
+function splits(){const d=el('div','wpSplits'),l=[modelSplit(),fanSplit()].filter(Boolean);d.append(...l);d.classList.toggle('two',l.length>1);return l.length?d:null}
 const start=()=>RULES[S.sport].start;
 const modelSplit=()=>S.model&&split(`The model, before ${start()}`,S.model.h,S.model.a,'%');
 const fanSplit=()=>S.fans&&S.fans[0]+S.fans[1]>1&&split('Fans\u2019 picks',...S.fans);
@@ -345,7 +354,7 @@ function drawNow(){
   let list=[];const h=el('div','wpLead'),line=el('p','',p==='pre'?(S.open?(failed?'Your pick was not saved. Tap a team to try again.':S.pick?`You can change it until ${start()}.`:''):''):p==='half'||p==='final'?pickLine():'');if(failed)line.setAttribute('role','alert');
   h.append(el('h2','',nowHead()));if(line.textContent)h.append(line);
   const right=p==='final'&&S.model?.graded&&ahead()?S.model.pick===ahead().k:null;
-  list=[h,p==='pre'&&S.open?pickButtons():null,modelSplit(),fanSplit(),p==='final'?facts([right==null?null:['The model\u2019s pick',`${side(S.model.pick).short}, ${right?'right':'wrong'}`,right?'win':''],...next]):null,['pre','half','final'].includes(p)?E.slot:null];
+  list=[h,p==='pre'&&S.open?pickButtons():null,splits(),p==='final'?facts([right==null?null:['The model\u2019s pick',`${side(S.model.pick).short}, ${right?'right':'wrong'}`,right?'win':''],...next]):null,['pre','half','final'].includes(p)?E.slot:null];
   kids(E.now,list);if(had)E.now.querySelector(`[data-tab="${had}"]`)?.focus();
 }
 async function loadFans(force){
