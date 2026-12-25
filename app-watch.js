@@ -75,6 +75,12 @@ function modelChance(m){
   if(h==null)h=num(m.pick_pct?.h);
   return h==null?null:{h:Math.round(h),a:100-Math.round(h),pick:side||(h>=50?'h':'a'),graded};
 }
+// The market's chance for the home side and the model's score, before the game.
+function otherReads(m){
+  const locked=bbLockedPickFor(m),read=trdlabReadFor(m),n=read&&trdlabForecastNumbers(m,read),p=num(locked?.market_probability_pct);
+  const home=locked&&p!=null?(bbNameMatches(locked.selection,m.home.name)?p:bbNameMatches(locked.selection,m.away.name)?100-p:null):locked?null:num(n?.hm);
+  return {market:home>0&&home<100?Math.round(home):null,points:n?.pts?[Math.round(n.pts.home),Math.round(n.pts.away)]:null};
+}
 function readGame(){
   const m=BYID[GAME],sport=watchSport(GAME);if(!m||!m.home?.name||!m.away?.name)return null;
   const raw=LIVE_SCORES[liveKey(m)],x=raw&&Number.isFinite(raw.h)&&Number.isFinite(raw.a)?raw:null,flip=!!m.live_flip;
@@ -82,7 +88,7 @@ function readGame(){
   let s=done?[num(m.score?.home),num(m.score?.away)]:x?(flip?[x.a,x.h]:[x.h,x.a]):null;if(s&&s.includes(null))s=null;
   const pick=(btmLoad().picks||{})[m.id]?.pick||'',c=COMM_CONSENSUS[m.id];
   return {m,sport,flip,phase,s,p:x?.p||'',c:cleanClock(x?.c),at:x?.at||0,H:team(m,'home'),A:team(m,'away'),col:paints(m.home.name,m.away.name),
-    model:modelChance(m),pick:pick==='h'||pick==='a'?pick:'',open:isCommunityPickOpen(m)&&phase==='pre',
+    model:modelChance(m),...otherReads(m),pick:pick==='h'||pick==='a'?pick:'',open:isCommunityPickOpen(m)&&phase==='pre',
     // Fan counts wait for your own pick, so they never steer it.
     fans:c&&(pick||phase!=='pre')&&(c.h||c.a)?[Number(c.h)||0,Number(c.a)||0]:null};
 }
@@ -307,24 +313,34 @@ async function loadStats(){
 }
 
 /* ---------- what matters right now ---------- */
-// A split between the two schools: a thin arc, the side in front named inside it.
-// over: how far past a half circle each end runs, in radians.
-function arc(from,to,color,over){
-  const turn=Math.PI+2*over,at=t=>{const r=Math.PI+over-turn*t;return `${(100+95*Math.cos(r)).toFixed(2)} ${(98-95*Math.sin(r)).toFixed(2)}`};
-  return `<path d="M${at(from)}A95 95 0 ${(to-from)*turn>Math.PI?1:0} 1 ${at(to)}" stroke="${color}"/>`;
+// A line between the two schools, with their numbers on it. says: the numbers as shown.
+function split(title,a,b,says=String){
+  const w=el('div','wpSplit'),bar=el('div','wpSplitBar'),n=(T,v,i)=>{const x=el('b','',says(v,i));x.append(el('small','',T.letters));return x};
+  [a,b].forEach((v,i)=>{const p=el('i');p.style.cssText=`flex-grow:${v};background:${S.col[i]}`;if(v)bar.append(p)});
+  w.append(n(S.H,a,0),el('span','',title),n(S.A,b,1),bar);w.setAttribute('role','img');w.setAttribute('aria-label',`${title}: ${S.H.short} ${says(a,0)}, ${S.A.short} ${says(b,1)}`);return w;
 }
-function split(title,a,b,unit=''){
-  const w=el('div','wpSplit'),pic=el('div','wpArc'),n=(T,v)=>{const x=el('b','',v+unit);x.append(el('small','',T.letters));return x};
-  const mid=Math.max(.04,Math.min(.96,a/(a+b))),line=o=>!b?arc(0,1,S.col[0],o):!a?arc(0,1,S.col[1],o):arc(0,mid-.013,S.col[0],o)+arc(mid+.013,1,S.col[1],o);
-  // A tall dial on a computer, a half circle on a phone.
-  pic.innerHTML=`<svg class="tall" viewBox="0 0 200 150" aria-hidden="true">${line(.52)}</svg><svg class="half" viewBox="0 0 200 101" aria-hidden="true">${line(0)}</svg>`;
-  const says=el('div');says.append(el('strong','',a===b?'Even':(a>b?S.H:S.A).short),el('span','',title));pic.append(says);
-  w.append(pic,n(S.H,a),n(S.A,b));w.setAttribute('role','img');w.setAttribute('aria-label',`${title}: ${S.H.short} ${a}${unit}, ${S.A.short} ${b}${unit}`);return w;
-}
-function splits(){const d=el('div','wpSplits'),l=[modelSplit(),fanSplit()].filter(Boolean);d.append(...l);d.classList.toggle('two',l.length>1);return l.length?d:null}
 const start=()=>RULES[S.sport].start;
-const modelSplit=()=>S.model&&split(`The model, before ${start()}`,S.model.h,S.model.a,'%');
-const fanSplit=()=>S.fans&&S.fans[0]+S.fans[1]>1&&split('Fans\u2019 picks',...S.fans);
+// This season's finals before this game, newest first, from the site's own list.
+let FORM=null,formFor='';
+function form(){
+  const all=window.MATCHDAY_TEAM_FORM?.[S.sport]||[],key=S.m.id+all.length;if(key===formFor)return FORM;formFor=key;
+  const from=competitionSeasonCutoff(DATA.comp_key).getTime(),kick=kickMs(S.m)||Date.now();
+  const of=name=>all.filter(g=>g.status==='FINISHED'&&g.id!==S.m.id&&(g.home?.name===name||g.away?.name===name)&&num(g.score?.home)!=null&&num(g.score?.away)!=null&&Date.parse(g.kickoff)>=from&&Date.parse(g.kickoff)<kick)
+    .sort((a,b)=>Date.parse(b.kickoff)-Date.parse(a.kickoff)).map(g=>g.home.name===name?[g.score.home,g.score.away]:[g.score.away,g.score.home]);
+  const both=[of(S.m.home.name),of(S.m.away.name)],n=Math.min(10,both[0].length,both[1].length);
+  return FORM=n<3?null:{n,won:both.map(l=>l.slice(0,n).filter(g=>g[0]>g[1]).length),scored:both.map(l=>l.reduce((t,g)=>t+g[0],0)/l.length)};
+}
+// The picks first, then as many of the season's numbers as the panel holds.
+function lines(){
+  const f=form(),pct=v=>v+'%',M=S.model,K=S.market,out=[],p=S.points;
+  if(M)out.push(['The model, before '+start(),M.h,M.a,pct]);
+  if(K)out.push(['The market, before '+start(),K,100-K,pct]);
+  // A score that disagrees with the pick above it was made at another time.
+  if(p&&(!M||(p[0]-p[1])*(M.h-M.a)>=0))out.push(['Predicted score',...p]);
+  const fans=S.fans&&S.fans[0]+S.fans[1]>1?['Fans\u2019 picks',...S.fans]:null,room=(S.phase==='final'?4:5)-(fans?1:0);
+  if(f)out.push([`Last ${f.n} games`,...f.won,v=>`${v}-${f.n-v}`],['Points a game',...f.scored,v=>v.toFixed(1)]);
+  out.splice(room);if(fans)out.push(fans);return out;
+}
 function pickLine(){
   const T=S.pick&&side(S.pick);if(S.phase==='final')return T&&S.s?`You picked ${T.short}.`:'You had no pick on this one.';
   return T?`You picked ${T.short}.`:'You had no pick on this one.';
@@ -348,13 +364,13 @@ function nowHead(){
 }
 function drawNow(){
   const p=S.phase,failed=GAME_PICK_ERROR===String(S.m.id),sending=GAME_PICK_SENDING===String(S.m.id);
-  const next=p==='final'?[nextUp(S.H),nextUp(S.A)]:[];
-  const key=JSON.stringify([S.m.id,p,nowHead(),S.model,S.fans,S.pick,S.open,failed,sending,next,p==='final'||p==='close'||p==='half'?S.s:0]);if(key===KEYS.now)return;KEYS.now=key;
+  const next=p==='final'?[nextUp(S.H),nextUp(S.A)]:[],rows=lines();
+  const key=JSON.stringify([S.m.id,p,nowHead(),S.model,rows,S.pick,S.open,failed,sending,next,p==='final'||p==='close'||p==='half'?S.s:0]);if(key===KEYS.now)return;KEYS.now=key;
   const had=E.now.contains(document.activeElement)?document.activeElement.dataset.tab:'';
   let list=[];const h=el('div','wpLead'),line=el('p','',p==='pre'?(S.open?(failed?'Your pick was not saved. Tap a team to try again.':S.pick?`You can change it until ${start()}.`:''):''):p==='half'||p==='final'?pickLine():'');if(failed)line.setAttribute('role','alert');
   h.append(el('h2','',nowHead()));if(line.textContent)h.append(line);
   const right=p==='final'&&S.model?.graded&&ahead()?S.model.pick===ahead().k:null;
-  list=[h,p==='pre'&&S.open?pickButtons():null,splits(),p==='final'?facts([right==null?null:['The model\u2019s pick',`${side(S.model.pick).short}, ${right?'right':'wrong'}`,right?'win':''],...next]):null,['pre','half','final'].includes(p)?E.slot:null];
+  list=[h,p==='pre'&&S.open?pickButtons():null,...rows.map(x=>split(...x)),p==='final'?facts([right==null?null:['The model\u2019s pick',`${side(S.model.pick).short}, ${right?'right':'wrong'}`,right?'win':''],...next]):null,['pre','half','final'].includes(p)?E.slot:null];
   kids(E.now,list);if(had)E.now.querySelector(`[data-tab="${had}"]`)?.focus();
 }
 async function loadFans(force){
