@@ -4,6 +4,19 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229S",
+  "tag": "Lounge",
+  "title": "A bar for every conference",
+  "items": [
+   "All 32 conferences now have their own bar, each with every school's flag and its own town outside.",
+   "The menu shows a picture of every bar.",
+   "Entering a bar no longer freezes, and the short stop every half minute is gone.",
+   "Fans look better, with many more things to wear and hold.",
+   "Pop-a-shot and the eight arcade games are harder, and each has something new. Best scores start over.",
+   "The Lounge picture on Home shows the new bar."
+  ]
+ },
+ {
   "date": "Build 1229R",
   "tag": "Privacy",
   "title": "A private visitor count",
