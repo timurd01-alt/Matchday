@@ -355,6 +355,21 @@ async function reach(db, { owner, profile, shy, room, to, now }) {
   return { them };
 }
 
+// The Lounge's badges (Build 1229U) are kept the moment they are earned, since
+// everything here is gone after a day. A failure never stops the play.
+async function award(db, badge, owners, now) {
+  for (const owner of owners) {
+    try {
+      await db.query("INSERT INTO profile_badges(public_id, badge, earned_at) SELECT public_id, $2, $3 FROM profiles WHERE owner_id=$1 ON CONFLICT DO NOTHING", [owner, badge, now]);
+    } catch (error) { console.error("lounge badge skipped", error?.code || error); }
+  }
+}
+export const FIVES_FOR_BADGE = 3, ROUND_FOR_BADGE = 3;
+async function fivedWith(db, owner, now) {
+  const rows = (await db.query("SELECT owner_id, to_id FROM lounge_play WHERE kind='five' AND state='back' AND created_at > $2 AND (owner_id=$1 OR to_id=$1)", [owner, now - PLAY_KEEP_MS])).rows;
+  return new Set(rows.map(r => r.owner_id === owner ? r.to_id : r.owner_id)).size;
+}
+
 // A high five waits a minute for the other fan. Giving one to a fan who is
 // waiting for yours is the return, so two at once always meet.
 async function five(db, ctx) {
@@ -364,6 +379,7 @@ async function five(db, ctx) {
     `UPDATE lounge_play SET state='back', data=$4, until_at=$5
      WHERE id=(SELECT id FROM lounge_play WHERE kind='five' AND state='open' AND room=$1 AND owner_id=$2 AND to_id=$3 AND until_at > $6 ORDER BY created_at DESC LIMIT 1)
        AND state='open' RETURNING *`, [room, them.owner_id, owner.ownerId, String(now), now + 20000, now])).rows[0];
+  if (met) for (const fan of [owner.ownerId, them.owner_id]) if (await fivedWith(db, fan, now) >= FIVES_FOR_BADGE) await award(db, "sixth-man", [fan], now);
   if (met) return ok({ now, item: await itemFor(db, met, people, now) });
   const mine = (await db.query("SELECT state, created_at FROM lounge_play WHERE kind='five' AND owner_id=$1 AND to_id=$2 AND created_at > $3 ORDER BY created_at DESC LIMIT 20",
     [owner.ownerId, them.owner_id, now - PLAY_KEEP_MS])).rows;
@@ -482,6 +498,9 @@ async function answer(db, ctx) {
   // fan who let the last question go by is not waited for.
   const waiting = fans.some(f => f.marks[q] === "." && (q === 0 || f.marks[q - 1] !== "."));
   if (wrote && !waiting && q === QUESTIONS - 1) await db.query("UPDATE lounge_play SET state='over' WHERE id=$1 AND state='open'", [row.id]);
+  // Stayed to the last question and got at least one right.
+  const finished = fans.filter(f => "ox".includes(f.marks[QUESTIONS - 1]) && Number(f.score) > 0);
+  if (wrote && q === QUESTIONS - 1 && finished.length >= ROUND_FOR_BADGE) await award(db, "halftime-show", finished.map(f => f.owner_id), now);
   const wait = fans.length > 1 ? TOGETHER_NEXT_MS : right ? QUICK_MS : READ_MS;
   if (wrote && !waiting && q + 1 < QUESTIONS && open[q + 1] > now + wait) {
     const sooner = open[q + 1] - now - wait, moved = open.map((t, i) => i > q ? t - sooner : t);

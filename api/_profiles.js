@@ -15,7 +15,7 @@
 
 import crypto from "node:crypto";
 import { checkName, nameKey, isOffensive, NAME_MAX, checkBio, BIO_MAX, checkCardLine, CARD_LINE_MAX } from "./_names.js";
-import { debateRecordFor } from "./_debates.js";
+import { debateRecordFor, talkFacts } from "./_debates.js";
 
 export const AVATARS = [
   "mono-lime", "mono-sky", "mono-coral", "mono-violet", "mono-gold", "mono-mint",
@@ -578,8 +578,8 @@ export function longestRun(hitsInOrder) {
 }
 
 // The badge set (Build 1215F). Artwork and names are the owner's Codex
-// catalogue (badges 01-25); these are the seventeen the server's own rows can
-// award today. The other eight wait for features that do not exist yet.
+// catalogue (badges 01-25); these are the ones the server's own rows can
+// award today. The rest wait for features that do not exist yet.
 export const BADGE_IDS = [
   "welcome",
   "under-center", "move-the-chains", "pick-six", "full-court",
@@ -588,6 +588,9 @@ export const BADGE_IDS = [
   "under-the-lights", "nothing-but-net", "number-one",
   "school-pride", "home-turf", "flag-on-the-play",
   "play-caller", "championship",
+  // Talk and the Lounge (Build 1229U). The Lounge's two are stored the moment
+  // they are earned (_lounge_play.js): its own rows are gone after a day.
+  "on-the-air", "head-coach", "rally-cry", "sixth-man", "halftime-show",
 ];
 export const BADGE_SHOW_MAX = 12;
 
@@ -698,6 +701,9 @@ export function badgesFor(stats) {
     ["flag-on-the-play", !!f.againstTeamHit],
     ["play-caller", !!stats.bracket],
     ["championship", !!stats.calledChampion],
+    ["on-the-air", stats.talk?.heardBy >= 3],
+    ["head-coach", stats.talk?.changedMinds >= 1],
+    ["rally-cry", stats.talk?.mostAnswers >= 5],
   ];
   const earned = list.filter(([, ok]) => ok).map(([id]) => id);
   // Move the Chains has three levels: 10, 50 and 100 graded picks. A level is
@@ -1107,7 +1113,7 @@ export async function profileStats(db, profile, cfp) {
   // Facts and the champion call feed the rules only; they are not published.
   const calledChampion = !!(bracketRow && cfp?.titleWinner && Date.now() >= cfp.lockAt
     && Number(bracketRow.picks.split(",")[10]) === Number(cfp.titleWinner));
-  const computed = badgesFor({ ...stats, facts: pickFacts(ordered.rows, profile.favorite_team), calledChampion });
+  const computed = badgesFor({ ...stats, facts: pickFacts(ordered.rows, profile.favorite_team), calledChampion, talk: await talkFacts(db, owner) });
   // A held Sharp becomes the sport-specific badge for the sport played most.
   const sharpAs = (bySport.ncaam?.graded || 0) > (bySport.ncaaf?.graded || 0) ? "above-the-rim" : "split-the-posts";
   const kept = await keepBadges(db, profile.public_id, computed, sharpAs);

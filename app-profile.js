@@ -149,6 +149,11 @@ const PROFILE_BADGES={
   'flag-on-the-play':{name:'Flag on the Play',desc:'Right picking against your own team'},
   'play-caller':{name:'Play Caller',desc:'Entered the CFP bracket challenge'},
   'championship':{name:'Championship',desc:'Called the national champion'},
+  'on-the-air':{name:'On the Air',desc:'Talk: 3 fans marked your takes Fair point or Learned something'},
+  'head-coach':{name:'Head Coach',desc:"Talk: your take changed a fan's mind"},
+  'rally-cry':{name:'Rally Cry',desc:'Talk: 5 other fans answered a debate you started'},
+  'sixth-man':{name:'Sixth Man',desc:'Lounge: swapped high fives with 3 fans in a day'},
+  'halftime-show':{name:'Halftime Show',desc:'Lounge: finished a trivia round with 2 other fans'},
 };
 const PROFILE_BADGE_MAX=12;
 const LEVEL_MARKS=['','I','II','III'];

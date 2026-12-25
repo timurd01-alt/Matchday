@@ -438,6 +438,28 @@ export async function debateRecordFor(db, ownerId) {
   }
 }
 
+// What the Talk badges are earned on (Build 1229U): what other fans thought,
+// never how much was written. Only fans who have locked a pick count, so a
+// handful of empty profiles cannot hand one out.
+export async function talkFacts(db, ownerId) {
+  const plays = who => `EXISTS (SELECT 1 FROM verified_picks v WHERE v.device_id = ${who}.owner_id)`;
+  try {
+    const marks = (await db.query(
+      `SELECT COUNT(DISTINCT CASE WHEN m.kind IN ('fair','learned') THEN m.owner_id END) AS heard,
+              COUNT(DISTINCT CASE WHEN m.kind='changed' THEN m.owner_id END) AS changed
+       FROM debate_marks m JOIN debate_takes t ON t.id = m.take_id
+       WHERE t.owner_id=$1 AND t.status='live' AND m.owner_id <> $1 AND ${plays("m")}`, [ownerId])).rows[0] || {};
+    const most = (await db.query(
+      `SELECT COUNT(*) AS n FROM debate_stances s JOIN debate_topics d ON d.id = s.topic_id
+       WHERE d.owner_id=$1 AND d.status='live' AND s.owner_id <> $1 AND ${plays("s")}
+       GROUP BY s.topic_id ORDER BY n DESC LIMIT 1`, [ownerId])).rows[0];
+    return { heardBy: Number(marks.heard || 0), changedMinds: Number(marks.changed || 0), mostAnswers: Number(most?.n || 0) };
+  } catch (error) {
+    console.error("talk badges skipped", error?.code || error);
+    return {};
+  }
+}
+
 // What leaves with an owner (account deletion, the dormant-guest sweep). Their
 // takes, replies, answers, saves and marks go; a topic they started stays for
 // the people who answered it, with no starter shown.

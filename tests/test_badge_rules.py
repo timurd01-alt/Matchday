@@ -32,11 +32,13 @@ def _client_ids():
 
 
 class CatalogueTests(unittest.TestCase):
-    def test_page_and_server_list_the_same_eighteen_badges_in_order(self):
-        self.assertEqual(len(_server_ids()), 18)
+    def test_page_and_server_list_the_same_badges_in_order(self):
+        self.assertEqual(len(_server_ids()), 23)
         self.assertEqual(_client_ids(), _server_ids())
         awarded = re.findall(r'\["([a-z-]+)", ', PROFILES[PROFILES.index("export function badgesFor"):])
-        self.assertEqual(awarded, _server_ids())
+        # The Lounge's two are stored when they happen, not worked out later.
+        lounge = re.findall(r'award\(db, "([a-z-]+)"', (ROOT / "api" / "_lounge_play.js").read_text(encoding="utf-8"))
+        self.assertEqual(awarded + lounge, _server_ids())
 
     def test_every_badge_has_artwork_and_the_publish_ships_it(self):
         for badge in _server_ids():

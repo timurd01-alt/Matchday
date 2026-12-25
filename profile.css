@@ -833,9 +833,9 @@ button.profBadge{font:inherit;cursor:pointer}
 .profNgChance .row,.profNgYou .q,.profTeamRunRow{font-size:var(--fs-md);color:var(--faint)}
 .profNgBtns button{font-size:var(--fs-md);padding:10px 14px}
 .profTeamRunDots i{width:28px;height:28px;font-size:var(--fs-sm)}
-.profCase.badges .profBadges.fit .profTrophy{padding:14px 8px;gap:8px}
+.profCase.badges .profBadges.fit .profTrophy{padding:14px 3px;gap:8px}
 .profCase.badges .profBadges.fit .profTrophy img{width:44px;height:44px}
-.profTroName{font-size:var(--fs-sm);color:var(--text)}
+.profTroName{font-size:var(--fs-sm);letter-spacing:-.02em;color:var(--text)}
 .profTrophy:not(.on) .profTroName{color:var(--faint)}
 .profStamp{font-size:var(--fs-md)}
 .profWkHead{font-size:var(--fs-sm)}

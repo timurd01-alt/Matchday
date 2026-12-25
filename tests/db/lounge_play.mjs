@@ -37,6 +37,7 @@ async function fan(room) {
   const { body } = await call("POST", { action: "lounge-here" }, { deviceId, room, seat: "" });
   return { deviceId, room, pid: body.pid, do: async (what, more = {}) => (await call("POST", { action: "lounge-play" }, { deviceId, room, do: what, rules: 2, ...more })).body };
 }
+const holders = async (badge, fans) => (await db.query("SELECT public_id FROM profile_badges WHERE badge=$1 AND public_id = ANY($2) ORDER BY public_id COLLATE \"C\"", [badge, fans.map(f => f.pid)])).rows.map(r => r.public_id);
 const read = async room => (await call("GET", { action: "lounge-chat", room })).body.play;
 const earlier = (id, ms) => db.query("UPDATE lounge_play_fans SET started_at=started_at-$2 WHERE play_id=$1", [id, ms]);
 function basket(seed) {
@@ -78,6 +79,27 @@ const tests = {
     const [p, q] = await Promise.all([a.do("answer", { id: x.id, q: 0, pick: right }), b.do("answer", { id: x.id, q: 0, pick: (right + 1) % 4 })]);
     assert.deepEqual([p.marks, p.score, q.marks, q.score, q.right], ["o....", 1, "x....", 0, right]);
     assert.equal((await a.do("answer", { id: x.id, q: 0, pick: right })).score, 1, "once each");
+  },
+  async "three fans swapped high fives with make a Sixth Man"() {
+    const [a, b, c, d] = await Promise.all([1, 2, 3, 4].map(() => fan("WCC")));
+    const swap = async (x, y) => { assert.ok((await x.do("five", { to: y.pid })).ok); assert.ok((await y.do("five", { to: x.pid })).ok); };
+    await swap(a, b); await swap(c, a);
+    await a.do("five", { to: d.pid });
+    assert.deepEqual(await holders("sixth-man", [a, b, c, d]), [], "two swaps and one unreturned");
+    assert.ok((await d.do("five", { to: a.pid })).ok);
+    assert.deepEqual(await holders("sixth-man", [a, b, c, d]), [a.pid]);
+  },
+  async "a round finished by three fans earns Halftime Show"() {
+    const [a, b, c, d] = await Promise.all([1, 2, 3, 4].map(() => fan("NEC"))), x = await a.do("quiz");
+    for (const f of [b, c, d]) assert.equal((await f.do("quiz")).id, x.id);
+    const data = JSON.parse((await db.query("SELECT data FROM lounge_play WHERE id=$1", [x.id])).rows[0].data);
+    data.open = data.open.map((t, i) => Date.now() - (5 - i) * 100);
+    await db.query("UPDATE lounge_play SET data=$2 WHERE id=$1", [x.id, JSON.stringify(data)]);
+    // d never gets one right: sitting there is not enough.
+    for (const f of [a, b, d]) for (let q = 0; q < 5; q += 1) assert.ok((await f.do("answer", { id: x.id, q, pick: (data.qs[q].right + (f === d ? 1 : 0)) % 4 })).ok);
+    assert.deepEqual(await holders("halftime-show", [a, b, c, d]), [], "two is not enough");
+    for (let q = 0; q < 5; q += 1) await c.do("answer", { id: x.id, q, pick: data.qs[q].right });
+    assert.deepEqual(await holders("halftime-show", [a, b, c, d]), [a.pid, b.pid, c.pid].sort());
   },
   async "leaving takes everything"() {
     const a = await fan("CAA"), b = await fan("CAA");

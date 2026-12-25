@@ -61,6 +61,28 @@ assert.equal((await rows()).length, 1, "the debate outlives a fan who leaves");
 assert.equal(Number((await db.query("SELECT COUNT(*) n FROM debate_stances WHERE topic_id=$1", [id])).rows[0].n), 2);
 await db.query("DELETE FROM debate_stances WHERE topic_id=$1", [id]);
 await db.query("DELETE FROM debate_topics WHERE id=$1", [id]);
+
+// The Talk badges: what other fans thought, and only fans who play count.
+const { talkFacts } = await import("../../api/_debates.js");
+const mine = device(), others = Array.from({ length: 6 }, device), empty = Array.from({ length: 6 }, device), now = Date.now();
+await db.query("INSERT INTO debate_topics(id,comp,board,kind,question,owner_id,status,created_at,activity_at) VALUES('badgetopic01','ncaam','general','sides','Badge test?',$1,'live',$2,$2)", [mine, now]);
+await db.query("INSERT INTO debate_takes(id,topic_id,owner_id,body,status,created_at) VALUES('badgetake001','badgetopic01',$1,'A take.','live',$2)", [mine, now]);
+const badges = async () => (await call("POST", { action: "profile-mine" }, { deviceId: mine })).body.profile.stats.badges.filter(b => ["on-the-air", "head-coach", "rally-cry"].includes(b));
+const mark = (who, kind) => db.query("INSERT INTO debate_marks(take_id,owner_id,kind,created_at) VALUES('badgetake001',$1,$2,$3)", [who, kind, now]);
+const side = who => db.query("INSERT INTO debate_stances(topic_id,owner_id,side,updated_at) VALUES('badgetopic01',$1,'0',$2)", [who, now]);
+for (const who of empty) { await mark(who, "fair"); await mark(who, "changed"); await side(who); }
+await side(mine);
+assert.deepEqual(await talkFacts(db, mine), { heardBy: 0, changedMinds: 0, mostAnswers: 0 }, "empty profiles hand out nothing");
+assert.deepEqual(await badges(), []);
+for (const who of others) await db.query("INSERT INTO verified_picks(device_id,handle,match_id,comp,pick,kickoff,created_at) VALUES($1,'Hail Mary #1',$2,'ncaaf','h',$3,$3)", [who, `ncaaf-badge-${who}`.slice(0, 60), now + 86400000]);
+for (const who of others.slice(0, 2)) { await mark(who, "fair"); await mark(who, "learned"); }
+for (const who of others.slice(0, 4)) await side(who);
+assert.deepEqual(await badges(), [], "two fans and four answers are not enough");
+await mark(others[2], "learned"); await mark(others[3], "changed"); await side(others[4]);
+assert.deepEqual(await badges(), ["on-the-air", "head-coach", "rally-cry"]);
+await db.query("UPDATE debate_takes SET status='removed' WHERE id='badgetake001'");
+assert.equal((await badges()).length, 3, "kept once earned");
+await db.query("DELETE FROM verified_picks WHERE match_id LIKE 'ncaaf-badge-%'");
 await db.end();
 console.log("game debate: all checks passed");
 process.exit(0);
