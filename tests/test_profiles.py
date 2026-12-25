@@ -45,6 +45,7 @@ class SharedListsTests(unittest.TestCase):
             "AVATARS": "PROFILE_AVATARS", "FRAMES": "PROFILE_FRAMES",
             "BACKDROPS": "PROFILE_BACKDROPS", "TAGLINES": "PROFILE_TAGLINES",
             "SHOWCASES": "PROFILE_SHOWCASES",
+            "AURAS": "PROFILE_AURAS", "INKS": "PROFILE_INKS",
         }
         for server, client in pairs.items():
             keys = [k for k in _client_keys(client) if k not in {"label", "kind"}]
@@ -67,6 +68,44 @@ class SharedListsTests(unittest.TestCase):
         badges = CLIENT[CLIENT.index("const PROFILE_BADGES={"):CLIENT.index("const PROFILE_ICON_PATHS")]
         for badge in awarded:
             self.assertRegex(badges, rf"['\s{{]'?{re.escape(badge)}'?:\{{name:", badge)
+
+
+class ExtrasTests(unittest.TestCase):
+    """Build 1229V: shaped borders, glows and name styles.
+
+    Owner, 2026-12-24: "make sure people need to work for those".
+    """
+    CSS = (ROOT / "profile.css").read_text(encoding="utf-8")
+
+    def shaped(self):
+        return re.findall(r"'(\w+)'", re.search(r"PROFILE_SHAPED=new Set\(\[(.*?)\]", CLIENT).group(1))
+
+    def test_every_extra_and_shaped_border_must_be_earned(self):
+        rules = PROFILES[PROFILES.index("export const UNLOCKS = {"):]
+        rules = rules[:rules.index("\n};")]
+        items = [f"frame:{f}" for f in self.shaped()]
+        for kind, name in (("aura", "AURAS"), ("ink", "INKS")):
+            items += [f"{kind}:{i}" for i in _server_list(name) if i != "none"]
+        self.assertEqual(len(items), 22)
+        for item in items:
+            self.assertIn(f'"{item}": {{', rules)
+
+    def test_the_server_refuses_an_extra_that_is_not_earned(self):
+        api = (ROOT / "api" / "leaderboard.js").read_text(encoding="utf-8")
+        self.assertIn("parsed.fields.extras !== undefined) {", api)
+        self.assertIn("parsed.fields.extras ?? current.extras);", api)
+
+    def test_every_choice_has_its_look_and_every_picture_ships(self):
+        for frame in self.shaped():
+            self.assertIn(f".sf-{frame}{{--cut:", self.CSS)
+        for prefix, name in (("au", "AURAS"), ("ink", "INKS")):
+            for i in _server_list(name):
+                if i != "none":
+                    self.assertRegex(self.CSS, rf"\.{prefix}-{i}\b")
+        for file in set(re.findall(r"url\((assets/extras/[^)]+)\)", self.CSS)):
+            self.assertTrue((ROOT / file).is_file(), file)
+        deploy = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+        self.assertIn("cp assets/extras/*.webp _site/assets/extras/", deploy)
 
 
 class OwnReadLimitTests(unittest.TestCase):
@@ -286,6 +325,8 @@ assert.deepEqual(dna.odds,{games:2,hits:1,expected:1.4,avg:70});
 class RareBackdropTests(unittest.TestCase):
     """The approved six (owner, 2026-12-22): every condition counts, on the server too."""
     SIX = {"lotnine": "Rare", "pregame": "Rare", "runout": "Epic", "raincheck": "Epic", "flyover": "Legendary", "grudge": "Legendary"}
+    # Volume 5 (owner, 2026-12-24).
+    FIVE = {"quad": "Rare", "oldgym": "Rare", "snowbowl": "Epic", "roadtrip": "Epic", "aurora": "Legendary", "bracketnight": "Legendary"}
 
     def test_every_condition_must_be_met(self):
         script = """
@@ -294,12 +335,18 @@ import * as p from './api/_profiles.js';
 const day=86400000,st=(f,b,run,badges,days)=>({graded:f+b,hits:0,bySport:{ncaaf:{graded:f},ncaam:{graded:b}},bestRun:run,badges:Array(badges).fill('x'),createdAt:Date.now()-days*day-1000});
 const cases={lotnine:[[100,0,0,0,90],[99,0,0,0,90],[100,0,0,0,89]],pregame:[[0,100,0,12,0],[0,99,0,12,0],[0,100,0,11,0]],
  runout:[[150,0,12,0,0],[149,999,12,0,0],[150,0,11,0,0]],raincheck:[[0,150,12,0,0],[999,149,12,0,0],[0,150,11,0,0]],
- flyover:[[250,0,0,14,0],[249,0,0,14,0],[250,0,0,13,0]],grudge:[[200,200,15,0,0],[199,200,15,0,0],[200,199,15,0,0],[200,200,14,0,0]]};
+ flyover:[[250,0,0,14,0],[249,0,0,14,0],[250,0,0,13,0]],grudge:[[200,200,15,0,0],[199,200,15,0,0],[200,199,15,0,0],[200,200,14,0,0]],
+ quad:[[75,0,0,0,60],[74,99,0,0,60],[75,0,0,0,59]],oldgym:[[0,75,0,0,60],[99,74,0,0,60],[0,75,0,0,59]],
+ snowbowl:[[150,0,10,0,0],[149,999,10,0,0],[150,0,9,0,0]],bracketnight:[[0,250,15,0,0],[999,249,15,0,0],[0,250,14,0,0]],
+ roadtrip:[[75,75,0,10,0],[74,75,0,10,0],[75,74,0,10,0],[75,75,0,9,0]]};
 for(const [id,[ok,...short]] of Object.entries(cases)){
   assert.ok(p.BACKDROPS.includes(id),id);
   assert.equal(p.lockedReason('backdrop:'+id,st(...ok)),null,id);
   for(const s of short)assert.match(p.lockedReason('backdrop:'+id,st(...s))||'',/to unlock this/,id+' '+s);
 }
+const right=(graded,hits)=>p.lockedReason('backdrop:aurora',{graded,hits});
+assert.equal(right(250,150),null);
+for(const s of [[249,249],[250,149]])assert.match(right(...s)||'',/to unlock this/);
 """
         out = subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stderr)
@@ -308,9 +355,13 @@ for(const [id,[ok,...short]] of Object.entries(cases)){
         art = (ROOT / "profile-backdrops.js").read_text(encoding="utf-8")
         css = (ROOT / "profile.css").read_text(encoding="utf-8")
         rarity = dict(re.findall(r"(\w+):'(\w+)'", re.search(r"const PROFILE_RARITY=\{([^}]*)\}", CLIENT).group(1)))
-        self.assertEqual(rarity, self.SIX)
+        self.assertEqual(rarity, {**self.SIX, **self.FIVE})
         for key in self.SIX:
             self.assertEqual(art.count(f"['{key}','"), 1, key)
+            self.assertIn(f".bd-{key}{{background:", css)
+        ids = re.search(r"IDS\.push\('quad'([^)]*)\)", art).group(0)
+        for key in self.FIVE:
+            self.assertIn(f"'{key}'", ids)
             self.assertIn(f".bd-{key}{{background:", css)
         peek = CLIENT[CLIENT.index("function profilePeek("):CLIENT.index("function profileSheetOpen(")]
         self.assertNotIn("PROFILE_EDIT.backdrop", peek)

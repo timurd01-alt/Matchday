@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229V",
+  "tag": "New",
+  "title": "New borders, glows, name styles and backdrops to earn for your profile",
+  "items": [
+   "Ten borders with shapes of their own, from a football and a goalpost to a Championship Ring. They show everywhere your picture does.",
+   "Six moving glows behind your picture and six styles for your name on your fan card, some in your team's colors.",
+   "Six new backdrops: Fall Quad, Old Gym, Snow Bowl, Road Trip, Northern Lights and Bracket Night.",
+   "All of them are earned with picks, levels, winning runs or badges. Tap a locked one in Edit profile to try it on and see how close you are."
+  ]
+ },
+ {
   "date": "Build 1229U",
   "tag": "Profile",
   "title": "Five badges for Talk and the Lounge",

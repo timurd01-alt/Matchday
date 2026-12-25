@@ -30,7 +30,7 @@ html{font-size:var(--fs-md);-webkit-text-size-adjust:100%}body{height:100vh;over
    tests/test_site_speed.py fails if one is missing. Each part ends in a class of
    its own, never * or a tag: ".viewParked .x span" had every span on the page
    checked again on each switch, 240ms for Rankings on a phone (1227P). */
-.viewParked .pf-neon::before,.viewParked .pf-holo,.viewParked .pill.LIVE .blink{animation-play-state:paused}
+.viewParked .pf-neon::before,.viewParked .pf-holo,.viewParked .profGlowA,.viewParked .profGlowB,.viewParked .pill.LIVE .blink{animation-play-state:paused}
 /* Conference standings: off-screen tables are not laid out or painted until
    scrolled near. The placeholder height is the table's own: a header plus one
    row a team (--rows, set in renderGroups in app-3-panels.js). Change it with

@@ -25,7 +25,18 @@ export const AVATARS = [
   "photo",
 ];
 export const FRAMES = ["none", "lime", "gold", "ice", "ember", "neon", "pixel",
-  "silver", "bronze", "carbon", "ruby", "emerald", "holo"];
+  "silver", "bronze", "carbon", "ruby", "emerald", "holo",
+  // Borders with a shape of their own (Build 1229V).
+  "football", "basketball", "crest", "ticket", "goalposts", "backboard", "jumbotron", "stadium", "laurel", "ring"];
+// Extras on the fan card (Build 1229V): a glow behind the picture and a style
+// for the name. All of them are earned. Stored in one column as "aura|ink".
+export const AURAS = ["none", "team", "pulse", "stardust", "comet", "lightning", "fire"];
+export const INKS = ["none", "stitched", "neon", "chrome", "ice", "fire", "foil"];
+export function unpackExtras(text) {
+  const [aura, ink] = String(text || "").split("|");
+  return { aura: pickFrom(AURAS, aura, "none"), ink: pickFrom(INKS, ink, "none") };
+}
+export const packExtras = x => `${x.aura}|${x.ink}`;
 // The neon frame glows in a colour the player picks; lime is plain "neon".
 // Stored in the frame column as "neon-<colour>" (fits its 16 characters).
 export const NEON_COLORS = ["sky", "coral", "violet", "gold", "mint", "rainbow",
@@ -38,7 +49,9 @@ export const BACKDROPS = ["terminal", "night", "dusk", "gridiron", "hardwood", "
   // Volume 4 (2026-12-17).
   "fiftyyard", "centercourt", "finallap", "flowstate", "netripple", "redstitch", "topspin", "team",
   // Rare, Epic and Legendary (owner, 2026-12-22).
-  "lotnine", "pregame", "runout", "raincheck", "flyover", "grudge"];
+  "lotnine", "pregame", "runout", "raincheck", "flyover", "grudge",
+  // Volume 5 (owner, 2026-12-24).
+  "quad", "snowbowl", "oldgym", "aurora", "roadtrip", "bracketnight"];
 // Rewards (Build 1216ZO, owner 2026-12-16: "unlockable things ... reaching a
 // level, or being like 60% correct on picks"). A key is "frame:<id>",
 // "glow:<colour>" or "backdrop:<id>"; anything not listed is free. A rate
@@ -75,10 +88,41 @@ export const UNLOCKS = {
   "backdrop:raincheck": { streak: 12, sport: { ncaam: 150 } },
   "backdrop:flyover": { badges: 14, sport: { ncaaf: 250 } },
   "backdrop:grudge": { both: 200, streak: 15 },
+  "backdrop:quad": { days: 60, sport: { ncaaf: 75 } },
+  "backdrop:oldgym": { days: 60, sport: { ncaam: 75 } },
+  "backdrop:snowbowl": { streak: 10, sport: { ncaaf: 150 } },
+  "backdrop:roadtrip": { badges: 10, both: 75 },
+  "backdrop:aurora": { rate: 60, picks: 250 },
+  "backdrop:bracketnight": { streak: 15, sport: { ncaam: 250 } },
+  // Every new border and extra is earned (owner, 2026-12-24: "make sure people
+  // need to work for those").
+  "frame:football": { sport: { ncaaf: 75 } },
+  "frame:basketball": { sport: { ncaam: 75 } },
+  "frame:crest": { level: 10 },
+  "frame:ticket": { level: 12 },
+  "frame:goalposts": { sport: { ncaaf: 150 } },
+  "frame:backboard": { sport: { ncaam: 150 } },
+  "frame:jumbotron": { both: 100 },
+  "frame:stadium": { level: 25 },
+  "frame:laurel": { rate: 60, picks: 150 },
+  "frame:ring": { both: 250, rate: 60, streak: 15 },
+  "aura:team": { level: 8 },
+  "aura:pulse": { badge: "rally-cry" },
+  "aura:stardust": { level: 20 },
+  "aura:comet": { streak: 14 },
+  "aura:lightning": { rate: 60, picks: 200 },
+  "aura:fire": { streak: 18 },
+  "ink:stitched": { level: 10 },
+  "ink:neon": { badge: "halftime-show" },
+  "ink:chrome": { level: 18 },
+  "ink:ice": { rate: 60, picks: 100 },
+  "ink:fire": { streak: 16 },
+  "ink:foil": { rate: 65, picks: 150 },
 };
-export function unlockKeys(frame, backdrop) {
+export function unlockKeys(frame, backdrop, extras) {
   const f = String(frame || "none"), m = /^neon-([a-z]+)$/.exec(f);
-  return [m ? `glow:${m[1]}` : `frame:${f}`, `backdrop:${backdrop || "terminal"}`];
+  return [m ? `glow:${m[1]}` : `frame:${f}`, `backdrop:${backdrop || "terminal"}`,
+    ...Object.entries(unpackExtras(extras)).map(([kind, id]) => `${kind}:${id}`)];
 }
 // The reason an item is still locked for these stats, or null when it is open.
 export function lockedReason(key, stats, rules = UNLOCKS) {
@@ -88,6 +132,8 @@ export function lockedReason(key, stats, rules = UNLOCKS) {
   const graded = Number(stats?.graded) || 0, hits = Number(stats?.hits) || 0;
   if (rule.level && level < rule.level) return `Reach level ${rule.level} to unlock this.`;
   if (rule.picks && graded < rule.picks) return `Have ${rule.picks} graded picks to unlock this.`;
+  if (rule.hits && hits < rule.hits) return `Get ${rule.hits} picks right to unlock this.`;
+  if (rule.badge && !(stats?.badges || []).includes(rule.badge)) return `Earn the ${rule.badge.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase())} badge to unlock this.`;
   const sportName = { ncaaf: "football", ncaam: "basketball" };
   for (const [k, n] of Object.entries(rule.sport || {})) {
     if ((Number(stats?.bySport?.[k]?.graded) || 0) < n) return `Have ${n} graded ${sportName[k] || k} picks to unlock this.`;
@@ -224,6 +270,8 @@ export async function ensureProfileSchema(db) {
   // The teams a fan follows (Build 1229F), "|"-separated. NULL means this
   // profile has never saved a list, which is not the same as an empty one.
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS follow_teams TEXT");
+  // The fan card's glow and name style (Build 1229V).
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS extras VARCHAR(40)");
   // Eighteen section ids no longer fit the 60 characters the column began
   // with: switching ten on refused the whole save.
   await db.query("ALTER TABLE profiles ALTER COLUMN showcases TYPE VARCHAR(200)");
@@ -417,6 +465,8 @@ export function parseProfileEdit(body) {
     badge_pins: Array.isArray(body?.badges) ? parseBadgePins(body.badges).join(",") : undefined,
     badges_off: typeof body?.badgesOff === "boolean" ? body.badgesOff : undefined,
     is_private: typeof body?.private === "boolean" ? body.private : undefined,
+    extras: ["aura", "ink"].some(k => body?.[k] !== undefined)
+      ? packExtras(unpackExtras([body.aura, body.ink].map(v => String(v ?? "").replace(/\|/g, "")).join("|"))) : undefined,
   };
   const team = isAcceptableTeam(body?.team);
   if (!team.ok) return { ok: false, field: "team", error: "Pick a team from the list." };
@@ -524,7 +574,8 @@ export async function saveProfile(db, ownerId, fields) {
          fan_since=CASE WHEN $27::boolean THEN $28::smallint ELSE fan_since END,
          memories=CASE WHEN $29::boolean THEN $30 ELSE memories END,
          is_private=COALESCE($31::boolean, is_private),
-         card_line=CASE WHEN $32::boolean THEN $33 ELSE card_line END
+         card_line=CASE WHEN $32::boolean THEN $33 ELSE card_line END,
+         extras=COALESCE($34, extras)
        WHERE owner_id=$1 RETURNING *`,
       [ownerId, fields.display_name, fields.name_key, fields.avatar, fields.frame, fields.backdrop,
         fields.tagline, fields.favorite_team, fields.showcases.join(","), Date.now(),
@@ -538,7 +589,8 @@ export async function saveProfile(db, ownerId, fields) {
         fields.fan_since !== undefined, fields.fan_since ?? null,
         fields.memories !== undefined, fields.memories || null,
         fields.is_private ?? null,
-        fields.card_line !== undefined, fields.card_line ?? null]
+        fields.card_line !== undefined, fields.card_line ?? null,
+        fields.extras ?? null]
     );
     return row.rows[0] ? { ok: true, profile: row.rows[0] } : { ok: false, error: "Profile not found." };
   } catch (error) {
@@ -1155,6 +1207,7 @@ export function publicProfile(profile, handle, stats, picture = null, own = fals
     avatar: profile.avatar === "photo" && !showPicture ? "mono-lime" : profile.avatar,
     frame: profile.frame,
     backdrop: profile.backdrop,
+    ...unpackExtras(profile.extras),
     tagline: profile.tagline,
     taglines: profileTaglines(profile),
     team: profile.favorite_team || null,

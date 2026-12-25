@@ -133,6 +133,20 @@ const tests = {
     const yes = await wear();
     assert.equal(yes.status, 200, JSON.stringify(yes.body)); assert.equal(await worn(), "grudge");
   },
+  async "a glow or name style is refused until it is earned"() {
+    const g = await guest({ matches: [] });
+    const grade = (from, n) => db.query(`INSERT INTO verified_picks(device_id,comp,match_id,handle,pick,result,kickoff,created_at)
+      SELECT $1,'ncaaf','ink-'||i,'x','h','h',i,1 FROM generate_series($2::int,$3::int) i`, [g.id, from, from + n - 1]);
+    const wear = extra => api("profile-save", { deviceId: g.id, name: "", ...extra });
+    const worn = async () => (await one("SELECT extras FROM profiles WHERE owner_id=$1", [g.id])).extras;
+    await grade(1, 99);
+    const no = await wear({ aura: "none", ink: "ice" });
+    assert.equal(no.status, 403, JSON.stringify(no.body)); assert.equal(no.body.field, "ink"); assert.equal(await worn(), null);
+    await grade(100, 1);
+    const yes = await wear({ aura: "none", ink: "ice", frame: "football" });
+    assert.equal(yes.status, 200, JSON.stringify(yes.body)); assert.equal(await worn(), "none|ice"); assert.equal(yes.body.profile.ink, "ice");
+    assert.equal((await wear({})).status, 200); assert.equal(await worn(), "none|ice", "an older page leaves them alone");
+  },
   async "the founder's profile always stays"() {
     await signIn((await guest()).id, "s4");
     const founder = await guest({ own: false, pid: "2ecb38c76b" });

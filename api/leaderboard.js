@@ -1369,13 +1369,13 @@ async function editProfile(db, body) {
   }
   // A locked reward cannot be chosen; one already worn stays (it was earned
   // or chosen before the rule existed).
-  if (parsed.fields.frame !== undefined || parsed.fields.backdrop !== undefined) {
+  if (parsed.fields.frame !== undefined || parsed.fields.backdrop !== undefined || parsed.fields.extras !== undefined) {
     const now = await profileStats(db, current, await cfpForProfiles());
-    const had = unlockKeys(current.frame, current.backdrop);
-    const want = unlockKeys(parsed.fields.frame ?? current.frame, parsed.fields.backdrop ?? current.backdrop);
+    const had = unlockKeys(current.frame, current.backdrop, current.extras);
+    const want = unlockKeys(parsed.fields.frame ?? current.frame, parsed.fields.backdrop ?? current.backdrop, parsed.fields.extras ?? current.extras);
     for (const [i, key] of want.entries()) {
       const why = key !== had[i] && lockedReason(key, now);
-      if (why) return { status: 403, payload: { ok: false, field: i ? "backdrop" : "frame", error: why } };
+      if (why) return { status: 403, payload: { ok: false, field: ["frame", "backdrop", "aura", "ink"][i], error: why } };
     }
   }
   const saved = await saveProfile(db, owner.ownerId, parsed.fields);

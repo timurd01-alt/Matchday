@@ -396,6 +396,8 @@ jobs:
           cp assets/welcome/college-athletes-illustrated.webp assets/welcome/workshop-room.webp assets/welcome/lounge-room.webp assets/welcome/lounge-room-small.webp _site/assets/welcome/
           cp assets/fonts/oxanium-700.ttf assets/fonts/Oxanium-OFL.txt _site/assets/fonts/
           cp assets/badges/*.webp _site/assets/badges/
+          mkdir -p _site/assets/extras
+          cp assets/extras/*.webp _site/assets/extras/
           mkdir -p _site/assets/lounge
           cp assets/lounge/*.webp _site/assets/lounge/
           mkdir -p _site/assets/nsfw/model
