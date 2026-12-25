@@ -2384,7 +2384,7 @@ function barBig(g,now){const b=BAR.big;onWall(g,b.side,b.a,b.b,b.z,b.off,(g,w)=>
   const num=x.hs!=null,cols=[teamCols(x.away)||HOUSE,teamCols(x.home)||HOUSE],T=[[x.away,x.as],[x.home,x.hs]];
   T.forEach(([n,v],i)=>{const u=i*m,c=cols[i],pick=!num&&x.pick;g.fillStyle=c[0];g.fillRect(u,0,m,46);const q=u+m/2,first=x.pick===n;
    wallText(g,num||pick?shortOf(n):school(n).toUpperCase(),q,num||pick?12.4:27,num||pick?8:10,c[1],'center',m-6);
-   if(num)wallText(g,String(v),q,42,25,c[1],'center',m-6);else if(pick)wallText(g,Math.round(first?x.pct:100-x.pct)+'%',q,38,18,c[1],'center',m-6)});
+   if(num)wallText(g,String(v),q,42,25,c[1],'center',m-6);else if(pick)wallText(g,chanceWhole(first?x.pct:100-x.pct)+'%',q,38,18,c[1],'center',m-6)});
   g.fillStyle='#0a0f16';g.fillRect(m-.5,0,1,46);g.fillRect(0,46,w,h-46);
   const live=x.state==='LIVE',on=!live||calm||now%1600<1050,say=x.state==='FINAL'?'FINAL':live?String(x.clock||'LIVE').toUpperCase():x.state==='NEXT UP'?gameWhen(x).toUpperCase():'IN PLAY';
   if(live&&on){g.fillStyle='#ff4d5e';g.beginPath();g.arc(6,53.2,2.2,0,7);g.fill()}wallText(g,say,m,57.1,7.4,x.state==='FINAL'?'#c3ccd8':'#ffffff','center',w-22)})}

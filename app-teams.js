@@ -276,7 +276,7 @@ function teamGameCell(home,away,ms,score){
 function teamGamesHTML(name,games){
   const {upcoming,results}=games||teamGamesRows(name);
   if(!upcoming.length&&!results.length)return '';
-  const pct=v=>v==null?'<span class="tpFaint">—</span>':`<span class="tmPct">${tmPct(v<=0?.01:v)}</span>`;
+  const pct=v=>v==null?'<span class="tpFaint">—</span>':`<span class="tmPct">${modelPctLabel(v)}</span>`;
   const up=upcoming.map(g=>{const home=g.home===name;return `<tr class="teamUpcoming"><td>${teamGameCell(g.home,g.away,g.ms)}</td><td>${tmOpp(home?'vs':'at',home?g.away:g.home,teamsOpponent)}</td><td><span class="teamWhen">${kickIn(new Date(g.ms).toISOString())}${esc(watchTag(g))}</span></td><td>${pct(g.model)}${g.locked?' <span class="tpFaint">locked</span>':''}</td><td>${pct(g.market)}</td></tr>`}).join('');
   const done=results.map(r=>{const home=r.home===name,mine=home?r.home_score:r.away_score,theirs=home?r.away_score:r.home_score,won=r.winner===name;
     return `<tr><td>${teamGameCell(r.home,r.away,r.ms,[r.home_score,r.away_score])}</td><td>${tmOpp(home||r.neutral?'vs':'at',home?r.away:r.home,teamsOpponent)}</td><td><span class="${won?'tmWin':'tmLoss'}">${won?'W':'L'}</span> ${Math.round(mine)}–${Math.round(theirs)}</td><td>${pct(r.model)}</td><td>${pct(r.market)}</td></tr>`}).join('');
@@ -292,7 +292,7 @@ function teamNextHTML(name,g){
   const when=kickIn(new Date(g.ms).toISOString());
   const inner=`<small>Next game</small><span class="teamNextOpp">${tmOpp(home||(m?m.neutral===true:isFootballPostseason(null,g.ms))?'vs':'at',home?g.away:g.home,teamsOpponent)}</span>`
     +(m?`<button type="button" class="teamLink teamWhen" data-mid="${esc(m.id)}" onclick="openMatchModal(this.dataset.mid)" title="Open the game">${when} <span aria-hidden="true">→</span></button>`:`<span class="teamWhen">${when}</span>`)
-    +(g.model!=null?`<span class="teamNextPct">Matchday <b>${tmPct(g.model)}</b></span>`:'')+(g.market!=null?`<span class="teamNextPct">Market <b>${tmPct(g.market)}</b></span>`:'');
+    +(g.model!=null?`<span class="teamNextPct">Matchday <b>${modelPctLabel(g.model)}</b></span>`:'')+(g.market!=null?`<span class="teamNextPct">Market <b>${modelPctLabel(g.market)}</b></span>`:'');
   return `<div class="teamNext">${inner}</div>`;
 }
 // Form comes from the same season list as the schedule table, so the strips

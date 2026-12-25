@@ -76,7 +76,7 @@ class CommunityPickAvailabilityTests(unittest.TestCase):
     def test_new_pick_snapshots_trdlab_side(self):
         core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         self.assertIn("modelPick:read?.pick||null", core)
-        self.assertIn("Math.min(99.9,n)", core)
+        self.assertIn("Math.max(.1,Math.min(99.9,Number(v)))", core)
 
     def test_research_top_pick_stays_in_current_week(self):
         self.assertIn("const thisWeek=kickoff=>", self.source)

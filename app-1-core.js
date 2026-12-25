@@ -615,8 +615,13 @@ function scorePlainText(m){const L=liveScore(m);if(L)return `${L.home}–${L.awa
 function statNum(v){const m=String(v??'').match(/-?\d+(\.\d+)?/);return m?Number(m[0]):0}
 function pressure(stats,side){if(!stats)return 0;const s=stats[side]||{};return statNum(s.shots_on_target)*4+statNum(s.shots)*1.2+statNum(s.corners)*1.4+statNum(String(s.possession).replace('%',''))*.08-statNum(s.red_cards)*4}
 function pct(v){v=Number(v);return Number.isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):0}
-function modelPctLabel(v){const n=Number(v);return v==null||!Number.isFinite(n)?'—':Math.max(0,Math.min(99.9,n)).toFixed(1)+'%'}
-function bar1x2(h,d,a){h=pct(h);a=pct(a);const dSeg=d==null?'':(d=>`<div class="seg d" style="flex-basis:${d}%"><span>${d}%</span></div>`)(pct(d));return `<div class="bar"><div class="seg h" style="flex-basis:${h}%"><span>${h}%</span></div>${dSeg}<div class="seg a" style="flex-basis:${a}%"><span>${a}%</span></div></div>`}
+// No game is certain (1229N): a chance to win shows as 0.1 to 99.9, so the two
+// sides of a game always add up. The forecast itself is not changed.
+function chanceShown(v){return Math.max(.1,Math.min(99.9,Number(v)))}
+function modelPctLabel(v){return v==null||!Number.isFinite(Number(v))?'—':chanceShown(v).toFixed(1)+'%'}
+// The same in whole numbers, with a decimal only where rounding would reach 0 or 100.
+function chanceWhole(v){const n=chanceShown(v);return n<.5||n>=99.5?Math.round(n*10)/10:Math.round(n)}
+function bar1x2(h,d,a){const shown=v=>v==null||!Number.isFinite(Number(v))?0:chanceWhole(v),hs=shown(h),as=shown(a);h=pct(h);a=pct(a);const dSeg=d==null?'':(d=>`<div class="seg d" style="flex-basis:${d}%"><span>${d}%</span></div>`)(pct(d));return `<div class="bar"><div class="seg h" style="flex-basis:${h}%"><span>${hs}%</span></div>${dSeg}<div class="seg a" style="flex-basis:${a}%"><span>${as}%</span></div></div>`}
 function duo(xl,xv,yl,yv){xv=pct(xv);yv=pct(yv);return `<div class="mkt"><div class="lbls"><span>${esc(xl)} <b>${xv}%</b></span><span><b>${yv}%</b> ${esc(yl)}</span></div><div class="duo"><i class="x" style="flex-basis:${xv}%">${xv}%</i><i class="y" style="flex-basis:${yv}%">${yv}%</i></div></div>`}
 function marketPanel(m){
   const mk=m.markets||{},x=mk['1x2']||{},twoWay=_isTwoWay(m);
@@ -1336,7 +1341,7 @@ function spotColumns(teams,note,extra=()=>''){return `<div class="spotSeeds">${t
 function spotName(t){return `${t.rank?`<span class="spotRank">#${esc(t.rank)}</span> `:''}${esc(t.short)}`}
 // A neutral-site game has no host, so it reads "vs".
 function spotAt(g){return g.neutral===true?'vs':'at'}
-function spotPct(v){return v==null?'—':`${Number(v).toFixed(1)}%`}
+function spotPct(v){return modelPctLabel(v)}
 // The game slides' picture (owner's pick, 2026-12-23): the real court or field
 // from above, each team's end in its colour. The model's chance stays in the
 // sentence beside it: on the picture nobody could tell whose it was.

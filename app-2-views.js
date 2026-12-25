@@ -38,7 +38,7 @@ function btmStats(db){
   return {n:g.length,you,model,modelN:paired.length,beat,streak,
     pending:Object.values(db.picks||{}).filter(p=>!p.result).length};
 }
-function communityModelPctLabel(v){const n=Number(v);return v==null||!Number.isFinite(n)?'—':Math.max(0,Math.min(99.9,n)).toFixed(1)+'%'}
+function communityModelPctLabel(v){return modelPctLabel(v)}
 function communityPickProbs(m){
   const read=typeof trdlabReadFor==='function'?trdlabReadFor(m):m.trdlab_pick;
   const sides=read?.sides||[];

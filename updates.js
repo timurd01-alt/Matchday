@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229N",
+  "tag": "Fix",
+  "title": "No team shows a 0% chance",
+  "items": [
+   "When one team is given 99.9%, the other now shows 0.1% instead of 0.0%, so the two sides always add up.",
+   "The same limits hold in the game window, team pages, Home, Pick 'Em, the Watch Party and the Lounge screens. The forecasts themselves are unchanged."
+  ]
+ },
+ {
   "date": "Build 1229M",
   "tag": "Fans",
   "title": "One full fan board",

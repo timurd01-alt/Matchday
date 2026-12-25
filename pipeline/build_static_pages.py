@@ -299,6 +299,11 @@ def _pct(value, places: int = 1) -> str:
     return "–" if value is None else f"{float(value):.{places}f}%"
 
 
+def _win_pct(value) -> str:
+    """A chance to win a game. Never 0 or 100, as in the app's chanceShown()."""
+    return _pct(None if value is None else max(0.1, min(99.9, float(value))))
+
+
 def _ordinal(n: int) -> str:
     suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
     return f"{n}{suffix}"
@@ -836,8 +841,8 @@ def _team_page(site: Site, sport: Sport) -> None:
             rows.append([
                 sport.game_link(game, _esc(_short_day(game["when"]))),
                 ("vs " if home else "at ") + sport.team_link(other),
-                _green(_pct(sport.side_pct(pick, name))),
-                _esc(_pct(sport.market_pct(pick, name))),
+                _green(_win_pct(sport.side_pct(pick, name))),
+                _esc(_win_pct(sport.market_pct(pick, name))),
             ])
         body += _section("Upcoming games", _table(["Date", "Opponent", "Model win chance", "Market"], rows, {2, 3}))
 
@@ -1032,8 +1037,8 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
                  if home_score and away_score and not pending else "")
         tiles = _tiles([
             ("Locked pick", _esc(row.get("selection") or ""), "frozen an hour before the start"),
-            ("Model win chance", _green(_pct(row.get("probability_pct"))), "at the lock"),
-            ("Market's chance", _esc(_pct(row.get("market_probability_pct"))), "at the lock"),
+            ("Model win chance", _green(_win_pct(row.get("probability_pct"))), "at the lock"),
+            ("Market's chance", _esc(_win_pct(row.get("market_probability_pct"))), "at the lock"),
             ("Result", "Awaiting final" if pending else
              f'<span class="{"win" if won else "loss"}">{"Won" if won else "Lost"}</span>', ""),
         ])
@@ -1067,7 +1072,7 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
         site.write(
             path,
             title=f"{matchup} {'Prediction' if pending else 'Pick and Result'}, {date}", brand="Matchday",
-            description=(f"Matchday locked {row.get('selection')} at {_pct(row.get('probability_pct'))} before "
+            description=(f"Matchday locked {row.get('selection')} at {_win_pct(row.get('probability_pct'))} before "
                          f"{away} at {home}. The pick {outcome}." + (f" Final: {away} {away_score}, {home} {home_score}." if final else "")),
             crumbs=crumbs, heading=f"{away} at {home}",
             tag=f"{_day(when)} · {'locked' if pending else 'final'}",
@@ -1085,9 +1090,9 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
     if margin is not None and ((pick.get("pick") == "h" and margin < 0) or (pick.get("pick") == "a" and margin > 0)):
         margin = None
     tiles = _tiles([
-        (f"{away} win chance", _green(_pct(sport.side_pct(pick, away))), "model"),
-        (f"{home} win chance", _green(_pct(sport.side_pct(pick, home))), "model"),
-        ("Market's chance", _esc(_pct(pick.get("market_pct"))), favourite if pick.get("market_pct") is not None else ""),
+        (f"{away} win chance", _green(_win_pct(sport.side_pct(pick, away))), "model"),
+        (f"{home} win chance", _green(_win_pct(sport.side_pct(pick, home))), "model"),
+        ("Market's chance", _esc(_win_pct(pick.get("market_pct"))), favourite if pick.get("market_pct") is not None else ""),
         ("Projected score", _esc(f"{score.get('away')}–{score.get('home')}") if score.get("home") is not None else "",
          f"{away} – {home}"),
         ("Projected margin", _esc(f"{home if margin >= 0 else away} by {abs(margin):.1f}") if margin is not None else "", ""),
@@ -1109,8 +1114,8 @@ def _game_page(site: Site, sport: Sport, game: dict, generated: str) -> None:
         path,
         title=f"{matchup} Prediction, {date}", brand="Matchday",
         description=(f"Matchday's live forecast for {away} at {home} on {_day(when)}: {favourite} "
-                     f"{_pct(pick.get('model_pct'))} to win" +
-                     (f", against the market's chance of {_pct(pick.get('market_pct'))}" if pick.get("market_pct") is not None else "") +
+                     f"{_win_pct(pick.get('model_pct'))} to win" +
+                     (f", against the market's chance of {_win_pct(pick.get('market_pct'))}" if pick.get("market_pct") is not None else "") +
                      ". Projected score, margin and both teams' ratings."),
         crumbs=crumbs, heading=f"{away} at {home}",
         tag=f"{_day(when)} · {_clock(when)} · " + ("live forecast" if when > sport.now else "forecast, awaiting result"),
@@ -1132,8 +1137,8 @@ def _ratings_rows(sport: Sport, teams: list[dict]) -> list[list[str]]:
 def _upcoming_rows(sport: Sport, games: list[dict]) -> list[list[str]]:
     return [[_esc(f"{_short_day(g['when'])} · {_clock(g['when'])}"),
              sport.game_link(g, f"{_esc(g['away'])} at {_esc(g['home'])}"),
-             _esc(g["pick"].get("pick_name") or ""), _green(_pct(g["pick"].get("model_pct"))),
-             _esc(_pct(g["pick"].get("market_pct")))] for g in games]
+             _esc(g["pick"].get("pick_name") or ""), _green(_win_pct(g["pick"].get("model_pct"))),
+             _esc(_win_pct(g["pick"].get("market_pct")))] for g in games]
 
 
 def _graded_rows(sport: Sport, games: list[dict]) -> list[list[str]]:
@@ -1144,7 +1149,7 @@ def _graded_rows(sport: Sport, games: list[dict]) -> list[list[str]]:
         mark = (f'<span class="{state}">{"Won" if state == "win" else "Lost"}</span>'
                 if state in ("win", "loss") else "Awaiting final")
         rows.append([_esc(_short_day(g["when"])), sport.game_link(g, f"{_esc(g['away'])} at {_esc(g['home'])}"),
-                     _esc(row.get("selection") or ""), _green(_pct(row.get("probability_pct"))), mark])
+                     _esc(row.get("selection") or ""), _green(_win_pct(row.get("probability_pct"))), mark])
     return rows
 
 

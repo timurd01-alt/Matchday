@@ -73,13 +73,13 @@ function modelChance(m){
   if(side&&p!=null){h=side==='h'?p:100-p;graded=true}
   if(h==null){const read=trdlabReadFor(m),q=num(read?.model_pct);if(q!=null&&(read.pick==='h'||read.pick==='a'))h=read.pick==='h'?q:100-q}
   if(h==null)h=num(m.pick_pct?.h);
-  return h==null?null:{h:Math.round(h),a:100-Math.round(h),pick:side||(h>=50?'h':'a'),graded};
+  return h==null?null:{h:chanceWhole(h),a:chanceWhole(100-h),pick:side||(h>=50?'h':'a'),graded};
 }
 // The market's chance for the home side and the model's score, before the game.
 function otherReads(m){
   const locked=bbLockedPickFor(m),read=trdlabReadFor(m),n=read&&trdlabForecastNumbers(m,read),p=num(locked?.market_probability_pct);
   const home=locked&&p!=null?(bbNameMatches(locked.selection,m.home.name)?p:bbNameMatches(locked.selection,m.away.name)?100-p:null):locked?null:num(n?.hm);
-  return {market:home>0&&home<100?Math.round(home):null,points:n?.pts?[Math.round(n.pts.home),Math.round(n.pts.away)]:null};
+  return {market:home>0&&home<100?chanceWhole(home):null,points:n?.pts?[Math.round(n.pts.home),Math.round(n.pts.away)]:null};
 }
 function readGame(){
   const m=BYID[GAME],sport=watchSport(GAME);if(!m||!m.home?.name||!m.away?.name)return null;
@@ -334,7 +334,7 @@ function form(){
 function lines(){
   const f=form(),pct=v=>v+'%',M=S.model,K=S.market,out=[],p=S.points;
   if(M)out.push(['The model, before '+start(),M.h,M.a,pct]);
-  if(K)out.push(['The market, before '+start(),K,100-K,pct]);
+  if(K)out.push(['The market, before '+start(),K,chanceWhole(100-K),pct]);
   // A score that disagrees with the pick above it was made at another time.
   if(p&&(!M||(p[0]-p[1])*(M.h-M.a)>=0))out.push(['Predicted score',...p]);
   const fans=S.fans&&S.fans[0]+S.fans[1]>1?['Fans\u2019 picks',...S.fans]:null,room=(S.phase==='final'?4:5)-(fans?1:0);

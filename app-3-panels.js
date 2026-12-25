@@ -2496,7 +2496,7 @@ function trdlabNoReadPanel(){
     +`the opponent-adjusted ratings for both teams are in the matchup table below.</div></section>`;
 }
 function _bbNum(v){const n=Number(v);return Number.isFinite(n)?n:null;}
-function _bbPct(v,d=1){const n=_bbNum(v);return n==null?'\u2014':Math.min(99.9,n).toFixed(d)+'%';}
+function _bbPct(v,d=1){const n=_bbNum(v);return n==null?'\u2014':chanceShown(n).toFixed(d)+'%';}
 function _bbStamp(v){const t=Date.parse(v||'');return Number.isFinite(t)?new Date(t).toLocaleString(uiLocale(),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';}
 /* TRDLab's projected final, oriented to this fixture by team name (the
    handoff's home/away can be the reverse of the board's). */
