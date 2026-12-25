@@ -301,7 +301,7 @@ export async function ensureProfileSchema(db) {
     reviewed_at BIGINT
   )`);
   // The fan's own photo for the big spot (Build 1229Z), one a profile, with
-  // the same approval as a picture. reported_at: NULL is never reported, 0 is
+  // the same review list as a picture. reported_at: NULL is never reported, 0 is
   // reported and kept by the founder, a time is waiting for another look.
   await db.query(`CREATE TABLE IF NOT EXISTS profile_photos(
     public_id CHAR(10) PRIMARY KEY REFERENCES profiles(public_id) ON DELETE CASCADE,
@@ -313,6 +313,8 @@ export async function ensureProfileSchema(db) {
     reviewed_at BIGINT,
     reported_at BIGINT
   )`);
+  // Approved by the automatic check, with nobody having looked (Build 1230A).
+  await db.query("ALTER TABLE profile_photos ADD COLUMN IF NOT EXISTS auto_ok BOOLEAN NOT NULL DEFAULT false");
   // Names are unique by their squashed key, so "Big Red" and "big_red" cannot
   // both exist. A race between two saves is settled by this index.
   await db.query("CREATE UNIQUE INDEX IF NOT EXISTS profiles_name_key_idx ON profiles(name_key) WHERE name_key IS NOT NULL");

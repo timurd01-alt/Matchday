@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1230A",
+  "tag": "New",
+  "title": "Your profile photo can go live in seconds",
+  "items": [
+   "A photo you add to the big spot is now checked automatically. If it looks fine, other fans see it right away.",
+   "Anything the check is unsure about still waits for a person to look.",
+   "A reported photo is hidden until it has been looked at.",
+   "Changing a caption no longer sends the photo back for approval."
+  ]
+ },
+ {
   "date": "Build 1229Z",
   "tag": "New",
   "title": "Put your own photo in the big spot on your profile",

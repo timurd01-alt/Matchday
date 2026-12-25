@@ -73,11 +73,10 @@ await judge("approve", wait.version);
 await post("photo-report", device(), { pid });
 assert.equal((await queue()).length, 0);
 
-// New words wait again; a private profile serves nothing but its owner still sees it.
+// New words pass their own check and leave the photo up; a private profile serves nothing but its owner still sees it.
 await new Promise(r => setTimeout(r, 5));
-assert.equal((await post("photo-upload", fan, { caption: "First game" })).body.profile.photo.status, "pending");
-assert.equal((await file(pid)).status, 404);
-[wait] = await queue(); await judge("approve", wait.version); assert.equal((await file(pid)).status, 200);
+assert.equal((await post("photo-upload", fan, { caption: "First game" })).body.profile.photo.status, "approved");
+assert.equal((await seen(pid)).photo.caption, "First game"); assert.equal((await file(pid)).status, 200);
 await db.query("UPDATE profiles SET is_private=true WHERE public_id=$1", [pid]);
 assert.equal((await file(pid)).status, 404); assert.equal("photo" in await seen(pid), false);
 assert.ok((await post("profile-mine", fan)).body.profile.photo.data);
@@ -97,6 +96,29 @@ assert.equal((await post("photo-upload", fan, { image: image(8), caption: "" }))
 await judge("block");
 assert.equal((await post("photo-upload", fan, { image: image(9), caption: "" })).status, 403);
 assert.equal((await seen(pid)).spot, "");
+
+// The automatic check (Build 1230A): a clean photo goes live by itself, and a
+// report hides it until the founder has looked. What it replaces then waits.
+const { encode } = (await import("jpeg-js")).default;
+const field = Buffer.alloc(1200 * 516 * 4, 255);
+for (let y = 0; y < 516; y++) for (let x = 0; x < 1200; x++) {
+  const k = (y * 1200 + x) * 4, line = y > 170 && x % 120 < 5, sky = y <= 170;
+  field[k] = line ? 235 : sky ? 90 + y / 3 : 50 + (x % 240 < 120 ? 12 : 0); field[k + 1] = line ? 235 : sky ? 130 + y / 3 : 120 + (x % 240 < 120 ? 14 : 0); field[k + 2] = line ? 235 : sky ? 190 : 55;
+}
+const clean = "data:image/jpeg;base64," + encode({ data: field, width: 1200, height: 516 }, 60).data.toString("base64");
+const second = device(), pid2 = (await post("profile-mine", second)).body.profile.pid;
+const list2 = async () => (await post("picture-queue", boss)).body.queue.filter(x => x.pid === pid2);
+const live = await post("photo-upload", second, { image: clean, caption: "Kickoff" });
+assert.equal(live.body.profile.photo.status, "approved", "a clean photo goes live by itself");
+assert.equal((await file(pid2)).status, 200); assert.equal((await list2()).length, 0);
+await post("photo-report", device(), { pid: pid2 });
+assert.equal((await file(pid2)).status, 404); assert.equal((await list2())[0].reported, true);
+assert.equal((await post("photo-upload", second, { image: clean, caption: "Again" })).body.profile.photo.status, "pending");
+const [again] = await list2();
+await post("moderate", boss, { pid: pid2, act: "approve", kind: "photo", version: again.version });
+assert.equal((await file(pid2)).status, 200);
+await post("photo-report", device(), { pid: pid2 });
+assert.equal((await file(pid2)).status, 200, "kept by the founder: a report no longer hides it");
 
 // The founder's own needs no approval, and one stays for the backup drill.
 const own = await post("photo-upload", boss, { image: image(5), caption: "Home opener" });

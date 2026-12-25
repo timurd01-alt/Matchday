@@ -32,6 +32,7 @@ import {
   conferenceMap, fanbasesFor, gameTopicId, gameTopicFor, saveGameTopic,
 } from "./_debates.js";
 import { checkText, checkCaption, maskSwears } from "./_names.js";
+import { photoLooksClean } from "./_review.js";
 import { alertsFor } from "./_alerts.js";
 import { SAY_A_DAY, readRoom, sayIn, reportMessage, chatQueue, judgeMessage } from "./_lounge_chat.js";
 import { PLAY_A_DAY, playIn, readPlay } from "./_lounge_play.js";
@@ -1201,8 +1202,9 @@ async function removeOwnPicture(db, body) {
 }
 
 // ---- The big spot's photo (Build 1229Z) ---------------------------------------
-// Same path as a picture. Without an image it changes only the caption; either
-// way the photo waits for approval again, because the words are part of it.
+// A new photo is stored as waiting, then the server looks at it (Build 1230A):
+// one that looks clean goes live, anything else stays on the founder's list.
+// Without an image only the caption changes, which has its own word check.
 async function uploadPhoto(db, body, req) {
   const owner = await resolveOwner(db, body);
   if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
@@ -1217,8 +1219,10 @@ async function uploadPhoto(db, body, req) {
   if (body?.image === undefined) {
     if (!await consumeLimit(db, `photo-words:${opaqueKey(owner.ownerId)}`, 86400000, 10)) return no(429, "That's a lot of new captions today. Try again tomorrow.");
     const changed = await db.query(
-      `UPDATE profile_photos SET caption=$2, status=$3, version=$4, uploaded_at=$4, reviewed_at=NULL, reported_at=NULL
-       WHERE public_id=$1 AND caption<>$2`, [profile.public_id, words.caption, status, now]);
+      `UPDATE profile_photos SET caption=$2, version=$3, uploaded_at=$3,
+         auto_ok=(auto_ok OR (status='approved' AND $4::boolean)),
+         reported_at=CASE WHEN status='approved' THEN NULL ELSE reported_at END
+       WHERE public_id=$1 AND caption<>$2`, [profile.public_id, words.caption, now, status === "pending"]);
     if (!changed.rowCount && !await photoRow(db, profile.public_id)) return no(409, "Add a photo first.");
   } else {
     const match = PICTURE_DATA_RE.exec(String(body.image || ""));
@@ -1231,9 +1235,16 @@ async function uploadPhoto(db, body, req) {
     await db.query(
       `INSERT INTO profile_photos(public_id, jpeg, caption, status, version, uploaded_at)
        VALUES($1,$2,$3,$4,$5,$5)
-       ON CONFLICT(public_id) DO UPDATE SET jpeg=$2, caption=$3, status=$4, version=$5, uploaded_at=$5, reviewed_at=NULL, reported_at=NULL`,
+       ON CONFLICT(public_id) DO UPDATE SET jpeg=$2, caption=$3, status=$4, version=$5, uploaded_at=$5, reviewed_at=NULL, auto_ok=false,
+         reported_at=CASE WHEN profile_photos.status='pending' AND profile_photos.reported_at > 0 THEN profile_photos.reported_at END`,
       [profile.public_id, jpeg, words.caption, status, now]
     );
+    // A photo put in place of a reported one is for the founder, not the check.
+    if (status === "pending" && await photoLooksClean(jpeg)) {
+      await db.query(
+        `UPDATE profile_photos SET status='approved', auto_ok=true, reviewed_at=$3
+         WHERE public_id=$1 AND version=$2 AND status='pending' AND reported_at IS NULL`, [profile.public_id, now, Date.now()]);
+    }
   }
   const saved = (await db.query("UPDATE profiles SET extras=$2, updated_at=$3 WHERE owner_id=$1 RETURNING *",
     [owner.ownerId, packExtras({ ...unpackExtras(profile.extras), spot: "photo" }), now])).rows[0];
@@ -1257,8 +1268,9 @@ async function removeOwnPhoto(db, body) {
   return { status: 200, payload: { ok: true, ...await ownProfileView(db, saved, owner.handle, stats) } };
 }
 
-// A report puts an approved photo back on the founder's list, once: after the
-// founder keeps it, more reports of the same photo change nothing.
+// A report puts a photo on the founder's list, once: after the founder keeps
+// it, more reports of the same photo change nothing. One that only the
+// automatic check has seen is also hidden until the founder looks.
 async function reportPhoto(db, body, req) {
   const owner = await resolveOwner(db, body);
   const pid = String(body?.pid || "");
@@ -1267,7 +1279,7 @@ async function reportPhoto(db, body, req) {
       || !await consumeLimit(db, `photo-report-ip:${opaqueKey(requestIp(req))}`, 86400000, 20)) {
     return { status: 429, payload: { ok: false, error: "daily limit reached" } };
   }
-  await db.query("UPDATE profile_photos SET reported_at=$2 WHERE public_id=$1 AND status='approved' AND reported_at IS NULL", [pid, Date.now()]);
+  await db.query("UPDATE profile_photos SET reported_at=$2, status=CASE WHEN auto_ok THEN 'pending' ELSE status END WHERE public_id=$1 AND status='approved' AND reported_at IS NULL", [pid, Date.now()]);
   return { status: 200, payload: { ok: true } };
 }
 
@@ -1287,10 +1299,10 @@ async function pictureQueue(db) {
   );
   // Reported photos first: others can see those.
   const photos = await db.query(
-    `SELECT ph.public_id, ph.jpeg, ph.uploaded_at, ph.version, ph.caption, (ph.status='approved') AS reported, p.display_name, p.handle
+    `SELECT ph.public_id, ph.jpeg, ph.uploaded_at, ph.version, ph.caption, (COALESCE(ph.reported_at, 0) > 0) AS reported, p.display_name, p.handle
      FROM profile_photos ph JOIN profiles p ON p.public_id = ph.public_id
      WHERE ph.status='pending' OR ph.reported_at > 0
-     ORDER BY (ph.status='approved') DESC, ph.uploaded_at ASC LIMIT 12`
+     ORDER BY (COALESCE(ph.reported_at, 0) > 0) DESC, ph.uploaded_at ASC LIMIT 12`
   );
   const item = (r, kind) => ({
     kind, pid: r.public_id, name: r.display_name || collegeHandle(r.handle), uploadedAt: Number(r.uploaded_at), version: Number(r.version),
@@ -1311,7 +1323,7 @@ async function moderate(db, body, listOnly) {
     const version = Number.isSafeInteger(body?.version) ? body.version : null;
     if (act === "approve" && photo) {
       await db.query(
-        `UPDATE profile_photos SET status='approved', reviewed_at=$2, reported_at=CASE WHEN reported_at IS NULL THEN NULL ELSE 0 END
+        `UPDATE profile_photos SET status='approved', auto_ok=false, reviewed_at=$2, reported_at=CASE WHEN reported_at IS NULL THEN NULL ELSE 0 END
          WHERE public_id=$1 AND version=$3`, [pid, Date.now(), version]);
     } else if (act === "approve") {
       await db.query("UPDATE profile_pictures SET status='approved', reviewed_at=$2 WHERE public_id=$1 AND ($3::bigint IS NULL OR version=$3)", [pid, Date.now(), version]);

@@ -33,6 +33,11 @@
 # they all import (api/_accounts.js).
 !/api
 
+# The picture filter the server runs on a new photo (api/_review.js).
+!/assets
+/assets/*
+!/assets/nsfw
+
 # Declares the `pg` dependency the functions import. Vercel installs from this.
 !/package.json
 !/package-lock.json

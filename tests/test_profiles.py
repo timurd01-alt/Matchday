@@ -715,6 +715,22 @@ class SpotPhotoTests(unittest.TestCase):
         upload = self.body("uploadPhoto")
         for rule in ("profile.picture_blocked", "checkCaption(", "cleanPhoto(", "photo-ip:", '=== "founder" ? "approved" : "pending"'):
             self.assertIn(rule, upload)
+        # Build 1230A: stored as waiting first, so a check that dies leaves it waiting.
+        self.assertLess(upload.index("INSERT INTO profile_photos"), upload.index("await photoLooksClean(jpeg)"))
+        self.assertIn("AND version=$2 AND status='pending' AND reported_at IS NULL", upload)
+
+    def test_a_report_hides_a_photo_nobody_has_looked_at(self):
+        self.assertIn("status=CASE WHEN auto_ok THEN 'pending' ELSE status END", self.body("reportPhoto"))
+        self.assertIn("status='approved', auto_ok=false", self.body("moderate"))
+
+    def test_the_server_has_the_filter_it_runs(self):
+        import json
+        config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))["functions"]["api/leaderboard.js"]
+        self.assertEqual(config["includeFiles"], "assets/nsfw/**")
+        self.assertGreater(config["maxDuration"], 40)
+        self.assertIn("!/assets/nsfw\n", (ROOT / ".vercelignore").read_text(encoding="utf-8"))
+        # It stays on this server.
+        self.assertNotRegex((ROOT / "api" / "_review.js").read_text(encoding="utf-8"), r"https?://|fetch\(")
 
     def test_approval_is_for_the_photo_that_was_looked_at(self):
         self.assertIn("WHERE public_id=$1 AND version=$3", self.body("moderate"))
@@ -729,7 +745,7 @@ class SpotPhotoTests(unittest.TestCase):
 
     def test_the_privacy_page_covers_it(self):
         legal = (ROOT / "legal.html").read_text(encoding="utf-8")
-        for words in ("1200 by 516 pixels", "report a photo with the Report link", "caption of up to 40 characters"):
+        for words in ("1200 by 516 pixels", "report a photo with the Report link", "not sent to any other company", "hidden as soon as someone reports it", "caption of up to 40 characters"):
             self.assertIn(words, legal)
 
 
