@@ -4,6 +4,27 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229H",
+  "tag": "Watch Party",
+  "title": "A cleaner Watch Party with more numbers",
+  "items": [
+   "The lead chart is a thin flowing line in the leading team's color.",
+   "The picks panel has more lines: the model and the market before the game, the predicted score, the last 10 games, points a game and fans' picks.",
+   "Fans in the room show their own profile picture, avatar or initials."
+  ]
+ },
+ {
+  "date": "Build 1229G",
+  "tag": "Lounge",
+  "title": "Five conference bars open in the Lounge",
+  "items": [
+   "The Big Ten, SEC, ACC, Big 12 and Big East each have their own bar, with a flag for every school, their own bartender and their own place outside.",
+   "The outside of each bar is its own scene: a snowy farm town, a tailgate lawn, a stone chapel by a creek, dry prairie and a city block.",
+   "Seats, Pop-a-shot, the pool table, the jukebox and the big screens work in every one of them.",
+   "The games list at the Lounge door shows both teams in their colors, with more finals and what's coming up."
+  ]
+ },
+ {
   "date": "Build 1229F",
   "tag": "Profiles",
   "title": "Show the teams you follow",

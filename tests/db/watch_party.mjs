@@ -51,6 +51,17 @@ const tests = {
     assert.equal((await read("cbbd-8")).messages.length, 0);
     assert.equal((await read("anything")).ok, false);
   },
+  async "a fan's own picture shows only once it is approved"() {
+    const deviceId = `mdx-${crypto.randomBytes(12).toString("hex")}`, room = "cbbd-7";
+    const { pid } = (await call(board, "POST", { action: "lounge-here" }, { deviceId, room, seat: "" })).body;
+    const seenAs = async () => { const f = (await call(board, "GET", { action: "lounge" })).body.regulars.find(r => r.pid === pid); return [f.avatar, f.picture]; };
+    await db.query("UPDATE profiles SET avatar='photo' WHERE public_id=$1", [pid]);
+    assert.deepEqual(await seenAs(), ["mono-lime", null]);
+    await db.query("INSERT INTO profile_pictures(public_id,jpeg,status,version,uploaded_at) VALUES($1,$2,'pending',3,1)", [pid, Buffer.from([255, 216, 1])]);
+    assert.deepEqual(await seenAs(), ["mono-lime", null], "a picture waiting for approval is not shown");
+    await db.query("UPDATE profile_pictures SET status='approved' WHERE public_id=$1", [pid]);
+    assert.deepEqual(await seenAs(), ["photo", 3]);
+  },
 };
 let bad = 0;
 for (const [name, run] of Object.entries(tests)) {
