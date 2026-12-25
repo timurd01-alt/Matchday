@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229W",
+  "tag": "New",
+  "title": "Edit profile is easier to find your way around",
+  "items": [
+   "Edit profile now has four tabs: About you, Your look, Sections and Badges.",
+   "Your look keeps your picture, border, neon color, glow, name style and backdrop together, with what you own first and what you can still earn below it.",
+   "Tap anything locked to try it on and see how close you are."
+  ]
+ },
+ {
   "date": "Build 1229V",
   "tag": "New",
   "title": "New borders, glows, name styles and backdrops to earn for your profile",

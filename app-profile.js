@@ -20,7 +20,7 @@ const PROFILE_AVATARS={
 };
 // The art avatars offered in the picker; "Your picture" has its own field.
 const PROFILE_ART_AVATARS=Object.fromEntries(Object.entries(PROFILE_AVATARS).filter(([id])=>id!=='photo'));
-const PROFILE_FRAMES={none:'No frame',lime:'Lime',gold:'Gold',ice:'Ice',ember:'Ember',neon:'Neon',pixel:'Pixel',
+const PROFILE_FRAMES={none:'No border',lime:'Lime',gold:'Gold',ice:'Ice',ember:'Ember',neon:'Neon',pixel:'Pixel',
   silver:'Silver',bronze:'Bronze',carbon:'Carbon',ruby:'Ruby',emerald:'Emerald',holo:'Holo',
   football:'Football',basketball:'Basketball',crest:'Crest',ticket:'Ticket',goalposts:'Goalposts',backboard:'Backboard',jumbotron:'Jumbotron',stadium:'Stadium',laurel:'Laurel',ring:'Championship Ring'};
 // Borders with a shape of their own (Build 1229V): the picture is cut to fit and
@@ -309,7 +309,7 @@ function forgetProfileIdentity(){
 }
 function profileSignedOut(message){
   if(PROFILE_PID)return;
-  PROFILE_EDIT=null;PROFILE_SHEET='';PROFILE_SHEET_WAS=null;PROFILE_PIC_ADJUST=null;PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';
+  PROFILE_EDIT=null;PROFILE_PEEK=null;PROFILE_PIC_ADJUST=null;PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';
   PROFILE_RECOVERY=null;PROFILE_REVIEW=null;PROFILE_VISITS=null;PROFILE_FLASH=message;renderProfile();
 }
 function setProfileId(pid){
@@ -695,7 +695,10 @@ function profileInkHTML(p){
 }
 function profileDraftView(base){
   if(!PROFILE_EDIT)return base;
-  return {...base,...PROFILE_EDIT,name:PROFILE_EDIT.name||base.handle||base.name};
+  const worn={...base,...PROFILE_EDIT,name:PROFILE_EDIT.name||base.handle||base.name},peek=PROFILE_PEEK;
+  // A locked choice being tried on shows on the card only, never in the draft.
+  if(peek){if(peek.key==='neonColor')worn.frame=peek.id==='lime'?'neon':'neon-'+peek.id;else worn[peek.key]=peek.id}
+  return worn;
 }
 // Drawn backdrops (1216ZH) are SVG scenes, not CSS: mount them behind the
 // profile and inside each picker swatch after every render.
@@ -962,17 +965,17 @@ function startProfileEdit(focus){
     taglines:profileTaglineList(p),homeCountry:p.homeCountry||'',homeRegion:p.homeRegion||'',rival:p.rival||'',topTeams:[...(p.topTeams||[])],potw:p.potw||'',bio:p.bio||'',
     fanSince:p.fanSince?String(p.fanSince):'',memories:[...(p.memories||[])],private:!!p.private};
   PROFILE_REVIEW=null;PROFILE_VISITS=null;PROFILE_PICTURE_ERR='';
-  PROFILE_EDIT_ERR=null;PROFILE_EDIT_FOCUS=focus||'#profNameInput';renderProfile(true);
+  PROFILE_EDIT_ERR=null;PROFILE_TAB='about';PROFILE_SLOT='avatar';PROFILE_PEEK=null;PROFILE_EDIT_FOCUS=focus||'#profNameInput';renderProfile(true);
   // "Pin a pick" lands on the pick list itself, not the top of the form.
   if(focus)document.querySelector(focus)?.scrollIntoView({block:'center'});
 }
-function cancelProfileEdit(){PROFILE_EDIT=null;PROFILE_SHEET='';PROFILE_SHEET_WAS=null;PROFILE_PIC_ADJUST=null;PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';renderProfile(true)}
+function cancelProfileEdit(){PROFILE_EDIT=null;PROFILE_PEEK=null;PROFILE_PIC_ADJUST=null;PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';renderProfile(true)}
 function profileEditSet(key,value,focus){
   if(!PROFILE_EDIT)return;
   // Picking Neon again keeps its colour; a colour swatch rewrites the frame.
   if(key==='neonColor'){key='frame';value=value==='lime'?'neon':'neon-'+value}
   else if(key==='frame'&&value==='neon'&&profileFrameParts(PROFILE_EDIT.frame).base==='neon')value=PROFILE_EDIT.frame;
-  PROFILE_EDIT[key]=value;PROFILE_PEEK='';
+  PROFILE_EDIT[key]=value;PROFILE_PEEK=null;
   if(PROFILE_EDIT_ERR?.field===key)PROFILE_EDIT_ERR=null;
   PROFILE_EDIT_FOCUS=focus||'';renderProfile(true);
 }
@@ -1001,41 +1004,6 @@ function profileEditSlot(key,slot,value,max){
   if(key==='memories'&&v&&!profileShowcaseLock('memories',PROFILE_ME?.stats?.level?.level))profileEditAutoShow('memories');
   if(key==='taglines')PROFILE_EDIT.tagline=PROFILE_EDIT.taglines[0]||'none';
   if(PROFILE_EDIT_ERR?.field===key)PROFILE_EDIT_ERR=null;
-  renderProfile(true);
-}
-// Sections (Build 1216Z, owner's direction A): one row per section with a
-// switch and up/down, in place of five "Showcase" dropdowns that hid a filled
-// top five until it was also picked as a showcase. Shown ones first, in order.
-function profileSectionsHTML(e){
-  const level=Number(PROFILE_ME?.stats?.level?.level)||0;
-  // The fan card's fixed parts (next game, Fan DNA, This season, trophies)
-  // always show, so only the extras have switches.
-  const on=(e.showcases||[]).filter(id=>PROFILE_SHOWCASES[id]&&!PROFILE_CORE_CASES.has(id)&&!profileShowcaseLock(id,level));
-  const off=Object.keys(PROFILE_SHOWCASES).filter(id=>!on.includes(id)&&!PROFILE_CORE_CASES.has(id)&&!profileShowcaseLock(id,level));
-  // Locked showcases show dimmed with the level that opens them, lowest first,
-  // so players see what is coming as they climb.
-  const locked=Object.keys(PROFILE_SHOWCASES).filter(id=>!PROFILE_CORE_CASES.has(id)&&profileShowcaseLock(id,level)).sort((a,b)=>PROFILE_SHOWCASE_LEVELS[a]-PROFILE_SHOWCASE_LEVELS[b]);
-  const lockedRow=id=>`<li class="profSection locked"><span class="profSwitch"><input type="checkbox" disabled aria-label="${esc(PROFILE_SHOWCASES[id])}, opens at level ${PROFILE_SHOWCASE_LEVELS[id]}"><i aria-hidden="true"></i>${esc(PROFILE_SHOWCASES[id])}</span><span class="profSectionLvl">LVL ${PROFILE_SHOWCASE_LEVELS[id]}</span></li>`;
-  const row=(id,i)=>{
-    const shown=i>=0;
-    return `<li class="profSection${shown?' on':''}"><label class="profSwitch"><input type="checkbox"${shown?' checked':''} onchange="profileEditSection('${esc(id)}',this.checked)"><i aria-hidden="true"></i>${esc(PROFILE_SHOWCASES[id])}</label>
-      ${shown?`<span class="profSectionMove"><button type="button" aria-label="Move ${esc(PROFILE_SHOWCASES[id])} up"${i===0?' disabled':''} onclick="profileEditSectionMove('${esc(id)}',-1)">↑</button><button type="button" aria-label="Move ${esc(PROFILE_SHOWCASES[id])} down"${i===on.length-1?' disabled':''} onclick="profileEditSectionMove('${esc(id)}',1)">↓</button></span>`:''}</li>`;
-  };
-  return `<div class="profField"><span>Sections on your profile</span><ul class="profSections">${on.map((id,i)=>row(id,i)).join('')}${off.map(id=>row(id,-1)).join('')}${locked.map(lockedRow).join('')}</ul></div>`;
-}
-function profileEditSection(id,show){
-  if(!PROFILE_EDIT||!PROFILE_SHOWCASES[id]||profileShowcaseLock(id,PROFILE_ME?.stats?.level?.level))return;
-  const list=(PROFILE_EDIT.showcases||[]).filter(x=>x!==id);
-  if(show)list.push(id);
-  PROFILE_EDIT.showcases=list.slice(0,PROFILE_SHOWCASE_MAX);
-  renderProfile(true);
-}
-function profileEditSectionMove(id,dir){
-  if(!PROFILE_EDIT)return;
-  const list=[...(PROFILE_EDIT.showcases||[])],i=list.indexOf(id),j=i+dir;
-  if(i<0||j<0||j>=list.length)return;
-  [list[i],list[j]]=[list[j],list[i]];
-  PROFILE_EDIT.showcases=list;
   renderProfile(true);
 }
 // Filling in a top five or pinning a pick turns its section on, so what you
@@ -1090,26 +1058,6 @@ function profileEditBadge(id){
 }
 function profileEditBadgesClear(){if(!PROFILE_EDIT)return;PROFILE_EDIT.badges=[];PROFILE_BADGE_NOTE='';PROFILE_EDIT_FOCUS='.profBadgeClear';renderProfile(true)}
 function profileEditBadgesOn(on){if(!PROFILE_EDIT)return;PROFILE_EDIT.badgesOff=!on;PROFILE_EDIT_FOCUS='#profBadgesOn';renderProfile(true)}
-function profileBadgeTiles(base,full){
-  const e=PROFILE_EDIT,st=base.stats||{},earned=new Set(st.badges||[]),chosen=e.badges||[];
-  const ids=[...Object.keys(PROFILE_BADGES).filter(id=>earned.has(id)),...Object.keys(PROFILE_BADGES).filter(id=>!earned.has(id))];
-  const tiles=ids.map(id=>{
-    const b=PROFILE_BADGES[id];
-    if(!earned.has(id))return `<div class="profBadge pick">${profileBadgeImg(id)}<b>${esc(b.name)}</b><small>${esc(profileBadgeDesc(id,st,false))}</small></div>`;
-    const on=chosen.includes(id);
-    return `<button type="button" class="profBadge pick on${on?' sel':''}" data-badge="${esc(id)}"${id==='welcome'&&profileJoinLabel(base.memberSince)?` title="Joined ${profileJoinLabel(base.memberSince)}"`:''} role="checkbox" aria-checked="${on}" onclick="profileEditBadge('${esc(id)}')"><span class="profBadgeTick" aria-hidden="true"></span>${profileBadgeImg(id)}<b>${esc(profileBadgeName(id,st))}</b><small>${esc(profileBadgeDesc(id,st,true))}</small></button>`;
-  }).join('');
-  return `<div class="profBadges${e.badgesOff?' off':''}${full?' full':' shut'}">${tiles}</div>`;
-}
-function profileBadgePicker(base){
-  const e=PROFILE_EDIT,chosen=e.badges||[];
-  return `<div class="profField profBadgePick"><span>Trophies</span>
-    <div class="profBadgeBar"><label class="profSwitch"><input id="profBadgesOn" type="checkbox"${e.badgesOff?'':' checked'} onchange="profileEditBadgesOn(this.checked)"><i aria-hidden="true"></i>Show badges on my profile</label>
-      <span class="profBadgeCount"><b>${chosen.length} / ${PROFILE_BADGE_MAX}</b> chosen</span>
-      <button type="button" class="profBadgeClear gamesTextLink" onclick="profileEditBadgesClear()">Clear all</button></div>
-    ${PROFILE_BADGE_NOTE?`<p class="profErr" role="alert">${esc(PROFILE_BADGE_NOTE)}</p>`:''}
-    ${profileBadgeTiles(base)}${profilePickerMore('badges',Object.keys(PROFILE_BADGES||{}).length||'','badges')}</div>`;
-}
 // Same shape rule as the server, for an instant answer; the server's word
 // check is the one that counts.
 function profileNameShapeError(name){
@@ -1131,7 +1079,7 @@ function profileNameInput(el){
 async function saveProfileEdit(){
   if(!PROFILE_EDIT||PROFILE_SAVING)return;
   const shape=profileNameShapeError(PROFILE_EDIT.name);
-  if(shape){PROFILE_EDIT_ERR={field:'name',error:shape};PROFILE_EDIT_FOCUS='#profNameInput';renderProfile(true);return}
+  if(shape){PROFILE_EDIT_ERR={field:'name',error:shape};PROFILE_TAB='about';PROFILE_EDIT_FOCUS='#profNameInput';renderProfile(true);return}
   PROFILE_SAVING=true;renderProfile(true);
   const d=await lbPost('profile-save',{deviceId:deviceId(),handle:guestHandle(),...PROFILE_EDIT});
   PROFILE_SAVING=false;
@@ -1141,80 +1089,110 @@ async function saveProfileEdit(){
     rememberProfileIdentity(d.profile);
     PLAYERS_AT=0;if(typeof COMM_BOARD!=='undefined'){COMM_BOARD=null;COMM_FETCHED=''}
   }else{
-    PROFILE_EDIT_ERR={field:d?.field||'',error:d?.error||'Could not save. Try again.'};
+    PROFILE_EDIT_ERR={field:d?.field||'',error:d?.error||'Could not save. Try again.'};PROFILE_TAB=profileTabFor(PROFILE_EDIT_ERR.field);PROFILE_PEEK=null;
     if(d?.field==='name')PROFILE_EDIT_FOCUS='#profNameInput';
     else if(d?.field==='bio')PROFILE_EDIT_FOCUS='#profBioInput';
   }
   renderProfile(true);
 }
-// cols/phone set the row length so every grid fills whole rows (16 avatars in
-// eights or fours, 7 frames and 7 backdrops in one row, or fours on a phone).
-// Every picker in Edit profile shows one row until it is opened (owner,
-// 2026-12-16: once backdrops and the rest stack up it gets too messy). Closed,
-// the current choice leads the row so it is always visible.
-// Each picker shows one row in the editor; "See all" opens it full size in a
-// sheet over the page, with a live preview (owner, 2026-12-16: an expanded
-// view for everything, so stacking choices never crowds the editor).
-let PROFILE_PEEK='';  // a locked choice being looked at in the sheet but not chosen
-let PROFILE_SHEET='',PROFILE_SHEET_WAS=null;  // the draft as it was when the sheet opened
-const PROFILE_SHEET_TITLES={avatar:'Choose an avatar',frame:'Choose a frame',neonColor:'Choose a neon glow',backdrop:'Choose a backdrop',aura:'Choose a glow',ink:'Choose a name style',badges:'Choose badges'};
-// A locked choice can be looked at; it is never put in the draft.
+// ---- Edit profile (Build 1229W, owner 2026-12-24: "the edit screen is great")
+// Four tabs, one group at a time. Everything a player wears is under "Your
+// look": what they have first, then what is left to earn with what it takes.
+// The fan card above the tabs is the preview.
+let PROFILE_TAB='about',PROFILE_SLOT='avatar';
+let PROFILE_PEEK=null;  // a locked choice being looked at: {key,id}. Never in the draft.
+const PROFILE_TABS={about:'About you',look:'Your look',sections:'Sections',badges:'Badges'};
+const PROFILE_SLOTS={avatar:'Picture',frame:'Border',neonColor:'Neon color',aura:'Glow',ink:'Name style',backdrop:'Backdrop'};
+const PROFILE_LOCK_KIND={frame:'frame',neonColor:'glow',backdrop:'backdrop',aura:'aura',ink:'ink'};
 const PROFILE_PICKS={frame:PROFILE_FRAMES,neonColor:PROFILE_NEON_COLORS,backdrop:PROFILE_BACKDROPS,aura:PROFILE_AURAS,ink:PROFILE_INKS};
+function profileTabOpen(tab){if(!PROFILE_TABS[tab])return;PROFILE_TAB=tab;PROFILE_PEEK=null;PROFILE_EDIT_FOCUS=`[data-tab="${tab}"]`;renderProfile(true)}
+function profileSlotOpen(key){if(!PROFILE_SLOTS[key])return;PROFILE_SLOT=key;PROFILE_PEEK=null;PROFILE_EDIT_FOCUS=`[data-slot="${key}"]`;renderProfile(true)}
 function profilePeek(key,id){
   if(!PROFILE_EDIT||!PROFILE_PICKS[key]?.[id])return;
-  if(PROFILE_SHEET!==key){PROFILE_SHEET=key;PROFILE_SHEET_WAS=JSON.stringify(PROFILE_EDIT)}
-  PROFILE_PEEK=id;PROFILE_EDIT_FOCUS=`.profSheet [data-peek="${id}"]`;renderProfile(true);
+  PROFILE_PEEK={key,id};PROFILE_EDIT_FOCUS=`[data-pick="${id}"]`;renderProfile(true);
 }
-function profileSheetOpen(key){PROFILE_PEEK='';PROFILE_SHEET=key;PROFILE_SHEET_WAS=PROFILE_EDIT&&JSON.stringify(PROFILE_EDIT);PROFILE_EDIT_FOCUS='.profSheet .profChoice.on, .profSheet .profBadge.sel, .profSheetDone';renderProfile(true)}
-// Cancel puts back what was chosen before the sheet opened; Done keeps it.
-function profileSheetCancel(){if(PROFILE_SHEET_WAS)PROFILE_EDIT=JSON.parse(PROFILE_SHEET_WAS);PROFILE_BADGE_NOTE='';profileSheetClose()}
-function profileSheetClose(){const k=PROFILE_SHEET;PROFILE_PEEK='';PROFILE_SHEET='';PROFILE_SHEET_WAS=null;PROFILE_EDIT_FOCUS=`[data-sheet="${k}"]`;renderProfile(true)}
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&PROFILE_SHEET)profileSheetCancel()});
-function profilePickerMore(key,count,label){
-  return `<button type="button" class="profPickerMore" data-sheet="${esc(key)}" onclick="profileSheetOpen(${esc(JSON.stringify(key))})">See all ${count}${label?' '+esc(label):''} →</button>`;
+function profilePeekEnd(){const id=PROFILE_PEEK?.id;PROFILE_PEEK=null;PROFILE_EDIT_FOCUS=id?`[data-pick="${id}"]`:'';renderProfile(true)}
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&PROFILE_EDIT&&PROFILE_PEEK)profilePeekEnd()});
+// A save that fails opens the tab the problem is on.
+function profileTabFor(field){
+  if(PROFILE_LOCK_KIND[field]||field==='avatar'){PROFILE_SLOT=field;return 'look'}
+  return field==='badges'?'badges':field==='showcases'?'sections':field?'about':PROFILE_TAB;
 }
 function profileRarityTag(id){const r=PROFILE_RARITY[id];return r?`<span class="profRarity ${esc(r.toLowerCase())}">${esc(r)}</span>`:''}
-// Under the preview: the backdrop's name, how rare it is and, while it is
-// locked, every condition with the player's own progress.
-function profileUnlockHTML(kind,id){
-  const key=PROFILE_LOCK_KIND[kind]+':'+id,locked=!!profileLock(key),rare=kind==='backdrop'?id:'';
-  if(!locked&&!PROFILE_RARITY[rare])return '';
-  const steps=locked?profileUnlockSteps(key):[];
-  return `<div class="profUnlock" role="status"><p><b>${esc(PROFILE_PICKS[kind][id])}</b>${profileRarityTag(rare)}<span>${locked?'Locked':'Unlocked'}</span></p>
-    ${steps.length?`<ul>${steps.map(s=>`<li class="${s.done?'done':''}"><span>${esc(s.label)}</span><b>${s.done?'✓ ':''}${s.have}${s.unit} / ${s.need}${s.unit}</b><i aria-hidden="true"><u style="width:${Math.round(s.have*100/s.need)}%"></u></i></li>`).join('')}</ul>`:''}</div>`;
+// The locked choice on the card above: its name, how rare it is and every
+// condition with the player's own progress.
+function profileUnlockHTML(){
+  if(!PROFILE_PEEK)return '';
+  const {key,id}=PROFILE_PEEK,steps=profileUnlockSteps(PROFILE_LOCK_KIND[key]+':'+id);
+  // The card can be off screen by now, so the bar shows it too.
+  const worn=profileDraftView(PROFILE_ME||{}),mini=key==='backdrop'?'':key==='ink'?`<span class="pkTry" style="${profileTeamVars(worn.team)}">${profileInkHTML(worn)}</span>`:`<span class="pkTry">${profileAvatarHTML(worn,'sm aura')}</span>`;
+  return `<div class="profUnlock" role="status"><p>${mini}<b>${esc(PROFILE_PICKS[key][id])}</b>${key==='backdrop'?profileRarityTag(id):''}<span>Trying it on</span></p>
+    <ul>${steps.map(s=>`<li class="${s.done?'done':''}"><span>${esc(s.label)}</span><b>${s.done?'✓ ':''}${s.have}${s.unit} / ${s.need}${s.unit}</b><i aria-hidden="true"><u style="width:${Math.round(s.have*100/s.need)}%"></u></i></li>`).join('')}</ul>
+    <button type="button" class="profBtn ghost" onclick="profilePeekEnd()">Take off</button></div>`;
 }
-const PROFILE_LOCK_KIND={frame:'frame',neonColor:'glow',backdrop:'backdrop',aura:'aura',ink:'ink'};
-function profileChoiceGrid(key,options,current,render,cols,phone,full){
-  let ids=Object.keys(options);
-  if(!full&&ids.includes(current))ids=[current,...ids.filter(id=>id!==current)];
-  // Collapsed: exactly one row, so nothing peeks out under it.
-  if(!full)ids=ids.slice(0,cols);
-  const grid=`<div class="profChoices${full?' full of-'+key:' shut'}" role="radiogroup" style="--cols:${cols};--cols-sm:${phone}">${ids.map(id=>{
-    const on=id===current,lockKey=PROFILE_LOCK_KIND[key]?`${PROFILE_LOCK_KIND[key]}:${id}`:'',lock=lockKey?profileLock(lockKey):'';
-    // A tap shows what these take, so the tile needs only the lock.
-    const rare=key==='backdrop'?profileRarityTag(id):'',short=rare||['aura','ink'].includes(key)||PROFILE_SHAPED.has(id);
-    if(lock)return `<button type="button" class="profChoice locked peek${PROFILE_PEEK===id?' on':''}" data-peek="${esc(id)}" aria-label="${esc(`Preview ${render.label(id)}, locked. ${profileLockTip(lockKey)}`)}" title="${esc(render.label(id)+' · '+profileLockTip(lockKey))}" onclick="profilePeek(${esc(JSON.stringify(key))},${esc(JSON.stringify(id))})">${render.html(id)}<small>${esc(render.label(id))}</small>${rare}<em class="profLock${short?' only':''}" aria-hidden="true">${short?'':esc(lock)}</em></button>`;
-    return `<button type="button" class="profChoice${on?' on':''}" role="radio" aria-checked="${on}" title="${esc(render.label(id))}" onclick="profileEditSet(${esc(JSON.stringify(key))},${esc(JSON.stringify(id))})">${render.html(id)}<small>${esc(render.label(id))}</small>${rare}</button>`;
-  }).join('')}</div>`;
-  return grid;
+const profileLockMark=text=>`<em class="pkLock"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="1" y="6" width="10" height="7.4" rx="1.6" fill="currentColor"/></svg>${esc(text)}</em>`;
+function profileGroup(title,tiles,cls){return tiles.length?`<div class="pkGroup"><h4>${title} <b>${tiles.length}</b></h4><div class="pkGrid ${cls}">${tiles.join('')}</div></div>`:''}
+function profileChoiceGroups(key,options,current,render){
+  const kind=PROFILE_LOCK_KIND[key],lockOf=id=>kind?profileLock(kind+':'+id):'',ids=Object.keys(options),own=ids.filter(id=>!lockOf(id));
+  const js=v=>esc(JSON.stringify(v)),tile=id=>{
+    const lock=lockOf(id),on=id===current,name=render.label(id),rare=key==='backdrop'?profileRarityTag(id):'',art=`<span class="pkArt">${render.html(id)}</span>${rare}<small>${esc(name)}</small>`;
+    if(lock)return `<button type="button" class="pkTile locked${PROFILE_PEEK?.id===id&&PROFILE_PEEK.key===key?' on':''}" data-pick="${esc(id)}" aria-label="${esc(`Try on ${name}, locked. ${profileLockTip(kind+':'+id)}`)}" onclick="profilePeek(${js(key)},${js(id)})">${art}${profileLockMark(lock)}</button>`;
+    return `<button type="button" class="pkTile${on?' on':''}" data-pick="${esc(id)}" aria-pressed="${on}" onclick="profileEditSet(${js(key)},${js(id)},${js(`[data-pick="${id}"]`)})">${art}${on?'<span class="pkTick" aria-hidden="true"></span>':''}</button>`;
+  };
+  return profileGroup('Yours',own.map(tile),'of-'+key)+profileGroup('To earn',ids.filter(id=>!own.includes(id)).map(tile),'of-'+key);
 }
-// A picker's label row carries its "See all" link, so every block is label,
-// one row of choices, and nothing under it.
-function profilePickerField(label,key,options,grid){
-  const n=Object.keys(options).length;
-  return `<div class="profField profPickerField"><span class="profPickerHead">${label}${profilePickerMore(key,n,'')}</span>${grid}</div>`;
+function profileLookHTML(base,preview){
+  const e=PROFILE_EDIT,fp=profileFrameParts(e.frame),has=!!(base.pictureData||base.picture);
+  const av=(over,size='sm')=>profileAvatarHTML({...preview,aura:'none',...over},size);
+  const look={
+    avatar:{o:has?{photo:1,...PROFILE_ART_AVATARS}:PROFILE_ART_AVATARS,c:e.avatar,label:id=>PROFILE_AVATARS[id]?.label||'Your picture',html:id=>av({avatar:id,frame:'none'})},
+    frame:{o:PROFILE_FRAMES,c:fp.base,label:id=>PROFILE_FRAMES[id],html:id=>av({frame:id==='neon'&&fp.base==='neon'?e.frame:id})},
+    neonColor:{o:PROFILE_NEON_COLORS,c:fp.base==='neon'?fp.color:'',label:id=>PROFILE_NEON_COLORS[id]||'Off',html:id=>`<span class="profGlowDot nc-${esc(id||'off')}"></span>`},
+    aura:{o:PROFILE_AURAS,c:e.aura,label:id=>PROFILE_AURAS[id],html:id=>av({aura:id},'sm aura')},
+    ink:{o:PROFILE_INKS,c:e.ink,label:id=>PROFILE_INKS[id],html:id=>`<span class="profInkSwatch" style="${profileTeamVars(e.team)}">${profileInkHTML({name:'Aa',ink:id})}</span>`},
+    backdrop:{o:PROFILE_BACKDROPS,c:e.backdrop,label:id=>PROFILE_BACKDROPS[id],html:id=>`<span class="profSwatch bd-${esc(id)}"${id==='team'&&e.team&&typeof teamColors==='function'&&teamColors(e.team)?` style="--tb:${esc(teamColors(e.team).bg)}"`:''}></span>`}};
+  const slot=look[PROFILE_SLOT],err=PROFILE_EDIT_ERR||{};
+  return `<div class="pkLook"><div class="pkSlots" role="group" aria-label="Parts of your look">${Object.entries(PROFILE_SLOTS).map(([k,name])=>`<button type="button" class="pkSlot${k===PROFILE_SLOT?' on':''}" data-slot="${k}" aria-pressed="${k===PROFILE_SLOT}" onclick="profileSlotOpen('${k}')"><span class="pkArt">${look[k].html(look[k].c)}</span><span><b>${name}</b><small>${esc(look[k].label(look[k].c))}</small></span></button>`).join('')}</div>
+    <div class="pkPick">${PROFILE_LOCK_KIND[err.field]===PROFILE_LOCK_KIND[PROFILE_SLOT]&&err.field===PROFILE_SLOT&&err.error?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}${PROFILE_SLOT==='avatar'?profilePictureField(base):''}${profileChoiceGroups(PROFILE_SLOT,slot.o,slot.c,slot)}</div></div>`;
 }
-function profileSheetHTML(base,grids){
-  if(!PROFILE_SHEET||!grids[PROFILE_SHEET])return '';
-  const e=PROFILE_EDIT,preview={...base,...e,name:e.name||base.handle},key=PROFILE_SHEET,peek=PROFILE_PEEK;
-  if(peek){if(key==='neonColor')preview.frame=peek==='lime'?'neon':'neon-'+peek;else preview[key]=peek}
-  const shownBd=preview.backdrop||'terminal',tc=shownBd==='team'&&e.team&&typeof teamColors==='function'?teamColors(e.team):null;
-  const look=profileFrameParts(preview.frame),shownId=key==='neonColor'?(look.base==='neon'?look.color:'lime'):key==='frame'?look.base:preview[key];
-  const unlockNote=PROFILE_LOCK_KIND[key]?'<p class="profSheetNote">Tap a locked choice to preview it and see what it takes.</p>':'';
-  return `<div class="profSheetBack" onclick="if(event.target===this)profileSheetClose()"><section class="profSheet" role="dialog" aria-modal="true" aria-labelledby="profSheetTitle">
-    <header><h3 id="profSheetTitle">${esc(PROFILE_SHEET_TITLES[key]||'Choose')}</h3><span class="profBtns"><button type="button" class="profBtn ghost" onclick="profileSheetCancel()">Cancel</button><button type="button" class="profBtn profSheetDone" onclick="profileSheetClose()">Done</button></span></header>
-    ${key==='badges'?'':`<div class="profSheetPreview${/^(backdrop|frame|aura|ink)$/.test(key)?' tall':''} prof bd-${esc(shownBd)}" style="${tc?`--tb:${esc(tc.bg)};`:''}${profileTeamVars(preview.team)}">${profileAvatarHTML(preview,'lg')}<b>${profileInkHTML(preview)}</b></div>`}
-    ${PROFILE_LOCK_KIND[key]?profileUnlockHTML(key,shownId):''}${unlockNote}<div class="profSheetBody">${grids[PROFILE_SHEET]()}</div></section></div>`;
+function profileSectionsHTML(e){
+  const level=Number(PROFILE_ME?.stats?.level?.level)||0,name=id=>esc(PROFILE_SHOWCASES[id]);
+  // The fan card's fixed parts (Fan DNA, this season, trophies) always show,
+  // so only the extras are listed. What a level opens comes last, lowest first.
+  const ids=Object.keys(PROFILE_SHOWCASES).filter(id=>!PROFILE_CORE_CASES.has(id)),locked=ids.filter(id=>profileShowcaseLock(id,level)).sort((a,b)=>PROFILE_SHOWCASE_LEVELS[a]-PROFILE_SHOWCASE_LEVELS[b]);
+  const on=(e.showcases||[]).filter(id=>ids.includes(id)&&!locked.includes(id)),off=ids.filter(id=>!on.includes(id)&&!locked.includes(id));
+  const move=(id,dir,off,word,mark)=>`<button type="button" data-move="${id}${dir}" aria-label="Move ${name(id)} ${word}"${off?' disabled':''} onclick="profileEditSectionMove('${esc(id)}',${dir})">${mark}</button>`;
+  return `<div class="pkCols"><div><h4>On your profile</h4>${on.length?`<ol class="pkList">${on.map((id,i)=>`<li data-row="${esc(id)}"><b>${i+1}</b><span>${name(id)}</span>${move(id,-1,i===0,'up','↑')}${move(id,1,i===on.length-1,'down','↓')}<button type="button" aria-label="Remove ${name(id)}" onclick="profileEditSection('${esc(id)}',false)">×</button></li>`).join('')}</ol>`:'<p class="profHint">No extra sections yet.</p>'}</div>
+    <div><h4>Add a section</h4>${off.length?`<ol class="pkList">${off.map(id=>`<li><span>${name(id)}</span><button type="button" class="add" data-add="${esc(id)}" aria-label="Add ${name(id)}" onclick="profileEditSection('${esc(id)}',true)">Add</button></li>`).join('')}</ol>`:'<p class="profHint">Everything you have is on your profile.</p>'}</div></div>
+    ${locked.length?`<div class="pkWide"><h4>To earn</h4><div class="pkNext">${locked.map(id=>`<span><b>${name(id)}</b>${profileLockMark(`Level ${PROFILE_SHOWCASE_LEVELS[id]}`)}</span>`).join('')}</div></div>`:''}`;
+}
+function profileEditSection(id,show){
+  if(!PROFILE_EDIT||!PROFILE_SHOWCASES[id]||profileShowcaseLock(id,PROFILE_ME?.stats?.level?.level))return;
+  const list=(PROFILE_EDIT.showcases||[]).filter(x=>x!==id);
+  if(show)list.push(id);
+  PROFILE_EDIT.showcases=list.slice(0,PROFILE_SHOWCASE_MAX);
+  PROFILE_EDIT_FOCUS=show?`[data-row="${id}"] button:not(:disabled)`:`[data-add="${id}"]`;renderProfile(true);
+}
+function profileEditSectionMove(id,dir){
+  if(!PROFILE_EDIT)return;
+  // The saved list also holds the card's fixed parts; a move steps over them.
+  const list=[...(PROFILE_EDIT.showcases||[])],i=list.indexOf(id);let j=i+dir;
+  while(list[j]&&(PROFILE_CORE_CASES.has(list[j])||!PROFILE_SHOWCASES[list[j]]))j+=dir;
+  if(i<0||j<0||j>=list.length)return;
+  [list[i],list[j]]=[list[j],list[i]];
+  PROFILE_EDIT.showcases=list;
+  // Stay on the same arrow until it runs out, then on the other one.
+  PROFILE_EDIT_FOCUS=`[data-move="${id}${dir}"]:not(:disabled)`;renderProfile(true);
+  if(!document.activeElement?.dataset?.move)document.querySelector(`[data-move="${id}${-dir}"]`)?.focus();
+}
+function profileBadgesHTML(base){
+  const e=PROFILE_EDIT,st=base.stats||{},earned=new Set(st.badges||[]),chosen=e.badges||[],ids=Object.keys(PROFILE_BADGES);
+  const own=id=>{const on=chosen.includes(id);return `<button type="button" class="pkTile${on?' on':''}" data-badge="${esc(id)}"${id==='welcome'&&profileJoinLabel(base.memberSince)?` title="Joined ${profileJoinLabel(base.memberSince)}"`:''} role="checkbox" aria-checked="${on}" onclick="profileEditBadge('${esc(id)}')"><span class="pkArt">${profileBadgeImg(id)}</span><small>${esc(profileBadgeName(id,st))}</small><em>${esc(profileBadgeDesc(id,st,true))}</em>${on?'<span class="pkTick" aria-hidden="true"></span>':''}</button>`};
+  const todo=id=>`<div class="pkTile locked"><span class="pkArt">${profileBadgeImg(id)}</span><small>${esc(PROFILE_BADGES[id].name)}</small>${profileLockMark(profileBadgeDesc(id,st,false))}</div>`;
+  return `<div class="pkBar"><label class="profSwitch"><input id="profBadgesOn" type="checkbox"${e.badgesOff?'':' checked'} onchange="profileEditBadgesOn(this.checked)"><i aria-hidden="true"></i>Show badges on my profile</label>
+      <span><b>${chosen.length} / ${PROFILE_BADGE_MAX}</b> chosen</span><button type="button" class="profBadgeClear gamesTextLink" onclick="profileEditBadgesClear()">Clear all</button></div>
+    ${PROFILE_BADGE_NOTE?`<p class="profErr" role="alert">${esc(PROFILE_BADGE_NOTE)}</p>`:''}
+    <div class="${e.badgesOff?'pkOff':''}">${profileGroup('Yours',ids.filter(id=>earned.has(id)).map(own),'of-badge')}${profileGroup('To earn',ids.filter(id=>!earned.has(id)).map(todo),'of-badge')}</div>`;
 }
 // Saved choices stay in the list even when today's ratings lack them, so
 // saving never quietly drops a team.
@@ -1224,69 +1202,35 @@ function profileTeamOptions(...saved){
   const follow=typeof favoriteTeams==='function'?favoriteTeams():[];
   return [...new Set([...saved.flat(),...follow,...names])].filter(Boolean);
 }
-function profileEditorHTML(base){
-  const e=PROFILE_EDIT,err=PROFILE_EDIT_ERR||{};
+function profileAboutHTML(base){
+  const e=PROFILE_EDIT,err=PROFILE_EDIT_ERR||{},shapeErr=profileNameShapeError(e.name);
   const fieldErr=f=>err.field===f&&err.error?`<p class="profErr" role="alert">${esc(err.error)}</p>`:'';
-  const shapeErr=profileNameShapeError(e.name);
-  const preview={...base,...e,name:e.name||base.handle};
-  const avR={label:id=>PROFILE_AVATARS[id].label,html:id=>profileAvatarHTML({...preview,avatar:id,frame:'none'},'sm')};
-  const avatars=profileChoiceGrid('avatar',PROFILE_ART_AVATARS,e.avatar,avR,8,4);
-  const fp=profileFrameParts(e.frame);
-  const frR={label:id=>PROFILE_FRAMES[id],html:id=>profileAvatarHTML({...preview,frame:id==='neon'&&fp.base==='neon'?e.frame:id},'sm')};
-  const frames=profileChoiceGrid('frame',PROFILE_FRAMES,fp.base,frR,7,4);
-  // Always shown, so the two columns stay level; a colour picked while another
-  // frame is on switches to the neon frame in that colour.
-  const glR={label:id=>PROFILE_NEON_COLORS[id],html:id=>`<span class="profGlowDot nc-${esc(id)}"></span>`};
-  const glows=profileChoiceGrid('neonColor',PROFILE_NEON_COLORS,fp.base==='neon'?fp.color:'',glR,7,4);
-  const bdR={label:id=>PROFILE_BACKDROPS[id],html:id=>`<span class="profSwatch bd-${esc(id)}"${id==='team'&&preview.team&&typeof teamColors==='function'&&teamColors(preview.team)?` style="--tb:${esc(teamColors(preview.team).bg)}"`:''}></span>`};
-  const backdrops=profileChoiceGrid('backdrop',PROFILE_BACKDROPS,e.backdrop,bdR,6,3);
-  const auR={label:id=>PROFILE_AURAS[id],html:id=>profileAvatarHTML({...preview,aura:id},'sm aura')};
-  const inR={label:id=>PROFILE_INKS[id],html:id=>`<span class="profInkSwatch" style="${profileTeamVars(e.team)}">${profileInkHTML({name:'Aa',ink:id})}</span>`};
-  const sheet=profileSheetHTML(base,{
-    aura:()=>profileChoiceGrid('aura',PROFILE_AURAS,e.aura,auR,4,3,true),
-    ink:()=>profileChoiceGrid('ink',PROFILE_INKS,e.ink,inR,4,3,true),
-    avatar:()=>profileChoiceGrid('avatar',PROFILE_ART_AVATARS,e.avatar,avR,6,4,true),
-    frame:()=>profileChoiceGrid('frame',PROFILE_FRAMES,fp.base,frR,6,4,true),
-    neonColor:()=>profileChoiceGrid('neonColor',PROFILE_NEON_COLORS,fp.base==='neon'?fp.color:'',glR,6,4,true),
-    backdrop:()=>profileChoiceGrid('backdrop',PROFILE_BACKDROPS,e.backdrop,bdR,4,2,true),
-    badges:()=>profileBadgeTiles(base,true)});
   const teams=profileTeamOptions(e.team,e.rival,e.topTeams||[]);
-  return `<section class="profEditor" aria-labelledby="profEditTitle"><h3 id="profEditTitle" class="profCaseHead">Edit profile</h3>
-    <div class="profEditGrid">
-      <div class="profEditCol">
-        <label class="profField"><span>Name</span><input id="profNameInput" type="text" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(e.name)}" placeholder="${esc(base.handle||'Your name')}" oninput="profileNameInput(this)" onkeydown="if(event.key==='Enter')saveProfileEdit()"></label>
-        <p id="profNameErr" class="profErr" role="alert"${shapeErr?'':' hidden'}>${esc(shapeErr)}</p>${err.field==='name'&&!shapeErr?fieldErr('name'):''}
-        <p class="profHint">Leave empty to go by ${esc(base.handle||'your assigned name')}.</p>
-        <label class="profField"><span>Description <small id="profBioCount">${(e.bio||'').length}/${PROFILE_BIO_MAX}</small></span><textarea id="profBioInput" rows="4" maxlength="${PROFILE_BIO_MAX}" spellcheck="true" placeholder="A line about you as a fan" oninput="profileBioInput(this)">${esc(e.bio||'')}</textarea></label>${fieldErr('bio')}
-        <div class="profSlots ${e.homeCountry==='US'?'two':'one'}"><label class="profField"><span>Country</span><select onchange="profileEditHome(this.value,'')"><option value="">None</option>${profileCountryOptions().map(([c,n])=>`<option value="${esc(c)}"${e.homeCountry===c?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
-        ${e.homeCountry==='US'?`<label class="profField"><span>State</span><select onchange="profileEditHome('US',this.value)"><option value="">None</option>${Object.entries(PROFILE_US_STATES).map(([c,n])=>`<option value="${esc(c)}"${e.homeRegion===c?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}</div>${fieldErr('home')}
-        <div class="profSlots two"><label class="profField"><span>Favorite team</span><select onchange="profileEditSet('team',this.value)"><option value="">None</option>${teams.map(n=>`<option value="${esc(n)}"${e.team===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
-        <label class="profField"><span>Rival</span><select onchange="profileEditSet('rival',this.value)"><option value="">None</option>${teams.filter(n=>n!==e.team).map(n=>`<option value="${esc(n)}"${e.rival===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>${fieldErr('team')}${fieldErr('rival')}
-        <label class="profField"><span>Fan of your team since</span><select onchange="profileEditSet('fanSince',this.value)"><option value="">Not shown</option>${profileFanSinceYears().map(y=>`<option value="${y}"${String(e.fanSince)===String(y)?' selected':''}>${y}</option>`).join('')}</select></label>${fieldErr('fanSince')}
-        <div class="profField"><span>Stamp on your card</span><div class="profSlots">${[0].map(i=>`<select aria-label="Stamp" onchange="profileEditSlot('taglines',${i},this.value,PROFILE_TAGLINE_MAX)"><option value="">None</option>${Object.entries(PROFILE_TAGLINES).filter(([id])=>id!=='none').map(([id,label])=>`<option value="${esc(id)}"${(e.taglines||[])[i]===id?' selected':''}>${esc(label)}</option>`).join('')}</select>`).join('')}</div></div>
-        ${profileShowcaseLock('memories',PROFILE_ME?.stats?.level?.level)?'':`<div class="profField"><span>Games I'll never forget</span><div class="profSlots">${[0,1,2].map(i=>`<select aria-label="Game to remember ${i+1}" onchange="profileEditSlot('memories',${i},this.value,PROFILE_MEMORIES_MAX)"><option value="">None</option>${profileMemoryOptions((e.memories||[])[i]).map(o=>`<option value="${esc(o.value)}"${(e.memories||[])[i]===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select>`).join('')}</div></div>${fieldErr('memories')}`}
-        <label class="profField"><span>Pinned pick</span><select id="profPin" onchange="profileEditSet('potw',this.value,'#profPin')"><option value="">None</option>${profilePinOptions(e.potw).map(o=>`<option value="${esc(o.value)}"${e.potw===o.value?' selected':''}>${esc(o.label)}</option>`).join('')}</select></label>${fieldErr('potw')}
-        <p class="profHint">Your side stays hidden from others until kickoff.</p>
-        <div class="profField"><span>My top 5</span><div class="profSlots five">${[0,1,2,3,4].map(i=>`<select aria-label="Top five, number ${i+1}" onchange="profileEditSlot('topTeams',${i},this.value,PROFILE_TOP_MAX)"><option value="">${i+1}. None</option>${teams.map(n=>`<option value="${esc(n)}"${(e.topTeams||[])[i]===n?' selected':''}>${i+1}. ${esc(n)}</option>`).join('')}</select>`).join('')}</div></div>${fieldErr('topTeams')}
-      </div>
-      <div class="profEditCol">
-        ${profilePictureField(base,e)}
-        ${profilePickerField('Avatar','avatar',PROFILE_ART_AVATARS,avatars)}
-        ${profilePickerField('Frame','frame',PROFILE_FRAMES,frames)}
-        ${profilePickerField('Neon glow','neonColor',PROFILE_NEON_COLORS,glows)}
-        ${profilePickerField('Backdrop','backdrop',PROFILE_BACKDROPS,backdrops)}
-      </div>
-    </div>
-    <div class="profExtras">
-      ${profilePickerField('Glow behind your picture','aura',PROFILE_AURAS,profileChoiceGrid('aura',PROFILE_AURAS,e.aura,auR,7,4))}
-      ${profilePickerField('Name style','ink',PROFILE_INKS,profileChoiceGrid('ink',PROFILE_INKS,e.ink,inR,7,4))}
-    </div>
-    <div class="profEditWide">
-      ${profileSectionsHTML(e)}
-    </div>
-    ${profileBadgePicker(base)}
-    ${err.error&&!['name','team','rival','topTeams','potw','bio','fanSince','memories'].includes(err.field)?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}
-    ${sheet}<label class="profSwitch profPrivacy"><input id="profPrivateOn" type="checkbox"${e.private?' checked':''} onchange="PROFILE_EDIT.private=this.checked"><i aria-hidden="true"></i><span><b>Private profile</b> Other players see only your name and picture, and you're left off Players.</span></label>${profileAccountHTML()}<div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div>
+  const opts=(list,now)=>list.map(([v,n])=>`<option value="${esc(v)}"${String(now)===String(v)?' selected':''}>${esc(n)}</option>`).join(''),teamOpts=(list,now)=>opts(list.map(n=>[n,n]),now);
+  return `<div class="pkCols"><div><h4>You</h4>
+      <label class="profField"><span>Name</span><input id="profNameInput" type="text" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(e.name)}" placeholder="${esc(base.handle||'Your name')}" oninput="profileNameInput(this)" onkeydown="if(event.key==='Enter')saveProfileEdit()"></label>
+      <p id="profNameErr" class="profErr" role="alert"${shapeErr?'':' hidden'}>${esc(shapeErr)}</p>${err.field==='name'&&!shapeErr?fieldErr('name'):''}
+      <label class="profField"><span>Description <small id="profBioCount">${(e.bio||'').length}/${PROFILE_BIO_MAX}</small></span><textarea id="profBioInput" rows="4" maxlength="${PROFILE_BIO_MAX}" spellcheck="true" placeholder="A line about you as a fan" oninput="profileBioInput(this)">${esc(e.bio||'')}</textarea></label>${fieldErr('bio')}
+      <div class="profSlots ${e.homeCountry==='US'?'two':'one'}"><label class="profField"><span>Country</span><select onchange="profileEditHome(this.value,'')"><option value="">None</option>${opts(profileCountryOptions(),e.homeCountry)}</select></label>
+      ${e.homeCountry==='US'?`<label class="profField"><span>State</span><select onchange="profileEditHome('US',this.value)"><option value="">None</option>${opts(Object.entries(PROFILE_US_STATES),e.homeRegion)}</select></label>`:''}</div>${fieldErr('home')}</div>
+    <div><h4>Your team</h4>
+      <div class="profSlots two"><label class="profField"><span>Favorite team</span><select onchange="profileEditSet('team',this.value)"><option value="">None</option>${teamOpts(teams,e.team)}</select></label>
+      <label class="profField"><span>Rival</span><select onchange="profileEditSet('rival',this.value)"><option value="">None</option>${teamOpts(teams.filter(n=>n!==e.team),e.rival)}</select></label></div>${fieldErr('team')}${fieldErr('rival')}
+      <div class="profSlots two"><label class="profField"><span>Fan since</span><select onchange="profileEditSet('fanSince',this.value)"><option value="">Not shown</option>${opts(profileFanSinceYears().map(y=>[y,y]),e.fanSince)}</select></label>
+      <label class="profField"><span>Stamp on your card</span><select onchange="profileEditSlot('taglines',0,this.value,PROFILE_TAGLINE_MAX)"><option value="">None</option>${opts(Object.entries(PROFILE_TAGLINES).filter(([id])=>id!=='none'),(e.taglines||[])[0]||'')}</select></label></div>${fieldErr('fanSince')}
+      <label class="profField"><span>Pinned pick</span><select id="profPin" onchange="profileEditSet('potw',this.value,'#profPin')"><option value="">None</option>${opts(profilePinOptions(e.potw).map(o=>[o.value,o.label]),e.potw)}</select></label>${fieldErr('potw')}
+      <p class="profHint">Your side stays hidden from others until kickoff.</p></div></div>
+    <div class="pkWide"><h4>My top 5</h4><div class="profSlots five">${[0,1,2,3,4].map(i=>`<label class="profField"><span>${i+1}</span><select aria-label="Top five, number ${i+1}" onchange="profileEditSlot('topTeams',${i},this.value,PROFILE_TOP_MAX)"><option value="">None</option>${teamOpts(teams,(e.topTeams||[])[i]||'')}</select></label>`).join('')}</div>${fieldErr('topTeams')}</div>
+    ${profileShowcaseLock('memories',PROFILE_ME?.stats?.level?.level)?'':`<div class="pkWide"><h4>Games I'll never forget</h4><div class="profSlots">${[0,1,2].map(i=>`<select aria-label="Game to remember ${i+1}" onchange="profileEditSlot('memories',${i},this.value,PROFILE_MEMORIES_MAX)"><option value="">None</option>${opts(profileMemoryOptions((e.memories||[])[i]).map(o=>[o.value,o.label]),(e.memories||[])[i]||'')}</select>`).join('')}</div>${fieldErr('memories')}</div>`}
+    <label class="profSwitch profPrivacy"><input id="profPrivateOn" type="checkbox"${e.private?' checked':''} onchange="PROFILE_EDIT.private=this.checked"><i aria-hidden="true"></i><span><b>Private profile</b> Other players see only your name and picture, and you're left off Fans.</span></label>${profileAccountHTML()}`;
+}
+function profileEditorHTML(base){
+  const e=PROFILE_EDIT,err=PROFILE_EDIT_ERR||{},preview={...base,...e,name:e.name||base.handle};
+  const body=PROFILE_TAB==='look'?profileLookHTML(base,preview):PROFILE_TAB==='sections'?profileSectionsHTML(e):PROFILE_TAB==='badges'?profileBadgesHTML(base):profileAboutHTML(base);
+  const placed=['name','team','rival','topTeams','potw','bio','home','fanSince','memories'].includes(err.field)||PROFILE_LOCK_KIND[err.field];
+  return `<section class="profEditor" aria-label="Edit profile"><div class="pkTabs" role="group" aria-label="Edit profile">${Object.entries(PROFILE_TABS).map(([k,t])=>`<button type="button" class="${k===PROFILE_TAB?'on':''}" data-tab="${k}" aria-pressed="${k===PROFILE_TAB}" onclick="profileTabOpen('${k}')">${t}</button>`).join('')}</div>
+    <div class="pkBody">${body}${err.error&&!placed?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}</div>
+    <div class="profEditFoot">${PROFILE_TAB==='look'?profileUnlockHTML():''}<div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div></div>
   </section>`;
 }
 
@@ -1308,14 +1252,12 @@ function profileBioInput(el){
   const n=document.getElementById('profBioCount');if(n)n.textContent=`${el.value.length}/${PROFILE_BIO_MAX}`;
   if(PROFILE_EDIT_ERR?.field==='bio'){PROFILE_EDIT_ERR=null;const e=el.closest('.profField')?.nextElementSibling;if(e?.classList.contains('profErr'))e.remove()}
 }
-function profilePictureField(base,e){
-  const has=!!(base.pictureData||base.picture),on=e.avatar==='photo'&&has;
+function profilePictureField(base){
+  const has=!!(base.pictureData||base.picture);
   const status=base.pictureStatus==='pending'?'Waiting for approval. Only you can see it until then.':'';
-  const preview=has?profileAvatarHTML({...base,avatar:'photo',frame:'none'},'sm'):'<span class="profPicEmpty" aria-hidden="true">+</span>';
   if(PROFILE_PIC_ADJUST)return profilePictureAdjustHTML();
-  return `<div class="profField"><span>Your picture</span>
+  return `<div class="profField">
     <div class="profPicRow">
-      <button type="button" class="profChoice${on?' on':''}" aria-pressed="${on}" ${has?`onclick="profileEditSet('avatar','photo')"`:'disabled'} title="Use your picture">${preview}<small>${has?'Use it':'None yet'}</small></button>
       <div class="profPicActions">
         <label class="profBtn ghost profPicUpload${PROFILE_PICTURE_BUSY?' busy':''}">${PROFILE_PICTURE_BUSY?'Checking…':has?'Change picture':'Upload picture'}<input type="file" accept="image/jpeg,image/png,image/webp" onchange="profilePickPicture(this)"${PROFILE_PICTURE_BUSY?' disabled':''}></label>
         ${has?`<button type="button" class="profBtn ghost" onclick="profileRemovePicture()"${PROFILE_PICTURE_BUSY?' disabled':''}>Remove</button>`:''}

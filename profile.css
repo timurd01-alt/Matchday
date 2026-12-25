@@ -137,7 +137,7 @@
 /* Badges (Build 1215F): up to twelve chosen, so sixes, fours or threes
    always fill whole rows. Measured on the column, not the window, because
    the sidebar takes a share of the width until 1100px. */
-.profMain,.profBadgePick{container-type:inline-size}
+.profMain{container-type:inline-size}
 .profBadges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @container (min-width:480px){.profBadges{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @container (min-width:760px){.profBadges{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -157,10 +157,7 @@
 @container (max-width:479.98px){.profCase.badges .profCaseHead h3 b{display:block;margin:4px 0 0}}
 .profCaseLink:hover{text-decoration:underline}
 /* Picker in Edit profile: earned badges are ticked on or off. */
-.profBadgePick{padding:0 16px 16px}
-.profBadgeBar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:10px}
-.profBadgeCount{font-size:var(--fs-sm);color:var(--faint)}
-.profBadgeCount b{font-family:var(--mono);color:var(--signal)}
+
 .profSwitch{display:inline-flex;align-items:center;gap:10px;font-size:var(--fs-sm);cursor:pointer}
 .profField .profSwitch input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0}
 .profSwitch i{position:relative;width:36px;height:20px;border-radius:10px;background:var(--line2);flex:none}
@@ -171,9 +168,7 @@
 button.profBadge{font:inherit;cursor:pointer}
 .profBadge.pick:not(.on){cursor:default}
 .profBadge.sel{border-color:var(--signal);box-shadow:inset 0 0 0 1px var(--signal)}
-.profBadgeTick{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:5px;border:1px solid var(--line2)}
-.profBadge.sel .profBadgeTick{background:var(--signal);border-color:var(--signal)}
-.profBadge.sel .profBadgeTick::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+
 .profBadges.off{opacity:.45}
 
 .profBracket,.profSoon{display:flex;align-items:center;gap:14px}
@@ -247,13 +242,7 @@ button.profBadge{font:inherit;cursor:pointer}
 .profSlots.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .profSlots.one{grid-template-columns:minmax(0,1fr)}
 .profSlots.five{grid-template-columns:repeat(5,minmax(0,1fr))}
-.profEditWide{display:grid;gap:14px}
-.profChoices{display:grid;grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));gap:8px}
-.profChoice{display:grid;justify-items:center;gap:5px;padding:8px 4px;border-radius:6px;border:1px solid transparent;background:rgba(255,255,255,.03);color:var(--text);cursor:pointer}
-.profChoice small{font-size:var(--fs-2xs);color:var(--faint);text-align:center}
-.profChoice:hover{border-color:var(--line2)}
-.profChoice.on{border-color:var(--signal);background:rgba(180,214,44,.1)}
-.profChoice.on small{color:var(--text)}
+
 .profSwatch{display:block;width:100%;max-width:64px;height:38px;border-radius:5px}
 /* A clipped box still lets the bar stick to the screen; a hidden one does not. */
 .prof:has(.profEditor){overflow:clip}
@@ -313,7 +302,7 @@ button.profBadge{font:inherit;cursor:pointer}
   .profStats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .profForm{gap:4px}
   .profSlots{grid-template-columns:minmax(0,1fr)}
-  .profChoices{grid-template-columns:repeat(var(--cols-sm,3),minmax(0,1fr))}
+
   .playersTop{grid-template-columns:minmax(0,1fr)}
   .prof{border-radius:0;margin:0 -12px}
 }
@@ -361,7 +350,7 @@ button.profBadge{font:inherit;cursor:pointer}
 .profField>span small{float:right;font-weight:var(--fw-regular);letter-spacing:0;color:var(--faint)}
 .profAvPhoto{display:block;width:100%;height:100%;object-fit:cover}
 .profPicRow{display:flex;align-items:center;gap:12px}
-.profPicRow>.profChoice{flex:none;width:92px}
+
 .profPicActions{display:flex;flex-wrap:wrap;gap:8px}
 .profPicUpload{position:relative;cursor:pointer}
 .profPicUpload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
@@ -398,13 +387,6 @@ button.profBadge{font:inherit;cursor:pointer}
 .profPicZoom span{color:var(--faint);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);text-transform:uppercase}
 .profField .profPicZoom input{width:100%;min-height:0;height:24px;padding:0;border:0;background:none;accent-color:var(--signal)}
 
-.profSections{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
-.profSection{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:4px 8px 4px 10px;border:1px solid var(--line);border-radius:6px}
-.profSection.on{border-color:rgba(180,214,44,.35)}
-.profSectionMove{display:flex;gap:4px}
-.profSectionMove button{width:32px;height:32px;border:1px solid var(--line2);border-radius:6px;background:none;color:var(--text);cursor:pointer}
-.profSectionMove button:disabled{opacity:.35;cursor:default}
-.profSectionMove button:not(:disabled):hover{border-color:var(--signal);color:var(--signal)}
 .profCalls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .profCall{display:grid;gap:4px;align-content:start;padding:12px;border:1px solid var(--line);border-radius:6px}
 .profCall>span{font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
@@ -412,14 +394,13 @@ button.profBadge{font:inherit;cursor:pointer}
 .profCall.bad>span{color:var(--loss)}
 .profCall b{font-size:var(--fs-md)}
 .profCall em{font-style:normal;font-size:var(--fs-xs);color:var(--muted)}
-@media(max-width:640px){.profSections,.profCalls{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.profCalls{grid-template-columns:minmax(0,1fr)}}
 /* Editor rhythm (owner, 2026-12-16: "the subheaders are too close"): every
    field label gets the same room above it, and My top 5, Sections and Badges
    line up with the fields above instead of sitting 16px further left. */
 .profEditCol{gap:22px}
 .profField{gap:8px}
-.profEditWide{gap:22px;padding:6px 16px 22px}
-.profEditor>.profBadgePick{padding-top:0}
+
 .profSlots.two:has(>.profField){row-gap:22px}
 
 /* Drawn backdrops (1216ZH): profile-backdrops.js mounts .bdScene as the first
@@ -441,10 +422,7 @@ button.profBadge{font:inherit;cursor:pointer}
 
 /* Pickers closed to one row (1216ZK): later rows take no height until
    "See all" opens them. The padding keeps focus rings inside the clip. */
-.profChoices.shut,.profBadges.shut{grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden;padding:3px;margin:-3px}
-.profPickerMore{justify-self:start;margin-top:2px;padding:6px 0;min-height:32px;background:none;border:0;color:var(--signal);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-.profPickerMore:hover{color:var(--text)}
-.profPickerMore:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.profBadges.shut{grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden;padding:3px;margin:-3px}
 
 /* ---- More frames and glows, rewards, and the picker sheet (Build 1216ZO) ---- */
 .pf-silver{background:linear-gradient(135deg,#ffffff,#b9c2cc 40%,#5f6a75 60%,#e3e8ee)}
@@ -460,27 +438,13 @@ button.profBadge{font:inherit;cursor:pointer}
 .nc-crimson{--glow:230,30,70;--dim:#4a0716;--hi:#e61e46;--tip:#ffc9d4}
 .nc-teal{--glow:30,200,200;--dim:#0a3d3d;--hi:#1ec8c8;--tip:#cdf7f7}
 .nc-white{--glow:240,244,255;--dim:#3a3f4a;--hi:#f0f4ff;--tip:#ffffff}
-.profChoice.locked{cursor:not-allowed;position:relative}
-.profChoice.locked>:not(.profLock){opacity:.32;filter:grayscale(.7)}
-.profLock{position:absolute;top:6px;right:6px;font:700 var(--fs-xs)/1 var(--mono);font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:var(--bg);background:var(--signal);border-radius:4px;padding:3px 5px}
-.profLock::before{content:"🔒 ";filter:grayscale(1) brightness(0)}
-.profChoices.full{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+
 .profBadges.full{max-height:none}
 /* The sheet: every choice full size, over the page, with a live preview. */
-.profSheetBack{position:fixed;inset:0;z-index:60;background:rgba(4,7,10,.72);display:flex;align-items:center;justify-content:center;padding:20px}
-.profSheet{width:min(860px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
-.profSheet>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px}
-.profSheet>header h3{margin:0;font-size:var(--fs-lg)}
-.profSheetPreview{display:flex;align-items:center;gap:16px;margin:0 20px;padding:14px 20px;border-radius:10px;min-height:0;height:112px;overflow:hidden;position:relative}
-.profSheetPreview b{font-size:var(--fs-lg)}
-.profSheetNote{margin:12px 20px 0;color:var(--faint);font-size:var(--fs-sm)}
-.profSheetBody{overflow:auto;padding:16px 20px 20px}
-@media (max-width:640px){.profSheetBack{padding:0 0 calc(64px + env(safe-area-inset-bottom));align-items:flex-end}.profSheet{max-height:100%;border-radius:14px 14px 0 0}}
+
 /* The sheet preview: the drawn backdrop sits behind the avatar and name, never
    over them (owner screenshot, 2026-12-16: the skyline covered the picture). */
-.profSheetPreview>.bdScene{position:absolute;inset:0;z-index:0;pointer-events:none}
-.profSheetPreview>:not(.bdScene){position:relative;z-index:2}
-.profSheetPreview b{text-shadow:0 1px 6px rgba(0,0,0,.8)}
+
 /* My top 5 as ranked cards (Build 1216ZU). */
 .profTopCards{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
 .profTopCard{--tc:var(--signal);position:relative;width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:12px;padding:16px 16px 16px 18px;border:0;border-radius:10px;cursor:pointer;color:inherit;text-align:left;overflow:hidden;
@@ -494,11 +458,9 @@ button.profBadge{font:inherit;cursor:pointer}
 @media (max-width:700px){.profTopCards{grid-template-columns:1fr}}
 /* Picker blocks: label and "See all" on one line, one row of choices, the same
    gap everywhere (owner, 2026-12-16: "looks all so messy"). */
-.profPickerField{gap:10px}
-.profPickerHead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}
-.profPickerHead .profPickerMore{margin:0;padding:0;min-height:24px;font-size:var(--fs-xs)}
+
 .profEditCol{gap:24px}
-.profChoices.shut{grid-template-rows:auto;grid-auto-rows:0;overflow:visible;padding:0;margin:0}
+
 /* A phone fits fewer than the row holds: cut the rest, never lay it over the next field. */
 @media(max-width:960px){.profChoices.shut{overflow:hidden}}
 /* The two editor columns end level: the description box takes up whatever
@@ -643,9 +605,6 @@ button.profBadge{font:inherit;cursor:pointer}
 .profBanner2 span{display:block;margin-top:6px;font:var(--fw-bold) var(--fs-2xs)/1.3 var(--mono);text-transform:uppercase}
 
 /* Locked showcases in Edit profile: dimmed, with the level that opens them. */
-.profSection.locked{opacity:.55}
-.profSection.locked .profSwitch{cursor:not-allowed}
-.profSectionLvl{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.06em;color:var(--bg);background:var(--signal);border-radius:3px;padding:3px 6px}
 
 @media (max-width:1100px){
   /* The plate stays on the card's right while there is room (1217M): with
@@ -995,19 +954,11 @@ button.profBadge{font:inherit;cursor:pointer}
 .profSwatch .bdThumb{display:block;width:100%;height:100%;object-fit:cover}
 .profRarity{font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .profRarity.rare{color:#6cc4ff}.profRarity.epic{color:#cf9bff}.profRarity.legendary{color:#ffc34d}
-.profChoice.locked.peek{cursor:pointer}
-.profChoice.locked.peek>.profSwatch{opacity:.6;filter:grayscale(.35)}
-.profChoice.locked.peek>small{opacity:.8;filter:none}
-.profChoice.locked.peek>.profRarity{opacity:1;filter:none}
-.profLock.only::before{content:"🔒"}
+
 /* The sheet stays clear of the site's bar, which sits above it. */
-.profSheetBack{padding-top:calc(var(--sheetTop,46px) + 14px)}
-.profSheet{max-height:100%}
-@media (min-width:701px){.profSheetBack{--sheetTop:112px}}
+
 /* Looking at a backdrop: the whole drawing, then what it takes. */
-.profSheetPreview.tall{height:180px;flex:none}
-.profSheetPreview.tall .profAv{--av:104px}
-.prof.profSheetPreview.tall[class*="bd-"]>.bdScene .bdSkyline{height:100%}
+
 .profUnlock{margin:12px 20px 0;display:grid;gap:10px}
 .profUnlock p{margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .profUnlock p>b{font-size:var(--fs-lg);color:var(--text)}
@@ -1018,8 +969,7 @@ button.profBadge{font:inherit;cursor:pointer}
 .profUnlock li.done b{color:var(--win)}
 .profUnlock li i{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
 .profUnlock li u{display:block;height:100%;background:var(--signal);border-radius:3px}
-@media (max-height:800px){.profSheetPreview.tall{height:132px}}
-@media (max-width:640px){.profSheetPreview.tall>b{display:none}.profSheetPreview.tall{height:132px}.profUnlock ul{gap:8px}}
+@media (max-width:640px){.profUnlock ul{gap:8px}}
 
 /* Teams I follow (1229F): a row of round badges, six across, three on a phone. */
 .profCase.follows .profCaseHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -1146,10 +1096,86 @@ button.fanRow:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
 .ink-stitched{color:var(--t1);-webkit-text-stroke:3px var(--t2);paint-order:stroke fill;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
 
 /* Pickers and their previews. */
-.profExtras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:0 16px 24px}
-@media (max-width:900px){.profExtras{grid-template-columns:minmax(0,1fr)}}
+
 .profInkSwatch{display:grid;place-items:center;width:100%;height:46px;font:var(--fw-bold) var(--fs-3xl)/1 var(--display)}
-.profChoice.locked.peek>:is(.profAv,.profInkSwatch,.profGlowDot){opacity:.6;filter:grayscale(.35)}
-.profChoice .profGlowA,.profChoice .profGlowB{animation:none}.profChoice .profGlowB{opacity:.4}
-.profSheetPreview.tall>b:has(.profInk){font:var(--fw-bold) var(--fs-4xl)/1.1 var(--display);text-shadow:none;display:block}
-@media (max-width:640px){.profChoices.of-frame{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ---- Edit profile in four tabs (Build 1229W, owner 2026-12-24) ----------- */
+.pkTabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--line)}
+.pkTabs button{min-height:52px;padding:4px 14px 0;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:var(--fw-bold) var(--fs-2xl)/1 var(--display);text-transform:uppercase;cursor:pointer}
+.pkTabs button:hover{color:var(--text)}
+.pkTabs .on{color:#fff;border-bottom-color:var(--signal)}
+.pkTabs button:focus-visible,.pkTile:focus-visible,.pkSlot:focus-visible,.pkList button:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
+.pkBody{padding:20px 16px}
+.pkBody h4{margin:0 0 14px;color:#fff;font:var(--fw-bold) var(--fs-2xl)/1 var(--display)}
+.pkCols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.pkCols>div{display:grid;gap:16px;align-content:start}
+.pkCols h4{margin:0}
+.pkWide{margin-top:24px}
+.pkBody .profPrivacy{padding:0;margin-top:22px}
+.pkBody textarea{min-height:96px}
+.pkLook{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px}
+.pkSlots{position:sticky;top:12px;align-self:start;display:grid;gap:8px}
+.pkSlot{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;height:70px;padding:8px 12px;overflow:hidden;text-align:left;border:1px solid transparent;border-radius:10px;background:var(--panel2);color:var(--text);cursor:pointer}
+.pkSlot:hover,.pkTile:not(div):hover{border-color:var(--line2)}
+.pkSlot.on,.pkTile.on{border-color:var(--signal);background:#1b2516}
+.pkSlot b{display:block;font:var(--fw-bold) var(--fs-md)/1.2 var(--sans)}
+.pkSlot small{color:var(--faint);font:var(--fw-medium) var(--fs-sm)/1.3 var(--sans)}
+.pkArt{display:grid;place-items:center;min-width:0;height:54px}
+.pkSlot .profSwatch{width:64px;height:42px}
+.profGlowDot.nc-off{background:none;border:2px solid var(--line2);box-shadow:none}
+.pkGroup+.pkGroup{margin-top:24px}
+.pkGroup h4{font-size:var(--fs-xl);margin-bottom:10px}
+.pkGroup h4 b{margin-left:4px;color:var(--faint)}
+.pkGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.pkGrid.of-backdrop{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pkTile{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:10px 6px;border:1px solid transparent;border-radius:10px;background:var(--panel2);color:var(--text);text-align:center}
+button.pkTile{cursor:pointer}
+.pkTile small{font:var(--fw-semibold) var(--fs-sm)/1.2 var(--sans)}
+.pkTile em{color:var(--faint);font:var(--fw-medium) var(--fs-xs)/1.3 var(--sans)}
+.pkTile.locked>.pkArt{opacity:.8}
+.pkLock svg{width:9px;height:11px;margin-right:5px;vertical-align:-1px}
+.pkNext .pkLock{color:var(--faint);font:var(--fw-medium) var(--fs-xs)/1.3 var(--sans)}
+.of-backdrop .pkTile{align-items:stretch;padding:7px 7px 10px}
+.of-backdrop .pkArt{display:block;height:84px}
+.of-backdrop .profSwatch{width:100%;max-width:none;height:100%;border-radius:7px}
+.of-backdrop .profRarity{position:absolute;top:12px;left:12px;padding:4px 6px;border-radius:5px;background:#0a0f1ae0}
+.of-badge .pkArt img{width:52px;height:52px;object-fit:contain}
+.pkTick{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--signal)}
+.pkTick::after{content:"";position:absolute;left:7px;top:3px;width:4px;height:9px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pkTile .profGlowA,.pkTile .profGlowB,.pkSlot .profGlowA,.pkSlot .profGlowB{animation:none}
+.pkTile .profGlowB,.pkSlot .profGlowB{opacity:.4}
+.pkPick .profPicRow{margin-bottom:0}
+.pkPick>.profField{margin-bottom:20px}
+.pkList{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.pkList li{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 10px 4px 14px;border-radius:10px;background:var(--panel2);font:var(--fw-semibold) var(--fs-md)/1.2 var(--sans)}
+.pkList li>b{width:16px;color:var(--signal);font:var(--fw-bold) var(--fs-xl)/1 var(--display)}
+.pkList li>span{flex:1;min-width:0}
+.pkList button{min-width:38px;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg2);color:var(--text);font:var(--fw-semibold) var(--fs-md)/1 var(--sans);cursor:pointer}
+.pkList button:disabled{opacity:.35;cursor:default}
+.pkList .add{border-color:rgba(180,214,44,.45);color:var(--signal)}
+.pkNext{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pkNext>span{display:grid;gap:7px;padding:14px;border-radius:10px;background:var(--panel2)}
+.pkNext b{color:var(--muted);font:var(--fw-semibold) var(--fs-md)/1.2 var(--sans)}
+.pkBar{display:flex;align-items:center;gap:16px;margin-bottom:20px;color:var(--faint);font-size:var(--fs-sm)}
+.pkBar .profSwitch{position:relative;margin-right:auto;color:var(--text);font-size:var(--fs-md)}
+.pkBar input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.pkBar b{color:var(--signal)}
+.pkOff{opacity:.45}
+.profEditFoot{position:sticky;bottom:-40px;z-index:5;background:var(--bg2)}
+.profEditFoot>.profEditBar{position:static}
+.profEditFoot .profUnlock{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 24px;margin:0;padding:12px 16px;border-top:1px solid var(--signal)}
+.profEditFoot .profUnlock p>span:last-child{margin:0}
+.pkTry{display:grid;place-items:center;min-width:46px;height:46px;color:var(--text);font:var(--fw-bold) var(--fs-3xl)/1 var(--display)}
+@media (max-width:1000px){.pkLook{grid-template-columns:minmax(0,1fr)}.pkSlots{position:static;align-self:auto;grid-template-columns:repeat(3,minmax(0,1fr))}.pkSlot{height:66px}}
+/* The bar sits on the screen's edge: minus the page's own bottom padding. */
+@media (max-width:920px){.profEditFoot{bottom:-12px}}
+@media (max-width:700px){.profEditFoot{bottom:-28px}}
+@media (max-width:760px){.profEditFoot .profUnlock{grid-template-columns:minmax(0,1fr) auto}.profEditFoot .profUnlock ul{grid-row:2;grid-column:1/-1;grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+.pkTabs{justify-content:space-between;gap:0;padding:0 4px}.pkTabs button{padding:4px 7px 0;font-size:var(--fs-xl)}
+.pkBody{padding:18px 14px}.pkCols{grid-template-columns:minmax(0,1fr);gap:26px}
+.pkSlots{grid-template-columns:repeat(2,minmax(0,1fr))}.pkSlot{grid-template-columns:46px minmax(0,1fr);gap:9px;padding:8px}.pkSlot .profSwatch{width:46px;height:32px}
+.pkGrid,.pkGrid.of-backdrop{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.of-backdrop .pkArt{height:62px}
+.of-backdrop .profRarity{top:9px;left:9px;padding:3px 4px;letter-spacing:0;font-size:var(--fs-2xs)}
+.pkBar{flex-wrap:wrap;gap:10px 16px}.pkNext{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

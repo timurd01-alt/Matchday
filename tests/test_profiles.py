@@ -363,8 +363,10 @@ for(const s of [[249,249],[250,149]])assert.match(right(...s)||'',/to unlock thi
         for key in self.FIVE:
             self.assertIn(f"'{key}'", ids)
             self.assertIn(f".bd-{key}{{background:", css)
-        peek = CLIENT[CLIENT.index("function profilePeek("):CLIENT.index("function profileSheetOpen(")]
-        self.assertNotIn("PROFILE_EDIT.backdrop", peek)
+        peek = CLIENT[CLIENT.index("function profilePeek("):CLIENT.index("function profilePeekEnd(")]
+        # Trying one on never puts it in the draft that Save sends.
+        self.assertNotRegex(peek, r"PROFILE_EDIT(\.|\[)\w+\]?=")
+        self.assertIn("PROFILE_PEEK={key,id}", peek)
 
 
 class PageTests(unittest.TestCase):
@@ -678,15 +680,34 @@ class PictureFilterTests(unittest.TestCase):
 
 
 class CancelTests(unittest.TestCase):
-    def test_a_picker_can_be_cancelled_and_so_can_the_editor(self):
+    def test_a_locked_choice_comes_off_and_the_editor_can_be_cancelled(self):
         js = (ROOT / "app-profile.js").read_text(encoding="utf-8")
         css = (ROOT / "profile.css").read_text(encoding="utf-8")
-        self.assertIn('onclick="profileSheetCancel()">Cancel</button>', js)
-        self.assertIn("PROFILE_EDIT=JSON.parse(PROFILE_SHEET_WAS)", js)
-        self.assertIn("ev.key==='Escape'&&PROFILE_SHEET)profileSheetCancel()", js)
+        self.assertIn('onclick="profilePeekEnd()">Take off</button>', js)
+        self.assertIn("ev.key==='Escape'&&PROFILE_EDIT&&PROFILE_PEEK)profilePeekEnd()", js)
         self.assertIn('<div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button>', js)
         # The bar stays on screen: a hidden (not clipped) ancestor would stop it.
-        self.assertIn(".profEditBar{position:sticky;bottom:0;", css)
+        self.assertIn(".profEditFoot{position:sticky;bottom:-40px;", css)
+        # Minus the page's bottom padding at each width, or Save falls off screen.
+        page = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("overflow-y:auto;padding:16px 18px 40px}", page)
+        for width, padding, bottom in ((920, "12px", 12), (700, "12px 10px 28px", 28)):
+            self.assertRegex(page, rf"@media\(max-width:{width}px\)\{{[^@]*\.content\{{padding:{padding}\}}")
+            self.assertIn(f"@media (max-width:{width}px){{.profEditFoot{{bottom:-{bottom}px}}}}", css)
+
+    def test_every_part_of_the_editor_is_on_a_tab(self):
+        js = (ROOT / "app-profile.js").read_text(encoding="utf-8")
+        editor = js[js.index("function profileLookHTML("):js.index("function profileAccountHTML(")]
+        for part in ("profNameInput", "profBioInput", "profileEditHome(", "'team'", "'rival'", "'fanSince'", "'taglines'", "'memories'",
+                     "profPin", "'topTeams'", "profPrivateOn", "profileAccountHTML()", "profilePictureField(base)", "profileEditSection(",
+                     "profileEditBadge(", "profBadgesOn"):
+            self.assertIn(part, editor)
+        slots = re.search(r"const PROFILE_SLOTS=\{([^}]*)\}", js).group(1)
+        for key in ("avatar", "frame", "neonColor", "aura", "ink", "backdrop"):
+            self.assertIn(f"{key}:", slots)
+
+    def test_the_editor_clips_without_scrolling(self):
+        css = (ROOT / "profile.css").read_text(encoding="utf-8")
         self.assertIn(".prof:has(.profEditor){overflow:clip}", css)
 
 
