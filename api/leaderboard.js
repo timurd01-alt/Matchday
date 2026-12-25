@@ -9,6 +9,7 @@
 // their account's stable owner key -- see `_accounts.js` for why the two share
 // a column and how anonymous history gets claimed.
 
+import { countable, countVisit, visitReport } from "./_visits.js";
 import {
   PUBLIC_DATA_ORIGIN, LEGACY_HANDLE_POOL, collegeHandle, poolHandle, DEVICE_RE, SESSION_TTL_MS,
   PROVIDERS, providerConfigured, newClient, ensureSchema, setHeaders, requestIp,
@@ -531,6 +532,12 @@ async function isFounder(db, owner) {
   if (!owner) return false;
   const profile = await ensureProfile(db, owner.ownerId, owner.handle);
   return !!profile && roleFor(profile.public_id) === "founder";
+}
+
+// The visitor totals, for the founder only.
+async function founderVisits(db, body) {
+  if (!await isFounder(db, await resolveOwner(db, body))) return { status: 403, payload: { ok: false, error: "not allowed" } };
+  return { status: 200, payload: { ok: true, ...await visitReport(db) } };
 }
 
 async function loadTopic(db, topicId) {
@@ -1517,7 +1524,7 @@ async function players(db) {
 }
 
 // POST actions that only read the caller's own data (see the rate limits).
-export const OWN_READS = new Set(["profile-mine", "session", "bracket-mine", "debate-topic", "debate-queue", "debate-mine", "lounge-mine", "alerts-mine"]);
+export const OWN_READS = new Set(["profile-mine", "session", "bracket-mine", "debate-topic", "debate-queue", "debate-mine", "lounge-mine", "alerts-mine", "visits"]);
 
 export default async function handler(req, res) {
   setHeaders(req, res);
@@ -1543,11 +1550,17 @@ export default async function handler(req, res) {
       open: process.env.SIGNIN_OPEN === "1",
     });
   }
+  const visit = String(req.query.action || "") === "visit" && req.method === "POST";
+  if (visit && !countable(req)) return res.status(200).json({ ok: true });
   const db = newClient();
   try {
     await db.connect();
     await ensureSchema(db);
     await recordAwake(db);
+    if (visit) {
+      await countVisit(db, req);
+      return res.status(200).json({ ok: true });
+    }
     // Pictures have their own allowance: a Players page loads many at once.
     if (String(req.query.action || "") === "picture" && req.method === "GET") return await servePicture(db, req, res);
     // So does Lounge chat: a page in a room asks every few seconds. The edge
@@ -1709,6 +1722,7 @@ export default async function handler(req, res) {
       : action === "recovery-redeem" && req.method === "POST" ? await redeemRecoveryCode(db, body, req)
       : action === "picture-upload" && req.method === "POST" ? await uploadPicture(db, body, req)
       : action === "picture-remove" && req.method === "POST" ? await removeOwnPicture(db, body)
+      : action === "visits" && req.method === "POST" ? await founderVisits(db, body)
       : action === "picture-queue" && req.method === "POST" ? await moderate(db, body, true)
       : action === "moderate" && req.method === "POST" ? await moderate(db, body, false)
       : { status: 404, payload: { ok: false, error: "unknown action" } };

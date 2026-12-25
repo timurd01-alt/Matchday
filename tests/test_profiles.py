@@ -78,7 +78,7 @@ class OwnReadLimitTests(unittest.TestCase):
 
     def test_own_reads_use_the_read_allowance(self):
         api = (ROOT / "api" / "leaderboard.js").read_text(encoding="utf-8")
-        self.assertIn('export const OWN_READS = new Set(["profile-mine", "session", "bracket-mine", "debate-topic", "debate-queue", "debate-mine", "lounge-mine", "alerts-mine"]);', api)
+        self.assertIn('export const OWN_READS = new Set(["profile-mine", "session", "bracket-mine", "debate-topic", "debate-queue", "debate-mine", "lounge-mine", "alerts-mine", "visits"]);', api)
         self.assertIn('const reads = req.method === "GET" || OWN_READS.has(String(req.query.action || ""));', api)
         self.assertIn('${reads ? "read" : chatting ? "chat" : present ? "here" : playing ? "play" : "write"}', api)
         self.assertIn("const readOnly = OWN_READS.has(action);", api)

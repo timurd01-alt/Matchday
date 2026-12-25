@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229R",
+  "tag": "Privacy",
+  "title": "A private visitor count",
+  "items": [
+   "The site now counts how many browsers visit each day, and whether they have been here before. It saves daily totals only: no ID, no pages, nothing about who you are.",
+   "Browsers that ask not to be tracked are not counted. The privacy page explains it in full."
+  ]
+ },
+ {
   "date": "Build 1229Q",
   "tag": "Pick 'Em",
   "title": "Fans are ranked by Pick rating",

@@ -270,6 +270,12 @@ export async function ensureSchema(db) {
         awake_ms BIGINT NOT NULL DEFAULT 0,
         last_at BIGINT NOT NULL
       )`);
+      // Visits a day, as totals only (_visits.js).
+      await db.query(`CREATE TABLE IF NOT EXISTS site_visits(
+        day CHAR(10) PRIMARY KEY,
+        first_time INTEGER NOT NULL DEFAULT 0,
+        came_back INTEGER NOT NULL DEFAULT 0
+      )`);
       await db.query(`CREATE TABLE IF NOT EXISTS cfp_brackets(
         device_id VARCHAR(64) NOT NULL,
         season INT NOT NULL,

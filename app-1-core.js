@@ -5,6 +5,8 @@ window.MATCHDAY_REACTIONS_ENABLED=false;
 window.MATCHDAY_LOUNGE_ENABLED=true;
 const viewOpen=v=>(v!=='reactions'||window.MATCHDAY_REACTIONS_ENABLED)&&(v!=='lounge'||window.MATCHDAY_LOUNGE_ENABLED)&&(v!=='watch'||window.MATCHDAY_LOUNGE_ENABLED);
 
+// Read before anything below saves a setting: was this browser here before?
+const BEEN_HERE=(()=>{try{return !!(localStorage.getItem('matchday.lastVisit')||localStorage.getItem('matchday.handle'))}catch(e){return false}})();
 const $=s=>document.querySelector(s);let DATA={matches:[],news:[],standings:[]},BYID={},VIEW='matches',LAST_OK=false,LAST_ERROR='',LOAD_TIMER=null,NEWS_FILTER='all';
 const CAROUSELS={};
 function prefersReducedMotion(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
@@ -3262,6 +3264,22 @@ async function lbPost(action,body){
   try{const r=await fetch(LEADERBOARD_URL+'?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({token:authToken()||undefined,...body})});return await r.json();}catch(e){return null;}
 }
+// The visitor count (Build 1229R): once a day this browser says it came by, and
+// whether it has been here before. Nothing else is sent: no ID, page or team.
+// A browser that asks not to be tracked is left out, and so are the founder's.
+async function countVisit(){
+  if(!LEADERBOARD_URL||!/^(www\.)?matchdayterminal\.com$/.test(location.hostname)||navigator.webdriver)return;
+  if(navigator.globalPrivacyControl||navigator.doNotTrack==='1'||document.visibilityState!=='visible')return;
+  try{
+    const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());
+    if(localStorage.getItem('matchday.lastVisit')===today||localStorage.getItem('matchday.notCounted'))return;
+    // Marked first, so a second tab or a failed request never counts twice.
+    localStorage.setItem('matchday.lastVisit',today);
+    await fetch(LEADERBOARD_URL+'?action=visit',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({back:BEEN_HERE})});
+  }catch(e){}
+}
+setTimeout(countVisit,5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(countVisit,5000)});
 // Sign-in is bound to this browser: it keeps a random verifier and sends only
 // its hash. The server will not hand out a session for the returning code
 // without the verifier, so a sign-in link finished by someone else (with

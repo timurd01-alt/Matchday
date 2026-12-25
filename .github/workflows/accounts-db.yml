@@ -39,6 +39,8 @@ jobs:
         run: DATABASE_URL="$LIVE" node tests/db/follow_teams.mjs
       - name: Fan board
         run: DATABASE_URL="$LIVE" node tests/db/fans_board.mjs
+      - name: Visitor count
+        run: DATABASE_URL="$LIVE" node tests/db/visits.mjs
       - name: Lounge play
         run: DATABASE_URL="$LIVE" node tests/db/lounge_play.mjs
       - name: Watch Party
