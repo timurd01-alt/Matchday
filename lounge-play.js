@@ -146,7 +146,11 @@ function prompts(){
   if(had)(box.querySelector('button')||H.mount.querySelector('canvas'))?.focus({preventScroll:true})}
 
 // ---- high fives ---------------------------------------------------------------
-async function five(pid){quietAt=now();const d=await send({do:'five',to:pid});if(!d?.ok)return oops(d);H.refresh();if(!d.item?.back){H.act?.(me(),'High five');H.tell(`Your hand is up for ${d.item?.to.name||'them'}.`)}}
+// Their request goes away on the tap, not when the server answers. It comes back
+// if the return was not saved.
+async function five(pid){
+  quietAt=now();const up=handUp(pid,me());if(up){asked.add(up.id);prompts()}
+  const d=await send({do:'five',to:pid});if(!d?.ok){if(up){asked.delete(up.id);prompts()}return oops(d)}H.refresh();if(!d.item?.back){H.act?.(me(),'High five');H.tell(`Your hand is up for ${d.item?.to.name||'them'}.`)}}
 
 // ---- sound: made here, no files ------------------------------------------------
 let AC=null,LOUD=true;try{LOUD=localStorage.getItem('matchday.loungeSound')!=='off'}catch{}

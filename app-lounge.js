@@ -1285,7 +1285,7 @@ function still(g){
  onRight(g,COUNTER.x,150,g=>{g.save();if(inside().wall!=="paint")rr(g,-3,-7,212,40,4,"#0c1118e6");const sign=(ROOM.name||"MATCHDAY")+" LOUNGE";g.shadowColor=ROOM.glow;g.shadowBlur=16;fit(g,sign,103,24,204,31,ROOM.core,"center");fit(g,sign,103,24,204,31,ROOM.glow,"center");g.restore()});
  // leaders board
  decor(g);restroom(g);
- onLeft(g,4.15,150,g=>{g.scale(.8,.8);rr(g,0,0,112,92,3,"#5d3c25");rr(g,4,4,104,84,2,"#0c1118");txt(g,"PICK 'EM LEADERS",56,19,D(14),"#b4d62c","center");if(!LEADERS.length)txt(g,"Season starts here",56,54,S(10),"#94a0b0","center");LEADERS.slice(0,4).forEach((r,i)=>{let n=r.name;g.font=S(10);while(n.length>3&&g.measureText(n).width>66)n=n.slice(0,-1);txt(g,n,10,36+i*15,S(10),"#e7edf4");txt(g,String(r.points),102,36+i*15,M(10),"#2bb366","right")})});
+ onLeft(g,4.15,150,g=>{g.scale(.8,.8);rr(g,0,0,112,92,3,"#5d3c25");rr(g,4,4,104,84,2,"#0c1118");txt(g,"PICK 'EM LEADERS",56,19,D(14),"#b4d62c","center");if(!LEADERS.length)txt(g,"Season starts here",56,54,S(10),"#94a0b0","center");LEADERS.slice(0,4).forEach((r,i)=>{const rec=profileRecord(r);g.font=M(10);const room=88-g.measureText(rec).width;let n=r.name;g.font=S(10);while(n.length>3&&g.measureText(n).width>room)n=n.slice(0,-1);txt(g,n,10,36+i*15,S(10),"#e7edf4");txt(g,rec,102,36+i*15,M(10),"#2bb366","right")})});
  // flags: they fill the wall between the hoop and the leaders board
  {const T=wallTeams(),cols=T.length>12?4:T.length>8?3:2,rows=Math.ceil(T.length/cols)||1,gap=3,fw=(146-gap*(cols-1))/cols,fh=Math.min(28,(80-gap*(rows-1))/rows);
   onLeft(g,9.2,157,g=>T.forEach((t,i)=>{const c=flagCols(t),r=i/cols|0,left=T.length-r*cols,x=(i%cols)*(fw+gap)+(left<cols?(cols-left)*(fw+gap)/2:0),y=r*(fh+gap);
@@ -2506,8 +2506,8 @@ function gameCard(){
   box.append(head,row(x.away,x.as),row(x.home,x.hs),...party,...(x.pick?[el('p','lgText',line)]:[]),screenMatch()?btn('lgBtn wide',pickable(screenMatch())?'Make your pick':'See the matchup',openScreen):btn('lgBtn wide',over?'See results':x.state==='LIVE'?'See live scores':'See the games',()=>setView(over?'results':x.state==='LIVE'?'pending':'matches')));return box}
 function leadersCard(){
   const box=el('section','lgBlock');box.append(label("Pick 'Em leaders"));
-  if(!LEADERS.length)box.append(el('p','lgText',"No graded picks yet this season."));
-  else{const o=el('ol','lgLeaders');LEADERS.slice(0,8).forEach(r=>{const li=el('li');li.append(r.pid?btn('lgName',r.name,()=>openProfile(r.pid)):el('b','lgName',r.name),el('span','',String(r.points)));o.append(li)});box.append(o)}
+  if(!LEADERS.length)box.append(el('p','lgText',"No one is ranked yet this season."));
+  else{const o=el('ol','lgLeaders');LEADERS.slice(0,8).forEach(r=>{const li=el('li');li.append(r.pid?btn('lgName',r.name,()=>openProfile(r.pid)):el('b','lgName',r.name),el('span','',profileRecord(r)));o.append(li)});box.append(o)}
   box.append(btn('lgBtn wide',"Play Pick 'Em",()=>setView('community')));return box}
 function crowdCard(z){
   const here=(z?regulars.filter(p=>zoneOf(p)===z):regulars),box=el('section','lgBlock');box.append(label(z?'Sitting here':'In the room'));
@@ -2699,7 +2699,8 @@ async function load(){
   if(!LEADERBOARD_URL||Date.now()-loadedAt<60000){drawSide();return}loadedAt=Date.now();
   const again=()=>{dirty=true;drawSide();kick()};
   loadRegs();
-  fetchLeaderboard('all').then(b=>{LEADERS=(b||[]).filter(r=>Number(r.points)>0).sort((x,y)=>y.points-x.points).slice(0,8).map(r=>({name:r.name||r.handle,pid:r.pid,points:r.points}));again()});
+  // The server ranks the fans; this keeps its order.
+  fetchLeaderboard('all').then(b=>{LEADERS=(b||[]).filter(r=>r.qualified).slice(0,8).map(r=>({name:r.name||r.handle,pid:r.pid,hits:r.hits,graded:r.graded}));again()});
   loadPlayers().then(()=>{const n=new Map();(PLAYERS||[]).forEach(p=>{if(p.team)n.set(p.team,(n.get(p.team)||0)+1)});PENNANTS=[...n].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,4).map(x=>x[0]);again()});
   const d=await lbPost('lounge-mine',who());
   if(d?.ok){HIDDEN=!!d.hidden;PRIVATE=!!d.private;LEVEL=d.level||null;me.team=d.team;const l=cleanLook(d.look);if(l){SAVED=l;wear(l);store.set('look',JSON.stringify(l))}if(MODE==='locker')drawLocker();again()}}

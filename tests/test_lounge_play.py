@@ -411,13 +411,24 @@ class PageTests(Live):
         b.wait_for_selector(".lgpAsk", timeout=15000)
         self.assertIn("wants a high five", b.inner_text(".lgpAsk"))
         b.wait_for_selector(".lgpAsk canvas", timeout=40000)  # their face, once they are drawn
+        # The server's answers wait here, so what the tap does alone can be seen.
+        b.evaluate("""()=>{const f=window.fetch;window.HELD=[];window.fetch=(u,i)=>String(u?.url||u).includes('lounge-play')&&window.HELD
+          ?new Promise((ok,no)=>HELD.push(lost=>lost?no(new TypeError('offline')):f(u,i).then(ok,no))):f(u,i)}""")
         b.click(".lgpAsk .main")
+        self.assertNotIn("wants", b.inner_text(".lgpAsks"), "gone on the tap, before the server answers")
+        self.assertEqual(self.sql("SELECT state FROM lounge_play WHERE kind='five'"), [{"state": "open"}])
+        b.evaluate("HELD.shift()(true)")
+        b.wait_for_selector(".lgpAsk:has-text('wants a high five')", timeout=5000)  # not saved, so it is back
+        b.click(".lgpAsk:has-text('wants a high five') .main")
+        self.assertNotIn("wants", b.inner_text(".lgpAsks"))
+        b.evaluate("()=>{const go=HELD.shift();HELD=null;go()}")
         for _ in range(50):
             b.wait_for_timeout(100)
             if self.sql("SELECT state FROM lounge_play WHERE kind='five'") == [{"state": "back"}]:
                 break
         else:
             self.fail("the return was never saved")
+        b.wait_for_function("()=>!LoungePlay.waiting(%s)" % json.dumps(self.pids[0]), timeout=15000)
         self.assertNotIn("wants", b.inner_text(".lgpAsks"))
 
     def test_2_windows_fit_and_close(self):
@@ -465,7 +476,36 @@ class PageTests(Live):
         self.assertEqual(a.get_attribute(".lgpTV", "aria-label"), "You got 4 of 5")
         a.evaluate("LoungePlay.close()")
 
-    def test_5_nothing_broke(self):
+    def test_5_the_leaders_board_keeps_the_servers_order(self):
+        page = self.browser.new_context(viewport={"width": 1700, "height": 950}, reduced_motion="reduce").new_page()
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        # The panel lists the leaders for a fan sitting at the bar: a way to sit down.
+        lounge = (ROOT / "app-lounge.js").read_text(encoding="utf-8")
+        page.route("**/app-lounge.js*", lambda route: route.fulfill(content_type="text/javascript", body=lounge.replace(
+            "window.MatchdayLounge={", "window.MatchdayLounge={room:h=>enter(h,true),sit:()=>sitAt(me,SEATS.find(s=>s.z==='bar'&&!s.by)),", 1)))
+        page.goto(self.url + "/")
+        page.wait_for_function("typeof setView==='function'&&typeof profileRecord==='function'", timeout=30000)
+        # Not in order of wins or of hit rate: the page must not rank anyone itself.
+        page.evaluate("""()=>{const f=window.fetch,row=(name,hits,graded,qualified)=>({pid:null,handle:'H',name,hits,graded,qualified});
+          const board=[row('Ann',13,15,true),row('A very long fan name',147,200,true),row('Cy',30,40,true),row('Dee',1,1,false)];
+          window.fetch=(u,i)=>String(u?.url||u).includes('action=leaderboard')?Promise.resolve(new Response(JSON.stringify({ok:true,board}))):f(u,i);
+          window.DRAWN=[];const t=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(s,...a){DRAWN.push(String(s));return t.call(this,s,...a)};
+          setView('lounge')}""")
+        page.click("[data-lg=joinGo]", timeout=30000)
+        page.click("[data-desk=room]")
+        page.evaluate("MatchdayLounge.room('SUN BELT')")  # a room with the board on its wall
+        page.evaluate("MatchdayLounge.sit()")
+        page.wait_for_selector(".lgLeaders li", state="attached", timeout=15000)
+        self.assertEqual(page.eval_on_selector_all(".lgLeaders li", "l=>l.map(x=>[...x.children].map(c=>c.textContent))"),
+                         [["Ann", "13\u20132"], ["A very long fan name", "147\u201353"], ["Cy", "30\u201310"]])
+        page.wait_for_function("DRAWN.includes('30\u201310')", timeout=15000)
+        drawn = page.evaluate("DRAWN")
+        last = len(drawn) - drawn[::-1].index("PICK 'EM LEADERS")
+        self.assertEqual([drawn[last], *drawn[last + 1:last + 6:2]], ["Ann", "13\u20132", "147\u201353", "30\u201310"])
+        self.assertNotIn("Dee", drawn)
+        page.context.close()
+
+    def test_6_nothing_broke(self):
         self.assertEqual(self.errors, [])
 
 

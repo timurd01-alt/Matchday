@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229P",
+  "tag": "Lounge",
+  "title": "The Lounge's leaders board shows the leaders",
+  "items": [
+   "The Pick 'Em leaders board on the wall of the conference rooms, and the list beside the room when you sit at the bar, now show the top fans with their records. The board had stayed empty all season.",
+   "When you tap High five back, the request goes away at once instead of waiting for the server."
+  ]
+ },
+ {
   "date": "Build 1229N",
   "tag": "Fix",
   "title": "No team shows a 0% chance",
