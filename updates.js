@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229X",
+  "tag": "New",
+  "title": "A new look for fan profiles, and twelve level badges",
+  "items": [
+   "Your backdrop now runs across the top of your profile and sets the colors for the whole page.",
+   "Your pinned pick is drawn as a court or a field in both teams' colors, with the final score. Your hardest right calls get smaller ones below it.",
+   "There are twelve classes to climb, from Walk-on to Immortal, all on round levels. Each badge is richer than the last.",
+   "Rivalry, Games I'll never forget, Scouting report, Career and Ring of Honor unlock at lower, round levels.",
+   "Visitors no longer see sections with nothing in them."
+  ]
+ },
+ {
   "date": "Build 1229W",
   "tag": "New",
   "title": "Edit profile is easier to find your way around",

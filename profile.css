@@ -18,27 +18,10 @@
 .prof.bd-dusk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:140px;background:#14061f;pointer-events:none;
   clip-path:polygon(0 100%,0 62%,4% 62%,4% 40%,8% 40%,8% 55%,11% 55%,11% 30%,13% 26%,15% 30%,15% 58%,19% 58%,19% 44%,23% 44%,23% 66%,27% 66%,27% 36%,31% 36%,31% 52%,34% 52%,34% 20%,36% 14%,38% 20%,38% 60%,42% 60%,42% 46%,47% 46%,47% 64%,51% 64%,51% 32%,55% 32%,55% 56%,58% 56%,58% 40%,62% 40%,62% 24%,64% 18%,66% 24%,66% 62%,70% 62%,70% 48%,74% 48%,74% 34%,78% 34%,78% 58%,82% 58%,82% 42%,86% 42%,86% 64%,90% 64%,90% 28%,93% 28%,93% 54%,97% 54%,97% 46%,100% 46%,100% 100%)}
 .profShell{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:clamp(14px,1.8vw,24px);background:rgba(7,10,15,.78);border-radius:8px;display:grid;gap:18px}
-
-.profHead{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(250px,330px);gap:clamp(14px,2vw,26px);align-items:start}
-.profWho{min-width:0;padding-top:6px}
 /* Site role (Founder): filled lime, so it never reads as the outlined Beta tag. */
 .roleTag{display:inline-block;justify-self:start;width:max-content;padding:3px 8px;border-radius:4px;background:var(--signal);color:#0b0f05;font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase}
-.profWho>.roleTag{margin-bottom:8px}
 .roleTag.sm{margin-right:6px;padding:1px 5px;vertical-align:1px}
 .profName{margin:0;font-family:var(--display);font-size:var(--fs-5xl);font-weight:var(--fw-bold);line-height:1.05;letter-spacing:.01em;overflow-wrap:anywhere}
-.profTagline{margin:8px 0 0;font-family:var(--mono);font-size:var(--fs-sm);text-transform:uppercase;letter-spacing:.1em;color:var(--signal)}
-.profMeta{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--fs-sm);color:var(--faint)}
-
-.profLevelBox{display:grid;gap:10px}
-.profLevelLine{display:flex;align-items:center;gap:12px;font-family:var(--display);font-size:var(--fs-4xl);font-weight:var(--fw-bold)}
-.profXp{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:8px}
-.profXpTop{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--faint)}
-.profXpTop b{color:var(--text)}
-.profXp i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
-.profXp em{display:block;height:100%;background:var(--signal)}
-.profXpBadge{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--faint)}
-.profXpBadge img{width:26px;height:26px;object-fit:contain;flex:none}
-.profXpBadge b{color:var(--text)}
 
 .profBtn{justify-self:start;min-height:40px;padding:8px 16px;border-radius:6px;border:1px solid var(--signal);background:rgba(180,214,44,.14);color:var(--text);font:var(--fw-bold) var(--fs-sm)/1 var(--mono);cursor:pointer}
 .profBtn:hover,.profBtn:focus-visible{background:rgba(180,214,44,.26)}
@@ -108,15 +91,7 @@
 @media (prefers-reduced-motion:reduce){.pf-neon::before{animation:none}}
 
 /* ---- Showcases and sidebar --------------------------------------------------- */
-.profCols{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,330px);gap:18px;align-items:start}
-.profMain{align-content:start}
-.profMain{display:grid;gap:14px;min-width:0}
-.profCase{background:rgba(12,17,24,.88);border:1px solid rgba(255,255,255,.06);border-radius:6px;overflow:hidden}
 .profCaseHead{margin:0;padding:10px 14px;font:var(--fw-bold) var(--fs-xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--signal);background:linear-gradient(90deg,rgba(180,214,44,.18),rgba(180,214,44,.02) 70%)}
-.profCaseBody{padding:14px}
-.profSide .profCase.soon{margin:0 -4px}
-.profSide .profSoon{flex-direction:column;align-items:flex-start;gap:8px}
-.profCase.soon .profCaseHead{color:var(--faint);background:linear-gradient(90deg,rgba(255,255,255,.08),transparent 70%)}
 .profEmpty{margin:0 0 10px;color:var(--faint);font-size:var(--fs-sm)}
 
 .profStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -127,35 +102,9 @@
 .profStat em.plain{color:var(--faint);font-weight:var(--fw-regular)}
 .profStat.big{background:rgba(180,214,44,.07)}
 
-.profForm{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
-.profForm i{display:grid;place-items:center;aspect-ratio:1;max-height:46px;border-radius:5px;font:var(--fw-bold) var(--fs-sm)/1 var(--mono);font-style:normal}
-.profForm i.w{background:rgba(43,179,102,.2);color:var(--win)}
-.profForm i.l{background:rgba(255,93,108,.16);color:var(--loss)}
-.profFormMeta{display:flex;justify-content:space-between;margin-top:10px;font-size:var(--fs-sm);color:var(--faint)}
-.profFormMeta b{color:var(--text);font-family:var(--mono)}
-
 /* Badges (Build 1215F): up to twelve chosen, so sixes, fours or threes
    always fill whole rows. Measured on the column, not the window, because
    the sidebar takes a share of the width until 1100px. */
-.profMain{container-type:inline-size}
-.profBadges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-@container (min-width:480px){.profBadges{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@container (min-width:760px){.profBadges{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.profBadge{position:relative;display:grid;justify-items:center;align-content:start;gap:3px;padding:12px 6px 10px;border-radius:6px;border:1px solid transparent;background:rgba(255,255,255,.03);text-align:center;color:var(--muted)}
-.profBadge img{width:56px;height:56px;object-fit:contain;margin-bottom:4px;filter:grayscale(1) brightness(.5);opacity:.55}
-.profBadge b{font-size:var(--fs-sm);color:var(--faint);line-height:1.2}
-.profBadge small{font-size:var(--fs-2xs);color:var(--muted);line-height:1.3}
-.profBadge.on{background:rgba(180,214,44,.06);border-color:rgba(180,214,44,.16)}
-.profBadge.on img{filter:none;opacity:1}
-.profBadge.on b{color:var(--text)}
-.profBadge.on small{color:var(--faint)}
-.profCase.badges .profCaseHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.profCase.badges .profCaseHead h3{margin:0;font:inherit;color:inherit;letter-spacing:inherit}
-.profCase.badges .profCaseHead h3 b{margin-left:8px;color:var(--text)}
-.profCaseLink{padding:0;background:none;border:0;font:inherit;color:var(--signal);cursor:pointer;min-height:24px;white-space:nowrap}
-.profCase.badges .profCaseHead h3 b{white-space:nowrap}
-@container (max-width:479.98px){.profCase.badges .profCaseHead h3 b{display:block;margin:4px 0 0}}
-.profCaseLink:hover{text-decoration:underline}
 /* Picker in Edit profile: earned badges are ticked on or off. */
 
 .profSwitch{display:inline-flex;align-items:center;gap:10px;font-size:var(--fs-sm);cursor:pointer}
@@ -165,67 +114,14 @@
 .profSwitch input:checked+i{background:var(--signal)}
 .profSwitch input:checked+i::after{left:19px;background:var(--bg)}
 .profSwitch input:focus-visible+i{outline:2px solid var(--signal);outline-offset:2px}
-button.profBadge{font:inherit;cursor:pointer}
-.profBadge.pick:not(.on){cursor:default}
-.profBadge.sel{border-color:var(--signal);box-shadow:inset 0 0 0 1px var(--signal)}
-
-.profBadges.off{opacity:.45}
-
-.profBracket,.profSoon{display:flex;align-items:center;gap:14px}
-.profBracket div,.profSoon div{display:grid;gap:3px}
-.profBracket b,.profSoon b{font-family:var(--display);font-size:var(--fs-2xl)}
-.profBracket span,.profSoon span{color:var(--faint);font-size:var(--fs-sm)}
-.profBracketIcon,.profSoonIcon{width:46px;height:46px;color:var(--signal);flex:none}
-.profSoonIcon{color:var(--faint)}
-.profBracketMark,.profTeamMark{width:52px;height:52px;flex:none}
-.profBracketMark img,.profTeamMark img{width:100%;height:100%;object-fit:contain}
-.profTeam{display:flex;align-items:center;gap:14px;width:100%;padding:0;background:none;border:0;color:inherit;text-align:left;cursor:pointer}
-.profTeam span{display:grid;gap:3px}
-.profTeam b{font-family:var(--display);font-size:var(--fs-2xl)}
-.profTeam small{color:var(--signal);font-size:var(--fs-sm)}
-
-.profSide{display:flex;flex-direction:column;gap:16px;padding:16px;background:rgba(12,17,24,.88);border:1px solid rgba(255,255,255,.06);border-radius:6px}
 .profWelcome{position:relative;cursor:help;font:inherit}
 .profWelcome:not(.profBadge){padding:0;border:0}
-.profWelcomeMini{background:none;display:flex}
 .profWelcome:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .profJoin{display:none;position:absolute;z-index:4;top:100%;left:0;padding:6px 9px;background:#fff1cb;color:#192337;border-radius:4px;font:var(--fw-semibold) var(--fs-xs)/1.35 var(--sans);box-shadow:0 3px 12px #0006;text-align:center;white-space:nowrap}
-.profWelcomeMini .profJoin{white-space:normal;width:96px}
 .profJoin time{display:block}
-.profBadge .profJoin{inset:auto 0 0;padding:4px 1px;white-space:normal}
 .profWelcome:not([data-dismissed]):is(:hover,:focus) .profJoin{display:block}
-.profSideBadge.profWelcome{overflow:visible}
-.profSideBadge.profWelcome .profJoin{left:50%;transform:translateX(-50%);white-space:normal;width:90px}
-.profSideBadge.profWelcome:first-child .profJoin{left:0;transform:none}
-.profSideBadge.profWelcome:last-child .profJoin{left:auto;right:0;transform:none}
-.profStatus{margin:0;font-family:var(--display);font-size:var(--fs-2xl);color:var(--faint)}
-.profStatus.on{color:var(--win)}
-.profSideBlock h3{margin:0 0 10px;font-family:var(--display);font-size:var(--fs-xl);font-weight:var(--fw-bold)}
-.profSideBlock h3 b{margin-left:6px;font-family:var(--mono);color:var(--faint)}
-.profSideBadges{display:flex;flex-wrap:wrap;gap:8px}
-.profSideBadge{display:grid;place-items:center;width:44px;height:44px;border-radius:6px;background:rgba(180,214,44,.1);color:var(--signal)}
-.profSideBadge img{width:34px;height:34px;object-fit:contain}
-.profCounts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
-.profCounts div{padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.03)}
-.profCounts dt{font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
-.profCounts dd{margin:3px 0 0;font:var(--fw-bold) var(--fs-xl)/1.1 var(--mono)}
-.profCounts dd.win{color:var(--win)}
-.profSideTeam{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:none;color:inherit;text-align:left;cursor:pointer}
-.profSideTeam .profTeamMark{width:38px;height:38px}
-.profSideTeam span{display:grid;gap:2px}
-.profSideTeam small{font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
-.profSideLink{display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font-family:var(--display);font-size:var(--fs-xl);cursor:pointer;text-align:left}
-.profSideLinks{margin-top:auto;display:grid;gap:10px}
 /* Sidebar rows (1217M): one box each under the main column; on wide screens
    they add nothing, so the sidebar reads as before. */
-.profRow{display:contents}
-.profRowHead{display:none}
-.profSport{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin-top:8px}
-.profSport span{font-size:var(--fs-sm);color:var(--faint)}
-.profSport b{font:var(--fw-bold) var(--fs-sm)/1 var(--mono)}
-.profSport i{grid-column:1/-1;display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
-.profSport em{display:block;height:100%;background:var(--win)}
-.profSideLink:hover,.profSideLink:focus-visible,.profSideTeam:hover b{color:var(--signal)}
 
 /* ---- Editor ------------------------------------------------------------------ */
 .profEditor{background:rgba(12,17,24,.92);border:1px solid rgba(180,214,44,.25);border-radius:6px;overflow:hidden;overflow:clip}
@@ -270,37 +166,16 @@ button.profBadge{font:inherit;cursor:pointer}
 .playersGrid>.empty{grid-column:1/-1}
 
 @media (max-width:1100px){
-  .profHead{grid-template-columns:auto minmax(0,1fr)}
-  .profLevelBox{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
-  .profCols{grid-template-columns:minmax(0,1fr)}
   /* Under the main column the sidebar becomes separate rows, each a panel
      like a showcase (owner, 2026-12-17: "individual rows of showcase, not
      all in one"): pick stats, trophies, by sport, teams, then the links. */
-  .profSide{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0;background:none;border:0}
-  .profRow{display:block;background:rgba(12,17,24,.88);border:1px solid rgba(255,255,255,.06);border-radius:6px;overflow:hidden;padding:0 14px 14px}
-  .profRowHead,.profRow .profSideBlock h3{display:flex;align-items:center;margin:0 -14px 12px;padding:10px 14px;font:var(--fw-bold) var(--fs-xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--signal);background:linear-gradient(90deg,rgba(180,214,44,.18),rgba(180,214,44,.02) 70%)}
-  .profRow .profSideBlock h3 b{font-size:inherit;color:var(--text)}
   /* The Trophy case showcase already sits above: no second trophy row. */
-  .profCols:has(.profMain .profCase.badges) .profRow.trophies{display:none}
-  .profRow.stats{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-  .profRow.stats .profRowHead{margin-bottom:0}
-  .profRow .profStatus{font-size:var(--fs-xl)}
-  .profRow .profCounts{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .profRow .profSport:first-of-type{margin-top:0}
-  .profRow.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .profRow.teams .profRowHead{grid-column:1/-1;margin-bottom:2px}
-  .profSideLinks{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-  .profSideLink{padding:12px 14px;border:1px solid rgba(255,255,255,.06);border-radius:6px;background:rgba(12,17,24,.88)}
   .profEditGrid{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
-  .profRow .profCounts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .profRow.teams,.profSideLinks{grid-template-columns:minmax(0,1fr)}
   .profAv{--av:96px;padding:4px}
   .profName{font-size:var(--fs-3xl)}
-  .profLevelBox{grid-template-columns:minmax(0,1fr)}
   .profStats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .profForm{gap:4px}
   .profSlots{grid-template-columns:minmax(0,1fr)}
 
   .playersTop{grid-template-columns:minmax(0,1fr)}
@@ -312,39 +187,12 @@ button.profBadge{font:inherit;cursor:pointer}
    pick and rival. Colours come from team-colors.js through --tb / --tb-fg. */
 .bd-team{background:radial-gradient(circle at 15% 0,color-mix(in srgb,var(--tb,#2c381c) 55%,transparent),transparent 55%),linear-gradient(180deg,color-mix(in srgb,var(--tb,#2c381c) 38%,var(--bg)),var(--bg) 70%)}
 .profShell.hasBanner{padding-top:0;overflow:hidden}
-.profBanner{height:clamp(64px,8vw,104px);margin:0 calc(-1 * clamp(14px,1.8vw,24px));background:var(--tb);display:flex;align-items:flex-start;justify-content:flex-end;padding:10px clamp(14px,1.8vw,24px)}
-.profBanner span{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--tb-fg,#fff)}
-.profShell.hasBanner .profHead>.profAv{margin-top:calc(-1 * clamp(40px,4.5vw,58px))}
-.profTags{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
-.profTag{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--signal);background:rgba(180,214,44,.12);border-radius:5px;padding:5px 8px}
-.profPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
-.profPair>.profCase{min-width:0}
-.profCase.top5{container-type:inline-size}
-.profTop{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:top}
-.profTop li{counter-increment:top;display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;min-width:0}
 /* Wide: the five sit in one row, number and mark above the name. */
-@container (min-width:620px){
-  .profTop{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-  .profTop li{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:4px}
-  .profTopTeam{flex-direction:column;gap:6px;max-width:100%}
-  .profTopTeam b{max-width:100%}
-}
-.profTop li::before{content:counter(top);font:var(--fw-bold) var(--fs-sm)/1 var(--mono);color:var(--faint)}
-.profTopTeam{display:flex;align-items:center;gap:10px;min-width:0;background:none;border:0;padding:2px 0;color:inherit;cursor:pointer;text-align:left}
-.profTopTeam b{font-weight:var(--fw-semibold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.profTopTeam:hover b,.profTopTeam:focus-visible b{color:var(--signal)}
-.profTopMark{width:26px;height:26px;flex:none}
-.profPotw{display:grid;gap:6px}
-.profPotw b{font-family:var(--display);font-size:var(--fs-2xl);font-weight:var(--fw-bold);line-height:1.1}
-.profPotw span{font:var(--fw-bold) var(--fs-2xs)/1.3 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
-.profPotw em{font-style:normal}.profPotw em.win{color:var(--win)}.profPotw em.loss{color:var(--loss)}
 @media(max-width:760px){
-  .profPair{grid-template-columns:minmax(0,1fr)}
   .profSlots.two,.profSlots.five{grid-template-columns:minmax(0,1fr)}
 }
 
 /* Descriptions, pictures and picture review (1216J). */
-.profBio{margin:10px 0 0;max-width:60ch;color:var(--muted);font-size:var(--fs-md);line-height:1.5;overflow-wrap:anywhere}
 .profField textarea{width:100%;min-width:0;min-height:62px;padding:8px 12px;border-radius:6px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font-family:var(--sans);font-size:var(--fs-md);resize:vertical}
 .profField textarea:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
 .profField>span small{float:right;font-weight:var(--fw-regular);letter-spacing:0;color:var(--faint)}
@@ -356,7 +204,6 @@ button.profBadge{font:inherit;cursor:pointer}
 .profPicUpload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .profPicUpload.busy{opacity:.7;cursor:progress}
 .profPicUpload:focus-within{outline:2px solid var(--signal);outline-offset:2px}
-.profPicEmpty{display:grid;place-items:center;width:44px;height:44px;border-radius:6px;border:1px dashed var(--line2);color:var(--faint);font:var(--fw-bold) var(--fs-xl)/1 var(--mono)}
 .profVisits .profStats{padding:16px 18px 0}
 .visitChart{display:grid;gap:10px;padding:18px}
 .visitKey{display:flex;gap:18px;color:var(--muted);font-size:var(--fs-sm)}
@@ -386,15 +233,6 @@ button.profBadge{font:inherit;cursor:pointer}
 .profPicZoom{display:grid;gap:6px}
 .profPicZoom span{color:var(--faint);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);text-transform:uppercase}
 .profField .profPicZoom input{width:100%;min-height:0;height:24px;padding:0;border:0;background:none;accent-color:var(--signal)}
-
-.profCalls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.profCall{display:grid;gap:4px;align-content:start;padding:12px;border:1px solid var(--line);border-radius:6px}
-.profCall>span{font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
-.profCall.good>span{color:var(--win)}
-.profCall.bad>span{color:var(--loss)}
-.profCall b{font-size:var(--fs-md)}
-.profCall em{font-style:normal;font-size:var(--fs-xs);color:var(--muted)}
-@media(max-width:640px){.profCalls{grid-template-columns:minmax(0,1fr)}}
 /* Editor rhythm (owner, 2026-12-16: "the subheaders are too close"): every
    field label gets the same room above it, and My top 5, Sections and Badges
    line up with the fields above instead of sitting 16px further left. */
@@ -422,7 +260,6 @@ button.profBadge{font:inherit;cursor:pointer}
 
 /* Pickers closed to one row (1216ZK): later rows take no height until
    "See all" opens them. The padding keeps focus rings inside the clip. */
-.profBadges.shut{grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden;padding:3px;margin:-3px}
 
 /* ---- More frames and glows, rewards, and the picker sheet (Build 1216ZO) ---- */
 .pf-silver{background:linear-gradient(135deg,#ffffff,#b9c2cc 40%,#5f6a75 60%,#e3e8ee)}
@@ -438,31 +275,18 @@ button.profBadge{font:inherit;cursor:pointer}
 .nc-crimson{--glow:230,30,70;--dim:#4a0716;--hi:#e61e46;--tip:#ffc9d4}
 .nc-teal{--glow:30,200,200;--dim:#0a3d3d;--hi:#1ec8c8;--tip:#cdf7f7}
 .nc-white{--glow:240,244,255;--dim:#3a3f4a;--hi:#f0f4ff;--tip:#ffffff}
-
-.profBadges.full{max-height:none}
 /* The sheet: every choice full size, over the page, with a live preview. */
 
 /* The sheet preview: the drawn backdrop sits behind the avatar and name, never
    over them (owner screenshot, 2026-12-16: the skyline covered the picture). */
 
 /* My top 5 as ranked cards (Build 1216ZU). */
-.profTopCards{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
-.profTopCard{--tc:var(--signal);position:relative;width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:12px;padding:16px 16px 16px 18px;border:0;border-radius:10px;cursor:pointer;color:inherit;text-align:left;overflow:hidden;
-  background:linear-gradient(100deg,color-mix(in srgb,var(--tc) 30%,transparent),rgba(255,255,255,.03) 70%)}
-.profTopCard::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--tc)}
-.profTopRank{font:800 var(--fs-2xl)/1 var(--display,var(--mono));color:#fff;min-width:1ch;text-align:center;}
-.profTopCard .profTopMark{width:40px;height:40px;flex:none}
-.profTopCard b{font-size:var(--fs-md);font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.profTopCard:hover b,.profTopCard:focus-visible b{color:var(--signal)}
-.profTopCard:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
-@media (max-width:700px){.profTopCards{grid-template-columns:1fr}}
 /* Picker blocks: label and "See all" on one line, one row of choices, the same
    gap everywhere (owner, 2026-12-16: "looks all so messy"). */
 
 .profEditCol{gap:24px}
 
 /* A phone fits fewer than the row holds: cut the rest, never lay it over the next field. */
-@media(max-width:960px){.profChoices.shut{overflow:hidden}}
 /* The two editor columns end level: the description box takes up whatever
    height the left column has left over (owner, 2026-12-16). */
 .profEditGrid>.profEditCol:first-child{display:flex;flex-direction:column}
@@ -474,23 +298,15 @@ button.profBadge{font:inherit;cursor:pointer}
    is as a fan. The header is a card in the favourite team's colour (--card,
    from team-colors.js) with flat stamps and a
    level plate whose shape and colour follow the class year. */
-.profCard{position:relative;overflow:hidden;border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:clamp(16px,2vw,26px);align-items:center;
-  background:linear-gradient(110deg,color-mix(in srgb,var(--card,#b4d62c) 95%,#fff 5%),color-mix(in srgb,var(--card,#b4d62c) 45%,transparent) 48%,rgba(12,17,24,.92) 74%)}
-.profCard .profLevelBox{order:2}
-.profCard>*{position:relative;z-index:1}
-.profCard .profWho{padding-top:0}
-.profSince{margin:6px 0 0;font:var(--fw-bold) var(--fs-2xl)/1.15 var(--display);letter-spacing:.01em}
-.profSince span{color:var(--muted);font-weight:600}
-.profSince+.profHome{margin-top:4px}.profHome{font-size:var(--fs-xl)}
-.profStamps{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-.profStamp{font:var(--fw-bold) var(--fs-xs)/1 var(--display);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border:1.5px solid rgba(255,255,255,.7);border-radius:4px;color:var(--text)}
 /* Foil from level 260. */
-.profCard.foil::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;
-  background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.22) 42%,rgba(124,247,255,.16) 50%,rgba(222,250,16,.16) 58%,transparent 75%)}
 
 /* Class-year colours: shared by the plate and the small level marks. */
 .cy-walkon{--c1:#9aa6b6;--c2:#5b6677;--glow:transparent}
-.cy-freshman{--c1:#e0a066;--c2:#8a5428;--glow:rgba(224,160,102,.25)}
+.cy-rookie{--c1:#e0a066;--c2:#8a5428;--glow:rgba(224,160,102,.25)}
+.cy-allconference{--c1:#4fe0d6;--c2:#0f7f7a;--glow:rgba(70,220,210,.5)}
+.cy-legend{--c1:#ffc34d;--c2:#c8102e;--glow:rgba(255,120,90,.7)}
+.cy-immortal{--c1:#d9deff;--c2:#5b46d8;--glow:rgba(150,140,255,.8)}
+.cy-freshman{--c1:#7fd0dc;--c2:#1d6f7d;--glow:rgba(110,200,215,.3)}
 .cy-sophomore{--c1:#e6edf5;--c2:#7c8796;--glow:rgba(220,230,245,.3)}
 .cy-junior{--c1:#ffd76a;--c2:#b07a12;--glow:rgba(255,200,80,.45)}
 .cy-senior{--c1:#5ff0ad;--c2:#13804f;--glow:rgba(60,230,150,.45)}
@@ -498,72 +314,18 @@ button.profBadge{font:inherit;cursor:pointer}
 .cy-allamerican{--c1:#c3b0ff;--c2:#3f86d6;--glow:rgba(150,140,255,.55)}
 .cy-halloffame{--c1:#f4ff9a;--c2:#9fbf10;--glow:rgba(222,250,16,.7)}
 
-.profPlate{border-radius:10px;padding:3px;background:linear-gradient(135deg,var(--c1),var(--c2) 45%,var(--c1) 70%,var(--c2));box-shadow:0 0 30px var(--glow)}
-.profPlateIn{border-radius:8px;background:linear-gradient(160deg,#141b26,#06090e);padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
-.profPlateMark{width:74px;height:74px;display:grid;place-items:center;background:conic-gradient(var(--c1) 0 var(--fill,0%),rgba(255,255,255,.12) 0);filter:drop-shadow(0 0 8px var(--glow))}
-.profPlateHole{width:60px;height:60px;clip-path:inherit;background:#06090e;display:grid;place-items:center}
-.profPlateHole b{font:var(--fw-bold) var(--fs-4xl)/1 var(--display);color:var(--text)}
-.profPlateHole b.tight{font-size:var(--fs-2xl)}
-.profPlateYear{display:block;font:var(--fw-bold) var(--fs-4xl)/1 var(--display);text-transform:uppercase;letter-spacing:.05em;color:var(--c1);overflow-wrap:anywhere}
-.profPlateStars{display:flex;gap:4px;margin-top:7px}
-.profPlateStars i{width:14px;height:14px;background:rgba(255,255,255,.12);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-.profPlateStars i.on{background:var(--c1)}
-.cy-halloffame .profPlateMark{background:conic-gradient(#defa10 0,#fff calc(var(--fill,0%) * .4),#7cf7ff calc(var(--fill,0%) * .7),#ffd76a var(--fill,0%),rgba(255,255,255,.12) 0)}
-
 /* Small level marks (Community, player cards) in the class year's look. */
 .profLevel[class*="cy-"]{color:var(--c1)}
 .profLevel[class*="cy-"] .lvShape{fill:color-mix(in srgb,var(--c1) 14%,rgba(7,10,15,.7))}
 .profLevel[class*="cy-"] svg{filter:drop-shadow(0 0 4px var(--glow))}
-.profLevel.cy-halloffame .lvShape{stroke:url(#lvPrism)}
+.profLevel:is(.cy-halloffame,.cy-legend,.cy-immortal) .lvShape{stroke:url(#lvPrism)}
 
 /* Your next game */
-.profNgMark{width:40px;height:40px;flex:none}
-.profNgChance{margin-top:14px;display:grid;gap:6px}
-.profNgChance>div{display:flex;justify-content:space-between;gap:8px;font:var(--fs-xs)/1.2 var(--mono);color:var(--muted)}
-.profNgChance>div b{color:var(--signal)}
-.profNgChance i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
-.profNgChance em{display:block;height:100%;background:var(--signal)}
-.profNgYou{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font:var(--fs-xs)/1.3 var(--mono);color:var(--muted)}
-.profNgYou b{color:var(--text)}
-.profNgPicks{display:flex;gap:6px}
-.profNgPick{min-height:40px;padding:8px 12px;border-radius:6px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);cursor:pointer}
-.profNgPick.on{border-color:var(--signal);background:rgba(180,214,44,.18)}
-.profNgPick:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
-.profRun{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}
-.profRunTop{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:var(--fs-xs)/1.2 var(--mono);color:var(--muted)}
-.profRunTop b{color:var(--win)}
-.profRunDots{display:flex;flex-wrap:wrap;gap:4px}
-.profRunDots i{width:22px;height:22px;border-radius:4px;display:grid;place-items:center;font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);font-style:normal}
-.profRunDots i.w{background:rgba(43,179,102,.18);color:var(--win)}
-.profRunDots i.l{background:rgba(255,93,108,.16);color:var(--loss)}
 
 /* Fan DNA */
-.profDna{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:10px}
-.profDnaTile{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;gap:8px;align-content:start}
-.profDnaTile span{font:var(--fw-bold) var(--fs-xs)/1 var(--mono);color:var(--signal);text-transform:uppercase;letter-spacing:.06em}
-.profDnaTile b{font:var(--fw-bold) var(--fs-4xl)/1 var(--display)}
-.profDnaTile b.win{color:var(--win)}
-.profDnaTile small{font:var(--fs-2xs)/1.4 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.profDnaTile i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
-.profDnaTile em{display:block;height:100%;background:var(--win)}
 
 /* Season diary */
-.profCase.diary .profCaseHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.profCase.diary .profCaseHead h3{margin:0;font:inherit;color:inherit;letter-spacing:inherit}
-.profCase.diary .profCaseHead h3 b{margin-left:8px;color:var(--text)}
-.profWeeks{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:4px}
-@container (max-width:760px){.profWeeks{grid-template-columns:repeat(var(--half,8),minmax(0,1fr))}}
-.profWk{min-height:52px;border-radius:5px;border:1px solid transparent;background:rgba(255,255,255,.05);color:var(--text);display:grid;align-content:center;justify-items:center;gap:4px;padding:4px 2px;cursor:pointer}
-.profWk b{font:var(--fw-bold) var(--fs-xs)/1 var(--mono)}
-.profWk small{font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);color:var(--faint)}
-.profWk.g{background:rgba(43,179,102,.22)}.profWk.g b{color:var(--win)}
-.profWk.m{background:rgba(255,176,46,.14)}.profWk.m b{color:var(--warn)}
-.profWk.b{background:rgba(255,93,108,.16)}.profWk.b b{color:var(--loss)}
-.profWk.on{border-color:var(--signal)}
-.profWk:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
-.profWkHead{display:flex;justify-content:space-between;gap:8px;margin:12px 0 4px;padding-top:10px;border-top:1px solid var(--line);font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--signal)}
-.profWkHead b{color:var(--text)}
-.profWkList,.profMem,.profScout{list-style:none;margin:0;padding:0}
+.profWkList{list-style:none;margin:0;padding:0}
 .profWkList li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
 .profWkList li:last-child{border-bottom:0}
 .profWkList small{display:block;font:var(--fs-2xs)/1.3 var(--mono);color:var(--faint)}
@@ -573,29 +335,6 @@ button.profBadge{font:inherit;cursor:pointer}
 .profRes.l{color:var(--loss);background:rgba(255,93,108,.14)}
 
 /* Rivalry, games to remember, scouting report, career */
-.profRiv{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center}
-.profRiv>div{display:grid;justify-items:center;gap:6px}
-.profRiv b{font:var(--fw-bold) var(--fs-xl)/1 var(--display)}
-.profRiv>span{font:var(--fw-bold) var(--fs-xs)/1 var(--mono);color:var(--faint);text-transform:uppercase}
-.profRivMark{width:44px;height:44px}
-.profRivMeta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font:var(--fs-xs)/1.3 var(--mono);color:var(--muted)}
-.profRivMeta b{font-size:var(--fs-lg)}
-.profMem li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0 8px 12px;border-left:3px solid var(--signal);margin-bottom:6px;background:rgba(255,255,255,.03);border-radius:0 6px 6px 0}
-.profMem b{font:var(--fw-bold) var(--fs-lg)/1.15 var(--display)}
-.profMem span{grid-column:1;font:var(--fs-2xs)/1.3 var(--mono);color:var(--muted);text-transform:uppercase}
-.profMem .profRes{grid-column:2;grid-row:1/3;margin-right:10px}
-.profScout li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
-.profScout li:last-child{border-bottom:0}
-.profScoutMark{width:28px;height:28px}
-.profScout em{font:var(--fw-bold) var(--fs-xs)/1 var(--mono);font-style:normal}
-.profScout em.win{color:var(--win)}.profScout em.loss{color:var(--loss)}
-.profDebate li{grid-template-columns:minmax(0,1fr) auto}
-.profCareer{width:100%;border-collapse:collapse;font:var(--fs-xs)/1.2 var(--mono)}
-.profCareer th,.profCareer td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
-.profCareer th{color:var(--faint);font-size:var(--fs-2xs);text-transform:uppercase}
-.profCareer th:first-child,.profCareer td:first-child{text-align:left;font-family:var(--sans);font-weight:var(--fw-semibold)}
-.profCareer td.win{color:var(--win);font-weight:var(--fw-bold)}
-.profCareer tr:last-child td{border-bottom:0}
 
 /* Ring of Honor */
 .profRing{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding-top:6px;border-top:3px solid #3a4250}
@@ -605,31 +344,9 @@ button.profBadge{font:inherit;cursor:pointer}
 .profBanner2 span{display:block;margin-top:6px;font:var(--fw-bold) var(--fs-2xs)/1.3 var(--mono);text-transform:uppercase}
 
 /* Locked showcases in Edit profile: dimmed, with the level that opens them. */
-
-@media (max-width:1100px){
-  /* The plate stays on the card's right while there is room (1217M): with
-     the buttons gone from the card it would otherwise stretch, empty. */
-  .profCard{grid-template-columns:auto minmax(0,1fr) auto}
-  .profCard .profLevelBox{grid-column:auto;grid-template-columns:auto}
-}
-@media (max-width:760px){
-  .profCard{grid-template-columns:auto minmax(0,1fr)}
-  .profCard .profLevelBox{grid-column:1/-1}
-}
-@media (max-width:640px){
-  .profDna{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .profPlateYear{font-size:var(--fs-3xl)}
-  .profCard .profLevelBox{grid-template-columns:minmax(0,1fr)}
-}
 /* Short showcases moved into the sidebar by the column balance (1217J). */
-.profSide .profStats{grid-template-columns:repeat(2,minmax(0,1fr))}
-.profSide .profDna{grid-template-columns:minmax(0,1fr)}
 /* Top five in a narrow case: rank and mark sit above the name so five short
    names fit without being cut off (1217J). */
-@container (max-width:900px){
-  .profTopCard{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:8px 10px;padding:12px 10px 12px 14px}
-  .profTopCard b{grid-column:1/-1;overflow-wrap:anywhere}
-}
 
 /* Trophy case tiles: picture only, name on hover or focus (1217L). */
 .profTrophy{padding:10px 6px;cursor:default;min-height:80px;align-content:center}
@@ -648,55 +365,17 @@ button.profBadge{font:inherit;cursor:pointer}
 /* ---- The fan card layout (Build 1217O) --------------------------------------
    Fan DNA across the page, then Your next game beside This season and the
    Trophy case, then the extras. No sidebar. */
-.profBody{display:grid;gap:14px;min-width:0;container-type:inline-size}
-.profFanGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-.profFanCol{display:grid;gap:14px;min-width:0;container-type:inline-size}
-.profCase.season .profCaseHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.profCase.season .profCaseHead h3{margin:0;font:inherit;color:inherit;letter-spacing:inherit}
-.profCase.season .profCaseHead span{color:var(--text);white-space:nowrap}
-.profCase.season .profCaseHead b.win{color:var(--win)}
-.profSeasonLbl{margin:16px 0 8px;font:var(--fw-bold) var(--fs-2xs)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
-@container (max-width:430px){.profCase.season .profStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:900px){.profFanGrid{grid-template-columns:minmax(0,1fr)}}
 
 /* Diary squares keep their size however few weeks there are (1217O). */
 
-.profMore{margin-top:8px;padding:8px 0;min-height:32px;border:0;background:none;color:var(--signal);font:var(--fw-bold) var(--fs-xs)/1.2 var(--mono);cursor:pointer}
-.profMore:hover,.profMore:focus-visible{text-decoration:underline}
-
 /* The trophy case shows its trophies in one row when there are six or fewer,
    so five never leave one alone on a second row (1217O). */
-.profCase.badges .profBadges.fit{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
-@container (max-width:479.98px){.profCase.badges .profBadges.fit{grid-template-columns:repeat(min(var(--n,4),5),minmax(0,1fr))}}
 
 /* The fan card body as approved (1217O): four DNA tiles, the season as one
    strip of week squares, a one-row trophy case. */
-.profDna{grid-template-columns:repeat(4,minmax(0,1fr))}
-@container (max-width:760px){.profDna{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.profDnaTile.none b{color:var(--faint)}
-.profCase.dna .profCaseHead,.profCase.season .profCaseHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.profCase.dna .profCaseHead span{font:var(--fs-2xs)/1.2 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.profCase.season .profWeeks{grid-template-columns:repeat(var(--n,17),minmax(0,1fr));gap:3px}
-@container (max-width:420px){.profCase.season .profWeeks{grid-template-columns:repeat(var(--half,9),minmax(0,1fr))}}
-.profCase.season .profWk{min-height:0;aspect-ratio:1;padding:0;border-radius:3px;border:1px solid transparent}
-.profCase.season .profWk.g{background:rgba(43,179,102,.55)}
-.profCase.season .profWk.m{background:rgba(255,176,46,.45)}
-.profCase.season .profWk.b{background:rgba(255,93,108,.5)}
-.profCase.season .profWk.u{background:transparent;border:1px dashed var(--line2,rgba(255,255,255,.16));cursor:default}
-.profCase.season .profWk.on{border-color:var(--text);box-shadow:0 0 0 1px var(--text)}
-.profSeasonMeta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:10px;font:var(--fs-2xs)/1.4 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.profSeasonMeta b{color:var(--text)}
-.profCase.badges .profBadges.fit .profTrophy{aspect-ratio:auto;min-height:64px;padding:10px 6px}
-.profCase.badges .profBadges.fit .profTrophy img{width:40px;height:40px}
 /* Both columns end on one line: the last block in each stretches. */
-.profFanGrid{align-items:start}
-.profFanGrid.measuring{align-items:start}
-.profFanGrid.measuring .profFanCol>.profCase{flex:none}
 /* Section headers as on the approved fan card: a plain strip with a rule
    under it, not a tinted bar (1217O). */
-.profCase>.profCaseHead{background:none;border-bottom:1px solid var(--line);font-size:var(--fs-2xs)}
-.profCase>.profCaseHead>span{font:var(--fs-2xs)/1.2 var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
-.profCase>.profCaseHead>span b{color:var(--win)}
 
 /* The frame as on the approved fan card (1217O): the backdrop is a thin frame
    around the card, one 1180px column with no second panel inside it. */
@@ -707,106 +386,31 @@ button.profBadge{font:inherit;cursor:pointer}
 .profBar{max-width:1180px;margin:0 auto 10px}
 
 /* Your next game, copied from the approved fan card (1217O). */
-.profCase.next .profCaseHead{display:flex;justify-content:space-between;align-items:center;gap:4px 10px}
-.profNgRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
-.profNgTm{display:flex;align-items:center;gap:10px;min-width:0}
-.profNgTm.r{flex-direction:row-reverse;text-align:right}
-.profNgMono{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font:var(--fw-bold) var(--fs-lg)/1 var(--display);flex:none;background:var(--panel2);color:var(--text)}
-.profNgNm{font-family:var(--display);font-weight:var(--fw-bold);font-size:var(--fs-2xl);line-height:1.05}
-.profNgSub{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
-.profNgMid{text-align:center}
-.profNgMid .k{font-family:var(--mono);font-size:var(--fs-sm);color:var(--text);font-weight:var(--fw-bold);white-space:nowrap}
-.profNgMid .w{font-family:var(--mono);font-size:var(--fs-2xs);color:var(--faint);text-transform:uppercase;margin-top:2px}
-.profNgChance{margin-top:14px;display:grid;gap:6px}
-.profNgChance .row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
-.profNgChance .row b{color:var(--signal)}
-.profNgChance .split{display:flex;height:8px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.08)}
-.profNgChance .split i{display:block;background:var(--signal)}
-.profNgYou{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
-.profNgYou .q{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
-.profNgYou .q b{color:var(--text)}
-.profNgBtns{display:flex;gap:6px}
-.profNgBtns button{border:1px solid var(--line2);background:var(--bg2);border-radius:6px;padding:7px 12px;min-height:32px;font:var(--fw-bold) var(--fs-xs)/1 var(--mono);color:var(--text);cursor:pointer}
-.profNgBtns button.on{border-color:var(--signal);background:rgba(180,214,44,.18)}
-.profNgBtns button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
-.profTeamRun{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}
-.profCase.next .profEmpty+.profTeamRun{margin-top:10px}
-.profTeamRunRow{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
-.profTeamRunRow b{color:var(--win)}
-.profTeamRunDots{display:flex;gap:4px;flex-wrap:wrap}
-.profTeamRunDots i{width:20px;height:20px;border-radius:4px;display:grid;place-items:center;font:var(--fw-bold) .62rem/1 var(--mono);font-style:normal}
-.profTeamRunDots i.W{background:rgba(43,179,102,.18);color:var(--win)}
-.profTeamRunDots i.L{background:rgba(255,93,108,.16);color:var(--loss)}
-@container (max-width:460px){
-  .profNgRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:10px}
-  .profNgMid{grid-column:1/-1;order:-1}
-  .profNgNm{font-size:var(--fs-xl)}
-  .profNgMono{width:34px;height:34px;font-size:var(--fs-md)}
-}
 
 /* Trophy tiles as on the approved card: the trophy with its name under it. */
-.profCase.badges .profBadges.fit .profTrophy{min-height:0;padding:12px 6px;display:grid;justify-items:center;align-content:center;gap:6px}
-.profCase.badges .profBadges.fit .profTrophy img{width:30px;height:30px}
 .profTroName{font:var(--fw-regular) .6rem/1.3 var(--mono);font-style:normal;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;text-align:center;overflow-wrap:anywhere}
 .profTrophy.on .profTroName{color:var(--muted)}
 
 /* Sizes read off the approved fan card at the same width (1217O). */
-.profCard{background:linear-gradient(110deg,color-mix(in srgb,var(--card,#b4d62c) 55%,transparent),color-mix(in srgb,var(--card,#b4d62c) 12%,transparent) 45%,rgba(12,17,24,.9) 70%)}
-.profCard .profAv{--av:136px;padding:4px;border-radius:10px}
-@media (min-width:1101px){.profCard .profAv{--av:168px;padding:5px;border-radius:12px}}
-@media (max-width:760px){.profCard .profAv{--av:80px;padding:3px}}
 /* Team colors backdrop as on the approved card: a dark wash of the colour,
    lit from the top right. */
 .prof.bd-team{background:radial-gradient(circle at 80% 0,color-mix(in srgb,var(--tb,#2c381c) 35%,transparent),transparent 55%),linear-gradient(180deg,color-mix(in srgb,var(--tb,#2c381c) 14%,#070a0f),var(--bg))}
-.profCase.next .profCaseHead{flex-wrap:wrap}
 /* Even spacing (1217O, owner: "spacing issues"): one 14px gap between every
    block, every header the same height, DNA bars on one line, and the two
    columns ending together when they are close. */
 .prof>.profShell{gap:14px}
-.profCase>.profCaseHead{min-height:34px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.profCase>.profCaseHead .profCaseLink{min-height:24px;padding:0;line-height:24px}
-.profDnaTile{grid-template-rows:auto auto 1fr auto}
-.profDnaTile small{align-self:start}
-.profFanGrid.even{align-items:stretch}
-.profFanGrid.even .profFanCol{display:flex;flex-direction:column}
-.profFanGrid.even .profFanCol>.profCase:last-child{flex:1 1 auto;display:flex;flex-direction:column}
-.profFanGrid.even .profFanCol>.profCase:last-child>.profCaseBody{flex:1;display:grid;align-content:center}
 /* The backdrop fills the profile tab's width, edge to edge with the page
    title and the buttons above it (owner, 2026-12-17). */
 .prof{max-width:none;margin:0}
 .profBar{max-width:none;margin:0 0 10px}
-.profCase>.profCaseHead h3{margin:0;font:inherit;letter-spacing:inherit;color:inherit;text-transform:inherit;line-height:1.2}
 /* Readable sizes (1217P, owner: "so hard to read"). Scoped to the profile;
    the site's type scale is untouched. The root is 14px, so --fs-xs is only
    10.5px: small print here starts at --fs-sm and is brightened to --faint. */
-.profCase>.profCaseHead{min-height:42px;font-size:var(--fs-md)}
-.profCase>.profCaseHead>span{font-size:var(--fs-sm);color:var(--faint)}
-.profCase.badges .profCaseHead h3 b{font-size:var(--fs-md)}
-.profCaseLink{font-size:var(--fs-sm)}
-.profDnaTile span{font-size:var(--fs-md)}
-.profDnaTile small{font-size:var(--fs-sm);color:var(--faint)}
-.profNgMono{width:46px;height:46px;font-size:var(--fs-xl)}
-.profNgSub{font-size:var(--fs-md);color:var(--faint)}
-.profNgMid .k{font-size:var(--fs-lg)}
-.profNgMid .w{font-size:var(--fs-sm)}
-.profNgChance .row,.profNgYou .q,.profTeamRunRow{font-size:var(--fs-md);color:var(--faint)}
-.profNgBtns button{font-size:var(--fs-md);padding:10px 14px}
-.profTeamRunDots i{width:28px;height:28px;font-size:var(--fs-sm)}
-.profCase.badges .profBadges.fit .profTrophy{padding:14px 3px;gap:8px}
-.profCase.badges .profBadges.fit .profTrophy img{width:44px;height:44px}
 .profTroName{font-size:var(--fs-sm);letter-spacing:-.02em;color:var(--text)}
 .profTrophy:not(.on) .profTroName{color:var(--faint)}
-.profStamp{font-size:var(--fs-md)}
-.profWkHead{font-size:var(--fs-sm)}
 .profWkList li{font-size:var(--fs-lg)}
 .profWkList small,.profWkYou{font-size:var(--fs-sm)}
 .profEmpty{font-size:var(--fs-lg)}
-.profBio{font-size:var(--fs-lg)}
-.profCase.dna .profCaseHead>span,.profCase.season .profCaseHead>span,.profCase.next .profCaseHead>span{font-size:var(--fs-sm);color:var(--faint)}
-.profCard .profStamp{font-size:var(--fs-lg);padding:7px 12px}
-.profCard .profBio{font-size:var(--fs-xl);color:var(--faint)}
-.profCard .roleTag{font-size:var(--fs-sm);padding:4px 9px}
-@container (max-width:479.98px){.profCase.badges .profBadges.fit{grid-template-columns:repeat(min(var(--n,4),3),minmax(0,1fr))}}
 
 /* Buttons in the title row, in place of the "Yours" tag (1217P). */
 .vhead:has(.profBar) .pageTag{display:none}
@@ -818,12 +422,6 @@ button.profBadge{font:inherit;cursor:pointer}
 .prof{padding:clamp(14px,1.8vw,24px)}
 .vhead.pageHead:has(.profBar){justify-content:flex-start}
 /* Pinned pick (1217Q): the side the fan took is outlined in lime. */
-.profCase.pinned .profNgTm.on .profNgMono{box-shadow:0 0 0 2px var(--bg,#0b0f14),0 0 0 4px var(--signal)}
-.profCase.pinned .profNgTm.on .profNgNm{color:var(--signal)}
-.profCase.pinned .profNgYou .q b{color:var(--text)}
-.profCase.pinned .profNgYou .profRes{font-size:var(--fs-md);padding:6px 12px}
-.profPinEmpty{display:grid;justify-items:start;gap:12px}
-.profPinEmpty .profEmpty{margin:0}
 
 /* Smooth scrolling (1217R). The backdrop is painted once into its own layer
    and the spinning frame turns on its own layer, so scrolling never repaints
@@ -841,14 +439,8 @@ button.profBadge{font:inherit;cursor:pointer}
 .profBtn.danger{color:var(--loss);border-color:rgba(255,93,108,.35)}
 .profBtn.danger:hover,.profBtn.danger:focus-visible{border-color:var(--loss);background:rgba(255,93,108,.1)}
 .profPrivTag{display:inline-block;margin:0 0 8px 8px;padding:3px 8px;border:1px solid var(--line);border-radius:4px;color:var(--text);font:var(--fw-bold) var(--fs-sm)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;vertical-align:top}
-.profPrivate .profCard{grid-template-columns:auto minmax(0,1fr)}
-.profPrivate .profBio{color:var(--faint)}
 .profPrivacy{position:relative}.profPrivacy input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;margin:0}
 /* White section titles, as on every other tab (look B, 1223D). */
-.prof .profCase>h3.profCaseHead,.prof .profCase>.profCaseHead h3{font:var(--fw-bold) var(--fs-xl)/1.2 var(--display);letter-spacing:.02em;color:#fff}
-.prof .profCase.badges .profCaseHead h3 b{font:var(--fw-bold) var(--fs-sm)/1.2 var(--mono);letter-spacing:.06em;color:var(--faint)}
-.profCase.season .profWk b{color:#fff;font:var(--fw-bold) var(--fs-lg)/1 var(--mono);letter-spacing:-.03em}
-@container (max-width:760px){.profCase.season .profWk b{font-size:var(--fs-xs)}}
 /* The Save bar sits on the bottom edge of the screen (1223L). The page's own
    bottom padding held it 40px up (28px on a phone), and the form showed
    through underneath. */
@@ -857,59 +449,12 @@ button.profBadge{font:inherit;cursor:pointer}
 
 /* The fan card at every size (owner, 2026-12-22): a big picture, the name
    beside it and a big level plate on the right. The large line is gone. */
-@media (min-width:601px){
-  .profCard{grid-template-columns:auto minmax(0,1fr) auto}
-  .profCard .profLevelBox{grid-column:3;grid-template-columns:auto;align-self:center}
-}
-@media (min-width:601px) and (max-width:1100px){
-  .profCard{gap:12px 18px}
-  .profCard .profAv{--av:clamp(140px,23vw,168px);padding:5px;border-radius:12px}
-  .profCard .profPlateMark{width:88px;height:88px}
-  .profCard .profPlateHole{width:80%;height:80%}
-  .profCard .profPlateHole b{font-size:2.1rem}
-  .profCard .profPlateHole b.tight{font-size:1.5rem}
-  .profCard .profPlateYear{font-size:2.1rem;white-space:nowrap}
-}
-@media (min-width:761px) and (max-width:1100px){
-  .profCard .profPlateIn{grid-template-columns:auto auto;padding:16px 18px;gap:16px}
-}
 /* A small window: the plate stands up as a tall badge. */
-@media (min-width:601px) and (max-width:760px){
-  .profCard .profPlateIn{grid-template-columns:auto;justify-items:center;text-align:center;padding:14px 16px;gap:10px}
-  .profCard .profPlateYear{font-size:1.7rem}
-  .profCard .profPlateStars{justify-content:center}
-}
 /* Phones: floats, so the stamp and bio use the full width under the picture,
    and the plate has the last row to itself. */
-@media (max-width:600px){
-  .profCard{display:flow-root}
-  .profCard .profAv{--av:clamp(118px,35vw,150px);padding:4px;border-radius:12px;float:left;margin-right:16px}
-  .profCard .profStamps{clear:left;padding-top:14px;margin:0}
-  .profCard .profBio{clear:left;padding-top:10px;margin:0}
-  .profPrivate .profBio{clear:none}
-  .profCard .profLevelBox{clear:both;padding-top:16px}
-  .profCard .profPlateIn{grid-template-columns:auto auto;justify-content:center;padding:14px 12px;gap:clamp(12px,4.5vw,18px)}
-  .profCard .profPlateMark{width:clamp(74px,22.5vw,92px);height:clamp(74px,22.5vw,92px)}
-  .profCard .profPlateHole{width:80%;height:80%}
-  .profCard .profPlateHole b{font-size:clamp(1.8rem,9.4vw,2.4rem)}
-  .profCard .profPlateHole b.tight{font-size:clamp(1.3rem,6.6vw,1.7rem)}
-  .profCard .profPlateYear{font-size:clamp(1.35rem,6.9vw,2.2rem);white-space:nowrap}
-  .profCard .profPlateStars{gap:6px;margin-top:9px}
-  .profCard .profPlateStars i{width:18px;height:18px}
-}
 
 /* Full-size card (owner, 2026-12-22: "can we also make this bigger"): the plate
    grows with the window, and its class year stays on one line. */
-@media (min-width:1101px){
-  .profCard .profPlateIn{grid-template-columns:auto auto;padding:clamp(14px,1.25vw,20px) clamp(16px,1.5vw,24px);gap:clamp(14px,1.25vw,20px)}
-  .profCard .profPlateMark{width:clamp(82px,7vw,112px);height:clamp(82px,7vw,112px)}
-  .profCard .profPlateHole{width:80%;height:80%}
-  .profCard .profPlateHole b{font-size:clamp(1.9rem,2.8vw,2.9rem)}
-  .profCard .profPlateHole b.tight{font-size:clamp(1.35rem,1.9vw,1.9rem)}
-  .profCard .profPlateYear{font-size:clamp(1.9rem,2.8vw,2.9rem);white-space:nowrap}
-  .profCard .profPlateStars{gap:6px;margin-top:10px}
-  .profCard .profPlateStars i{width:clamp(15px,1.25vw,20px);height:clamp(15px,1.25vw,20px)}
-}
 
 /* Player cards (owner, 2026-12-22: "a bit plain", and the team name was cut):
    team colour, a bigger picture, and the team on a line of its own. */
@@ -938,8 +483,6 @@ button.profBadge{font:inherit;cursor:pointer}
    it keeps the text readable and leaves the drawing in the middle clear. */
 .bd-lotnine{background:#281c27}.bd-pregame{background:#211329}.bd-runout{background:#1d0d16}
 .bd-raincheck{background:#0c1232}.bd-flyover{background:#091b2d}.bd-grudge{background:#161524}
-.prof:is(.bd-quad,.bd-snowbowl,.bd-oldgym,.bd-aurora,.bd-roadtrip,.bd-bracketnight,.bd-grudge,.bd-lotnine,.bd-flyover,.bd-pregame,.bd-runout,.bd-raincheck) .profCard{background:linear-gradient(90deg,#080b18bb,#080b18db 31%,transparent 39% 63%,#080b1890 69%)}
-.prof:is(.bd-flyover,.bd-lotnine) .profCard{background:linear-gradient(90deg,#060d2077,#060d20da 26%,transparent 40% 70%,#060d2018)}
 @media(max-width:1000px){
 .prof:is(.bd-quad,.bd-snowbowl,.bd-oldgym,.bd-aurora,.bd-roadtrip,.bd-bracketnight,.bd-grudge,.bd-lotnine,.bd-flyover,.bd-pregame,.bd-runout,.bd-raincheck)>.bdScene .bdSkyline{height:153px}
 .prof:is(.bd-quad,.bd-snowbowl,.bd-oldgym,.bd-aurora,.bd-roadtrip,.bd-bracketnight,.bd-grudge,.bd-lotnine,.bd-flyover,.bd-pregame,.bd-runout,.bd-raincheck)>.profShell{padding-top:116px}
@@ -948,8 +491,6 @@ button.profBadge{font:inherit;cursor:pointer}
 .bd-aurora{background:#071624}.bd-roadtrip{background:#22163a}.bd-bracketnight{background:#150b36}
 /* The brighter Volume 5 scenes: a longer fade, and an even card where the
    drawing sits above it instead of behind it. */
-.prof:is(.bd-quad,.bd-snowbowl,.bd-oldgym,.bd-aurora,.bd-roadtrip,.bd-bracketnight) .profCard{background:linear-gradient(90deg,#080b18e0,#080b18d6 22%,#080b1800 47% 60%,#080b1890 78%)}
-@media(max-width:1000px){.prof:is(.bd-quad,.bd-snowbowl,.bd-oldgym,.bd-aurora,.bd-roadtrip,.bd-bracketnight) .profCard{background:#0a0f1ae0}}
 .bdScene .bdWide{position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-50%)}
 .profSwatch .bdThumb{display:block;width:100%;height:100%;object-fit:cover}
 .profRarity{font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
@@ -972,16 +513,6 @@ button.profBadge{font:inherit;cursor:pointer}
 @media (max-width:640px){.profUnlock ul{gap:8px}}
 
 /* Teams I follow (1229F): a row of round badges, six across, three on a phone. */
-.profCase.follows .profCaseHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.profCase.follows{container-type:inline-size}
-.profFollows{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:8px}
-.profFollow{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:6px 2px;border:0;border-radius:8px;background:none;color:inherit}
-button.profFollow{cursor:pointer}
-.profFollow .profFollowMark{width:46px;height:46px;flex:none}
-.profFollow b{font-size:var(--fs-xs);font-weight:700;line-height:1.2;text-align:center;overflow-wrap:anywhere}
-button.profFollow:hover b,button.profFollow:focus-visible b{color:var(--signal)}
-button.profFollow:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
-@container (max-width:479.98px){.profFollows{grid-template-columns:repeat(min(var(--n,6),3),minmax(0,1fr));gap:12px 8px}}
 
 /* The full fan board and Pick 'Em's top five (Build 1229M, the owner's Design 1):
    three cards with a place, then a row for everyone else. */
@@ -1045,7 +576,7 @@ button.fanRow:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
    A shaped border cuts the picture (.profAvFace) and lays its art over it; the
    art's box is 142% of the stage, from -21% / -26%. The stage sits inside the
    picture's usual square, so nothing around it moves. */
-.profAv.staged,.profCard .profAv.staged{padding:0;background:none;box-shadow:none}
+.profAv.staged{padding:0;background:none;box-shadow:none}
 .profStage{position:absolute;inset:9%;border-radius:inherit;isolation:isolate}
 .profStage:not(.shaped){padding:4px;border-radius:10px}
 .profStage.shaped{inset:12%}
@@ -1179,3 +710,208 @@ button.pkTile{cursor:pointer}
 .of-backdrop .profRarity{top:9px;left:9px;padding:3px 4px;letter-spacing:0;font-size:var(--fs-2xs)}
 .pkBar{flex-wrap:wrap;gap:10px 16px}.pkNext{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* ---- One look a profile (owner, 2026-12-24) ------------------------------------
+   The backdrop gives a dark base (--pb) and one accent (--pa). Every panel,
+   line, title and bar is mixed from those two, on one 14px grid, so nothing on
+   the page brings a colour of its own but teams, trophies and the games. */
+.prof.pg{--p:color-mix(in srgb,var(--pb) 70%,#04060b);--l:color-mix(in srgb,var(--pa) 18%,transparent);--ink:#f6f8f9;--dim:color-mix(in srgb,#fff 70%,var(--pb));--faint:var(--dim);--muted:var(--dim);--line:var(--l);--sky:410px;
+  padding:352px 34px 34px;background:linear-gradient(color-mix(in srgb,var(--pb) 90%,var(--pa)) var(--sky),var(--pb) 65%,color-mix(in srgb,var(--pb) 82%,#04060b));color:var(--ink);font:15px/1.45 var(--sans)}
+.pg>.profShell,.pgBody{gap:14px}
+.pgBody{display:grid;min-width:0;container-type:inline-size}
+.pg :where(h2,h3,p,ul,ol){margin:0;padding:0;list-style:none}
+.pgArt{position:absolute;inset:0;overflow:hidden}
+.pgArt>.bdScene .bdSkyline{height:100%;-webkit-mask-image:none;mask-image:none}
+.pgArt>.bdScene .bdPattern{opacity:1}
+.pgSky{inset:0 0 auto;height:calc(var(--sky) + 40px);-webkit-mask-image:linear-gradient(#000 calc(100% - 90px),transparent);mask-image:linear-gradient(#000 calc(100% - 90px),transparent)}
+.pgPanel{position:relative;min-width:0;background:color-mix(in srgb,var(--p) 90%,transparent);border:1px solid var(--l);border-radius:10px;padding:20px 24px 22px}
+.pgHeadRow{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-bottom:18px}
+.pgHeadRow h3{font:var(--fw-bold) 20px/1.1 var(--display);color:var(--pa)}
+.pgHeadRow>span{color:var(--dim);font-size:14px;line-height:1.1;text-align:right}
+.pgPanel small{color:var(--dim);font-size:14px;line-height:1.35}
+.pgPanel .hi{color:var(--pa)}
+.pgLink{min-height:24px;padding:0;border:0;background:none;color:var(--dim);font:500 14px/24px var(--sans);cursor:pointer;white-space:nowrap}
+.pgLink:hover,.pgLink:focus-visible{color:var(--pa)}
+.pg :is(.pgLink,.pgTeam,.pgCol,.gameOpen):focus-visible{outline:2px solid var(--pa);outline-offset:3px;border-radius:6px}
+.pg .profEmpty{margin:0;font-size:15px}
+
+/* A backdrop that is a texture, not a drawing, takes a shorter top. */
+.prof.pg.plain{--sky:260px;padding-top:202px}
+.pg .profRes{font-size:13px;font-family:var(--sans);text-transform:none;letter-spacing:0;padding:4px 8px}
+@media (min-width:901px){.pgBody .profWkList{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}}
+.pgLink.more{margin-top:12px}
+
+/* The top: picture and level medal stand up out of the panel. */
+.pgTop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:30px;align-items:center;min-height:142px;padding:0 28px}
+.pgTop>.profAv{--av:206px;margin:-92px 0 16px;align-self:end;box-shadow:0 14px 26px rgba(4,6,12,.4)}
+.pgTop>.profAv.staged{box-shadow:none;margin:-78px 14px 24px 12px;--av:186px}
+.pgWho{min-width:0;padding:16px 0}
+.pgWho h2{font:var(--fw-bold) 54px/1 var(--display);overflow-wrap:anywhere}
+.pgWho h2 :is(.roleTag,.profPrivTag){display:inline-block;margin:0 0 0 14px;padding:4px 8px;vertical-align:14px;border:1px solid var(--pa);border-radius:4px;background:none;color:var(--pa);font:var(--fw-bold) 14px/1 var(--display);letter-spacing:.02em;text-transform:none}
+.pgWho p{margin-top:9px;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.pgWho p.hi{font-weight:600}
+.pgWho>small{display:flex;flex-wrap:wrap;margin-top:7px;font-size:15px}
+.pgWho>small>span:not(:last-child)::after{content:"·";margin:0 7px}
+.pgLevel{width:176px;margin-top:-96px;padding-bottom:14px;text-align:center}
+.pgLevel b{display:block;margin-top:4px;font:var(--fw-bold) 25px/1.1 var(--display);color:var(--pa);white-space:nowrap}
+.profMedal{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 8px 10px rgba(4,6,12,.45))}
+.profMedal text{font-family:var(--display);font-weight:700}
+.pgLevel:has(.profMedal:not(.plain)){width:230px;margin-top:-150px}
+.pgLevel:has(.profMedal:not(.plain)) b{margin-top:-8px}
+.pgTop.foil::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.16) 42%,rgba(124,247,255,.12) 50%,color-mix(in srgb,var(--pa) 14%,transparent) 58%,transparent 75%)}
+
+/* Team marks, in the page's four sizes. */
+.pg .pgMark{--z:84px;flex:none;width:var(--z);height:var(--z);margin:0}
+.pg .pgMark.md{--z:56px}.pg .pgMark.xl{--z:104px}
+.pg .pgMark .teamMonogramText{font:var(--fw-bold) calc(var(--z)*.3)/1 var(--display);letter-spacing:0}
+.pg .pgMark.l4 .teamMonogramText{font-size:calc(var(--z)*.26)}
+.pgTeam{display:grid;justify-items:center;gap:3px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center}
+button.pgTeam{cursor:pointer}
+.pgTeam b{margin-top:8px;font:var(--fw-bold) 20px/1.15 var(--display);overflow-wrap:anywhere}
+button.pgTeam:hover b{color:var(--pa)}
+.pgMarks{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:18px 10px}
+
+/* The game itself: a court or a field in both teams' colours. */
+.pgTwo{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:14px}
+.pgSpot,.pgTile{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.pgVenue{position:relative;height:168px;flex:1 0 auto;overflow:hidden}
+.pgVenue>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pgTint{fill:var(--pb)}
+.pgVenue.big{height:358px}
+.pgScore{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.pgScore>span{display:flex;align-items:center;justify-content:center;gap:12px}
+.pgScore>span:last-child{flex-direction:row-reverse}
+.pgScore em{font:var(--fw-bold) 58px/1 var(--display);color:#fff;text-shadow:0 3px 0 rgba(4,6,12,.55),0 0 18px rgba(4,6,12,.6)}
+.pgScore .lost em{opacity:.8}
+.pgVenue.big .pgScore>span{gap:24px}.pgVenue.big em{font-size:128px}
+.pgVenue .pgMark{box-shadow:0 6px 16px rgba(4,6,12,.45)}
+.pgVenue.big.bare .pgMark{--z:148px}
+.pgBanner{display:grid;place-items:center;background:linear-gradient(color-mix(in srgb,var(--k) 88%,#fff),color-mix(in srgb,var(--k) 62%,#000))}
+.pgBracket{display:grid;align-items:center;padding-left:18px}
+.pgBracket>.pgMark{position:relative}
+.pgCap{position:relative;display:grid;gap:4px;padding:15px 20px 18px}
+.pgCap small:not(.dim){color:var(--pa)}
+.pgCap b{font:var(--fw-bold) 22px/1.12 var(--display);overflow-wrap:anywhere}
+.pgSpot .pgCap{gap:6px;padding:18px 26px 24px}
+.pgSpot .pgCap small{font-size:16px}.pgSpot .pgCap b{font-size:46px;line-height:1.02}
+.pgChange{position:absolute;right:20px;bottom:20px;z-index:3}
+.pgSpot:has(.pgChange) .pgCap{padding-right:110px}
+.pgTiles{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px}
+.pgTiles:is([style*="--n:1"],[style*="--n:2"]) .pgVenue{height:230px}
+
+.pgTrophies{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:20px 12px}
+.pg .profTrophy{position:relative;display:grid;justify-items:center;align-content:start;gap:3px;padding:0;min-height:0;border:0;background:none;text-align:center;border-radius:8px}
+.pg .profTrophy img{width:118px;height:118px;max-width:100%;object-fit:contain;filter:drop-shadow(0 12px 10px rgba(4,6,12,.5))}
+.pg .profTrophy:not(.on) img{filter:grayscale(1);opacity:.35}
+.pg .profTrophy .profTroName{text-wrap:balance;margin-top:8px;font:var(--fw-bold) 20px/1.15 var(--display);letter-spacing:0;text-transform:none;color:var(--ink)}
+.pg .profTrophy:not(.on) .profTroName{color:var(--dim)}
+.pg .profBanner2{width:min(118px,22%);padding:16px 8px 28px}.pg .profBanner2 b{font-size:24px}.pg .profBanner2 span{font:600 13px/1.25 var(--sans);text-transform:none}
+.pgHalf>.pgPanel>.profRing{align-items:flex-start}
+.pgPanel.beside{display:flex;flex-direction:column}
+.pgPanel.beside .pgTrophies{flex:1;align-content:space-evenly}
+.pgPanel.beside .profTrophy img{width:104px;height:104px}
+.pg .beside .profTrophy .profTroName{font-size:18px}
+.pgPanel.beside .many img{width:68px;height:68px}
+.pg .beside .many .profTrophy .profTroName{font-size:16px;margin-top:4px}
+.pgTrophies.all img{width:80px;height:80px}
+
+.pgDna{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:22px}
+.pgDna li{display:flex;gap:16px;align-items:center;min-width:0}
+.pgDna b{display:block;font:var(--fw-bold) 22px/1.1 var(--display);overflow-wrap:anywhere}
+.pgDna small{display:block;margin-top:3px}
+.pgRing{flex:none;width:84px;height:84px;border-radius:50%;border:5px solid var(--pa);display:grid;place-items:center;font:var(--fw-bold) 32px/1 var(--display);color:var(--pa)}
+
+.pgHalf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pgHalf>.pgPanel{display:flex;flex-direction:column}
+.pgHalf>.pgPanel>:is(.pgBars,.pgMarks,.pgRows,.profRing){flex:1;align-content:space-evenly}
+.pgBars{display:grid;gap:18px}
+.pgBars li>div{display:flex;justify-content:space-between;align-items:baseline}
+.pgBars b{font:var(--fw-bold) 21px/1.1 var(--display)}.pgBars b.hi{font-size:28px}
+.pgBars i{display:block;height:12px;margin-top:8px;border-radius:6px;background:color-mix(in srgb,var(--pa) 14%,transparent);overflow:hidden}
+.pgBars u{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--pa) 52%,var(--pb)),var(--pa))}
+.pgCols{display:flex;align-items:flex-end;gap:clamp(4px,1.2cqw,14px)}
+.pgPanel.weeks .pgCols{margin-top:auto}
+.pgCols li{flex:1;min-width:0}
+.pgCol{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center}
+button.pgCol{cursor:pointer}
+.pgCol b{font:var(--fw-bold) 22px/1.1 var(--display)}
+.pgCol i{display:block;margin:6px 0 7px;border-radius:6px 6px 0 0;background:linear-gradient(var(--pa),color-mix(in srgb,var(--pa) 45%,var(--pb)))}
+.pgCol small{display:block;min-height:19px;white-space:nowrap}
+button.pgCol:is(:hover,.on) b{color:var(--pa)}
+.pgCols:has(.on) .pgCol:not(.on) i{opacity:.45}
+.pgRows{display:grid;gap:14px}
+.pgRows li{display:flex;align-items:center;gap:14px}
+.pgRows li>div{flex:1;min-width:0}
+.pgRows b{display:block;font:var(--fw-bold) 20px/1.15 var(--display);overflow-wrap:anywhere}
+.pgRows small{display:block}
+.pgRows li>b.hi{font-size:26px}
+.pgPanel.rivalry{display:flex;flex-direction:column}
+.pgVs{flex:1;display:flex;justify-content:center;align-items:center;gap:26px;text-align:center}
+.pgVs>div{display:grid;justify-items:center}
+.pgVs b{margin-top:12px;font:var(--fw-bold) 23px/1.1 var(--display)}
+.pgVs i{margin-bottom:30px;font:var(--fw-bold) 24px/1 var(--display);color:var(--dim)}
+.pgBig{padding:16px 0 18px!important;text-align:center}
+.pgBig b{display:block;font:var(--fw-bold) 52px/1 var(--display);color:var(--pa)}
+.pgLast{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:10px;border-top:1px solid var(--l);font-weight:600}
+.pg .profWkList li{font-size:15px}
+.pg .profWkList small,.pg .profWkYou{font:14px/1.35 var(--sans)}
+.pg .profBtn{font:600 14px/1 var(--sans);border-color:var(--pa);background:color-mix(in srgb,var(--pa) 16%,transparent)}
+.pg:has(.profEditor) .profEditor :is(h3,h4){color:inherit}
+
+@media (max-width:1100px){
+  .pgTop{gap:20px}.pgWho h2{font-size:42px}.pgWho h2 :is(.roleTag,.profPrivTag){vertical-align:9px}
+}
+@media (max-width:900px){
+  .prof.pg{padding:300px 20px 20px;--sky:350px}
+  .prof.pg.plain{--sky:230px;padding-top:176px}
+  .pgTop{padding:0 20px}
+  .pgTop>.profAv{--av:150px;margin-top:-60px}.pgTop>.profAv.staged{--av:136px;margin:-50px 10px 20px 8px}
+  .pgWho h2{font-size:34px}.pgWho p{font-size:15.5px}.pgWho>small{font-size:14px}
+  .pgLevel{width:138px;margin-top:-62px}.pgLevel b{font-size:21px}
+  .pgLevel:has(.profMedal:not(.plain)){width:180px;margin-top:-104px}
+}
+@media (max-width:700px){
+  .prof.pg{padding:196px 10px 10px;--sky:230px}
+  .prof.pg.plain{--sky:190px;padding-top:120px}
+  .pg>.profShell,.pgBody,.pgBody :is(.pgTwo,.pgHalf,.pgTiles){gap:10px}
+  .pgPanel:not(.pgSpot,.pgTile,.pgTop){padding:16px}
+  .pgTop{grid-template-columns:auto minmax(0,1fr);gap:10px 12px;padding:0 16px 18px}
+  .pgTop>.profAv{--av:128px;margin:-22px 0 0}.pgTop>.profAv.staged{--av:108px;margin:-14px 0 12px 12px}
+  .pgLevel{grid-column:2;grid-row:1;justify-self:end;width:112px;margin:-16px 4px 0 0;padding:0}
+  .pgLevel b{font-size:20px;margin-top:2px}
+  .pgLevel:has(.profMedal:not(.plain)){width:150px;margin:-46px 0 0}
+  .pgWho{grid-column:1/-1;padding:0}
+  .pgWho p{margin-top:6px}
+  .profPrivate .pgWho{grid-column:auto}
+}
+@container (max-width:1000px){
+  .pgTwo{grid-template-columns:minmax(0,1fr) 330px}
+  .pgVenue.big em{font-size:84px}.pgVenue.big .pgScore>span{gap:14px}.pgVenue.big .pgMark.xl{--z:80px}
+  .pgSpot .pgCap b{font-size:34px}
+  .pgPanel.beside .profTrophy img{width:84px;height:84px}.pgPanel.beside .many img{width:58px;height:58px}.pg .beside .profTrophy .profTroName{font-size:16px}
+  .pgDna{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
+  .pgTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pgTiles:is([style*="--n:1"],[style*="--n:3"])>:last-child{grid-column:1/-1}
+  .pg .profTrophy img{width:92px;height:92px}
+  .pgVs{gap:14px}.rivalry .pgMark.xl{--z:92px}
+}
+@container (max-width:760px){
+  .pgTwo,.pgHalf{grid-template-columns:minmax(0,1fr)}
+  .pgTrophies{grid-template-columns:repeat(min(var(--n),3),minmax(0,1fr))}
+}
+@container (max-width:560px){
+  .pgVenue.big{height:240px}.pgVenue.big em{font-size:64px}.pgVenue.big .pgScore>span{gap:9px}.pgVenue.big .pgMark.xl{--z:62px}.pgVenue.big.bare .pgMark.xl{--z:96px}
+  .pgSpot .pgCap{padding:14px 16px 18px}.pgSpot .pgCap b{font-size:29px}.pgSpot .pgCap small{font-size:15px}
+  .pgSpot:has(.pgChange) .pgCap{padding-bottom:46px;padding-right:16px}.pgChange{right:auto;left:16px;bottom:14px}
+  .pgDna{grid-template-columns:minmax(0,1fr);gap:16px}
+  .pgVenue,.pgTiles[style] .pgVenue{height:112px}.pgTiles>:only-child .pgVenue,.pgTiles:is([style*="--n:3"])>:last-child .pgVenue{height:150px}
+  .pgTile .pgScore em{font-size:32px}.pgTile .pgScore>span{gap:5px}.pgTile .pgMark.md{--z:42px}
+  .pgTiles:is([style*="--n:1"],[style*="--n:3"])>:last-child .pgScore em{font-size:50px}
+  .pgCap{padding:12px 12px 14px}.pgCap b{font-size:18px}
+  .pg .profTrophy img,.pgPanel.beside .profTrophy img{width:80px;height:80px}.pg .profTrophy .profTroName,.pg .beside .profTrophy .profTroName{font-size:16px}
+  .pgMarks{display:flex;flex-wrap:wrap;justify-content:center}.pgMarks li{flex:0 0 calc((100% - 20px)/3)}.pgMarks .pgMark{--z:64px}.pgTeam b{font-size:17px}
+  .pgCols{gap:3px}.pgCol b{font-size:17px}.pgCol small{font-size:12px}
+}
+@media (max-width:350px){.pgWho h2{font-size:30px}.pgLevel:has(.profMedal:not(.plain)){width:126px}}
+@container (max-width:340px){.pgTiles,.pgTiles[style]{grid-template-columns:minmax(0,1fr)}.pgTiles[style] .pgVenue{height:140px}.pgTiles .pgTile .pgScore em{font-size:46px}}
+@container (max-width:560px){.pg .pgTile .pgMark.md .teamMonogramText{font-size:12px}}

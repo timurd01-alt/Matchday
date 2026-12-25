@@ -26,7 +26,10 @@ class FollowedTeamsTests(unittest.TestCase):
 
     def test_the_row_escapes_names_and_leaves_the_favorite_out(self):
         row = CLIENT[CLIENT.index("function caseFollows"):CLIENT.index("function profileOpenTeam")]
-        self.assertIn('data-team="${esc(x.name)}"', row)
+        item = CLIENT[CLIENT.index("function profileTeamItem"):CLIENT.index("let PROFILE_BADGES_ALL")]
+        self.assertIn("profileTeamItem(x.name)", row)
+        self.assertIn('data-team="${esc(name)}"', item)
+        self.assertIn("${esc(profileShort(name))}", item)
         self.assertIn("homeSame(name,p.team)", row)
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")

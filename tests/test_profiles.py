@@ -146,10 +146,10 @@ class FanCardTests(unittest.TestCase):
         client = re.search(r"const PROFILE_SHOWCASE_LEVELS=\{([^}]*)\}", CLIENT).group(1)
         pairs = lambda body: dict((k, int(v)) for k, v in re.findall(r"(\w+): ?(\d+)", body))
         self.assertEqual(pairs(client), pairs(server))
-        years = re.findall(r'\["(\w+)", (\d+)\]', PROFILES[PROFILES.index("export const CLASS_YEARS"):])[:8]
+        years = re.findall(r'\["(\w+)", (\d+)\]', PROFILES[PROFILES.index("export const CLASS_YEARS"):])[:12]
         page = re.findall(r"\{id:'(\w+)',name:'[^']+',from:(\d+)", CLIENT)
         self.assertEqual(page, years)
-        self.assertEqual([int(f) for _, f in years], [0, 30, 70, 110, 160, 210, 260, 330])
+        self.assertEqual([int(f) for _, f in years], [0, 25, 50, 75, 100, 150, 200, 250, 300, 350, 400, 500])
         self.assertRegex(CLIENT, r"PROFILE_FOIL_LEVEL=" + re.search(r"export const FOIL_LEVEL = (\d+);", PROFILES).group(1) + r"\b")
 
     def test_locked_showcases_never_show(self):
@@ -173,7 +173,7 @@ class FanCardTests(unittest.TestCase):
             self.assertIn("result", body, name)
 
     def test_fan_card_text_is_escaped(self):
-        for snippet in ("${esc(homeShort(p.team))} Fan", "esc(String(p.fanSince))", "${esc(PROFILE_TAGLINES[id])}",
+        for snippet in ("${esc(homeShort(p.team))} fan", "esc(String(p.fanSince))", "${esc(PROFILE_TAGLINES[id])}",
                         "${esc(x.away)} at ${esc(x.home)}"):
             self.assertIn(snippet, CLIENT)
 
@@ -187,9 +187,22 @@ class SectionsTests(unittest.TestCase):
         self.assertIn("if(key==='topTeams'&&v)profileEditAutoShow('top5');", CLIENT)
 
     def test_switched_off_sections_are_not_added_back(self):
-        balance = CLIENT[CLIENT.index("function balanceFanGrid"):]
-        balance = balance[:balance.index("\n}\n")]
-        self.assertNotIn("insertBefore(el", balance)
+        # Every chosen section is drawn from the player's own list and nowhere else.
+        page = CLIENT[CLIENT.index("function renderProfile("):]
+        self.assertIn("on=k=>shown.includes(k)&&!profileShowcaseLock(k,lv)", page)
+        for section in ("rivalry", "memories", "bracket"):
+            self.assertIn(f"on('{section}')", page)
+
+    def test_a_visitor_never_sees_an_empty_section(self):
+        cases = CLIENT[CLIENT.index("function profilePanel("):CLIENT.index("// ---- Profile page ---")]
+        for line in cases.splitlines():
+            if "profEmpty" in line:
+                self.assertRegex(line, r"mine\?", line[:80])
+
+    def test_every_backdrop_has_a_palette(self):
+        backdrops = re.search(r"const PROFILE_BACKDROPS=\{(.*?)\};", CLIENT, re.S).group(1)
+        palettes = re.search(r"const PROFILE_PALETTES=\{(.*?)\};", CLIENT, re.S).group(1)
+        self.assertEqual(set(re.findall(r"(\w+):'", backdrops)) - {"team"}, set(re.findall(r"(\w+):\[", palettes)))
 
     def test_crowd_calls_reach_the_profile(self):
         self.assertIn("stats.calls = crowdCalls(crowd);", PROFILES)
@@ -219,7 +232,7 @@ class TeamBannerTests(unittest.TestCase):
             self.assertRegex(CLIENT, rf"{client}={value}\b", server)
 
     def test_team_lists_are_drawn_escaped(self):
-        for snippet in ("${esc(n)}", "${esc(homeShort(p.rival))}", "${esc(p.team)}"):
+        for snippet in ("${esc(profileShort(name))}", "${esc(homeShort(p.rival))}", "${esc(homeShort(p.team))}"):
             self.assertIn(snippet, CLIENT)
 
 
@@ -430,8 +443,8 @@ assert.equal(n.isOffensive('Texas A&M'), false);
 // Build 1217J: every level costs 300 XP, grouped into class years.
 assert.deepEqual([0,99,100,299,300,600,2960].map(x=>p.levelFor(x).level),[0,0,0,0,1,2,9]);
 assert.deepEqual(p.levelFor(37350),{level:124,xp:37350,floor:37200,next:37500});
-assert.deepEqual([0,29,30,69,70,110,160,210,260,330,999].map(p.classYear),
-  ['walkon','walkon','freshman','freshman','sophomore','junior','senior','captain','allamerican','halloffame','halloffame']);
+assert.deepEqual([0,24,25,50,75,100,150,200,250,300,350,400,499,500,999].map(p.classYear),
+  ['walkon','walkon','rookie','freshman','sophomore','junior','senior','captain','allconference','allamerican','halloffame','legend','legend','immortal','immortal']);
 // Unlock levels kept the XP they asked for under the old curve.
 assert.equal(p.UNLOCKS['glow:rainbow'].level*300>=21000,true);
 assert.equal(p.lockedReason('frame:emerald',{level:{level:18}}),'Reach level 19 to unlock this.');
@@ -494,6 +507,10 @@ const row={comp:'ncaaf',pick:'h',result:null,kickoff:2000,home:'Texas',away:'Tex
 assert.deepEqual(p.pinnedPickView(row,1000),{comp:'ncaaf',home:'Texas',away:'Texas A&M',kickoff:2000,hidden:true});
 assert.equal(p.pinnedPickView(row,3000).pick,'h');
 assert.equal(p.pinnedPickView(null),null);
+assert.ok(!('chance' in p.pinnedPickView({...row,pick_chance:45},1000)));
+assert.equal(p.pinnedPickView({...row,pick_chance:45},3000).chance,45);
+const bp=(pick,result,chance,kickoff)=>({comp:'ncaam',home:'Duke',away:'Iowa',pick,result,pick_chance:chance,kickoff});
+assert.deepEqual(p.boldCalls([bp('h','h',80,1),bp('a','h',10,2),bp('a',null,5,3),bp('a','a',44,4),bp('h','h',null,5)]).map(x=>x.kickoff),[4,1,5]);
 assert.equal(p.parseProfileEdit({name:'n1gg3r'}).field,'name');
 assert.equal(p.parseProfileEdit({team:'Nazi U'}).field,'team');
 const pub=p.publicProfile({owner_id:'mdx-secret123456',public_id:'AbCdEfGhIj',display_name:null,avatar:'team',frame:'none',backdrop:'team',tagline:'none',taglines:'chalk,homer',favorite_team:'Texas',rival_team:'Texas A&M',top_teams:'Texas|Oregon',potw:'ncaaf:1',showcases:'record,top5,potw',created_at:1,last_seen_at:2},'Bo Jackson #3');
@@ -515,7 +532,7 @@ assert.equal(p.parseProfileEdit({memories:['nfl:1']}).field,'memories');
 assert.equal(p.parseProfileEdit({memories:[]}).fields.memories,'');
 assert.ok(p.showcaseOpen('next',0));assert.ok(p.showcaseOpen('record',0));
 assert.ok(p.showcaseOpen('dna',0));assert.ok(p.showcaseOpen('diary',0));
-assert.ok(!p.showcaseOpen('rivalry',69));assert.ok(p.showcaseOpen('rivalry',70));
+assert.ok(!p.showcaseOpen('rivalry',49));assert.ok(p.showcaseOpen('rivalry',50));
 const low=p.publicProfile({owner_id:'x',public_id:'AbCdEfGhIj',avatar:'team',frame:'none',backdrop:'team',tagline:'none',showcases:'record,dna,next,rivalry,ring',fan_since:2003,memories:'ncaaf:1',created_at:1,last_seen_at:2},'Bo',{level:{level:40},badges:[]});
 assert.deepEqual(low.showcases,['record','dna','next']);
 assert.deepEqual(p.publicProfile({owner_id:'x',public_id:'AbCdEfGhIj',showcases:'rivalry',created_at:1,last_seen_at:2},'Bo',{level:{level:70},badges:[]}).showcases,['rivalry']);

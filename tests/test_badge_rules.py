@@ -51,14 +51,14 @@ class CatalogueTests(unittest.TestCase):
             self.assertIn("_site/assets/badges", text[:text.index("cp assets/badges/*.webp")], workflow)
 
     def test_art_is_fitted_not_cropped(self):
-        self.assertIn("object-fit:contain", CSS[CSS.index(".profBadge img{"):])
+        self.assertIn("object-fit:contain", CSS[CSS.index(".pg .profTrophy img{"):][:200])
         self.assertIn('width="128" height="128"', CLIENT)
 
     def test_twelve_is_the_most_shown_and_rows_divide_twelve(self):
         self.assertIn("export const BADGE_SHOW_MAX = 12;", PROFILES)
         self.assertIn("const PROFILE_BADGE_MAX=12;", CLIENT)
-        columns = [int(n) for n in re.findall(r"\.profBadges\{[^}]*repeat\((\d+),", CSS)]
-        self.assertEqual(sorted(columns), [3, 4, 6])
+        # Beside the big spot three to a row, on their own six: both divide twelve.
+        self.assertIn("cols=beside?(n<3?n:n<5?2:3):Math.min(n,6)", CLIENT)
 
 
 class ChoiceTests(unittest.TestCase):
@@ -73,7 +73,7 @@ class ChoiceTests(unittest.TestCase):
         self.assertIn("if (profile?.badges_off) return [];", body)
 
     def test_a_profile_with_none_shown_has_no_badge_case(self):
-        case = CLIENT[CLIENT.index("function caseBadges(st){"):]
+        case = CLIENT[CLIENT.index("function caseBadges(st,beside=false){"):]
         case = case[:case.index("\n}\n")]
         self.assertIn("if(!shown.length)return '';", case)
 

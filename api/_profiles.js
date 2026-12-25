@@ -172,9 +172,9 @@ export const SHOWCASE_MAX = 18;
 // existed before stay open to everyone. Keep in step with app-profile.js.
 // Your next game, Fan DNA and the season are the profile itself and open
 // from level 1 (owner, 2026-12-17); levels open the extras.
-export const SHOWCASE_LEVELS = { rivalry: 70, memories: 90, scout: 140, career: 160, ring: 330 };
+export const SHOWCASE_LEVELS = { rivalry: 50, memories: 75, scout: 125, career: 150, ring: 300 };
 // At this level the fan card gets a foil finish.
-export const FOIL_LEVEL = 260;
+export const FOIL_LEVEL = 250;
 export function showcaseOpen(id, level) { return (Number(level) || 0) >= (SHOWCASE_LEVELS[id] || 0); }
 // "Fan since": a year from a list, never typed.
 export const FAN_SINCE_MIN = 1930;
@@ -603,7 +603,7 @@ export async function saveProfile(db, ownerId, fields) {
 // XP rewards playing (10 a pick) and being right (20 more a correct one).
 // Every level costs the same 300 XP (Build 1217J; it was triangular before,
 // which made level 30 cost about 2,100 picks). The levels group into class
-// years 30 to 70 levels wide (owner, 2026-12-17: "harder to achieve"); the
+// years on round numbers, 25 to 100 levels wide (owner, 2026-12-25); the
 // site never spells the ladder out, players find it as they climb.
 export const XP_PER_LEVEL = 300;
 export function levelFor(xp) {
@@ -613,8 +613,8 @@ export function levelFor(xp) {
 }
 // Keep in step with PROFILE_CLASS_YEARS in app-profile.js.
 export const CLASS_YEARS = [
-  ["walkon", 0], ["freshman", 30], ["sophomore", 70], ["junior", 110],
-  ["senior", 160], ["captain", 210], ["allamerican", 260], ["halloffame", 330],
+  ["walkon", 0], ["rookie", 25], ["freshman", 50], ["sophomore", 75], ["junior", 100], ["senior", 150],
+  ["captain", 200], ["allconference", 250], ["allamerican", 300], ["halloffame", 350], ["legend", 400], ["immortal", 500],
 ];
 export function classYear(level) {
   const n = Number(level) || 0;
@@ -871,7 +871,18 @@ export function pinnedPickView(row, now = Date.now()) {
   const kickoff = Number(row.kickoff) || 0;
   const out = { comp: row.comp, home: row.home || null, away: row.away || null, kickoff };
   if (kickoff > now) return { ...out, hidden: true };
-  return { ...out, pick: row.pick, result: row.result || null };
+  return { ...out, pick: row.pick, result: row.result || null, ...chanceOf(row) };
+}
+// The model's chance for the side picked, when it was saved with the pick.
+const chanceOf = row => (row.pick_chance == null || !Number.isFinite(Number(row.pick_chance)) ? {} : { chance: Math.round(Number(row.pick_chance)) });
+
+// The hardest right calls: graded and right, the lowest chance first, for the
+// games drawn on a profile. Right picks with no saved chance come after.
+export function boldCalls(rows, max = 5) {
+  const right = rows.filter(r => r.result && r.result === r.pick && (r.pick === "h" || r.pick === "a") && r.home && r.away && /^ncaa[fm]$/.test(r.comp));
+  const chance = r => chanceOf(r).chance ?? 101;
+  return right.sort((a, b) => chance(a) - chance(b) || Number(b.kickoff) - Number(a.kickoff)).slice(0, max)
+    .map(r => ({ comp: r.comp, home: r.home, away: r.away, pick: r.pick, result: r.result, kickoff: Number(r.kickoff) || 0, ...chanceOf(r) }));
 }
 async function pinnedPick(db, owner, potw) {
   const raw = String(potw || "");
@@ -879,7 +890,7 @@ async function pinnedPick(db, owner, potw) {
   if (at < 1) return null;
   try {
     const row = (await db.query(
-      "SELECT comp, match_id, pick, result, kickoff, home, away FROM verified_picks WHERE device_id=$1 AND comp=$2 AND match_id=$3",
+      "SELECT comp, match_id, pick, result, kickoff, home, away, pick_chance FROM verified_picks WHERE device_id=$1 AND comp=$2 AND match_id=$3",
       [owner, raw.slice(0, at), raw.slice(at + 1)]
     )).rows[0];
     return pinnedPickView(row);
@@ -1100,10 +1111,10 @@ async function memoryRows(db, owner, memories) {
     const at = id.indexOf(":");
     try {
       const row = (await db.query(
-        "SELECT comp, pick, result, kickoff, home, away FROM verified_picks WHERE device_id=$1 AND comp=$2 AND match_id=$3 AND result IS NOT NULL",
+        "SELECT comp, pick, result, kickoff, home, away, pick_chance FROM verified_picks WHERE device_id=$1 AND comp=$2 AND match_id=$3 AND result IS NOT NULL",
         [owner, id.slice(0, at), id.slice(at + 1)]
       )).rows[0];
-      if (row) out.push({ id, comp: row.comp, home: row.home, away: row.away, pick: row.pick, result: row.result, kickoff: Number(row.kickoff) || 0 });
+      if (row) out.push({ id, comp: row.comp, home: row.home, away: row.away, pick: row.pick, result: row.result, kickoff: Number(row.kickoff) || 0, ...chanceOf(row) });
     } catch (error) {
       console.error("memory skipped", error?.code || error);
     }
@@ -1157,6 +1168,7 @@ export async function profileStats(db, profile, cfp) {
   stats.calls = crowdCalls(crowd);
   stats.dna = fanDna(ordered.rows, profile.favorite_team, crowd);
   stats.diary = seasonDiary(ordered.rows);
+  stats.bold = boldCalls(ordered.rows);
   stats.scout = scoutingReport(ordered.rows);
   stats.career = careerSeasons(ordered.rows);
   stats.rivalGame = rivalLastGame(ordered.rows, profile.rival_team);
