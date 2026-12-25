@@ -401,7 +401,7 @@ function topFansHTML(board,period){
   const rows=ordered.slice(0,5),mine=ordered.find(isMe);if(mine&&!rows.includes(mine))rows.push(mine);
   return `<ol class="topFans">${rows.map(r=>{
     const place=ranked.indexOf(r)+1,p={...r,name:r.name||r.handle};
-    return `<li><button type="button" class="topFan${isMe(r)?' me':''}"${fanCardColor(p)}${r.pid?` onclick="openProfile(${esc(JSON.stringify(r.pid))})"`:' disabled'}><span class="fanNo">${place||'–'}</span>${profileAvatarHTML(p,'md')}<span class="fanName"><b>${esc(p.name)}</b><small>${fanTeamLabel(p)}</small></span><span class="topFanNums"><b>${profileRecord(p)}</b><small${place?' class="win"':''}>${place?profilePct(p.hits,p.graded):`${need-r.graded} to go`}</small></span></button></li>`;
+    return `<li><button type="button" class="topFan${isMe(r)?' me':''}"${fanCardColor(p)}${r.pid?` onclick="openProfile(${esc(JSON.stringify(r.pid))})"`:' disabled'}><span class="fanNo">${place||'–'}</span>${profileAvatarHTML(p,'md')}<span class="fanName"><b>${esc(p.name)}</b><small>${fanTeamLabel(p)}</small></span><span class="topFanNums"><b>${profileRecord(p)}</b><small${place?' class="win"':''}>${place?`${fanRating(r)} rating`:`${Math.max(1,need-(r.rated??r.graded))} to go`}</small></span></button></li>`;
   }).join('')}</ol>`;
 }
 function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH='';COMM_FLASH_SHOWN=false}ensureHandle();const host=$('#view-community');const db=btmScoped(btmGrade());const s=btmStats(db);

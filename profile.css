@@ -1071,4 +1071,5 @@ button.fanRow:focus-visible{outline:2px solid var(--signal);outline-offset:-2px}
   .fanRow>.fanRec,.fanRow>.fanRate{grid-column:3;justify-self:end}
   .fanRow>.fanRec{grid-row:1;align-self:end}
   .fanRow>.fanRate{grid-row:2;align-self:start;font-size:var(--fs-md)}
+  .fanRow>.fanRate.win::after{content:" rating"}
 }

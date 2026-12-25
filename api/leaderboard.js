@@ -358,6 +358,17 @@ async function removeAccount(db, body) {
   return { status: 200, payload: { ok: true, deleted: true, signedIn: false } };
 }
 
+// Pick rating (Build 1229Q, the owner's choice over hit rate, which safe picks
+// and short records win): of 100 even games, how many this fan would be
+// expected to call right; 50 is what the model's own chances expected. A fan's
+// edge is right picks minus expected ones, over the luck in those games plus a
+// prior worth PICK_PRIOR (skill differs by about 0.3 on the log-odds scale), so
+// a short record stays near 50. Tested in docs/research/2026-12-24-fan-pick-rating.md.
+const PICK_PRIOR = 1 / 0.3 ** 2;
+export function pickRating(hits, expected, luck) {
+  return Math.round(1000 / (1 + Math.exp(-(hits - expected) / (luck + PICK_PRIOR)))) / 10;
+}
+
 async function leaderboard(db, period) {
   const allowedPeriod = ["all", "week", "month"].includes(period) ? period : "all";
   const since = allowedPeriod === "week" ? Date.now() - 7 * 86400000
@@ -376,37 +387,43 @@ async function leaderboard(db, period) {
   } catch (error) { console.error("badge store sweep failed", error); }
   // A private profile is on no board, as its own switch promises (Build 1229M).
   // Everyone with a graded pick is listed; only those past the minimum are
-  // ranked. A Season board that hid everyone under ten graded picks showed
-  // "No one has 10 graded picks yet" to a player with ten picks in, five of
-  // them still to be played (2026-11-15).
+  // ranked, and only picks with a stored model chance count toward it: a
+  // missing chance is never guessed. A Season board that hid everyone under ten
+  // graded picks showed "No one has 10 graded picks yet" to a player
+  // with ten picks in, five of them still to be played (2026-11-15).
 
   // An account's live handle wins over the one stamped on the row, so a
   // reshuffle renames the player everywhere at once.
   const rows = await db.query(
-    `SELECT COALESCE(MAX(a.handle), MAX(v.handle)) AS handle,
+    `SELECT * FROM (SELECT COALESCE(MAX(a.handle), MAX(v.handle)) AS handle,
             MAX(p.display_name) AS display_name, MAX(p.public_id) AS pid,
             MAX(p.avatar) AS avatar, MAX(p.frame) AS frame, MAX(p.favorite_team) AS team, MAX(pp.version) AS picture_version,
             BOOL_OR(a.owner_key IS NOT NULL) AS verified,
             COUNT(*)::int AS graded,
-            COUNT(*) FILTER (WHERE v.result=v.pick)::int AS hits
+            COUNT(*) FILTER (WHERE v.result=v.pick)::int AS hits,
+            COUNT(v.pick_chance)::int AS rated,
+            COUNT(*) FILTER (WHERE v.result=v.pick AND v.pick_chance IS NOT NULL)::int AS rated_hits,
+            COALESCE(SUM(v.pick_chance/100.0),0)::float AS expected,
+            COALESCE(SUM(v.pick_chance/100.0*(1-v.pick_chance/100.0)),0)::float AS luck
      FROM verified_picks v
      LEFT JOIN accounts a ON a.owner_key = v.device_id
      LEFT JOIN profiles p ON p.owner_id = v.device_id
      LEFT JOIN profile_pictures pp ON pp.public_id = p.public_id AND pp.status = 'approved'
      WHERE v.result IS NOT NULL AND v.graded_at >= $1 AND v.comp IN ('ncaaf','ncaam')
        AND NOT COALESCE(p.is_private, FALSE)
-     GROUP BY v.device_id
-     ORDER BY (COUNT(*) >= $2) DESC,
-              (COUNT(*) FILTER (WHERE v.result=v.pick))::float / COUNT(*) DESC, COUNT(*) DESC
+     GROUP BY v.device_id) f
+     ORDER BY (rated >= $2) DESC, CASE WHEN rated >= $2 THEN (rated_hits - expected) / (luck + ${PICK_PRIOR}) END DESC,
+              rated DESC, graded DESC
      LIMIT 200`,
     [since, minimum]
   );
   return {
     ok: true, minimum, period: allowedPeriod,
-    board: rows.rows.map(({ display_name: chosen, picture_version: version, ...row }) => ({
+    board: rows.rows.map(({ display_name: chosen, picture_version: version, rated_hits: right, expected, luck, ...row }) => ({
       ...row, handle: collegeHandle(row.handle), name: chosen || null, pid: row.pid || null,
       avatar: row.avatar === "photo" && !version ? "mono-lime" : row.avatar, picture: version ? Number(version) : null,
-      qualified: row.graded >= minimum, streak: 0,
+      qualified: row.rated >= minimum, streak: 0,
+      rating: row.rated >= minimum ? pickRating(right, expected, luck) : null,
     })),
   };
 }

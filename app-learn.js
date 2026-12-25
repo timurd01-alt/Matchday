@@ -114,6 +114,7 @@
     ['Lock','The moment a pick freezes, an hour before kickoff. A locked pick is never edited.'],
     ['Graded','A locked pick scored against the final result.'],
     ['Hit rate','The share of graded picks that won.'],
+    ['Pick rating','How fans are ranked: of 100 even games, how many a fan would be expected to call right. 50 means they pick as well as the model expected. Hard picks and longer records count for more. Picks with no model chance on record are left out.'],
     ['Expected hit rate','How often the picks should have won, going by their own probabilities.'],
     ['Upset watch','Market underdogs the model rates closer than their price suggests. Up to three a week, and never official picks.'],
     ['AP Top 25','The Associated Press media poll, shown for comparison. It never feeds the model.'],

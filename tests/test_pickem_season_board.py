@@ -81,8 +81,8 @@ class ServerGradingTests(unittest.TestCase):
     def test_season_board_lists_players_under_the_minimum_unranked(self):
         board = self.source[self.source.index("async function leaderboard("):self.source.index("async function consensus(")]
         self.assertNotIn("HAVING", board)
-        self.assertIn("ORDER BY (COUNT(*) >= $2) DESC", board)
-        self.assertIn("qualified: row.graded >= minimum", board)
+        self.assertIn("ORDER BY (rated >= $2) DESC", board)
+        self.assertIn("qualified: row.rated >= minimum", board)
 
 
 class ClientBoardTests(unittest.TestCase):

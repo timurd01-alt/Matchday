@@ -1493,12 +1493,12 @@ async function loadFanBoard(period,force){
 }
 function fansRetry(){loadPlayers(true);loadFanBoard(fansPeriod(),true);renderPlayersList()}
 // Every fan with a place in this period; those still short of one say how many
-// graded picks are left. `season` keeps the season's record beside a week's.
+// rated picks are left (rated: graded, with the model's chance on record). `season` keeps the season's record beside a week's.
 function fansRanked(period){
   const need=fansNeeded(period),known=new Map((PLAYERS||[]).map(p=>[p.pid,p])),seen=new Set();let place=0;
   const listed=(FAN_BOARDS[period].rows||[]).map(r=>{
     seen.add(r.pid);const p=known.get(r.pid)||{...r,name:r.name||r.handle},on=r.qualified!==false;
-    return {...p,season:p,graded:r.graded,hits:r.hits,place:on?++place:0,left:on?0:Math.max(1,need-r.graded)};
+    return {...p,season:p,graded:r.graded,hits:r.hits,rating:on?r.rating??null:null,place:on?++place:0,left:on?0:Math.max(1,need-(r.rated??r.graded))};
   });
   return [...listed,...(PLAYERS||[]).filter(p=>!seen.has(p.pid)).map(p=>({...p,season:p,graded:0,hits:0,place:0,left:need}))];
 }
@@ -1512,7 +1512,8 @@ function playersFiltered(){
 // The card takes the fan's team colour, like the profile it opens (1224).
 function fanCardColor(p){const c=p.team&&typeof teamColors==='function'?teamColors(p.team):null;return c?` style="--card:${esc(c.bg)}"`:''}
 function fanTeamLabel(p){return p.team?`${esc(homeShort(p.team))} Fan`:'Matchday player'}
-function fanWait(p){return `${p.left} more pick${p.left===1?'':'s'} for a place`}
+function fanWait(p){return `${p.left} more rated pick${p.left===1?'':'s'} for a place`}
+function fanRating(p){return p.rating==null?'–':String(Math.round(p.rating))}
 function fanOpen(p){return p.pid?` onclick="openProfile(${esc(JSON.stringify(p.pid))})"`:' disabled'}
 function fanForm(p){
   const form=Array.isArray(p.form)?p.form:[],right=form.filter(Boolean).length;
@@ -1523,10 +1524,10 @@ function fanForm(p){
 function fanNumbers(p){
   const week=fansPeriod()==='week',rec=x=>x?.graded?profileRecord(x):'–',s=p.season||p;
   return {
-    record:[rec(p),week?'This week':'Record'],rate:[p.graded?profilePct(p.hits,p.graded):'–','Hit rate'],
+    rating:[fanRating(p),'Pick rating'],record:[rec(p),week?'This week':'Record'],rate:[p.graded?profilePct(p.hits,p.graded):'–','Hit rate'],
     a:week?[rec(s),'Season']:[rec(p.bySport?.ncaaf),'Football'],
     b:week?[s.graded?profilePct(s.hits,s.graded):'–','Season rate']:[rec(p.bySport?.ncaam),'Basketball'],
-    run:[p.bestRun?`${Number(p.bestRun)}`:'–','Best run'],form:[fanForm(p),'Last 5'],
+    form:[fanForm(p),'Last 5'],
   };
 }
 function playerCardHTML(p){
@@ -1534,23 +1535,23 @@ function playerCardHTML(p){
   return `<button type="button" class="playerCard${me?' me':''}"${fanCardColor(p)}${fanOpen(p)}><span class="fanFace">${p.place?`<span class="fanPlace${p.place===1?' first':''}" role="img" aria-label="Place ${p.place}">${p.place}</span>`:''}${profileAvatarHTML(p,'md')}</span>
     <span class="playerWho">${profileRoleTag(p,'sm')}<b>${esc(p.name)}</b><small>${fanTeamLabel(p)}</small>${p.place?'':`<small class="fanWait">${fanWait(p)}</small>`}</span>
     ${profileLevelBadge(p.level,'lg')}
-    <span class="playerNums">${cell(n.record)}${cell(n.rate,p.graded?'win':'')}${cell(n.run)}${cell(n.a)}${cell(n.b)}${cell(n.form)}</span></button>`;
+    <span class="playerNums">${cell(n.rating,p.place?'win':'')}${cell(n.record)}${cell(n.rate)}${cell(n.a)}${cell(n.b)}${cell(n.form)}</span></button>`;
 }
 // From the fourth fan down: one row each, the same numbers.
 function fanRowHTML(p){
   const me=p.pid&&p.pid===myProfileId(),n=fanNumbers(p);
-  return `<button type="button" class="fanRow${me?' me':''}"${fanOpen(p)}><span class="fanNo">${p.place||'–'}</span><span class="fanWho">${profileAvatarHTML(p,'md')}<span class="fanName"><b>${esc(p.name)}</b><small>${p.place?fanTeamLabel(p):fanWait(p)}</small></span></span><span class="fanNum fanRec">${n.record[0]}</span><span class="fanNum fanRate${p.graded?' win':''}">${n.rate[0]}</span><span class="fanNum fanWide">${n.a[0]}</span><span class="fanNum fanWide">${n.b[0]}</span><span class="fanNum fanWide">${n.run[0]}</span><span class="fanFormCell">${n.form[0]}</span><span class="fanLevel">${profileLevelBadge(p.level)}</span></button>`;
+  return `<button type="button" class="fanRow${me?' me':''}"${fanOpen(p)}><span class="fanNo">${p.place||'–'}</span><span class="fanWho">${profileAvatarHTML(p,'md')}<span class="fanName"><b>${esc(p.name)}</b><small>${p.place?fanTeamLabel(p):fanWait(p)}</small></span></span><span class="fanNum fanRec">${n.record[0]}</span><span class="fanNum fanRate${p.place?' win':''}">${n.rating[0]}</span><span class="fanNum fanWide">${n.rate[0]}</span><span class="fanNum fanWide">${n.a[0]}</span><span class="fanNum fanWide">${n.b[0]}</span><span class="fanFormCell">${n.form[0]}</span><span class="fanLevel">${profileLevelBadge(p.level)}</span></button>`;
 }
 function fansTableHTML(list){
   if(!list.length)return '';
   const n=fanNumbers(list[0]);
-  return `<div class="fanTable"><div class="fanRow fanCols" aria-hidden="true"><span></span><span>Fan</span><span>${n.record[1]}</span><span>Hit rate</span><span class="fanWide">${n.a[1]}</span><span class="fanWide">${n.b[1]}</span><span class="fanWide">Best run</span><span class="fanFormCell">Last 5</span><span class="fanLevel">Level</span></div>${list.map(fanRowHTML).join('')}</div>`;
+  return `<div class="fanTable"><div class="fanRow fanCols" aria-hidden="true"><span></span><span>Fan</span><span>${n.record[1]}</span><span>Pick rating</span><span class="fanWide">Hit rate</span><span class="fanWide">${n.a[1]}</span><span class="fanWide">${n.b[1]}</span><span class="fanFormCell">Last 5</span><span class="fanLevel">Level</span></div>${list.map(fanRowHTML).join('')}</div>`;
 }
 // While the first five places are not all taken, the next one invites a pick.
 function fansOpenPlaceHTML(list){
   const period=fansPeriod(),next=list.filter(p=>p.place).length+1;
   if(PLAYERS_QUERY.trim()||!['season','week'].includes(PLAYERS_SORT)||next>5)return '';
-  return `<button type="button" class="fanOpenPlace" onclick="setView('community')"><span><b>${['1st','2nd','3rd','4th','5th'][next-1]} place is open</b><small>${fansNeeded(period)} graded picks${period==='week'?' this week':''} get you on the board.</small></span><em>Make picks <span aria-hidden="true">→</span></em></button>`;
+  return `<button type="button" class="fanOpenPlace" onclick="setView('community')"><span><b>${['1st','2nd','3rd','4th','5th'][next-1]} place is open</b><small>${fansNeeded(period)} rated picks${period==='week'?' this week':''} get you on the board.</small></span><em>Make picks <span aria-hidden="true">→</span></em></button>`;
 }
 function renderPlayersList(){
   const box=document.getElementById('fansBoard');if(!box)return;
