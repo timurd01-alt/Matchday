@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229E",
+  "tag": "Fix",
+  "title": "Comebacks fit tablets",
+  "items": [
+   "On tablets, the comeback chart now takes the full width with the games in two columns below it."
+  ]
+ },
+ {
   "date": "Build 1229C",
   "tag": "New",
   "title": "The biggest comebacks of the season",

@@ -115,4 +115,5 @@
 .rsCb button:hover{background:#121a24}.rsCb button[aria-pressed=true]{background:#17212d}.rsCb button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .rsCb button strong{color:var(--loss);font:800 34px/1 var(--display)}.rsCb button b{display:block;font-size:17px}.rsCb button small{color:#a9b5c3;font-size:15px}.rsCb button em{font:800 24px/1 var(--display);white-space:nowrap}
 @media(max-width:1280px){.rsCbCols{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}.rsCb button{grid-template-columns:46px 38px minmax(0,1fr) auto;gap:9px;padding:6px 8px}}
-@media(max-width:700px){.rsCbCols{grid-template-columns:minmax(0,1fr)}.rsCb text{font-size:24px}.rsCb .rsCbDown{font-size:26px}.rsCbTop{gap:10px;font-size:17px}.rsCbTop em{font-size:34px}}
+@media(max-width:1140px){.rsCbCols{grid-template-columns:minmax(0,1fr)}.rsCb ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}}
+@media(max-width:700px){.rsCb ol{grid-template-columns:minmax(0,1fr)}.rsCb text{font-size:24px}.rsCb .rsCbDown{font-size:26px}.rsCbTop{gap:10px;font-size:17px}.rsCbTop em{font-size:34px}}
