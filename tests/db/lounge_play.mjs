@@ -35,7 +35,7 @@ async function call(method, query, body) {
 async function fan(room) {
   const deviceId = `mdx-${crypto.randomBytes(12).toString("hex")}`;
   const { body } = await call("POST", { action: "lounge-here" }, { deviceId, room, seat: "" });
-  return { deviceId, room, pid: body.pid, do: async (what, more = {}) => (await call("POST", { action: "lounge-play" }, { deviceId, room, do: what, ...more })).body };
+  return { deviceId, room, pid: body.pid, do: async (what, more = {}) => (await call("POST", { action: "lounge-play" }, { deviceId, room, do: what, rules: 2, ...more })).body };
 }
 const read = async room => (await call("GET", { action: "lounge-chat", room })).body.play;
 const earlier = (id, ms) => db.query("UPDATE lounge_play_fans SET started_at=started_at-$2 WHERE play_id=$1", [id, ms]);

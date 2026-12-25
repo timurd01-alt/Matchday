@@ -92,38 +92,45 @@ export async function movePlayOwner(db, toOwner, fromOwner) {
 // test_lounge_play.py fails if they differ, so a page and the server always
 // count a game the same way.
 /* shot rules start */
-const SHOT = { first: 2400, more: 180, most: 5400, x0: 16, x1: 224, speed: 400 / 60, fly: 36 };
-const shotLevel = s => 1 + Math.floor(s.made / 5);
+const SHOT = { rules: 2, first: 2100, more: 180, most: 5400, last: 600, x0: 16, x1: 224, speed: 400 / 60, fly: 36 };
+const shotLevel = s => 1 + Math.floor(s.made / 4);
 const shotTimes = s => s.run >= 10 ? 4 : s.run >= 6 ? 3 : s.run >= 3 ? 2 : 1;
-const shotBand = s => Math.max(.1, .22 - .014 * shotLevel(s));
+const shotBand = s => Math.max(.085, .19 - .015 * shotLevel(s));
+// Where the green sits on the power bar: higher for a hoop that has rolled away.
+const shotMid = s => .7 + .12 * s.far;
+const shotLate = s => s.end - s.t <= SHOT.last;
 const shotPower = s => { const k = (s.t - s.hold) / 60 * Math.min(1.5, .85 + .07 * shotLevel(s)) % 2; return k > 1 ? 2 - k : k; };
 const shotHand = s => 120 + Math.sin(s.t / 60 * (1.1 + .09 * shotLevel(s)) + 1 + s.seed % 97 / 15) * 78;
-const shotStart = seed => ({ seed, t: 0, end: SHOT.first, score: 0, made: 0, run: 0, thrown: 0, ph: seed % 628 / 100, hx: 120, hold: null, balls: [], log: [], news: [], over: false });
+const shotEase = (v, to, by) => v + Math.max(-by, Math.min(by, to - v));
+const shotStart = seed => ({ seed, t: 0, end: SHOT.first, score: 0, made: 0, run: 0, thrown: 0, ph: seed % 628 / 100, wide: 32, far: 0, hx: 120, hold: null, balls: [], log: [], news: [], over: false });
 function shotPress(s) { if (s.over || s.hold != null || s.t >= s.end || s.balls.some(b => b.k < .35)) return false; s.hold = s.t; return true; }
 function shotRelease(s, at) {
   if (s.hold == null) return false;
   const x = Math.round(Math.max(SHOT.x0, Math.min(SHOT.x1, at)) * 10) / 10, power = shotPower(s);
   s.log.push([s.hold, s.t, x]); s.hold = null; s.thrown++;
-  s.balls.push({ x, k: 0, off: (power - .7) / shotBand(s), gold: s.thrown % 5 === 0 });
+  s.balls.push({ x, k: 0, off: (power - shotMid(s)) / shotBand(s), gold: s.thrown % 5 === 0 });
   return true;
 }
 function shotLand(s, b) {
   const d = b.x - s.hx, a = Math.abs(d), o = Math.abs(b.off), bank = a < 6 && b.off > 1 && b.off < 1.9, rattle = a >= 7.5 || o > .8;
   if (a < 11 && o <= 1 || bank) {
-    const clean = a < 4.5 && o < .55; s.run++; s.made++;
-    const times = shotTimes(s), n = (clean ? 3 : 2) * (b.gold ? 2 : 1) * times, longer = s.run % 5 === 0 && s.t < s.end && s.end < SHOT.most;
+    const clean = a < 4.5 && o < .55, late = shotLate(s); s.run++; s.made++;
+    const times = shotTimes(s), n = (clean ? 3 : 2) * (b.gold ? 2 : 1) * times + (late ? 1 : 0), longer = s.run % 5 === 0 && s.t < s.end && s.end < SHOT.most;
     s.score += n; if (longer) s.end = Math.min(SHOT.most, s.end + SHOT.more);
-    s.news.push({ what: bank ? "bank" : clean ? "swish" : rattle ? "rattle" : "good", ball: b, n, times, longer });
+    s.news.push({ what: bank ? "bank" : clean ? "swish" : rattle ? "rattle" : "good", ball: b, n, times, longer, late });
   } else { s.run = 0; s.news.push({ what: b.off < -1 ? "short" : b.off > 1 && a < 18 ? "strong" : a < 18 ? "rim" : "wide", ball: b, d }); }
 }
 function shotStep(s) {
   if (s.over) return;
   s.t++; const t = s.t / 60, L = shotLevel(s);
-  s.ph += Math.min(1.15, .3 + L * .1) * (L > 4 && Math.sin(t * 1.3) > .55 ? .15 : 1) / 60;
-  s.hx = 120 + Math.sin(s.ph) * Math.min(66, 12 + L * 9);
+  s.ph += Math.min(1.35, .5 + L * .12) * (L > 4 && Math.sin(t * 1.3) > .55 ? .15 : 1) / 60;
+  s.wide = shotEase(s.wide, Math.min(72, 22 + L * 10), .15);
+  // From level 4 the hoop also rolls away and back.
+  s.far = shotEase(s.far, L > 3 ? Math.sin(t * .8 + s.seed % 89) * Math.min(1, .55 + (L - 4) * .15) : 0, .012);
+  s.hx = 120 + Math.sin(s.ph) * s.wide;
   s.balls = s.balls.filter(b => {
     const was = b.k; b.k += 1 / SHOT.fly;
-    if (L > 3 && was < .3 && b.k >= .3 && Math.abs(shotHand(s) - b.x) < 11) { s.run = 0; s.news.push({ what: "block", ball: b, d: b.x - shotHand(s) }); return false; }
+    if (L > 2 && was < .3 && b.k >= .3 && Math.abs(shotHand(s) - b.x) < 11) { s.run = 0; s.news.push({ what: "block", ball: b, d: b.x - shotHand(s) }); return false; }
     if (b.k < 1) return true;
     shotLand(s, b); return false;
   });
@@ -162,6 +169,9 @@ export function weekOf(now) {
   day.setUTCDate(day.getUTCDate() - (day.getUTCDay() + 6) % 7);
   return day.toISOString().slice(0, 10);
 }
+// Scores are kept under the week and the rules they were made on ("26-12-21/2"),
+// so nobody is asked to beat a score from an easier game.
+const recordWeek = week => `${week.slice(2)}/${SHOT.rules}`;
 const weekBefore = week => { const d = new Date(`${week}T00:00:00Z`); d.setUTCDate(d.getUTCDate() - 7); return d.toISOString().slice(0, 10); };
 
 // ---- Trivia -----------------------------------------------------------------
@@ -272,7 +282,7 @@ async function board(db, room, now) {
   const week = weekOf(now), before = weekBefore(week);
   const top = (w, n) => db.query(
     `SELECT r.owner_id, r.score FROM lounge_records r JOIN profiles p ON p.owner_id = r.owner_id
-     WHERE r.week=$1 AND r.room=$2 AND ${seen} ORDER BY r.score DESC, r.set_at ASC LIMIT ${n}`, [w, room]);
+     WHERE r.week=$1 AND r.room=$2 AND ${seen} ORDER BY r.score DESC, r.set_at ASC LIMIT ${n}`, [recordWeek(w), room]);
   return { week, top: (await top(week, BOARD_MAX)).rows, last: (await top(before, 1)).rows };
 }
 async function fansOf(db, ids) {
@@ -368,6 +378,8 @@ async function five(db, ctx) {
 // to a challenge (`id`). Both sides of a challenge get the same hoop.
 async function shoot(db, ctx) {
   const { owner, room, now, people, body, shy } = ctx;
+  // A page still on the old rules would count a different game from this one.
+  if (body.rules !== SHOT.rules) return no(409, "Pop-a-shot has changed. Reload the page to play.");
   let row;
   if (body.id) {
     row = isTopicId(body.id) ? await one(db, body.id) : null;
@@ -386,7 +398,7 @@ async function shoot(db, ctx) {
   }
   const began = await db.query("INSERT INTO lounge_play_fans(play_id, owner_id, started_at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING play_id", [row.id, owner.ownerId, now]);
   if (!began.rows[0]) return no(409, "You already played this one.");
-  return ok({ now, id: row.id, seed: row.seed, item: await itemFor(db, row, people, now) });
+  return ok({ now, id: row.id, seed: row.seed, rules: SHOT.rules, item: await itemFor(db, row, people, now) });
 }
 async function shot(db, ctx) {
   const { owner, now, people, body } = ctx, row = isTopicId(body.id) ? await one(db, body.id) : null;
@@ -404,7 +416,7 @@ async function shot(db, ctx) {
     // Long enough for the room to watch it back.
     if (done >= (row.to_id ? 2 : 1)) { row.state = "done"; await db.query("UPDATE lounge_play SET state='done', until_at=$2 WHERE id=$1", [row.id, now + (row.to_id ? 180000 : 60000)]); }
   }
-  const week = weekOf(now), key = [week, row.room, owner.ownerId];
+  const key = [recordWeek(weekOf(now)), row.room, owner.ownerId];
   const was = Number((await db.query("SELECT score FROM lounge_records WHERE week=$1 AND room=$2 AND owner_id=$3", key)).rows[0]?.score || 0);
   const top = (await board(db, row.room, now)).top.filter(r => r.owner_id !== owner.ownerId)[0];
   if (game.score > 0 && ctx.shy !== "stopped") await db.query(

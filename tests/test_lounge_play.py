@@ -169,7 +169,7 @@ class ServerTests(Live):
         return {"device": device, "pid": joined["pid"], "room": room}
 
     def play(self, fan, do, **more):
-        return self.call("lounge-play", deviceId=fan["device"], room=fan["room"], do=do, **more)
+        return self.call("lounge-play", deviceId=fan["device"], room=fan["room"], do=do, **{"rules": 2, **more})
 
     def hide(self, fan, hidden=True):
         self.call("lounge-save", deviceId=fan["device"], hidden=hidden)
@@ -287,6 +287,27 @@ class ServerTests(Live):
         self.assertEqual(weeks, ["2026-12-14", "2026-12-14", "2026-12-21", "2026-12-21"])
         self.sql("UPDATE lounge_records SET week='2020-01-06' WHERE owner_id=$1", a["device"])
         self.assertEqual(self.read("UAC")["board"]["top"], [])
+
+    def test_the_harder_game_starts_a_new_board(self):
+        a = self.fan("SOCON")
+        old = self.play(a, "shoot", rules=None)
+        self.assertIn("Reload the page", old["error"], "a page on the old rules is told, not miscounted")
+        now = self.page.evaluate("async()=>{const m=await import('/api/_lounge_play.js');return m.weekOf(Date.now())}")
+        self.sql("INSERT INTO lounge_records(week, room, owner_id, score, set_at) VALUES($1,'SOCON',$2,400,1)", now, a["device"])
+        self.assertEqual(self.read("SOCON")["board"]["top"], [], "a best from the easier rules is not shown")
+        done = self.finish(a, self.play(a, "shoot"))
+        self.assertTrue(done["record"] and done["better"], done)
+        self.assertEqual([r["score"] for r in self.read("SOCON")["board"]["top"]], [done["score"]])
+
+    def test_the_hoop_rolls_away_and_the_last_ten_seconds_count_more(self):
+        got = self.page.evaluate("""async()=>{const m=await import('/api/_lounge_play.js'),far=[],hx=[];let late=0,early=0;
+          for(const made of [0,12]){const s=m.shotStart(77);s.made=made;let most=0,jump=0,was=s.hx;for(let i=0;i<1400;i++){m.shotStep(s);most=Math.max(most,Math.abs(s.far));if(i)jump=Math.max(jump,Math.abs(s.hx-was));was=s.hx}far.push(most);hx.push(jump)}
+          for(const t of [600,1600]){const s=m.shotStart(5);while(s.t<t)m.shotStep(s);s.balls.push({x:s.hx,k:1,off:0,gold:false});m.shotStep(s);if(t===600)early=s.score;else late=s.score}
+          return{far,hx,early,late}}""")
+        self.assertEqual(got["far"][0], 0)
+        self.assertGreater(got["far"][1], .4)
+        self.assertLess(max(got["hx"]), 3, "the hoop never jumps")
+        self.assertEqual(got["late"], got["early"] + 1)
 
     def test_a_stopped_fan_never_makes_the_board(self):
         a = self.fan("CUSA")

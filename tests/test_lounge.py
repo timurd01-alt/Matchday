@@ -511,14 +511,49 @@ const out={};for(const[k,g]of Object.entries(GAMES)){const s=g.start(),i={dir:0,
 console.log(JSON.stringify(out))"""
         out = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8", check=True)
         got = json.loads(out.stdout)
-        self.assertEqual(set(got), {"pop", "kick", "run", "buzz", "board", "stars", "brick", "burger", "plane"})
+        self.assertEqual(set(got), {"kick", "run", "buzz", "board", "stars", "brick", "burger", "plane"})
         for name, game in got.items():
             self.assertTrue(game["over"] and game["ok"] and game["named"], (name, game))
             self.assertEqual(game["first"], 1, name)
             self.assertGreater(game["later"], 3, (name, "never gets harder"))
         self.assertEqual({g["sport"] for g in got.values()}, {"Football", "Basketball", "Arcade"})
         self.assertIn("'arcade'", re.search(r"const POPS=\[[^\]]*\]", CLIENT).group(0))
-        self.assertIn("arcade.", block + CLIENT[CLIENT.index("/* ---------- the cabinet's screen"):])
+        cabinet = CLIENT[CLIENT.index("/* ---------- the cabinet's screen"):CLIENT.index("/* ---------- pointer and keys")]
+        self.assertEqual(cabinet.count("'arcade2.'"), 2)
+        self.assertNotIn("'arcade.'", cabinet, "a best from the easier games is never the one to beat")
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
+    def test_the_arcade_is_hard_but_never_unfair(self):
+        block = CLIENT[CLIENT.index("/* ---------- the arcade ----------"):CLIENT.index("/* ---------- the cabinet's screen")]
+        script = block + r"""
+const out={},DT=1/60;
+// Rebound: somebody always under the next ball never drops one.
+{const G=GAMES.board,s=G.start();while(!s.over&&s.t<90){const b=s.balls.map(b=>{const T=(-b.vy+Math.sqrt(b.vy*b.vy+300*(110-b.y)))/150;return[T,b.x+b.vx*T]}).filter(b=>b[0]>0).sort((a,b)=>a[0]-b[0])[0];G.step(s,DT,{dir:0,x:b?b[1]:120})}out.board=[s.over||false,s.miss,G.level(s)]}
+// Breakaway: a wall of three leaves a gap wide enough, near enough, all the way down.
+{const G=GAMES.run;let least=99,far=-9,walls=0;for(let i=0;i<300;i++){const s=G.start();s.t=8+i%60;s.rows=2;s.x=20+i%200;const v=G.speed(s);G.send(s,v);if(s.men.length!==3)continue;walls++;const m=s.men.map(m=>m.x),mid=(m[0]+m[1])/2,secs=112/(v*1.12);least=Math.min(least,Math.abs(m[0]-m[1])-2*4*secs);far=Math.max(far,(Math.abs(mid-s.x)-5)/155-secs)}out.run=[walls,least>28,far<0]}
+// Field goal: the wind can always be aimed off, and the green always fits the bar.
+{const G=GAMES.kick,worst=[];for(let i=0;i<400;i++){const s=G.next({score:i,miss:0,yards:60,t:i,note:''});worst.push((Math.abs(s.wind0)+s.gust)*1.15<62&&s.need+G.zone(s)<=1&&s.clock-s.t>=5)}out.kick=worst.every(Boolean)}
+// Buzzer beater: the hand is down more than half the time.
+{const G=GAMES.buzz;let down=0;for(let i=0;i<2000;i++)down+=G.hand({t:i/50,made:16})>64?1:0;out.buzz=down/2000}
+// Paper plane: a gap never closes or leaves the screen, and holds its stars.
+{const G=GAMES.plane;let ok=true;for(let n=0;n<200;n++){const s=G.start();s.score=n;s.t=n;s.gates=[];G.gate(s,190);for(let i=0;i<300;i++){s.t+=DT;const g=G.slide(s,s.gates[0]);ok=ok&&g.a>=25&&g.b<=134&&g.b-g.a>=39.9}}out.plane=ok}
+// Star patrol: a big rock breaks in two. Brick breaker: steel takes two hits, and
+// losing one of two balls costs nothing. Burger stack: three perfect drops widen it.
+{const G=GAMES.stars,s=G.start();s.wait=1e9;s.rocks=[{x:120,home:120,y:60,big:true,r:14,v:0,pop:0,sway:0,t:0}];s.shots=[{x:120,y:62}];s.fire=9;G.step(s,DT,{dir:0,x:null});out.stars=[s.score,s.rocks.length]}
+{const G=GAMES.brick,s=G.start(),q=s.bricks.find(q=>q.hp===2),n=s.bricks.length,hit=()=>{s.t+=1;G.move(s,{x:q.x+13,y:q.y+9,vx:0,vy:-1},60,DT)};hit();const a=s.bricks.length;hit();const b=s.bricks.length;s.t=s.go+1;s.balls=[{x:50,y:90,vx:0,vy:1},{x:50,y:160,vx:0,vy:1}];G.step(s,DT,{dir:0,x:null});out.brick=[n-a,n-b,s.balls.length,s.miss]}
+{const G=GAMES.burger,s=G.start();s.pile.push({x:80,w:40,c:0});for(let i=0;i<3;i++){const top=s.pile.at(-1);while(Math.abs(G.at(s)-top.x)>1.5)s.t+=1/400;G.press(s)}out.burger=[s.pile.at(-1).w,s.note]}
+console.log(JSON.stringify(out))"""
+        done = subprocess.run([shutil.which("node"), "-e", script], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        got = json.loads(done.stdout)
+        self.assertEqual(got["board"][:2], [False, 0])
+        self.assertGreater(got["run"][0], 100)
+        self.assertEqual(got["run"][1:], [True, True])
+        self.assertTrue(got["kick"] and got["plane"], got)
+        self.assertGreater(got["buzz"], .5)
+        self.assertEqual(got["stars"], [1, 2])
+        self.assertEqual(got["brick"], [0, 1, 1, 0])
+        self.assertEqual(got["burger"], [52, "Wider!"])
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
     def test_nothing_stands_inside_or_in_the_wrong_order_with_anything_else(self):
