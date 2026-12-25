@@ -14,7 +14,7 @@
 // leaves the server.
 
 import crypto from "node:crypto";
-import { checkName, nameKey, isOffensive, NAME_MAX, checkBio, BIO_MAX, checkCardLine, CARD_LINE_MAX } from "./_names.js";
+import { checkName, nameKey, isOffensive, NAME_MAX, checkBio, BIO_MAX, checkCardLine, CARD_LINE_MAX, CAPTION_MAX } from "./_names.js";
 import { debateRecordFor, talkFacts } from "./_debates.js";
 
 export const AVATARS = [
@@ -35,7 +35,7 @@ export const AURAS = ["none", "team", "pulse", "stardust", "comet", "lightning",
 export const INKS = ["none", "stitched", "neon", "chrome", "ice", "fire", "foil"];
 // The big spot (owner, 2026-12-25): empty is the pinned game, a badge id is
 // that trophy. The longest set of three fits the column's 40 characters.
-export const SPOTS = ["rivalry", "bracket", "teams"];
+export const SPOTS = ["rivalry", "bracket", "teams", "photo"];
 export function unpackExtras(text) {
   const [aura, ink, spot] = String(text || "").split("|");
   return { aura: pickFrom(AURAS, aura, "none"), ink: pickFrom(INKS, ink, "none"),
@@ -299,6 +299,19 @@ export async function ensureProfileSchema(db) {
     version BIGINT NOT NULL,
     uploaded_at BIGINT NOT NULL,
     reviewed_at BIGINT
+  )`);
+  // The fan's own photo for the big spot (Build 1229Z), one a profile, with
+  // the same approval as a picture. reported_at: NULL is never reported, 0 is
+  // reported and kept by the founder, a time is waiting for another look.
+  await db.query(`CREATE TABLE IF NOT EXISTS profile_photos(
+    public_id CHAR(10) PRIMARY KEY REFERENCES profiles(public_id) ON DELETE CASCADE,
+    jpeg BYTEA NOT NULL,
+    caption VARCHAR(${CAPTION_MAX}) NOT NULL DEFAULT '',
+    status VARCHAR(10) NOT NULL DEFAULT 'pending',
+    version BIGINT NOT NULL,
+    uploaded_at BIGINT NOT NULL,
+    reviewed_at BIGINT,
+    reported_at BIGINT
   )`);
   // Names are unique by their squashed key, so "Big Red" and "big_red" cannot
   // both exist. A race between two saves is settled by this index.
@@ -1216,7 +1229,11 @@ export const roleFor = publicId => ROLES[String(publicId || "")] || null;
 
 // `picture` is the profile's picture row without its bytes, or null. Others
 // see an approved picture only; the owner (own=true) also sees one waiting.
-export function publicProfile(profile, handle, stats, picture = null, own = false) {
+// `photo` is the big spot's photo row: others learn of it only once approved
+// and only while it is what fills the spot; until then they see the game.
+export function publicProfile(profile, handle, stats, picture = null, own = false, photo = null) {
+  const extras = unpackExtras(profile.extras);
+  const showPhoto = photo && (own || (photo.status === "approved" && extras.spot === "photo"));
   const showPicture = picture && (picture.status === "approved" || own);
   // A showcase still locked at this level is not shown (a stored one stays
   // stored and shows once the player reaches it).
@@ -1234,7 +1251,9 @@ export function publicProfile(profile, handle, stats, picture = null, own = fals
     avatar: profile.avatar === "photo" && !showPicture ? "mono-lime" : profile.avatar,
     frame: profile.frame,
     backdrop: profile.backdrop,
-    ...unpackExtras(profile.extras),
+    ...extras,
+    spot: extras.spot === "photo" && !showPhoto ? "" : extras.spot,
+    ...(showPhoto ? { photo: { version: Number(photo.version), caption: photo.caption || "", ...(own ? { status: photo.status } : {}) } } : {}),
     tagline: profile.tagline,
     taglines: profileTaglines(profile),
     team: profile.favorite_team || null,
@@ -1288,9 +1307,15 @@ export function privateProfile(profile, handle, picture = null) {
 // here decodes pixels, so a crafted file is never rendered on the server.
 export const PICTURE_SIZE = 256;
 export const PICTURE_MAX_BYTES = 60000;
+// The big spot's photo is wide, and small enough that thousands of them fit
+// the free database.
+export const PHOTO_WIDTH = 1200;
+export const PHOTO_HEIGHT = 516;
+export const PHOTO_MAX_BYTES = 150000;
+export const cleanPhoto = buf => cleanJpeg(buf, PHOTO_WIDTH, PHOTO_HEIGHT, PHOTO_MAX_BYTES);
 
-export function cleanJpeg(buf) {
-  if (!Buffer.isBuffer(buf) || buf.length < 200 || buf.length > PICTURE_MAX_BYTES) return null;
+export function cleanJpeg(buf, width = PICTURE_SIZE, height = PICTURE_SIZE, maxBytes = PICTURE_MAX_BYTES) {
+  if (!Buffer.isBuffer(buf) || buf.length < 200 || buf.length > maxBytes) return null;
   if (buf[0] !== 0xff || buf[1] !== 0xd8) return null;
   if (buf[buf.length - 2] !== 0xff || buf[buf.length - 1] !== 0xd9) return null;
   const out = [buf.subarray(0, 2)];
@@ -1311,7 +1336,7 @@ export function cleanJpeg(buf) {
       return null; // lossless, arithmetic or hierarchical: not what a browser saves
     }
     if (marker === 0xda) {
-      if (!size || size.w !== PICTURE_SIZE || size.h !== PICTURE_SIZE) return null;
+      if (!size || size.w !== width || size.h !== height) return null;
       out.push(buf.subarray(i)); // scan data runs to the end marker
       return Buffer.concat(out);
     }
@@ -1325,5 +1350,11 @@ export function cleanJpeg(buf) {
 export async function pictureRow(db, publicId) {
   return (await db.query(
     "SELECT status, version, uploaded_at FROM profile_pictures WHERE public_id=$1", [publicId]
+  )).rows[0] || null;
+}
+
+export async function photoRow(db, publicId) {
+  return (await db.query(
+    "SELECT caption, status, version, uploaded_at FROM profile_photos WHERE public_id=$1", [publicId]
   )).rows[0] || null;
 }

@@ -626,7 +626,7 @@ class PicturesAndDescriptionsTests(unittest.TestCase):
         self.assertIn("picture_blocked", upload)
         self.assertIn("`picture:${opaqueKey(owner.ownerId)}`", upload)
         self.assertIn("picture-ip:", upload)
-        self.assertIn('=== "picture-upload" ? 90000 : 4096', BOARD)
+        self.assertIn('{ "picture-upload": 90000, "photo-upload": 205000 }[String(req.query?.action || "")] || 4096', BOARD)
 
     def test_pictures_go_with_the_profile(self):
         self.assertIn("REFERENCES profiles(public_id) ON DELETE CASCADE", PROFILES)
@@ -665,6 +665,21 @@ assert.equal(p.publicProfile(row,'h',null,waiting).picture,null);
 assert.equal(p.publicProfile(row,'h',null,waiting).avatar,'mono-lime');
 assert.equal(p.publicProfile(row,'h',null,waiting,true).picture,5);
 assert.equal(p.publicProfile(row,'h',null,{status:'approved',version:7}).picture,7);
+// The big spot's photo (1229Z): its own size, and unknown to others while it
+// waits, or while something else fills the spot.
+assert.ok(p.cleanPhoto(jpeg(1200,516)));
+assert.ok(!p.cleanPhoto(jpeg(1200,516)).includes('secret place'));
+assert.equal(p.cleanPhoto(jpeg(256,256)),null);
+assert.equal(p.cleanJpeg(jpeg(1200,516)),null);
+const spot={...row,extras:'none|none|photo'},ph=(status,own,r=spot)=>p.publicProfile(r,'h',null,null,own,{status,version:3,caption:'Hi'});
+assert.deepEqual([ph('pending',false).spot,ph('pending',false).photo],['',undefined]);
+assert.deepEqual([ph('pending',true).spot,ph('pending',true).photo],['photo',{version:3,caption:'Hi',status:'pending'}]);
+assert.deepEqual([ph('approved',false).spot,ph('approved',false).photo],['photo',{version:3,caption:'Hi'}]);
+assert.equal(ph('approved',false,{...row,extras:'none|none|teams'}).photo,undefined);
+assert.equal(p.publicProfile(spot,'h',null).spot,'');
+assert.equal(p.privateProfile(spot,'h').photo,undefined);
+assert.equal(n.checkCaption(' Senior  night ').caption,'Senior night');
+for (const s of ['visit spam.com','dm @me','sh1t team','x'.repeat(41)]) assert.ok(!n.checkCaption(s).ok, s);
 assert.equal(p.parseProfileEdit({bio:'dm me @x'}).field,'bio');
 assert.equal(p.parseProfileEdit({}).fields.bio,undefined);
 // The card line (1223J) meets the same checks, and empty clears it.
@@ -682,6 +697,40 @@ assert.equal(p.publicProfile({...row,card_line:'Go Green'},'Bo').cardLine,'Go Gr
         finally:
             path.unlink(missing_ok=True)
         self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+
+
+class SpotPhotoTests(unittest.TestCase):
+    """Build 1229Z: the fan's own photo in the big spot (owner: "Build it")."""
+
+    def body(self, name):
+        part = BOARD[BOARD.index(f"async function {name}("):]
+        return part[:part.index("\n}\n")]
+
+    def test_only_an_approved_photo_in_use_on_a_public_profile_is_served(self):
+        serve = self.body("servePhoto")
+        for rule in ("ph.status='approved'", "NOT p.is_private", "LIKE '%|photo'"):
+            self.assertIn(rule, serve)
+
+    def test_uploads_are_checked_and_rationed_like_pictures(self):
+        upload = self.body("uploadPhoto")
+        for rule in ("profile.picture_blocked", "checkCaption(", "cleanPhoto(", "photo-ip:", '=== "founder" ? "approved" : "pending"'):
+            self.assertIn(rule, upload)
+
+    def test_approval_is_for_the_photo_that_was_looked_at(self):
+        self.assertIn("WHERE public_id=$1 AND version=$3", self.body("moderate"))
+        self.assertIn("pid,act,kind,version}", CLIENT)
+
+    def test_client_and_server_agree_on_size_and_caption(self):
+        self.assertIn("crop.wide?1200:256;c.height=crop.wide?516:256", CLIENT)
+        self.assertIn("PHOTO_WIDTH = 1200;\nexport const PHOTO_HEIGHT = 516;", PROFILES)
+        self.assertIn("PROFILE_CAPTION_MAX=40;", CLIENT)
+        self.assertIn("CAPTION_MAX = 40;", NAMES)
+        self.assertIn("esc(cap||'My favorite moment')", CLIENT)
+
+    def test_the_privacy_page_covers_it(self):
+        legal = (ROOT / "legal.html").read_text(encoding="utf-8")
+        for words in ("1200 by 516 pixels", "report a photo with the Report link", "caption of up to 40 characters"):
+            self.assertIn(words, legal)
 
 
 class PictureFilterTests(unittest.TestCase):
@@ -768,6 +817,7 @@ class PictureAdjusterTests(unittest.TestCase):
         save = CLIENT[CLIENT.index("async function profileSaveAdjusted"):]
         save = save[:save.index("\n}\n")]
         self.assertIn("profilePictureJpeg(a.file,crop)", save)
+        self.assertLess(save.index("profilePictureFlagged(image)"), save.index("lbPost('photo-upload'"))
         self.assertLess(save.index("profilePictureFlagged(image)"), save.index("lbPost('picture-upload'"))
 
     def test_the_adjuster_works_without_a_mouse(self):

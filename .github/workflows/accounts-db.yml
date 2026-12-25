@@ -37,6 +37,8 @@ jobs:
         run: DATABASE_URL="$LIVE" node tests/db/game_debate.mjs
       - name: Followed teams
         run: DATABASE_URL="$LIVE" node tests/db/follow_teams.mjs
+      - name: Big spot photo
+        run: DATABASE_URL="$LIVE" node tests/db/spot_photo.mjs
       - name: Fan board
         run: DATABASE_URL="$LIVE" node tests/db/fans_board.mjs
       - name: Visitor count

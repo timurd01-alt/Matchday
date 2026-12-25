@@ -191,6 +191,16 @@ export function checkCardLine(raw) {
   return { ok: true, line };
 }
 
+// The words under a fan's own photo (Build 1229Z): the same checks again.
+export const CAPTION_MAX = 40;
+export function checkCaption(raw) {
+  const caption = tidyBio(raw);
+  if (caption.length > CAPTION_MAX) return { ok: false, reason: `Captions are up to ${CAPTION_MAX} characters.` };
+  const seen = checkBio(caption);
+  if (!seen.ok) return { ok: false, reason: seen.reason.replace("That description", "That caption") };
+  return { ok: true, caption };
+}
+
 // Returns { ok: true, bio } (bio "" clears it) or { ok: false, reason }.
 export function checkBio(raw) {
   const bio = tidyBio(raw);

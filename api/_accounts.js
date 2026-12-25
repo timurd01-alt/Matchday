@@ -596,7 +596,8 @@ export function guestProfileWins(account, guest) {
 // or, once the account's is out of the way, moves it across.
 async function settleProfiles(db, ownerKey, deviceId) {
   const rows = (await db.query(
-    `SELECT p.*, EXISTS(SELECT 1 FROM profile_pictures x WHERE x.public_id=p.public_id) AS has_picture,
+    `SELECT p.*, (EXISTS(SELECT 1 FROM profile_pictures x WHERE x.public_id=p.public_id)
+         OR EXISTS(SELECT 1 FROM profile_photos y WHERE y.public_id=p.public_id)) AS has_picture,
        (SELECT COUNT(*)::int FROM profile_badges b WHERE b.public_id=p.public_id) AS badges
      FROM profiles p WHERE p.owner_id=$1 OR p.owner_id=$2`, [ownerKey, deviceId])).rows;
   const account = rows.find(r => r.owner_id === ownerKey), guest = rows.find(r => r.owner_id === deviceId);

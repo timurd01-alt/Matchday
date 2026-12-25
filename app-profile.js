@@ -306,7 +306,7 @@ function forgetProfileIdentity(){
 }
 function profileSignedOut(message){
   if(PROFILE_PID)return;
-  PROFILE_EDIT=null;PROFILE_PEEK=null;PROFILE_PIC_ADJUST=null;PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';
+  PROFILE_EDIT=null;PROFILE_PEEK=null;profileDropAdjust();PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';
   PROFILE_RECOVERY=null;PROFILE_REVIEW=null;PROFILE_VISITS=null;PROFILE_FLASH=message;renderProfile();
 }
 function setProfileId(pid){
@@ -603,7 +603,7 @@ function casePinned(p,st,mine){
 }
 // ---- What fills the big spot (owner, 2026-12-25): a game, the rivalry, a
 // trophy, the bracket or the fan's teams. Each is drawn in the page's colours.
-const PROFILE_SPOTS={game:'A game',rivalry:'My rivalry',trophy:'A trophy',bracket:'My bracket',teams:'My teams'};
+const PROFILE_SPOTS={game:'A game',rivalry:'My rivalry',trophy:'A trophy',bracket:'My bracket',teams:'My teams',photo:'My photo'};
 const profileSpotKind=spot=>PROFILE_BADGES[spot]?'trophy':PROFILE_SPOTS[spot]?spot:'game';
 let PROFILE_ART_N=0;
 const profileTeamBg=n=>(typeof teamColors==='function'?teamColors(n):null)?.bg||'#3a4654';
@@ -646,11 +646,29 @@ function profileFlagsArt(teams){
 }
 // The fan's own choice, or nothing when what it needs is gone; the page then
 // falls back to the game. `key` names what is not repeated below.
+// The fan's own photo (Build 1229Z). Others are never told of one that waits.
+let PROFILE_PHOTO_ERR='';
+const PROFILE_CAPTION_MAX=40;
+function profilePhotoSrc(p){
+  return p?.photo?p.photo.data||(p.pid&&LEADERBOARD_URL?`${LEADERBOARD_URL}?action=photo&id=${encodeURIComponent(p.pid)}&v=${encodeURIComponent(p.photo.version)}`:''):'';
+}
+const profilePhotoArt=src=>`<div class="pgVenue big phShot"><img src="${esc(src)}" alt=""></div>`;
+async function reportProfilePhoto(btn){
+  const pid=PROFILE_SHOWN?.pid;if(!pid)return;
+  btn.disabled=true;
+  const d=await lbPost('photo-report',{deviceId:deviceId(),handle:guestHandle(),pid});
+  if(d&&d.ok)btn.textContent='Reported';else{btn.textContent='Try again';btn.disabled=false}
+}
 function profileChosenSpot(p,st,mine){
   const kind=profileSpotKind(p.spot),change=mine?profileSpotChange():'',short=n=>esc(profileShort(n));
   if(kind==='rivalry'&&p.team&&p.rival){
     const m=profileMeeting(p.team,p.rival);
     return {key:'rival',html:profileSpotHTML(profileRivalArt(p.team,p.rival,m),m?`Last meeting · ${esc(profileDay(m.game.kickoff))}`:'My team, my rival',`${short(p.team)} vs ${short(p.rival)}`,change,m?gameOpenHTML(m.game):'')};
+  }
+  if(kind==='photo'&&profilePhotoSrc(p)){
+    const wait=mine&&p.photo.status==='pending'?'<span class="phWait">Waiting for approval. Only you can see it.</span>':'',cap=p.photo.caption;
+    return {key:'photo',html:profileSpotHTML(profilePhotoArt(profilePhotoSrc(p))+wait,cap?'My favorite moment':'My photo',esc(cap||'My favorite moment'),
+      change||'<button type="button" class="pgLink pgChange" onclick="reportProfilePhoto(this)">Report</button>')};
   }
   if(kind==='trophy'&&(st.badges||[]).includes(p.spot))return {key:'trophy',html:profileSpotHTML(profileTrophyArt(p.spot),esc(profileBadgeDesc(p.spot,st,true).split(' · ')[0]),esc(profileBadgeName(p.spot,st)),change)};
   if(kind==='bracket'&&st.bracket){
@@ -885,7 +903,7 @@ function renderProfile(fromFetch){
   const facts=[p.team?`${esc(homeShort(p.team))} fan${p.fanSince?` since ${esc(String(p.fanSince))}`:''}`:p.fanSince?`Fan since ${esc(String(p.fanSince))}`:'',
     p.rival?`Rival: ${esc(homeShort(p.rival))}`:'',esc(hometown),p0.memberSince?`Joined ${esc(new Date(Number(p0.memberSince)).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'}))}`:''].filter(Boolean);
   // Account actions sit in a bar above the framed card (owner, 2026-12-17).
-  const barInner=`${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}${p0.role==='founder'?'<button type="button" class="profBtn ghost" onclick="openVisitors()">Visitors</button>':''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All fans</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.bio||p0.cardLine?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear text</button>`:''}`:''}</div>`}`;
+  const barInner=`${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}${p0.role==='founder'?'<button type="button" class="profBtn ghost" onclick="openVisitors()">Visitors</button>':''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All fans</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.photo?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove','photo')">Remove photo</button>`:''}${p0.bio||p0.cardLine?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear text</button>`:''}`:''}</div>`}`;
   // The buttons sit in the page title row, so they take no row of their own
   // (owner, 2026-12-17: "wasted space").
   h=h.replace('\u0000BAR\u0000','');
@@ -913,7 +931,7 @@ function renderProfile(fromFetch){
     const used=new Set([spot.key]),games=[];
     const add=(x,note,foot)=>{const k=profileGameKey(x);if(!used.has(k)){used.add(k);games.push(profileGameTile(x,note,foot))}};
     // With something else in the big spot, the pinned game leads the tiles.
-    const pinned=['rival','trophy','bracket','teams'].includes(spot.key)&&profilePinned(p,st,mine);
+    const pinned=['rival','trophy','bracket','teams','photo'].includes(spot.key)&&profilePinned(p,st,mine);
     if(pinned){used.add(profileGameKey(st.potw));games.push(profileTile(profileVenueHTML(pinned.view),esc(pinned.note),pinned.title,esc(pinned.when),gameOpenHTML(st.potw)))}
     memories.forEach(x=>add(x,'Never forget it',`${profileCallNote(x)} · ${profileDay(x.kickoff)}`));
     const bracket=on('bracket')&&spot.key!=='bracket'?caseBracket(st,mine):'',room=4-(bracket?1:0);
@@ -1061,17 +1079,19 @@ function startProfileEdit(focus){
     badges:profileShownBadges(p.stats||{}),badgesOff:!!p.badgesOff,
     taglines:profileTaglineList(p),homeCountry:p.homeCountry||'',homeRegion:p.homeRegion||'',rival:p.rival||'',topTeams:[...(p.topTeams||[])],potw:p.potw||'',bio:p.bio||'',
     fanSince:p.fanSince?String(p.fanSince):'',memories:[...(p.memories||[])],private:!!p.private};
-  PROFILE_REVIEW=null;PROFILE_VISITS=null;PROFILE_PICTURE_ERR='';
+  PROFILE_EDIT.caption=p.photo?.caption||'';
+  PROFILE_REVIEW=null;PROFILE_VISITS=null;PROFILE_PICTURE_ERR=PROFILE_PHOTO_ERR='';
   PROFILE_EDIT_ERR=null;PROFILE_TAB='about';PROFILE_SLOT='avatar';PROFILE_PEEK=null;PROFILE_EDIT_FOCUS=focus||'#profNameInput';renderProfile(true);
   // "Pin a pick" lands on the pick list itself, not the top of the form.
   if(focus)document.querySelector(focus)?.scrollIntoView({block:'center'});
 }
-function cancelProfileEdit(){PROFILE_EDIT=null;PROFILE_PEEK=null;PROFILE_PIC_ADJUST=null;PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';renderProfile(true)}
+function cancelProfileEdit(){PROFILE_EDIT=null;PROFILE_PEEK=null;profileDropAdjust();PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';renderProfile(true)}
 function profileEditSet(key,value,focus){
   if(!PROFILE_EDIT)return;
   // Picking Neon again keeps its colour; a colour swatch rewrites the frame.
   if(key==='neonColor'){key='frame';value=value==='lime'?'neon':'neon-'+value}
   else if(key==='frame'&&value==='neon'&&profileFrameParts(PROFILE_EDIT.frame).base==='neon')value=PROFILE_EDIT.frame;
+  if(key==='spot'&&PROFILE_PIC_ADJUST?.wide){if(PROFILE_PICTURE_BUSY)return;profileDropAdjust()}
   PROFILE_EDIT[key]=value;PROFILE_PEEK=null;
   if(PROFILE_EDIT_ERR?.field===key)PROFILE_EDIT_ERR=null;
   PROFILE_EDIT_FOCUS=focus||'';renderProfile(true);
@@ -1177,6 +1197,18 @@ async function saveProfileEdit(){
   if(!PROFILE_EDIT||PROFILE_SAVING)return;
   const shape=profileNameShapeError(PROFILE_EDIT.name);
   if(shape){PROFILE_EDIT_ERR={field:'name',error:shape};PROFILE_TAB='about';PROFILE_EDIT_FOCUS='#profNameInput';renderProfile(true);return}
+  if(PROFILE_PICTURE_BUSY)return;
+  // A picture still being framed, or a new caption, goes first: Save means all of it.
+  if(PROFILE_PIC_ADJUST){
+    PROFILE_TAB=PROFILE_PIC_ADJUST.wide?'about':'look';if(!PROFILE_PIC_ADJUST.wide)PROFILE_SLOT='avatar';
+    await profileSaveAdjusted();if(PROFILE_PIC_ADJUST||!PROFILE_EDIT)return;
+  }else if(PROFILE_EDIT.spot==='photo'&&PROFILE_ME?.photo&&PROFILE_EDIT.caption.trim()!==PROFILE_ME.photo.caption){
+    PROFILE_SAVING=true;renderProfile(true);
+    const c=await lbPost('photo-upload',{deviceId:deviceId(),handle:guestHandle(),caption:PROFILE_EDIT.caption});
+    PROFILE_SAVING=false;if(!PROFILE_EDIT)return;
+    if(!c?.ok){PROFILE_PHOTO_ERR=c?.error||'Could not save the caption. Try again.';PROFILE_TAB='about';PROFILE_EDIT_FOCUS='#profCaption';renderProfile(true);return}
+    PROFILE_PHOTO_ERR='';profileApplyOwn(c);
+  }
   PROFILE_SAVING=true;renderProfile(true);
   const d=await lbPost('profile-save',{deviceId:deviceId(),handle:guestHandle(),...PROFILE_EDIT});
   PROFILE_SAVING=false;
@@ -1302,7 +1334,7 @@ function profileTeamOptions(...saved){
 // The big spot, picked by picture. A choice that is missing what it shows says
 // what it needs; a game and a trophy ask which one.
 function profileSpotPicker(base,opts,fieldErr){
-  const e=PROFILE_EDIT,st=base.stats||{},earned=(st.badges||[]).filter(id=>PROFILE_BADGES[id]),kind=profileSpotKind(e.spot),teams=profileSpotTeams(e);
+  const e=PROFILE_EDIT,st=base.stats||{},earned=(st.badges||[]).filter(id=>PROFILE_BADGES[id]),framing=!!PROFILE_PIC_ADJUST?.wide,kind=framing?'photo':profileSpotKind(e.spot),teams=profileSpotTeams(e),photo=profilePhotoSrc(base);
   const trophy=kind==='trophy'?e.spot:profileShownBadges(st).find(id=>earned.includes(id))||earned[earned.length-1]||'';
   const pinned=e.potw&&e.potw===base.potw&&st.potw?profilePinned(base,st,true)?.view:null,best=!e.potw&&profileBoldCalls(st)[0];
   const art={
@@ -1310,16 +1342,49 @@ function profileSpotPicker(base,opts,fieldErr){
     rivalry:()=>e.team&&e.rival?profileRivalArt(e.team,e.rival,profileMeeting(e.team,e.rival)):'',
     trophy:()=>trophy?profileTrophyArt(trophy):'',
     bracket:()=>st.bracket?profileCrownArt(st.bracket):'',
-    teams:()=>teams.length?profileFlagsArt(teams):''
+    teams:()=>teams.length?profileFlagsArt(teams):'',
+    photo:()=>framing||photo?profilePhotoArt(framing?PROFILE_PIC_ADJUST.url:photo):'<span class="phAdd"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 11h9l4-6h14l4 6h9v25H4z"/><circle cx="24" cy="22.5" r="7.5"/></svg></span>'
   };
   const needs={rivalry:'Pick a team and a rival first',trophy:'Earn a trophy first',bracket:'Fill a playoff bracket first',teams:'Pick a team first'};
   const tiles=Object.entries(PROFILE_SPOTS).map(([k,name])=>{
     const html=art[k](),on=k===kind,value=k==='game'?'':k==='trophy'?trophy:k;
-    return `<button type="button" class="pkTile${on?' on':''}" data-spot="${k}" aria-pressed="${on}"${html||on?'':' disabled'} onclick="profileEditSet('spot','${esc(value)}','[data-spot=${k}]')"><span class="pkArt">${html||`<em>${needs[k]}</em>`}</span><small>${name}</small>${on?'<i class="pkTick" aria-hidden="true"></i>':''}</button>`;
+    return `<button type="button" class="pkTile${on?' on':''}" data-spot="${k}" aria-pressed="${on}"${html||on?'':' disabled'} onclick="${k==='photo'&&!photo?'profilePhotoChoose()':`profileEditSet('spot','${esc(value)}','[data-spot=${k}]')`}"><span class="pkArt">${html||`<em>${needs[k]}</em>`}</span><small>${name}</small>${on?'<i class="pkTick" aria-hidden="true"></i>':''}</button>`;
   }).join('');
   const which=kind==='game'?`<label class="profField"><span>Which game</span><select id="profPin" onchange="profileEditSet('potw',this.value,'#profPin')"><option value="">Your best call</option>${opts(profilePinOptions(e.potw).map(o=>[o.value,o.label]),e.potw)}</select></label>${fieldErr('potw')}<p class="profHint">Your side stays hidden from others until kickoff.</p>`
     :kind==='trophy'?`<label class="profField"><span>Which trophy</span><select id="profTrophyPick" onchange="profileEditSet('spot',this.value,'#profTrophyPick')">${opts(earned.map(id=>[id,profileBadgeName(id,st)]),e.spot)}</select></label>`:'';
-  return `<div class="pkWide pkSpot"><h4>Big spot</h4><div class="pkSpots" role="group" aria-label="Big spot">${tiles}</div>${which?`<div class="pkWhich">${which}</div>`:''}${fieldErr('spot')}</div>`;
+  const own=kind==='photo'&&(framing||photo)?profilePhotoHTML(base,photo):PROFILE_PHOTO_ERR?`<p class="profErr" role="alert">${esc(PROFILE_PHOTO_ERR)}</p>`:'';
+  return `<div class="pkWide pkSpot"><h4>Big spot</h4><div class="pkSpots" role="group" aria-label="Big spot">${tiles}</div>${which?`<div class="pkWhich">${which}</div>`:''}${own}<input id="profPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="profilePickPicture(this,true)">${fieldErr('spot')}</div>`;
+}
+function profilePhotoChoose(){if(!PROFILE_PICTURE_BUSY)document.getElementById('profPhotoFile')?.click()}
+function profileCaptionInput(el){
+  if(!PROFILE_EDIT)return;
+  PROFILE_EDIT.caption=el.value;
+  const n=document.getElementById('profCaptionCount');if(n)n.textContent=`${el.value.length}/${PROFILE_CAPTION_MAX}`;
+}
+// The photo being framed, or the one already there, beside its caption. The
+// lines mark what a phone shows of it.
+function profilePhotoHTML(base,src){
+  const a=PROFILE_PIC_ADJUST?.wide?PROFILE_PIC_ADJUST:null,e=PROFILE_EDIT,busy=PROFILE_PICTURE_BUSY,off=busy?' disabled':'',guide='<i class="phPhone"><b>Phones show this part</b></i>';
+  const frame=a?`<div class="profPicCrop phFrame" tabindex="0" role="img" aria-label="Your photo. Drag or use the arrow keys to move it, plus and minus to zoom." onpointerdown="profilePicDragStart(event)" onwheel="profilePicWheel(event)" onkeydown="profilePicKey(event)"><img src="${esc(a.url)}" alt="" draggable="false" style="${profilePicStyle(a)}">${guide}</div>`
+    :`<div class="profPicCrop phFrame still"><img src="${esc(src)}" alt="Your photo">${guide}</div>`;
+  const btn=(text,fn,ghost)=>`<button type="button" class="profBtn${ghost?' ghost':''}" onclick="${fn}()"${off}>${text}</button>`;
+  return `<div class="phCrop">${frame}<div class="phSide">
+    <label class="profField"><span>Caption <small id="profCaptionCount">${e.caption.length}/${PROFILE_CAPTION_MAX}</small></span><input id="profCaption" type="text" maxlength="${PROFILE_CAPTION_MAX}" autocomplete="off" value="${esc(e.caption)}" placeholder="Snow, overtime, section 14" oninput="profileCaptionInput(this)"></label>
+    ${a?`<div class="profField"><label class="profPicZoom"><span>Zoom</span><input id="profPicZoom" type="range" min="1" max="4" step="0.01" value="${a.zoom}" oninput="profilePicZoom(this.value)"${off}></label></div>`:''}
+    <p class="profHint">${!a&&base.photo?.status==='pending'?'Waiting for approval. Only you can see it until then.':'Use a photo you took, and only with people who said yes. Every photo is checked before others see it.'}</p>
+    <div class="profPicActions">${a?btn(busy?'Checking…':'Use this photo','profileSaveAdjusted')+btn('Choose another','profilePhotoChoose',1)+btn('Cancel','profileCancelAdjust',1):btn('Change photo','profilePhotoChoose',1)+btn('Remove','profileRemovePhoto',1)}</div>
+    ${PROFILE_PHOTO_ERR?`<p class="profErr" role="alert">${esc(PROFILE_PHOTO_ERR)}</p>`:''}</div></div>`;
+}
+async function profileRemovePhoto(){
+  if(PROFILE_PICTURE_BUSY)return;
+  PROFILE_PICTURE_BUSY=true;PROFILE_PHOTO_ERR='';renderProfile(true);
+  const d=await lbPost('photo-remove',{deviceId:deviceId(),handle:guestHandle()});
+  PROFILE_PICTURE_BUSY=false;
+  if(d&&d.ok&&d.profile){
+    profileApplyOwn(d);
+    if(PROFILE_EDIT){PROFILE_EDIT.caption='';if(PROFILE_EDIT.spot==='photo')PROFILE_EDIT.spot=''}
+  }else PROFILE_PHOTO_ERR=d?.error||'Could not remove it. Try again.';
+  renderProfile(true);
 }
 function profileAboutHTML(base){
   const e=PROFILE_EDIT,err=PROFILE_EDIT_ERR||{},shapeErr=profileNameShapeError(e.name);
@@ -1373,7 +1438,7 @@ function profileBioInput(el){
 function profilePictureField(base){
   const has=!!(base.pictureData||base.picture);
   const status=base.pictureStatus==='pending'?'Waiting for approval. Only you can see it until then.':'';
-  if(PROFILE_PIC_ADJUST)return profilePictureAdjustHTML();
+  if(PROFILE_PIC_ADJUST&&!PROFILE_PIC_ADJUST.wide)return profilePictureAdjustHTML();
   return `<div class="profField">
     <div class="profPicRow">
       <div class="profPicActions">
@@ -1384,22 +1449,19 @@ function profilePictureField(base){
     ${PROFILE_PICTURE_ERR?`<p class="profErr" role="alert">${esc(PROFILE_PICTURE_ERR)}</p>`:status?`<p class="profHint">${esc(status)}</p>`:'<p class="profHint">Every picture is checked before others can see it.</p>'}
   </div>`;
 }
-// The page crops the picture square and shrinks it to 256x256 before sending
-// it, so the original (and its location data) never leaves the device.
-// crop is the square the player framed, in the file's own pixels; without one
-// the centre square is used.
+// The page crops the picture to what the player framed and shrinks it (256x256,
+// or 1200x516 for the big spot) before sending it, so the original (and its
+// location data) never leaves the device. crop is in the file's own pixels.
 async function profilePictureJpeg(file,crop){
   const bmp=await createImageBitmap(file);
-  const min=Math.min(bmp.width,bmp.height);
-  if(min<64)throw new Error('small');
-  const side=crop?crop.side:min,sx=crop?crop.sx:(bmp.width-side)/2,sy=crop?crop.sy:(bmp.height-side)/2;
-  const c=document.createElement('canvas');c.width=c.height=256;
-  const g=c.getContext('2d');g.fillStyle='#0c1118';g.fillRect(0,0,256,256);
+  if(Math.min(bmp.width,bmp.height)<64)throw new Error('small');
+  const c=document.createElement('canvas');c.width=crop.wide?1200:256;c.height=crop.wide?516:256;
+  const g=c.getContext('2d');g.fillStyle='#0c1118';g.fillRect(0,0,c.width,c.height);
   g.imageSmoothingQuality='high';
-  g.drawImage(bmp,sx,sy,side,side,0,0,256,256);
+  g.drawImage(bmp,crop.sx,crop.sy,crop.w,crop.h,0,0,c.width,c.height);
   if(bmp.close)bmp.close();
   let q=.86,data=c.toDataURL('image/jpeg',q);
-  while(data.length>78000&&q>.4){q-=.12;data=c.toDataURL('image/jpeg',q)}
+  while(data.length>(crop.wide?199000:78000)&&q>(crop.wide?.2:.4)){q-=.12;data=c.toDataURL('image/jpeg',q)}
   return data;
 }
 // Automatic picture check (Build 1216P): NSFWJS (MIT) with its small
@@ -1427,40 +1489,44 @@ async function profilePictureFlagged(dataUrl){
   for(const r of await model.classify(img,5))scores[r.className]=r.probability;
   return (scores.Porn||0)+(scores.Hentai||0)>=PROFILE_NSFW_BLOCK;
 }
-async function profilePickPicture(input){
+function profilePicError(wide,text){if(wide)PROFILE_PHOTO_ERR=text;else PROFILE_PICTURE_ERR=text;if(text)renderProfile(true)}
+async function profilePickPicture(input,wide=false){
   const file=input.files&&input.files[0];input.value='';
   if(!file||PROFILE_PICTURE_BUSY)return;
-  PROFILE_PICTURE_ERR='';
-  if(!/^image\/(jpeg|png|webp)$/.test(file.type)){PROFILE_PICTURE_ERR='Use a JPEG, PNG or WebP picture.';renderProfile(true);return}
-  if(file.size>15e6){PROFILE_PICTURE_ERR='That picture is too large. Try one under 15 MB.';renderProfile(true);return}
+  profilePicError(wide,'');
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)){profilePicError(wide,'Use a JPEG, PNG or WebP picture.');return}
+  if(file.size>15e6){profilePicError(wide,'That picture is too large. Try one under 15 MB.');return}
   let size;
   try{const bmp=await createImageBitmap(file);size={w:bmp.width,h:bmp.height};if(bmp.close)bmp.close()}
-  catch(e){PROFILE_PICTURE_ERR='That picture could not be read. Try another.';renderProfile(true);return}
-  if(Math.min(size.w,size.h)<64){PROFILE_PICTURE_ERR='That picture is too small. Try a bigger one.';renderProfile(true);return}
-  const a={file,url:URL.createObjectURL(file),w:size.w,h:size.h,zoom:1};
-  const s=profilePicScale(a);a.x=(PROFILE_PIC_VIEW-a.w*s)/2;a.y=(PROFILE_PIC_VIEW-a.h*s)/2;
+  catch(e){profilePicError(wide,'That picture could not be read. Try another.');return}
+  if(wide?size.w<600||size.h<258:Math.min(size.w,size.h)<64){profilePicError(wide,'That picture is too small. Try a bigger one.');return}
+  if(!PROFILE_EDIT)return;
+  profileDropAdjust();
+  // The frame's own units: the square is 220 wide, the big spot 1000 by 430.
+  const a={file,wide,url:URL.createObjectURL(file),w:size.w,h:size.h,zoom:1,vw:wide?1000:PROFILE_PIC_VIEW,vh:wide?430:PROFILE_PIC_VIEW};
+  const s=profilePicScale(a);a.x=(a.vw-a.w*s)/2;a.y=(a.vh-a.h*s)/2;
   PROFILE_PIC_ADJUST=a;renderProfile(true);
   document.querySelector('.profPicCrop')?.focus();
   profileNsfwModel().catch(()=>{});
 }
-function profilePicScale(a){return PROFILE_PIC_VIEW/Math.min(a.w,a.h)*a.zoom}
+function profilePicScale(a){return Math.max(a.vw/a.w,a.vh/a.h)*a.zoom}
+function profilePicStyle(a){profilePicClamp(a);const s=profilePicScale(a);return `width:${a.w*s/a.vw*100}%;height:${a.h*s/a.vh*100}%;left:${a.x/a.vw*100}%;top:${a.y/a.vh*100}%`}
+function profileDropAdjust(){if(PROFILE_PIC_ADJUST)URL.revokeObjectURL(PROFILE_PIC_ADJUST.url);PROFILE_PIC_ADJUST=null}
 function profilePicClamp(a){
   const s=profilePicScale(a);
-  a.x=Math.min(0,Math.max(PROFILE_PIC_VIEW-a.w*s,a.x));
-  a.y=Math.min(0,Math.max(PROFILE_PIC_VIEW-a.h*s,a.y));
+  a.x=Math.min(0,Math.max(a.vw-a.w*s,a.x));
+  a.y=Math.min(0,Math.max(a.vh-a.h*s,a.y));
 }
 function profilePicPlace(){
   const a=PROFILE_PIC_ADJUST,img=document.querySelector('.profPicCrop img');
   if(!a||!img)return;
-  profilePicClamp(a);const s=profilePicScale(a);
-  img.style.width=a.w*s+'px';img.style.height=a.h*s+'px';
-  img.style.transform=`translate(${a.x}px,${a.y}px)`;
+  img.style.cssText=profilePicStyle(a);
   const z=document.getElementById('profPicZoom');if(z)z.value=a.zoom;
 }
 function profilePicZoom(value,cx,cy){
   const a=PROFILE_PIC_ADJUST;if(!a)return;
   const before=profilePicScale(a);
-  cx=cx??PROFILE_PIC_VIEW/2;cy=cy??PROFILE_PIC_VIEW/2;
+  cx=cx??a.vw/2;cy=cy??a.vh/2;
   a.zoom=Math.min(4,Math.max(1,+value||1));
   const after=profilePicScale(a);
   // Keep the point under the cursor (or the centre) where it is.
@@ -1471,16 +1537,16 @@ function profilePicDragStart(ev){
   const a=PROFILE_PIC_ADJUST;if(!a)return;
   ev.preventDefault();
   const box=ev.currentTarget;box.setPointerCapture?.(ev.pointerId);
-  const start={px:ev.clientX,py:ev.clientY,x:a.x,y:a.y};
-  const move=e=>{a.x=start.x+e.clientX-start.px;a.y=start.y+e.clientY-start.py;profilePicPlace()};
+  const start={px:ev.clientX,py:ev.clientY,x:a.x,y:a.y},k=a.vw/box.clientWidth;
+  const move=e=>{a.x=start.x+(e.clientX-start.px)*k;a.y=start.y+(e.clientY-start.py)*k;profilePicPlace()};
   const end=()=>{box.removeEventListener('pointermove',move);box.removeEventListener('pointerup',end);box.removeEventListener('pointercancel',end)};
   box.addEventListener('pointermove',move);box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
 }
 function profilePicWheel(ev){
   const a=PROFILE_PIC_ADJUST;if(!a)return;
   ev.preventDefault();
-  const r=ev.currentTarget.getBoundingClientRect();
-  profilePicZoom(a.zoom*(ev.deltaY<0?1.1:1/1.1),ev.clientX-r.left,ev.clientY-r.top);
+  const r=ev.currentTarget.getBoundingClientRect(),k=a.vw/r.width;
+  profilePicZoom(a.zoom*(ev.deltaY<0?1.1:1/1.1),(ev.clientX-r.left)*k,(ev.clientY-r.top)*k);
 }
 function profilePicKey(ev){
   const a=PROFILE_PIC_ADJUST;if(!a)return;
@@ -1490,10 +1556,10 @@ function profilePicKey(ev){
   else if(ev.key==='-'){ev.preventDefault();profilePicZoom(a.zoom/1.1)}
 }
 function profilePictureAdjustHTML(){
-  const a=PROFILE_PIC_ADJUST;profilePicClamp(a);const s=profilePicScale(a);
+  const a=PROFILE_PIC_ADJUST;
   return `<div class="profField"><span>Your picture</span>
     <div class="profPicAdjust">
-      <div class="profPicCrop" tabindex="0" role="img" aria-label="Your picture. Drag or use the arrow keys to move it, plus and minus to zoom." onpointerdown="profilePicDragStart(event)" onwheel="profilePicWheel(event)" onkeydown="profilePicKey(event)"><img src="${esc(a.url)}" alt="" draggable="false" style="width:${a.w*s}px;height:${a.h*s}px;transform:translate(${a.x}px,${a.y}px)"></div>
+      <div class="profPicCrop" tabindex="0" role="img" aria-label="Your picture. Drag or use the arrow keys to move it, plus and minus to zoom." onpointerdown="profilePicDragStart(event)" onwheel="profilePicWheel(event)" onkeydown="profilePicKey(event)"><img src="${esc(a.url)}" alt="" draggable="false" style="${profilePicStyle(a)}"></div>
       <div class="profPicAdjustSide">
         <label class="profPicZoom"><span>Zoom</span><input id="profPicZoom" type="range" min="1" max="4" step="0.01" value="${a.zoom}" oninput="profilePicZoom(this.value)"${PROFILE_PICTURE_BUSY?' disabled':''}></label>
         <p class="profHint">Drag the picture so your face sits inside the circle.</p>
@@ -1507,29 +1573,30 @@ function profilePictureAdjustHTML(){
   </div>`;
 }
 function profileCancelAdjust(){
-  if(PROFILE_PIC_ADJUST)URL.revokeObjectURL(PROFILE_PIC_ADJUST.url);
-  PROFILE_PIC_ADJUST=null;PROFILE_PICTURE_ERR='';renderProfile(true);
+  profileDropAdjust();PROFILE_PICTURE_ERR=PROFILE_PHOTO_ERR='';renderProfile(true);
 }
 async function profileSaveAdjusted(){
   const a=PROFILE_PIC_ADJUST;
   if(!a||PROFILE_PICTURE_BUSY)return;
   profilePicClamp(a);const s=profilePicScale(a);
-  const side=Math.min(a.w,a.h,PROFILE_PIC_VIEW/s);
-  const crop={side,sx:Math.min(a.w-side,Math.max(0,-a.x/s)),sy:Math.min(a.h-side,Math.max(0,-a.y/s))};
-  PROFILE_PICTURE_BUSY=true;PROFILE_PICTURE_ERR='';renderProfile(true);
+  const w=Math.min(a.w,a.vw/s),h=Math.min(a.h,a.vh/s);
+  const crop={wide:a.wide,w,h,sx:Math.min(a.w-w,Math.max(0,-a.x/s)),sy:Math.min(a.h-h,Math.max(0,-a.y/s))};
+  PROFILE_PICTURE_BUSY=true;PROFILE_PICTURE_ERR=PROFILE_PHOTO_ERR='';renderProfile(true);
   let d=null;
   try{
     const image=await profilePictureJpeg(a.file,crop);
     d=await profilePictureFlagged(image)
       ?{ok:false,error:'That picture is not allowed. Choose another.'}
+      :a.wide?await lbPost('photo-upload',{deviceId:deviceId(),handle:guestHandle(),image,caption:PROFILE_EDIT?.caption||''})
       :await lbPost('picture-upload',{deviceId:deviceId(),handle:guestHandle(),image});
   }catch(e){d={ok:false,error:e?.message==='small'?'That picture is too small. Try a bigger one.':'That picture could not be read. Try another.'}}
   PROFILE_PICTURE_BUSY=false;
   if(d&&d.ok&&d.profile){
-    URL.revokeObjectURL(a.url);PROFILE_PIC_ADJUST=null;
+    if(PROFILE_PIC_ADJUST===a)profileDropAdjust();
     profileApplyOwn(d);
-    if(PROFILE_EDIT)PROFILE_EDIT.avatar='photo';
-  }else PROFILE_PICTURE_ERR=d?.error||'Could not upload. Try again.';
+    if(PROFILE_EDIT&&a.wide){PROFILE_EDIT.spot='photo';PROFILE_EDIT.caption=d.profile.photo?.caption||'';PROFILE_EDIT_FOCUS='[data-spot=photo]'}
+    else if(PROFILE_EDIT)PROFILE_EDIT.avatar='photo';
+  }else{profilePicError(a.wide,d?.error||'Could not upload. Try again.');return}
   renderProfile(true);
 }
 async function profileRemovePicture(){
@@ -1561,10 +1628,11 @@ async function openPictureReview(){
   renderProfile(true);
 }
 function closePictureReview(){PROFILE_REVIEW=null;renderProfile(true)}
-async function reviewPicture(pid,act){
+async function reviewPicture(at,act){
   if(!PROFILE_REVIEW||PROFILE_REVIEW.busy)return;
+  const {pid,kind,version}=(PROFILE_REVIEW.queue||[])[at]||{};if(!pid)return;
   PROFILE_REVIEW.busy=true;renderProfile(true);
-  const d=await lbPost('moderate',{deviceId:deviceId(),handle:guestHandle(),pid,act});
+  const d=await lbPost('moderate',{deviceId:deviceId(),handle:guestHandle(),pid,act,kind,version});
   if(!PROFILE_REVIEW)return;
   PROFILE_REVIEW={queue:d&&d.ok?d.queue:PROFILE_REVIEW.queue,busy:false,err:d&&d.ok?'':'That did not work. Try again.'};
   PROFILE_PICTURES_WAITING=(PROFILE_REVIEW.queue||[]).length;PLAYERS_AT=0;
@@ -1572,9 +1640,12 @@ async function reviewPicture(pid,act){
 }
 function profileReviewHTML(){
   const R=PROFILE_REVIEW,list=R.queue||[];
-  const items=list.map(x=>`<li class="profReviewItem"><img src="${esc(x.image)}" alt="Picture from ${esc(x.name)}" width="96" height="96">
-    <div><button type="button" class="gamesTextLink" onclick="openProfile(${esc(JSON.stringify(x.pid))})">${esc(x.name)}</button><small>${esc(profileDate(x.uploadedAt))}</small></div>
-    <div class="profBtns"><button type="button" class="profBtn" onclick="reviewPicture(${esc(JSON.stringify(x.pid))},'approve')"${R.busy?' disabled':''}>Approve</button><button type="button" class="profBtn ghost" onclick="reviewPicture(${esc(JSON.stringify(x.pid))},'remove')"${R.busy?' disabled':''}>Remove</button><button type="button" class="profBtn ghost" onclick="reviewPicture(${esc(JSON.stringify(x.pid))},'block')"${R.busy?' disabled':''}>Block uploads</button></div></li>`).join('');
+  const items=list.map((x,i)=>{
+    const wide=x.kind==='photo',btn=(text,act,ghost)=>`<button type="button" class="profBtn${ghost?' ghost':''}" onclick="reviewPicture(${i},'${act}')"${R.busy?' disabled':''}>${text}</button>`;
+    return `<li class="profReviewItem${wide?' wide':''}"><img src="${esc(x.image)}" alt="${wide?'Photo':'Picture'} from ${esc(x.name)}"${wide?'':' width="96" height="96"'}>
+    <div><button type="button" class="pgLink" onclick="openProfile(${esc(JSON.stringify(x.pid))})">${esc(x.name)}</button><small>${wide?'Big spot photo':'Profile picture'} · ${x.reported?'Reported by a fan':esc(profileDate(x.uploadedAt))}</small>${x.caption?`<b>${esc(x.caption)}</b>`:''}</div>
+    <div class="profBtns">${btn(x.reported?'Keep':'Approve','approve')}${btn('Remove','remove',1)}${btn('Block uploads','block',1)}</div></li>`;
+  }).join('');
   return `<section class="profEditor profReview" aria-labelledby="profReviewTitle"><h3 id="profReviewTitle" class="profCaseHead">Pictures to review</h3>
     ${R.err?`<p class="profErr" role="alert">${esc(R.err)}</p>`:''}
     ${R.queue===null?'<p class="profHint">Loading…</p>':items?`<ul class="profReviewList">${items}</ul>`:'<p class="profHint">Nothing waiting. Every picture has been reviewed.</p>'}
@@ -1611,9 +1682,9 @@ function profileVisitsHTML(){
   </section>`;
 }
 // Founder tools on someone else's profile.
-async function moderateProfile(act){
+async function moderateProfile(act,kind){
   const pid=PROFILE_SHOWN?.pid;if(!pid||PROFILE_ME?.role!=='founder')return;
-  const d=await lbPost('moderate',{deviceId:deviceId(),handle:guestHandle(),pid,act});
+  const d=await lbPost('moderate',{deviceId:deviceId(),handle:guestHandle(),pid,act,kind});
   if(d&&d.ok){PLAYERS_AT=0;PROFILE_SHOWN=null;renderProfile()}
 }
 

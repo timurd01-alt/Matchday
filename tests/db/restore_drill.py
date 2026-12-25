@@ -30,7 +30,7 @@ if any("localhost" not in url for url in sys.argv[1:]):
 before = read(source)
 path = bk.write_backup(before, Path(tempfile.mkdtemp()))
 counts = bk.verify(path)
-if not (counts["accounts"] and counts["profiles"] and counts["profile_pictures"]):
+if not (counts["accounts"] and counts["profiles"] and counts["profile_pictures"] and counts["profile_photos"]):
     raise SystemExit(f"nothing worth restoring: {counts}")
 for target in targets:
     if bk.main(["restore", str(path), "--target", target]):
