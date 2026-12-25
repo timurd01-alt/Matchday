@@ -1,8 +1,8 @@
-/* Research: Just for fun, and Style twins under Playing style. How safe a lead is, win chains, conference loops, every final score,
+/* Research: Just for fun, and Style twins under Playing style. How safe a lead is, comebacks, win chains, conference loops, every final score,
    weather games and style twins. Everything but the lead counts is read from finals already on the
    page (team-form-history.js), the team profiles in the snapshot, and
-   research_weather_ncaaf.json (pipeline/weather_games.py). Nothing here is a
-   forecast. Loaded straight after app-2-views.js, whose helpers it uses. */
+   research_weather_ncaaf.json (pipeline/weather_games.py) and
+   research_comebacks.json (pipeline/comebacks.py). Nothing here is a forecast. Loaded straight after app-2-views.js, whose helpers it uses. */
 const RS_GFX_STATE={ncaaf:{},ncaam:{}};
 const RS_GFX_CACHE=new Map();
 let RS_GFX_WEATHER; // undefined: not asked for · null: loading · false: none · object
@@ -145,6 +145,41 @@ function rsGfxScores(D,full){
     +`<div class="rsGfxPlot"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grid of ${cells.length} final scores. ${esc(title)}.">${g}</svg></div>`
     +`<div class="rrQs"><div class="rrQ"><b>${most.n>1?most.n:games.length}</b>${most.n>1?'games ended '+(tied.length>1?'each way':'that way'):games.length===1?'game played':'games played'}</div><div class="rrQ"><b>${once.toLocaleString('en-US')}</b>${once===1?'score':'scores'} happened only once</div></div></section>`;
 }
+/* The season's biggest comebacks. The file holds six checked games a sport, each
+   already reduced to the few [second, margin] points this curve runs through. */
+let RS_GFX_COMEBACKS; // undefined: not asked for · null: loading · false: none · object
+function rsGfxComebackLoad(){
+  if(RS_GFX_COMEBACKS!==undefined)return;
+  RS_GFX_COMEBACKS=null;
+  fetch('research_comebacks.json',{cache:'no-cache'}).then(r=>r.ok?r.json():false).catch(()=>false).then(d=>{RS_GFX_COMEBACKS=d||false;rsGfxRedraw()});
+}
+function rsGfxComebackLine(r,sport){
+  const tall=RS_TALL.matches,W=720,H=330,pts=r.path,end=pts[pts.length-1][0],top=Math.max(6,...pts.map(p=>p[1])),low=-r.down;
+  const X=t=>12+t/end*(W-24),Y=m=>22+(top-m)/(top-low)*(H-52-(tall?44:36)),f=v=>v.toFixed(1),zero=f(Y(0));
+  // A curve that never swings past a score: flat where the margin turns.
+  const P=pts.map(([t,m])=>[X(t),Y(m)]),S=P.slice(1).map((q,i)=>(q[1]-P[i][1])/Math.max(.01,q[0]-P[i][0]));
+  const M=P.map((_,i)=>i===0?0:i===P.length-1?S[i-1]:S[i-1]*S[i]<=0?0:2*S[i-1]*S[i]/(S[i-1]+S[i]));
+  const curve=`M${f(P[0][0])} ${f(P[0][1])}`+P.slice(1).map((q,i)=>{const p=P[i],h=(q[0]-p[0])/3;return `C${f(p[0]+h)} ${f(p[1]+M[i]*h)} ${f(q[0]-h)} ${f(q[1]-M[i+1]*h)} ${f(q[0])} ${f(q[1])}`}).join('');
+  const parts=sport==='ncaaf'?['1st','2nd','3rd','4th']:['1st half','2nd half'],regular=sport==='ncaaf'?3600:2400;
+  const half=(id,color,y,h,edge,soft,deep)=>`<clipPath id="${id}"><rect y="${f(y)}" width="${W}" height="${f(h)}"/></clipPath><linearGradient id="${id}Fill" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${zero}" y2="${f(edge)}"><stop style="stop-color:var(${color})" stop-opacity="${soft}"/><stop offset="1" style="stop-color:var(${color})" stop-opacity="${deep}"/></linearGradient>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${rsShortName(r.win)} went from ${r.down} down to a ${r.ws}–${r.ls} win`)}"><defs>${half('rsCbUp','--win',0,Y(0),Y(top),.08,.5)}${half('rsCbDown','--loss',Y(0),H-Y(0),Y(low),.04,.42)}</defs>`
+    +parts.map((t,i)=>`<text x="${f(X(regular*(i+.5)/parts.length))}" y="${H-6}" text-anchor="middle">${t}</text>`).join('')
+    +[['rsCbUp','--win'],['rsCbDown','--loss']].map(([id,color])=>`<g clip-path="url(#${id})"><path d="${curve}V${zero}H${f(X(0))}Z" fill="url(#${id}Fill)"/><path class="rsCbLine" d="${curve}" style="stroke:var(${color})"/></g>`).join('')
+    +`<path class="rsCbTied" d="M${f(X(0))} ${zero}H${f(X(end))}"/><text x="16" y="${f(Y(0)-9)}">Tied</text>`
+    +`<circle class="rsCbLow" cx="${f(X(r.sec))}" cy="${f(Y(low))}" r="8"/><circle class="rsCbEnd" cx="${f(X(end))}" cy="${f(P[P.length-1][1])}" r="8"/>`
+    +`<text class="rsCbDown" x="${f(Math.min(W-60,Math.max(60,X(r.sec))))}" y="${f(Y(low)+(tall?36:30))}" text-anchor="middle">Down ${r.down}</text></svg>`;
+}
+function rsGfxComeback(){
+  rsGfxComebackLoad();
+  const sport=currentSportKey();
+  if(RS_GFX_COMEBACKS===null)return rrBox('Comebacks','','<p class="rrNone">Loading the comebacks.</p>');
+  const games=RS_GFX_COMEBACKS&&RS_GFX_COMEBACKS[sport];if(!Array.isArray(games)||!games.length)return '';
+  const pick=Math.min(games.length-1,Number(RS_GFX_STATE[sport].comeback)||0),r=games[pick];
+  const day=new Date(r.date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+  const clock=`${Math.floor(r.left/60)}:${String(r.left%60).padStart(2,'0')}`,part=['1st','2nd','3rd','4th'][r.period-1]+(sport==='ncaaf'?' quarter':' half');
+  return `<section class="rrBox rrBig rsCb" data-gfx-block="comeback"><h3>${rrN(r.win)} trailed ${rrN(r.lose)} by ${r.down} and won</h3><div class="rsCbCols"><div><div class="rsCbTop">${rrMark(r.win,46)}<span>Down ${r.at[1]}–${r.at[0]} with ${clock} left in the ${part}</span><em>${r.ws}–${r.ls}</em></div><p>${day}${r.ot?', in overtime':''}</p>${rsGfxComebackLine(r,sport)}</div>`
+    +`<ol>${games.map((g,i)=>`<li><button type="button" data-gfx="comeback" data-value="${i}" aria-pressed="${i===pick}" onclick="rsGfxSet(this)"><strong>${g.down}</strong>${rrMark(g.win)}<span><b>${rrN(g.win)}</b><small>beat ${rrN(g.lose)}</small></span><em>${g.ws}–${g.ls}</em></button></li>`).join('')}</ol></div></section>`;
+}
 function rsGfxWeatherLoad(){
   if(RS_GFX_WEATHER!==undefined)return;
   RS_GFX_WEATHER=null;
@@ -237,9 +272,9 @@ function rsGfxLeadSet({at,n,step}){
   input.value=next;input.style.setProperty('--p',fresh.style.getPropertyValue('--p'));input.setAttribute('aria-valuetext',fresh.getAttribute('aria-valuetext'));
   box.querySelectorAll('[data-lead-at]').forEach(b=>b.setAttribute('aria-pressed',t.content.querySelector(`[data-lead-at="${b.dataset.leadAt}"]`).getAttribute('aria-pressed')));
 }
-// part: 'fun' (lead, chain, loop, scores, weather) or 'twins'.
+// part: 'fun' (lead, comebacks, chain, loop, scores, weather) or 'twins'.
 function rsGraphics(part){
-  const D=rsGfxData(),lead=part==='fun'?rrRow([12,rsGfxLead()]):'';
+  const D=rsGfxData(),lead=part==='fun'?rrRow([12,rsGfxLead()])+rrRow([12,rsGfxComeback()]):'';
   if(!D)return lead?`<div class="rsGfx" data-part="${part}">${lead}</div>`:'';
   // The score grid takes the whole row when no conference has a loop to sit beside it.
   const loop=part==='fun'?rsGfxCircle(D):'',[games,wind]=part==='fun'&&D.sport==='ncaaf'?rsGfxWeather():['',''];

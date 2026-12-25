@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229C",
+  "tag": "New",
+  "title": "The biggest comebacks of the season",
+  "items": [
+   "Research, Just for fun: see the six biggest comebacks in football and basketball. Pick a game to follow the score from the low point to the win.",
+   "The list updates by itself as games finish."
+  ]
+ },
+ {
   "date": "Build 1229B",
   "tag": "Lounge",
   "title": "Games in the Lounge end like a TV final",

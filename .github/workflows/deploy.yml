@@ -436,6 +436,8 @@ jobs:
           if [ -f cfbd_postseason.json ]; then python pipeline/bowl_slate.py _site cfbd_postseason.json; fi
           # Research's weather games, from rows kept in the private archive cache.
           python pipeline/weather_games.py _site
+          # Research's comebacks: six checked games a sport, from the same cache.
+          python pipeline/comebacks.py _site
 
       - name: Refuse to publish data from an unlicensed source
         run: |

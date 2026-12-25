@@ -105,3 +105,14 @@
   .rrPick{display:block}.rrSel{width:100%;height:50px;margin-top:12px;font-size:18.5px}.rrTw li{grid-template-columns:1fr 1fr;gap:0 10px;padding:12px 0}.rrTw b{grid-column:1/-1}.rrTw div{grid-column:1/-1;order:3;margin:0 10px}.rrWx{grid-template-columns:76px minmax(0,1fr);padding:8px 0;font-size:16px}.rrWx small{display:none}.rrLb{font-size:13px}.rrTable table{font-size:15px}.rrTable :is(td,th){padding:8px 5px}
   #view-news :is(.rrBox,.rrCard){content-visibility:auto;contain-intrinsic-size:auto 480px}}
 @media(max-width:600px){.rsLoopMid{font-size:20px}.rsGfxAxis{font-size:15px}.rsLoopMid+.rsGfxAxis{font-size:12px}}
+/* The season's biggest comebacks */
+.rsCbCols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;margin-top:18px}
+.rsCbTop{display:flex;align-items:center;gap:14px;font-size:20px;font-weight:700;line-height:1.25}.rsCbTop em{margin-left:auto;font:800 44px/1 var(--display);white-space:nowrap}.rsCbCols p{margin:6px 0 10px;color:#a9b5c3;font-size:16px}
+.rsCb svg{display:block;width:100%;height:auto;overflow:visible}.rsCb text{fill:#a9b5c3;font:600 15px var(--sans)}.rsCb .rsCbDown{fill:var(--loss);font-size:17px;font-weight:700}
+.rsCbLine{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.rsCbTied{fill:none;stroke:#5b6a7d;stroke-width:1.5;stroke-dasharray:1 7;stroke-linecap:round}.rsCbLow{fill:#0c1118;stroke:var(--loss);stroke-width:4}.rsCbEnd{fill:var(--win)}
+.rsCb ol{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}.rsCb li{flex:1;display:flex}
+.rsCb button{flex:1;display:grid;grid-template-columns:62px 38px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:64px;padding:6px 12px;border:0;border-radius:18px;background:none;color:#fff;font:400 16px/1.25 var(--sans);text-align:left;cursor:pointer}
+.rsCb button:hover{background:#121a24}.rsCb button[aria-pressed=true]{background:#17212d}.rsCb button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.rsCb button strong{color:var(--loss);font:800 34px/1 var(--display)}.rsCb button b{display:block;font-size:17px}.rsCb button small{color:#a9b5c3;font-size:15px}.rsCb button em{font:800 24px/1 var(--display);white-space:nowrap}
+@media(max-width:1280px){.rsCbCols{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}.rsCb button{grid-template-columns:46px 38px minmax(0,1fr) auto;gap:9px;padding:6px 8px}}
+@media(max-width:700px){.rsCbCols{grid-template-columns:minmax(0,1fr)}.rsCb text{font-size:24px}.rsCb .rsCbDown{font-size:26px}.rsCbTop{gap:10px;font-size:17px}.rsCbTop em{font-size:34px}}

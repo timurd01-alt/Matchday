@@ -119,6 +119,7 @@ jobs:
           python pipeline/private_archive.py || echo "::warning::archive not updated; team form keeps what the cache holds"
           python pipeline/market_lines.py || echo "::warning::market lines not updated; team pages keep what the cache holds"
           python pipeline/weather_games.py refresh
+          python pipeline/comebacks.py refresh
       - name: Persist the private CFBD postseason rows
         if: always() && hashFiles('cfbd_postseason.json') != ''
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -202,6 +203,8 @@ jobs:
           if [ -f cfbd_postseason.json ]; then python pipeline/bowl_slate.py _site cfbd_postseason.json; fi
           # Research's weather games, from rows kept in the private archive cache.
           python pipeline/weather_games.py _site
+          # Research's comebacks: six checked games a sport, from the same cache.
+          python pipeline/comebacks.py _site
           python - <<'PY'
           import json, pathlib, sys
           sys.path.insert(0, 'pipeline')
