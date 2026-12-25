@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229B",
+  "tag": "Lounge",
+  "title": "Games in the Lounge end like a TV final",
+  "items": [
+   "Pop-a-shot and trivia finish with the fans up close in their team colors and a big final score between them.",
+   "Pop-a-shot shows how each score grew, next to shots made, swishes and best run.",
+   "Trivia shows a scoreboard, question by question, with the answers below it.",
+   "The week's best Pop-a-shot scores are under What's on in the side panel."
+  ]
+ },
+ {
   "date": "Build 1229A",
   "tag": "Games",
   "title": "Every game this season opens",
