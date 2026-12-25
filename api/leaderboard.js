@@ -24,7 +24,7 @@ import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_b
 import {
   PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, saveFollows, teamFans, profileStats, publicProfile, privateProfile, pickChance, scorecardChances, chanceFromScorecard, levelFor, roleFor, longestRun,
   storeMissingBadges, cleanJpeg, pictureRow,
-  lockedReason, unlockKeys,
+  lockedReason, unlockKeys, keepSpot, spotLocked,
 } from "./_profiles.js";
 import {
   BOARDS, MARKS, REPLY_MAX, TAKE_MAX, TRUSTED_AFTER, REPORTS_TO_HIDE, recordStrike, strikeMessage, stopWriter, connectionStopped, liftStop,
@@ -1367,6 +1367,7 @@ async function editProfile(db, body) {
       && !await consumeLimit(db, `cardline:${opaqueKey(owner.ownerId)}`, 86400000, 10)) {
     return { status: 429, payload: { ok: false, field: "cardLine", error: "That's a lot of new card lines today. Try again tomorrow." } };
   }
+  parsed.fields.extras = keepSpot(parsed.fields.extras, current.extras, body?.spot !== undefined);
   // A locked reward cannot be chosen; one already worn stays (it was earned
   // or chosen before the rule existed).
   if (parsed.fields.frame !== undefined || parsed.fields.backdrop !== undefined || parsed.fields.extras !== undefined) {
@@ -1377,6 +1378,8 @@ async function editProfile(db, body) {
       const why = key !== had[i] && lockedReason(key, now);
       if (why) return { status: 403, payload: { ok: false, field: ["frame", "backdrop", "aura", "ink"][i], error: why } };
     }
+    const spot = parsed.fields.extras !== undefined && spotLocked(parsed.fields.extras, current.extras, now.badges);
+    if (spot) return { status: 403, payload: { ok: false, field: "spot", error: spot } };
   }
   const saved = await saveProfile(db, owner.ownerId, parsed.fields);
   if (!saved.ok) return { status: 409, payload: saved };

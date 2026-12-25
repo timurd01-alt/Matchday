@@ -915,3 +915,48 @@ button.pgCol:is(:hover,.on) b{color:var(--pa)}
 @media (max-width:350px){.pgWho h2{font-size:30px}.pgLevel:has(.profMedal:not(.plain)){width:126px}}
 @container (max-width:340px){.pgTiles,.pgTiles[style]{grid-template-columns:minmax(0,1fr)}.pgTiles[style] .pgVenue{height:140px}.pgTiles .pgTile .pgScore em{font-size:46px}}
 @container (max-width:560px){.pg .pgTile .pgMark.md .teamMonogramText{font-size:12px}}
+
+/* What fills the big spot (owner, 2026-12-25). */
+.pg .pgVenue.pgRival .pgMark.teamMark{box-shadow:0 0 0 4px #fff,0 8px 20px rgba(4,6,12,.5)!important}
+.pgStage>img{position:absolute;left:50%;top:9%;height:73%;width:auto;aspect-ratio:1;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 10px 16px rgba(4,6,12,.55))}
+.pgCrown{display:grid;align-items:center}
+.pgVenue.pgCrown>.pgMark{--z:148px;position:relative;margin-left:9%}
+.pgFlags{position:absolute;inset:0;display:flex;justify-content:center;gap:2.6%;padding:0 4%}
+.pgFlags>div{--w:21%;position:relative;width:var(--w);height:86%;display:grid;justify-items:center;align-content:center;padding-bottom:9%;background:linear-gradient(#0000 62%,rgba(4,6,12,.28)),linear-gradient(90deg,rgba(255,255,255,.12),#0000 28% 72%,rgba(4,6,12,.2)),var(--k);clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%)}
+.pgFlags>div::before{content:"";position:absolute;inset:0 9px;border:solid var(--t);border-width:0 4px;opacity:.85}
+.pgFlags>div:nth-child(even){height:76%}
+.pg .pgVenue .pgFlags .pgMark.teamMark{--z:var(--f,112px);background:none!important;border:0;box-shadow:none!important}
+.pg .pgVenue .pgFlags .pgMark.teamMark .teamMonogramText{font-size:calc(var(--z)*.42)}
+.pgFlags:is([style*="--n:1"],[style*="--n:2"]){--f:150px;gap:7%}
+.pgFlags:is([style*="--n:1"],[style*="--n:2"])>div{--w:27%}
+.pgFlags:is([style*="--n:4"],[style*="--n:5"]){--f:92px}
+.pgFlags:is([style*="--n:4"],[style*="--n:5"])>div{--w:17.5%}
+@container (max-width:560px){
+  .pgVenue.pgCrown>.pgMark.xl{--z:92px;margin-left:5%}
+  .pgFlags{--f:58px}.pgFlags>div{--w:24%}
+  .pgFlags:is([style*="--n:1"],[style*="--n:2"]){--f:76px}.pgFlags:is([style*="--n:1"],[style*="--n:2"])>div{--w:30%}
+  .pgFlags:is([style*="--n:4"],[style*="--n:5"]){--f:42px}.pgFlags:is([style*="--n:4"],[style*="--n:5"])>div::before{inset:0 3px;border-width:0 2px}
+}
+/* The same drawings as small pictures in Edit profile. */
+.pkSpots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.pkSpots .pkTile{align-items:stretch;gap:9px;padding:7px 7px 11px;text-align:center}
+.pkSpots .pkTile small{font-size:15px}
+.pkSpots .pkTile:disabled{cursor:default;color:var(--faint)}
+.pkSpots .pkArt{display:grid;place-items:stretch;height:112px;border-radius:7px;overflow:hidden;background:var(--panel)}
+.pkSpots .pkArt>em{place-self:center;padding:0 10px;font-size:13px}
+.pkSpots .pgVenue,.pkSpots .pgVenue.big{height:112px}
+.pkSpots .pgVenue .pgScore em{font-size:34px}
+.pkSpots .pgVenue .pgScore>span{gap:7px}
+.pkSpots .pgVenue .pgMark:is(.md,.xl){--z:44px}
+.pkSpots .pgVenue.pgCrown>.pgMark.xl{--z:44px}
+.pg .pkSpots .pgRival .pgMark.teamMark{box-shadow:0 0 0 2px #fff!important}
+.pkSpots .pgFlags>div::before{inset:0 4px;border-width:0 2px}
+.pkSpots .pgVenue .pgFlags[style]{--f:28px}
+.pkWhich{display:grid;gap:6px;max-width:460px;margin-top:16px}
+@media (max-width:700px){
+  .pkSpots{grid-template-columns:repeat(2,minmax(0,1fr))}.pkSpots>:first-child{grid-column:1/-1}
+  .pkSpots>:not(:first-child) .pgVenue .pgScore em{font-size:24px}.pkSpots>:not(:first-child) .pgVenue .pgScore .pgMark{--z:34px}.pkSpots .pgVenue .pgScore>span{gap:4px}
+}
+.pg .pkSpots .pgVenue .pgMark.teamMark.teamMark .teamMonogramText{font-size:12px}
+/* Tablets: two wide pictures over three. */
+@media (min-width:701px) and (max-width:1000px){.pkSpots{grid-template-columns:repeat(6,minmax(0,1fr))}.pkSpots .pkTile{grid-column:span 2}.pkSpots .pkTile:nth-child(-n+2){grid-column:span 3}}

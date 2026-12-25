@@ -29,14 +29,29 @@ export const FRAMES = ["none", "lime", "gold", "ice", "ember", "neon", "pixel",
   // Borders with a shape of their own (Build 1229V).
   "football", "basketball", "crest", "ticket", "goalposts", "backboard", "jumbotron", "stadium", "laurel", "ring"];
 // Extras on the fan card (Build 1229V): a glow behind the picture and a style
-// for the name. All of them are earned. Stored in one column as "aura|ink".
+// for the name. All of them are earned. Stored in one column as
+// "aura|ink|spot"; the spot is what fills the big spot on the page.
 export const AURAS = ["none", "team", "pulse", "stardust", "comet", "lightning", "fire"];
 export const INKS = ["none", "stitched", "neon", "chrome", "ice", "fire", "foil"];
+// The big spot (owner, 2026-12-25): empty is the pinned game, a badge id is
+// that trophy. The longest set of three fits the column's 40 characters.
+export const SPOTS = ["rivalry", "bracket", "teams"];
 export function unpackExtras(text) {
-  const [aura, ink] = String(text || "").split("|");
-  return { aura: pickFrom(AURAS, aura, "none"), ink: pickFrom(INKS, ink, "none") };
+  const [aura, ink, spot] = String(text || "").split("|");
+  return { aura: pickFrom(AURAS, aura, "none"), ink: pickFrom(INKS, ink, "none"),
+    spot: SPOTS.includes(spot) || BADGE_IDS.includes(spot) ? spot : "" };
 }
-export const packExtras = x => `${x.aura}|${x.ink}`;
+export const packExtras = x => `${x.aura}|${x.ink}${x.spot ? `|${x.spot}` : ""}`;
+// A page from before the big spot saves without it: the stored one stays.
+export function keepSpot(extras, stored, sent) {
+  return extras === undefined || sent ? extras : packExtras({ ...unpackExtras(extras), spot: unpackExtras(stored).spot });
+}
+// A trophy can stand there only once it is earned.
+export function spotLocked(extras, stored, badges) {
+  const spot = unpackExtras(extras).spot;
+  return BADGE_IDS.includes(spot) && spot !== unpackExtras(stored).spot && !(badges || []).includes(spot)
+    ? "Earn that trophy first." : null;
+}
 // The neon frame glows in a colour the player picks; lime is plain "neon".
 // Stored in the frame column as "neon-<colour>" (fits its 16 characters).
 export const NEON_COLORS = ["sky", "coral", "violet", "gold", "mint", "rainbow",
@@ -122,7 +137,7 @@ export const UNLOCKS = {
 export function unlockKeys(frame, backdrop, extras) {
   const f = String(frame || "none"), m = /^neon-([a-z]+)$/.exec(f);
   return [m ? `glow:${m[1]}` : `frame:${f}`, `backdrop:${backdrop || "terminal"}`,
-    ...Object.entries(unpackExtras(extras)).map(([kind, id]) => `${kind}:${id}`)];
+    ...["aura", "ink"].map(kind => `${kind}:${unpackExtras(extras)[kind]}`)];
 }
 // The reason an item is still locked for these stats, or null when it is open.
 export function lockedReason(key, stats, rules = UNLOCKS) {
@@ -465,8 +480,8 @@ export function parseProfileEdit(body) {
     badge_pins: Array.isArray(body?.badges) ? parseBadgePins(body.badges).join(",") : undefined,
     badges_off: typeof body?.badgesOff === "boolean" ? body.badgesOff : undefined,
     is_private: typeof body?.private === "boolean" ? body.private : undefined,
-    extras: ["aura", "ink"].some(k => body?.[k] !== undefined)
-      ? packExtras(unpackExtras([body.aura, body.ink].map(v => String(v ?? "").replace(/\|/g, "")).join("|"))) : undefined,
+    extras: ["aura", "ink", "spot"].some(k => body?.[k] !== undefined)
+      ? packExtras(unpackExtras([body.aura, body.ink, body.spot].map(v => String(v ?? "").replace(/\|/g, "")).join("|"))) : undefined,
   };
   const team = isAcceptableTeam(body?.team);
   if (!team.ok) return { ok: false, field: "team", error: "Pick a team from the list." };

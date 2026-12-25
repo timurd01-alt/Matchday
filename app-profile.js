@@ -516,8 +516,10 @@ function profileBadgeTile(id,st,on,note=false){
 // them, earned ones lit. A player who shows none has no trophies at all.
 // Before the server sends a chosen list (an older API), the latest twelve.
 function profileShownBadges(st){return (st.badgesShown||(st.badges||[]).slice(-PROFILE_BADGE_MAX).reverse()).filter(id=>PROFILE_BADGES[id])}
-function caseBadges(st,beside=false){
-  const shown=profileShownBadges(st),earned=new Set((st.badges||[]).filter(id=>PROFILE_BADGES[id]));
+// The trophy in the big spot gives its place here to another earned one.
+function caseBadges(st,beside=false,inSpot=''){
+  const earned=new Set((st.badges||[]).filter(id=>PROFILE_BADGES[id])),all=profileShownBadges(st);
+  const shown=all.includes(inSpot)?all.filter(id=>id!==inSpot).concat([...earned].filter(id=>!all.includes(id)).slice(0,1)):all;
   if(!shown.length)return '';
   const n=shown.length,cols=beside?(n<3?n:n<5?2:3):Math.min(n,6);
   const toggle=`<button type="button" class="pgLink" aria-expanded="${PROFILE_BADGES_ALL}" onclick="PROFILE_BADGES_ALL=!PROFILE_BADGES_ALL;renderProfile(true)">${PROFILE_BADGES_ALL?'Show fewer':`All ${earned.size}`} <span aria-hidden="true">${PROFILE_BADGES_ALL?'←':'→'}</span></button>`;
@@ -582,18 +584,82 @@ function profileSpotHTML(art,note,title,extra='',open=''){
   return `<section class="pgPanel pgSpot">${art}<div class="pgCap"><small>${note}</small><b>${title}</b></div>${extra}${open}</section>`;
 }
 // Another player's side stays hidden until kickoff (pinnedPickView).
-function casePinned(p,st,mine){
+function profilePinned(p,st,mine){
   const x=st.potw;
-  if(!x||!x.home||!x.away)return '';
+  if(!x||!x.home||!x.away)return null;
   const kick=Number(x.kickoff)||0;
   const when=kick?new Date(kick).toLocaleString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'})+', '+new Date(kick).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}):'';
   // Your own side before kickoff comes from this browser's own picks; the
   // server never sends it before kickoff, to anyone.
   let side=x.pick||'';
   if(!side&&mine&&p.potw){try{side=(btmLoad().picks||{})[String(p.potw).slice(String(p.potw).indexOf(':')+1)]?.pick||''}catch(e){}}
-  const view={...x,pick:side},title=side?profilePickLine(view):`${esc(x.away)} at ${esc(x.home)}`;
-  const note=x.result?`${profileCallNote(view)} · ${profileDay(kick)}`:`${mine?'Your call':'Their call'} · ${x.hidden&&!side?'shown at kickoff, ':''}${when}`;
-  return profileSpotHTML(profileVenueHTML(view,true),esc(note),title,mine?`<button type="button" class="pgLink pgChange" onclick="startProfileEdit('#profPin')">Change</button>`:'',gameOpenHTML(x));
+  const view={...x,pick:side};
+  return {view,title:side?profilePickLine(view):`${esc(x.away)} at ${esc(x.home)}`,note:x.result?profileCallNote(view):mine?'Your call':'Their call',when:x.result?profileDay(kick):`${x.hidden&&!side?'shown at kickoff, ':''}${when}`};
+}
+function profileSpotChange(label='Change'){return `<button type="button" class="pgLink pgChange" onclick="startProfileEdit('.pkSpot [aria-pressed=true]')">${label}</button>`}
+function casePinned(p,st,mine){
+  const x=profilePinned(p,st,mine);
+  return x?profileSpotHTML(profileVenueHTML(x.view,true),esc(`${x.note} · ${x.when}`),x.title,mine?profileSpotChange():'',gameOpenHTML(st.potw)):'';
+}
+// ---- What fills the big spot (owner, 2026-12-25): a game, the rivalry, a
+// trophy, the bracket or the fan's teams. Each is drawn in the page's colours.
+const PROFILE_SPOTS={game:'A game',rivalry:'My rivalry',trophy:'A trophy',bracket:'My bracket',teams:'My teams'};
+const profileSpotKind=spot=>PROFILE_BADGES[spot]?'trophy':PROFILE_SPOTS[spot]?spot:'game';
+let PROFILE_ART_N=0;
+const profileTeamBg=n=>(typeof teamColors==='function'?teamColors(n):null)?.bg||'#3a4654';
+const profileArtSVG=body=>`<svg viewBox="0 0 1000 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${body}</svg>`;
+// This season's latest meeting of two teams, football before basketball.
+function profileMeeting(a,b){
+  for(const comp of ['ncaaf','ncaam']){
+    const is=(g,h,w)=>homeSame(g.home?.name,h)&&homeSame(g.away?.name,w);
+    const g=(window.MATCHDAY_TEAM_FORM?.[comp]||[]).filter(g=>g.status==='FINISHED'&&(is(g,a,b)||is(g,b,a))).sort((x,y)=>Date.parse(y.kickoff)-Date.parse(x.kickoff))[0];
+    const h=Number(g?.score?.home),w=Number(g?.score?.away);
+    if(!g||!Number.isFinite(h)||!Number.isFinite(w))continue;
+    const flip=homeSame(g.home.name,a);
+    return {game:{comp,home:g.home.name,away:g.away.name,kickoff:Date.parse(g.kickoff)},l:flip?h:w,r:flip?w:h};
+  }
+  return null;
+}
+function profileRivalArt(team,rival,m){
+  const id='pgR'+(++PROFILE_ART_N),line=x=>`M${x+45} 0L${x-45} 430`;
+  const side=(n,v,lost)=>`<span class="${lost?'lost':''}">${teamMark(n,'pgMark xl')}${m?`<em>${v}</em>`:''}</span>`;
+  return `<div class="pgVenue big pgRival${m?'':' bare'}">${profileArtSVG(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs><path d="M0 0H545L455 430H0z" fill="${esc(profileTeamBg(team))}"/><path d="M545 0H1000V430H455z" fill="${esc(profileTeamBg(rival))}"/><rect width="1000" height="430" fill="url(#${id})"/><path d="${[100,200,300,400,600,700,800,900].map(line).join('')}" stroke="#fff" stroke-opacity=".13" stroke-width="3"/><path d="${Array.from({length:21},(_,i)=>`M${i*50} 0v16M${i*50} 430v-16`).join('')}" stroke="#fff" stroke-opacity=".4" stroke-width="3"/><path d="${line(500)}" stroke="#fff" stroke-width="7"/>`)}<div class="pgScore">${side(team,m?.l,m&&m.l<m.r)}${side(rival,m?.r,m&&m.r<m.l)}</div></div>`;
+}
+const profileDot=(x,y,r)=>`M${(x-r).toFixed(1)} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+function profileTrophyArt(badge){
+  const n=++PROFILE_ART_N,beam='pgB'+n,glow='pgG'+n,crowd=['','','','','',''];
+  for(let r=0;r<5;r++)for(let i=0;i<43;i++)crowd[(i*7+r*5)%6]+=profileDot(i*24.6+(r%2)*12,232+r*17,9+r);
+  return `<div class="pgVenue big pgStage">${profileArtSVG(`<defs><linearGradient id="${beam}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--pa)" stop-opacity=".62"/><stop offset="1" stop-color="var(--pa)" stop-opacity=".05"/></linearGradient><radialGradient id="${glow}"><stop offset="0" stop-color="var(--pa)" stop-opacity=".5"/><stop offset="1" stop-color="var(--pa)" stop-opacity="0"/></radialGradient></defs><rect width="1000" height="430" fill="var(--pb)"/><rect width="1000" height="430" fill="#04060b" opacity=".28"/><g fill="var(--pa)">${crowd.map((d,i)=>`<path d="${d}" opacity="${(.05+i*.018).toFixed(3)}"/>`).join('')}</g><path d="M0 318H1000V430H0z" fill="var(--pb)"/><path d="M0 318H1000V430H0z" fill="var(--pa)" opacity=".12"/><path d="M0 318H1000${[-900,-560,-300,-110,110,300,560,900].map(d=>`M${500+d*.5} 318L${500+d*1.5} 430`).join('')}" stroke="var(--pa)" stroke-opacity=".2" stroke-width="2"/><path d="M130 0H176L640 372H360z" fill="url(#${beam})"/><path d="M870 0H824L360 372H640z" fill="url(#${beam})"/><path d="M112 0h82v10h-82zM806 0h82v10h-82z" fill="#fff"/><ellipse cx="500" cy="200" rx="260" ry="190" fill="url(#${glow})"/><path d="M352 366v30a148 26 0 0 0 296 0v-30z" fill="var(--pb)"/><path d="M352 366v30a148 26 0 0 0 296 0v-30z" fill="var(--pa)" opacity=".32"/><ellipse cx="500" cy="366" rx="148" ry="26" fill="var(--pa)"/>`)}${profileBadgeImg(badge)}</div>`;
+}
+function profileCrownArt(b){
+  return `<div class="pgVenue big pgCrown"><div class="pgArt bd-bracketnight"></div>${b?.locked?teamMark(profileChampion(b),'pgMark xl'):''}</div>`;
+}
+function profileSpotTeams(p){return [p.team,...(p.topTeams||[])].filter((n,i,a)=>n&&a.findIndex(x=>homeSame(x,n))===i).slice(0,5)}
+function profileFlagsArt(teams){
+  const id='pgH'+(++PROFILE_ART_N);
+  const crowd=[0,1,2,3].map(r=>{
+    const d=Array.from({length:32},(_,i)=>{const x=i*33+(r%2)*16;return profileDot(x,322+r*30,12+r)+`M${x-17} ${362+r*30}a17 22 0 0 1 34 0z`}).join('');
+    return `<path d="${d}" fill="var(--pb)"/><path d="${d}" fill="${r%2?'#04060b':'var(--pa)'}" opacity="${r%2?.3:.13}"/>`;
+  }).join('');
+  const lights=[72,215,358,501,644,787,930];
+  return `<div class="pgVenue big pgHall">${profileArtSVG(`<defs><radialGradient id="${id}" cx=".5" cy="1" r=".95"><stop offset="0" stop-color="var(--pa)" stop-opacity=".5"/><stop offset="1" stop-color="var(--pa)" stop-opacity="0"/></radialGradient></defs><rect width="1000" height="430" fill="var(--pb)"/><rect width="1000" height="430" fill="#04060b" opacity=".34"/><rect width="1000" height="430" fill="url(#${id})"/><path d="M0 5H1000M0 62H1000${[0,1,2,3,4,5,6,7].map(i=>`M${i*143-72} 5L${i*143} 62L${i*143+72} 5`).join('')}" fill="none" stroke="var(--pa)" stroke-opacity=".2" stroke-width="6"/><path d="${lights.map(x=>profileDot(x,70,7)).join('')}" fill="#fff"/><path d="${lights.map(x=>profileDot(x,70,19)).join('')}" fill="#fff" opacity=".16"/>${crowd}`)}<div class="pgFlags" style="--n:${teams.length}">${teams.map(t=>`<div style="--k:${esc(profileTeamBg(t))};--t:${esc((typeof teamColors==='function'?teamColors(t):null)?.fg||'#fff')}">${teamMark(t,'pgMark xl')}</div>`).join('')}</div></div>`;
+}
+// The fan's own choice, or nothing when what it needs is gone; the page then
+// falls back to the game. `key` names what is not repeated below.
+function profileChosenSpot(p,st,mine){
+  const kind=profileSpotKind(p.spot),change=mine?profileSpotChange():'',short=n=>esc(profileShort(n));
+  if(kind==='rivalry'&&p.team&&p.rival){
+    const m=profileMeeting(p.team,p.rival);
+    return {key:'rival',html:profileSpotHTML(profileRivalArt(p.team,p.rival,m),m?`Last meeting · ${esc(profileDay(m.game.kickoff))}`:'My team, my rival',`${short(p.team)} vs ${short(p.rival)}`,change,m?gameOpenHTML(m.game):'')};
+  }
+  if(kind==='trophy'&&(st.badges||[]).includes(p.spot))return {key:'trophy',html:profileSpotHTML(profileTrophyArt(p.spot),esc(profileBadgeDesc(p.spot,st,true).split(' · ')[0]),esc(profileBadgeName(p.spot,st)),change)};
+  if(kind==='bracket'&&st.bracket){
+    const b=st.bracket;
+    return {key:'bracket',html:profileSpotHTML(profileCrownArt(b),`${esc(String(b.season))} playoff bracket`,b.locked?`${short(profileChampion(b))} wins it all`:'Bracket filed',change)};
+  }
+  const teams=kind==='teams'?profileSpotTeams(p):[];
+  if(teams.length)return {key:'teams',html:profileSpotHTML(profileFlagsArt(teams),teams.length>1?'My teams':'My team',teams.length<3?teams.map(short).join(' and '):`${short(teams[0])} and ${teams.length-1} more`,change)};
+  return null;
 }
 // Right picks, hardest first. An older API sends no `bold`; the season's right
 // picks stand in, latest first.
@@ -603,9 +669,11 @@ function profileBoldCalls(st){
   return (d?.weeks||[]).flatMap(w=>w.picks||[]).filter(x=>x.home&&x.away&&x.result===x.pick).map(x=>({comp:d.comp,...x})).sort((a,b)=>b.kickoff-a.kickoff).slice(0,5);
 }
 function profileSpot(p,st,mine,memories){
+  const chosen=profileChosenSpot(p,st,mine);
+  if(chosen)return chosen;
   const pinned=casePinned(p,st,mine);
   if(pinned)return {html:pinned,key:profileGameKey(st.potw)};
-  const x=memories[0]||profileBoldCalls(st)[0],pin=mine?`<button type="button" class="pgLink pgChange" onclick="startProfileEdit('#profPin')">${x?'Change':'Pin a pick'}</button>`:'';
+  const x=memories[0]||profileBoldCalls(st)[0],pin=mine?profileSpotChange():'';
   if(x)return {html:profileSpotHTML(profileVenueHTML(x,true),esc(`${memories.length?'Never forget it':profileCallNote(x)} · ${profileDay(x.kickoff)}`),profilePickLine(x),pin,gameOpenHTML(x)),key:profileGameKey(x)};
   if(p.team&&p.rival)return {html:profileSpotHTML(`<div class="pgVenue big bare">${profileVenueSVG(currentSportKey(),p.team,p.rival)}<div class="pgScore"><span>${teamMark(p.team,'pgMark xl')}</span><span>${teamMark(p.rival,'pgMark xl')}</span></div></div>`,'My team, my rival',`${esc(profileShort(p.team))} vs ${esc(profileShort(p.rival))}`,pin),key:'rival'};
   if(p.team){const c=(typeof teamColors==='function'?teamColors(p.team):null)?.bg||'#3a4654';
@@ -838,14 +906,17 @@ function renderProfile(fromFetch){
     // trophies, then games as tiles, Fan DNA, the season, and the sections the
     // player chose, in their order. A visitor never sees an empty section.
     const memories=on('memories')?st.memories||[]:[],spot=profileSpot(p,st,mine,memories);
-    const rivalry=on('rivalry')&&spot.key!=='rival'?caseRivalry(p,st,mine):'',trophies=caseBadges(st,!rivalry&&!!spot.html);
+    const rivalry=on('rivalry')&&spot.key!=='rival'?caseRivalry(p,st,mine):'',trophies=caseBadges(st,!rivalry&&!!spot.html,spot.key==='trophy'?p.spot:'');
     const beside=rivalry||trophies;
     h+=`<div class="pgBody">${spot.html&&beside?`<div class="pgTwo">${spot.html}${beside}</div>`:spot.html+beside}${rivalry?trophies:''}${caseAllBadges(st)}`;
     // Game tiles: the fan's chosen games first, then their hardest right calls.
     const used=new Set([spot.key]),games=[];
     const add=(x,note,foot)=>{const k=profileGameKey(x);if(!used.has(k)){used.add(k);games.push(profileGameTile(x,note,foot))}};
+    // With something else in the big spot, the pinned game leads the tiles.
+    const pinned=['rival','trophy','bracket','teams'].includes(spot.key)&&profilePinned(p,st,mine);
+    if(pinned){used.add(profileGameKey(st.potw));games.push(profileTile(profileVenueHTML(pinned.view),esc(pinned.note),pinned.title,esc(pinned.when),gameOpenHTML(st.potw)))}
     memories.forEach(x=>add(x,'Never forget it',`${profileCallNote(x)} · ${profileDay(x.kickoff)}`));
-    const bracket=on('bracket')?caseBracket(st,mine):'',room=4-(bracket?1:0);
+    const bracket=on('bracket')&&spot.key!=='bracket'?caseBracket(st,mine):'',room=4-(bracket?1:0);
     for(const x of profileBoldCalls(st))if(games.length<Math.min(room,bracket?2:3))add(x);
     const tiles=games.slice(0,room).concat(bracket||[]);
     if(tiles.length)h+=`<div class="pgTiles" style="--n:${tiles.length}">${tiles.join('')}</div>`;
@@ -854,7 +925,7 @@ function renderProfile(fromFetch){
       :k==='scout'?caseScout(st):k==='career'?caseCareer(st):k==='ring'?caseRing(p,st):k==='debates'?caseDebates(st,mine):k==='follows'?caseFollows(p,mine):'';
     // Two to a row; an odd one out takes the whole row.
     // Your own sections that wait for something come last, a slim row each.
-    const all=[caseSeason(st),caseWeeks(st),...shown.filter(k=>!PROFILE_CORE_CASES.has(k)).map(caseHTML)].filter(Boolean);
+    const all=[caseSeason(st),caseWeeks(st),...shown.filter(k=>!PROFILE_CORE_CASES.has(k)&&!(spot.key==='teams'&&(k==='team'||k==='top5'))).map(caseHTML)].filter(Boolean);
     const waits=x=>x.includes('class="profEmpty"'),rest=all.filter(x=>!waits(x));
     for(let i=0;i<rest.length;i+=2)h+=(rest[i+1]?`<div class="pgHalf">${rest[i]}${rest[i+1]}</div>`:rest[i])+(i?'':caseWeekPicks(st));
     h+=all.filter(waits).join('');
@@ -986,7 +1057,7 @@ let PROFILE_EDIT_FOCUS='';
 function startProfileEdit(focus){
   const p=PROFILE_ME||PROFILE_SHOWN;if(!p)return;
   PROFILE_RECOVERY=null;PROFILE_FLASH='';
-  PROFILE_EDIT={name:p.chosenName?p.name:'',avatar:p.avatar,frame:p.frame,backdrop:p.backdrop,aura:p.aura||'none',ink:p.ink||'none',tagline:p.tagline,team:p.team||'',showcases:[...(p.showcases||[])],
+  PROFILE_EDIT={name:p.chosenName?p.name:'',avatar:p.avatar,frame:p.frame,backdrop:p.backdrop,aura:p.aura||'none',ink:p.ink||'none',spot:p.spot||'',tagline:p.tagline,team:p.team||'',showcases:[...(p.showcases||[])],
     badges:profileShownBadges(p.stats||{}),badgesOff:!!p.badgesOff,
     taglines:profileTaglineList(p),homeCountry:p.homeCountry||'',homeRegion:p.homeRegion||'',rival:p.rival||'',topTeams:[...(p.topTeams||[])],potw:p.potw||'',bio:p.bio||'',
     fanSince:p.fanSince?String(p.fanSince):'',memories:[...(p.memories||[])],private:!!p.private};
@@ -1228,6 +1299,28 @@ function profileTeamOptions(...saved){
   const follow=typeof favoriteTeams==='function'?favoriteTeams():[];
   return [...new Set([...saved.flat(),...follow,...names])].filter(Boolean);
 }
+// The big spot, picked by picture. A choice that is missing what it shows says
+// what it needs; a game and a trophy ask which one.
+function profileSpotPicker(base,opts,fieldErr){
+  const e=PROFILE_EDIT,st=base.stats||{},earned=(st.badges||[]).filter(id=>PROFILE_BADGES[id]),kind=profileSpotKind(e.spot),teams=profileSpotTeams(e);
+  const trophy=kind==='trophy'?e.spot:profileShownBadges(st).find(id=>earned.includes(id))||earned[earned.length-1]||'';
+  const pinned=e.potw&&e.potw===base.potw&&st.potw?profilePinned(base,st,true)?.view:null,best=!e.potw&&profileBoldCalls(st)[0];
+  const art={
+    game:()=>pinned||best?profileVenueHTML(pinned||best):`<div class="pgVenue bare">${profileVenueSVG(currentSportKey(),'','')}</div>`,
+    rivalry:()=>e.team&&e.rival?profileRivalArt(e.team,e.rival,profileMeeting(e.team,e.rival)):'',
+    trophy:()=>trophy?profileTrophyArt(trophy):'',
+    bracket:()=>st.bracket?profileCrownArt(st.bracket):'',
+    teams:()=>teams.length?profileFlagsArt(teams):''
+  };
+  const needs={rivalry:'Pick a team and a rival first',trophy:'Earn a trophy first',bracket:'Fill a playoff bracket first',teams:'Pick a team first'};
+  const tiles=Object.entries(PROFILE_SPOTS).map(([k,name])=>{
+    const html=art[k](),on=k===kind,value=k==='game'?'':k==='trophy'?trophy:k;
+    return `<button type="button" class="pkTile${on?' on':''}" data-spot="${k}" aria-pressed="${on}"${html||on?'':' disabled'} onclick="profileEditSet('spot','${esc(value)}','[data-spot=${k}]')"><span class="pkArt">${html||`<em>${needs[k]}</em>`}</span><small>${name}</small>${on?'<i class="pkTick" aria-hidden="true"></i>':''}</button>`;
+  }).join('');
+  const which=kind==='game'?`<label class="profField"><span>Which game</span><select id="profPin" onchange="profileEditSet('potw',this.value,'#profPin')"><option value="">Your best call</option>${opts(profilePinOptions(e.potw).map(o=>[o.value,o.label]),e.potw)}</select></label>${fieldErr('potw')}<p class="profHint">Your side stays hidden from others until kickoff.</p>`
+    :kind==='trophy'?`<label class="profField"><span>Which trophy</span><select id="profTrophyPick" onchange="profileEditSet('spot',this.value,'#profTrophyPick')">${opts(earned.map(id=>[id,profileBadgeName(id,st)]),e.spot)}</select></label>`:'';
+  return `<div class="pkWide pkSpot"><h4>Big spot</h4><div class="pkSpots" role="group" aria-label="Big spot">${tiles}</div>${which?`<div class="pkWhich">${which}</div>`:''}${fieldErr('spot')}</div>`;
+}
 function profileAboutHTML(base){
   const e=PROFILE_EDIT,err=PROFILE_EDIT_ERR||{},shapeErr=profileNameShapeError(e.name);
   const fieldErr=f=>err.field===f&&err.error?`<p class="profErr" role="alert">${esc(err.error)}</p>`:'';
@@ -1244,16 +1337,15 @@ function profileAboutHTML(base){
       <label class="profField"><span>Rival</span><select onchange="profileEditSet('rival',this.value)"><option value="">None</option>${teamOpts(teams.filter(n=>n!==e.team),e.rival)}</select></label></div>${fieldErr('team')}${fieldErr('rival')}
       <div class="profSlots two"><label class="profField"><span>Fan since</span><select onchange="profileEditSet('fanSince',this.value)"><option value="">Not shown</option>${opts(profileFanSinceYears().map(y=>[y,y]),e.fanSince)}</select></label>
       <label class="profField"><span>Stamp on your card</span><select onchange="profileEditSlot('taglines',0,this.value,PROFILE_TAGLINE_MAX)"><option value="">None</option>${opts(Object.entries(PROFILE_TAGLINES).filter(([id])=>id!=='none'),(e.taglines||[])[0]||'')}</select></label></div>${fieldErr('fanSince')}
-      <label class="profField"><span>Pinned pick</span><select id="profPin" onchange="profileEditSet('potw',this.value,'#profPin')"><option value="">None</option>${opts(profilePinOptions(e.potw).map(o=>[o.value,o.label]),e.potw)}</select></label>${fieldErr('potw')}
-      <p class="profHint">Your side stays hidden from others until kickoff.</p></div></div>
+      <label class="profSwitch profPrivacy"><input id="profPrivateOn" type="checkbox"${e.private?' checked':''} onchange="PROFILE_EDIT.private=this.checked"><i aria-hidden="true"></i><span><b>Private profile</b> Other players see only your name and picture, and you're left off Fans.</span></label></div></div>
+    ${profileSpotPicker(base,opts,fieldErr)}
     <div class="pkWide"><h4>My top 5</h4><div class="profSlots five">${[0,1,2,3,4].map(i=>`<label class="profField"><span>${i+1}</span><select aria-label="Top five, number ${i+1}" onchange="profileEditSlot('topTeams',${i},this.value,PROFILE_TOP_MAX)"><option value="">None</option>${teamOpts(teams,(e.topTeams||[])[i]||'')}</select></label>`).join('')}</div>${fieldErr('topTeams')}</div>
-    ${profileShowcaseLock('memories',PROFILE_ME?.stats?.level?.level)?'':`<div class="pkWide"><h4>Games I'll never forget</h4><div class="profSlots">${[0,1,2].map(i=>`<select aria-label="Game to remember ${i+1}" onchange="profileEditSlot('memories',${i},this.value,PROFILE_MEMORIES_MAX)"><option value="">None</option>${opts(profileMemoryOptions((e.memories||[])[i]).map(o=>[o.value,o.label]),(e.memories||[])[i]||'')}</select>`).join('')}</div>${fieldErr('memories')}</div>`}
-    <label class="profSwitch profPrivacy"><input id="profPrivateOn" type="checkbox"${e.private?' checked':''} onchange="PROFILE_EDIT.private=this.checked"><i aria-hidden="true"></i><span><b>Private profile</b> Other players see only your name and picture, and you're left off Fans.</span></label>${profileAccountHTML()}`;
+    ${profileShowcaseLock('memories',PROFILE_ME?.stats?.level?.level)?'':`<div class="pkWide"><h4>Games I'll never forget</h4><div class="profSlots">${[0,1,2].map(i=>`<select aria-label="Game to remember ${i+1}" onchange="profileEditSlot('memories',${i},this.value,PROFILE_MEMORIES_MAX)"><option value="">None</option>${opts(profileMemoryOptions((e.memories||[])[i]).map(o=>[o.value,o.label]),(e.memories||[])[i]||'')}</select>`).join('')}</div>${fieldErr('memories')}</div>`}${profileAccountHTML()}`;
 }
 function profileEditorHTML(base){
   const e=PROFILE_EDIT,err=PROFILE_EDIT_ERR||{},preview={...base,...e,name:e.name||base.handle};
   const body=PROFILE_TAB==='look'?profileLookHTML(base,preview):PROFILE_TAB==='sections'?profileSectionsHTML(e):PROFILE_TAB==='badges'?profileBadgesHTML(base):profileAboutHTML(base);
-  const placed=['name','team','rival','topTeams','potw','bio','home','fanSince','memories'].includes(err.field)||PROFILE_LOCK_KIND[err.field];
+  const placed=['name','team','rival','topTeams','potw','spot','bio','home','fanSince','memories'].includes(err.field)||PROFILE_LOCK_KIND[err.field];
   return `<section class="profEditor" aria-label="Edit profile"><div class="pkTabs" role="group" aria-label="Edit profile">${Object.entries(PROFILE_TABS).map(([k,t])=>`<button type="button" class="${k===PROFILE_TAB?'on':''}" data-tab="${k}" aria-pressed="${k===PROFILE_TAB}" onclick="profileTabOpen('${k}')">${t}</button>`).join('')}</div>
     <div class="pkBody">${body}${err.error&&!placed?`<p class="profErr" role="alert">${esc(err.error)}</p>`:''}</div>
     <div class="profEditFoot">${PROFILE_TAB==='look'?profileUnlockHTML():''}<div class="profEditBar"><button type="button" class="profBtn ghost" onclick="cancelProfileEdit()">Cancel</button><button type="button" class="profBtn" onclick="saveProfileEdit()"${PROFILE_SAVING?' aria-busy="true"':''}>${PROFILE_SAVING?'Saving…':'Save profile'}</button></div></div>

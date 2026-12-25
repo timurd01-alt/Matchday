@@ -73,7 +73,7 @@ class ChoiceTests(unittest.TestCase):
         self.assertIn("if (profile?.badges_off) return [];", body)
 
     def test_a_profile_with_none_shown_has_no_badge_case(self):
-        case = CLIENT[CLIENT.index("function caseBadges(st,beside=false){"):]
+        case = CLIENT[CLIENT.index("function caseBadges(st,beside=false,inSpot=''){"):]
         case = case[:case.index("\n}\n")]
         self.assertIn("if(!shown.length)return '';", case)
 

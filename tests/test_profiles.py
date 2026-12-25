@@ -164,7 +164,7 @@ class FanCardTests(unittest.TestCase):
         self.assertIn("AND result IS NOT NULL", save)
 
     def test_another_players_pick_is_never_shown_before_kickoff(self):
-        pin = CLIENT[CLIENT.index("function casePinned("):CLIENT.index("// What kind of fan:")]
+        pin = CLIENT[CLIENT.index("function profilePinned("):CLIENT.index("// What kind of fan:")]
         self.assertIn("if(!side&&mine&&p.potw)", pin)
         self.assertIn("if (kickoff > now) return { ...out, hidden: true };", PROFILES)
         for name in ("fanDna", "scoutingReport", "careerSeasons", "seasonDiary", "rivalLastGame"):
@@ -204,6 +204,18 @@ class SectionsTests(unittest.TestCase):
         palettes = re.search(r"const PROFILE_PALETTES=\{(.*?)\};", CLIENT, re.S).group(1)
         self.assertEqual(set(re.findall(r"(\w+):'", backdrops)) - {"team"}, set(re.findall(r"(\w+):\[", palettes)))
 
+    def test_the_big_spot_choices_match_the_server(self):
+        client = re.search(r"const PROFILE_SPOTS=\{(.*?)\};", CLIENT).group(1)
+        server = re.search(r"export const SPOTS = \[(.*?)\];", PROFILES).group(1)
+        self.assertEqual(set(re.findall(r"(\w+):'", client)) - {"game", "trophy"}, set(re.findall(r'"(\w+)"', server)))
+
+    def test_the_big_spot_is_not_repeated_below(self):
+        page = CLIENT[CLIENT.index("function renderProfile("):]
+        self.assertIn("spot.key!=='rival'?caseRivalry(", page)
+        self.assertIn("spot.key==='trophy'?p.spot:''", page)
+        self.assertIn("on('bracket')&&spot.key!=='bracket'?", page)
+        self.assertIn("spot.key==='teams'&&(k==='team'||k==='top5')", page)
+
     def test_crowd_calls_reach_the_profile(self):
         self.assertIn("stats.calls = crowdCalls(crowd);", PROFILES)
         self.assertIn("const crowd = await crowdRows(db, owner);", PROFILES)
@@ -213,9 +225,10 @@ class SectionsTests(unittest.TestCase):
 class TeamBannerTests(unittest.TestCase):
     """Build 1215G: the team-banner profile."""
 
-    def test_pin_a_pick_opens_on_the_pick_list(self):
-        # It opened at the Name box, with the list off screen below (1223L).
-        self.assertEqual(CLIENT.count("startProfileEdit(\\'#profPin\\')") + CLIENT.count("startProfileEdit('#profPin')"), 2)
+    def test_change_opens_on_the_big_spot(self):
+        # It opened at the Name box, with the picker off screen below (1223L).
+        self.assertIn("startProfileEdit('.pkSpot [aria-pressed=true]')", CLIENT)
+        self.assertEqual(CLIENT.count("startProfileEdit('"), 1)
         self.assertIn('<select id="profPin"', CLIENT)
         self.assertIn("if(served&&!(Number(x.ts)>(PROFILE_FETCHED.me||0)))continue;", CLIENT)
 
@@ -472,6 +485,20 @@ assert.equal(p.parseProfileEdit({rival:'Nazi U'}).field,'rival');
 assert.equal(p.parseProfileEdit({topTeams:['Texas','<script>']}).field,'topTeams');
 assert.equal(p.parseProfileEdit({potw:'nfl:1'}).field,'potw');
 assert.equal(p.parseProfileEdit({potw:''}).fields.potw,null);
+// The big spot rides in the extras column, and only an earned trophy fits it.
+const ex=b=>p.parseProfileEdit(b).fields.extras;
+assert.equal(ex({}),undefined);
+assert.equal(ex({aura:'fire',ink:'foil',spot:'rivalry'}),'fire|foil|rivalry');
+assert.equal(ex({aura:'none',ink:'none',spot:'nonsense|x'}),'none|none');
+assert.equal(p.unpackExtras('fire|foil').spot,'');
+for(const a of p.AURAS)for(const i of p.INKS)for(const t of [...p.SPOTS,...p.BADGE_IDS])assert.ok(p.packExtras({aura:a,ink:i,spot:t}).length<=40);
+assert.equal(p.keepSpot('fire|foil','none|none|teams',false),'fire|foil|teams');
+assert.equal(p.keepSpot('fire|foil','none|none|teams',true),'fire|foil');
+assert.equal(p.keepSpot(undefined,'none|none|teams',false),undefined);
+assert.ok(p.spotLocked('none|none|championship','none|none',['welcome']));
+assert.equal(p.spotLocked('none|none|welcome','none|none',['welcome']),null);
+assert.equal(p.spotLocked('none|none|teams','none|none',[]),null);
+assert.equal(p.unlockKeys('none','terminal','fire|foil|welcome').length,4);
 // Build 1216Z: every section can be on, and best pick / worst miss is
 // judged against the crowd on graded games with three or more players.
 assert.equal(p.parseShowcases(['record','form','badges','bracket','team','top5','potw','calls']).length,8);
@@ -716,7 +743,7 @@ class CancelTests(unittest.TestCase):
         js = (ROOT / "app-profile.js").read_text(encoding="utf-8")
         editor = js[js.index("function profileLookHTML("):js.index("function profileAccountHTML(")]
         for part in ("profNameInput", "profBioInput", "profileEditHome(", "'team'", "'rival'", "'fanSince'", "'taglines'", "'memories'",
-                     "profPin", "'topTeams'", "profPrivateOn", "profileAccountHTML()", "profilePictureField(base)", "profileEditSection(",
+                     "profPin", "profTrophyPick", "profileSpotPicker(", "'topTeams'", "profPrivateOn", "profileAccountHTML()", "profilePictureField(base)", "profileEditSection(",
                      "profileEditBadge(", "profBadgesOn"):
             self.assertIn(part, editor)
         slots = re.search(r"const PROFILE_SLOTS=\{([^}]*)\}", js).group(1)
