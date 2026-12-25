@@ -57,7 +57,7 @@ let server=null,refuse=null,during=null;const sent=[];
 const code=""" + json.dumps(code) + r""";
 const make=new Function('env',`with(env){${code};return {take:followsTake,save:followsSave}}`);
 const env={SETTINGS:{favoriteTeams:[]},ALERT_BOARD:null,VIEW:'home',LEADERBOARD_URL:'x',
-  teamKey:s=>String(s).toLowerCase(),favoriteTeams:()=>env.SETTINGS.favoriteTeams,
+  teamKey:s=>String(s).toLowerCase(),followName:s=>s==='Tar Heels'?'North Carolina Tar Heels':s,favoriteTeams:()=>env.SETTINGS.favoriteTeams,
   saveSettings:()=>store.set('matchday.settings',JSON.stringify(env.SETTINGS)),
   renderAlerts(){},alertBoardLoad(){},renderCurrent(){},myProfileId:()=>'p',deviceId:()=>'d',guestHandle:()=>'g',setTimeout:()=>0,clearTimeout(){},
   lbPost:async(a,b)=>{sent.push(b);server=(server||[]).filter(n=>!b.remove.includes(n)).concat(b.add.filter(n=>n!==refuse));if(during){during();during=null}return {ok:true,pid:'p',follows:[...server]}}};
@@ -75,10 +75,35 @@ set(['UConn']);f.take('p',[...server]);assert.deepEqual(now(),['UConn']);await f
 set(['UConn','Iowa']);during=()=>set(['UConn']);await f.save();assert.deepEqual(now(),['UConn']);await f.save();assert.deepEqual(server,['UConn']);
 // A name the server refuses stays followed in this browser.
 refuse='Odd';set(['UConn','Odd']);await f.save();assert.deepEqual(now(),['UConn','Odd']);f.take('p',[...server]);assert.deepEqual(now(),['UConn','Odd']);
+// A game-card name saved earlier becomes the full name, here and on the server.
+refuse=null;set(['Tar Heels']);store.set('matchday.followsSaved',JSON.stringify({pid:'p',teams:['Tar Heels']}));server=['Tar Heels'];
+await f.save();assert.deepEqual(now(),['North Carolina Tar Heels']);assert.deepEqual(server,['North Carolina Tar Heels']);set(['UConn','Odd']);
 // A profile that never saved a list never empties this browser's.
 f.take('p',null);assert.deepEqual(now(),['UConn','Odd']);
 """)
         self.assertEqual(done.returncode, 0, done.stderr)
+
+
+class TeamPageFollowTests(unittest.TestCase):
+    """Follow and the fan count on a team's page (Build 1229J)."""
+    TEAMS = (ROOT / "app-teams.js").read_text(encoding="utf-8")
+
+    def test_the_count_has_a_minimum_and_no_names(self):
+        fans = PROFILES[PROFILES.index("export const TEAM_FANS_MIN"):PROFILES.index("// Validates a save.")]
+        self.assertIn("TEAM_FANS_MIN = 10;", fans)
+        self.assertIn("HAVING COUNT(*) >= $1", fans)
+        self.assertIn("NOT p.is_private", fans)
+        self.assertNotRegex(fans, "display_name|public_id|handle")
+
+    def test_the_button_escapes_the_name_and_says_its_state(self):
+        row = self.TEAMS[self.TEAMS.index("function teamFollowHTML"):self.TEAMS.index("function teamFollowToggle")]
+        self.assertIn('aria-pressed="${on}"', row)
+        self.assertIn('data-team="${esc(name)}"', row)
+
+    def test_a_short_name_and_the_full_one_are_one_team(self):
+        core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
+        self.assertIn("teamKey(followName(fav))===key", core)
+        self.assertIn("[...favoriteTeams(),full]", core)
 
 
 if __name__ == "__main__":

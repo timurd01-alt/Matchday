@@ -389,6 +389,20 @@ export async function saveFollows(db, ownerId, saved, body) {
   return teams;
 }
 
+// How many fans each team has (Build 1229J): everyone who follows it or has it
+// as their favorite, once each. Totals only, private profiles left out, and
+// nothing for a team below the minimum, so a small number never points at anyone.
+export const TEAM_FANS_MIN = 10;
+export async function teamFans(db) {
+  const rows = (await db.query(
+    `SELECT k.team, COUNT(*)::int AS n FROM (
+       SELECT DISTINCT p.owner_id, LOWER(TRIM(t.name)) AS team
+       FROM profiles p, UNNEST(STRING_TO_ARRAY(CONCAT_WS('|', p.favorite_team, p.follow_teams), '|')) AS t(name)
+       WHERE NOT p.is_private AND (p.favorite_team IS NOT NULL OR p.follow_teams IS NOT NULL)
+     ) k WHERE k.team <> '' GROUP BY k.team HAVING COUNT(*) >= $1`, [TEAM_FANS_MIN])).rows;
+  return { ok: true, min: TEAM_FANS_MIN, teams: Object.fromEntries(rows.map(r => [r.team, r.n])) };
+}
+
 // Validates a save. Returns { ok, fields } or { ok: false, error, field }.
 export function parseProfileEdit(body) {
   const fields = {

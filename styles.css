@@ -4019,7 +4019,15 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .teamChipText{display:flex;flex-direction:column;gap:2px;min-width:0}
 .teamChipName{font-weight:var(--fw-semibold);font-size:var(--fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .teamChipMeta{font-family:var(--mono);font-size:var(--fs-xs);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.teamNav{margin:0 0 10px}
+.teamNav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.teamFollowRow{display:flex;align-items:center;gap:14px;white-space:nowrap}
+.teamFans{color:var(--muted);font-size:var(--fs-sm)}
+.teamFans b{color:var(--text)}
+.teamFollow{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 16px;border:1px solid var(--signal);border-radius:999px;background:var(--signal);color:var(--bg);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);line-height:1;cursor:pointer}
+.teamFollow svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.teamFollow.on{background:none;color:var(--signal)}
+.teamFollow.on svg{fill:currentColor}
+.teamFollow:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .teamBack{min-height:34px}
 .teamHeadName{display:inline-flex;align-items:center;gap:12px;min-width:0}
 .teamPage .tpStatGrid{margin-bottom:0}
@@ -4877,7 +4885,7 @@ nav.srOnly:focus-within{position:fixed;top:8px;left:8px;z-index:100;display:flex
 nav.srOnly:focus-within a{color:var(--text)}
 
 /* Phone and keyboard fixes (1222H). */
-.teamNext{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;width:100%;margin:0 0 16px;padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--signal);border-radius:10px;background:var(--panel2);color:var(--text);font-family:var(--sans);font-size:var(--fs-md);text-align:left;box-sizing:border-box}
+.teamNext{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;width:100%;margin:0 0 16px;padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--signal);border-radius:10px;background:var(--panel);color:var(--text);font-family:var(--sans);font-size:var(--fs-md);text-align:left;box-sizing:border-box}
 .teamNext .teamLink{min-height:24px}.teamNext .teamLink.teamWhen{gap:6px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}.teamNext .teamLink.teamWhen:hover{color:var(--signal)}
 .teamNext small{color:var(--signal);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .teamNextOpp{font-weight:var(--fw-bold)}

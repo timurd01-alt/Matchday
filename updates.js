@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229J",
+  "tag": "Teams",
+  "title": "Follow a team from its own page",
+  "items": [
+   "Every team's page has a Follow button in the top row. It is the same list your alerts, Home and profile use.",
+   "A team with ten fans or more shows how many it has: everyone who follows it or has it as their favorite. Only the total shows, and private profiles aren't counted.",
+   "Following a team from a game card and from the account menu now counts as the same team everywhere.",
+   "The Next game bar on a team's page has the same background as the boxes under it."
+  ]
+ },
+ {
   "date": "Build 1229H",
   "tag": "Watch Party",
   "title": "A cleaner Watch Party with more numbers",

@@ -21,7 +21,7 @@ import crypto from "node:crypto";
 import { loadFinals } from "./_finals.js";
 import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_bracket.js";
 import {
-  PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, saveFollows, profileStats, publicProfile, privateProfile, pickChance, scorecardChances, chanceFromScorecard, levelFor, roleFor, longestRun,
+  PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, saveFollows, teamFans, profileStats, publicProfile, privateProfile, pickChance, scorecardChances, chanceFromScorecard, levelFor, roleFor, longestRun,
   storeMissingBadges, cleanJpeg, pictureRow,
   lockedReason, unlockKeys,
 } from "./_profiles.js";
@@ -1602,6 +1602,12 @@ export default async function handler(req, res) {
       res.setHeader("Access-Control-Allow-Origin", "*");
       res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=60");
       return res.status(payload.ok ? 200 : 400).json(payload);
+    }
+    if (action === "team-fans" && req.method === "GET") {
+      // Totals only. They move slowly, so one database read serves a quarter hour.
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Cache-Control", "public, s-maxage=900, stale-while-revalidate=3600");
+      return res.status(200).json(await teamFans(db));
     }
     if (action === "bracket-board" && req.method === "GET") {
       res.setHeader("Access-Control-Allow-Origin", "*");

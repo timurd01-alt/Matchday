@@ -656,11 +656,34 @@ function teamPageHTML(row,table){
   const back=TEAM_FROM_APP||(history.state?.i||0)>0?'Back':'All teams';
   const conf=row.conference?`${esc(row.conference)} · `:'';
   const page=TEAM_PAGE_PATHS[currentSportKey()]?`/${TEAM_PAGE_PATHS[currentSportKey()]}/teams/${teamPageSlug(name)}/`:'';
-  return `<div class="teamNav"><button type="button" class="rsFilterChip teamBack" onclick="teamBack()"><span aria-hidden="true">←</span> ${back}</button></div>
+  return `<div class="teamNav"><button type="button" class="rsFilterChip teamBack" onclick="teamBack()"><span aria-hidden="true">←</span> ${back}</button>${teamFollowHTML(name)}</div>
     <div class="vhead pageHead teamHead" style="--c:${(teamColors(name)||{bg:'#2f3b4c'}).bg}"><span class="teamHeadName">${esc(name)}</span><span class="teamHeadLetters" aria-hidden="true">${esc(teamLetters(name))}</span><small class="pageTag">${conf}${esc(teamSeasonLabel(table.season))} team rating</small></div>
     <section class="collegeResearch teamPage">${parts.map((x,i)=>part(String(i+1).padStart(2,'0'),x[0],x[1])).join('')}
     ${teamExplainHTML(name,row,total)}
     ${page?`<p class="teamFoot">This team also has a page of its own for sharing: <a class="tpPageLink" href="${page}">${esc(name)} <span aria-hidden="true">→</span></a></p>`:''}</section>`;
+}
+// Follow, and how many fans the team has (Build 1229J, owner's pick B: the row
+// above the banner). The server sends only teams with ten fans or more.
+let TEAM_FANS=null,TEAM_FANS_AT=0,TEAM_FANS_BUSY=false;
+const TEAM_FANS_MS=900000;
+function teamFansText(name){const n=Number(TEAM_FANS?.[String(name).toLowerCase()])||0;return n?`<b>${n.toLocaleString('en-US')}</b> fans`:''}
+function teamFollowHTML(name){
+  const on=isFollowingTeam(name),fans=teamFansText(name);
+  return `<div class="teamFollowRow"><span class="teamFans" data-team="${esc(name)}"${fans?'':' hidden'}>${fans}</span><button type="button" class="teamFollow${on?' on':''}" aria-pressed="${on}" aria-label="${esc('Follow '+name)}" data-team="${esc(name)}" onclick="teamFollowToggle(this.dataset.team)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg>${on?'Following':'Follow'}</button></div>`;
+}
+function teamFollowToggle(name){
+  toggleFavoriteTeam(name);
+  const row=document.querySelector('#view-teams .teamFollowRow');if(!row)return;
+  row.outerHTML=teamFollowHTML(name);document.querySelector('#view-teams .teamFollow')?.focus({preventScroll:true});
+}
+async function teamFansLoad(){
+  if(TEAM_FANS_BUSY||!LEADERBOARD_URL||Date.now()-TEAM_FANS_AT<TEAM_FANS_MS)return;
+  TEAM_FANS_BUSY=true;
+  try{const d=await fetch(`${LEADERBOARD_URL}?action=team-fans`).then(r=>r.json());if(d?.ok)TEAM_FANS=d.teams||{}}catch(e){}
+  // A failed read waits as long as a good one: a count is never worth a retry storm.
+  TEAM_FANS_AT=Date.now();TEAM_FANS_BUSY=false;
+  const el=document.querySelector('#view-teams .teamFans');
+  if(el){el.innerHTML=teamFansText(el.dataset.team);el.hidden=!el.innerHTML}
 }
 function renderTeams(){
   const host=document.getElementById('view-teams');if(!host)return;
@@ -672,7 +695,7 @@ function renderTeams(){
     if(!row){TEAM_SLUG='';queueViewLocation('teams','replace')}
   }
   host.innerHTML=row?teamPageHTML(row,table):teamsListHTML(table);
-  if(!row)teamsApplyFilter();
+  if(!row)teamsApplyFilter();else if(VIEW==='teams')teamFansLoad();
   // Built ahead from another page, it must not rename the tab.
   if(VIEW==='teams')try{document.title=teamDocTitle()}catch(e){}
 }

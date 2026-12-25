@@ -234,7 +234,10 @@ function followsKeep(pid,teams){try{localStorage.setItem(FOLLOWS_KEY,JSON.string
 function followsChanged(pid){
   // Another tab may have followed a team since this one loaded.
   try{const s=JSON.parse(localStorage.getItem('matchday.settings')||'{}');if(Array.isArray(s.favoriteTeams))SETTINGS.favoriteTeams=s.favoriteTeams}catch(e){}
-  const here=favoriteTeams(),saved=followsSaved(pid);
+  // Lists from before 1229J hold game-card names ("Duke"); one full name each.
+  const here=[];favoriteTeams().forEach(n=>{const full=followName(n);if(!followsHas(here,full))here.push(full)});
+  if(JSON.stringify(here)!==JSON.stringify(favoriteTeams())){SETTINGS.favoriteTeams=here;saveSettings()}
+  const saved=followsSaved(pid);
   return {here,add:here.filter(n=>!followsHas(saved,n)),remove:saved.filter(n=>!followsHas(here,n))};
 }
 // The server's list, with what changed here still on top of it.

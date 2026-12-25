@@ -52,6 +52,18 @@ const back = (await call("POST", { action: "recovery-redeem" }, { deviceId: devi
 assert.equal((await mine(back.deviceId)).follows.length, 3);
 assert.deepEqual((await follow(a, [], (await mine(a)).follows)).body.follows, []);
 assert.deepEqual((await mine(a)).follows, [], "an emptied list is not a list never saved");
+
+// Fan totals: once per fan, private profiles left out, nothing below ten.
+const fans = async () => (await call("GET", { action: "team-fans" })).body.teams;
+for (let i = 0; i < 10; i += 1) {
+  const id = device();
+  await follow(id, i % 2 ? ["Iowa Hawkeyes"] : ["Iowa Hawkeyes", "Drake Bulldogs"]);
+  await call("POST", { action: "profile-save" }, { deviceId: id, name: "", team: i < 3 ? "Iowa Hawkeyes" : "", private: i === 9 });
+  if (i === 9) assert.deepEqual(await fans(), {}, "nine public fans show nothing");
+}
+await call("POST", { action: "profile-save" }, { deviceId: device(), name: "", team: "Iowa Hawkeyes" });
+assert.deepEqual(await fans(), { "iowa hawkeyes": 10 });
+
 await db.end();
 console.log("followed teams ok");
 process.exit(0);

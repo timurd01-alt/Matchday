@@ -485,10 +485,14 @@ function favoriteTeams(){
   return one?[one]:[];
 }
 function favoriteTeam(){return favoriteTeams()[0]||''}
-function isFollowingTeam(name){const key=teamKey(name);return !!key&&favoriteTeams().some(fav=>teamKey(fav)===key)}
+// One school, one name (1229J): a game card says "Duke", the team page and the
+// account menu "Duke Blue Devils". Every rated football team is in the
+// basketball table too, so that one is asked first.
+function followName(name){const clean=String(name||'').trim();return clean&&(teamRatedRow(clean,'ncaam')||teamRatedRow(clean,'ncaaf'))?.name||clean}
+function isFollowingTeam(name){const favs=favoriteTeams();if(!favs.length)return false;const key=teamKey(followName(name));return !!key&&favs.some(fav=>teamKey(followName(fav))===key)}
 function toggleFavoriteTeam(name){
   const clean=String(name||'').trim();if(!clean)return;
-  const next=isFollowingTeam(clean)?favoriteTeams().filter(fav=>teamKey(fav)!==teamKey(clean)):[...favoriteTeams(),clean];
+  const full=followName(clean),next=isFollowingTeam(clean)?favoriteTeams().filter(fav=>teamKey(followName(fav))!==teamKey(full)):[...favoriteTeams(),full];
   updateSetting('favoriteTeams',next);
 }
 function favoriteNewsTerm(){return teamKey(favoriteTeam()).replace(/\b(fc|afc|cf|sc|football club)\b/g,'').replace(/\s+/g,' ').trim()}
