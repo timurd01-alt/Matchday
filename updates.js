@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229L",
+  "tag": "Workshop",
+  "title": "See the ideas we're working on",
+  "items": [
+   "The Workshop has an Ideas in development section with a preview of each idea: color themes, a Fan Top 25, fan-made rooms and fan-made tools.",
+   "Tap a color to see it on a small Matchday screen. It's only a preview: the site itself doesn't change yet.",
+   "The Workshop is marked as a beta."
+  ]
+ },
+ {
   "date": "Build 1229K",
   "tag": "Home",
   "title": "Your picks are on Home",
