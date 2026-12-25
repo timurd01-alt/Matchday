@@ -66,11 +66,20 @@ const rgbOf=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const bright=c=>{const[r,g,b]=rgbOf(c);return(.3*r+.59*g+.11*b)/255},tone=c=>{const v=rgbOf(c);return Math.max(...v)-Math.min(...v)};
 // Who plays in which conference this season: the site's own standings, which
 // list all of them. The rankings can still carry last season's conferences.
-const leagueRows=()=>(g_(()=>DATA.standings)||[]).map(x=>[LEAGUE_OF.get(String(x?.group||'').toLowerCase()),(x?.teams||[]).map(t=>t.name).filter(Boolean)]).filter(x=>x[0]&&x[1].length);
+// Looking up a school or a fixture reads the whole season, and a bar asks for
+// hundreds at once. The answers are kept until the site loads new data.
+const KEPT={from:[],kick:null,rows:null,match:new Map(),sides:new Map()};
+function kept(){
+  const now=[g_(()=>DATA.matches),g_(()=>DATA.matches.length),g_(()=>DATA.standings),g_(()=>MATCHDAY_NCAAM_RANKINGS),g_(()=>MATCHDAY_CFB_RANKINGS)];
+  if(now.some((v,i)=>v!==KEPT.from[i])){KEPT.from=now;KEPT.kick=KEPT.rows=null;KEPT.match.clear();KEPT.sides.clear()}return KEPT}
+const leagueRows=()=>{const K=kept();return K.rows||(K.rows=leagueRowsNow())};
+const leagueRowsNow=()=>(g_(()=>DATA.standings)||[]).map(x=>[LEAGUE_OF.get(String(x?.group||'').toLowerCase()),(x?.teams||[]).map(t=>t.name).filter(Boolean)]).filter(x=>x[0]&&x[1].length);
 // The league of each side of a game. The fixture's own record comes first: a
 // short name alone can match the wrong school ("Southern" is also the start of
 // Southern Illinois).
 function sidesOf(x,m=matchFor(x.home,x.away,x.at)){
+  const K=kept(),k=[x.home,x.away,m?.id??''].join('|'),was=K.sides.get(k);if(was)return was;const out=sidesNow(x,m);K.sides.set(k,out);return out}
+function sidesNow(x,m){
   const side=(t,n)=>LEAGUE_OF.get(String(t?.group||t?.conference||leagueRows().find(x=>x[1].some(r=>r===school(n)))?.[0]||g_(()=>gameConference({name:n}))||'').toLowerCase())||'';
   return [side(m?.home,x.home),side(m?.away,x.away)];
 }
@@ -1320,7 +1329,9 @@ function ranksOf(sport){
 }
 // The live score of a game, or null. It reads the site's own live board
 // (liveScore in app-1-core.js), so it follows the same scores as the game cards.
-const matchFor=(home,away,at)=>(g_(()=>DATA.matches)||[]).find(m=>Math.abs(kickMs(m)-at)<18*3600e3&&bbNameMatches(m.home?.name,home)&&bbNameMatches(m.away?.name,away));
+function matchFor(home,away,at){
+  const K=kept(),k=[home,away,at].join('|');if(K.match.has(k))return K.match.get(k);const all=g_(()=>DATA.matches)||[],kick=K.kick||(K.kick=all.map(kickMs));
+  const m=all.find((m,i)=>Math.abs(kick[i]-at)<18*3600e3&&bbNameMatches(m.home?.name,home)&&bbNameMatches(m.away?.name,away));K.match.set(k,m);return m}
 function liveFor(home,away,at){
   const m=matchFor(home,away,at);
   return m?liveScore(m):null;
@@ -1815,9 +1826,11 @@ function sprite(p,back,flip,sit,step,e,blink,old){
  const SEATED=[0,18,17,27][sit||0],fwdY=back?-.42:.42;
  // A bent round limb: each cell takes its shade from the nearest point of the line.
  const tube=(pts,hw,col,o=0,rim)=>{const seg=[];let len=0;for(let i=1;i<pts.length;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i],n=Math.max(.01,Math.hypot(x1-x0,y1-y0));seg.push([x0,y0,x1-x0,y1-y0,n,len]);len+=n}
-  const m=LW+4,xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);
-  for(let y=r(Math.min(...ys)-m);y<=Math.max(...ys)+m;y++)for(let x=r(Math.min(...xs)-m);x<=Math.max(...xs)+m;x++){let d=1e9,q=0,dx=0,dy=0;
-   for(const[x0,y0,vx,vy,n,l]of seg){const t=cl(((x+.5-x0)*vx+(y+.5-y0)*vy)/n/n,0,1),ex=x+.5-x0-vx*t,ey=y+.5-y0-vy*t,e=Math.hypot(ex,ey);if(e<d){d=e;q=(l+t*n)/len;dx=ex;dy=ey}}
+  let wide=0;for(let i=0;i<=40;i++)wide=Math.max(wide,hw(i/40));
+  const m=LW+4,xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),far=(wide+2.5)**2,X0=r(Math.min(...xs)-m),X1=Math.max(...xs)+m,Y1=Math.max(...ys)+m;
+  for(let y=r(Math.min(...ys)-m);y<=Y1;y++)for(let x=X0;x<=X1;x++){let d=far,q=0,dx=0,dy=0;
+   for(let i=0;i<seg.length;i++){const S=seg[i],ax=x+.5-S[0],ay=y+.5-S[1];let t=(ax*S[2]+ay*S[3])/S[4]/S[4];t=t<0?0:t>1?1:t;const ex=ax-S[2]*t,ey=ay-S[3]*t,e=ex*ex+ey*ey;if(e<d){d=e;q=(S[5]+t*S[4])/len;dx=ex;dy=ey}}
+   if(d===far)continue;d=Math.sqrt(d);
    const h=hw(q);if(d<=h){const k=col(q,dx/h,dy/h);if(k)P(x,y,tone4(k,-(dx*.5+dy*.75)/h+o))}else if(rim&&d<=h+1&&at(x,y))P(x,y,sh(at(x,y),-.45))}};
  const lapO=Math.min(leg0,hips*.62)*.86,TH=cl(LL*.4,8,15);
  const knee=s=>[C+s*lapO+TH*.84,HIP-1-(back?-1:1)*s*lapO*.42+TH*fwdY];
@@ -2193,7 +2206,8 @@ function sprite(p,back,flip,sit,step,e,blink,old){
 const RGBA=new Map(),rgba=k=>{let v=RGBA.get(k);if(v===undefined){const n=k.length===4?[1,2,3].map(i=>parseInt(k[i]+k[i],16)):[1,3,5].map(i=>parseInt(k.slice(i,i+2),16));RGBA.set(k,v=(255<<24|n[2]<<16|n[1]<<8|n[0])>>>0)}return v};
 const RIMS=[new Map(),new Map()],rim=(n,lit)=>{if(n===INK)return INK;const m=RIMS[lit?1:0];let v=m.get(n);if(!v)m.set(n,v=blend(n,"#140d12",lit?.66:.82));return v};
 function bake(a,w,h,fx,fy,flip){
- const o=a.slice();let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!a[i]){const n=(y<h-1&&a[i+w])||(x&&a[i-1])||(x<w-1&&a[i+1])||(y&&a[i-w]);if(n)o[i]=w===FW?rim(n,!a[i-1]&&(a[i+1]||y<h-1&&a[i+w])):INK}if(o[i]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+ const o=a.slice();let x0=w,y0=h,x1=0,y1=0,u0=w,v0=h,u1=0,v1=0;for(let i=0,y=0;y<h;y++)for(let x=0;x<w;x++,i++)if(a[i]){if(x<u0)u0=x;if(x>u1)u1=x;if(y<v0)v0=y;if(y>v1)v1=y}
+ for(let y=Math.max(0,v0-1);y<=Math.min(h-1,v1+1);y++)for(let x=Math.max(0,u0-1);x<=Math.min(w-1,u1+1);x++){const i=y*w+x;if(!a[i]){const n=(y<h-1&&a[i+w])||(x&&a[i-1])||(x<w-1&&a[i+1])||(y&&a[i-w]);if(n)o[i]=w===FW?rim(n,!a[i-1]&&(a[i+1]||y<h-1&&a[i+w])):INK}if(o[i]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
  const c=document.createElement("canvas");c.cw=x1-x0+1;c.ch=y1-y0+1;c.width=c.cw*CELL;c.height=c.ch*CELL;const q=c.getContext("2d");
  const im=q.createImageData(c.width,c.height),px=new Uint32Array(im.data.buffer),row=c.width;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=o[y*w+x];if(k){const v=rgba(k),i=(y-y0)*CELL*row+(flip?x1-x:x-x0)*CELL;for(let j=0;j<CELL;j++)for(let n=0;n<CELL;n++)px[i+j*row+n]=v}}
@@ -2337,10 +2351,10 @@ function barMood(){
 function barReady(){
   const near=barPic(BAR.file+'-near'),m=barMood(),q=barPic(BAR.file+'-'+m),key=BAR.file+m+mood;
   if(!q.ok||STAGE.key===key&&(STAGE.near||!near.ok))return !!STAGE.cv&&STAGE.file===BAR.file;
-  const[w,h]=BAR.size,c=STAGE.cv||(STAGE.cv=el('canvas'));c.width=w;c.height=h;const p=c.getContext('2d',{willReadFrequently:true});p.drawImage(q.img,0,0);
+  const[w,h]=BAR.size,c=STAGE.cv||(STAGE.cv=el('canvas'));c.width=w;c.height=h;const p=c.getContext('2d');p.drawImage(q.img,0,0);
   // The jukebox moods wash the room in their color.
   if(mood!=='Game night'){p.globalCompositeOperation='soft-light';p.fillStyle=`rgba(${MOODS[mood]},.42)`;p.fillRect(0,0,w,h);p.globalCompositeOperation='source-over'}
-  STAGE.px=p.getImageData(0,0,w,h).data;STAGE.key=key;STAGE.file=BAR.file;STAGE.at++;
+  const r=el('canvas');r.width=w;r.height=h;const R=r.getContext('2d',{willReadFrequently:true});R.drawImage(c,0,0);STAGE.px=R.getImageData(0,0,w,h).data;STAGE.key=key;STAGE.file=BAR.file;STAGE.at++;
   if(near.ok&&!STAGE.near){const t=el('canvas');t.width=w;t.height=h;const u=t.getContext('2d',{willReadFrequently:true});u.drawImage(near.img,0,0);const d=u.getImageData(0,0,w,h).data,n=new Uint8Array(w*h);let odd=0;for(let i=0;i<n.length;i++){n[i]=d[i*4];if(d[i*4]!==d[i*4+1]||d[i*4]!==d[i*4+2])odd++}
    // Some private browsers scramble pictures that are read back. Then nothing hides.
    STAGE.near=odd>n.length*.001?new Uint8Array(w*h):n}
@@ -2370,10 +2384,10 @@ function barCamera(){
 function inFront(g,p,q,x,y,w,hh,h){
   const N=STAGE.near;if(!N||!STAGE.px)return;const[PW,PH]=BAR.size,a=Math.max(0,Math.floor(x/PXD)),b=Math.max(0,Math.floor(y/PXD)),cw=Math.min(PW,Math.ceil((x+w)/PXD))-a,ch=Math.min(PH,Math.ceil((y+hh)/PXD))-b;if(cw<1||ch<1)return;
   const key=[a,b,cw,ch,q.x.toFixed(2),q.y.toFixed(2),h||0,STAGE.at].join();let c=p.cut;
-  if(!c||c.key!==key){c=p.cut=c||{cv:el('canvas')};c.key=key;c.cv.width=cw;c.cv.height=ch;const t=c.cv.getContext('2d'),im=t.createImageData(cw,ch),d=im.data,s=STAGE.px,k=q.x+q.y;c.any=false;
-   for(let j=0;j<ch;j++){const v=(b+j+.5-BAR.at[1])/12;for(let i=0;i<cw;i++){const o=(b+j)*PW+a+i,f=N[o]/12;if(!f)continue;const lim=h&&(f-v)*.414<h+.06?.62:h?.24:.16;if(f>k+lim){const e=(j*cw+i)*4,r=o*4;d[e]=s[r];d[e+1]=s[r+1];d[e+2]=s[r+2];d[e+3]=255;c.any=true}}}
-   t.putImageData(im,0,0)}
-  if(c.any){const was=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(c.cv,a*PXD,b*PXD,cw*PXD,ch*PXD);g.imageSmoothingEnabled=was}}
+  if(!c||c.key!==key){c=p.cut=c||{cv:el('canvas')};c.key=key;const s=STAGE.px,k=q.x+q.y;let t,im,d;c.any=false;
+   for(let j=0;j<ch;j++){const v=(b+j+.5-BAR.at[1])/12;for(let i=0;i<cw;i++){const o=(b+j)*PW+a+i,f=N[o]/12;if(!f)continue;const lim=h&&(f-v)*.414<h+.06?.62:h?.24:.16;if(f>k+lim){if(!t){if(c.cv.width<cw||c.cv.height<ch){c.cv.width=cw+8;c.cv.height=ch+8}t=c.cv.getContext('2d');im=t.createImageData(cw,ch);d=im.data}const e=(j*cw+i)*4,r=o*4;d[e]=s[r];d[e+1]=s[r+1];d[e+2]=s[r+2];d[e+3]=255;c.any=true}}}
+   if(t)t.putImageData(im,0,0)}
+  if(c.any){const was=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(c.cv,0,0,cw,ch,a*PXD,b*PXD,cw*PXD,ch*PXD);g.imageSmoothingEnabled=was}}
 // Draw flat on a wall, measured in picture dots from the top left of a panel.
 function onWall(g,side,a,b,z,off,fn){const[x,y]=side?iso(a,off,z*TALL):iso(off,b,z*TALL);g.save();g.transform(PXD,side?PXD/2:-PXD/2,0,PXD,x,y);fn(g,(b-a)*24);g.restore()}
 const wallText=(g,t,x,y,cap,c,al='center',max)=>{let n=cap/.7;g.font=D(n);while(max&&n>5&&g.measureText(t).width>max)g.font=D(n-=.5);g.fillStyle=c;g.textAlign=al;g.fillText(t,x,y)};
@@ -2396,11 +2410,20 @@ function barTv(g,b,i,now){onWall(g,b.side,b.a,b.b,b.z,b.off,(g,w)=>{
 const FLAKES=Array.from({length:90},(_,i)=>({x:(i*397)%1040,y:(i*211)%720,v:9+(i*7)%11,s:i%4?1:1.5,p:i}));
 const underRoof=(u,v)=>{const x=u-BAR.at[0],y=v-BAR.at[1];return x>-RD*24-6&&x<RW*24+6&&y>Math.abs(x)*.5-128&&y<(x<(RW-RD)*24?RD*24+x*.5:RW*24-x*.5)+12};
 function snowfall(g,now){if(calm||!BAR.snow||STAGE.key.includes('quiet'))return;g.fillStyle='#dfe8ff';FLAKES.forEach(f=>{const v=(f.y+now/1000*f.v)%BAR.size[1],u=(f.x+Math.sin(now/1500+f.p)*5+v*.12)%BAR.size[0];if(underRoof(u,v))return;g.globalAlpha=.3+.4*((f.p*13)%10)/10;g.fillRect(Math.round(u)*PXD,Math.round(v)*PXD,f.s*PXD,f.s*PXD)});g.globalAlpha=1}
-function drawBar(now){
-  camera();g.setTransform(1,0,0,1,0,0);g.fillStyle='#0c1020';g.fillRect(0,0,cv.width,cv.height);if(!barReady()){g.setTransform(sc*dpr,0,0,sc*dpr,cx*dpr,cy*dpr);return}
-  g.setTransform(sc*dpr,0,0,sc*dpr,cx*dpr,cy*dpr);g.imageSmoothingEnabled=false;
+// The room, its flags and its screens change only now and then, so they are kept
+// as one picture. While the view slides they are painted straight onto the page.
+// The kept canvas sits on the page, hidden, so its numbers take the page's style.
+const WALLS={cv:null,key:'',want:''};
+function paintWalls(g,now){
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#0c1020';g.fillRect(0,0,cv.width,cv.height);g.setTransform(sc*dpr,0,0,sc*dpr,cx*dpr,cy*dpr);g.imageSmoothingEnabled=false;
   const u0=Math.max(0,Math.floor(-cx/sc/PXD)),v0=Math.max(0,Math.floor(-cy/sc/PXD)),u1=Math.min(BAR.size[0],Math.ceil((vw-cx)/sc/PXD)),v1=Math.min(BAR.size[1],Math.ceil((vh-cy)/sc/PXD));g.drawImage(STAGE.cv,u0,v0,u1-u0,v1-v0,u0*PXD,v0*PXD,(u1-u0)*PXD,(v1-v0)*PXD);g.imageSmoothingEnabled=true;
-  BAR.words.forEach(([side,a,z,w,h,t,c])=>onWall(g,side,a,a+w/24,z,.08,g=>wallText(g,t,w/2,h/2+3.6,7.6,c)));barBig(g,now);BAR.tvs.forEach((b,i)=>barTv(g,b,i,now));
+  BAR.words.forEach(([side,a,z,w,h,t,c])=>onWall(g,side,a,a+w/24,z,.08,g=>wallText(g,t,w/2,h/2+3.6,7.6,c)));barBig(g,now);BAR.tvs.forEach((b,i)=>barTv(g,b,i,now))}
+function drawBar(now){
+  camera();if(!barReady()){g.setTransform(1,0,0,1,0,0);g.fillStyle='#0c1020';g.fillRect(0,0,cv.width,cv.height);g.setTransform(sc*dpr,0,0,sc*dpr,cx*dpr,cy*dpr);return}
+  const key=[STAGE.at,cx,cy,sc,dpr,cv.width,cv.height,BAR.file,GAME&&JSON.stringify(GAME),PAST.map(x=>x.home+x.at+x.hs+x.as).join(),calm?0:Math.floor(now/6000),calm||now%1600<1050,document.fonts?.status].join();
+  if(WALLS.key!==key&&WALLS.want===key){const c=WALLS.cv||(WALLS.cv=el('canvas'));if(!c.isConnected){c.hidden=true;c.style.display='none';cv.after(c)}if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}paintWalls(c.getContext('2d'),now);WALLS.key=key}WALLS.want=key;
+  if(WALLS.key===key){g.setTransform(1,0,0,1,0,0);g.drawImage(WALLS.cv,0,0)}else paintWalls(g,now);
+  g.setTransform(sc*dpr,0,0,sc*dpr,cx*dpr,cy*dpr);g.imageSmoothingEnabled=true;
   // Lamps breathe a little, and the big screen's light moves on the wall below it.
   if(!calm&&!STAGE.key.includes('quiet')){g.globalCompositeOperation='lighter';BAR.lamps.forEach(([x,y,z],i)=>{const[a,b]=iso(x,y,z*TALL);g.globalAlpha=.24+Math.sin(now/310+i*2.1)*.05+Math.sin(now/97+i)*.03;g.drawImage(shine(),a-34,b-34,68,68)});g.globalAlpha=1;g.globalCompositeOperation='source-over'}
   const o=[];[dog,...pets()].forEach(d=>o.push([depth(d),()=>drawDog(g,now,d)]));people.forEach(p=>o.push([depth(p),()=>person(g,p,now)]));
@@ -2460,9 +2483,14 @@ function overHeads(g,now){
  if(ring&&!ring.hidden)placeRing();if(fanUp)placeFan()}
 let last=0,ran=0,looping=false;
 function busy(now){return LoungePlay.moving(now)||me.path.length||me.em&&now-me.em.t<1800||now-shot<1500||Object.values(keys).some(Boolean)}
+// Your own steps, drawn ahead of time, one now and then in a frame with nothing else to do.
+const AHEAD={key:'',at:0,turn:0,list:[0,20,40].flatMap(n=>[[false,false],[false,true],[true,true],[true,false]].flatMap(d=>Array.from({length:STEPS},(_,i)=>[...d,n+i+1])))};
+function drawAhead(){
+  if(calm||!JOINED||++AHEAD.turn%3)return;const key=JSON.stringify([me.team,me.look,me.load||'']);if(key!==AHEAD.key){AHEAD.key=key;AHEAD.at=0}
+  const q=AHEAD.list[AHEAD.at];if(q){AHEAD.at++;sprite(me,q[0],q[1],0,q[2],'',false,null)}}
 /* 60 frames a second while you move, 30 otherwise, and none at all while
    another page, the locker room or another browser tab is in front */
-function loop(now){if(!active()){looping=false;return}requestAnimationFrame(loop);if(now-ran<(busy(now)?14:31))return;const dt=Math.min(.13,(now-last)/1000);last=ran=now;move(dt);draw(now)}
+function loop(now){if(!active()){looping=false;return}requestAnimationFrame(loop);if(now-ran<(busy(now)?14:31))return;const dt=Math.min(.13,(now-last)/1000);last=ran=now;move(dt);draw(now);if(!spent&&!busy(now))drawAhead()}
 const kick=()=>{ran=0};
 function wake(){if(root&&!looping&&active()){looping=true;ran=0;last=performance.now();requestAnimationFrame(loop)}}
 /* ---------- emotes: a small ring around your fan, or keys 1 to 5 ---------- */
@@ -4019,7 +4047,7 @@ function build(host){
   addEventListener('keyup',e=>{keys[e.key]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});document.addEventListener('visibilitychange',wake);
   new ResizeObserver(()=>{if(MODE==='room'&&VIEW==='lounge'){size();drawJoin();kick()}}).observe($$('stage'));
   new ResizeObserver(()=>{if(MODE==='locker'&&VIEW==='lounge')paintBig()}).observe($$('big').parentElement);
-  if(document.fonts)document.fonts.ready.then(()=>{dirty=true;kick()});
+  if(document.fonts){document.fonts.ready.then(()=>{dirty=true;kick()});document.fonts.addEventListener?.('loadingdone',()=>{WALLS.key=WALLS.want='';kick()})}
   const pickSpot=()=>{for(let i=0;i<20;i++){const x=1+Math.random()*14,y=3+Math.random()*8;if(!blocked(x,y)&&!SEATS.some(s=>Math.hypot(s.x-x,s.y-y)<.8)&&!PLANTS.some(p=>Math.hypot(p.x+.22-x,p.y+.22-y)<1.3))return[x,y]}},every=(ms,f)=>setInterval(()=>{if(active())f()},ms);
   if(!calm){
   every(7000,()=>{if(dot.path.length||onJob(dot)||!$$('talk').hidden&&WHO==='dot')return;const t=TABLES[Math.random()*TABLES.length|0],w=Math.random()<.55&&t&&[[t.x+t.w/2,t.y+t.d+.5,3],[t.x+t.w+.5,t.y+t.d/2,2],[t.x+t.w*.2,t.y+t.d+.5,3],[t.x+t.w+.5,t.y+t.d*.2,2],[t.x-.5,t.y+t.d/2,0]].find(([x,y])=>!blocked(x,y)&&!SEATS.some(s=>Math.hypot(s.x-x,s.y-y)<.5));if(w)return walk(dot,w[0],w[1],()=>{dot.dir=w[2];dot.wipe=performance.now()+3600});const q=pickSpot();if(q)walk(dot,...q)});
