@@ -106,6 +106,7 @@ for (let y = 0; y < 516; y++) for (let x = 0; x < 1200; x++) {
   field[k] = line ? 235 : sky ? 90 + y / 3 : 50 + (x % 240 < 120 ? 12 : 0); field[k + 1] = line ? 235 : sky ? 130 + y / 3 : 120 + (x % 240 < 120 ? 14 : 0); field[k + 2] = line ? 235 : sky ? 190 : 55;
 }
 const clean = "data:image/jpeg;base64," + encode({ data: field, width: 1200, height: 516 }, 60).data.toString("base64");
+assert.equal((await call("GET", { action: "photo-check" })).body.ok, true);
 const second = device(), pid2 = (await post("profile-mine", second)).body.profile.pid;
 const list2 = async () => (await post("picture-queue", boss)).body.queue.filter(x => x.pid === pid2);
 const live = await post("photo-upload", second, { image: clean, caption: "Kickoff" });

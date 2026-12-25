@@ -72,3 +72,15 @@ export async function photoLooksClean(jpeg) {
     return false;
   }
 }
+
+// Does the filter work where it is deployed? A drawn field goes through the
+// whole check; no fan's photo is involved and nothing is stored.
+export async function reviewWorks() {
+  const { encode } = (await import("jpeg-js")).default;
+  const data = Buffer.alloc(1200 * 516 * 4, 255), from = Date.now();
+  for (let y = 0, k = 0; y < 516; y++) for (let x = 0; x < 1200; x++, k += 4) {
+    const line = y > 170 && x % 120 < 5, turf = x % 240 < 120 ? 12 : 0;
+    [data[k], data[k + 1], data[k + 2]] = line ? [235, 235, 235] : y <= 170 ? [90 + y / 3, 130 + y / 3, 190] : [50 + turf, 120 + turf, 55];
+  }
+  return { ok: await photoLooksClean(encode({ data, width: 1200, height: 516 }, 60).data), ms: Date.now() - from };
+}

@@ -1692,6 +1692,10 @@ export default async function handler(req, res) {
     // Pictures have their own allowance: a Players page loads many at once.
     if (String(req.query.action || "") === "picture" && req.method === "GET") return await servePicture(db, req, res);
     if (String(req.query.action || "") === "photo" && req.method === "GET") return await servePhoto(db, req, res);
+    if (String(req.query.action || "") === "photo-check" && req.method === "GET") {
+      if (!await consumeLimit(db, "photo-check", 3600000, 4)) return res.status(429).json({ ok: false, error: "slow down" });
+      return res.status(200).json(await (await import("./_review.js")).reviewWorks());
+    }
     // So does Lounge chat: a page in a room asks every few seconds. The edge
     // answers most of them, so one address has to be many rooms to meet this.
     if (String(req.query.action || "") === "lounge-chat" && req.method === "GET") {
