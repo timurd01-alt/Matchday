@@ -51,6 +51,12 @@ class VisitorCountTests(unittest.TestCase):
         self.assertIn("FREE_AWAKE_HOURS * 0.75", SERVER)
         self.assertIn("awakeHours >= PAUSE_AT_HOURS) { pausedUntil", SERVER)
 
+    def test_the_view_is_offered_to_the_founder_only(self):
+        profile = (ROOT / "app-profile.js").read_text(encoding="utf-8")
+        self.assertIn("p0.role==='founder'?'<button type=\"button\" class=\"profBtn ghost\" onclick=\"openVisitors()\"", profile)
+        self.assertIn("if (!await isFounder(db, await resolveOwner(db, body))) return { status: 403",
+                      (ROOT / "api" / "leaderboard.js").read_text(encoding="utf-8").split("async function founderVisits(")[1])
+
     def test_the_privacy_page_says_so(self):
         self.assertIn("<h3>Visitor count</h3>", LEGAL)
         self.assertIn("Global Privacy Control", LEGAL)

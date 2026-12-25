@@ -368,6 +368,17 @@ button.profBadge{font:inherit;cursor:pointer}
 .profPicUpload.busy{opacity:.7;cursor:progress}
 .profPicUpload:focus-within{outline:2px solid var(--signal);outline-offset:2px}
 .profPicEmpty{display:grid;place-items:center;width:44px;height:44px;border-radius:6px;border:1px dashed var(--line2);color:var(--faint);font:var(--fw-bold) var(--fs-xl)/1 var(--mono)}
+.profVisits .profStats{padding:16px 18px 0}
+.visitChart{display:grid;gap:10px;padding:18px}
+.visitKey{display:flex;gap:18px;color:var(--muted);font-size:var(--fs-sm)}
+.visitKey span{display:flex;align-items:center;gap:7px}
+.visitKey i{width:10px;height:10px;border-radius:3px;background:#5b6b80}
+.visitKey i.back,.visitBars i.back{background:var(--signal)}
+.visitBars{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:4px;height:200px;border-bottom:1px solid var(--line2)}
+.visitBars span{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-width:0}
+.visitBars span:hover{background:rgba(255,255,255,.04)}
+.visitBars i{display:block;border-radius:3px;background:#5b6b80}
+.visitDays{display:flex;justify-content:space-between;color:var(--muted);font-size:var(--fs-sm)}
 .profReviewList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .profReviewItem{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:6px}
 .profReviewItem img{width:96px;height:96px;border-radius:6px;object-fit:cover;grid-row:span 2}

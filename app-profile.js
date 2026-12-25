@@ -198,6 +198,7 @@ const ACCOUNTS_BETA_TAG='<span class="betaTag" title="Accounts are in beta testi
 // {code (shown once, right after making it), copied, busy, err, input, restoreErr}.
 let PROFILE_RECOVERY=null,PROFILE_RECOVERY_AT=null,PROFILE_FLASH='';
 let PROFILE_PICTURES_WAITING=0;  // founder only: pictures waiting for review
+let PROFILE_VISITS=null;          // founder only: {days,since,paused} or {busy} or {err}
 let PROFILE_REVIEW=null;          // founder only: {queue,busy,err} while reviewing
 let PROFILE_PICTURE_BUSY=false,PROFILE_PICTURE_ERR='';
 // The picture adjuster (Build 1216R): the picked file waits here while the
@@ -277,7 +278,7 @@ function forgetProfileIdentity(){
 function profileSignedOut(message){
   if(PROFILE_PID)return;
   PROFILE_EDIT=null;PROFILE_SHEET='';PROFILE_SHEET_WAS=null;PROFILE_PIC_ADJUST=null;PROFILE_EDIT_ERR=null;PROFILE_BADGE_NOTE='';
-  PROFILE_RECOVERY=null;PROFILE_REVIEW=null;PROFILE_FLASH=message;renderProfile();
+  PROFILE_RECOVERY=null;PROFILE_REVIEW=null;PROFILE_VISITS=null;PROFILE_FLASH=message;renderProfile();
 }
 function setProfileId(pid){
   pid=/^[A-Za-z0-9_-]{10}$/.test(String(pid||''))?String(pid):'';
@@ -693,7 +694,7 @@ function renderProfile(fromFetch){
   const p=profileDraftView(p0),st=p0.stats||{},lvl=st.level||{level:0,xp:0,floor:0,next:100};
   const hometown=profileHometown(p);
   const teamTheme=p.backdrop==='team'&&p.team&&typeof teamColors==='function'?teamColors(p.team):null;
-  const editing=mine&&!!PROFILE_EDIT,recovering=mine&&!editing&&!!PROFILE_RECOVERY,reviewing=mine&&!editing&&!recovering&&!!PROFILE_REVIEW;
+  const editing=mine&&!!PROFILE_EDIT,recovering=mine&&!editing&&!!PROFILE_RECOVERY,reviewing=mine&&!editing&&!recovering&&!!(PROFILE_REVIEW||PROFILE_VISITS);
   // "Team colors" needs a team whose colours are known; otherwise the terminal look.
   const backdrop=p.backdrop==='team'?(teamTheme?'team':'terminal'):(PROFILE_BACKDROPS[p.backdrop]?p.backdrop:'terminal');
   const themeVars=teamTheme?` style="--tb:${esc(teamTheme.bg)};--tb-fg:${esc(teamTheme.fg)}"`:'';
@@ -707,7 +708,7 @@ function renderProfile(fromFetch){
   const sinceLine=p.team?`<b>${esc(homeShort(p.team))} Fan</b>${p.fanSince?` <span>since ${esc(String(p.fanSince))}</span>`:''}`
     :p.fanSince?`<b>Fan Since ${esc(String(p.fanSince))}</b>`:'';
   // Account actions sit in a bar above the framed card (owner, 2026-12-17).
-  const barInner=`${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All fans</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.bio||p0.cardLine?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear text</button>`:''}`:''}</div>`}`;
+  const barInner=`${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}${p0.role==='founder'?'<button type="button" class="profBtn ghost" onclick="openVisitors()">Visitors</button>':''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All fans</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.bio||p0.cardLine?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear text</button>`:''}`:''}</div>`}`;
   // The buttons sit in the page title row, so they take no row of their own
   // (owner, 2026-12-17: "wasted space").
   h=h.replace('\u0000BAR\u0000','');
@@ -722,7 +723,7 @@ function renderProfile(fromFetch){
   </header>`;
   if(editing)h+=profileEditorHTML(p0);
   else if(recovering)h+=profileRecoveryHTML();
-  else if(reviewing)h+=profileReviewHTML();
+  else if(reviewing)h+=PROFILE_VISITS?profileVisitsHTML():profileReviewHTML();
   else{
     const shown=p.showcases&&p.showcases.length?p.showcases:['next','record','form','badges'];
     const lv=Number(lvl.level)||0;
@@ -917,7 +918,7 @@ function startProfileEdit(focus){
     badges:profileShownBadges(p.stats||{}),badgesOff:!!p.badgesOff,
     taglines:profileTaglineList(p),homeCountry:p.homeCountry||'',homeRegion:p.homeRegion||'',rival:p.rival||'',topTeams:[...(p.topTeams||[])],potw:p.potw||'',bio:p.bio||'',
     fanSince:p.fanSince?String(p.fanSince):'',memories:[...(p.memories||[])],private:!!p.private};
-  PROFILE_REVIEW=null;PROFILE_PICTURE_ERR='';
+  PROFILE_REVIEW=null;PROFILE_VISITS=null;PROFILE_PICTURE_ERR='';
   PROFILE_EDIT_ERR=null;PROFILE_EDIT_FOCUS=focus||'#profNameInput';renderProfile(true);
   // "Pin a pick" lands on the pick list itself, not the top of the form.
   if(focus)document.querySelector(focus)?.scrollIntoView({block:'center'});
@@ -1438,7 +1439,7 @@ function profileApplyOwn(d){
 // approved. Remove deletes one; Block also stops that profile uploading again.
 async function openPictureReview(){
   PROFILE_EDIT=null;PROFILE_RECOVERY=null;
-  PROFILE_REVIEW={queue:null,busy:true,err:''};renderProfile(true);
+  PROFILE_VISITS=null;PROFILE_REVIEW={queue:null,busy:true,err:''};renderProfile(true);
   const d=await lbPost('picture-queue',{deviceId:deviceId(),handle:guestHandle()});
   if(!PROFILE_REVIEW)return;
   PROFILE_REVIEW={queue:d&&d.ok?d.queue:[],busy:false,err:d&&d.ok?'':'Could not load the pictures. Try again.'};
@@ -1464,6 +1465,35 @@ function profileReviewHTML(){
     ${R.err?`<p class="profErr" role="alert">${esc(R.err)}</p>`:''}
     ${R.queue===null?'<p class="profHint">Loading…</p>':items?`<ul class="profReviewList">${items}</ul>`:'<p class="profHint">Nothing waiting. Every picture has been reviewed.</p>'}
     <div class="profEditBar"><button type="button" class="profBtn ghost" onclick="closePictureReview()">Done</button></div>
+  </section>`;
+}
+// The visitor totals (Build 1229T), for the founder only: the server refuses
+// anyone else. Opening them leaves this browser out of the count from then on.
+async function openVisitors(){
+  PROFILE_EDIT=null;PROFILE_RECOVERY=null;PROFILE_REVIEW=null;
+  PROFILE_VISITS={busy:true};renderProfile(true);
+  const d=await lbPost('visits',{deviceId:deviceId(),handle:guestHandle()});
+  if(!PROFILE_VISITS)return;
+  PROFILE_VISITS=d&&d.ok?d:{err:'Could not load the visitors. Try again.'};
+  if(d&&d.ok){try{localStorage.setItem('matchday.notCounted','1')}catch(e){}}
+  renderProfile(true);
+}
+function closeVisitors(){PROFILE_VISITS=null;renderProfile(true)}
+function profileVisitsHTML(){
+  const V=PROFILE_VISITS,all=d=>d.firstTime+d.cameBack,sum=(list,f)=>list.reduce((n,d)=>n+f(d),0);
+  const label=(iso,o)=>new Date(iso+'T12:00:00').toLocaleDateString('en-US',o||{month:'short',day:'numeric'});
+  let body=V.err?`<p class="profErr" role="alert">${esc(V.err)}</p>`:'<p class="profHint">Loading…</p>';
+  if(V.days){
+    const days=V.days,week=days.slice(-7),before=days.slice(-14,-7),n=sum(week,all),was=sum(before,all),back=sum(week,d=>d.cameBack),top=Math.max(1,...days.map(all));
+    const best=days.reduce((a,b)=>all(b)>all(a)?b:a),counted=V.since&&V.since<=before[0].day;
+    const stat=(k,v,note)=>`<div class="profStat"><span>${k}</span><b>${v}</b><em class="plain">${note}</em></div>`;
+    body=`<div class="profStats">${stat('Today',all(days[29]),`${days[29].cameBack} came back`)}${stat('Last 7 days',n,counted?`${was} the week before`:V.since?`Counting since ${label(V.since)}`:'Counting starts now')}${stat('Came back',n?Math.round(back/n*100)+'%':'–','Last 7 days')}${stat('Busiest day',all(best)||'–',all(best)?label(best.day,{weekday:'short',month:'short',day:'numeric'}):'Last 30 days')}</div>
+    <div class="visitChart"><div class="visitKey"><span><i></i>First visit</span><span><i class="back"></i>Came back</span></div>
+      <div class="visitBars" role="img" aria-label="Visits a day over the last 30 days. Most in a day: ${all(best)}.">${days.map(d=>`<span title="${label(d.day)}: ${all(d)} visit${all(d)===1?'':'s'}, ${d.cameBack} came back"><i style="height:${d.firstTime/top*100}%"></i><i class="back" style="height:${d.cameBack/top*100}%"></i></span>`).join('')}</div>
+      <div class="visitDays"><span>${label(days[0].day)}</span><span>${label(days[15].day)}</span><span>Today</span></div></div>${V.paused?'<p class="profErr">The count is paused until next month to save database hours.</p>':''}`;
+  }
+  return `<section class="profEditor profVisits" aria-labelledby="profVisitsTitle"><h3 id="profVisitsTitle" class="profCaseHead">Visitors</h3>${body}
+    <div class="profEditBar"><button type="button" class="profBtn ghost" onclick="closeVisitors()">Done</button></div>
   </section>`;
 }
 // Founder tools on someone else's profile.

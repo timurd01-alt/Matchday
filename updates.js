@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229T",
+  "tag": "Privacy",
+  "title": "A view for the visitor count",
+  "items": [
+   "The daily visitor totals now have a private page that only Matchday's founder can open. It shows totals only, because that is all the site saves."
+  ]
+ },
+ {
   "date": "Build 1229S",
   "tag": "Lounge",
   "title": "A bar for every conference",
