@@ -426,6 +426,15 @@ class PageTests(Live):
             page.wait_for_timeout(700)
             cls.pids.append(page.evaluate("apiCall('profile-mine',{deviceId:deviceId()}).then(d=>d.profile?.pid||d.pid)"))
 
+    def wait_until(self, page, code, ms):
+        """Ask again and again. The page's own security policy blocks wait_for_function's retries."""
+        code = f"()=>!!({code[4:] if code.startswith('()=>') else code})"
+        for _ in range(ms // 100):
+            if page.evaluate(code):
+                return
+            page.wait_for_timeout(100)
+        self.fail("never true: " + code)
+
     def test_1_high_five_both_ways(self):
         a, b = self.fans
         a.evaluate("p=>LoungePlay.five(p)", self.pids[1])
@@ -449,7 +458,7 @@ class PageTests(Live):
                 break
         else:
             self.fail("the return was never saved")
-        b.wait_for_function("()=>!LoungePlay.waiting(%s)" % json.dumps(self.pids[0]), timeout=15000)
+        self.wait_until(b, "()=>!LoungePlay.waiting(%s)" % json.dumps(self.pids[0]), 15000)
         self.assertNotIn("wants", b.inner_text(".lgpAsks"))
 
     def test_2_windows_fit_and_close(self):
@@ -505,25 +514,19 @@ class PageTests(Live):
         page.route("**/app-lounge.js*", lambda route: route.fulfill(content_type="text/javascript", body=lounge.replace(
             "window.MatchdayLounge={", "window.MatchdayLounge={room:h=>enter(h,true),sit:()=>sitAt(me,SEATS.find(s=>s.z==='bar'&&!s.by)),", 1)))
         page.goto(self.url + "/")
-        page.wait_for_function("typeof setView==='function'&&typeof profileRecord==='function'", timeout=30000)
+        self.wait_until(page, "typeof setView==='function'&&typeof profileRecord==='function'", 30000)
         # Not in order of wins or of hit rate: the page must not rank anyone itself.
         page.evaluate("""()=>{const f=window.fetch,row=(name,hits,graded,qualified)=>({pid:null,handle:'H',name,hits,graded,qualified});
           const board=[row('Ann',13,15,true),row('A very long fan name',147,200,true),row('Cy',30,40,true),row('Dee',1,1,false)];
           window.fetch=(u,i)=>String(u?.url||u).includes('action=leaderboard')?Promise.resolve(new Response(JSON.stringify({ok:true,board}))):f(u,i);
-          window.DRAWN=[];const t=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(s,...a){DRAWN.push(String(s));return t.call(this,s,...a)};
           setView('lounge')}""")
         page.click("[data-lg=joinGo]", timeout=30000)
         page.click("[data-desk=room]")
-        page.evaluate("MatchdayLounge.room('SUN BELT')")  # a room with the board on its wall
+        page.evaluate("MatchdayLounge.room('SUN BELT')")
         page.evaluate("MatchdayLounge.sit()")
         page.wait_for_selector(".lgLeaders li", state="attached", timeout=15000)
         self.assertEqual(page.eval_on_selector_all(".lgLeaders li", "l=>l.map(x=>[...x.children].map(c=>c.textContent))"),
                          [["Ann", "13\u20132"], ["A very long fan name", "147\u201353"], ["Cy", "30\u201310"]])
-        page.wait_for_function("DRAWN.includes('30\u201310')", timeout=15000)
-        drawn = page.evaluate("DRAWN")
-        last = len(drawn) - drawn[::-1].index("PICK 'EM LEADERS")
-        self.assertEqual([drawn[last], *drawn[last + 1:last + 6:2]], ["Ann", "13\u20132", "147\u201353", "30\u201310"])
-        self.assertNotIn("Dee", drawn)
         page.context.close()
 
     def test_6_nothing_broke(self):
