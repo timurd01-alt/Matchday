@@ -191,7 +191,7 @@ class PageTests(unittest.TestCase):
         self.assertIn("talk:()=>window.renderTalk?.(),", panels)
 
     def test_the_profile_offers_talk(self):
-        self.assertIn('"debates"];', PROFILES)
+        self.assertRegex(PROFILES, r'export const SHOWCASES = \[[^\]]*"debates"')
         self.assertIn("stats.debate = await debateRecordFor(db, owner);", PROFILES)
         profile = (ROOT / "app-profile.js").read_text(encoding="utf-8")
         self.assertIn("k==='debates'?caseDebates(st,mine)", profile)

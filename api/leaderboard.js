@@ -21,7 +21,7 @@ import crypto from "node:crypto";
 import { loadFinals } from "./_finals.js";
 import { parseBracket, parseTiebreak, slotWinners, scoreBracket } from "./_cfp_bracket.js";
 import {
-  PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, profileStats, publicProfile, privateProfile, pickChance, scorecardChances, chanceFromScorecard, levelFor, roleFor, longestRun,
+  PUBLIC_ID_RE, ensureProfile, parseProfileEdit, saveProfile, saveFollows, profileStats, publicProfile, privateProfile, pickChance, scorecardChances, chanceFromScorecard, levelFor, roleFor, longestRun,
   storeMissingBadges, cleanJpeg, pictureRow,
   lockedReason, unlockKeys,
 } from "./_profiles.js";
@@ -1355,6 +1355,18 @@ async function editProfile(db, body) {
   return { status: 200, payload: { ok: true, ...await ownProfileView(db, saved.profile, owner.handle, stats) } };
 }
 
+// The teams a fan follows (Build 1229F): the page sends what changed on this
+// device and gets the whole list back.
+async function editFollows(db, body) {
+  const owner = await resolveOwner(db, body);
+  if (!owner) return { status: 400, payload: { ok: false, error: "invalid device" } };
+  if (!await consumeLimit(db, `follows:${opaqueKey(owner.ownerId)}`, 86400000, 300)) {
+    return { status: 429, payload: { ok: false, error: "daily limit reached" } };
+  }
+  const profile = await ensureProfile(db, owner.ownerId, owner.handle);
+  return { status: 200, payload: { ok: true, pid: profile.public_id, follows: await saveFollows(db, owner.ownerId, profile.follow_teams, body) } };
+}
+
 async function viewProfile(db, pid) {
   if (!PUBLIC_ID_RE.test(pid)) return { status: 400, payload: { ok: false, error: "bad profile id" } };
   const row = (await db.query(
@@ -1658,6 +1670,7 @@ export default async function handler(req, res) {
       : action === "alerts-mine" && req.method === "POST" ? await myAlerts(db, body)
       : action === "profile-mine" && req.method === "POST" ? await ownProfile(db, body)
       : action === "profile-save" && req.method === "POST" ? await editProfile(db, body)
+      : action === "profile-follows" && req.method === "POST" ? await editFollows(db, body)
       : action === "lounge-mine" && req.method === "POST" ? await loungeMine(db, body)
       : action === "lounge-save" && req.method === "POST" ? await loungeSave(db, body)
       : action === "lounge-here" && req.method === "POST" ? await loungePresent(db, body)

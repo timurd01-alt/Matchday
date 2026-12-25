@@ -109,10 +109,10 @@ function profileEditHome(country,region){
   renderProfile(true);
 }
 const PROFILE_SHOWCASES={record:'Pick record',form:'Recent form',badges:'Trophy case',bracket:'CFP bracket',team:'Favorite team',top5:'My top 5',potw:'Pinned pick',calls:'Best pick and worst miss',
-  next:'Your next game',dna:'Fan DNA',diary:'Season diary',rivalry:'Rivalry',memories:"Games I'll never forget",scout:'Scouting report',career:'Career',ring:'Ring of Honor',debates:'In Talk'};
+  next:'Your next game',dna:'Fan DNA',diary:'Season diary',rivalry:'Rivalry',memories:"Games I'll never forget",scout:'Scouting report',career:'Career',ring:'Ring of Honor',debates:'In Talk',follows:'Teams I follow'};
 // Build 1215G: showcases (every one can be on since 1216Z), one tagline (a row of them squeezed the card), a top five. Must match
 // SHOWCASE_MAX, TAGLINE_MAX and TOP_TEAMS_MAX in api/_profiles.js.
-const PROFILE_SHOWCASE_MAX=17,PROFILE_TAGLINE_MAX=1,PROFILE_TOP_MAX=5,PROFILE_MEMORIES_MAX=3;
+const PROFILE_SHOWCASE_MAX=18,PROFILE_TAGLINE_MAX=1,PROFILE_TOP_MAX=5,PROFILE_MEMORIES_MAX=3;
 // The fan card (Build 1217J): showcases that open as a player climbs, and the
 // level at which the card turns foil. Same as SHOWCASE_LEVELS and FOIL_LEVEL
 // in api/_profiles.js, which decides what is shown.
@@ -123,7 +123,7 @@ function profileShowcaseLock(id,level){const need=PROFILE_SHOWCASE_LEVELS[id]||0
 // cards. My top 5 is a full-width row of its own.
 // Fixed parts of the fan card layout; never in the extras list.
 const PROFILE_CORE_CASES=new Set(['next','potw','dna','diary','record','form','badges']);
-const PROFILE_SMALL_CASES=new Set(['form','bracket','team','potw','rivalry','memories','scout','career','debates']);
+const PROFILE_SMALL_CASES=new Set(['form','bracket','team','potw','rivalry','memories','scout','career','debates','follows']);
 function profileTaglineList(p){
   const list=Array.isArray(p?.taglines)?p.taglines:[p?.tagline];
   return list.filter(id=>id&&id!=='none'&&PROFILE_TAGLINES[id]).slice(0,PROFILE_TAGLINE_MAX);
@@ -218,10 +218,58 @@ function rememberProfileIdentity(d){
     else if(d.chosenName===false)localStorage.removeItem('matchday.chosenName');
   }catch(e){}
   if(typeof homeFanKeep==='function')homeFanKeep(d);
+  // Only the fan's own profile carries the list (null: never saved one).
+  if(d.pid&&'follows' in d&&Date.now()-FOLLOWS_AT>15000)setTimeout(()=>{if(myProfileId()===d.pid){followsTake(d.pid,d.follows);followsSoon()}},0);
+}
+// ---- Followed teams (Build 1229F) --------------------------------------------
+// The follow list lives in this browser and is saved with the profile, so a
+// restored profile or a sign-in brings it along. The browser remembers the
+// list as last saved; what differs from it is what changed here, and only that
+// is sent. Following keeps working when the server can't be reached.
+const FOLLOWS_KEY='matchday.followsSaved';
+let FOLLOWS_BUSY=false,FOLLOWS_AGAIN=false,FOLLOWS_TIMER=0,FOLLOWS_AT=0;
+function followsHas(list,name){const k=teamKey(name);return list.some(x=>teamKey(x)===k)}
+function followsSaved(pid){try{const k=JSON.parse(localStorage.getItem(FOLLOWS_KEY)||'null');return k&&k.pid===pid&&Array.isArray(k.teams)?k.teams:[]}catch(e){return []}}
+function followsKeep(pid,teams){try{localStorage.setItem(FOLLOWS_KEY,JSON.stringify({pid,teams}))}catch(e){}}
+function followsChanged(pid){
+  // Another tab may have followed a team since this one loaded.
+  try{const s=JSON.parse(localStorage.getItem('matchday.settings')||'{}');if(Array.isArray(s.favoriteTeams))SETTINGS.favoriteTeams=s.favoriteTeams}catch(e){}
+  const here=favoriteTeams(),saved=followsSaved(pid);
+  return {here,add:here.filter(n=>!followsHas(saved,n)),remove:saved.filter(n=>!followsHas(here,n))};
+}
+// The server's list, with what changed here still on top of it.
+function followsTake(pid,server){
+  if(!Array.isArray(server)){followsKeep(pid,[]);server=[]}
+  const d=followsChanged(pid),next=server.filter(n=>!followsHas(d.remove,n));
+  d.add.forEach(n=>{if(!followsHas(next,n))next.push(n)});
+  followsKeep(pid,server);
+  if(next.length===d.here.length&&next.every(n=>followsHas(d.here,n)))return;
+  SETTINGS.favoriteTeams=next;saveSettings();ALERT_BOARD=null;renderAlerts();alertBoardLoad();
+  if(VIEW==='profile'){if(!PROFILE_EDIT&&!PROFILE_RECOVERY)renderProfile(true)}else renderCurrent();
+}
+function followsSoon(){clearTimeout(FOLLOWS_TIMER);FOLLOWS_TIMER=setTimeout(followsSave,800)}
+async function followsSave(){
+  const pid=myProfileId();if(!pid||!LEADERBOARD_URL)return;
+  if(FOLLOWS_BUSY){FOLLOWS_AGAIN=true;return}
+  const d=followsChanged(pid);if(!d.add.length&&!d.remove.length)return;
+  FOLLOWS_BUSY=true;
+  // A request is capped at 4 KB, so a very long list goes in parts.
+  const add=d.add.slice(0,25),remove=d.remove.slice(0,25);
+  const r=await lbPost('profile-follows',{deviceId:deviceId(),handle:guestHandle(),add,remove});
+  FOLLOWS_BUSY=false;
+  if(r&&r.ok&&r.pid===pid&&pid===myProfileId()&&Array.isArray(r.follows)){
+    FOLLOWS_AT=Date.now();
+    // What was just sent is saved; a team unfollowed meanwhile still counts as
+    // a change. A name the server left out stays followed in this browser.
+    followsKeep(pid,[...followsSaved(pid).filter(n=>!followsHas(remove,n)),...add.filter(n=>followsHas(r.follows,n))]);
+    followsTake(pid,r.follows);
+    if(d.add.length>25||d.remove.length>25)followsSoon();
+  }
+  if(FOLLOWS_AGAIN){FOLLOWS_AGAIN=false;followsSoon()}
 }
 function forgetProfileIdentity(){
   PROFILE_ME=null;if(!PROFILE_PID)PROFILE_SHOWN=null;
-  try{localStorage.removeItem('matchday.pid');localStorage.removeItem('matchday.chosenName');localStorage.removeItem('matchday.fanCard')}catch(e){}
+  try{localStorage.removeItem('matchday.pid');localStorage.removeItem('matchday.chosenName');localStorage.removeItem('matchday.fanCard');localStorage.removeItem(FOLLOWS_KEY)}catch(e){}
 }
 function profileSignedOut(message){
   if(PROFILE_PID)return;
@@ -414,6 +462,32 @@ function caseTop5(p,mine){
       return `<li><button type="button" class="profTopCard" style="${c?`--tc:${esc(c.bg)}`:''}" title="${esc(n)}" onclick="openTeamPage(${esc(JSON.stringify(n))})"><span class="profTopRank">${i+1}</span>${teamMark(n,'profTopMark')}<b>${esc(short)}</b></button></li>`}).join('')}</ol>`
     :`<p class="profEmpty">${mine?'Rank your top five in Edit profile.':'No top five yet.'}</p>`;
   return profileCase('My top 5',body,'top5');
+}
+// The other teams a fan follows (Build 1229F, owner's pick B: a badge row
+// beside the CFP bracket). The favorite team is already on the card.
+let PROFILE_FOLLOWS_ALL=false;
+const PROFILE_FOLLOWS_ROW=6;
+function profileFollowRow(name){return teamRatedRow(name,'ncaam')||teamRatedRow(name,'ncaaf')}
+function caseFollows(p,mine){
+  const list=[];
+  for(const raw of mine?favoriteTeams():p.follows||[]){
+    const name=profileFollowRow(raw)?.name||raw;
+    if(!(p.team&&homeSame(name,p.team))&&!list.some(x=>x.name===name))list.push({name,rated:!!profileFollowRow(raw)});
+  }
+  if(!list.length)return mine?profileCase('Teams I follow','<p class="profEmpty">Star a team on any game card and it shows here.</p>','follows'):'';
+  const more=list.length>PROFILE_FOLLOWS_ROW,shown=PROFILE_FOLLOWS_ALL?list:list.slice(0,PROFILE_FOLLOWS_ROW);
+  const toggle=more?`<button type="button" class="profCaseLink" aria-expanded="${PROFILE_FOLLOWS_ALL}" onclick="PROFILE_FOLLOWS_ALL=!PROFILE_FOLLOWS_ALL;renderProfile(true)">${PROFILE_FOLLOWS_ALL?'Show fewer':`See all ${list.length}`} <span aria-hidden="true">${PROFILE_FOLLOWS_ALL?'←':'→'}</span></button>`:'';
+  const badge=x=>{const inner=`${teamMark(x.name,'profFollowMark')}<b>${esc(homeShort(x.name))}</b>`;
+    return `<li>${x.rated?`<button type="button" class="profFollow" data-team="${esc(x.name)}" title="${esc(x.name)}" onclick="profileOpenTeam(this.dataset.team)">${inner}</button>`:`<span class="profFollow" title="${esc(x.name)}">${inner}</span>`}</li>`};
+  return `<section class="profCase follows"><div class="profCaseHead"><h3>Teams I follow</h3>${toggle}</div><div class="profCaseBody"><ul class="profFollows" style="--n:${Math.min(shown.length,PROFILE_FOLLOWS_ROW)}">${shown.map(badge).join('')}</ul></div></section>`;
+}
+// A profile isn't tied to a sport: a team rated only in the other one (Gonzaga
+// has no football team) opens there.
+function profileOpenTeam(name){
+  if(openTeamPage(name))return;
+  const other=currentSportKey()==='ncaam'?'ncaaf':'ncaam';
+  if(!teamRatedRow(name,other))return;
+  pickSport(other);openTeamPage(name);
 }
 function profilePickLine(x){
   const side=x.pick==='h'?x.home:x.pick==='a'?x.away:'Draw',other=x.pick==='h'?x.away:x.home;
@@ -655,7 +729,7 @@ function renderProfile(fromFetch){
     // season and the Trophy case, then the extras the player chose. No
     // sidebar -- the status rail was the most Steam-like part of the page.
     const caseHTML=k=>profileShowcaseLock(k,lv)?'':k==='bracket'?caseBracket(st,mine):k==='team'?caseTeam(p,mine):k==='top5'?caseTop5(p,mine):k==='calls'?caseCalls(st,mine)
-      :k==='rivalry'?caseRivalry(p,st,mine):k==='memories'?caseMemories(st,mine):k==='scout'?caseScout(st):k==='career'?caseCareer(st):k==='ring'?caseRing(p,st):k==='debates'?caseDebates(st,mine):'';
+      :k==='rivalry'?caseRivalry(p,st,mine):k==='memories'?caseMemories(st,mine):k==='scout'?caseScout(st):k==='career'?caseCareer(st):k==='ring'?caseRing(p,st):k==='debates'?caseDebates(st,mine):k==='follows'?caseFollows(p,mine):'';
     const extras=shown.filter(k=>!PROFILE_CORE_CASES.has(k));
     const built=extras.map(k=>({k,html:caseHTML(k)})).filter(x=>x.html);
     let cases='';

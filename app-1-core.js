@@ -287,7 +287,7 @@ function changeSport(v){if(VIEW==='page')setView('home',{history:false});DATA_FI
 const COLORS={lime:'#b4d62c',orange:'#ffb02e',blue:'#4cc2ff',green:'#3ad17a',red:'#ff4d5e',purple:'#b16cff'};
 function saveSettings(){localStorage.setItem('matchday.settings',JSON.stringify(SETTINGS))}
 function applySettings(){document.documentElement.style.setProperty('--signal',COLORS[SETTINGS.accent]||COLORS.lime);document.body.classList.toggle('compact',SETTINGS.density==='compact');document.body.classList.toggle('spacious',SETTINGS.density==='spacious');$('#app').classList.toggle('flat',SETTINGS.panel==='flat');document.body.classList.toggle('hideStats',!SETTINGS.showDetails)}
-function updateSetting(k,v){if(k==='refresh')return;if(k==='showDetails'||k==='showFinished'||k.startsWith('alerts'))v=!!v;SETTINGS[k]=v;saveSettings();applySettings();renderCurrent();if(k.startsWith('alerts'))renderAlerts();if(k==='favoriteTeams'){ALERT_BOARD=null;renderAlerts();alertBoardLoad()}scheduleNextLoad()}
+function updateSetting(k,v){if(k==='refresh')return;if(k==='showDetails'||k==='showFinished'||k.startsWith('alerts'))v=!!v;SETTINGS[k]=v;saveSettings();applySettings();renderCurrent();if(k.startsWith('alerts'))renderAlerts();if(k==='favoriteTeams'){ALERT_BOARD=null;renderAlerts();alertBoardLoad();if(typeof followsSoon==='function')followsSoon()}scheduleNextLoad()}
 function resetSettings(){SETTINGS={...DEFAULT_SETTINGS};saveSettings();applySettings();setView(SETTINGS.defaultView);scheduleNextLoad()}
 // Feeds hand over headlines with HTML entities still in them ("Ducks&#39;"),
 // and esc() would then print the entity itself. Decode once, on load.

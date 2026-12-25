@@ -49,6 +49,9 @@ class Database:
         text = re.sub(r"= ?ANY\((\?\d+)\)", r"IN (SELECT value FROM json_each(\1))", text)
         text = re.sub(r"\b(UPDATE|DELETE FROM) (\w+) ([a-z])\b(?=\s)", r"\1 \2 AS \3", text)
         params = [json.dumps(p) if isinstance(p, (list, dict)) else p for p in params]
+        # SQLite ignores column lengths, so widening one has nothing to do here.
+        if re.match(r"\s*ALTER TABLE \w+ ALTER COLUMN \w+ TYPE VARCHAR\(\d+\)\s*$", text):
+            return []
         add = re.match(r"\s*ALTER TABLE (\w+) ADD COLUMN IF NOT EXISTS (\w+)(.*)", text, re.S)
         with self.lock:
             self.count += 1

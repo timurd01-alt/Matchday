@@ -1003,3 +1003,15 @@ button.profBadge{font:inherit;cursor:pointer}
 .profUnlock li u{display:block;height:100%;background:var(--signal);border-radius:3px}
 @media (max-height:800px){.profSheetPreview.tall{height:132px}}
 @media (max-width:640px){.profSheetPreview.tall>b{display:none}.profSheetPreview.tall{height:132px}.profUnlock ul{gap:8px}}
+
+/* Teams I follow (1229F): a row of round badges, six across, three on a phone. */
+.profCase.follows .profCaseHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profCase.follows{container-type:inline-size}
+.profFollows{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:8px}
+.profFollow{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:6px 2px;border:0;border-radius:8px;background:none;color:inherit}
+button.profFollow{cursor:pointer}
+.profFollow .profFollowMark{width:46px;height:46px;flex:none}
+.profFollow b{font-size:var(--fs-xs);font-weight:700;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+button.profFollow:hover b,button.profFollow:focus-visible b{color:var(--signal)}
+button.profFollow:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+@container (max-width:479.98px){.profFollows{grid-template-columns:repeat(min(var(--n,6),3),minmax(0,1fr));gap:12px 8px}}

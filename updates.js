@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229F",
+  "tag": "Profiles",
+  "title": "Show the teams you follow",
+  "items": [
+   "Turn on \"Teams I follow\" in Edit profile and your teams show as a row of badges. Tap one to open its page.",
+   "The teams you follow are now saved with your profile, so they come back when you restore it on another phone or computer.",
+   "Other fans see them only while that section is on, and never on a private profile.",
+   "Saving a profile with many sections switched on no longer fails."
+  ]
+ },
+ {
   "date": "Build 1229E",
   "tag": "Fix",
   "title": "Comebacks fit tablets",

@@ -116,10 +116,12 @@ export const SHOWCASES = ["record", "form", "badges", "bracket", "team", "top5",
   // open as a player climbs (SHOWCASE_LEVELS).
   "next", "dna", "diary", "rivalry", "memories", "scout", "career", "ring",
   // Debate record (Build 1217Q), open to everyone.
-  "debates"];
+  "debates",
+  // The other teams a fan follows (Build 1229F), open to everyone.
+  "follows"];
 // Every section can be on at once (Build 1216Z): the editor is a list of
 // switches, not five slots.
-export const SHOWCASE_MAX = 17;
+export const SHOWCASE_MAX = 18;
 // Showcases a player unlocks by level (owner, 2026-12-17). The sections that
 // existed before stay open to everyone. Keep in step with app-profile.js.
 // Your next game, Fan DNA and the season are the profile itself and open
@@ -219,6 +221,12 @@ export async function ensureProfileSchema(db) {
   // The fan card (Build 1217J).
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS fan_since SMALLINT");
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS memories VARCHAR(260)");
+  // The teams a fan follows (Build 1229F), "|"-separated. NULL means this
+  // profile has never saved a list, which is not the same as an empty one.
+  await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS follow_teams TEXT");
+  // Eighteen section ids no longer fit the 60 characters the column began
+  // with: switching ten on refused the whole save.
+  await db.query("ALTER TABLE profiles ALTER COLUMN showcases TYPE VARCHAR(200)");
   // One picture a profile: a 256x256 JPEG of ~15-40 KB. Keyed on the public id
   // (it survives sign-in and restores) and deleted with the profile.
   await db.query(`CREATE TABLE IF NOT EXISTS profile_pictures(
@@ -350,6 +358,35 @@ export function parseTopTeams(raw) {
     if (check.team && !out.some(t => t.toLowerCase() === check.team.toLowerCase())) out.push(check.team);
   }
   return out.slice(0, TOP_TEAMS_MAX);
+}
+
+// The teams a fan follows (Build 1229F). They come from the page's own lists,
+// so a name that fails the check is left out instead of refusing the rest.
+export const FOLLOWS_MAX = 60;
+const FOLLOW_RE = /^[\p{L}\p{N} .&'\u2019()-]{2,60}$/u;
+const followKey = name => name.toLowerCase();
+export function parseFollows(raw) {
+  const list = Array.isArray(raw) ? raw : String(raw ?? "").split("|");
+  const out = [], seen = new Set();
+  for (const item of list) {
+    if (typeof item !== "string") continue;
+    const name = item.replace(/\s+/g, " ").trim();
+    if (!FOLLOW_RE.test(name) || seen.has(followKey(name)) || isOffensive(name)) continue;
+    seen.add(followKey(name));
+    out.push(name);
+    if (out.length === FOLLOWS_MAX) break;
+  }
+  return out;
+}
+// Two devices each send only what changed on them, so neither undoes the other.
+export function mergeFollows(saved, add, remove) {
+  const gone = new Set(parseFollows(Array.isArray(remove) ? remove : []).map(followKey));
+  return parseFollows([...parseFollows(saved).filter(n => !gone.has(followKey(n))), ...(Array.isArray(add) ? add : [])]);
+}
+export async function saveFollows(db, ownerId, saved, body) {
+  const teams = mergeFollows(saved, body?.add, body?.remove);
+  await db.query("UPDATE profiles SET follow_teams=$2 WHERE owner_id=$1", [ownerId, teams.join("|")]);
+  return teams;
 }
 
 // Validates a save. Returns { ok, fields } or { ok: false, error, field }.
@@ -1082,6 +1119,13 @@ export const roleFor = publicId => ROLES[String(publicId || "")] || null;
 // see an approved picture only; the owner (own=true) also sees one waiting.
 export function publicProfile(profile, handle, stats, picture = null, own = false) {
   const showPicture = picture && (picture.status === "approved" || own);
+  // A showcase still locked at this level is not shown (a stored one stays
+  // stored and shows once the player reaches it).
+  // A profile still on the column default never chose its sections; it gets
+  // Your next game first (Build 1217J).
+  const showcases = (String(profile.showcases ?? "record,form,badges") === "record,form,badges"
+    ? NEVER_CHOSEN_SHOWCASES : parseShowcases(profile.showcases))
+    .filter(id => !stats || showcaseOpen(id, stats.level?.level));
   return {
     pid: profile.public_id,
     role: roleFor(profile.public_id),
@@ -1103,13 +1147,11 @@ export function publicProfile(profile, handle, stats, picture = null, own = fals
     homeRegion: profile.home_region || null,
     picture: showPicture ? Number(picture.version) : null,
     ...(own && picture ? { pictureStatus: picture.status } : {}),
-    // A showcase still locked at this level is not shown (a stored one stays
-    // stored and shows once the player reaches it).
-    // A profile still on the column default never chose its sections; it gets
-    // Your next game first (Build 1217J).
-    showcases: (String(profile.showcases ?? "record,form,badges") === "record,form,badges"
-      ? NEVER_CHOSEN_SHOWCASES : parseShowcases(profile.showcases))
-      .filter(id => !stats || showcaseOpen(id, stats.level?.level)),
+    showcases,
+    // Followed teams reach others only while the fan shows that section; the
+    // fan's own browser always gets them, to bring the list to a new device.
+    ...(own ? { follows: profile.follow_teams == null ? null : parseFollows(profile.follow_teams) }
+      : showcases.includes("follows") ? { follows: parseFollows(profile.follow_teams) } : {}),
     fanSince: profile.fan_since == null ? null : Number(profile.fan_since),
     memories: parseMemories(profile.memories) || [],
     badgesOff: !!profile.badges_off,
