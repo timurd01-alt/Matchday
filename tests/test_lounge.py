@@ -651,7 +651,7 @@ console.log(JSON.stringify({heads,bad:bad.slice(0,5),crossings,chats,undrawn:use
     def test_the_wall_flies_every_team_in_the_conference(self):
         self.assertIn("const T=wallTeams()", CLIENT)
         # Standings are this season's; the rankings lagged a realignment (2026-12-21).
-        self.assertIn("const leagueRows=()=>(g_(()=>DATA.standings)||[])", CLIENT)
+        self.assertIn("const leagueRowsNow=()=>(g_(()=>DATA.standings)||[])", CLIENT)
         self.assertLess(CLIENT.index("const now=ROOM.name&&leagueRows()"), CLIENT.index("const home=ROOM.name?rows.filter"))
         self.assertIn("LEAGUE_OF.get(String(r.conference||'').toLowerCase())===ROOM.name", CLIENT)
 

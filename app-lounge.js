@@ -2330,16 +2330,43 @@ const SCHOOL_BARS={
  'ACC':['acc',false,[0,7.387,3.4,28,13.05,'ACC','#ffffff'],'BC #e8cf94,CAL #ffc62e,CLEM #fff,DUKE #fff,FSU #e6d3a0,GT #e0c878,LOU #fff,MIA #ff9a5a,UNC #fff,NCST #fff,ND #e0bc62,PITT #ffc62e,SMU #fff,STAN #fff,SYR #fff,UVA #ff9152,VT #ff9a5a,WAKE #d9bd84'],
  'BIG 12':['big-12',false,[0,7.428,3.4,26,13.05,'B12','#f0e2c8'],'ARIZ #fff,ASU #ffc62e,BAY #ffc62e,BYU #fff,CIN #ff6a5e,COLO #d9bd84,HOU #fff,ISU #f3c541,KU #fff,KSU #fff,OKST #fff,TCU #fff,TTU #ff6a5e,UCF #e6c25a,UTAH #fff,WVU #f0b52a'],
  'BIG EAST':['big-east',false,[0,7.303,3.4,32,13.05,'BIGE','#ffffff'],'BUT #fff,CONN #fff,CREI #fff,DEP #fff,GTWN #c3ccd6,MARQ #ffcc33,PROV #fff,SJU #fff,HALL #fff,NOVA #a9d2f2,XAV #c3ccd6'],
+ 'PAC-12':['pac-12',false,[0,7.428,3.4,26,13.05,'P12','#f0ece2'],'BSU #fff,CSU #c8c372,FRES #fff,GONZ #fff,ORST #000000,SDSU #fff,TXST #fff,USU #fff,WSU #fff'],
+ 'AMERICAN':['american',false,[0,7.262,3.4,34,13.05,'AMER','#f4d88a'],'ARMY #d3bc8d,CLT #fff,ECU #fdc82f,FAU #fff,MEM #fff,NAVY #b5a67c,UNT #fff,RICE #c1c6c8,USF #fff,TEM #fff,TULN #fff,TLSA #d0b787,UAB #fdb913,UTSA #f15a22,WICH #fff'],
+ 'MOUNTAIN WEST':['mountain-west',false,[0,7.512,3.4,22,13.05,'MW','#f0dcc0'],'AF #fff,GCU #fff,HAW #fff,NEV #8a8d8f,UNM #fff,NDSU #ffc425,NIU #fff,SJSU #fff,UCD #c3c4c6,UNLV #fff,UTEP #041e42,WYO #ffc425'],
+ 'SUN BELT':['sun-belt',false,[0,7.387,3.4,28,13.05,'SUN','#fff0c8'],'APP #ffcd00,ARST #fff,CCU #fff,GASO #fff,GAST #fff,JMU #cbb677,UL #fff,LTU #fff,MRSH #000000,ODU #98c5ea,USA #fff,USM #231f20,TROY #fff,ULM #fdb913'],
+ 'MAC':['mac',false,[0,7.387,3.4,28,13.05,'MAC','#f0ece2'],'AKR #a89968,BALL #fff,BGSU #16181f,BUF #fff,CMU #ffc82e,EMU #fff,KENT #eaab00,MASS #fff,MOH #fff,OHIO #fff,SAC #fff,TOL #ffcd00,WMU #f1c500'],
+ 'CUSA':['cusa',false,[0,7.262,3.4,34,13.05,'CUSA','#f0ece2'],'DEL #ffd200,FIU #c3993f,JXST #fff,KENN #0b1315,LIB #fff,MTSU #fff,MOST #fff,NMSU #fff,SHSU #16181f,WKU #fff'],
+ 'A-10':['a-10',false,[0,7.428,3.4,26,13.05,'A10','#ffffff'],'DAV #fff,DAY #fff,DUQ #fff,FOR #fff,GMU #fff,GW #fff,LAS #fff,LUC #fff,URI #5ab3e8,RICH #fff,SJU #fff,SLU #fff,SBU #fff,VCU #fff'],
+ 'AMERICA EAST':['america-east',false,[0,7.512,3.4,22,13.05,'AE','#ffffff'],'BING #fff,BRY #9f8343,ME #fff,UNH #c3c4c6,NJIT #fff,UALB #fff,UML #fff,UMBC #fff,UVM #fff'],
+ 'ASUN':['asun',false,[0,7.262,3.4,34,13.05,'ASUN','#ffffff'],'BELL #fff,FGCU #fff,JAX #fff,LIPS #fff,UNF #fff,QU #fff,STET #fff,UWF #fff'],
+ 'BIG SKY':['big-sky',true,[0,7.387,3.4,28,13.05,'SKY','#ffffff'],'EWU #fff,IDA #fff,IDST #111111,MONT #fff,MTST #bc955c,NAU #fff,UNCO #ffc533,PSU #ebebeb,SUU #fff,UTU #fff,WEB #ebebeb'],
+ 'BIG SOUTH':['big-south',false,[0,7.387,3.4,28,13.05,'BSO','#fff0dc'],'CHSO #ded090,GWU #fff,HP #fff,LONG #fff,PRES #fff,RAD #fff,USCU #fff,UNCA #fff,WINT #fff'],
+ 'BIG WEST':['big-west',false,[0,7.512,3.4,22,13.05,'BW','#ffd98a'],'POLY #eed897,CSUB #fff,CSUF #fff,CSUN #fff,CBU #fff,LBSU #fff,SAC #fff,UCI #fff,UCR #fff,UCSD #fff,UCSB #fff,UVU #fff'],
+ 'CAA':['caa',false,[0,7.387,3.4,28,13.05,'CAA','#ffffff'],'CAMP #fff,CHAR #fff,DREX #fff,ELON #b59a57,HAMP #fff,HOF #f6c934,MONM #fff,NCAT #fff,NEU #fff,STBK #fff,TOW #111111,UNCW #fff,WM #f0b323'],
+ 'HORIZON':['horizon',true,[0,7.387,3.4,28,13.05,'HOR','#ffe0a0'],'CSU #fff,UDM #fff,GB #fff,IUI #fff,MILW #fff,NIU #fff,NKU #fff,OAKL #fff,PFW #fff,RMU #fff,WSU #fff,YSU #fff'],
+ 'IVY LEAGUE':['ivy',false,[0,7.428,3.4,26,13.05,'IVY','#f0e6d2'],'BRWN #949300,COLU #183863,COR #fff,DART #fff,HARV #dbdbdb,PENN #fff,PRIN #ff6000,YALE #fff'],
+ 'MAAC':['maac',false,[0,7.137,3.4,40,13.05,'METRO','#ffffff'],'CANI #fff,FAIR #fff,IONA #fff,MANH #fff,MRST #fff,MRMK #fff,MSM #fff,NIAG #fff,QUIN #fff,RID #fff,SHU #fff,SPU #fff,SIEN #fff'],
+ 'MEAC':['meac',false,[0,7.262,3.4,34,13.05,'MEAC','#ffd08a'],'COPP #fff,DSU #111111,HOW #fff,UMES #fff,MORG #fff,NORF #fff,NCCU #c2c3c0,SCST #fff'],
+ 'MVC':['mvc',false,[0,7.387,3.4,28,13.05,'MVC','#ffffff'],'BELM #fff,BRAD #fff,DRKE #fff,EVAN #fff,ILST #fff,INST #f0f0f0,MUR #fff,UNI #fff,SIU #c2c3c0,UIC #fff,VALP #fff'],
+ 'NEC':['nec',true,[0,7.387,3.4,28,13.05,'NEC','#ffffff'],'CCSU #d1d5d8,CSU #fff,FDU #fff,LEM #fff,LIU #000000,MERC #fff,NEWH #ffc425,STON #fff,WAG #fff'],
+ 'OVC':['ovc',false,[0,7.387,3.4,28,13.05,'OVC','#ffe0a0'],'EIU #bebab9,LIND #fff,MORE #fed91a,SIUE #fff,SEMO #fff,USI #fff,TNST #f0f0f0,UTM #102a5c,WIU #ffc90a'],
+ 'PATRIOT':['patriot',false,[0,7.387,3.4,28,13.05,'PAT','#ffffff'],'AU #fff,ARMY #d3bc8d,BU #fff,BUCK #fff,COLG #fff,HC #fff,LAF #fff,LEH #fff,LOY #fff,NAVY #b5a67c'],
+ 'SOCON':['socon',false,[0,7.137,3.4,40,13.05,'SOCON','#ffffff'],'UTC #dca71d,ETSU #ffc423,FUR #fff,MERC #080808,SAM #fff,TTU #ffde00,CIT #002856,UNCG #fff,VMI #ffd619,WCU #fff,WOF #f0f0f0'],
+ 'SOUTHLAND':['southland',false,[0,7.387,3.4,28,13.05,'SLC','#e6c878'],'ETAM #fff,HCU #fff,UIW #fff,LAM #ebebeb,MCN #fff,UNO #fff,NICH #f0f0f0,NWST #fff,SELA #ffc72c,SFA #bec0c2,AMCC #fff,RGV #fff'],
+ 'SUMMIT':['summit',true,[0,7.387,3.4,28,13.05,'SUM','#ffffff'],'KC #fff,UND #111111,NDSU #ffc425,OMAH #fff,ORU #fff,USD #f0f0f0,SDST #ffd100,UST #fff'],
+ 'SWAC':['swac',false,[0,7.262,3.4,34,13.05,'SWAC','#ffd060'],'AAMU #fff,ALST #0a0a0a,ALCN #fff,UAPB #111111,BCU #e9aa12,FAMU #111111,GRAM #111111,JKST #b5b7ba,MVSU #fff,PVAM #eaaa00,SOU #ffc82d,TXSO #fff'],
+ 'UAC':['uac',false,[0,7.387,3.4,28,13.05,'UAC','#ffffff'],'ACU #b1b3b3,APSU #fff,UCA #111111,EKU #f0f0f0,LR #fff,UNA #fff,TAR #fff,UTA #fff,UWG #fff'],
+ 'WCC':['wcc',false,[0,7.387,3.4,28,13.05,'WCC','#ffffff'],'DENV #fff,LMU #fff,PAC #fff,PEPP #fff,PORT #fff,SMC #fff,USD #111111,USF #fff,SCU #fff,SU #fff'],
 };
 for(const[hall,[file,snow,sign,flags]]of Object.entries(SCHOOL_BARS)){
   const all=flags.split(',').map(f=>f.split(' ')),left=Math.round(all.length*9/20);
   BAKED[hall]={...BAKED[''],file,snow,block:[...BAKED[''].block.filter(b=>b[0]!==.23),[.1,8,1,8.95]],
     words:[sign,...all.map(([t,c],i)=>{const side=i<left?0:1,n=side?all.length-left:left,k=side?i-left:left-1-i;return[side,.12+((side?11:9)-.24)*(k+.5)/n-.5,4,24,10.4,t,c]})]}}
-const ALL=[...SEATS],BROKEN=new Set(),PICS=new Map();
+const ALL=[...SEATS],PICS=new Map();
 // The pictures of the room you are in, at the light the game calls for.
 const STAGE={key:'',cv:null,px:null,near:null,at:0};
-const barPic=n=>{let q=PICS.get(n);if(q)return q;q={img:new Image()};PICS.set(n,q);const f='assets/lounge/'+n+'.webp',room=HALL;
-  q.img.onload=()=>{q.ok=true;kick()};q.img.onerror=()=>{PICS.delete(n);if(BAR&&n.startsWith(BAR.file+'-')&&!/-near$/.test(n)&&!STAGE.cv){BROKEN.add(room);if(HALL===room)enter(room)}};
+const barPic=n=>{let q=PICS.get(n);if(q)return q;q={img:new Image()};PICS.set(n,q);const f='assets/lounge/'+n+'.webp';
+  q.img.onload=()=>{q.ok=true;kick()};q.img.onerror=()=>{setTimeout(()=>{PICS.delete(n);if(BAR&&n.startsWith(BAR.file+'-')){barPic(n);kick()}},4000)};
   q.img.src=typeof matchdayAsset==='function'?matchdayAsset(f):f;return q};
 // Bright by day when nothing is on, warm before a game, dimmer as it gets close.
 function barMood(){
@@ -2359,7 +2386,7 @@ function barReady(){
    // Some private browsers scramble pictures that are read back. Then nothing hides.
    STAGE.near=odd>n.length*.001?new Uint8Array(w*h):n}
   return true}
-function setBar(){const b=!BROKEN.has(HALL)&&BAKED[HALL]||null;if(b!==BAR){STAGE.cv=STAGE.px=STAGE.near=null;STAGE.key=''}BAR=b;
+function setBar(){const b=BAKED[HALL]||BAKED[''];if(b!==BAR){STAGE.cv=STAGE.px=STAGE.near=null;STAGE.key=''}BAR=b;
   [RW,RD,OX,OY,W,H]=b?[...b.room,b.at[0]*PXD,b.at[1]*PXD,b.size[0]*PXD,b.size[1]*PXD]:OLD_SIZE;G=b?.2:.5;GW=Math.round(RW/G);GD=Math.round(RD/G);
   SEATS.length=0;ALL.forEach(s=>{s.by=null});if(!b)SEATS.push(...ALL);if(root)size();if(b){barPic(b.file+'-near');barPic(b.file+'-'+barMood())}}
 function setUpBar(){
@@ -2717,7 +2744,7 @@ function drawRooms(){
   REGS.forEach(r=>{if(r&&r.pid!==mine&&r.pid!==MYPID)fans.set(r.room||'',(fans.get(r.room||'')||0)+1)});
   (g_(()=>DATA.matches)||[]).forEach(m=>{const L=liveScore(m);if(L&&!L.final){on.add('');sidesOf({home:m.home?.name,away:m.away?.name},m).forEach(k=>on.add(k))}});
   ['',...roomOrder(halls(),fans,on,home)].forEach(h=>{const b=btn('lgRoom','',()=>{store.set('room',h);show(null);if(h!==HALL)enter(h,true)}),n=fans.get(h)||0,here=h===HALL&&JOINED;
-    b.style.setProperty('--c',dress(h).glow);b.setAttribute('aria-pressed',String(h===HALL));b.append(el('b','',hallName(h)),el('span','',roomNote(here,on.has(h),n)));if(on.has(h)||n)b.classList.add('live');box.append(b)})}
+    const pic=el('img'),f='assets/lounge/'+(BAKED[h]||BAKED['']).file+'-tile.webp';pic.alt='';pic.loading='lazy';pic.src=typeof matchdayAsset==='function'?matchdayAsset(f):f;b.setAttribute('aria-pressed',String(h===HALL));b.append(pic,el('b','',hallName(h)),el('span','',roomNote(here,on.has(h),n)));if(on.has(h)||n)b.classList.add('live');box.append(b)})}
 let loadedAt=0;
 // Called on a timer, and by paintLiveScores() whenever the live board changes.
 function refreshGame(){const h=hallNow();if(!JOINED&&h!==HALL)return enter(h);const p=pastResults();if(JSON.stringify(p)!==JSON.stringify(PAST)){PAST=p;kick();if(root&&PANE==='past'&&$$('panel').querySelector('.lgPast'))drawSide()}
@@ -4016,7 +4043,7 @@ function build(host){
  <section class="lgFanCard" data-lg="fan" aria-label="Fan card" hidden></section>
  <section class="lgPop lgArcade" data-lg="arcade" aria-label="Arcade" hidden><div class="lgRoomsHead"><h3 data-lg="arcName">Arcade</h3><div class="lgHeadBtns"><button type="button" class="lgBtn" data-lg="arcBack" hidden>All games</button><button type="button" class="lgBtn" data-close>Leave</button></div></div><div class="lgGames" data-lg="arcGames"></div><div class="lgPlay" data-lg="arcPlay" hidden><canvas data-lg="arcScreen" tabindex="0" role="application"></canvas><p data-lg="arcSay" role="status"></p><div class="lgRow" data-lg="arcKeys"></div><button type="button" class="lgBtn main wide" data-lg="arcAgain" hidden>Play again</button></div></section>
  <section class="lgPop" data-lg="juke" aria-label="Jukebox" hidden><h3>Set the mood</h3><div class="lgRow" data-lg="moods"></div><div class="lgRow"><button type="button" class="lgBtn" data-close>Leave</button></div></section>
- <section class="lgPop lgRooms" data-lg="rooms" aria-label="Rooms" hidden><div class="lgRoomsHead"><h3>Pick a room</h3><button type="button" class="lgBtn" data-close>Close</button></div><div class="lgRoomList" data-lg="roomList"></div></section></div>
+ <section class="lgPop lgRooms" data-lg="rooms" aria-label="Rooms" hidden><div class="lgRoomsHead"><h3>Pick a bar</h3><button type="button" class="lgBtn" data-close>Close</button></div><div class="lgRoomList" data-lg="roomList"></div></section></div>
 <section class="lgJoin" data-lg="join" aria-label="Join the Lounge"><div class="lgJoinTop"><div class="lgJoinGame" data-lg="joinGame"></div><button type="button" class="lgBtn" data-lg="joinSee" hidden>See the matchup</button></div>
  <div class="lgJoinMore" data-lg="joinMore"><ul data-lg="joinList" aria-label="Other games"></ul></div>
  <div class="lgJoinGo"><p data-lg="joinWho" role="status"></p><button type="button" class="lgBtn main" data-lg="joinGo">Join Lounge</button><button type="button" class="lgBtn" data-lg="joinRooms">Change room</button><button type="button" class="lgBtn" data-lg="joinLocker">Locker room</button></div></section>

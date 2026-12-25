@@ -31,6 +31,12 @@ const over=(b,r)=>Math.min(b[3],r[2])-Math.max(b[0],r[0])>.03&&Math.min(b[4],r[3
 const street=REC.filter(r=>r.n!=='ground'&&r.n!=='car'&&r.b[2]<.5);
 out.inTheRoad=street.filter(r=>ROADS.some(q=>over(r.b,q))).map(show);
 out.buildingOverRoad=REC.filter(r=>/campus|shops/.test(r.n)&&ROADS.some(q=>over(r.b,q))).map(show);
+/* a building in the water: the ground under every big block with a wall must be dry, unless it is a boat, a pier or on posts */
+const wet=(x,y)=>{const b=PARK[T.land]&&PARK[T.land].back;RM=null;if(!b||!b(x,y,.2)||RM===null)return false;const m=Math.floor(.6*(LV-1))*3;return RAMPS[RM][m+2]>RAMPS[RM][m]+18};
+out.buildingInTheWater=REC.filter(r=>r.n==='campus'&&r.rd!==1&&r.b[2]<=-.255&&r.b[5]>.75&&r.b[3]-r.b[0]>1&&r.b[4]-r.b[1]>1).filter(r=>[.2,.5,.8].filter(k=>wet(r.b[0]+(r.b[3]-r.b[0])*k,(r.b[1]+r.b[4])/2)).length>1).map(show);
+/* no street may run into water: the ground beside each one has to be dry on both sides, all the way along */
+const pool=(x,y)=>{RM=null;const p=x<-4.3?PARK[T.land]&&PARK[T.land].back:x>-3&&x<12&&y>17.6&&y<30?PARK[T.land]&&PARK[T.land].ground:null;if(!p||!p(x,y,.2)||RM===null)return false;const m=Math.floor(.6*(LV-1))*3;return RAMPS[RM][m+2]>RAMPS[RM][m]+18};
+out.waterAtTheStreet=[];for(let x=-16;x<12;x+=.5)for(const y of[-5.5,-5.3,-1.8,-1.5,10.9,10.6,16.8,17.7])if(pool(x,y))out.waterAtTheStreet.push(x+','+y);for(let y=17.7;y<38-11.9;y+=.4)if(pool(11.9,y))out.waterAtTheStreet.push('11.9,'+y.toFixed(1));
 const cars=REC.filter(r=>r.n==='car');out.carOnCrossing=cars.filter(r=>[...CROSS,...MEET].some(q=>over(r.b,q))).map(show);
 out.carOffTheRoad=cars.filter(r=>!ROADS.some(q=>r.b[0]>q[0]&&r.b[3]<q[2]&&r.b[1]>q[1]&&r.b[4]<q[3])).map(show);
 out.paintWhereStreetsMeet=[...LANES,...STOPS].filter(l=>[...MEET,...CROSS].some(q=>hit(l,q))).map(String);

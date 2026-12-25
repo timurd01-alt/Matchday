@@ -16,7 +16,6 @@ const SCHOOLS={
   b12:`ARIZ #0c2850 #fff,ASU #8c1d40 #ffc62e,BAY #154734 #ffc62e,BYU #0f2f66 #fff,CIN #1c1c1e #ff6a5e,COLO #1f1d1a #d9bd84,HOU #b0122a #fff,ISU #9c1c33 #f3c541,KU #0b3f94 #fff,KSU #4b2a80 #fff,OKST #c9581a #fff,TCU #4a2478 #fff,TTU #1c1c1f #ff6a5e,UCF #1f1d1a #e6c25a,UTAH #a8101c #fff,WVU #0f2c54 #f0b52a`,
   be:`BUT #13294b #fff,CONN #0b1f4a #fff,CREI #0f4c9c #fff,DEP #1a4f9c #fff,GTWN #1a2c50 #c3ccd6,MARQ #0b3560 #ffcc33,PROV #2a2c30 #fff,SJU #a50f2a #fff,HALL #1a4a94 #fff,NOVA #1b3f78 #a9d2f2,XAV #14284f #c3ccd6`};
 const FLAGS=k=>SCHOOLS[k].split(',').map(t=>t.trim().split(' '));
-const BARKEY=new URLSearchParams(location.search).get('bar'),T=THEMES[BARKEY]||THEMES.main,ART=/[?&]art=1/.test(location.search);
 /* wall surfaces: each is drawn in the wall's own pixels, so courses line up around the corner */
 const WALLS={
   log(x,y,z,nx){const a=nx>.5?-y:x,r=Math.floor(z*UZ/8),f=(z*UZ/8)%1;OF=f<.14?-1.8:f<.4?-.45:f>.78?.55:.15;OF+=(hsh(r,Math.floor(a*3))-.5)*.35;if(hsh(r,Math.floor(a*1.3),4)>.93&&f>.35&&f<.65)OF-=.9},
@@ -67,7 +66,7 @@ const PARK={
       part('park cooler');box(6.7,21.4,gz,7.15,21.7,gz+.28,M('#c2402f',(X,Y,Z)=>{if(Z>gz+.21){RM=ramp('#e8ecf0')}}),0);
       part('park bean bag boards');for(const X0 of[10.3])for(const Y0 of[19.6,22.2]){box(X0,Y0,gz,X0+.5,Y0+.9,gz+.12,M('#d8b98a',(X,Y,Z,nx,ny,nz)=>{if(nz>.5){const e=Math.min(X-X0,X0+.5-X,Y-Y0,Y0+.9-Y);if(e<.05)RM=ramp('#23406b');if(Math.hypot(X-X0-.25,Y-Y0-(Y0<21?.22:.68))<.1){RM=ramp('#1b1d25')}}}),0)}}},
   chapel:{ // a creek with a stone bridge, in fall
-    ground(x,y,n){const c=21.4+Math.sin(x*.55)*.75,d=Math.abs(y-c);if(d<.62){RM=ramp('#5f8ea8');OF=n*.4-.2;if(Math.abs(Math.sin(x*2.3+y*4.1))<.1)OF=.8;return 1}if(d<.78){RM=ramp('#7d776c');OF=n*1.4-.6;return 1}if(Math.abs(y-19.2)<.34&&x<11.6||Math.abs(x-3.4)<.34&&y<19.2||Math.abs(x-6.2)<.34&&y>19.2&&y<26){RM=ramp('#a39a8c');OF=n*.7-.5;return 1}const q=hsh(Math.floor(x*9),Math.floor(y*9),7);if(q>.9){RM=ramp(['#c9702c','#b0452a','#d9a03a'][Math.floor(q*90)%3]);OF=n-.2}return 1},
+    ground(x,y,n){const b=Math.max(0,x-7),c=21.4+Math.sin(x*.55)*.75+b*b*.25,d=Math.abs(y-c)/Math.hypot(1,b*.5);if(d<.62){RM=ramp('#5f8ea8');OF=n*.4-.2;if(Math.abs(Math.sin(x*2.3+y*4.1))<.1)OF=.8;return 1}if(d<.78){RM=ramp('#7d776c');OF=n*1.4-.6;return 1}if(Math.abs(y-19.2)<.34&&x<11.6||Math.abs(x-3.4)<.34&&y<19.2||Math.abs(x-6.2)<.34&&y>19.2&&y<26){RM=ramp('#a39a8c');OF=n*.7-.5;return 1}const q=hsh(Math.floor(x*9),Math.floor(y*9),7);if(q>.9){RM=ramp(['#c9702c','#b0452a','#d9a03a'][Math.floor(q*90)%3]);OF=n-.2}return 1},
     quad({gz,tr,tb,bench,bush}){tr(-5.2,-1.2,.8);bush(-5.45,.6,-4.95,1.0);bush(-5.45,1.8,-4.95,3.8);bench(-5.0,7.9,0);tb(-5.0,9.7,1.2);part('sundial');cyl(-4.95,4.1,gz,gz+.4,.13,.1,M('#8f8a84'),0);cyl(-4.95,4.1,gz+.4,gz+.46,.2,.2,M('#a39a8c'),0);box(-4.97,4.0,gz+.46,-4.93,4.2,gz+.58,M('#c79a4b'),0)},
     park({gz,tr,tb,bench,fence}){for(const[a,b]of[[-1.6,2.6],[4.3,9.7]]){part('park stone wall');box(a,17.15,gz,b,17.38,gz+.34,M('#85807a',(X,Y,Z,nx,ny,nz)=>{const r=Math.floor((Z-gz)*9),c=Math.floor(X*3+(r&1)*.5);OF=(hsh(r,c)-.5)*1.4;if(((X*3+(r&1)*.5)%1+1)%1<.12)OF-=.9}),0)}
       tr(-.4,18.6,.9);tb(1.5,18.5,1.2);bench(4.5,18.3,1);bench(7.6,18.3,1);

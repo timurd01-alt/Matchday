@@ -1,4 +1,5 @@
 /* The bar itself: 11 by 9 metres, brick and oak, with the street and campus around it. */
+const BARKEY=new URLSearchParams(location.search).get('bar'),T=THEMES[BARKEY]||THEMES.main,ART=/[?&]art=1/.test(location.search);
 const RX=11,RY=9,WZ=4.12,fl=Math.floor;
 /* The room has no ceiling, so nothing may hang from one. Every piece is noted here as it is drawn,
    and check_floating.py follows each one down to the floor, a table or a wall. */
@@ -34,7 +35,7 @@ function booth(x){ // two benches facing across a table, under the big screen
   SEATS.push({id:'b'+x+'a',x:x+.34,y:1.95,z:.52,a:.0,at:[x+.7,2.65],soft:1},{id:'b'+x+'b',x:x+1.86,y:1.95,z:.52,a:Math.PI,at:[x+1.5,2.65],soft:1},{id:'b'+x+'c',x:x+.34,y:1.2,z:.52,a:0,at:[x+.7,2.65],soft:1},{id:'b'+x+'d',x:x+1.86,y:1.2,z:.52,a:Math.PI,at:[x+1.5,2.65],soft:1})}
 
 /* what grows outside */
-const TREE={
+const TREE={...TREE_MORE,
   pine:gz=>(x,y,k=1)=>{cyl(x,y,gz,gz+.4*k,.08,.07,M('#4b3a35'),0);for(let i=0;i<4;i++)cyl(x,y,gz+(.3+i*.42)*k,gz+(.95+i*.45)*k,(.62-i*.13)*k,.04,M('#2f5145',(X,Y,Z,nx,ny,nz)=>{OF=(hsh(fl(X*18),fl(Y*18),fl(Z*22))-.5)*1.1;if(T.snow&&hsh(fl(X*18),fl(Y*18),i)>.62){RM=ramp(SNOW);OF=-.3}}),0)},
   oak:gz=>(x,y,k=1)=>{cyl(x,y,gz,gz+1.1*k,.11,.07,M('#4b3a2c'),0);for(let i=0;i<11;i++){const a=i*2.4,r=.5*k*(.4+hsh(i,x*7|0)*.7);ball(x+Math.cos(a)*r,y+Math.sin(a)*r,gz+1.2*k+hsh(i,3)*.7*k,.38*k,.38*k,.3*k,M('#3f6b3a',(X,Y,Z)=>{OF=(hsh(fl(X*20),fl(Z*20))-.5)*1.5;if(hsh(fl(X*16),fl(Z*16),9)>.965)RM=ramp('#d98aa8')}))}},
   scrub:gz=>(x,y,k=1)=>{cyl(x,y,gz,gz+.75*k,.07,.05,M('#5a4030'),0);for(let i=0;i<8;i++){const a=i*2.4,r=.4*k*(.5+hsh(i,x*7|0)*.6);ball(x+Math.cos(a)*r,y+Math.sin(a)*r,gz+.8*k+hsh(i,3)*.35*k,.34*k,.34*k,.22*k,M('#7d7a3c',(X,Y,Z)=>{OF=(hsh(fl(X*20),fl(Z*20))-.5)*1.5}))}},
@@ -51,7 +52,7 @@ const STOPS=[[10.6,14,10.82,16.3],[20.7,11.4,20.92,13.7],[13.4,8.6,15.6,8.82],[1
 const LANES=[[15.69,-1.2,15.81,7.9,0],[15.69,19.4,15.81,40,0],[-24,13.79,10.3,13.91,1],[21.2,13.79,40,13.91,1],[-24,-3.66,12,-3.54,1],[19.3,-3.66,40,-3.54,1]];
 const CORNERS=[[18.4,8.8,20.7,11.1],[18.4,16.6,20.7,18.9],[10.8,16.6,13.1,18.9]];
 const PATH=T.path||'#8b8f9b',cap=o=>{if(T.snow){RM=ramp(SNOW);OF=o}};
-function TOWN(x,y,n){const ln=(c,w=.05)=>Math.abs(c)<w;
+function TOWN(x,y,n){if(x<-4.3&&PARK[T.land]?.back?.(x,y,n))return 1;const ln=(c,w=.05)=>Math.abs(c)<w;
   if(inside(x,y,19.3,-1.6,24.7,5.6)){ // a neighborhood court, swept clear of snow
     const u=x-22,v=y-2,e=Math.min(x-19.3,24.7-x,y+1.6,5.6-y);RM=ramp(T.court?T.court[0]:'#6a4a46');OF=n*.5-.4;const hoop=Math.hypot(u,y+.7);if(Math.abs(u)<.95&&y<1){RM=ramp(T.court?T.court[1]:'#3d5a7d');OF=n*.4-.4}
     if(e<.3&&e>.22||ln(Math.abs(u)-.95)&&y<1.05&&e>.3||ln(y-1)&&Math.abs(u)<1||ln(hoop-3.1,.05)&&e>.3||ln(Math.hypot(u,y-1)-.75)&&y>1){RM=ramp(CREAM);OF=-.8}if(e<.22&&n>.18)cap(-.35);return 1}
@@ -139,7 +140,7 @@ function build(){
   box(-.22,-.22,gz,RX,0,WZ,M(BRICK,brickW(1)));box(-.22,0,gz,0,RY,WZ,M(BRICK,brickW(0)));
   part('window');/* window on the back right wall */
   const pane=own('window',(face,a0,a1)=>{box(...(face?[a0-.08,0,1.08,a1+.08,.07,2.78]:[0,a0-.08,1.08,.07,a1+.08,2.78]),M('#3a2216',grain),0);
-    sign(face,a0,1.16,a1,2.7,.09,(p,w,hh)=>{for(let j=0;j<hh;j++)for(let i=0;i<w;i++){let c=j<hh*.52?1:2;const far=T.land==='barn'||T.land==='water'||T.land==='columns'||T.land==='chapel',b=far?hh*(T.land==='water'?.66:.52)-hsh(fl(i/2),face*5+2)*(T.land==='water'?2:6):hsh(fl(i/9),face*5+2)*12+hh*.32;if(j>b&&j<hh*.72)c=3;if(!far&&c===3&&i%5<2&&j%6<3&&hsh(fl(i/5),fl(j/6),3)>.55)c=4;if(j>=hh*.72)c=5;if(hsh(i,j,face)>.985)c=5;if(i%fl(w/3)===0||j===fl(hh*.36))c=6;p[j*w+i]=c}},[null,['#33456b',0,.42],['#4b5b80',0,.45],['#262b40',0,.3],['#ffca72',0,.8],[T.snow?'#9fb0cc':T.ground,0,T.snow?.5:.3],['#3a2216',.2]])});
+    sign(face,a0,1.16,a1,2.7,.09,(p,w,hh)=>{for(let j=0;j<hh;j++)for(let i=0;i<w;i++){let c=j<hh*.52?1:2;const far=T.g===null&&!/^(rowhouse|bridge|mill)$/.test(T.land)||T.land==='barn'||T.land==='water'||T.land==='columns'||T.land==='chapel',b=far?hh*(T.land==='water'?.66:.52)-hsh(fl(i/2),face*5+2)*(T.land==='water'?2:6):hsh(fl(i/9),face*5+2)*12+hh*.32;if(j>b&&j<hh*.72)c=3;if(!far&&c===3&&i%5<2&&j%6<3&&hsh(fl(i/5),fl(j/6),3)>.55)c=4;if(j>=hh*.72)c=5;if(hsh(i,j,face)>.985)c=5;if(i%fl(w/3)===0||j===fl(hh*.36))c=6;p[j*w+i]=c}},[null,['#33456b',0,.42],['#4b5b80',0,.45],['#262b40',0,.3],['#ffca72',0,.8],[T.snow?'#9fb0cc':T.ground,0,T.snow?.5:.3],['#3a2216',.2]])});
   pane(1,.55,2.35);pane(0,7.0,8.6);
   part('big screen');/* the big screen */
   box(3.1,0,1.22,7.9,.1,3.44,M('#17181d'),0);BIG=screen(1,3.2,1.3,7.8,3.36,.115);
