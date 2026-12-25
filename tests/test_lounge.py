@@ -414,11 +414,13 @@ class PageTests(unittest.TestCase):
 
     def test_the_drawn_bar_has_its_pictures_and_keeps_real_seat_names(self):
         block = CLIENT[CLIENT.index("const BAKED={"):CLIENT.index("const ALL=[...SEATS]")]
-        # The Matchday bar and the five power conferences. Each room has its own pictures.
-        bars = dict(re.findall(r"^ '([A-Z0-9 ]+)':\['([\w-]+)'", block, re.M))
-        self.assertEqual(set(bars), {"BIG TEN", "SEC", "ACC", "BIG 12", "BIG EAST"})
+        # The Matchday bar and one for every conference. Each room has its own pictures.
+        bars = dict(re.findall(r"^ '([A-Z0-9 -]+)':\['([\w-]+)'", block, re.M))
+        leagues = CLIENT[CLIENT.index("const LEAGUES={"):CLIENT.index("const LEAGUE_OF=")]
+        self.assertEqual(set(bars), set(re.findall(r"'([A-Z0-9 -]+)':\[(?:'#|null)", leagues)))
+        self.assertEqual(len(bars), 32)
         names = [re.search(r"file:'(\w+)'", block).group(1), *bars.values()]
-        for part in ("quiet", "pre", "live", "half", "close", "final", "near"):
+        for part in ("quiet", "pre", "live", "half", "close", "final", "near", "tile"):
             seen = set()
             for name in names:
                 picture = ROOT / "assets" / "lounge" / f"{name}-{part}.webp"
@@ -426,7 +428,7 @@ class PageTests(unittest.TestCase):
                 seen.add(picture.read_bytes())
             # Drawing two rooms in one run once saved one under the other's name.
             self.assertEqual(len(seen), len(names), part)
-        for hall, schools in (("BIG TEN", 18), ("SEC", 16), ("ACC", 18), ("BIG 12", 16), ("BIG EAST", 11)):
+        for hall, schools in (("BIG TEN", 18), ("SEC", 16), ("ACC", 18), ("BIG 12", 16), ("BIG EAST", 11), ("AMERICAN", 15), ("MAAC", 13), ("SWAC", 12), ("IVY LEAGUE", 8)):
             flags = re.search(rf"^ '{hall}':\[.*\],'([^']+)'\],$", block, re.M).group(1)
             self.assertEqual(len(flags.split(",")), schools, hall)
         for workflow in ("deploy.yml", "publish-snapshot.yml"):
@@ -438,8 +440,11 @@ class PageTests(unittest.TestCase):
         for seat, *_ in rows:
             zone, number = seat.split(":")
             self.assertLess(int(number), room[zone], seat)
-        # Without the pictures the older room is used, never an empty one.
-        self.assertIn("BROKEN.add(room);if(HALL===room)enter(room)", CLIENT)
+        # Owner, 2026-12-24: an old room must never show. A picture that fails is asked
+        # for again, and a hall without its own bar gets the Matchday bar.
+        self.assertNotIn("BROKEN", CLIENT)
+        self.assertIn("const b=BAKED[HALL]||BAKED[''];", CLIENT)
+        self.assertIn("{barPic(n);kick()}},4000)", CLIENT)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is unavailable")
     def test_every_room_is_laid_out_like_a_real_bar(self):

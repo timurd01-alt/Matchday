@@ -2767,8 +2767,9 @@ function drawRooms(){
   const box=$$('roomList'),fans=new Map(),on=new Set(),mine=g_(()=>myProfileId()),home=LEAGUE_OF.get(String(g_(()=>gameConference({name:me.team}))||'').toLowerCase());box.textContent='';
   REGS.forEach(r=>{if(r&&r.pid!==mine&&r.pid!==MYPID)fans.set(r.room||'',(fans.get(r.room||'')||0)+1)});
   (g_(()=>DATA.matches)||[]).forEach(m=>{const L=liveScore(m);if(L&&!L.final){on.add('');sidesOf({home:m.home?.name,away:m.away?.name},m).forEach(k=>on.add(k))}});
+  box.style.setProperty('--across',halls().length%4?5:4); // whole rows: 10 football bars, 32 in basketball
   ['',...roomOrder(halls(),fans,on,home)].forEach(h=>{const b=btn('lgRoom','',()=>{store.set('room',h);show(null);if(h!==HALL)enter(h,true)}),n=fans.get(h)||0,here=h===HALL&&JOINED;
-    const pic=el('img'),f='assets/lounge/'+(BAKED[h]||BAKED['']).file+'-tile.webp';pic.alt='';pic.loading='lazy';pic.src=typeof matchdayAsset==='function'?matchdayAsset(f):f;b.setAttribute('aria-pressed',String(h===HALL));b.append(pic,el('b','',hallName(h)),el('span','',roomNote(here,on.has(h),n)));if(on.has(h)||n)b.classList.add('live');box.append(b)})}
+    const pic=el('img'),f=box.children.length?'assets/lounge/'+(BAKED[h]||BAKED['']).file+'-tile.webp':'assets/welcome/lounge-room.webp';pic.alt='';pic.loading='lazy';pic.src=typeof matchdayAsset==='function'?matchdayAsset(f):f;b.setAttribute('aria-pressed',String(h===HALL));const cap=el('div');cap.append(el('b','',hallName(h)),el('span','',roomNote(here,on.has(h),n)));b.append(pic,cap);if(on.has(h)||n)b.classList.add('live');box.append(b)})}
 let loadedAt=0;
 // Called on a timer, and by paintLiveScores() whenever the live board changes.
 function refreshGame(){const h=hallNow();if(!JOINED&&h!==HALL)return enter(h);const p=pastResults();if(JSON.stringify(p)!==JSON.stringify(PAST)){PAST=p;kick();if(root&&PANE==='past'&&$$('panel').querySelector('.lgPast'))drawSide()}
