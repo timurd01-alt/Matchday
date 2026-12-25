@@ -186,14 +186,59 @@ function homeJumpHTML(){
 }
 function homeJumpHydrate(){if(SPOT_FEED===undefined)return;homeBracketHydrate();homeFanHydrate();homeDebateHydrate()}
 
+/* ---- Your picks (1229K, the owner's pick A): the visitor's own games still to
+   be played, under the big game. Read from the picks this browser keeps, for the
+   sport on screen: a stored pick has no kickoff, so the schedule supplies it.
+   Nobody without an open pick sees the row. */
+function homeOpenPicks(){
+  const picks=btmLoad().picks||{};
+  return (DATA?.matches||[]).filter(m=>['h','a'].includes(picks[m.id]?.pick)&&isCommunityPickOpen(m)).sort((a,b)=>kickMs(a)-kickMs(b));
+}
+function homeMinePick(m){
+  const read=(typeof trdlabReadFor==='function'?trdlabReadFor(m):null)||m.trdlab_pick||{},side=btmLoad().picks[m.id].pick;
+  const full=k=>(read.sides||[]).find(s=>!!s.is_home===(k==='h'))?.selection||(k==='h'?m.home.name:m.away.name);
+  const mine=full(side),other=full(side==='h'?'a':'h');
+  const model=read.pick_name&&homeNum(read.model_pct)!=null?homeSame(read.pick_name,mine)?mine:other:'';
+  return {id:String(m.id),mine,other,when:spotWhen(m.kickoff),model,pct:read.model_pct,agree:model===mine};
+}
+function homeMineCard(p){
+  // Black and near-black schools get a slate, as on the big game's court.
+  const colour=n=>{const c=spotColour({name:n});return whiteTextColour(Math.max(...[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)))<48?'#44505f':c)};
+  const model=p.model?`<span class="hpkModel${p.agree?' agree':''}"><small>Model</small><i>${esc(teamLetters(p.model))}</i><b>${modelPctLabel(p.pct)}</b></span>`:'';
+  return `<button type="button" class="hpkCard" data-pick="${esc(p.id)}" onclick="openMatchModal(this.dataset.pick)" aria-label="${esc(`Your pick: ${homeShort(p.mine)} over ${homeShort(p.other)}, ${p.when}. Open the game`)}"><span class="hpkField" style="--a:${colour(p.mine)};--b:${colour(p.other)}"><span class="hpkMine"><i>${esc(teamLetters(p.mine))}</i><b>${esc(homeShort(p.mine))}</b><em>✓</em></span><span class="hpkThem"><i>${esc(teamLetters(p.other))}</i><b>${esc(homeShort(p.other))}</b></span></span><span class="hpkFoot"><small>${esc(p.when)}</small>${model}</span></button>`;
+}
+function homeMineHTML(){
+  if(SPOT_FEED===undefined)return '';
+  const all=homeOpenPicks(),next=all.slice(0,3);if(!next.length)return '';
+  return `<section class="hpk" aria-labelledby="homeMineTitle"><div class="hpkHead"><h2 id="homeMineTitle">Your picks</h2><button type="button" class="hpkAll" onclick="navGo('community')">${all.length>3?`All ${all.length} picks`:"Pick 'Em"} <span aria-hidden="true">→</span></button></div><div class="hpkGrid${next.length===1?' one':''}" style="--n:${next.length}">${next.map(m=>homeMineCard(homeMinePick(m))).join('')}</div></section>`;
+}
+// After a pick is saved, changed or undone on Home. What the visitor is looking
+// at stays where it is, and a card that only changed keeps its focus.
+function homeMinePaint(){
+  const host=document.querySelector('#view-home');if(VIEW!=='home'||GAME_PICK_SENDING||!host)return;
+  const old=host.querySelector('.hpk'),box=document.createElement('div');box.innerHTML=homeMineHTML();
+  const now=box.firstElementChild,ids=s=>s?[...s.querySelectorAll('.hpkCard')].map(c=>c.dataset.pick).join():'';
+  if(!old&&!now||old&&now&&old.outerHTML===now.outerHTML)return;
+  if(old&&now&&ids(old)===ids(now)){
+    old.querySelector('.hpkAll').innerHTML=now.querySelector('.hpkAll').innerHTML;
+    const fresh=[...now.querySelectorAll('.hpkCard')];
+    old.querySelectorAll('.hpkCard').forEach((c,i)=>{c.innerHTML=fresh[i].innerHTML;c.setAttribute('aria-label',fresh[i].getAttribute('aria-label'))});
+    return;
+  }
+  const seen=[...host.children].find(e=>e!==old&&!e.classList.contains('srOnly')&&e.getBoundingClientRect().bottom>80);
+  const draw=()=>{if(old&&now)old.replaceWith(now);else if(old)old.remove();else host.querySelector('.jp')?.before(now)};
+  if(seen)homeHoldPlace(()=>seen,draw);else draw();
+}
+
 /* ---- Pick this week's games: the same pick as Pick 'Em and the game window.
    The feed ranks the games; a game that has started, or that this browser cannot
-   match to the schedule, makes way for the next one. */
+   match to the schedule, makes way for the next one. So does one already
+   picked, the next time Home is drawn: it is in Your picks by then. */
 function homePickGames(){
-  const sport=homeSport(),f=SPOT_FEED;if(!f)return [];
+  const sport=homeSport(),f=SPOT_FEED,picks=btmLoad().picks||{};if(!f)return [];
   const big=spotlightSlides(f).map(s=>s.game).filter(Boolean),same=(a,b)=>a.kickoff===b.kickoff&&a.home.short===b.home.short;
   return (f.featured||[]).filter(g=>g.sport===sport&&!big.some(b=>same(b,g)))
-    .map(g=>({g,m:spotMatch(spotGameKey(g))})).filter(x=>x.m&&isCommunityPickOpen(x.m)).slice(0,3);
+    .map(g=>({g,m:spotMatch(spotGameKey(g))})).filter(x=>x.m&&isCommunityPickOpen(x.m)&&!picks[x.m.id]).slice(0,3);
 }
 function homePickButtons(m){
   const id=String(m.id),pick=(btmLoad().picks||{})[id]?.pick,busy=GAME_PICK_SENDING===id?' disabled':'';
@@ -207,6 +252,7 @@ function homePickCount(){
   box.textContent=`${cards.filter(c=>picks[c.dataset.game]).length} of ${cards.length} picked`;
 }
 function homePickPaint(id){
+  homeMinePaint();
   const box=[...document.querySelectorAll('#view-home .homePickBtns')].find(x=>x.dataset.game===String(id)),m=gamePickMatch(id);if(!box||!m)return;
   const side=box.contains(document.activeElement)?document.activeElement.dataset.side:'';
   box.innerHTML=homePickButtons(m);homePickCount();

@@ -5680,6 +5680,46 @@ nav.srOnly:focus-within a{color:var(--text)}
 .jtForm{height:21px;display:flex;align-items:center;gap:5px}
 .jtForm i{width:12px;height:12px;border-radius:50%;border:1.5px solid #5b6b80}
 .jtForm .w{border-color:var(--win);background:var(--win)}.jtForm .l{border-color:var(--loss);background:var(--loss)}
+/* Your picks (1229K): the picked team fills the tile, the other side fades out. */
+.hpk{position:relative;margin:-34px 0 36px}
+.hpk+.jp{margin-top:0}
+.hpkHead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}
+.hpkHead h2{margin:0;font:var(--fw-heavy) var(--fs-5xl)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:#fff}
+.hpkAll{min-height:44px;padding:0;border:0;background:none;color:var(--signal);font:var(--fw-bold) var(--fs-md)/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.hpkAll:hover{color:#fff}
+.hpkGrid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px}
+.hpkCard{position:relative;display:grid;min-width:0;padding:0;overflow:hidden;border:1px solid #263244;border-radius:14px;background:#0c1118;color:#fff;text-align:left;cursor:pointer;touch-action:manipulation}
+.hpkCard:hover{border-color:#4a5a70}
+.hpkCard:focus-visible,.hpkAll:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.hpkField{display:flex;align-items:center;justify-content:space-between;gap:12px;height:128px;padding:0 18px;background:linear-gradient(90deg,color-mix(in srgb,var(--a) 88%,#10161f),color-mix(in srgb,var(--a) 70%,#0c1118) 45%,#0c1118 74%,color-mix(in srgb,var(--b) 40%,#0c1118))}
+.hpkField i,.hpkModel i{font:var(--fw-heavy) 60px/.95 var(--display);font-style:normal}
+.hpkField b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--fw-bold) var(--fs-lg)/1.35 var(--sans)}
+.hpkMine{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:start;gap:4px 14px;min-width:0}
+.hpkMine b{grid-column:1/-1;grid-row:2}
+.hpkMine em{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:var(--signal);color:#0b0f06;font:var(--fw-bold) 15px/1 var(--sans);font-style:normal}
+.hpkThem{display:grid;grid-template-columns:minmax(0,auto);min-width:0;gap:4px;justify-items:end;text-align:right;color:#aeb9c6}
+.hpkThem i{font-size:38px}.hpkThem b{font-weight:var(--fw-medium)}
+.hpkFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;border-top:1px solid #222c3a}
+.hpkFoot small{font:var(--fw-semibold) var(--fs-md)/1.2 var(--mono);color:#b3bfcc}
+.hpkModel{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.hpkModel i{font-size:20px;line-height:1}
+.hpkModel b{font:var(--fw-bold) var(--fs-xl)/1 var(--mono);color:#c3ccd7}
+.hpkModel.agree b{color:var(--win)}
+@media(min-width:1001px){
+  .hpkGrid.one .hpkField{height:136px;padding:0 26px;background:linear-gradient(90deg,color-mix(in srgb,var(--a) 88%,#10161f),#0c1118 42%,#0c1118 62%,color-mix(in srgb,var(--b) 48%,#0c1118))}
+  .hpkGrid.one .hpkField i{font-size:72px}.hpkGrid.one .hpkField b{font-size:var(--fs-2xl)}
+  .hpkGrid.one .hpkFoot{position:absolute;inset:0;flex-direction:column;justify-content:center;gap:12px;padding:0;border:0;pointer-events:none}
+  .hpkGrid.one .hpkFoot>small{font:var(--fw-heavy) 40px/1 var(--display);color:#fff}
+  .hpkGrid.one .hpkModel i{font-size:24px}.hpkGrid.one .hpkModel b{font-size:var(--fs-2xl)}
+}
+@media(min-width:1001px) and (max-width:1149px){.hpkGrid:not(.one) .hpkFoot small{font-size:var(--fs-xs);white-space:nowrap}}
+@media(max-width:1000px){
+  .hpkGrid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .hpkField{height:62px;padding:0 14px}.hpkField i{font-size:40px}.hpkThem i{font-size:30px}.hpkThem b{display:none}
+  .hpkMine{display:flex;gap:10px}.hpkMine em{width:22px;height:22px;font-size:13px}
+  .hpkFoot{padding:9px 14px}
+}
+@media(max-width:700px){.hpk{margin:14px 0 30px}.hpkHead h2{font-size:var(--fs-4xl)}}
 /* Pick this week's games */
 #view-home .spotCard{cursor:default}
 .spotCardOpen{display:grid;width:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer}

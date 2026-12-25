@@ -1490,7 +1490,7 @@ function renderHome(){
   // app-home.js loads last and draws Home again if the data beat it here.
   const front=typeof homeJumpHTML==='function';
   host.innerHTML=spotlightHTML()
-    +(front?homeJumpHTML()+homePicksHTML():'')
+    +(front?homeMineHTML()+homeJumpHTML()+homePicksHTML():'')
     +homeWeekHTML()
     +homeLatestReactionHTML()
     +gamesSummaryHTML(active,{spotlight:true});

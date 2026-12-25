@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1229K",
+  "tag": "Home",
+  "title": "Your picks are on Home",
+  "items": [
+   "Pick a game and it shows on Home, right under the big game: your team, who it plays, when it starts and the model's pick. Tap it to open the game.",
+   "The next three show, with a link to the rest in Pick 'Em. With no open picks, Home looks the way it did.",
+   "Games you have already picked leave \"Pick this week's games\", so new ones take their place."
+  ]
+ },
+ {
   "date": "Build 1229J",
   "tag": "Teams",
   "title": "Follow a team from its own page",

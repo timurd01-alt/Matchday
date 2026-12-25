@@ -42,6 +42,22 @@ class HomePageTests(unittest.TestCase):
         views = (ROOT / "app-2-views.js").read_text(encoding="utf-8")
         self.assertIn("function paintGamePick(id){\n  homePickPaint(id);", views)
 
+    def test_your_picks_cost_nothing_and_hide_when_empty(self):
+        # The visitor's open picks under the big game (owner's pick A, 2026-12-24).
+        row = self.home[self.home.index("function homeOpenPicks("):self.home.index("/* ---- Pick this week's games:")]
+        for call in ("fetch(", "lbPost(", "lockGlobalPick(", "submitPick(", "btmSave("):
+            self.assertNotIn(call, row)
+        self.assertIn("isCommunityPickOpen(m)", row)
+        self.assertIn("if(!next.length)return '';", row)
+        self.assertIn('onclick="openMatchModal(this.dataset.pick)"', row)
+        self.assertIn("homeMineHTML()+homeJumpHTML()+homePicksHTML()", self.core)
+
+    def test_a_saved_pick_moves_to_your_picks(self):
+        # Never while it is still being sent, and never shown twice on a fresh Home.
+        self.assertIn("VIEW!=='home'||GAME_PICK_SENDING", self.home)
+        self.assertIn("function homePickPaint(id){\n  homeMinePaint();", self.home)
+        self.assertIn("isCommunityPickOpen(x.m)&&!picks[x.m.id]", self.home)
+
     def test_the_sport_on_screen_leads_and_the_slides_can_be_stopped(self):
         self.assertIn("...out.filter(x=>x.sport===here),...out.filter(x=>x.sport!==here)", self.core)
         self.assertIn("if(byHand)SPOT_HELD=1;", self.core)
