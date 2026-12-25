@@ -716,7 +716,7 @@ class SpotPhotoTests(unittest.TestCase):
         for rule in ("profile.picture_blocked", "checkCaption(", "cleanPhoto(", "photo-ip:", '=== "founder" ? "approved" : "pending"'):
             self.assertIn(rule, upload)
         # Build 1230A: stored as waiting first, so a check that dies leaves it waiting.
-        self.assertLess(upload.index("INSERT INTO profile_photos"), upload.index("await photoLooksClean(jpeg)"))
+        self.assertLess(upload.index("INSERT INTO profile_photos"), upload.index("photoLooksClean(jpeg)"))
         self.assertIn("AND version=$2 AND status='pending' AND reported_at IS NULL", upload)
 
     def test_a_report_hides_a_photo_nobody_has_looked_at(self):

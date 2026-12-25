@@ -32,7 +32,6 @@ import {
   conferenceMap, fanbasesFor, gameTopicId, gameTopicFor, saveGameTopic,
 } from "./_debates.js";
 import { checkText, checkCaption, maskSwears } from "./_names.js";
-import { photoLooksClean } from "./_review.js";
 import { alertsFor } from "./_alerts.js";
 import { SAY_A_DAY, readRoom, sayIn, reportMessage, chatQueue, judgeMessage } from "./_lounge_chat.js";
 import { PLAY_A_DAY, playIn, readPlay } from "./_lounge_play.js";
@@ -1240,7 +1239,8 @@ async function uploadPhoto(db, body, req) {
       [profile.public_id, jpeg, words.caption, status, now]
     );
     // A photo put in place of a reported one is for the founder, not the check.
-    if (status === "pending" && await photoLooksClean(jpeg)) {
+    // Loaded only here: the filter is 5 MB that no other request needs.
+    if (status === "pending" && await (await import("./_review.js")).photoLooksClean(jpeg)) {
       await db.query(
         `UPDATE profile_photos SET status='approved', auto_ok=true, reviewed_at=$3
          WHERE public_id=$1 AND version=$2 AND status='pending' AND reported_at IS NULL`, [profile.public_id, now, Date.now()]);
