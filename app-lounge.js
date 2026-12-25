@@ -1777,8 +1777,8 @@ function sprite(p,back,flip,sit,step,e,blink,old){
  // Half the width of a tank top: straps near the shoulder, cut in for the arm, full by the ribs.
  const tankW=j=>kit==="basketball"?chest*Math.min(.98,.84+Math.max(0,j-5)*.05):j<6?chest*(.74-j*.012):chest*(.68+(j-5)*.085);
  // An arm hanging down; w swings it forward and back.
- const down=(s,w,ink)=>{for(let j=0;j<AL;j++){const q=j/AL,h=AW/2*(j<1?.4:j<2?.66:j<3?.84:q<.36?1+Math.max(0,M)*.035:q<.82?1.2-q*.58:.8),c=armX(s,j)+s*Math.sin(Math.min(1,q*1.25)*Math.PI/2)*1.1+w*Math.pow(q,1.2)*6.4,y=SY+2+j;limb(y,c,h,q,q>.82);
-   if(ink&&j>(bare?5:7))P(s<0?r(c+h):r(c-h)-1,y,INK)}held(armX(s,AL)+s*1.1+w*6,SY+AL,s)};
+ const down=(s,w,ink)=>{const HX=armX(s,AL)+s*1.1+w*6,HY=SY+AL;held(HX,HY,s,"under");for(let j=0;j<AL;j++){const q=j/AL,h=AW/2*(j<1?.4:j<2?.66:j<3?.84:q<.36?1+Math.max(0,M)*.035:q<.82?1.2-q*.58:.8),c=armX(s,j)+s*Math.sin(Math.min(1,q*1.25)*Math.PI/2)*1.1+w*Math.pow(q,1.2)*6.4,y=SY+2+j;limb(y,c,h,q,q>.82);
+   if(ink&&j>(bare?5:7))P(s<0?r(c+h):r(c-h)-1,y,INK)}held(HX,HY,s)};
  // An arm in the air: out from the shoulder to the elbow, then up to the hand.
  const up=(s,to,x)=>{const X=C+s*x,x0=armX(s,4),y0=SY+3+AW/2,ex=x0+s*AL*.24,ey=y0-AL*.12;tube([[x0,y0],[ex,ey],[X,to]],q=>AW/2*(q>.88?.94:1.04-.3*q),q=>q<SLV?cuff(q,r(y0+q*AL),r(x0)):q>.86?sh(sk,.06):sk,0,true);return[r(X),r(to)]};
  /* legs and shoes */
@@ -1842,8 +1842,8 @@ function sprite(p,back,flip,sit,step,e,blink,old){
  const lap=()=>{const far=back?-1:1;satLeg(far,true);if(L.legs==="skirt"){const[ax,ay]=knee(-1),[bx,by1]=knee(1);tube([[C,HIP-1],[(ax+bx)/2-1,(ay+by1)/2]],()=>lapO+LW/2-.5,(q)=>q>.93?G2:(r(q*14)%4)===0?sh(G1,-.2):G1)}satLeg(-far,false);
   if(back)for(let j=0;j<5;j++)span(HIP-1+j,hips+1.4-j*j*.12,G1)};
  // Shoulder, elbow, then the hand on the thigh.
- const satArm=(s,part)=>{const x0=armX(s,5),y0=SY+3+AW/2,n=AL*.5,ex=x0+s*(back?.4:1.2),ey=y0+n-AW/2,[kx,ky]=knee(s),hx=back?ex+AL*.34:mixn(C+s*lapO,kx,.62),hy=back?ey-AL*.12:mixn(HIP,ky,.62)-LW/2-.5;
-  tube(part?[[x0,y0],[ex,ey]]:[[x0,y0],[ex,ey],[hx,hy]],q=>AW/2*(q>.86&&!part?.94:1.04-.3*q),(q)=>{const v=part?q*.5:q;return v<SLV?cuff(v,r(y0+v*AL),r(x0)):v>.84?sh(sk,.06):sk},0,true);if(!part&&!back)held(hx,hy,s)};
+ const satArm=(s,part)=>{const x0=armX(s,5),y0=SY+3+AW/2,n=AL*.5,ex=x0+s*(back?.4:1.2),ey=y0+n-AW/2,[kx,ky]=knee(s),hx=back?ex+AL*.34:mixn(C+s*lapO,kx,.62),hy=back?ey-AL*.12:mixn(HIP,ky,.62)-LW/2-.5-(HAS&&s===iH?{football:6,basketball:9,helmet:8,megaphone:8,cowbell:7}[L.hold]||0:0);
+  tube(part?[[x0,y0],[ex,ey]]:[[x0,y0],[ex,ey],[hx,hy]],q=>AW/2*(q>.86&&!part?.94:1.04-.3*q),(q)=>{const v=part?q*.5:q;return v<SLV?cuff(v,r(y0+v*AL),r(x0)):v>.84?sh(sk,.06):sk},0,true);if(!part&&!back)held(hx,hy,s,"sit",[.9,.55])};
  /* the top */
  const HOOD=kit==="hoodie"||kit==="college",OPEN=["overshirt","denim"].includes(kit),TEE="#dcd6c8";
  const torso=()=>{
@@ -1898,7 +1898,7 @@ function sprite(p,back,flip,sit,step,e,blink,old){
  // A jacket or a college hoodie carries the team's short name, a varsity jacket its first letter.
  const word=abbrOf(p),says=!word?"":!back?({college:word,varsity:word[0],crew:word,ringer:word,hockey:word[0],warmup:word[0]})[kit]||"":["satin","varsity"].includes(kit)?word:"";
  const clear=(q,on)=>readsOn(q,on)>=3.2?q:readsOn(CREAM,on)>readsOn("#1d1b20",on)?"#f1ece0":"#1d1b20";
- const digits=()=>{if(!back&&(["medal","lanyard","bigchain"].includes(L.neck)&&says||sit&&["sign","pennant"].includes(L.hold)))return;const numbered=["number","gold","tank","football","basketball",...(back?["plain","stripe","hoops","sash","baseball","hockey"]:["hockey","shooting"])].includes(kit);if(p.staff||back&&["pack","batbag","ballbag","flag"].includes(L.back)||!says&&!numbered)return;const s=says&&says.length>1&&[...says].reduce((n,q)=>n+(LET[q]||LET.X).length/5+1,-1)>chest*2-2.5?says[0]:says||String(L.num),one=says&&(kit==="varsity"||kit==="warmup")&&!back,z=says?s.length===1&&!one?2:1:TL>=18&&half(.5)*2>=(s.length>1?14:8)?2:1,wide=q=>says?(LET[q]||LET.X).length/5:3,w=([...s].reduce((n,q)=>n+wide(q)+1,-1))*z,at0=one?C-chest*.52:C,y=SY+r(TL*(says?(one?.26:back?.42:.36):back?.28:.34)),k=kit==="gold"?"#7a5200":clear(B2,kit==="baseball"?CREAM:B1),cells=[];let px=0;[...s].forEach(ch=>{const b=says?LET[ch]||LET.X:DIG[+ch],n=wide(ch);[...b].forEach((q,i)=>{if(q==="1")for(let j=0;j<z*z;j++)cells.push([r(at0-w/2)+(px+i%n)*z+j%z,y+(i/n|0)*z+(j/z|0)])});px+=n+1});
+ const digits=()=>{if(!back&&(["medal","lanyard","bigchain"].includes(L.neck)&&says||sit&&["sign","pennant","basketball","trophy","helmet","megaphone"].includes(L.hold)))return;const numbered=["number","gold","tank","football","basketball",...(back?["plain","stripe","hoops","sash","baseball","hockey"]:["hockey","shooting"])].includes(kit);if(p.staff||back&&["pack","batbag","ballbag","flag"].includes(L.back)||!says&&!numbered)return;const s=says&&says.length>1&&[...says].reduce((n,q)=>n+(LET[q]||LET.X).length/5+1,-1)>chest*2-2.5?says[0]:says||String(L.num),one=says&&(kit==="varsity"||kit==="warmup")&&!back,z=says?s.length===1&&!one?2:1:TL>=18&&half(.5)*2>=(s.length>1?14:8)?2:1,wide=q=>says?(LET[q]||LET.X).length/5:3,w=([...s].reduce((n,q)=>n+wide(q)+1,-1))*z,at0=one?C-chest*.52:C,y=SY+r(TL*(says?(one?.26:back?.42:.36):back?.28:.34)),k=kit==="gold"?"#7a5200":clear(B2,kit==="baseball"?CREAM:B1),cells=[];let px=0;[...s].forEach(ch=>{const b=says?LET[ch]||LET.X:DIG[+ch],n=wide(ch);[...b].forEach((q,i)=>{if(q==="1")for(let j=0;j<z*z;j++)cells.push([r(at0-w/2)+(px+i%n)*z+j%z,y+(i/n|0)*z+(j/z|0)])});px+=n+1});
   const mir=x=>flip?FW-1-x:x;if(z>1)cells.forEach(([x,yy])=>P(mir(x+1),yy+1,sh(B1,-.45)));cells.forEach(([x,yy])=>P(mir(x),yy,k))};
  /* what goes on the back */
  const cape=()=>{const n=FY-SY-(sit?18:9),w=chest+AW*.75;for(let j=0;j<n;j++){const t=j/n;span(SY+1+j,back?mixn(chest*.8,w+3,t*2.4):w+1+t*4,(dx)=>{const f=((r(dx+t*3)%7)+7)%7;return j>n-3?K2:f===0?sh(K1,-.28):f===1?sh(K1,-.14):K1},C,back?0:-.4)}if(back)box(C-5,SY,10,2,K2)};
@@ -2114,39 +2114,62 @@ function sprite(p,back,flip,sit,step,e,blink,old){
   if(t==="tags"){if(!back){for(let j=0;j<4;j++)[-1,1].forEach(s=>P(C+s*R*.62*(1-j/4),SY+j,"#aab2be"));box(C-1,SY+4,3,3,(i,j)=>j===0&&i===0?null:i===2?"#8f98a8":"#d4dae2")}}
   if(t==="bandana"){const q=N1===B1?N2:N1,z=q===N1?N2:N1;for(let j=0;j<3;j++)span(SY-1+j,NW+1.8,q);if(!back)for(let j=0;j<6;j++)span(SY+2+j,(6-j)*.95,dx=>j===2&&Math.abs(Math.abs(dx)-1.5)<.6||j===4&&Math.abs(dx)<.6?z:q)}
   if(t==="scarf"){const h=5,y0=Math.min(SY-2,chin-1),w=Math.min(chest+1,Math.max(NW+4.5,8)),st=(x,y)=>(((r(x+y*.6)%8)+8)%8)<4?N1:N2;for(let j=0;j<h;j++)span(y0+j,w-(j===0||j===h-1?1.4:0),dx=>j===4&&dx<w*.4?sh(st(dx,j),-.3):st(dx,j),C,j<2?.25:j>4?-.25:0);if(!back){const n=5;for(let j=0;j<n;j++)for(let i=0;i<5;i++){const q=(j>>2)%2?N1:N2;if(j>n-2){if(i%2===0)P(C-w*.72+i,y0+h-1+j,N2);continue}P(C-w*.72+i,y0+h-1+j,i===4?sh(q,-.3):i===0?sh(q,.14):q)}}}};
- /* what a hand that is free carries: s is which hand, (x, y) where it is */
- const held=(x,y,s)=>{if(L.hold==="none"||p.staff||p.band||p.load||s>0&&L.hold!=="poms")return;const was=a.slice();heldIn(x,y,s);const X=r(x),Y=r(y),new_=(i,j)=>a[j*FW+i]!==was[j*FW+i],rim_=[];
-  for(let j=Math.max(1,Y-22);j<Math.min(FH-1,Y+18);j++)for(let i=Math.max(1,X-24);i<Math.min(FW-1,X+16);i++)if(!new_(i,j)&&was[j*FW+i]&&(new_(i-1,j)||new_(i+1,j)||new_(i,j-1)||new_(i,j+1)))rim_.push([i,j]);
+ /* What a free hand carries, held the way a person holds it. (x, y) is the hand,
+    d the way the forearm points and how the arm is: "hang" by the side, "sit" on
+    the thigh, "up" in the air, "bent" at the waist. "under" is drawn before the arm. */
+ const HAS=L.hold!=="none"&&!p.staff&&!p.band&&!p.load,BENT=HAS&&["football","basketball","cup","popcorn","trophy"].includes(L.hold);
+ const held=(x,y,s,how="hang",d=[s*.06,1])=>{if(!HAS||s!==iH&&L.hold!=="poms")return;const n=Math.hypot(d[0],d[1])||1,was=a.slice();heldIn(r(x),r(y),s,how,[d[0]/n,d[1]/n]);const X=r(x),Y=r(y),new_=(i,j)=>a[j*FW+i]!==was[j*FW+i],rim_=[];
+  for(let j=Math.max(1,Y-30);j<Math.min(FH-1,Y+26);j++)for(let i=Math.max(1,X-32);i<Math.min(FW-1,X+32);i++)if(!new_(i,j)&&was[j*FW+i]&&(new_(i-1,j)||new_(i+1,j)||new_(i,j-1)||new_(i,j+1)))rim_.push([i,j]);
   rim_.forEach(([i,j])=>P(i,j,sh(at(i,j),-.45)))};
- const heldIn=(x,y,s)=>{const t=L.hold;x=r(x);y=r(y);const Q=(a1,b1,w,h,q)=>box(x+a1,y+b1,w,h,q);
-  if(t==="football"){for(let j=-3;j<=3;j++)span(y-1+j,5.6*Math.sqrt(1-j*j/12),(dx)=>Math.abs(Math.abs(dx)-3.4)<.6?"#eee9dc":j===-1&&Math.abs(dx)<2?"#eee9dc":"#8a4a26",x)}
-  if(t==="basketball"){for(let j=-5;j<=5;j++)span(y-1+j,5.4*Math.sqrt(Math.max(0,1-j*j/28)),(dx)=>Math.abs(dx-.5)<.6||j===0||Math.abs(Math.abs(dx)-4.4+Math.abs(j)*.5)<.4&&j%2?"#6b3010":"#d9762c",x)}
-  if(t==="finger"){Q(-5,-6,7,8,(i,j)=>(i===0||i===6)&&j===7?null:tone4(c2,(3-i)/5));Q(-4,-14,3,8,(i,j)=>j===0&&i!==1?null:tone4(c2,(1-i)/3));Q(2,-5,2,3,sh(c2,-.12));Q(-5,-1,7,2,c1)}
-  if(t==="poms")for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++)if(i*i+j*j<25-((i*7+j*5)&3)*3)P(x+i,y+1+j,tone4(((i*7+j*11+(i*j&3)*5+400)%5)<2?c2:c1,-(i+j)/9));
-  if(t==="towel")for(let j=0;j<13;j++)if(j<11)Q(-2+r(Math.sin(j*.5)),j,4,1,i=>j===2||j===8?c2:i===3?sh(c1,-.25):c1);
-  if(t==="pennant"){x-=2;Q(0,-16,1,20,"#b98a52");for(let j=0;j<9;j++)Q(-13+Math.abs(j-4)*2.6,-16+j,13-Math.abs(j-4)*2.6,1,i=>i>9-Math.abs(j-4)*2.6?c2:c1)}
-  if(t==="cup"){Q(-3,-6,6,9,(i,j)=>j===0?"#f4f1e6":(i===0||i===5)&&j>6?null:j>2&&j<5?c2:tone4(c1,(3-i)/4))}
-  if(t==="helmet"){for(let j=-6;j<=4;j++)span(y+4+j,6.4*Math.sqrt(Math.max(0,1-(j-0)*(j-0)/48)),(dx)=>Math.abs(dx)<1?c2:j>0&&dx<-2?"#23202a":c1,x);Q(-8,6,5,1,"#dfe3ea");Q(-8,8,5,1,"#aab2be");Q(-8,6,1,3,"#dfe3ea")}
-  if(t==="glove"){for(let j=-4;j<=5;j++)span(y+1+j,4.8*Math.sqrt(1-j*j/34),(dx)=>j<-1&&((r(dx)%3)+3)%3===0?"#4a2814":j>0&&Math.abs(dx)<2&&j<4?"#6b3a1e":"#a0622e",x);Q(-1,-1,3,3,(i,j)=>i===1&&j===1?"#c8322f":"#f4f1e6")}
-  if(t==="megaphone")for(let i=0;i<11;i++){const h=1.4+i*.42;Q(-i+2,1-h,1,h*2,i>8?c2:i===4?c2:tone4(c1,.4-i*.03))}
-  if(t==="clipboard"){Q(-5,-5,8,11,(i,j)=>i===0||i===7||j===0||j===10?"#7a5232":j%3===0&&i>1&&i<6?"#8a919e":"#f4f1e6");Q(-2,-6,3,2,"#aab2be")}
-  if(t==="trophy"){Q(-3,-10,7,6,(i,j)=>j>3&&(i===0||i===6)||j>4&&(i===1||i===5)?null:tone4("#e6b030",(3-i)/4,1.4));P(x-4,y-8,"#e6b030");P(x-4,y-7,"#e6b030");P(x+4,y-8,"#b98618");P(x+4,y-7,"#b98618");Q(0,-4,1,4,"#c9962a");Q(-2,0,5,3,"#4a2e1c")}
-  if(t==="popcorn"){Q(-3,-4,7,8,(i,j)=>i%2?"#f4f1e6":c1);[[-3,-6],[-1,-7],[1,-6],[3,-7],[-2,-5],[0,-5],[2,-5]].forEach(([i,j])=>{P(x+i,y+j,"#fff3cf");P(x+i,y+j+1,"#e8cf8a")})}
-  if(t==="sign"){Q(0,-6,1,14,"#b98a52");const w=abbrOf(p),g_=w?[...w].map(q=>LET[q]):[],n=g_.reduce((a1,b1)=>a1+b1.length/5+1,1),W_=Math.max(11,n+2);Q(4-W_,-17,W_,11,(i,j)=>i===0||j===0||i===W_-1||j===10?c1:"#f4f1e6");let q0=0;const cells=[];g_.forEach(b=>{const m=b.length/5;[...b].forEach((v,i)=>{if(v==="1")cells.push([q0+i%m,i/m|0])});q0+=m+1});cells.forEach(([i,j])=>{const X=x+6-W_+(flip?n-2-i-1:i);P(X,y-14+j,sh(c1,-.2))})}
-  if(t==="cowbell"){Q(-1,-2,3,2,"#3a3f4c");for(let j=0;j<7;j++)span(y+j,2+j*.38,j===6?sh("#c9962a",-.4):"#d9a834",x)}
-  // The fingers go round it.
-  if(!["poms","finger","glove","basketball"].includes(t))for(let j=0;j<2;j++)span(y+j,2,sh(sk,.06),x+(back?-.5:.5))};
+ // Paint a shape that turns with the arm: u runs along d, v along w.
+ const turn=(x,y,d,w,R,f)=>{const k=d[0]*w[1]-d[1]*w[0];for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const q=f((i*w[1]-j*w[0])/k,(d[0]*j-d[1]*i)/k);if(q)P(x+i,y+j,q)}};
+ const foam=(x,y,d,s)=>turn(x,y,d,[-d[1]*s,d[0]*s],20,(u,v)=>{const w=Math.abs(v);if(u<-2||u>17)return null;if(u<.5)return w<3?c1:null;if(u<8.5)return w<3.9-(u>7.5?.8:0)?(w<.6&&u>2&&u<7?sh(c1,-.1):tone4(c2,-v/6)):v<0&&v>-6&&u>2&&u<5.5?sh(c2,-.12):null;return w<1.9-(u>16?.8:0)?tone4(c2,-v/4):null});
+ const heldIn=(x,y,s,how,d)=>{const t=L.hold,UP=how==="up",SIT=how==="sit",Q=(a1,b1,w,h,q)=>box(x+a1,y+b1,w,h,q),w=[-d[1]*s,d[0]*s],grips=()=>{for(let j=0;j<2;j++)span(y+j,2,sh(sk,.06),x+.5)};
+  if(how==="under"){if(t!=="clipboard")return;
+   // Tucked on its side against the hip, the fingers under its long edge.
+   turn(x,y,d,w,15,(u,v)=>{if(u>1||u<-9||v<-6.5||v>7.5)return null;if(v>5.5&&u<-2&&u>-6)return"#aab2be";return u>0||u<-8||v<-5.5||v>6.5?"#7a5232":v<4&&v>-4&&((r(v)%3)+3)%3===0&&u<-1.5&&u>-7?"#8a919e":"#f4f1e6"});return}
+  if(t==="clipboard"){if(SIT){for(let j=0;j<7;j++)span(y-3+j,6.5,dx=>{const e=j===0||j===6||Math.abs(dx)>5.4;return e?"#7a5232":j%2===0&&Math.abs(dx)<4?"#8a919e":"#f4f1e6"},x+3+j*.4);Q(-4,-1,2,3,"#aab2be")}grips();return}
+  if(t==="finger")return foam(x,y,d,s);
+  if(t==="football"){const q=UP?[1,-.25]:SIT?[1,.15]:[1,-s*.3],cy=UP?y-4:SIT?y+3:y,cx=x;return turn(cx,cy,q,[-q[1],q[0]],9,(u,v)=>{const h=3.9*(1-(u*u)/50);return Math.abs(u)>6.8||Math.abs(v)>h?null:Math.abs(Math.abs(u)-4.3)<.6||Math.abs(v+1)<.6&&Math.abs(u)<2.4?"#eee9dc":tone4("#8a4a26",-v/5)})}
+  if(t==="basketball"){const cy=UP?y-6:SIT?y+5:y;for(let j=-5;j<=5;j++)span(cy+j,5.4*Math.sqrt(Math.max(0,1-j*j/28)),(dx)=>Math.abs(dx-.5)<.6||j===0||Math.abs(Math.abs(dx)-4.4+Math.abs(j)*.5)<.4&&j%2?"#6b3010":"#d9762c",x);if(SIT)grips();return}
+  if(t==="poms"){const cx=r(x+d[0]*3),cy=r(y+d[1]*3);for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++)if(i*i+j*j<25-((i*7+j*5)&3)*3)P(cx+i,cy+j,tone4(((i*7+j*11+(i*j&3)*5+400)%5)<2?c2:c1,-(i+j)/9));return}
+  // A towel hangs from the fist, lies over the knee, or whirls overhead.
+  if(t==="towel"){if(UP)turn(x,y,[s,[-.45,-.1,.2,-.1][fr]],[0,1],16,(u,v)=>{const m=v+2+Math.sin(u*.6+fr*1.6)*1.2;return u<-1||u>14||Math.abs(m)>2.4?null:u>2&&u<3.2||u>10.5&&u<12?c2:m>1.4?sh(c1,-.25):c1});
+   else for(let j=0;j<(SIT?8:13);j++)Q(-2+r(Math.sin(j*.5)+d[0]*j*.7),j,4,1,i=>j===2||j===(SIT?6:10)?c2:i===3?sh(c1,-.25):c1);return grips()}
+  // A pennant dips with the arm, its cloth falling toward the floor.
+  if(t==="pennant"){const e=UP||SIT?[s*(UP?.12:-.3),-1]:[d[0]+s*.28,d[1]],n=Math.hypot(e[0],e[1]),D=[e[0]/n,e[1]/n],W=UP?[s,[.1,-.12,-.2,-.05][fr]]:SIT?[-s,.15]:[s*.95,.3];turn(x,y,D,W,24,(u,v)=>{if(u<-3||u>17)return null;if(Math.abs(v)<.7)return"#b98a52";const q=4.6*(1-v/14);return v>0&&v<14&&Math.abs(u-12)<q?v<3?c2:c1:null});return grips()}
+  if(t==="cup"){Q(-3,-7,6,10,(i,j)=>j===0?"#f4f1e6":(i===0||i===5)&&j>7?null:j>2&&j<5?c2:tone4(c1,(3-i)/4));return grips()}
+  if(t==="popcorn"){Q(-3,-5,7,9,(i,j)=>i%2?"#f4f1e6":c1);[[-3,-7],[-1,-8],[1,-7],[3,-8],[-2,-6],[0,-6],[2,-6]].forEach(([i,j])=>{P(x+i,y+j,"#fff3cf");P(x+i,y+j+1,"#e8cf8a")});return grips()}
+  if(t==="trophy"){Q(-3,-12,7,6,(i,j)=>j>3&&(i===0||i===6)||j>4&&(i===1||i===5)?null:tone4("#e6b030",(3-i)/4,1.4));[-4,4].forEach(i=>{P(x+i,y-10,"#d9a42a");P(x+i,y-9,"#d9a42a")});Q(-1,-6,3,6,(i)=>i?"#b98618":"#e6b030");Q(-3,2,7,3,"#4a2e1c");return grips()}
+  // A helmet hangs crown down from its face mask, or sits on the knee under a palm.
+  if(t==="helmet"){if(SIT){for(let j=0;j<10;j++)span(y+j,Math.min(6.5,6.6*Math.sqrt(1-Math.pow((7-Math.min(7,j))/8.2,2))),(dx)=>j>4&&dx>3?j%2?"#dfe3ea":"#23202a":Math.abs(dx)<1&&j<6?c2:tone4(c1,-dx/8),x+2);return grips()}
+   turn(x,y,d,w,17,(u,v)=>{const m=Math.abs(v);if(u<-.5||u>15)return null;if(u<5)return m<4.4&&(u<1||u>=2.5&&u<3.5||m>3.4||m<.6)?"#cfd5de":null;const h=6.6*Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,u-8)/7.2,2)));return m>h?null:u<6.2&&m<5?"#23202a":m<1?c2:m>3.2&&m<4.6&&u>7&&u<8.4?"#23202a":tone4(c1,-v/7)});return grips()}
+  if(t==="glove"){turn(x,y,d,w,13,(u,v)=>{const h=u<-1.5||u>9?0:u<1?3.2:4.9*Math.sqrt(Math.max(0,1-Math.pow((u-3.8)/5.8,2)));if(v<-3.2&&v>-6&&u>0&&u<4.5)return"#8a5226";return Math.abs(v)>h?null:u<0?"#c98a4a":u>5&&((r(v)%3)+3)%3===0||u>2&&u<5&&Math.abs(v)<1.8?"#6b3a1e":"#a0622e"});if(UP)Q(-1,-5,3,3,(i,j)=>i===1&&j===1?"#c8322f":"#f4f1e6");return}
+  // A megaphone hangs bell down, stands on the knee, or goes to the mouth.
+  if(t==="megaphone"){const D=SIT?[0,1]:d;turn(x,y,D,[-D[1]*s,D[0]*s],16,(u,v)=>(UP&&(u+=5),u<(UP?0:-2))||u>(SIT?9:UP?14:12)||Math.abs(v)>1.6+Math.max(0,u)*.4?null:u>(SIT?7:10)?c2:u>3.5&&u<5?c2:tone4(c1,-v/6));return grips()}
+  if(t==="cowbell"){const D=SIT?[0,1]:d;turn(x,y,D,[-D[1]*s,D[0]*s],13,(u,v)=>{const m=Math.abs(v);if(u<-1||u>(SIT?8:9))return null;if(u<2)return m<1.6?"#3a3f4c":null;return m<2.2+(u-2)*.36?u>(SIT?7:8)?sh("#c9962a",-.4):tone4("#d9a834",-v/5):null});return grips()}
+  // A poster hangs from its top edge, stands on the lap, or goes up in both hands.
+  if(t==="sign"){const w_=abbrOf(p),g_=w_&&!back?[...w_].map(q=>LET[q]):[],n=g_.reduce((a1,b1)=>a1+b1.length/5+1,-1),W_=UP?Math.max(r(sx*2+1),n+6):Math.max(13,n+4),H_=UP?13:11,X0=UP?r(C-W_/2):SIT?x-1:x-r(W_*.62),Y0=UP?y-H_+2:SIT?y-H_+3:y;
+   box(X0,Y0,W_,H_,(i,j)=>i===0||j===0||i===W_-1||j===H_-1?c1:back?"#d8d2c2":"#f4f1e6");let q0=0;g_.forEach(b=>{const m=b.length/5;[...b].forEach((v,i)=>{if(v==="1"){const k=q0+i%m;P(X0+r((W_-n)/2)+(flip?n-1-k:k),Y0+r((H_-5)/2)+(i/m|0),sh(clear(c1,"#f4f1e6"),-.1))}});q0+=m+1});
+   if(UP)[-1,1].forEach(i=>{for(let j=0;j<3;j++)span(y+j,2,sh(sk,.06),C+i*(W_/2-2))});else grips()}};
+ // Carried at the waist: a ball tucked in the elbow or on the hip, a drink or a trophy upright.
+ const carry=s=>{const t=L.hold,x0=armX(s,4),y0=SY+3+AW/2,k=moving?Math.sin(ph*Math.PI*4)*.8:0,arm=(E,H)=>tube([[x0,y0],E,H],q=>AW/2*(q>.86?.94:1.04-.3*q),q=>q<SLV?cuff(q,r(y0+q*AL),r(x0)):q>.84?sh(sk,.06):sk,0,true);
+  if(t==="football"){const H=[C+s*chest*.72,y0+AL*.72+k];held(C+s*(chest+.5),y0+AL*.46+k,s,"bent");arm([x0+s*3.6,y0+AL*.46],H);return}
+  if(t==="basketball"){const X=C+s*(Math.max(chest,hips)+4),Y=y0+AL*.5+k;held(X,Y,s,"bent");arm([X+s*5,y0+AL*.36],[X+s*.5,Y+5]);return}
+  const H=[C+s*(chest+.5),y0+AL*(t==="trophy"?.8:.74)+k];arm([x0+s*3.4,y0+AL*.46],H);held(H[0],H[1],s,"bent")};
  /* put it together */
  const both=e==="Cheer"||e==="Shoot"&&fr>0,one=e==="Wave"||e==="High five"||e==="Raise a glass"||e==="Throw"&&!fr,far=back?-1:1,sx=Math.max(chest+3,(chin>SY-AL*.6?rx+2.5*k:0))+AW/2,moving=!!G0;
+ // The same hand has it from behind, and a drink or a clipboard is never thrown in the air.
+ const iH=back&&!one?1:-1,keep=HAS&&(e==="Groan"||e==="Cheer"&&["cup","popcorn","clipboard"].includes(L.hold))&&!(back&&sit),rest=s=>{if(sit)satArm(s,back);else if(s===iH&&BENT){if(!back)carry(s)}else down(s,0,true)};
  // Where the hands go for everything done in front of the body: [left, right],
  // null for an arm that just hangs. Points are on the picture, y down.
  // An arm in stride: it swings from the shoulder with the opposite leg and the
  // elbow keeps its bend, folding a little more in front than behind.
- const swingArm=s=>{const w=Math.sin((ph+(s>0?0:.5))*Math.PI*2-Math.PI/2)*amp,b=(G0.mid*amp+w*G0.arm)*rad,f=(w+1)/2,el=(G0.elbow[0]+(G0.elbow[1]-G0.elbow[0])*f)*(amp<1?.8:1)*rad,U=AL*.47,F=AL*.45,W=.6,D=(back?-1:1)*.2,x0=armX(s,4),y0=SY+3+AW/2,ex=x0+Math.sin(b)*U*W+s*.8,ey=y0+Math.cos(b)*U,hx=ex+Math.sin(b+el)*F*W,hy=ey+Math.cos(b+el)*F+(hx-x0)*D;
-  tube([[x0,y0],[ex,ey],[hx,hy]],q=>AW/2*(q>.86?.94:1.04-.3*q),q=>q<SLV?cuff(q,r(y0+q*AL),r(x0)):q>.84?sh(sk,.06):sk,s===far?-.2:0,true);held(hx,hy+1,s)};
+ const swingArm=s=>{const w=Math.sin((ph+(s>0?0:.5))*Math.PI*2-Math.PI/2)*amp,b=(G0.mid*amp+w*G0.arm)*rad,f=(w+1)/2,el=(G0.elbow[0]+(G0.elbow[1]-G0.elbow[0])*f)*(amp<1?.8:1)*rad,U=AL*.47,F=AL*.45,W=.6,D=(back?-1:1)*.2,x0=armX(s,4),y0=SY+3+AW/2,ex=x0+Math.sin(b)*U*W+s*.8,ey=y0+Math.cos(b)*U,hx=ex+Math.sin(b+el)*F*W,hy=ey+Math.cos(b+el)*F+(hx-x0)*D;held(hx,hy+1,s,"under",[hx-ex,hy-ey]);
+  tube([[x0,y0],[ex,ey],[hx,hy]],q=>AW/2*(q>.86?.94:1.04-.3*q),q=>q<SLV?cuff(q,r(y0+q*AL),r(x0)):q>.84?sh(sk,.06):sk,s===far?-.2:0,true);held(hx,hy+1,s,"hang",[hx-ex,hy-ey])};
  const low=SY+AL*.64,by_=my+3,lift=(x,y)=>{const u=fr/3,X=C+chest+3;return[null,[X+(x-X)*u,low+(y-low)*u,1]]},grip=({Eat:()=>lift(C+fs+6,by_+3),Drink:()=>lift(C+fs+8,my+5),
   Polish:()=>[[C-1,low+1],[C+4+fr*2,low-5+fr*3]],Pour:()=>[[C-2,low+2],[C+chest+4,SY+AL*.24+fr*3]],Cook:()=>[[C-5,low+1],[C+8+[3,0,-3,0][fr],low-1+[0,2,0,-2][fr]]],
-  Talk:()=>[fr===2?[C-chest-3,low-2]:null,[C+chest+[4,6,5][fr],low-[0,6,2][fr]]],
+  Talk:()=>[fr===2&&!HAS?[C-chest-3,low-2]:null,[C+chest+[4,6,5][fr],low-[0,6,2][fr]]],
   Play:()=>[[C-chest*.5,low-fr*2],[C+chest*.8,low-2+fr*2]],Pet:()=>fr===4?[null,[C+chest+4,HIP+2]]:[[C+chest*.2,HIP+1],[C+chest+9+fr*3,(back?FY-25:FY-13)-(fr%3?1:0)]],Peek:()=>[null,[C+rx*.72,ey-3,1]],Leash:()=>[null,[C+chest+4,low+2]],
   Dribble:()=>[[C-chest-1,low-3],[C+chest+5,low+[0,3,6,3][fr]]],
   March:()=>p.band==='major'?[[C-chest*.8,low+1],[C+chest+8,SY+AL*.3-fr*7]]:p.band==='horn'?[[C+1,my+5],[C+7,my+5]]:p.band==='sousa'?[[C-4,low],[C+5,low-3]]:[[C-7,low+fr*4],[C+8,low+4-fr*4]],
@@ -2165,13 +2188,14 @@ function sprite(p,back,flip,sit,step,e,blink,old){
  const cup=(x,y)=>{box(x-4,y-9,8,10,(i,j)=>j<3?(i+j)%4===0?"#e9dfc4":"#fff8e6":i===0?"#f2b04a":i>5?"#a85c1c":"#d98a2c");box(x+4,y-6,3,6,(i,j)=>i===2||j===0||j===5?"#fff1d0":null)},orb=(x,y,R,c)=>{for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++)if(i*i+j*j<=R*R+1)P(x+i,y+j,i===0||j===0?"#5c2a10":tone4(c,-(i+j)/R*.6))},egg=(x,y)=>{for(let j=-3;j<=3;j++)span(y+j,5.5*Math.sqrt(1-j*j/12),j===0?"#f4f6ee":"#8f4822",x)},plate=(x,y)=>{for(let j=0;j<3;j++)span(y-2+j,j===1?10:8.5,j===0?"#e4e8ee":"#9aa3b2",x);box(x-7,y-10,5,8,(i,j)=>j<2?"#fff8e6":i>3?"#a85c1c":"#d98a2c");box(x+1,y-5,8,3,(i,j)=>j===0?(i%3?"#e6b84a":"#c8322f"):"#f4f6ee")};
  if(L.back==="wings")wings();if(L.back==="cape"&&!back)cape();
  if(back&&grip)grip.forEach((q,i)=>q&&bend(i?1:-1,q));
+ if(back&&BENT&&!sit&&!grip&&(keep||!both&&e!=="Groan"))carry(iH);
  if(!both&&!one&&!grip&&e!=="Groan"&&moving)swingArm(far);
  if(!sit)legs();else if(back){lap();if(!both&&!one&&!grip&&e!=="Groan")satArm(-1,false)}
  if((long||S==="mullet")&&!back)for(let y=r(mid);y<chin+HH*(S==="locs"?.28:S==="mullet"?.3:.4);y++)span(y,rx*(S==="mullet"?.84:.96),sh(hr,-.3));
  for(let y=Math.min(chin-3,SY-1);y<SY+3;y++)span(y,NW,sh(sk,y<chin+3?-.34:-.18));
  if(M>1&&!HOOD&&kit!=="tux")for(let i=1;i<=Math.min(4,M);i++)span(SY-i,chest*.72-i*1.5,kit==="tank"?sk:B1);
  torso();if(!p.band)digits();else if(!back){const h=HIP-SY-4;for(let j=0;j<h;j++){const q=(j/h-.5)*chest*1.5;box(C+q-2,SY+3+j,4,1,"#f4f6ee");box(C-q-2,SY+3+j,4,1,"#f4f6ee")}[0,1,2].forEach(j=>box(C-1,SY+5+j*7,2,2,"#e0b13a"));[-1,1].forEach(i=>box(C+i*(chest-2)-4,SY+1,8,3,"#e0b13a"))}if(!back&&L.back==="pack")pack();if(!back&&(L.back==="sling"||L.back==="batbag"||L.back==="ballbag"))sling();if(!back&&L.back==="batbag")for(let j=0;j<9;j++)box(C+chest*.8+j*.3,SY-j,3,1,j>6?"#c9975a":K1);if(!back&&L.back==="flag")flag();if(sit&&!back)lap();
- if(grip){if(!back)[-1,1].forEach((s,i)=>{if(!grip[i]&&!(i&&one)){if(sit)satArm(s,false);else down(s,0,true)}})}else if(!both&&e!=="Groan"){if(sit){satArm(-1,back);if(!one)satArm(1,false)}else if(one)down(-1,0,true);else if(moving)swingArm(-far);else{down(-1,0,true);down(1,0,true)}}
+ if(grip){if(!back)[-1,1].forEach((s,i)=>{if(!grip[i]&&!(i&&one)){rest(s)}})}else if(!both&&e!=="Groan"){if(sit){if(!one&&HAS&&!back)satArm(1,false);satArm(-1,back);if(!one&&(!HAS||back))satArm(1,false)}else if(one)rest(-1);else if(moving){if(BENT&&-far===iH)rest(iH);else swingArm(-far)}else{rest(-1);rest(1)}}
  if(back&&L.back==="cape")cape();if(back&&L.back==="pack")pack();if(back&&L.back==="sling")sling();if(back&&L.back==="flag")flag();if(back&&L.back==="batbag"){for(let j=0;j<TL+8;j++){const x=r(C-chest*.55+j*.36),h=j<2||j>TL+5?2:3;for(let i=-h;i<h;i++)P(x+i,SY-3+j,j%9===4?K2:tone4(K1,-i/h*.6))}for(let j=0;j<5;j++)box(C-chest*.5-2,SY-8+j,3,1,"#c9975a")}if(back&&L.back==="ballbag"){for(let y=-9;y<=9;y++)for(let x=-8;x<=8;x++)if(x*x*1.2+y*y<82){const g_=((x+y*3)%6+6)%6;P(C+x,SY+TL*.5+y,(x+y+40)%5===0||(x-y+40)%5===0?K1:g_<2?"#d9762c":g_<4?"#b85a1e":"#8a4a26")}}
  if(L.neck!=="scarf")neckwear();
  head();if(L.neck==="scarf")neckwear();
@@ -2179,7 +2203,7 @@ function sprite(p,back,flip,sit,step,e,blink,old){
  if(p.band){const b=r(ey-8*k),h=r(17*k),w=rx*.8;for(let j=0;j<h;j++)span(b-j,w*(1+j/h*.12),j<4?"#e0b13a":j>h-3?"#f4f6ee":c1);box(C-3,b-h*.62,6,6,(i,j)=>(i===0||i===5)&&(j===0||j===5)?null:"#e0b13a");for(let j=0;j<4;j++)span(b+1+j*.8,w*(1.05-j*.12),"#14161c");for(let j=0;j<13;j++)span(b-h-j,3.6*Math.sin((j+2)/15*Math.PI)+1,j<3?c2:"#f4f6ee");
   if(!back&&p.band==='sousa'){const G="#e0b13a";for(let q=0;q<64;q++){const u=q/64*6.283,X=C+Math.cos(u)*(chest+6),Y=SY+15+Math.sin(u)*21;if(Y<SY+1&&X<C)continue;box(X-2,Y-2,5,5,(i,j)=>i===0||j===0?"#ffe08a":i>3||j>3?"#8a6414":G)}const X=C+chest+3,Y=SY-19;box(X-3,Y+6,7,14,(i)=>i<2?"#ffe08a":i>4?"#8a6414":G);for(let j=-13;j<=13;j++)span(Y+j,16*Math.sqrt(1-j*j/180),Math.abs(j)>10?"#ffe08a":G,X);for(let j=-8;j<=8;j++)span(Y+j,10*Math.sqrt(1-j*j/70),"#9c7414",X);for(let j=-4;j<=4;j++)span(Y+j,5*Math.sqrt(1-j*j/20),"#5a3e0c",X)}
   if(!back&&p.band==='snare'){const y=r(low+3),w=13;for(let j=0;j<15;j++)span(y+j,w,j<3||j>12?"#f4f6ee":j%4===1?"#b98a2a":"#e0b13a");for(let j=-3;j<=3;j++)span(y+j,w*Math.sqrt(1-j*j/14),"#f6f1e2")}}
- const reach=SY-r(AL*.8);let hand=null;if(both){const n=e==="Cheer"?[0,4,7,4][fr]:0;const set=e==="Shoot"&&fr===1;up(-1,set?mid-3:reach+n,set?6:sx);hand=up(1,set?mid-3:reach+n-(e==="Shoot"?4:0),set?6:sx)}else if(one)hand=up(1,e==="High five"&&!fr?reach+11:e==="Throw"?reach+4:reach,sx+(e==="Wave"?2+Math.sin(fr/8*Math.PI*2)*5:0));else if(e==="Groan"){up(-1,ey+1+fr*3,rx+AW*.3);up(1,ey+1+fr*3,rx+AW*.3)}
+ const reach=SY-r(AL*.8);let hand=null;const lifted=[];if(both){const n=e==="Cheer"?[0,4,7,4][fr]:0;const set=e==="Shoot"&&fr===1;[-1,1].forEach(s=>{if(keep&&s===iH)return rest(s);if(HAS&&!back&&L.hold==="megaphone"&&s===iH&&e==="Cheer"){const q=bend(s,[C-rx*.4-5,my+3]);return held(q[0],q[1]-2,s,"up",[-1,.12])}const q=up(s,set?mid-3:reach+n-(s>0&&e==="Shoot"?4:0),set?6:sx);if(s>0)hand=q;if(e==="Cheer"&&!(L.hold==="sign"&&s<0))lifted.push([q,s])});lifted.forEach(([q,s])=>held(q[0],q[1],L.hold==="sign"?iH:s,"up",[s*[.05,.2,.3,.2][fr],-1]))}else if(one)hand=up(1,e==="High five"&&!fr?reach+11:e==="Throw"?reach+4:reach,sx+(e==="Wave"?2+Math.sin(fr/8*Math.PI*2)*5:0));else if(e==="Groan"){[-1,1].forEach(s=>{if(keep&&s===iH)rest(s);else up(s,ey+1+fr*3,rx+AW*.3)})}
  if(grip&&!back){const h=grip.map((q,i)=>q&&!(i&&one)?bend(i?1:-1,q):null),[a,b]=h;
   if(p.band==='snare')h.forEach((q,i)=>{if(q)for(let j=0;j<9;j++)P(q[0]+(i?-j:j)*.7,q[1]-3+j*.7,"#f0d9a8")});
   if(p.band==='horn'){const y=my+1;box(C-1,y,20,3,(i,j)=>j===0?"#ffe08a":"#e0b13a");box(C+4,y+3,8,4,(i,j)=>j===3||i===0||i===7?"#e0b13a":null);for(let i=0;i<8;i++)box(C+18+i,y+1-i*.9,1,2+i*1.8,i>5?"#ffe08a":"#c99a2a")}
@@ -2196,7 +2220,7 @@ function sprite(p,back,flip,sit,step,e,blink,old){
  if(hand&&!back){if(e==="Shoot"&&fr===1)orb(C,hand[1]-4,5,"#e07a2c");if(e==="Throw")egg(hand[0]+2,hand[1]-3)}
  if(hand){const[x,y]=hand;
   if(e==="Raise a glass")cup(x,y);
-  if(e==="Cheer"&&(L.hold==="none"?L.num%2:L.hold==="finger")){box(x-4,y-7,8,9,(i,j)=>(i===0||i===7)&&(j===0||j===8)?null:tone4(c2,(4-i)/6));box(x-3,y-16,4,10,(i,j)=>j===0&&(i===0||i===3)?null:tone4(c2,(2-i)/3));box(x-4,y,8,2,c1);box(x-1,y-6,1,5,sh(c1,-.15))}}
+  if(e==="Cheer"&&L.hold==="none"&&L.num%2)foam(x,y,[.1,-1],1)}
  // The back bends from the hips; the legs stay where the feet are.
  const bow=sit?0:(G0?G0.bow*amp:BOW[e]||0)*(e==="Pet"&&fr===4?.5:1);if(bow)for(let y=0;y<HIP;y++){const n=r((HIP-Math.max(y,SY-2))*bow);if(n)for(let x=FW-1;x>=0;x--)a[y*FW+x]=x>=n?a[y*FW+x-n]:null}
  const over=bow*(HIP-SY+2);out=bake(a,FW,FH,C,sit?HIP+11:FY,flip);out.head=[C-rx+over,top,C+rx+over,chin];out.hip=HIP;out.sy=SY;
@@ -2802,7 +2826,8 @@ function tile(k,v){
   else if(k==='pet'){if(v!=='none'){const d=dogPic(0,false,v);q.imageSmoothingEnabled=false;const n=Math.min(8,Math.floor(164/Math.max(d.cw,d.ch)));blit(q,d,84+(d.fx-d.cw/2)*n,84+(d.fy-d.ch/2)*n,n)}else{q.fillStyle='#3c4a24';q.fillRect(68,82,32,5)}}
   else{const p=picOf({...TRY,...(k==='legs'||k==='shoes'?{}:{pet:'none'}),[k]:v},k==='back'),[x0,y0,x1,y1]=p.head,m=p.fx+p.x0,f=p.fy+p.y0;
    if(k==='legs')framed(c,p,m-20,p.hip-6,m+20,f+2);else if(k==='shoes')framed(c,p,m-13,f-20,m+13,f+2);else if(['eyesh','browsh','mouthsh','nosesh'].includes(k))framed(c,p,(x0+x1)/2-8.5,y1-13.5,(x0+x1)/2+8.5,y1+3);
-   else if(['kit','neck','back','hold'].includes(k))framed(c,p,m-24,p.sy-2,m+18,p.hip+16);
+   else if(k==='hold')framed(c,p,m-32,p.sy-2,m+20,p.hip+28);
+   else if(['kit','neck','back'].includes(k))framed(c,p,m-24,p.sy-2,m+18,p.hip+16);
    else{const t=Math.min(y0,k==='hat'||k==='style'?p.y0:y0);framed(c,p,Math.min(x0,m-9)-3,t-2,Math.max(x1,m+9)+3,y1+5)}}
   b.append(c,el('b','',LOOKS[k][v]),el('small','',lock?'Level '+lock:TRY[k]===v?'Wearing':''));if(lock)b.setAttribute('aria-label',`${LOOKS[k][v]}, unlocks at level ${lock}. Try it on.`);return b}
 function tiles(k){const f=el('section','lgGroup');if(NAMES[k])f.append(el('h4','lgLabel',NAMES[k]));const g=el('div','lgTiles'),l=Object.keys(LOOKS[k]);l.sort((a,b)=>(LOUNGE_UNLOCKS[k+':'+a]?.level||0)-(LOUNGE_UNLOCKS[k+':'+b]?.level||0));const n=l.length;g.style.setProperty('--n',[6,5,4,3].find(c=>n%c===0)||6);g.style.setProperty('--p',[3,4].find(c=>n%c===0)||3);g.dataset.n=n;l.forEach(v=>g.append(tile(k,v)));f.append(g);return f}
