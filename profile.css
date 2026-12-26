@@ -37,19 +37,10 @@
 /* Level badge: shape every 10 levels, colour and glow every 100 (1216H). */
 .profLevel{position:relative;display:inline-grid;place-items:center;width:32px;height:32px;flex:none;color:var(--signal);font:var(--fw-bold) var(--fs-sm)/1 var(--mono)}
 .profLevel.lg{width:50px;height:50px;font-size:var(--fs-xl)}
-.profLevel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.profLevel .lvShape{fill:rgba(7,10,15,.6);stroke:currentColor;stroke-width:2.5;stroke-linejoin:round}
-.profLevel .lvInner{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;opacity:.55}
-.profLevel .lvOrbit{fill:none;stroke:currentColor;stroke-width:1.2;stroke-dasharray:2 3;opacity:.7}
-.profLevel b{position:relative;color:var(--text);letter-spacing:-.03em}
+.profLevel img{position:absolute;inset:-8%;width:116%;height:116%}
+.profLevel b{position:relative;color:#fff;letter-spacing:0;text-shadow:0 1px 2px #000,0 0 3px #000}
 .profLevel:not(.lg) b{font-size:var(--fs-2xs)}
-.profLevel.start{color:var(--muted)}.profLevel.start b{color:var(--muted)}
-.profLevel.c0:not(.start) .lvShape{fill:rgba(180,214,44,.1)}
-.profLevel.c1{color:var(--home)}.profLevel.c1 .lvShape{fill:rgba(76,194,255,.14)}.profLevel.c1 svg{filter:drop-shadow(0 0 3px rgba(76,194,255,.45))}
-.profLevel.c2{color:var(--away)}.profLevel.c2 .lvShape{fill:rgba(167,139,250,.18)}.profLevel.c2 svg{filter:drop-shadow(0 0 4px rgba(167,139,250,.55))}
-.profLevel.c3{color:var(--warn)}.profLevel.c3 .lvShape{fill:rgba(255,176,46,.2);stroke-width:3}.profLevel.c3 svg{filter:drop-shadow(0 0 5px rgba(255,176,46,.6))}
-.profLevel.c4{color:#ff6a3d}.profLevel.c4 .lvShape{fill:rgba(255,106,61,.22);stroke-width:3}.profLevel.c4 svg{filter:drop-shadow(0 0 6px rgba(255,106,61,.65))}
-.profLevel.c5 .lvShape,.profLevel.c5 .lvOrbit,.profLevel.c5 .lvInner{stroke:url(#lvPrism)}.profLevel.c5 .lvShape{fill:rgba(255,255,255,.08);stroke-width:3.2}.profLevel.c5 svg{filter:drop-shadow(0 0 7px rgba(222,250,16,.6))}
+.profLevel.d3 b{scale:.84}.profLevel.d4 b{scale:.66}
 
 /* ---- Avatars and frames ----------------------------------------------------- */
 .profAv{--av:152px;position:relative;display:inline-grid;width:var(--av);height:var(--av);padding:5px;border-radius:8px;flex:none;isolation:isolate}
@@ -298,27 +289,8 @@
    is as a fan. The header is a card in the favourite team's colour (--card,
    from team-colors.js) with flat stamps and a
    level plate whose shape and colour follow the class year. */
-/* Foil from level 260. */
 
-/* Class-year colours: shared by the plate and the small level marks. */
-.cy-walkon{--c1:#9aa6b6;--c2:#5b6677;--glow:transparent}
-.cy-rookie{--c1:#e0a066;--c2:#8a5428;--glow:rgba(224,160,102,.25)}
-.cy-allconference{--c1:#4fe0d6;--c2:#0f7f7a;--glow:rgba(70,220,210,.5)}
-.cy-legend{--c1:#ffc34d;--c2:#c8102e;--glow:rgba(255,120,90,.7)}
-.cy-immortal{--c1:#d9deff;--c2:#5b46d8;--glow:rgba(150,140,255,.8)}
-.cy-freshman{--c1:#7fd0dc;--c2:#1d6f7d;--glow:rgba(110,200,215,.3)}
-.cy-sophomore{--c1:#e6edf5;--c2:#7c8796;--glow:rgba(220,230,245,.3)}
-.cy-junior{--c1:#ffd76a;--c2:#b07a12;--glow:rgba(255,200,80,.45)}
-.cy-senior{--c1:#5ff0ad;--c2:#13804f;--glow:rgba(60,230,150,.45)}
-.cy-captain{--c1:#ff7a92;--c2:#9b1230;--glow:rgba(255,90,120,.5)}
-.cy-allamerican{--c1:#c3b0ff;--c2:#3f86d6;--glow:rgba(150,140,255,.55)}
-.cy-halloffame{--c1:#f4ff9a;--c2:#9fbf10;--glow:rgba(222,250,16,.7)}
 
-/* Small level marks (Community, player cards) in the class year's look. */
-.profLevel[class*="cy-"]{color:var(--c1)}
-.profLevel[class*="cy-"] .lvShape{fill:color-mix(in srgb,var(--c1) 14%,rgba(7,10,15,.7))}
-.profLevel[class*="cy-"] svg{filter:drop-shadow(0 0 4px var(--glow))}
-.profLevel:is(.cy-halloffame,.cy-legend,.cy-immortal) .lvShape{stroke:url(#lvPrism)}
 
 /* Your next game */
 
@@ -753,11 +725,16 @@ button.pkTile{cursor:pointer}
 .pgWho>small{display:flex;flex-wrap:wrap;margin-top:7px;font-size:15px}
 .pgWho>small>span:not(:last-child)::after{content:"·";margin:0 7px}
 .pgLevel{width:176px;margin-top:-96px;padding-bottom:14px;text-align:center}
-.pgLevel b{display:block;margin-top:4px;font:var(--fw-bold) 25px/1.1 var(--display);color:var(--pa);white-space:nowrap}
-.profMedal{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 8px 10px rgba(4,6,12,.45))}
-.profMedal text{font-family:var(--display);font-weight:700}
-.pgLevel:has(.profMedal:not(.plain)){width:230px;margin-top:-150px}
-.pgLevel:has(.profMedal:not(.plain)) b{margin-top:-8px}
+.pgLevel b{display:block;margin-top:-8px;font:var(--fw-bold) 25px/1.1 var(--display);color:var(--pa);white-space:nowrap}
+.profMedal{display:block;width:100%;height:auto;overflow:visible}
+.profMedal text{font-family:var(--display);font-weight:800}
+.pgLevelArt{display:block;position:relative}
+.pgLevelBar{display:block;width:96px;height:5px;margin:8px auto 0;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+.pgLevelBar i{display:block;height:100%;border-radius:3px;background:var(--pa)}
+/* From 1,000 a slow shine crosses the ring when someone points at it; it never runs by itself. */
+.pgLevel.top .pgLevelArt::after{content:"";position:absolute;inset:9% 9%;border-radius:50%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%) 140% 0/260% 100% no-repeat;opacity:0}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.pgLevel.top:hover .pgLevelArt::after{opacity:1;background-position:-40% 0;transition:background-position 1.6s ease}}
+
 .pgTop.foil::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.16) 42%,rgba(124,247,255,.12) 50%,color-mix(in srgb,var(--pa) 14%,transparent) 58%,transparent 75%)}
 
 /* Team marks, in the page's four sizes. */
@@ -868,7 +845,7 @@ button.pgCol:is(:hover,.on) b{color:var(--pa)}
   .pgTop>.profAv{--av:150px;margin-top:-60px}.pgTop>.profAv.staged{--av:136px;margin:-50px 10px 20px 8px}
   .pgWho h2{font-size:34px}.pgWho p{font-size:15.5px}.pgWho>small{font-size:14px}
   .pgLevel{width:138px;margin-top:-62px}.pgLevel b{font-size:21px}
-  .pgLevel:has(.profMedal:not(.plain)){width:180px;margin-top:-104px}
+  
 }
 @media (max-width:700px){
   .prof.pg{padding:196px 10px 10px;--sky:230px}
@@ -878,8 +855,8 @@ button.pgCol:is(:hover,.on) b{color:var(--pa)}
   .pgTop{grid-template-columns:auto minmax(0,1fr);gap:10px 12px;padding:0 16px 18px}
   .pgTop>.profAv{--av:128px;margin:-22px 0 0}.pgTop>.profAv.staged{--av:108px;margin:-14px 0 12px 12px}
   .pgLevel{grid-column:2;grid-row:1;justify-self:end;width:112px;margin:-16px 4px 0 0;padding:0}
-  .pgLevel b{font-size:20px;margin-top:2px}
-  .pgLevel:has(.profMedal:not(.plain)){width:150px;margin:-46px 0 0}
+  .pgLevel b{font-size:20px;margin-top:-5px}
+  
   .pgWho{grid-column:1/-1;padding:0}
   .pgWho p{margin-top:6px}
   .profPrivate .pgWho{grid-column:auto}
@@ -912,7 +889,7 @@ button.pgCol:is(:hover,.on) b{color:var(--pa)}
   .pgMarks{display:flex;flex-wrap:wrap;justify-content:center}.pgMarks li{flex:0 0 calc((100% - 20px)/3)}.pgMarks .pgMark{--z:64px}.pgTeam b{font-size:17px}
   .pgCols{gap:3px}.pgCol b{font-size:17px}.pgCol small{font-size:12px}
 }
-@media (max-width:350px){.pgWho h2{font-size:30px}.pgLevel:has(.profMedal:not(.plain)){width:126px}}
+@media (max-width:350px){.pgWho h2{font-size:30px}}
 @container (max-width:340px){.pgTiles,.pgTiles[style]{grid-template-columns:minmax(0,1fr)}.pgTiles[style] .pgVenue{height:140px}.pgTiles .pgTile .pgScore em{font-size:46px}}
 @container (max-width:560px){.pg .pgTile .pgMark.md .teamMonogramText{font-size:12px}}
 

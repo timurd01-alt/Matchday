@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1230B",
+  "tag": "New",
+  "title": "New level badges, all the way to 2,000",
+  "items": [
+   "23 new badges, from brushed steel and stitching to championship metal. Each rank has its own shape and material.",
+   "Your badge gets a new look every 10 levels up to 1,000, then every 100 levels up to 2,000.",
+   "There is a new rank every 10 levels up to 100, so your rank name may have changed. Your level and XP are the same.",
+   "The Fans page shows the same badges."
+  ]
+ },
+ {
   "date": "Build 1230A",
   "tag": "New",
   "title": "Your profile photo can go live in seconds",

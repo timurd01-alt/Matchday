@@ -632,8 +632,8 @@ export async function saveProfile(db, ownerId, fields) {
 // ---- Level, XP and badges --------------------------------------------------
 // XP rewards playing (10 a pick) and being right (20 more a correct one).
 // Every level costs the same 300 XP (Build 1217J; it was triangular before,
-// which made level 30 cost about 2,100 picks). The levels group into class
-// years on round numbers, 25 to 100 levels wide (owner, 2026-12-25); the
+// which made level 30 cost about 2,100 picks). The levels group into 23
+// ranks on round numbers, 10 to 100 levels wide (owner, 2026-12-25); the
 // site never spells the ladder out, players find it as they climb.
 export const XP_PER_LEVEL = 300;
 export function levelFor(xp) {
@@ -643,8 +643,10 @@ export function levelFor(xp) {
 }
 // Keep in step with PROFILE_CLASS_YEARS in app-profile.js.
 export const CLASS_YEARS = [
-  ["walkon", 0], ["rookie", 25], ["freshman", 50], ["sophomore", 75], ["junior", 100], ["senior", 150],
-  ["captain", 200], ["allconference", 250], ["allamerican", 300], ["halloffame", 350], ["legend", 400], ["immortal", 500],
+  ["walkon", 0], ["freshman", 10], ["sophomore", 20], ["junior", 30], ["senior", 40], ["varsity", 50],
+  ["starter", 60], ["allconference", 70], ["champion", 80], ["allamerican", 90], ["ringseason", 100], ["captain", 150],
+  ["prestige", 200], ["collector", 250], ["halloffame", 300], ["legacy", 350], ["legend", 400], ["gridiron", 500],
+  ["hardwood", 600], ["rivalry", 700], ["lights", 800], ["banner", 900], ["matchday", 1000],
 ];
 export function classYear(level) {
   const n = Number(level) || 0;

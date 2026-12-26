@@ -396,71 +396,35 @@ function profileAvatarHTML(p,size=''){
   const art=fp.base==='crest'?PROFILE_CREST[0]+face+PROFILE_CREST[1]:shaped?face+'<i class="profArt"></i>':face;
   return `<span class="profAv ${esc(size)} av-${esc(tone)} staged" style="${profileTeamVars(p?.team)}" aria-hidden="true">${aura?`<span class="profAura au-${esc(aura)}${shaped&&!PROFILE_BOXY.has(fp.base)?' onDisc':''}"><i class="profGlowA"></i><i class="profGlowB"></i></span>`:''}<span class="profStage ${shaped?'shaped sf-':'pf-'}${esc(shaped?fp.base:frame)}">${art}</span></span>`;
 }
-// Class years (Build 1217J): every level costs the same 300 XP and the levels
-// group into classes. Twelve of them on round numbers (owner, 2026-12-25:
-// "lets say u reach rookie at 25 not some random ugly number"): a new one
-// every 25 levels to 100, every 50 to 400, and the last at 500. The level mark
-// takes the class's shape and colour. Same bands as CLASS_YEARS in
-// api/_profiles.js.
-function profileStarPath(n,inner){const pts=[];for(let i=0;i<n*2;i++){const r=i%2?inner:22,a=Math.PI*i/n-Math.PI/2;pts.push(`${(24+r*Math.cos(a)).toFixed(1)} ${(24+r*Math.sin(a)).toFixed(1)}`)}return 'M'+pts.join('L')+'z'}
+// Ranks: every level costs the same 300 XP, and the levels group into 23 ranks
+// on round numbers (owner's table, 2026-12-25): one every ten levels to 100,
+// every fifty to 400, every hundred to 1,000. Each has its own insignia in
+// profile-insignia.js. Same bands as CLASS_YEARS in api/_profiles.js.
 const PROFILE_CLASS_YEARS=[
-  {id:'walkon',name:'Walk-on',from:0,path:'M24 2a22 22 0 1 1 0 44a22 22 0 1 1 0-44z'},
-  {id:'rookie',name:'Rookie',from:25,path:'M9 3h30a5 5 0 0 1 5 5v21L24 46 4 29V8a5 5 0 0 1 5-5z'},
-  {id:'freshman',name:'Freshman',from:50,path:'M12 2h24a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H12A10 10 0 0 1 2 36V12A10 10 0 0 1 12 2z'},
-  {id:'sophomore',name:'Sophomore',from:75,path:'M13 3h22l11 21-11 21H13L2 24z'},
-  {id:'junior',name:'Junior',from:100,path:'M24 2l22 6v20c0 9-9 15-22 18C11 43 2 37 2 28V8z'},
-  {id:'senior',name:'Senior',from:150,path:'M16 2h16l14 14v16L32 46H16L2 32V16z'},
-  {id:'captain',name:'Captain',from:200,path:'M24 1l23 23-23 23L1 24z'},
-  {id:'allconference',name:'All-Conference',from:250,path:profileStarPath(6,17.5)},
-  {id:'allamerican',name:'All-American',from:300,path:profileStarPath(8,18)},
-  {id:'halloffame',name:'Hall of Fame',from:350,path:profileStarPath(12,19.4)},
-  {id:'legend',name:'Legend',from:400,path:profileStarPath(16,19.6)},
-  {id:'immortal',name:'Immortal',from:500,path:profileStarPath(20,20)},
+  {id:'walkon',name:'Walk-on',from:0}, {id:'freshman',name:'Freshman',from:10}, {id:'sophomore',name:'Sophomore',from:20}, {id:'junior',name:'Junior',from:30},
+  {id:'senior',name:'Senior',from:40}, {id:'varsity',name:'Varsity',from:50}, {id:'starter',name:'Starter',from:60}, {id:'allconference',name:'All-Conference',from:70},
+  {id:'champion',name:'Champion',from:80}, {id:'allamerican',name:'All-American',from:90}, {id:'ringseason',name:'Ring Season',from:100}, {id:'captain',name:'Captain',from:150},
+  {id:'prestige',name:'Prestige',from:200}, {id:'collector',name:'Collector',from:250}, {id:'halloffame',name:'Hall of Fame',from:300}, {id:'legacy',name:'Legacy',from:350},
+  {id:'legend',name:'Legend',from:400}, {id:'gridiron',name:'Gridiron',from:500}, {id:'hardwood',name:'Hardwood',from:600}, {id:'rivalry',name:'Rivalry',from:700},
+  {id:'lights',name:'Under the Lights',from:800}, {id:'banner',name:'Raised Banner',from:900}, {id:'matchday',name:'Matchday',from:1000},
 ];
 function profileClassYear(level){
   const n=Math.max(0,Math.floor(Number(level)||0));
   let cy=PROFILE_CLASS_YEARS[0];for(const c of PROFILE_CLASS_YEARS)if(n>=c.from)cy=c;
   return cy;
 }
+// The small mark in lists: the insignia as a shared picture, the number on top.
+const PROFILE_LEVEL_DY={junior:3,allconference:3,collector:-2,legacy:-8,gridiron:3,banner:2,matchday:2};
 function profileLevelBadge(level,cls=''){
-  const n=Math.max(0,Math.floor(Number(level)||0)),cy=profileClassYear(n);
-  const prism=n>=350?'<defs><linearGradient id="lvPrism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#defa10"/><stop offset=".35" stop-color="#ffffff"/><stop offset=".65" stop-color="#7cf7ff"/><stop offset="1" stop-color="#ffd76a"/></linearGradient></defs>':'';
-  return `<span class="profLevel cy-${cy.id} ${esc(cls)}" title="Level ${n} · ${esc(cy.name)}"><svg viewBox="0 0 48 48" aria-hidden="true">${prism}<path class="lvShape" d="${cy.path}"/></svg><b>${n}</b></span>`;
+  const n=Math.max(0,Math.floor(Number(level)||0)),cy=profileClassYear(n),dy=PROFILE_LEVEL_DY[cy.id];
+  return `<span class="profLevel d${Math.min(4,String(n).length)} ${esc(cls)}" title="Level ${n} · ${esc(cy.name)}"><img src="${PROFILE_INSIGNIA.image(cy,n)}" alt="" width="40" height="40"><b${dy?` style="top:${dy}%"`:''}>${n}</b></span>`;
 }
-// The level medal: the class year's own shape, cast in richer metal each year,
-// with a ring that fills toward the next level, laurels from Junior and a
-// star at the top (owner, 2026-12-24: "it gets cooler as time goes on").
-// [metal light, mid, dark, enamel light, enamel dark, laurels, rays, top]
-const PROFILE_MEDALS=[
-  ['#d5dde6','#7f8d9d','#3a4552','#3c4856','#1b222b',0,0,''],['#ffd3a3','#b8713a','#5a2f14','#6b3b20','#2e170b',0,0,''],
-  ['#ffe0bd','#c98a4c','#64381a','#1d6f7d','#0a3039',0,0,''],['#ffffff','#a9b9ca','#4d5b6b','#2f6ea8','#10304f',0,0,''],
-  ['#ffffff','#b4c4c0','#4c5f5a','#1f8a5b','#0a3a27',1,0,''],['#fff0b8','#dba63a','#7a4b0c','#a8283a','#470b18',1,0,''],
-  ['#fff0b8','#e0a92f','#7a4b0c','#2356b8','#0b1f52',1,1,''],['#fff3c4','#e8b03a','#80500c','#0f8f8a','#053b3d',1,1,'star'],
-  ['#fff6cf','#efb93a','#87530c','#7a35c9','#2c0c58',1,2,'star'],['#ffffff','#f3d27a','#9a6a1c','#1d1830','#07050f',1,3,'star'],
-  ['#ffffff','#ffd25e','#8f4d0a','#c8102e','#4a0210',1,4,'crown'],['#ffffff','#e6ecff','#5b62a8','#3b1fae','#0b0538',2,5,'crown']];
-let PROFILE_MEDAL_NO=0; // each medal's gradients need ids of their own
-function profileMedalSVG(n,fill){
-  const cy=profileClassYear(n),top=n>=350;
-  const [light,mid,dark,enamel,deep,laurel,rays,cap]=PROFILE_MEDALS[PROFILE_CLASS_YEARS.indexOf(cy)],k='pmd'+(++PROFILE_MEDAL_NO);
-  const leaves=laurel?Array.from({length:9},(_,j)=>{const deg=156-j*15,t=deg*Math.PI/180;
-    return `<g transform="translate(${(24+31*Math.sin(t)).toFixed(1)} ${(24-31*Math.cos(t)).toFixed(1)}) rotate(${deg-62})"><path d="M0 0C2.2-3.6 2.2-7.4 0-10.6C-3-7.4-3-3.6 0 0Z" fill="url(#${k}m)" stroke="${dark}" stroke-width=".5"/></g>`}).join(''):'';
-  // The last class trades its laurels for wings.
-  const wing=laurel===2?[[-34,30],[-20,29],[-6,26],[9,22],[24,17]].map(([deg,len],j)=>`<path d="M0-3.6Q${len*.62} -7.4 ${len} 0Q${len*.6} 4.6 0 3.6Z" transform="translate(39 ${20+j*3.4}) rotate(${deg})" fill="url(#${k}m)" stroke="${dark}" stroke-width=".6"/>`).reverse().join(''):'';
-  const sides=wing||leaves;
-  const count=rays?rays*4+12:0,prism=['#ffe9a8','#9ff3ff','#ffc4ec','#fff'];
-  const beams=Array.from({length:count},(_,j)=>`<path d="M19.5 4L24 ${j%2?-9:-17}L28.5 4z" fill="${top?prism[j%4]:mid}" opacity="${j%2?.55:.95}" transform="rotate(${j*360/count} 24 24)"/>`).join('');
-  const at=(s,x)=>`<g transform="translate(24 24) scale(${s}) translate(-24 -24)">${x}</g>`,size=String(n).length>2?14.5:19;
-  return `<svg class="profMedal${laurel?'':' plain'}" viewBox="${laurel?'-19 -19 86 86':'-7 -7 62 62'}" aria-hidden="true"><defs><linearGradient id="${k}m" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="${light}"/><stop offset=".45" stop-color="${mid}"/><stop offset=".55" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient><radialGradient id="${k}e" cx=".4" cy=".25" r=".9"><stop offset="0" stop-color="${enamel}"/><stop offset="1" stop-color="${deep}"/></radialGradient>${top?`<linearGradient id="${k}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".3" stop-color="#fff"/><stop offset=".5" stop-color="#8df0ff"/><stop offset=".7" stop-color="#ffb3e6"/><stop offset="1" stop-color="#ffd76a"/></linearGradient>`:''}</defs>
-    ${beams}${laurel?`${sides}<g transform="matrix(-1 0 0 1 48 0)">${sides}</g>`:''}
-    ${at(1.1,`<path d="${cy.path}" fill="${dark}" transform="translate(0 1.6)"/><path d="${cy.path}" fill="url(#${k}${top?'p':'m'})" stroke="${light}" stroke-width=".7"/>`)}${at(.9,`<path d="${cy.path}" fill="${dark}"/>`)}${at(.85,`<path d="${cy.path}" fill="url(#${k}e)"/>`)}
-    ${at(.74,`<path d="${cy.path}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="3"/>${fill>0?`<path d="${cy.path}" fill="none" stroke="${light}" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="${fill} 100"/>`:''}`)}
-    <text x="24" y="${(24+size*.36).toFixed(1)}" text-anchor="middle" font-size="${size}" fill="#fff" stroke="${deep}" stroke-width="2.4" paint-order="stroke">${n}</text>${cap==='star'?'<path d="M24-15l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#fff3b8" stroke="#9a6a1c" stroke-width=".8"/>':cap?'<path d="M12.5 2L10-11l7.6 5.2L24-16l6.4 10.2L38-11 35.5 2z" fill="#ffe08a" stroke="#8a5310" stroke-width="1" stroke-linejoin="round"/><path d="M12.5 2h23l-.6 3h-21.8z" fill="#c98a1e" stroke="#8a5310" stroke-width=".8"/><g fill="#fff" stroke="#8a5310" stroke-width=".6"><circle cx="10" cy="-11.4" r="1.7"/><circle cx="24" cy="-16.4" r="2"/><circle cx="38" cy="-11.4" r="1.7"/></g>':''}</svg>`;
-}
+// The insignia on a profile, its rank, and a bar that fills toward the next level.
 function profileMedalHTML(lvl){
   const n=Math.max(0,Math.floor(Number(lvl?.level)||0)),cy=profileClassYear(n);
   const span=Math.max(1,(lvl?.next||300)-(lvl?.floor||0)),into=Math.max(0,(lvl?.xp||0)-(lvl?.floor||0)),fill=Math.min(100,Math.round(into/span*100));
   const tip=`Level ${n} · ${cy.name} · ${Math.max(0,span-into).toLocaleString()} XP to level ${n+1}`;
-  return `<div class="pgLevel" role="img" aria-label="${esc(tip)}" title="${esc(tip)}">${profileMedalSVG(n,fill)}<b>${esc(cy.name)}</b></div>`;
+  return `<div class="pgLevel${n>=1000?' top':''}" role="img" aria-label="${esc(tip)}" title="${esc(tip)}"><span class="pgLevelArt">${PROFILE_INSIGNIA.svg(cy,n,String(n))}</span><b>${esc(cy.name)}</b><i class="pgLevelBar"><i style="width:${fill}%"></i></i></div>`;
 }
 function profileAgo(ms){
   if(!ms)return 'No picks yet';

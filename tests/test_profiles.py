@@ -6,6 +6,7 @@ parts that must not drift: the name filter, the option lists the browser and
 server share, and the rule that a profile never exposes its owner id (a device
 id is a credential: anyone holding one can pick as that guest).
 """
+import json
 import pathlib
 import re
 import shutil
@@ -146,11 +147,35 @@ class FanCardTests(unittest.TestCase):
         client = re.search(r"const PROFILE_SHOWCASE_LEVELS=\{([^}]*)\}", CLIENT).group(1)
         pairs = lambda body: dict((k, int(v)) for k, v in re.findall(r"(\w+): ?(\d+)", body))
         self.assertEqual(pairs(client), pairs(server))
-        years = re.findall(r'\["(\w+)", (\d+)\]', PROFILES[PROFILES.index("export const CLASS_YEARS"):])[:12]
+        years = re.findall(r'\["(\w+)", (\d+)\]', PROFILES[PROFILES.index("export const CLASS_YEARS"):PROFILES.index("export function classYear")])
         page = re.findall(r"\{id:'(\w+)',name:'[^']+',from:(\d+)", CLIENT)
         self.assertEqual(page, years)
-        self.assertEqual([int(f) for _, f in years], [0, 25, 50, 75, 100, 150, 200, 250, 300, 350, 400, 500])
+        self.assertEqual([int(f) for _, f in years], [*range(0, 100, 10), *range(100, 400, 50), *range(400, 1001, 100)])
+        # Every rank has its own insignia (Build 1230B).
+        art = (ROOT / "profile-insignia.js").read_text(encoding="utf-8")
+        for rank, _ in years:
+            self.assertRegex(art, r"\n    " + rank + r":\(?n")
+        self.assertIn("'profile-insignia.js','app-debates.js','app-profile.js'", (ROOT / "index.html").read_text(encoding="utf-8"))
+        for flow in ("deploy.yml", "publish-snapshot.yml"):
+            self.assertIn(" profile-insignia.js ", (ROOT / ".github" / "workflows" / flow).read_text(encoding="utf-8"))
         self.assertRegex(CLIENT, r"PROFILE_FOIL_LEVEL=" + re.search(r"export const FOIL_LEVEL = (\d+);", PROFILES).group(1) + r"\b")
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_every_insignia_draws_and_changes_color(self):
+        code = (ROOT / "profile-insignia.js").read_text(encoding="utf-8")
+        ranks = re.findall(r"\{id:'(\w+)',name:'[^']+',from:(\d+)", CLIENT)
+        check = """
+const ranks=%s.map(([id,from])=>({id,from:+from}));
+const at=n=>ranks.filter(r=>n>=r.from).pop(),seen=new Map();
+for(let n=0;n<=2100;n+=10){const r=at(n),s=PROFILE_INSIGNIA.svg(r,n,String(n));
+  if(/NaN|undefined|SHADOW/.test(s)||!s.includes('>'+n+'<'))throw Error('level '+n);
+  const look=PROFILE_INSIGNIA.image(r,n);if(!look.startsWith('data:image/svg+xml,'))throw Error('picture');
+  const last=seen.get(look);if(last!==undefined&&n<1000)throw Error(n+' looks like '+last);seen.set(look,n)}
+// 10 below 100, a color every 10 levels to 1,000, every 100 to the last at 2,000.
+if(seen.size!==10+90+11)throw Error('looks '+seen.size);
+""" % json.dumps(ranks)
+        done = subprocess.run(["node", "-e", code + check], capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr[-800:])
 
     def test_locked_showcases_never_show(self):
         public = PROFILES[PROFILES.index("export function publicProfile"):]
@@ -456,8 +481,8 @@ assert.equal(n.isOffensive('Texas A&M'), false);
 // Build 1217J: every level costs 300 XP, grouped into class years.
 assert.deepEqual([0,99,100,299,300,600,2960].map(x=>p.levelFor(x).level),[0,0,0,0,1,2,9]);
 assert.deepEqual(p.levelFor(37350),{level:124,xp:37350,floor:37200,next:37500});
-assert.deepEqual([0,24,25,50,75,100,150,200,250,300,350,400,499,500,999].map(p.classYear),
-  ['walkon','walkon','rookie','freshman','sophomore','junior','senior','captain','allconference','allamerican','halloffame','legend','legend','immortal','immortal']);
+assert.deepEqual([0,9,10,25,49,50,99,100,149,150,300,499,500,999,1000,2400].map(p.classYear),
+  ['walkon','walkon','freshman','sophomore','senior','varsity','allamerican','ringseason','ringseason','captain','halloffame','legend','gridiron','banner','matchday','matchday']);
 // Unlock levels kept the XP they asked for under the old curve.
 assert.equal(p.UNLOCKS['glow:rainbow'].level*300>=21000,true);
 assert.equal(p.lockedReason('frame:emerald',{level:{level:18}}),'Reach level 19 to unlock this.');
