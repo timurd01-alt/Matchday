@@ -198,7 +198,7 @@ if(seen.size!==10+90+11)throw Error('looks '+seen.size);
             self.assertIn("result", body, name)
 
     def test_fan_card_text_is_escaped(self):
-        for snippet in ("${esc(homeShort(p.team))} fan", "esc(String(p.fanSince))", "${esc(PROFILE_TAGLINES[id])}",
+        for snippet in ("<dt>${esc(k)}</dt><dd>${esc(String(v))}</dd>", "facts.map(([k,v])=>",
                         "${esc(x.away)} at ${esc(x.home)}"):
             self.assertIn(snippet, CLIENT)
 
@@ -270,7 +270,7 @@ class TeamBannerTests(unittest.TestCase):
             self.assertRegex(CLIENT, rf"{client}={value}\b", server)
 
     def test_team_lists_are_drawn_escaped(self):
-        for snippet in ("${esc(profileShort(name))}", "${esc(homeShort(p.rival))}", "${esc(homeShort(p.team))}"):
+        for snippet in ("${esc(profileShort(name))}", "<dt>${esc(k)}</dt><dd>${esc(String(v))}</dd>"):
             self.assertIn(snippet, CLIENT)
 
 

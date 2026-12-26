@@ -863,19 +863,20 @@ function renderProfile(fromFetch){
   const themeVars=` style="--pb:${esc(base)};--pa:${esc(accent)}${teamTheme?`;--tb:${esc(teamTheme.bg)};--tb-fg:${esc(teamTheme.fg)}`:''}"`;
   let h=head+(mine&&PROFILE_FLASH?`<div class="commFlash" role="status">${esc(PROFILE_FLASH)}</div>`:'')+'\u0000BAR\u0000'+`<div class="prof pg${window.MatchdayBackdrops?.ids.includes(backdrop)||backdrop==='dusk'?'':' plain'}"${themeVars}><div class="pgArt pgSky bd-${esc(backdrop)}"></div><div class="profShell">`;
   const stamps=profileTaglineList(p);
-  // One quiet line of facts under the name.
-  const facts=[p.team?`${esc(homeShort(p.team))} fan${p.fanSince?` since ${esc(String(p.fanSince))}`:''}`:p.fanSince?`Fan since ${esc(String(p.fanSince))}`:'',
-    p.rival?`Rival: ${esc(homeShort(p.rival))}`:'',esc(hometown),p0.memberSince?`Joined ${esc(new Date(Number(p0.memberSince)).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'}))}`:''].filter(Boolean);
+  // A row of labelled facts under the name (owner, 2026-12-25).
+  const joined=p0.memberSince?new Date(Number(p0.memberSince)).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'}):'';
+  const facts=[p.team?[p.fanSince?`Fan since ${p.fanSince}`:'Team',homeShort(p.team)]:['Fan since',p.fanSince],
+    ['Rival',p.rival&&homeShort(p.rival)],['From',hometown],['Fan type',stamps.map(id=>PROFILE_TAGLINES[id]).join(', ')],['Joined',joined]].filter(x=>x[1]);
   // Account actions sit in a bar above the framed card (owner, 2026-12-17).
   const barInner=`${mine?(editing||recovering||reviewing?'':`<div class="profBtns"><button type="button" class="profBtn" onclick="startProfileEdit()">Edit profile</button><button type="button" class="profBtn ghost" onclick="openRecovery()">Recovery code</button>${PROFILE_PICTURES_WAITING&&p0.role==='founder'?`<button type="button" class="profBtn ghost" onclick="openPictureReview()">Review pictures (${PROFILE_PICTURES_WAITING})</button>`:''}${p0.role==='founder'?'<button type="button" class="profBtn ghost" onclick="openVisitors()">Visitors</button>':''}</div>`):`<div class="profBtns"><button type="button" class="profBtn ghost" onclick="setView('players')">All fans</button>${PROFILE_ME?.role==='founder'?`${p0.picture?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove')">Remove picture</button>`:''}${p0.photo?`<button type="button" class="profBtn ghost" onclick="moderateProfile('remove','photo')">Remove photo</button>`:''}${p0.bio||p0.cardLine?`<button type="button" class="profBtn ghost" onclick="moderateProfile('clear-bio')">Clear text</button>`:''}`:''}</div>`}`;
   // The buttons sit in the page title row, so they take no row of their own
   // (owner, 2026-12-17: "wasted space").
   h=h.replace('\u0000BAR\u0000','');
   if(barInner.trim())h=h.replace(`${ACCOUNTS_BETA_TAG}</div>`,`${ACCOUNTS_BETA_TAG}<div class="profBar">${barInner}</div></div>`);
-  h+=`<header class="pgPanel pgTop${(lvl.level||0)>=PROFILE_FOIL_LEVEL?' foil':''}">${profileAvatarHTML(p,'xl')}
+  h+=`<header class="pgPanel pgTop${(lvl.level||0)>=PROFILE_FOIL_LEVEL?' foil':''}${facts.length?' facts':''}">${profileAvatarHTML(p,'xl')}
     <div class="pgWho"><h2>${profileInkHTML(p)}${profileRoleTag(p)}${mine&&p0.private?'<span class="profPrivTag">Private</span>':''}</h2>
-      ${p.bio?`<p>${esc(p.bio)}</p>`:''}${stamps.length?`<p class="hi">${stamps.map(id=>`${esc(PROFILE_TAGLINES[id])}`).join('')}</p>`:''}
-      ${facts.length?`<small>${facts.map(x=>`<span>${x}</span>`).join('')}</small>`:''}</div>
+      ${p.bio?`<p>${esc(p.bio)}</p>`:''}</div>
+    ${facts.length?`<dl class="pgFacts">${facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(String(v))}</dd></div>`).join('')}</dl>`:''}
     ${profileMedalHTML(lvl)}
   </header>`;
   if(editing)h+=profileEditorHTML(p0);

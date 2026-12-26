@@ -688,7 +688,7 @@ button.pkTile{cursor:pointer}
    line, title and bar is mixed from those two, on one 14px grid, so nothing on
    the page brings a colour of its own but teams, trophies and the games. */
 .prof.pg{--p:color-mix(in srgb,var(--pb) 70%,#04060b);--l:color-mix(in srgb,var(--pa) 18%,transparent);--ink:#f6f8f9;--dim:color-mix(in srgb,#fff 70%,var(--pb));--faint:var(--dim);--muted:var(--dim);--line:var(--l);--sky:410px;
-  padding:352px 34px 34px;background:linear-gradient(color-mix(in srgb,var(--pb) 90%,var(--pa)) var(--sky),var(--pb) 65%,color-mix(in srgb,var(--pb) 82%,#04060b));color:var(--ink);font:15px/1.45 var(--sans)}
+  padding:238px 34px 34px;background:linear-gradient(color-mix(in srgb,var(--pb) 90%,var(--pa)) var(--sky),var(--pb) 65%,color-mix(in srgb,var(--pb) 82%,#04060b));color:var(--ink);font:15px/1.45 var(--sans)}
 .pg>.profShell,.pgBody{gap:14px}
 .pgBody{display:grid;min-width:0;container-type:inline-size}
 .pg :where(h2,h3,p,ul,ol){margin:0;padding:0;list-style:none}
@@ -708,23 +708,28 @@ button.pkTile{cursor:pointer}
 .pg .profEmpty{margin:0;font-size:15px}
 
 /* A backdrop that is a texture, not a drawing, takes a shorter top. */
-.prof.pg.plain{--sky:260px;padding-top:202px}
+.prof.pg.plain{--sky:260px;padding-top:88px}
 .pg .profRes{font-size:13px;font-family:var(--sans);text-transform:none;letter-spacing:0;padding:4px 8px}
 @media (min-width:901px){.pgBody .profWkList{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}}
 .pgLink.more{margin-top:12px}
 
-/* The top: picture and level medal stand up out of the panel. */
-.pgTop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:30px;align-items:center;min-height:142px;padding:0 28px}
-.pgTop>.profAv{--av:206px;margin:-92px 0 16px;align-self:end;box-shadow:0 14px 26px rgba(4,6,12,.4)}
-.pgTop>.profAv.staged{box-shadow:none;margin:-78px 14px 24px 12px;--av:186px}
-.pgWho{min-width:0;padding:16px 0}
+/* The top: the panel is tall enough to hold the picture and the level badge (owner, 2026-12-25). */
+.pgTop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:30px;align-items:center;padding:22px 28px}
+.pgTop>.profAv{--av:206px;margin:0;box-shadow:0 14px 26px rgba(4,6,12,.4)}
+.pgTop>.profAv.staged{box-shadow:none;margin:12px 14px 12px 12px;--av:186px}
+.pgWho{min-width:0}
 .pgWho h2{font:var(--fw-bold) 54px/1 var(--display);overflow-wrap:anywhere}
 .pgWho h2 :is(.roleTag,.profPrivTag){display:inline-block;margin:0 0 0 14px;padding:4px 8px;vertical-align:14px;border:1px solid var(--pa);border-radius:4px;background:none;color:var(--pa);font:var(--fw-bold) 14px/1 var(--display);letter-spacing:.02em;text-transform:none}
 .pgWho p{margin-top:9px;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
-.pgWho p.hi{font-weight:600}
-.pgWho>small{display:flex;flex-wrap:wrap;margin-top:7px;font-size:15px}
-.pgWho>small>span:not(:last-child)::after{content:"·";margin:0 7px}
-.pgLevel{width:176px;margin-top:-96px;padding-bottom:14px;text-align:center}
+.pgFacts{display:flex;min-width:0;margin:0;padding-top:16px;border-top:1px solid var(--l)}
+.pgFacts>div{min-width:0;padding:0 24px;border-left:1px solid var(--l)}
+.pgFacts>div:first-child{padding-left:0;border-left:0}
+.pgFacts dt{color:var(--dim);font-size:13px;line-height:1.2}
+.pgFacts dd{margin:4px 0 0;font-size:16px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.pgTop.facts{row-gap:16px}
+.pgTop.facts>.pgWho{align-self:end}.pgTop.facts>.pgFacts{grid-area:2/2;align-self:start}
+.pgTop.facts>.profAv{grid-row:1/3}.pgTop.facts>.pgLevel{grid-area:1/3/3/4}
+.pgLevel{width:176px;text-align:center}
 .pgLevel b{display:block;margin-top:-8px;font:var(--fw-bold) 25px/1.1 var(--display);color:var(--pa);white-space:nowrap}
 .profMedal{display:block;width:100%;height:auto;overflow:visible}
 .profMedal text{font-family:var(--display);font-weight:800}
@@ -837,27 +842,30 @@ button.pgCol:is(:hover,.on) b{color:var(--pa)}
 
 @media (max-width:1100px){
   .pgTop{gap:20px}.pgWho h2{font-size:42px}.pgWho h2 :is(.roleTag,.profPrivTag){vertical-align:9px}
+  .pgTop.facts>.pgWho{align-self:center}.pgTop.facts>.profAv{grid-row:1}.pgTop.facts>.pgLevel{grid-area:1/3}
+  .pgTop.facts>.pgFacts{grid-area:2/1/3/-1}.pgFacts>div{flex:1 1 auto;padding:0 16px}
 }
 @media (max-width:900px){
-  .prof.pg{padding:300px 20px 20px;--sky:350px}
-  .prof.pg.plain{--sky:230px;padding-top:176px}
-  .pgTop{padding:0 20px}
-  .pgTop>.profAv{--av:150px;margin-top:-60px}.pgTop>.profAv.staged{--av:136px;margin:-50px 10px 20px 8px}
-  .pgWho h2{font-size:34px}.pgWho p{font-size:15.5px}.pgWho>small{font-size:14px}
-  .pgLevel{width:138px;margin-top:-62px}.pgLevel b{font-size:21px}
+  .prof.pg{padding:222px 20px 20px;--sky:350px}
+  .prof.pg.plain{--sky:230px;padding-top:98px}
+  .pgTop{padding:18px 20px}
+  .pgTop>.profAv{--av:150px}.pgTop>.profAv.staged{--av:136px;margin:10px 10px 10px 8px}
+  .pgWho h2{font-size:34px}.pgWho p{font-size:15.5px}
+  .pgLevel{width:138px}.pgLevel b{font-size:21px}
   
 }
 @media (max-width:700px){
-  .prof.pg{padding:196px 10px 10px;--sky:230px}
-  .prof.pg.plain{--sky:190px;padding-top:120px}
+  .prof.pg{padding:158px 10px 10px;--sky:230px}
+  .prof.pg.plain{--sky:190px;padding-top:82px}
   .pg>.profShell,.pgBody,.pgBody :is(.pgTwo,.pgHalf,.pgTiles){gap:10px}
   .pgPanel:not(.pgSpot,.pgTile,.pgTop){padding:16px}
-  .pgTop{grid-template-columns:auto minmax(0,1fr);gap:10px 12px;padding:0 16px 18px}
-  .pgTop>.profAv{--av:128px;margin:-22px 0 0}.pgTop>.profAv.staged{--av:108px;margin:-14px 0 12px 12px}
-  .pgLevel{grid-column:2;grid-row:1;justify-self:end;width:112px;margin:-16px 4px 0 0;padding:0}
+  .pgTop{grid-template-columns:auto minmax(0,1fr);gap:14px 12px;padding:16px 16px 18px}
+  .pgTop>.profAv{--av:128px;margin:0}.pgTop>.profAv.staged{--av:108px;margin:10px 0 10px 10px}
+  .pgLevel{grid-column:2;grid-row:1;justify-self:end;width:112px;margin:0 4px 0 0}
   .pgLevel b{font-size:20px;margin-top:-5px}
   
-  .pgWho{grid-column:1/-1;padding:0}
+  .pgWho{grid-column:1/-1}
+  .pgTop.facts>.pgLevel{grid-area:1/2}.pgTop.facts>.pgFacts{grid-area:auto/1/auto/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding-top:14px}.pgFacts>div{padding:0;border-left:0}
   .pgWho p{margin-top:6px}
   .profPrivate .pgWho{grid-column:auto}
 }

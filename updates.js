@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1230C",
+  "tag": "Improved",
+  "title": "A tidier top on every profile",
+  "items": [
+   "The box at the top now fits the whole picture and the level badge.",
+   "Team, rival, home, fan type and join date sit in one labeled row under the name."
+  ]
+ },
+ {
   "date": "Build 1230B",
   "tag": "New",
   "title": "New level badges, all the way to 2,000",
