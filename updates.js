@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1236B",
+  "tag": "New",
+  "title": "See when a pick is locked",
+  "items": [
+   "An hour before kickoff, a game card now says \"Model · Locked\". From then on the model's pick and win chance are final.",
+   "The note in a game's window now says when its win chance stops changing: an hour before kickoff."
+  ]
+ },
+ {
   "date": "Build 1236A",
   "tag": "Lounge",
   "title": "Each Lounge bar holds 20 fans",

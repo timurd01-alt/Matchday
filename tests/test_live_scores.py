@@ -97,6 +97,32 @@ class Rules(unittest.TestCase):
         """ % code
         subprocess.run(["node", "-e", script], check=True, timeout=20)
 
+    def test_a_card_says_locked_from_exactly_an_hour_before_kickoff(self):
+        code = CORE[CORE.index("const PICK_POLL_MS="):CORE.index("async function pollFreshPicks")]
+        features = (ROOT / "app-4-features.js").read_text(encoding="utf-8")
+        card = features[features.index("function matchdayLivePickHTML"):features.index("// Game cards give each name")]
+        script = """
+        const assert=require('node:assert/strict');
+        const at=s=>Date.parse('2027-01-02T'+s+'Z');
+        let clock=0;Date.now=()=>clock;
+        const base={kickoff:'2027-01-02T18:00:00Z',generated_at:'2027-01-02T16:50:00Z',pick_name:'A',model_pct:55};
+        let pick=base,tbd=false;
+        const DATA={comp_key:'ncaam'},engineReadFor=()=>pick,kickoffTimeTbd=()=>tbd,kickMs=m=>Date.parse(m.kickoff);
+        const powerName=x=>x,modelPctLabel=x=>x+'%%',pickMarginHTML=()=>'',esc=x=>x;
+        %s
+        %s
+        const locked=(time,status='UPCOMING')=>{clock=at(time);return matchdayLivePickHTML({status,kickoff:base.kickoff}).includes('Model · Locked')};
+        assert.equal(locked('16:59:59'),false);
+        assert.equal(locked('17:00:00'),true);
+        assert.equal(locked('18:30:00','LIVE'),true);
+        assert.equal(locked('21:00:00','FINISHED'),false);
+        pick={...base,generated_at:'2027-01-02T17:01:00Z'};assert.equal(locked('17:30:00'),false);
+        pick={...base,graded:false};assert.equal(locked('17:30:00'),false);
+        pick=null;assert.equal(locked('17:30:00'),false);
+        pick=base;tbd=true;assert.equal(locked('17:30:00'),false);
+        """ % (code, card)
+        subprocess.run(["node", "-e", script], check=True, timeout=20, encoding="utf-8")
+
     def test_team_stats(self):
         script = """
         import assert from 'node:assert/strict';

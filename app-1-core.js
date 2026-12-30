@@ -3260,10 +3260,18 @@ function applyFreshPicks(rows){
   }
   return changed;
 }
-let PICKS_UNSHOWN=false;
+// Locked means final: the hour before kickoff has begun, and this number was made before it.
+function pickLocked(p,now=Date.now()){
+  const lock=Date.parse(p?.kickoff)-PICK_LOCK_MS;
+  return !!p&&p.graded!==false&&now>=lock&&Date.parse(p.generated_at)<=lock;
+}
+const lockedPicks=()=>typeof MATCHDAY_ENGINE_PICKS==='undefined'?0:MATCHDAY_ENGINE_PICKS.filter(p=>pickLocked(p)).length;
+let PICKS_UNSHOWN=false,LOCKS_SHOWN=null;
 async function pollFreshPicks(){
   if(document.visibilityState==='hidden'||typeof MATCHDAY_ENGINE_PICKS==='undefined')return;
-  const now=Date.now();
+  const now=Date.now(),locks=lockedPicks();
+  if(LOCKS_SHOWN!==null&&locks!==LOCKS_SHOWN)PICKS_UNSHOWN=true;
+  LOCKS_SHOWN=locks;
   if(!MATCHDAY_ENGINE_PICKS.some(p=>{const t=Date.parse(p.kickoff);return t>now&&t<now+5*3600e3}))return;
   try{
     const r=await fetch(`${LIVE_URL}?picks=1`);if(!r.ok)return;
