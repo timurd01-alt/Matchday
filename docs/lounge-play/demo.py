@@ -41,6 +41,9 @@ class Database:
         self.db.row_factory = sqlite3.Row
         for name, pick in (("GREATEST", max), ("LEAST", min)):
             self.db.create_function(name, -1, lambda *a, pick=pick: pick(x for x in a if x is not None))
+        # One shared connection: every statement already waits for the one before it.
+        self.db.create_function("hashtext", 1, lambda text: 0)
+        self.db.create_function("pg_advisory_xact_lock", 1, lambda key: None)
         self.count = 0
 
     def run(self, sql, params):
@@ -49,6 +52,8 @@ class Database:
         text = re.sub(r"= ?ANY\((\?\d+)\)", r"IN (SELECT value FROM json_each(\1))", text)
         text = re.sub(r"\b(UPDATE|DELETE FROM) (\w+) ([a-z])\b(?=\s)", r"\1 \2 AS \3", text)
         params = [json.dumps(p) if isinstance(p, (list, dict)) else p for p in params]
+        if text in ("BEGIN", "COMMIT", "ROLLBACK"):
+            return []
         # SQLite ignores column lengths, so widening one has nothing to do here.
         if re.match(r"\s*ALTER TABLE \w+ ALTER COLUMN \w+ TYPE VARCHAR\(\d+\)\s*$", text):
             return []

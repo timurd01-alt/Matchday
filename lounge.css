@@ -31,6 +31,8 @@
 .lgDoor{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px}.lgDoor::after{content:"";width:7px;height:7px;margin-top:-4px;border-right:2px solid var(--signal);border-bottom:2px solid var(--signal);transform:rotate(45deg)}
 .lgPop[hidden]{display:none}.lgRooms{width:min(940px,calc(100% - 24px));max-height:calc(100% - 24px);grid-template-rows:auto minmax(0,1fr)}
 .lgRoomsHead{display:flex;align-items:center;justify-content:space-between;gap:var(--gap)}
+.lgRoomsHead p{flex:1;margin:0;color:var(--text);font-size:var(--fs-sm);text-align:right}
+.lgRoom.full{cursor:default}.lgRoom.full:hover{border-color:var(--line2)}.lgRoom.full img{filter:grayscale(1) brightness(.45)}.lgRoom.full b{color:var(--muted)}.lgRoom.full span,.lgRoom.live.full span{color:#ffd046}
 .lgRoomList{display:grid;grid-template-columns:repeat(var(--across,4),minmax(0,1fr));grid-auto-rows:max-content;gap:10px;min-height:0;overflow:auto;padding:2px}
 .lgRoom{position:relative;display:block;padding:0;overflow:hidden;border:1px solid var(--line2);border-radius:14px;background:#0c1020;color:#fff;text-align:left;cursor:pointer}
 .lgRoom img{display:block;width:100%;height:auto;aspect-ratio:52/35}.lgRoom div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 12px 10px}

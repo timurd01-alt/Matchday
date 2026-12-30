@@ -40,6 +40,16 @@ const tests = {
     assert.equal((await call("GET", { action: "lounge-chat", room: "NFL" })).status, 400);
     assert.equal((await say(a, "hello", "NFL")).status, 400);
   },
+  async "twenty five fans at once: twenty get in"() {
+    const come = () => call("POST", { action: "lounge-here" }, { deviceId: device(), room: "MAAC", seat: "" });
+    const all = await Promise.all(Array.from({ length: 25 }, come));
+    assert.equal(all.filter(r => r.body.ok).length, 20, JSON.stringify(all.map(r => r.status)));
+    assert.ok(all.filter(r => !r.body.ok).every(r => r.status === 409 && r.body.full));
+    const lounge = (await call("GET", { action: "lounge" })).body;
+    assert.deepEqual(lounge.full, ["MAAC"]);
+    assert.equal(lounge.regulars.filter(r => r.room === "MAAC").length, 20);
+    await db.query("UPDATE profiles SET lounge_at=NULL WHERE lounge_room='MAAC'");
+  },
   async "a fan is in a room only after joining, and gone after leaving"() {
     const a = device(), here = body => call("POST", { action: "lounge-here" }, { deviceId: a, ...body });
     const inside = async () => (await call("GET", { action: "lounge" })).body.regulars;

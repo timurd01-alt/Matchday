@@ -137,8 +137,8 @@ assert.ok(!JSON.stringify(out).includes('mdx-secret'));
 // Only fans in a room right now are listed.
 assert.deepEqual(args[1],[now-150000]);
 assert.equal((await l.loungeHere(db,'me',{room:'SEC',seat:'t1:0'},now)).status,200);
-assert.deepEqual(args[1],['me','t1:0',now,'SEC']);
-await l.loungeHere(db,'me',{room:''},now);assert.deepEqual(args[1],['me',null,now,'']);
+assert.deepEqual(args[1],['me','t1:0',now,'SEC',now-150000]);
+await l.loungeHere(db,'me',{room:''},now);assert.deepEqual(args[1],['me',null,now,'',now-150000]);
 for(const bad of [{room:'ROOF'},{room:'SEC',seat:'roof:1'}]) assert.equal((await l.loungeHere(db,'me',bad,now)).status,400);
 await l.loungeHere(db,'me',{left:true},now);assert.ok(/lounge_at=NULL/.test(args[0]));assert.deepEqual(args[1],['me']);
 """
@@ -678,7 +678,7 @@ console.log(JSON.stringify({heads,bad:bad.slice(0,5),crossings,chats,undrawn:use
         self.assertEqual(CLIENT.count("JOINED=true"), 1)
         self.assertIn("$$('joinGo').addEventListener('click',join)", CLIENT)
         self.assertIn('<div class="lgPage out">', CLIENT)
-        self.assertIn("!left&&(!JOINED||HIDDEN||PRIVATE)", CLIENT)
+        self.assertIn("if(!LEADERBOARD_URL||!left&&!JOINED)return;", CLIENT)
         self.assertIn("function chatTick(){if(!JOINED||", CLIENT)
         self.assertIn("if(VIEW!=='lounge'||", CLIENT[CLIENT.index("function presence(){"):])
         # Said once a minute, so it must not spend the day's writes: 100 minutes

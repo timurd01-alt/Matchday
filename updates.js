@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1236A",
+  "tag": "Lounge",
+  "title": "Each Lounge bar holds 20 fans",
+  "items": [
+   "Everyone inside a bar now has a seat and can be seen.",
+   "When a bar is full, the menu says so and you are offered the busiest one with room.",
+   "Watch Party rooms have no limit."
+  ]
+ },
+ {
   "date": "Build 1235D",
   "tag": "Fix",
   "title": "How fast live scores really are",

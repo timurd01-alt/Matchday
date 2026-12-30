@@ -326,6 +326,30 @@ class ServerTests(Live):
         self.page.evaluate(run, ["sweepPlay"])
         self.assertEqual(self.sql("SELECT * FROM lounge_play"), [])
 
+    def test_a_bar_holds_twenty_fans(self):
+        fans = [self.fan("BIG SKY") for _ in range(20)]
+        full = lambda: self.page.evaluate("()=>apiCall('lounge',null,'')")["full"]
+        late = self.fan("SEC")
+        come = lambda who, room, **more: self.call("lounge-here", deviceId=who["device"], room=room, seat="", **more)
+        self.assertTrue(come(late, "BIG SKY")["full"])
+        self.assertEqual(self.sql("SELECT lounge_room FROM profiles WHERE owner_id=$1", late["device"]), [{"lounge_room": "SEC"}], "they stay where they were")
+        self.assertEqual(full(), ["BIG SKY"])
+        self.assertTrue(come(fans[3], "BIG SKY")["ok"], "whoever is inside keeps their place")
+        self.hide(fans[0])
+        self.assertTrue(come(late, "BIG SKY")["full"], "a hidden fan still takes a place")
+        come(fans[1], "", left=True)
+        self.assertEqual(full(), [])
+        self.assertTrue(come(late, "BIG SKY")["ok"], "a place opened up")
+        self.assertTrue(come(fans[1], "BIG SKY")["full"])
+        self.sql("UPDATE profiles SET lounge_at=lounge_at-200000 WHERE owner_id=$1", fans[2]["device"])
+        self.assertTrue(come(fans[1], "BIG SKY")["ok"], "someone who vanished gives up their place")
+        self.assertTrue(come(fans[2], "BIG SKY")["full"])
+
+    def test_a_watch_party_has_no_limit(self):
+        for _ in range(23):
+            self.assertTrue(self.fan("cfbd-77")["pid"])
+        self.assertEqual(self.sql("SELECT COUNT(*) AS n FROM profiles WHERE lounge_room='cfbd-77'"), [{"n": 23}])
+
     def test_unknown_requests_are_refused(self):
         a = self.fan()
         self.assertFalse(self.play(a, "constructor")["ok"])
@@ -421,6 +445,40 @@ class PageTests(Live):
         self.assertEqual(page.eval_on_selector_all(".lgLeaders li", "l=>l.map(x=>[...x.children].map(c=>c.textContent))"),
                          [["Ann", "13\u20132"], ["A very long fan name", "147\u201353"], ["Cy", "30\u201310"]])
         page.context.close()
+
+    def fill(self, room, n=20):
+        self.sql("DELETE FROM profiles WHERE owner_id LIKE 'fill-%'")
+        for i in range(n):
+            self.sql("INSERT INTO profiles(owner_id, public_id, handle, created_at, updated_at, last_seen_at, lounge_room, lounge_at) VALUES($1,$2,$3,1,1,1,$4,$5)",
+                     f"fill-{i}", f"f111{i:06x}", f"Fan {i}", room, 99999999999999)
+
+    def test_3b_a_full_bar_sends_you_to_another(self):
+        for width in (1700, 390):
+            page = self.browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce").new_page()
+            page.on("pageerror", lambda e: self.errors.append(str(e)))
+            self.fill("")
+            page.goto(self.url + "/?view=lounge")
+            page.wait_for_selector("[data-lg=joinGo]:has-text('Pick a bar')", timeout=30000)
+            # The conferences come with the site's standings, which the demo has none of.
+            page.evaluate("()=>{DATA.standings=['SEC','ACC','Big Ten'].map(group=>({group,teams:[{name:group+' team'}]}));MatchdayLounge.live()}")
+            page.wait_for_selector("[data-lg=joinGo]:has-text('Go to')", timeout=5000)
+            self.assertEqual(page.inner_text("[data-lg=joinWho]"), "The Matchday bar is full right now.")
+            page.click("[data-lg=joinGo]")
+            page.wait_for_selector("[data-lg=join]", state="hidden", timeout=15000)
+            self.assertNotIn("Matchday", page.inner_text("[data-lg=door]"))
+            page.click("[data-lg=door]")
+            tile = page.locator(".lgRoom").first
+            self.assertIn("Full", tile.inner_text())
+            tile.click(force=True)  # marked as not available, but it still says why
+            self.assertEqual(page.inner_text("[data-lg=roomsNote]"), "The Matchday bar is full right now.")
+            # A bar that fills up after the menu was drawn: the server has the last word.
+            here, name = page.inner_text("[data-lg=door]"), page.locator(".lgRoom:not(.full):not([aria-pressed=true]) b").first.inner_text()
+            self.sql("UPDATE profiles SET lounge_room=$1 WHERE owner_id LIKE 'fill-%'", name.upper())
+            page.locator(".lgRoom", has=page.locator(f"b:text-is('{name}')")).click()
+            page.wait_for_selector(f"[data-lg=roomsNote]:has-text('{name} bar is full')", timeout=15000)
+            self.assertEqual(page.inner_text("[data-lg=door]"), here, "still in the bar they were in")
+            self.fill("", 0)
+            page.context.close()
 
     def test_4_nothing_broke(self):
         self.assertEqual(self.errors, [])
