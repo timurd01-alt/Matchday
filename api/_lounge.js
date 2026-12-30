@@ -97,6 +97,9 @@ export const GAME_ROOM_RE = /^(cfbd|cbbd)-\d{1,11}$/;
 export const isRoom = room => ROOMS.has(room) || GAME_ROOM_RE.test(room);
 // A page in the room says so once a minute, so two missed calls means gone.
 export const HERE_MS = 150000, REGULARS_MAX = 200;
+// A bar has 22 seats, so everyone inside can sit down and be seen. A game's
+// Watch Party has no limit: it is one room for everyone watching that game.
+export const ROOM_MAX = 20;
 
 export async function ensureLoungeSchema(db) {
   await db.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS lounge_look VARCHAR(80)");
@@ -176,7 +179,27 @@ export async function loungeHere(db, ownerId, body, now = Date.now()) {
   const seat = String(body?.seat ?? ""), room = String(body?.room ?? "");
   if (seat && !SEAT_RE.test(seat)) return { status: 400, payload: { ok: false, field: "seat", error: "Pick a seat in the room." } };
   if (!isRoom(room)) return { status: 400, payload: { ok: false, field: "room", error: "Pick a room from the list." } };
-  await db.query("UPDATE profiles SET lounge_seat=$2, lounge_at=$3, lounge_room=$4 WHERE owner_id=$1", [ownerId, seat || null, now, room]);
+  const save = "UPDATE profiles SET lounge_seat=$2, lounge_at=$3, lounge_room=$4 WHERE owner_id=$1", values = [ownerId, seat || null, now, room];
+  if (GAME_ROOM_RE.test(room)) {
+    await db.query(save, values);
+    return { status: 200, payload: { ok: true } };
+  }
+  // Still inside: the place is theirs, however full the bar is.
+  const stayed = await db.query(`${save} AND lounge_room=$4 AND lounge_at > $5 RETURNING owner_id`, [...values, now - HERE_MS]);
+  if (stayed.rows[0]) return { status: 200, payload: { ok: true } };
+  // Coming in. One at a time for each bar, so two fans never share the last
+  // place. Fans who chose not to be shown take a place too.
+  await db.query("BEGIN");
+  try {
+    await db.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`lounge:${room}`]);
+    const inside = Number((await db.query("SELECT COUNT(*) AS n FROM profiles WHERE lounge_room=$1 AND lounge_at > $2 AND owner_id <> $3", [room, now - HERE_MS, ownerId])).rows[0].n);
+    if (inside < ROOM_MAX) await db.query(save, values);
+    await db.query("COMMIT");
+    if (inside >= ROOM_MAX) return { status: 409, payload: { ok: false, full: true, error: "This bar is full right now." } };
+  } catch (error) {
+    await db.query("ROLLBACK");
+    throw error;
+  }
   return { status: 200, payload: { ok: true } };
 }
 export async function loungeRegulars(db, handleOf, now = Date.now()) {
@@ -188,8 +211,9 @@ export async function loungeRegulars(db, handleOf, now = Date.now()) {
      WHERE p.lounge_at > $1 AND NOT p.is_private AND NOT p.lounge_hidden
      ORDER BY p.lounge_at DESC LIMIT ${REGULARS_MAX}`, [now - HERE_MS]
   )).rows;
+  const full = (await db.query(`SELECT lounge_room FROM profiles WHERE lounge_at > $1 GROUP BY lounge_room HAVING COUNT(*) >= ${ROOM_MAX}`, [now - HERE_MS])).rows;
   return {
-    ok: true,
+    ok: true, full: full.map(row => row.lounge_room).filter(room => !GAME_ROOM_RE.test(room)),
     regulars: rows.filter(row => PUBLIC_ID_RE.test(row.public_id)).map(row => ({
       pid: row.public_id, name: shownName(row, handleOf(row.account_handle || row.handle)),
       team: row.favorite_team || null, look: unpackLook(row.lounge_look), seat: row.lounge_seat || "", room: isRoom(row.lounge_room) ? row.lounge_room : "",
