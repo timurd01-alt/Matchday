@@ -23,7 +23,7 @@ CSS = (ROOT / "profile.css").read_text(encoding="utf-8")
 TROPHIES = (ROOT / "api" / "_trophies.js").read_text(encoding="utf-8")
 ART = ROOT / "assets" / "trophies"
 # Every file name and byte of the approved artwork. It is used as supplied.
-ART_SHA256 = "4224e1c9fb4d4339bca5fb3d3b48f2500f5e75a7f67ef692f7840ce0b69e815b"
+ART_SHA256 = "6b5fa3649e957729a6c7ffb1fa895b9f3806c36fec6d0df942eb473e6dc88060"
 
 
 def _server_ids():

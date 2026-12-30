@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1235B",
+  "tag": "Design",
+  "title": "Fifteen trophies redrawn",
+  "items": [
+   "No two trophies share the same basketball or football anymore. Heat Check keeps the basketball and Pigskin Classic keeps the football.",
+   "Trophies that looked alike now have their own art, including Touchdown Margin, March Glory, Board Work, Drawn Up and Crown Jewel.",
+   "Heat Check’s flames now wrap around the whole ball. What it takes to earn each trophy hasn’t changed."
+  ]
+ },
+ {
   "date": "Build 1230S1090",
   "tag": "Data",
   "title": "Engine publication refreshed",
