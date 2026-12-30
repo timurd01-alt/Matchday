@@ -192,20 +192,7 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "GET") return res.status(405).json({ ok: false });
   if (!isTrustedOrigin(String(req.headers.origin || ""))) return res.status(403).json({ ok: false });
-  if (req.query?.picks === "1") {
-    const db = newClient();
-    try {
-      await db.connect();
-      const body = await readPicks(db);
-      res.setHeader("Cache-Control", "public, s-maxage=60");
-      return res.status(200).json(body);
-    } catch (error) {
-      console.error("live picks", error?.message);
-      return res.status(503).json({ ok: false });
-    } finally {
-      await db.end().catch(() => {});
-    }
-  }
+  if (req.query?.picks === "1") return answerPicks(res);
   const sport = String(req.query?.sport || "");
   if (!Object.hasOwn(LIVE_SOURCES, sport)) return res.status(400).json({ ok: false });
   const game = String(req.query?.game || "");
@@ -231,6 +218,29 @@ export default async function handler(req, res) {
     return answer(res, row, until);
   } catch (error) {
     console.error("live", error?.message);
+    return res.status(503).json({ ok: false });
+  } finally {
+    await db.end().catch(() => {});
+  }
+}
+
+// Two minutes from memory: the engine sends new numbers at most every quarter hour,
+// and asking the database more often only keeps it awake.
+const PICKS_HOLD = 120;
+async function answerPicks(res) {
+  res.setHeader("Cache-Control", `public, s-maxage=${PICKS_HOLD}`);
+  const kept = memory.get("picks");
+  if (kept && Date.now() < kept.until) return res.status(200).json(kept.body);
+  const db = newClient();
+  try {
+    await db.connect();
+    await recordAwake(db);
+    const body = await readPicks(db);
+    memory.set("picks", { body, until: Date.now() + PICKS_HOLD * 1000 });
+    return res.status(200).json(body);
+  } catch (error) {
+    console.error("live picks", error?.message);
+    res.setHeader("Cache-Control", "no-store");
     return res.status(503).json({ ok: false });
   } finally {
     await db.end().catch(() => {});

@@ -3238,7 +3238,7 @@ if(LIVE_URL&&typeof window!=='undefined'){
 // Fresh win chances (2026-12-30). The engine re-reads each game in its last three
 // hours; these replace the numbers the page was built with. One made less than an
 // hour before kickoff is never shown: by then the pick is locked.
-const PICK_POLL_MS=60000,PICK_LOCK_MS=3600e3;
+const PICK_POLL_MS=120000,PICK_LOCK_MS=3600e3;
 function applyFreshPicks(rows){
   const list=typeof MATCHDAY_ENGINE_PICKS!=='undefined'&&Array.isArray(MATCHDAY_ENGINE_PICKS)?MATCHDAY_ENGINE_PICKS:[];
   const byId=new Map(list.map(p=>[String(p.event_id),p]));let changed=0;
