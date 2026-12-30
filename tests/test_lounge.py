@@ -688,6 +688,13 @@ console.log(JSON.stringify({heads,bad:bad.slice(0,5),crossings,chats,undrawn:use
         save = BOARD[BOARD.index("async function loungeSave("):BOARD.index("async function loungePresent(")]
         self.assertNotIn("lounge_at", save)
 
+    def test_a_drink_fills_once_and_worn_items_fit(self):
+        # Owner, 2026-12-30: items must move with the hand and fit the body.
+        self.assertIn("Pour:t=>Math.min(4,", CLIENT)  # fills and stays full, never up and down
+        self.assertIn("Polish:t=>(t/230|0)%4", CLIENT)
+        self.assertIn("y0=Math.max(SY-3,chin+1)", CLIENT)  # a scarf starts under the chin
+        self.assertIn("if(at(x,y+1)&&at(x,y))", CLIENT)  # glasses end at the head
+
     def test_the_wall_flies_every_team_in_the_conference(self):
         self.assertIn("const T=wallTeams()", CLIENT)
         # Standings are this season's; the rankings lagged a realignment (2026-12-21).

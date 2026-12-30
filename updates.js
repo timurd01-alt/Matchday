@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1236D",
+  "tag": "Lounge",
+  "title": "Items stay in hand and accessories fit",
+  "items": [
+   "Bartenders hold the glass and cloth as they polish, and a drink fills up as it is poured.",
+   "Scarves sit under the chin, and glasses, headphones, chains and beads fit the head and neck.",
+   "Straps, flags and popcorn show up in every team's colors."
+  ]
+ },
+ {
   "date": "Build 1236C",
   "tag": "Fix",
   "title": "Locked picks show up on time",
