@@ -1,0 +1,10 @@
+{
+  "rank": 864,
+  "date": "Build 1217V",
+  "tag": "Profiles",
+  "title": "Profiles: smoother scrolling",
+  "items": [
+    "The profile scrolls more smoothly: the backdrop is drawn once instead of being redrawn as you scroll.",
+    "Animated frames and plates pause while your card is off screen and pick up again when you scroll back."
+  ]
+}

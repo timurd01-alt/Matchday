@@ -1,0 +1,279 @@
+name: Publish Matchday and check confirmed college finals
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'updates/*.json'
+      - '.github/workflows/publish-snapshot.yml'
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+
+      - name: Run required test suite
+        run: python -m unittest discover -p "test_*.py"
+      - name: Check the public release notes
+        run: python pipeline/build_updates.py --check
+      - name: Restore final-score quota ledger
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: provider_quota_state.json
+          key: matchday-finals-${{ github.run_id }}
+          restore-keys: matchday-finals-
+      - name: Check for a prior final-score receipt
+        id: receipt
+        run: test ! -f provider_quota_state.json || echo "present=yes" >> "$GITHUB_OUTPUT"
+      # Preserve the previous multiline path input byte-for-byte for the cache version.
+      - name: Recover only the existing quota ledger on first migration
+        if: steps.receipt.outputs.present != 'yes'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .ci_fetch_state.json
+            provider_quota_state.json
+            data.json
+            data_*.json
+            odds_open*.json
+            title_open*.json
+            *_cache.json
+            # odds_market_cache_<comp>.json / outrights_market_cache_<comp>.json
+            # put "cache" BEFORE the per-competition suffix, so *_cache.json
+            # (which needs the filename to END in "_cache.json") never matched
+            # them, and every run re-fetched from the provider regardless of
+            # the intended cache window.
+            odds_market_cache_*.json
+            advanced_metrics_*.json
+            ncaaf_venue_coords.json
+            market_snapshot_ledger.jsonl
+            next_task.json
+            ui_audit_report.json
+            # posts.json / posts_state.json / posts/*.html are NOT cached.
+            # They are git-tracked and committed back below, and caching a
+            # tracked file means the restore-keys fallback lands an older
+            # copy on top of the checked-out one every run -- the clobber
+            # already documented for ratings*.json. It cost 13 consecutive
+            # hourly deploys: generate_posts.py's comp filter culled the
+            # editorial posts, the culled posts.json was cached, and it was
+            # then restored over every fixed checkout, so the source fix
+            # could not take effect.
+            fetch_failure_*.json
+          key: matchday-fetch-state-${{ github.run_id }}
+          restore-keys: matchday-fetch-state-
+      - name: Discard historical cache payloads and preserve the quota receipt
+        if: steps.receipt.outputs.present != 'yes'
+        run: |
+          rm -f ncaaf_venue_coords.json
+          rm -f data.json data_ncaaf.json data_ncaam.json
+      - name: Validate the existing published snapshots
+        run: |
+          python - <<'PY'
+          from pipeline.recover_published_data import recover
+          result = recover(keys=('ncaaf','ncaam'))
+          if result['failed']:
+              raise SystemExit(result['failed'])
+          PY
+      - name: Restore the private CFBD postseason rows
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: cfbd_postseason.json
+          key: matchday-postseason-${{ github.run_id }}
+          restore-keys: matchday-postseason-
+      # The game archive is private (CFBD/CBBD terms forbid a public dataset):
+      # it lives only in this cache. pipeline/private_archive.py rebuilds any
+      # season the cache lacks from the providers.
+      - name: Restore the private game archive
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: archive
+          key: matchday-private-archive-${{ github.run_id }}
+          restore-keys: matchday-private-archive-
+      # Also removes everything an unlicensed source supplied to the published
+      # payloads (pipeline/licensed_sources.py) and refuses to write one that
+      # still names such a source.
+      - name: Check completed games only
+        env:
+          CFBD_KEY: ${{ secrets.CFBD_KEY }}
+          CBBD_KEY: ${{ secrets.CBBD_KEY }}
+        run: python pipeline/confirmed_finals.py
+      - name: Keep the private game archive current
+        env:
+          CFBD_KEY: ${{ secrets.CFBD_KEY }}
+          CBBD_KEY: ${{ secrets.CBBD_KEY }}
+        run: |
+          python pipeline/private_archive.py || echo "::warning::archive not updated; team form keeps what the cache holds"
+          python pipeline/market_lines.py || echo "::warning::market lines not updated; team pages keep what the cache holds"
+          python pipeline/weather_games.py refresh
+          python pipeline/comebacks.py refresh
+          python pipeline/trophy_facts.py refresh
+      - name: Persist the private CFBD postseason rows
+        if: always() && hashFiles('cfbd_postseason.json') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          key: matchday-postseason-${{ github.run_id }}-${{ github.run_attempt }}
+          path: cfbd_postseason.json
+      - name: Persist the private quota receipt
+        if: always() && hashFiles('provider_quota_state.json') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          key: matchday-finals-${{ github.run_id }}-${{ github.run_attempt }}
+          path: provider_quota_state.json
+      - name: Persist the private game archive
+        if: always() && hashFiles('archive/games/**') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          key: matchday-private-archive-${{ github.run_id }}-${{ github.run_attempt }}
+          path: archive
+      - name: Exclude incomplete scores and paused feeds
+        env:
+          # Opens the engine's sealed results for the published snapshot.
+          CFBD_KEY: ${{ secrets.CFBD_KEY }}
+          MATCHDAY_SITE_BUILD: '1'
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          for sport in ('ncaaf','ncaam'):
+              path = pathlib.Path(f'data_{sport}.json')
+              data = json.loads(path.read_text())
+              if not data['matches']:
+                  raise SystemExit(f'Empty snapshot for {sport}')
+              data['news'] = []
+              for game in data['matches']:
+                  for field in ('live_id','live_flip','minute','watch','watch_source','boxscore','playerStats','weather'):
+                      game.pop(field, None)
+                  if game.get('status') != 'FINISHED':
+                      game['score'] = {'home': None, 'away': None}
+              path.write_text(json.dumps(data))
+          PY
+          MATCHDAY_POLL_READS=0 python pipeline/build_cfb_snapshot.py
+      - name: Assemble public site (curated allowlist only)
+        run: |
+          rm -f config_keys.py
+          mkdir -p _site
+          python pipeline/build_team_form.py _site
+          cp index.html styles.css bracketology.css profile.css lounge.css lounge-play.css watch.css research-signals.css article-links.js translations.js updates.js legal.html qa.html manifest.json _site/
+          cp robots.txt sitemap.xml _site/
+          cp 404.html _site/
+          cp cfp_field_ncaaf.json _site/
+          python pipeline/build_welcome_feed.py _site/welcome_feed.json || echo "::warning::welcome feed was not built; Home simply opens without its Spotlight"
+          if [ -f bracketology_ncaam.json ]; then cp bracketology_ncaam.json _site/; fi
+          cp team_history_ncaaf.json team_history_ncaam.json _site/
+          cp app-bracketology.js profile-grounds.js app-profile.js app-1-core.js app-2-views.js app-3-panels.js app-teams.js app-4-features.js app-debates.js app-compare.js app-home.js app-lounge.js lounge-play.js app-watch.js research-signals.js research-graphics.js research-read.js research-share.js app-learn.js app-workshop.js learn-findings.json matchday-cfb-snapshot.js team-colors.js _site/
+          cp favicon.ico favicon-16.png favicon-32.png matchday.ico _site/
+          cp icon-180.png icon-192.png icon-512.png _site/
+          mkdir -p _site/assets/welcome _site/assets/fonts _site/assets/trophies
+          cp assets/welcome/college-athletes-illustrated.webp assets/welcome/workshop-room.webp assets/welcome/lounge-room.webp assets/welcome/lounge-room-small.webp _site/assets/welcome/
+          cp assets/fonts/oxanium-700.ttf assets/fonts/Oxanium-OFL.txt _site/assets/fonts/
+          cp assets/trophies/*.svg _site/assets/trophies/
+          mkdir -p _site/assets/lounge
+          cp assets/lounge/*.webp _site/assets/lounge/
+          mkdir -p _site/assets/nsfw/model
+          cp assets/nsfw/nsfwjs.min.js assets/nsfw/LICENSE.txt assets/nsfw/LICENSE-APACHE.txt _site/assets/nsfw/
+          cp assets/nsfw/model/model.json assets/nsfw/model/group1-shard1of1.bin _site/assets/nsfw/model/
+          for data_file in data_ncaaf.json data_ncaam.json; do
+            comp="${data_file#data_}"
+            comp="${comp%.json}"
+            [ ! -f "$data_file" ] || python pipeline/build_public_payload.py "$data_file" "_site/$data_file" "$comp"
+          done
+          python pipeline/build_reactions.py --output _site
+          cp reactions.css app-reactions.js _site/
+          # Every post was written from the retired in-house model. None is
+          # published any more: the feeds (posts.json, research_posts.json) go out
+          # empty, and each old address
+          # forwards to the home page, so search results stop landing on them.
+          python pipeline/generate_posts.py publish _site
+          python pipeline/build_static_pages.py _site || echo "::warning::static pages were not built; the app itself is unaffected"
+          # Bowl season from CFBD's postseason rows (saved privately by
+          # confirmed_finals.py); without them the CFP tab omits the section.
+          if [ -f cfbd_postseason.json ]; then python pipeline/bowl_slate.py _site cfbd_postseason.json; fi
+          # Research's weather games, from rows kept in the private archive cache.
+          python pipeline/weather_games.py _site
+          # Research's comebacks: six checked games a sport, from the same cache.
+          python pipeline/comebacks.py _site
+          # What the Pick 'Em server awards trophies on, from the same cache.
+          python pipeline/trophy_facts.py _site
+          # The help pages state which games the record leaves out only once the
+          # published record does (record_scope.py).
+          python pipeline/record_scope.py _site
+          python - <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0, 'pipeline')
+          import licensed_sources
+          for path in sorted(pathlib.Path('_site').glob('*.json')):
+              licensed_sources.assert_clean(json.loads(path.read_text(encoding='utf-8')), str(path))
+          print('licensed-sources gate: every published JSON file is clean')
+          PY
+
+      - name: Stamp asset URLs with this commit's SHA (cache-busting)
+        run: |
+          sed -i "s|href=\"legal.html\"|href=\"legal.html?v=${GITHUB_SHA::8}\"|g" _site/index.html _site/qa.html
+          sed -i "s/__BUILD__/${GITHUB_SHA::8}/g" _site/index.html
+
+      - name: Strip comments from the shipped stylesheets
+        run: python pipeline/css_minify.py _site/*.css
+
+      # The same check as deploy.yml. Both start on a push and share one queue,
+      # so GitHub drops one of them and either may be the one that publishes.
+      - name: Check the built site for lag
+        if: github.event_name == 'push'
+        run: |
+          python -m pip install --quiet playwright==1.63.0 || echo "::warning::Playwright did not install; the lag check will be skipped"
+          python pipeline/speed_check.py _site
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Verify the deployed legal page and Games navigation
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, time, urllib.request
+          origin = 'https://matchdayterminal.com/'
+          for attempt in range(8):
+              try:
+                  for path, needle in [('legal.html', 'Licensed sources only'), ('index.html','"lbl">In Play')]:
+                      version = '?v=' + '${{ github.sha }}'[:8]
+                      url = origin + path + version
+                      with urllib.request.urlopen(url, timeout=15) as response:
+                          body = response.read()
+                      if path == 'index.html' and 'legal.html' + version not in body.decode('utf-8'):
+                          raise ValueError('Outdated Legal link')
+                      if needle not in body.decode('utf-8'):
+                          raise ValueError('Old content at ' + path)
+                      print(path, 'verified:', needle, hashlib.sha256(body).hexdigest())
+                  break
+              except Exception as error:
+                  if attempt == 7:
+                      raise
+                  print('Waiting for Pages', type(error).__name__)
+                  time.sleep(8)
+          PY

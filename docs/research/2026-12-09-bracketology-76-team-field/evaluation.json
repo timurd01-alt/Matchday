@@ -1,0 +1,276 @@
+{
+ "backtest_rank45": {
+  "seasons": [
+   {
+    "season": 2022,
+    "at_large_correct": 31,
+    "at_large_total": 36,
+    "seed_exact": 24,
+    "seed_within_one": 48,
+    "seed_mae": 0.952,
+    "teams_seeded": 63
+   },
+   {
+    "season": 2023,
+    "at_large_correct": 33,
+    "at_large_total": 36,
+    "seed_exact": 33,
+    "seed_within_one": 52,
+    "seed_mae": 0.8,
+    "teams_seeded": 65
+   },
+   {
+    "season": 2024,
+    "at_large_correct": 32,
+    "at_large_total": 36,
+    "seed_exact": 35,
+    "seed_within_one": 51,
+    "seed_mae": 0.875,
+    "teams_seeded": 64
+   },
+   {
+    "season": 2025,
+    "at_large_correct": 35,
+    "at_large_total": 37,
+    "seed_exact": 28,
+    "seed_within_one": 57,
+    "seed_mae": 0.712,
+    "teams_seeded": 66
+   },
+   {
+    "season": 2026,
+    "at_large_correct": 36,
+    "at_large_total": 37,
+    "seed_exact": 29,
+    "seed_within_one": 62,
+    "seed_mae": 0.687,
+    "teams_seeded": 67
+   }
+  ],
+  "at_large_correct": 167,
+  "at_large_total": 182,
+  "seed_exact": 149,
+  "seed_within_one": 270,
+  "teams_seeded": 325
+ },
+ "cut_transfer": {
+  "seasons": [
+   {
+    "season": 2022,
+    "at_large": 36,
+    "real_cut": {
+     "picked": 36,
+     "boundary_line": 12,
+     "unscored_on_boundary": 2,
+     "wrong": 5,
+     "wrong_teams": [
+      "BYU Cougars",
+      "Colorado Buffaloes",
+      "Dayton Flyers",
+      "North Texas Mean Green",
+      "Texas A&M Aggies"
+     ],
+     "wrong_strict": 5
+    },
+    "cut_minus_8": {
+     "picked": 28,
+     "boundary_line": 10,
+     "unscored_on_boundary": 3,
+     "wrong": 2,
+     "wrong_teams": [
+      "Iowa State Cyclones",
+      "Wyoming Cowboys"
+     ]
+    }
+   },
+   {
+    "season": 2023,
+    "at_large": 36,
+    "real_cut": {
+     "picked": 36,
+     "boundary_line": 11,
+     "unscored_on_boundary": 6,
+     "wrong": 3,
+     "wrong_teams": [
+      "Oklahoma State Cowboys",
+      "Rutgers Scarlet Knights",
+      "Wisconsin Badgers"
+     ],
+     "wrong_strict": 3
+    },
+    "cut_minus_8": {
+     "picked": 28,
+     "boundary_line": 10,
+     "unscored_on_boundary": 4,
+     "wrong": 1,
+     "wrong_teams": [
+      "Arizona State Sun Devils"
+     ]
+    }
+   },
+   {
+    "season": 2024,
+    "at_large": 36,
+    "real_cut": {
+     "picked": 36,
+     "boundary_line": 10,
+     "unscored_on_boundary": 5,
+     "wrong": 4,
+     "wrong_teams": [
+      "Indiana State Sycamores",
+      "Oklahoma Sooners",
+      "Providence Friars",
+      "St. John's Red Storm"
+     ],
+     "wrong_strict": 4
+    },
+    "cut_minus_8": {
+     "picked": 28,
+     "boundary_line": 9,
+     "unscored_on_boundary": 4,
+     "wrong": 5,
+     "wrong_teams": [
+      "Boise State Broncos",
+      "Colorado Buffaloes",
+      "Colorado State Rams",
+      "Nevada Wolf Pack",
+      "St. John's Red Storm"
+     ]
+    }
+   },
+   {
+    "season": 2025,
+    "at_large": 37,
+    "real_cut": {
+     "picked": 37,
+     "boundary_line": 11,
+     "unscored_on_boundary": 4,
+     "wrong": 2,
+     "wrong_teams": [
+      "Ohio State Buckeyes",
+      "West Virginia Mountaineers"
+     ],
+     "wrong_strict": 2
+    },
+    "cut_minus_8": {
+     "picked": 29,
+     "boundary_line": 9,
+     "unscored_on_boundary": 4,
+     "wrong": 2,
+     "wrong_teams": [
+      "New Mexico Lobos",
+      "Utah State Aggies"
+     ]
+    }
+   },
+   {
+    "season": 2026,
+    "at_large": 37,
+    "real_cut": {
+     "picked": 37,
+     "boundary_line": 11,
+     "unscored_on_boundary": 4,
+     "wrong": 1,
+     "wrong_teams": [
+      "Oklahoma Sooners"
+     ],
+     "wrong_strict": 1
+    },
+    "cut_minus_8": {
+     "picked": 29,
+     "boundary_line": 9,
+     "unscored_on_boundary": 3,
+     "wrong": 2,
+     "wrong_teams": [
+      "NC State Wolfpack",
+      "Texas A&M Aggies"
+     ]
+    }
+   }
+  ],
+  "wrong_total": {
+   "real_cut": 15,
+   "cut_minus_8": 12,
+   "real_cut_strict": 15,
+   "unscored": {
+    "real_cut": 21,
+    "cut_minus_8": 18
+   }
+  }
+ },
+ "backtest_rank53": {
+  "seasons": [
+   {
+    "season": 2022,
+    "at_large_correct": 31,
+    "at_large_total": 36,
+    "seed_exact": 23,
+    "seed_within_one": 48,
+    "seed_mae": 0.968,
+    "teams_seeded": 63
+   },
+   {
+    "season": 2023,
+    "at_large_correct": 33,
+    "at_large_total": 36,
+    "seed_exact": 33,
+    "seed_within_one": 51,
+    "seed_mae": 0.831,
+    "teams_seeded": 65
+   },
+   {
+    "season": 2024,
+    "at_large_correct": 33,
+    "at_large_total": 36,
+    "seed_exact": 32,
+    "seed_within_one": 51,
+    "seed_mae": 0.985,
+    "teams_seeded": 65
+   },
+   {
+    "season": 2025,
+    "at_large_correct": 35,
+    "at_large_total": 37,
+    "seed_exact": 27,
+    "seed_within_one": 57,
+    "seed_mae": 0.727,
+    "teams_seeded": 66
+   },
+   {
+    "season": 2026,
+    "at_large_correct": 35,
+    "at_large_total": 37,
+    "seed_exact": 24,
+    "seed_within_one": 59,
+    "seed_mae": 0.788,
+    "teams_seeded": 66
+   }
+  ],
+  "at_large_correct": 167,
+  "at_large_total": 182,
+  "seed_exact": 139,
+  "seed_within_one": 266,
+  "teams_seeded": 325
+ },
+ "field_2027": {
+  "as_of": "2026-12-09",
+  "auto_bids": 32,
+  "at_large": 44,
+  "field": 76,
+  "play_in_teams": 24,
+  "at_large_differences_rank53_vs_45": {
+   "only_rank45": [],
+   "only_rank53": []
+  },
+  "would_be_out_at_68": [
+   "Florida State Seminoles",
+   "Georgia Bulldogs",
+   "Gonzaga Bulldogs",
+   "Nevada Wolf Pack",
+   "SMU Mustangs",
+   "St. Bonaventure Bonnies",
+   "UConn Huskies",
+   "Xavier Musketeers"
+  ]
+ }
+}

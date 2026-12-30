@@ -1,0 +1,10 @@
+{
+ "rank": 1075,
+ "date": "Build 1232K",
+ "tag": "Design",
+ "title": "A roomier lesson menu in Learn",
+ "items": [
+  "The lesson menu opens one topic at a time, with more space around every lesson.",
+  "Closed topics list the lessons inside them, and the menu opens the right topic as you move on."
+ ]
+}

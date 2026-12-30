@@ -1,0 +1,245 @@
+"""Pure, provider-neutral advanced metric derivations for shadow research.
+
+No function in this module makes network requests.  Callers must supply data
+obtained from an approved source and retain its provenance alongside outputs.
+"""
+
+from __future__ import annotations
+
+import math
+from collections import defaultdict
+from typing import Any, Iterable
+
+
+def _number(value: Any, default: float | None = 0.0) -> float | None:
+    try:
+        number = float(value)
+        return number if math.isfinite(number) else default
+    except (TypeError, ValueError):
+        return default
+
+
+def _mean(values: Iterable[float]) -> float | None:
+    clean = [float(value) for value in values if value is not None and math.isfinite(float(value))]
+    return sum(clean) / len(clean) if clean else None
+
+
+def _round(value: float | None, digits: int = 4) -> float | None:
+    return round(value, digits) if value is not None and math.isfinite(value) else None
+
+
+def basketball_game_records(rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Normalize complete paired basketball boxes into team-game metric rows."""
+    by_game: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+    duplicate_games: set[str] = set()
+    for row in rows:
+        game_id = str(row.get("game_id") if row.get("game_id") is not None else "").strip()
+        team = str(row.get("team") or "").strip()
+        if game_id and team:
+            if team in by_game[game_id]:
+                duplicate_games.add(game_id)
+            by_game[game_id][team] = row
+    records = []
+    required = ("points", "fgm", "fga", "three_pm", "fta", "orb", "drb", "tov")
+    for game_id, team_rows in by_game.items():
+        if game_id in duplicate_games or len(team_rows) != 2:
+            continue
+        game_rows = list(team_rows.values())
+        if any(_number(row.get(field), None) is None for row in game_rows for field in required):
+            continue
+        for row, opponent in ((game_rows[0], game_rows[1]), (game_rows[1], game_rows[0])):
+            values = {field: _number(row.get(field), None) for field in required}
+            opponent_values = {field: _number(opponent.get(field), None) for field in required}
+            if any(value is None or value < 0 for value in (*values.values(), *opponent_values.values())):
+                continue
+            if (values["fgm"] > values["fga"] or values["three_pm"] > values["fgm"]
+                    or opponent_values["fgm"] > opponent_values["fga"]
+                    or opponent_values["three_pm"] > opponent_values["fgm"]):
+                continue
+            fga, fgm = values["fga"], values["fgm"]
+            three_pm, fta = values["three_pm"], values["fta"]
+            orb, tov, points = values["orb"], values["tov"], values["points"]
+            opp_drb = opponent_values["drb"]
+            own_possessions = fga - orb + tov + 0.44 * fta
+            opponent_possessions = (opponent_values["fga"] - opponent_values["orb"]
+                                    + opponent_values["tov"] + 0.44 * opponent_values["fta"])
+            possessions = max(1.0, (own_possessions + opponent_possessions) / 2.0)
+            three_pa = _number(row.get("three_pa"), None)
+            date_value = str(row.get("game_date") or row.get("date") or row.get("kickoff") or "")[:10]
+            is_home = row.get("is_home")
+            if is_home is None and row.get("home_team"):
+                is_home = str(row.get("home_team")) == str(row.get("team"))
+            records.append({
+                "game_id": game_id, "game_date": date_value,
+                "team": str(row["team"]),
+                "opponent": str(opponent.get("team") or row.get("opponent") or ""),
+                "is_home": bool(is_home) if is_home is not None else None,
+                "possessions": possessions,
+                "off_rating": 100 * points / possessions,
+                "def_rating": 100 * opponent_values["points"] / possessions,
+                "efg": (fgm + 0.5 * three_pm) / fga if fga else None,
+                "tov_rate": tov / possessions,
+                "orb_rate": orb / (orb + opp_drb) if orb + opp_drb else None,
+                "ft_rate": fta / fga if fga else None,
+                "three_point_attempt_rate": (three_pa / fga if three_pa is not None and fga else None),
+                "points": points, "opponent_points": opponent_values["points"],
+            })
+    return sorted(records, key=lambda item: (item["game_date"], item["game_id"], item["team"]))
+
+
+def basketball_team_profiles(rows: Iterable[dict[str, Any]], min_games: int = 3) -> dict[str, dict[str, Any]]:
+    """Derive tempo, efficiency and Dean Oliver's four factors from team-game boxes.
+
+    Expected normalized fields: game_id, team, opponent, points, fgm, fga,
+    three_pm, fta, orb, drb, tov. Two rows per game are required so offensive
+    rebound percentage can use the opponent's defensive rebounds.
+    """
+    team_games: dict[str, list[dict[str, float]]] = defaultdict(list)
+    for record in basketball_game_records(rows):
+        team_games[record["team"]].append(record)
+    league_rating = _mean(game["off_rating"] for games in team_games.values() for game in games) or 100.0
+    offense = {team: (_mean(game["off_rating"] for game in games) or league_rating) - league_rating
+               for team, games in team_games.items()}
+    defense = {team: league_rating - (_mean(game["def_rating"] for game in games) or league_rating)
+               for team, games in team_games.items()}
+    # Alternating ridge updates estimate team attack and defense while
+    # accounting for the opponents faced. Positive defense means stronger.
+    for _ in range(20):
+        next_offense, next_defense = {}, {}
+        for team, games in team_games.items():
+            shrink = len(games) / (len(games) + 5.0)
+            off_values = [game["off_rating"] - league_rating + defense.get(game["opponent"], 0.0) for game in games]
+            def_values = [league_rating - game["def_rating"] + offense.get(game["opponent"], 0.0) for game in games]
+            next_offense[team] = (_mean(off_values) or 0.0) * shrink
+            next_defense[team] = (_mean(def_values) or 0.0) * shrink
+        offense, defense = next_offense, next_defense
+
+    profiles = {}
+    for team, games in team_games.items():
+        if len(games) < min_games:
+            continue
+        profiles[team] = {"games": len(games)}
+        for field in ("possessions", "off_rating", "def_rating", "efg", "tov_rate", "orb_rate", "ft_rate",
+                      "three_point_attempt_rate"):
+            profiles[team][field] = _round(_mean(game[field] for game in games))
+        profiles[team]["tempo"] = profiles[team]["possessions"]
+        profiles[team]["net_rating"] = _round(profiles[team]["off_rating"] - profiles[team]["def_rating"])
+        profiles[team]["adjusted_off_rating"] = _round(league_rating + offense.get(team, 0.0))
+        profiles[team]["adjusted_def_rating"] = _round(league_rating - defense.get(team, 0.0))
+        profiles[team]["adjusted_net_rating"] = _round(offense.get(team, 0.0) + defense.get(team, 0.0))
+        opponents = [game["opponent"] for game in games]
+        profiles[team]["schedule_strength"] = _round(_mean(
+            offense.get(opponent, 0.0) + defense.get(opponent, 0.0) for opponent in opponents))
+        profiles[team]["coverage"] = {
+            "complete_paired_games": len(games),
+            "unique_opponents": len(set(opponents)),
+            "observed_through": max((game.get("game_date") or "" for game in games), default="") or None,
+            "three_point_attempt_games": sum(game.get("three_point_attempt_rate") is not None for game in games),
+        }
+    return profiles
+
+
+def cfbd_advanced_team_profiles(rows: Iterable[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Normalize CollegeFootballData `/stats/season/advanced` output."""
+    profiles = {}
+    for row in rows:
+        team = str(row.get("team") or "").strip()
+        if not team:
+            continue
+        offense = row.get("offense") or {}
+        defense = row.get("defense") or {}
+        profiles[team] = {
+            "plays": int(_number(offense.get("plays"), 0) or 0),
+            "drives": int(_number(offense.get("drives"), 0) or 0),
+            "ppa": _round(_number(offense.get("ppa"), None)),
+            "success_rate": _round(_number(offense.get("successRate"), None)),
+            "explosiveness": _round(_number(offense.get("explosiveness"), None)),
+            "line_yards": _round(_number(offense.get("lineYards"), None)),
+            "power_success": _round(_number(offense.get("powerSuccess"), None)),
+            "stuff_rate": _round(_number(offense.get("stuffRate"), None)),
+            "def_ppa_allowed": _round(_number(defense.get("ppa"), None)),
+            "def_success_rate_allowed": _round(_number(defense.get("successRate"), None)),
+            "def_explosiveness_allowed": _round(_number(defense.get("explosiveness"), None)),
+        }
+    return profiles
+
+
+def cfbd_advanced_game_records(
+    games: Iterable[dict[str, Any]], advanced_rows: Iterable[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Join authorized CFBD game metadata to normalized advanced-game rows.
+
+    Advanced input is one row per team-game with ``gameId``/``game_id``,
+    ``team`` and an ``offense`` object. Complete pairs are required. Defensive
+    rates are reconstructed from the opponent's offense, which avoids silently
+    accepting mismatched or partially populated team rows.
+    """
+    game_index = {}
+    for raw in games:
+        game_id = str(raw.get("id") if raw.get("id") is not None else raw.get("game_id") or "").strip()
+        home = str(raw.get("homeTeam") or raw.get("home_team") or "").strip()
+        away = str(raw.get("awayTeam") or raw.get("away_team") or "").strip()
+        home_points = _number(raw.get("homePoints", raw.get("home_points")), None)
+        away_points = _number(raw.get("awayPoints", raw.get("away_points")), None)
+        season = int(_number(raw.get("season"), 0) or 0)
+        week = int(_number(raw.get("week"), 0) or 0)
+        completed = raw.get("completed")
+        if (not game_id or not home or not away or not season or not week
+                or home_points is None or away_points is None or home_points == away_points
+                or completed is False):
+            continue
+        game_index[game_id] = {
+            "season": season, "week": week,
+            "game_date": str(raw.get("startDate") or raw.get("game_date") or raw.get("date") or "")[:10] or None,
+            "home": home, "away": away,
+            "home_points": home_points, "away_points": away_points,
+            "neutral_site": bool(raw.get("neutralSite", raw.get("neutral_site", False))),
+        }
+
+    paired: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+    duplicate_games = set()
+    for raw in advanced_rows:
+        game_id = str(raw.get("gameId") if raw.get("gameId") is not None else raw.get("game_id") or "").strip()
+        team = str(raw.get("team") or "").strip()
+        game = game_index.get(game_id)
+        if not game or team not in {game["home"], game["away"]}:
+            continue
+        offense = raw.get("offense") or raw.get("offense_stats") or {}
+        ppa = _number(offense.get("ppa"), None)
+        success = _number(offense.get("successRate", offense.get("success_rate")), None)
+        explosive = _number(offense.get("explosiveness"), None)
+        plays = _number(offense.get("plays"), None)
+        if (ppa is None or success is None or explosive is None
+                or success < 0 or success > 1 or plays is not None and plays < 0):
+            continue
+        if team in paired[game_id]:
+            duplicate_games.add(game_id)
+            continue
+        paired[game_id][team] = {
+            "ppa": ppa, "success_rate": success, "explosiveness": explosive,
+            "plays": int(plays) if plays is not None else None,
+        }
+
+    records = []
+    for game_id, game in game_index.items():
+        teams = paired.get(game_id, {})
+        if game_id in duplicate_games or set(teams) != {game["home"], game["away"]}:
+            continue
+        for team, opponent in ((game["home"], game["away"]), (game["away"], game["home"])):
+            own, other = teams[team], teams[opponent]
+            is_home = team == game["home"]
+            points = game["home_points"] if is_home else game["away_points"]
+            opponent_points = game["away_points"] if is_home else game["home_points"]
+            records.append({
+                "game_id": game_id, "season": game["season"], "week": game["week"],
+                "game_date": game["game_date"], "team": team, "opponent": opponent,
+                "is_home": is_home, "neutral_site": game["neutral_site"],
+                "points": points, "opponent_points": opponent_points,
+                **own,
+                "ppa_allowed": other["ppa"],
+                "success_rate_allowed": other["success_rate"],
+                "explosiveness_allowed": other["explosiveness"],
+            })
+    return sorted(records, key=lambda item: (item["season"], item["week"], item["game_id"], item["team"]))
+
+

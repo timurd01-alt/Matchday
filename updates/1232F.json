@@ -1,0 +1,12 @@
+{
+  "rank": 1070,
+  "date": "Build 1232F",
+  "tag": "Fix",
+  "title": "A new featured game, and search links that open the real page",
+  "items": [
+    "The featured game at the top of Research has a new look, in the color of the team we pick.",
+    "A link from Google opens straight on the real Matchday page. The plain text version no longer appears first.",
+    "A link to a game opens that game, and a link to a lesson, a finding or the glossary opens on it.",
+    "The team charts in Research have numbers along both sides."
+  ]
+}

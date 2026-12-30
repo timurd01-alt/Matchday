@@ -1,0 +1,10 @@
+{
+  "rank": 1066,
+  "date": "Build 1232B",
+  "tag": "Fix",
+  "title": "Pick 'Em fits your phone",
+  "items": [
+    "The Pick 'Em page no longer slides sideways on a phone.",
+    "Long team names wrap onto a second line instead of being cut off."
+  ]
+}

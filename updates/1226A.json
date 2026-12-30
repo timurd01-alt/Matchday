@@ -1,0 +1,12 @@
+{
+  "rank": 990,
+  "date": "Build 1226A",
+  "tag": "Fix",
+  "title": "Submit a full slate of picks, and Back closes a game",
+  "items": [
+    "Pick 'Em takes a whole slate at once. It used to stop after ten picks in a minute.",
+    "The Back button closes an open game and leaves you on the page you were on. Each open game also has its own link.",
+    "Level numbers stay inside their rings, and large profile pictures keep their shape, after a visit to the Lounge.",
+    "Every football and basketball pick now saves the model's chance at the moment you make it, when the model has a forecast for that game."
+  ]
+}

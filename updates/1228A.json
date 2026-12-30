@@ -1,0 +1,10 @@
+{
+  "rank": 1023,
+  "date": "Build 1228A",
+  "tag": "Fix",
+  "title": "Busy Lounge rooms come first",
+  "items": [
+    "The room list shows a live game and the number of fans together. Before, a live game hid the count.",
+    "Rooms with fans in them move to the top, then your own conference, then rooms with a game on."
+  ]
+}

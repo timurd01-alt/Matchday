@@ -1,0 +1,10 @@
+{
+  "rank": 934,
+  "date": "Build 1224G",
+  "tag": "Improved",
+  "title": "Player cards with team color",
+  "items": [
+    "Cards on the Players page take the color of the player's team, with a bigger picture and the full team name.",
+    "The search box and sort buttons on Players line up."
+  ]
+}

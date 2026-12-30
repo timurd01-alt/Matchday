@@ -1,0 +1,87 @@
+name: Site check
+
+# Is matchdayterminal.com up? Checks the website, the picks data and the
+# community API (which reaches the database) with pipeline/uptime_check.py.
+# A failure opens one "Site check failed" issue (GitHub emails the owner) and
+# fails the run; the next passing run closes it. GitHub's schedule fires only a
+# few times a day, so the PC's hourly refresh also dispatches this workflow.
+#
+# pipeline/picks_check.py runs beside it with its own "Picks are out of date"
+# issue: the site can be up while its picks have run out (2026-12-20).
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+
+      - name: Check the site
+        id: check
+        run: |
+          set +e
+          python pipeline/uptime_check.py > result.txt
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat result.txt
+
+      - name: Check the picks
+        id: picks
+        run: |
+          set +e
+          python pipeline/picks_check.py > picks.txt
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat picks.txt
+
+      - name: Check the free plans
+        id: usage
+        run: |
+          set +e
+          python pipeline/usage_check.py > usage.txt
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat usage.txt
+
+      - name: Open or close the issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_CODE: ${{ steps.check.outputs.code }}
+          PICKS_CODE: ${{ steps.picks.outputs.code }}
+          USAGE_CODE: ${{ steps.usage.outputs.code }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          # report <title> <exit code> <result file> <message when it passes again>
+          report() {
+            title="$1"
+            open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title \
+                   --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+            if [ "$2" = "0" ]; then
+              if [ -n "$open" ]; then
+                gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "$4 ($run_url)."
+              fi
+            # Already open: stay quiet, so a long problem is one email, not one an hour.
+            elif [ -z "$open" ]; then
+              body=$(printf '%s\n\n%s\n' "$(cat "$3")" "Run: $run_url")
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+            fi
+          }
+          report "Site check failed" "$SITE_CODE" result.txt "Back up: every check passed"
+          report "Picks are out of date" "$PICKS_CODE" picks.txt "Current again"
+          # A warning, not an outage: it opens an issue but never fails the run.
+          report "Free plan is filling up" "$USAGE_CODE" usage.txt "Back under half"
+          [ "$SITE_CODE" = "0" ] && [ "$PICKS_CODE" = "0" ]

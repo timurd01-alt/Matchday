@@ -1,0 +1,55 @@
+COLLEGE MATCHDAY -- WEEK OF 2026-09-09
+Games from 2026-09-09T02:27Z to 2026-09-14T23:59Z (UTC).
+77 of 87 picks in the handoff fall in this window; the rest are later dates and are excluded.
+Ratings published 2026-09-08 -- Opponent-adjusted scoring margin.
+
+== TOP 25 ==
+#    TEAM                           RATING   CONFERENCE           SoS
+1    Indiana Hoosiers               +31.3    Big Ten              12.72
+2    Ohio State Buckeyes            +30.8    Big Ten              12.15
+3    Notre Dame Fighting Irish      +29.0    FBS Independents     12.31
+4    Oregon Ducks                   +25.6    Big Ten              14.19
+5    Miami Hurricanes               +25.0    ACC                  11.72
+6    Texas Longhorns                +23.8    SEC                  13.67
+7    Georgia Bulldogs               +23.5    SEC                  9.67
+8    Ole Miss Rebels                +23.2    SEC                  13.04
+9    Utah Utes                      +23.2    Big 12               7.05
+10   Texas Tech Red Raiders         +23.0    Big 12               7.35
+11   Alabama Crimson Tide           +22.3    SEC                  13.79
+12   Penn State Nittany Lions       +22.2    Big Ten              12.31
+13   Texas A&M Aggies               +21.7    SEC                  11.58
+14   USC Trojans                    +21.1    Big Ten              12.17
+15   Iowa Hawkeyes                  +20.2    Big Ten              10.95
+16   Oklahoma Sooners               +20.1    SEC                  11.75
+17   Washington Huskies             +19.3    Big Ten              11.71
+18   Tennessee Volunteers           +19.0    SEC                  7.6
+19   SMU Mustangs                   +18.3    ACC                  9.45
+20   BYU Cougars                    +18.2    Big 12               6.11
+21   Michigan Wolverines            +18.0    Big Ten              14.5
+22   LSU Tigers                     +17.1    SEC                  12.95
+23   Louisville Cardinals           +16.9    ACC                  12.66
+24   Vanderbilt Commodores          +16.8    SEC                  9.37
+25   Missouri Tigers                +16.6    SEC                  7.6
+
+== THIS WEEK'S GAMES ==
+DAY   HOME                             AWAY                             MODEL    MARKET   PICK
+Sat   #6 Texas Longhorns               #2 Ohio State Buckeyes           74.2%    47.2%    Ohio State Buckeyes
+Sat   Oklahoma State Cowboys           #4 Oregon Ducks                  99.5%    91.7%    Oregon Ducks
+Sat   #21 Michigan Wolverines          #16 Oklahoma Sooners             54.9%    66.5%    Oklahoma Sooners
+Sat   #1 Indiana Hoosiers              Howard Bison                     100.0%   --       Indiana Hoosiers
+Sat   #3 Notre Dame Fighting Irish     Rice Owls                        100.0%   --       Notre Dame Fighting Irish
+Sun   #9 Utah Utes                     Arkansas Razorbacks              94.3%    79.7%    Utah Utes
+Fri   #5 Miami Hurricanes              Florida A&M Rattlers             100.0%   --       Miami Hurricanes
+Sat   #7 Georgia Bulldogs              Western Kentucky Hilltoppers     98.0%    --       Georgia Bulldogs
+Sat   Kentucky Wildcats                #11 Alabama Crimson Tide         84.4%    77.2%    Alabama Crimson Tide
+Sat   #8 Ole Miss Rebels               Charlotte 49ers                  100.0%   --       Ole Miss Rebels
+
+== UPSET WATCH ==
+Sat   San Diego State Aztecs at UCLA Bruins
+      underdog San Diego State Aztecs -- model 45.1% vs market 20.5% (+24.6 pts)
+Sat   Old Dominion Monarchs at Virginia Tech Hokies
+      underdog Old Dominion Monarchs -- model 50.3% vs market 11.5% (+38.8 pts)
+Sat   Tennessee Volunteers at Georgia Tech Yellow Jackets
+      underdog Georgia Tech Yellow Jackets -- model 41.3% vs market 20.0% (+21.3 pts)
+
+Data: CollegeFootballData. Ratings solved by Matchday. Editorial, not advice.

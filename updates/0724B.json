@@ -1,0 +1,9 @@
+{
+ "rank": 70,
+ "date": "Build 0724B",
+ "tag": "Data",
+ "title": "Removed LegacyFeed's unlicensed site feeds",
+ "items": [
+  "Deleted the dormant LegacyFeed scoreboard/summary/rankings/standings/leaders code paths and the standalone backfill script that used them — Matchday has no licensed LegacyFeed developer feed. LegacyFeed headline links in News are unaffected."
+ ]
+}

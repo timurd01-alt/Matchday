@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="By One">
+  <title>By One</title>
+  <g transform="matrix(1 0 -.2126 1 11 0)">
+    <!-- The diagonal flag and stepped shoulder fit the two arms of the plus. -->
+    <path fill="#19B5A3" d="M40 32 60 17H84V74H99V91H48V74H61V39H40Z"/>
+    <path fill="#FFF2CC" d="M35 27 55 12H79V69H94V86H43V69H56V34L49 39H35Z"/>
+    <path fill="#FFE3A2" d="M43 82H94V86H43Z"/>
+    <path fill="#FF6626" d="M18 27H31V43H48V56H31V72H18V56H3V43H18Z"/>
+    <path fill="#FF9F47" d="M18 27H31V30H18ZM3 43H18V46H3ZM31 43H48V46H31Z"/>
+    <path fill="#19B5A3" d="M10 76H39V80H10ZM21 84H39V88H21Z"/>
+  </g>
+</svg>
+

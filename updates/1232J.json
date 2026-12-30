@@ -1,0 +1,9 @@
+{
+ "rank": 1074,
+ "date": "Build 1232J",
+ "tag": "Fix",
+ "title": "One less button on findings",
+ "items": [
+  "The \"Shareable page\" button at the end of a finding is gone. It opened the same finding again. Use the share button on the findings board to copy a link."
+ ]
+}

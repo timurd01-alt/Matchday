@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="At the Horn, 0.1 seconds">
+<defs>
+ <linearGradient id="hornGlass" x2="0.85" y2="1">
+  <stop stop-color="#bce7fa"/><stop offset=".4" stop-color="#5082a6"/><stop offset="1" stop-color="#1a304f"/>
+ </linearGradient>
+ <linearGradient id="hornFrame" x2="0" y2="1">
+  <stop stop-color="#fff4cf"/><stop offset=".17" stop-color="#b8c6cd"/><stop offset=".56" stop-color="#74849b"/><stop offset="1" stop-color="#3a495e"/>
+ </linearGradient>
+ <radialGradient id="hornLED">
+  <stop stop-color="#671725"/><stop offset="1" stop-color="#190f1b"/>
+ </radialGradient>
+ <path id="hornFace" d="M34 12H49L46 16H37ZM33 13L37 17V24L35 26L33 24ZM50 13V24L48 26L46 24V17ZM33 30L35 28L37 30V37L33 41ZM50 30V41L46 37V30L48 28ZM34 42L37 38H46L49 42ZM67 13V24L65 26L63 24V17ZM67 30V41L63 37V30L65 28ZM54 37H59V42H54Z"/>
+</defs>
+<g stroke="#09101e" stroke-width="2" stroke-linejoin="round">
+ <path fill="#556783" d="M33 40H40V55H33ZM60 40H67V55H60Z"/>
+ <rect x="3" y="48" width="94" height="37" rx="4" fill="#35435b"/>
+ <rect x="3" y="46" width="94" height="36" rx="4" fill="url(#hornFrame)"/>
+ <path fill="url(#hornGlass)" d="M8 51H92V77H8Z"/>
+</g>
+<path fill="#ddfaff" opacity=".38" d="M9 69L26 52H37L13 76H9ZM19 76L43 52H47L23 76ZM61 76L85 52H91V59L74 76Z"/>
+<path fill="none" stroke="#ebfaff" stroke-width="3" d="M34 75V58H66V75"/>
+<path fill="#111c2c" d="M30 74H70V80H30Z"/>
+<g fill="none" stroke-linejoin="round">
+ <path stroke="#15233c" stroke-width="5" d="M33 77L39 96H61L67 77"/>
+ <path stroke="#aec6d5" stroke-width="2.5" d="M33 77L39 96H61L67 77M36 86H64"/>
+ <path stroke="#fff9ec" stroke-width="2" d="M34 77L49 96M45 77L60 96M56 77L64 87M66 77L51 96M55 77L40 96M44 77L36 87"/>
+</g>
+<rect x="27" y="70" width="46" height="9" rx="4" fill="#b52725" stroke="#211629" stroke-width="2"/>
+<rect x="28" y="71" width="44" height="4" rx="2" fill="#ff6b35"/>
+<path stroke="#ffd197" stroke-width="1.5" d="M32 72H57"/>
+<rect x="16" y="3" width="68" height="46" rx="5" fill="url(#hornFrame)" stroke="#0a111e" stroke-width="2"/>
+<rect x="18" y="6" width="64" height="42" rx="4" fill="#21283a"/>
+<rect x="21" y="8" width="58" height="37" rx="2" fill="url(#hornLED)" stroke="#080c18" stroke-width="2"/>
+<path fill="#612832" opacity=".53" d="M51 12H65L62 16H54ZM51 42L54 38H62L65 42ZM36 27L38 25H45L47 27L45 29H38ZM53 27L55 25H62L64 27L62 29H55Z"/>
+<use href="#hornFace" fill="#ff1b31" stroke="#ee111f" stroke-width="3" opacity=".32"/>
+<use href="#hornFace" fill="#ff523c" stroke="#ff241e" stroke-width=".8"/>
+<path fill="none" stroke="#ffb07b" stroke-width="1.25" d="M37 13.5H46M34.5 17V24M47.5 17V24M34.5 30V37M47.5 30V37M37 39.5H46M64.5 17V24M64.5 30V37M55 38.5H58"/>
+<path fill="#ffe9c8" d="M20 4H53V5H20Z"/>
+</svg>

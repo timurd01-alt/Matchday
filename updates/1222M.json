@@ -1,0 +1,9 @@
+{
+  "rank": 891,
+  "date": "Build 1222M",
+  "tag": "Fix",
+  "title": "The next game line shows in full",
+  "items": [
+    "The next game on a team page now names the opponent and links to both the opponent and the game. When the opponent was a rated team, the line was cut short."
+  ]
+}

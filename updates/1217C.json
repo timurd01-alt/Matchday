@@ -1,0 +1,14 @@
+{
+  "rank": 845,
+  "date": "Build 1217C",
+  "tag": "Fix",
+  "title": "Research filter reaches Model–Market Watch; tidier spacing; more to earn",
+  "items": [
+    "Research: under a team filter, Model–Market Watch lists only games with a filtered team, and its graded record is recounted from those teams' games.",
+    "Research: a list beside a chart now ends level with the chart; extra rows move into View all.",
+    "Scorecard: Model record and Against the price no longer carry a blank band, and the gap above The season is tighter.",
+    "Edit profile: the two columns end level (Backdrop moved beside the other looks, My top 5 beside your teams).",
+    "My top 5: the rank number is shown clearly in the team's colour.",
+    "Rewards: the Rainbow glow now needs level 20, 65% right and 100 graded picks. Ember and Pixel frames, Violet and Gold glows, and the Dusk city, Frost bowl and Sunset Bowl backdrops are now earned too. Anything you already wear stays yours."
+  ]
+}

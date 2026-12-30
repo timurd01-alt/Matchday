@@ -1,0 +1,50 @@
+COLLEGE MATCHDAY -- WEEK OF 2026-12-29
+Games from 2026-12-29T20:36Z to 2027-01-04T23:59Z (UTC).
+356 of 414 picks in the handoff fall in this window; the rest are later dates and are excluded.
+Ratings published 2026-12-28 -- Opponent-adjusted scoring margin.
+
+== TOP 25 ==
+#    TEAM                           RATING   CONFERENCE           SoS
+1    Georgia Bulldogs               +44.5    SEC                  22.08
+2    Notre Dame Fighting Irish      +40.9    FBS Independents     18.79
+3    Ohio State Buckeyes            +38.0    Big Ten              23.75
+4    Wake Forest Demon Deacons      +37.5    ACC                  17.12
+5    Miami Hurricanes               +36.5    ACC                  21.26
+6    Texas Longhorns                +36.3    SEC                  26.74
+7    Utah Utes                      +35.4    Big 12               20.99
+8    Indiana Hoosiers               +34.8    Big Ten              20.93
+9    Oregon Ducks                   +34.5    Big Ten              22.82
+10   Alabama Crimson Tide           +34.3    SEC                  21.92
+11   Tennessee Volunteers           +33.4    SEC                  22.26
+12   Texas Tech Red Raiders         +33.0    Big 12               21.76
+13   Iowa Hawkeyes                  +33.0    Big Ten              20.97
+14   LSU Tigers                     +31.8    SEC                  23.07
+15   Ole Miss Rebels                +31.7    SEC                  22.58
+16   BYU Cougars                    +31.1    Big 12               22.01
+17   USC Trojans                    +31.0    Big Ten              23.97
+18   Arizona Wildcats               +29.2    Big 12               19.72
+19   Louisville Cardinals           +29.2    ACC                  18.33
+20   Oklahoma Sooners               +28.1    SEC                  24.81
+21   Nebraska Cornhuskers           +27.1    Big Ten              21.67
+22   Missouri Tigers                +26.8    SEC                  23.28
+23   Northwestern Wildcats          +26.8    Big Ten              21.7
+24   Washington Huskies             +26.6    Big Ten              21.02
+25   Houston Cougars                +26.5    Big 12               20.47
+
+== THIS WEEK'S GAMES ==
+DAY   HOME                             AWAY                             MODEL    MARKET   PICK
+Sat   #4 Wake Forest Demon Deacons     #6 Texas Longhorns               50.2%    39.9%    Wake Forest Demon Deacons
+Thu   #7 Utah Utes                     #5 Miami Hurricanes              51.2%    49.3%    Utah Utes
+Wed   #3 Ohio State Buckeyes           #9 Oregon Ducks                  67.8%    --       Ohio State Buckeyes
+Fri   #2 Notre Dame Fighting Irish     #13 Iowa Hawkeyes                72.5%    76.6%    Notre Dame Fighting Irish
+Sat   #13 Iowa Hawkeyes                #3 Ohio State Buckeyes           62.4%    --       Iowa Hawkeyes
+Sat   #15 Ole Miss Rebels              #1 Georgia Bulldogs              77.8%    --       Ole Miss Rebels
+Fri   #1 Georgia Bulldogs              #16 BYU Cougars                  81.9%    86.6%    Georgia Bulldogs
+Sat   #8 Indiana Hoosiers              #17 USC Trojans                  59.6%    --       Indiana Hoosiers
+Thu   #15 Ole Miss Rebels              #17 USC Trojans                  54.1%    51.7%    Ole Miss Rebels
+Wed   #2 Notre Dame Fighting Irish     Stanford Cardinal                68.5%    --       Notre Dame Fighting Irish
+
+== UPSET WATCH ==
+No game this week has the model backing a side the market has as an underdog.
+
+Data: CollegeFootballData. Ratings solved by Matchday. Editorial, not advice.

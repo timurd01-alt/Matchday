@@ -1,0 +1,57 @@
+name: Accounts database
+
+# Sign-in, account deletion and a full backup/restore, against a throwaway
+# Postgres on the runner. No secrets: it can never reach the live database.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['api/**', 'scripts/backup_accounts_db.py', 'tests/db/**', 'package*.json', '.github/workflows/accounts-db.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  signin:
+    runs-on: ubuntu-latest
+    env:
+      LIVE: postgres://postgres:throwaway@localhost:5432/live?sslmode=disable
+      EMPTY: postgres://postgres:throwaway@localhost:5432/empty?sslmode=disable
+      READY: postgres://postgres:throwaway@localhost:5432/ready?sslmode=disable
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Start Postgres
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'throwaway'" -c "CREATE DATABASE live" -c "CREATE DATABASE empty" -c "CREATE DATABASE ready"
+      - name: Install
+        run: npm ci --ignore-scripts && pip install pg8000
+      - name: Sign-in
+        run: DATABASE_URL="$LIVE" node tests/db/signin_flow.mjs
+      - name: Lounge chat
+        run: DATABASE_URL="$LIVE" node tests/db/lounge_chat.mjs
+      - name: Game debates
+        run: DATABASE_URL="$LIVE" node tests/db/game_debate.mjs
+      - name: Followed teams
+        run: DATABASE_URL="$LIVE" node tests/db/follow_teams.mjs
+      - name: Big spot photo
+        run: DATABASE_URL="$LIVE" node tests/db/spot_photo.mjs
+      - name: Profile page
+        run: DATABASE_URL="$LIVE" node tests/db/profile_page.mjs
+      - name: Fan board
+        run: DATABASE_URL="$LIVE" node tests/db/fans_board.mjs
+      - name: Visitor count
+        run: DATABASE_URL="$LIVE" node tests/db/visits.mjs
+      - name: Lounge play
+        run: DATABASE_URL="$LIVE" node tests/db/lounge_play.mjs
+      - name: Watch Party
+        run: DATABASE_URL="$LIVE" node tests/db/watch_party.mjs
+      - name: Workshop ideas
+        run: DATABASE_URL="$LIVE" node tests/db/workshop_ideas.mjs
+      - name: Back up and restore
+        run: |
+          DATABASE_URL="$READY" node --input-type=module -e "import {newClient,ensureSchema} from './api/_accounts.js'; const db=newClient(); await db.connect(); await ensureSchema(db); await db.end()"
+          python tests/db/restore_drill.py "$LIVE" "$EMPTY" "$READY"

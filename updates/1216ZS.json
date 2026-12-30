@@ -1,0 +1,9 @@
+{
+  "rank": 835,
+  "date": "Build 1216ZS",
+  "tag": "Fix",
+  "title": "Backdrop preview no longer covers your picture",
+  "items": [
+    "In the full-size picker, the drawn backdrop now sits behind your picture and name."
+  ]
+}

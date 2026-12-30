@@ -1,0 +1,9 @@
+{
+  "rank": 1068,
+  "date": "Build 1232D",
+  "tag": "Fix",
+  "title": "Power ratings header in one piece",
+  "items": [
+    "On a phone, the two header rows above the power ratings are joined, so nothing shows between them while you scroll."
+  ]
+}

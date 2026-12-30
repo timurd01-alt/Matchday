@@ -1,0 +1,55 @@
+{
+ "play_in_table": "| East | 10 | At-large | Michigan Wolverines vs North Carolina Tar Heels |\n| West | 10 | At-large | Alabama Crimson Tide vs Missouri Tigers |\n| East | 11 | At-large | DePaul Blue Demons vs Xavier Musketeers |\n| Midwest | 11 | At-large | Saint Louis Billikens vs San Diego State Aztecs |\n| South | 11 | At-large | Minnesota Golden Gophers vs Notre Dame Fighting Irish |\n| West | 11 | At-large | Florida State Seminoles vs Arkansas Razorbacks |\n| Midwest | 15 | Auto bid | Colgate Raiders vs Howard Bison |\n| South | 15 | Auto bid | Siena Saints vs Columbia Lions |\n| East | 16 | Auto bid | Fairleigh Dickinson Knights vs Queens University Royals |\n| Midwest | 16 | Auto bid | Montana State Bobcats vs Tennessee State Tigers |\n| South | 16 | Auto bid | Central Arkansas Bears vs UMass Lowell River Hawks |\n| West | 16 | Auto bid | St. Thomas Tommies vs Bethune-Cookman Wildcats |",
+ "bubble76": {
+  "last_four_byes": [
+   "NC State Wolfpack",
+   "Baylor Bears",
+   "TCU Horned Frogs",
+   "Cincinnati Bearcats"
+  ],
+  "last_four_in": [
+   "Minnesota Golden Gophers",
+   "Notre Dame Fighting Irish",
+   "Saint Louis Billikens",
+   "Arkansas Razorbacks"
+  ],
+  "first_four_out": [
+   "Ohio State Buckeyes",
+   "Seton Hall Pirates",
+   "Kentucky Wildcats",
+   "Memphis Tigers"
+  ],
+  "next_four_out": [
+   "Mississippi State Bulldogs",
+   "Virginia Tech Hokies",
+   "New Mexico Lobos",
+   "Wake Forest Demon Deacons"
+  ]
+ },
+ "bubble68": {
+  "last_four_byes": [
+   "NC State Wolfpack",
+   "Baylor Bears",
+   "TCU Horned Frogs",
+   "Cincinnati Bearcats"
+  ],
+  "last_four_in": [
+   "North Carolina Tar Heels",
+   "Michigan Wolverines",
+   "Missouri Tigers",
+   "Alabama Crimson Tide"
+  ],
+  "first_four_out": [
+   "Xavier Musketeers",
+   "Florida State Seminoles",
+   "Arkansas Razorbacks",
+   "DePaul Blue Demons"
+  ],
+  "next_four_out": [
+   "San Diego State Aztecs",
+   "Minnesota Golden Gophers",
+   "Notre Dame Fighting Irish",
+   "Ohio State Buckeyes"
+  ]
+ }
+}

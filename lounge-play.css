@@ -1,0 +1,75 @@
+/* What fans do together in the Lounge (lounge-play.js). Sizes, colours and
+   buttons are the Lounge's own (lounge.css, styles.css). */
+.lgpWin [hidden]{display:none!important}
+.lgpWin{position:absolute;z-index:4;inset:12px;margin:auto;width:min(760px,calc(100% - 24px));height:fit-content;max-height:calc(100% - 24px);display:grid;grid-template-rows:auto minmax(0,1fr);border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);overflow:hidden}
+.lgpWin.watch{width:min(960px,calc(100% - 24px))}
+.lgpHead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:0 16px;border-bottom:1px solid var(--line)}
+.lgpHead h3{min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font:var(--fw-bold) var(--fs-2xl)/1.1 var(--display)}
+.lgpBody{display:grid;gap:16px;align-content:start;min-height:0;padding:16px;overflow-y:auto}
+.lgpWait{margin:0;padding:32px 0;color:var(--text);font-size:var(--fs-md);text-align:center}
+.lgpRow{display:flex;flex-wrap:wrap;gap:8px}.lgpRow .lgBtn{flex:1 1 auto}
+.lgpKicker{margin:0;color:var(--signal);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.lgpFace{flex:none;width:32px;height:32px;border-radius:4px}
+.lgpBlank{display:block;background:var(--panel2)}
+
+/* another fan is asking */
+.lgpAsks{position:absolute;z-index:3;left:50%;top:64px;width:min(380px,calc(100% - 24px));transform:translateX(-50%);display:grid;gap:8px;pointer-events:none}
+.lgpAsk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--signal);border-radius:var(--r);background:var(--panel);pointer-events:auto}
+.lgpAsk .lgBtn{white-space:nowrap}
+.lgpAsk p{margin:0;color:var(--text);font-size:var(--fs-sm);line-height:1.35;overflow-wrap:anywhere}.lgpAsk .lgpFace,.lgpAsk .lgFace{width:40px;height:40px}
+.lgpAsk .lgpRow{flex-wrap:nowrap}.lgpAsk .lgBtn{padding:0 12px}
+.lgpAsk.new{animation:lgpDrop .34s cubic-bezier(.2,1.3,.4,1)}
+
+.lgpSound{margin-left:auto;font-weight:var(--fw-regular,400)}
+.lgpBoard b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:var(--fw-semibold)}.lgpBoard .me b{color:var(--signal)}
+.lgpBoard strong{color:var(--win);font:var(--fw-bold) var(--fs-md)/1 var(--mono);text-align:right}
+
+/* the end of a game */
+.lgpEnd{position:relative;display:grid;gap:14px;align-content:center;justify-items:center;text-align:center}
+.lgpBig{color:var(--text);font:var(--fw-bold) 76px/1 var(--display)}.lgpLead{min-height:1.3em;margin:0;color:var(--text);font:var(--fw-semibold) var(--fs-lg)/1.3 var(--sans);text-align:center}
+.lgpEnd .lgpRow{justify-self:stretch;justify-content:center}.lgpEnd .lgpRow .lgBtn{flex:0 1 200px}.lgpEnd .lgpBoard{justify-self:stretch;text-align:left}
+.lgpRecord{margin:0;padding:8px 14px;border-radius:var(--r);background:var(--brand);color:#12160d;font:var(--fw-bold) var(--fs-lg)/1 var(--display);animation:lgpPop .5s backwards cubic-bezier(.2,1.6,.4,1)}
+.lgpFinish{grid-template-columns:minmax(0,1fr);gap:14px;align-content:start;justify-items:stretch}.lgpFinish .lgpRow .lgBtn{flex:1 1 200px}
+.lgpShow{overflow:hidden;border-radius:var(--r);background:#05080d}.lgpTV{display:block;width:100%;height:232px}
+.lgpWon{min-height:1.2em;margin:0;padding:8px 12px;color:var(--signal);font:var(--fw-bold) var(--fs-3xl)/1.2 var(--display);text-align:center;box-sizing:content-box}.lgpWon.in{animation:lgpRise .35s ease-out}.lgpWon.wait{color:var(--muted)}
+.lgpWon .lgpRecord{display:inline-block;margin-left:12px;padding:5px 10px;font-size:var(--fs-md);vertical-align:middle}
+/* Pop-a-shot: how the score grew, beside what it was made of. */
+.lgpHow{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:stretch}.lgpRun{display:block;width:100%;height:172px}
+.lgpStats{display:grid;grid-auto-rows:1fr}.lgpStats>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;border-bottom:1px solid var(--line);text-align:center}.lgpStats>div:last-child{border:0}
+.lgpStats strong{color:var(--text);font:var(--fw-bold) var(--fs-3xl)/1 var(--display)}.lgpStats span{color:var(--muted);font-size:var(--fs-sm)}.lgpStats .one{grid-template-columns:1fr auto}.lgpStats .one strong{order:1}.lgpStats .one span{text-align:left}
+.lgpNames b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm);font-weight:var(--fw-semibold)}.lgpNames .me{color:#defa10}.lgpNames .them{color:#6fa8ff}
+
+/* Pop-a-shot */
+.lgpCourt{width:100%;aspect-ratio:8/5;display:block;border-radius:var(--r);background:var(--bg);cursor:pointer;touch-action:none}
+.shot .lgpCourt{justify-self:center;max-width:calc((100vh - 460px)*1.6);min-width:min(100%,360px)}
+.lgpCourt:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.lgpKeys{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px}.lgpKeys .lgBtn{min-height:52px;touch-action:none;user-select:none;-webkit-user-select:none}
+.lgpVs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}.lgpVs>span{color:var(--faint);font:var(--fw-bold) var(--fs-sm)/1 var(--mono)}
+.lgpVs>div{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 10px;border-left:4px solid var(--c);border-radius:var(--r);background:var(--panel2)}.lgpVs>div>div{display:grid;gap:3px;min-width:0}
+.lgpVs b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:var(--fs-sm);font-weight:var(--fw-semibold)}.lgpVs small{color:var(--faint);font-size:var(--fs-xs)}
+.lgpOver{display:grid;place-content:center;justify-items:center;min-height:240px}.lgpOver b{color:var(--brand);font:var(--fw-bold) 72px/1 var(--display);animation:lgpPop .4s cubic-bezier(.2,1.6,.4,1)}.lgpOver .lgpWait{padding:12px 0 0}
+.lgpTwo{display:flex;gap:12px}.lgpSee{flex:1 1 0;min-width:0;display:grid;gap:8px}.lgpSee p{display:flex;align-items:center;gap:10px;margin:0;color:var(--text);font-size:var(--fs-sm)}.lgpSee .lgpCourt{cursor:default}
+.watch .lgpTwo:not(:has(.lgpSee+.lgpSee)){justify-self:center;width:min(100%,560px)}
+
+/* the side panel */
+.lgpBoard{display:grid;gap:10px}.lgpBoard ol{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.lgpBoard li{display:grid;grid-template-columns:16px 32px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid var(--line);color:var(--text);font-size:var(--fs-sm)}.lgpBoard li i{color:var(--faint);font:var(--fw-bold) var(--fs-sm)/1 var(--mono)}
+.lgpLast{margin:0;color:var(--faint);font-size:var(--fs-sm)}
+.lgpGame p{margin:0;color:var(--text);font-size:var(--fs-sm)}
+.lgpGame{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+@keyframes lgpDrop{from{opacity:0;transform:translateY(-24px)}}
+@keyframes lgpPop{from{transform:scale(0)}}
+@keyframes lgpRise{from{opacity:0;transform:translateY(8px)}}
+
+@media (max-height:800px) and (min-width:761px){.lgpTV{height:168px}.lgpFinish .lgpRow{order:1}.lgpRun{height:132px}}
+@media (max-width:760px){
+ .lgpWin,.lgpWin.watch{position:fixed;z-index:60;inset:8px;width:auto;max-height:calc(100dvh - 16px);box-shadow:0 0 0 100vmax #02050ad6}
+ .lgpHead{min-height:52px;padding:0 12px}.lgpHead h3{font-size:var(--fs-xl)}.lgpBody{gap:12px;padding:12px}
+ .lgpTV{height:150px}.lgpWon{font-size:var(--fs-2xl)}.lgpFinish .lgpRow{order:1}.lgpFinish .lgpRow .lgBtn{flex:1 1 0}.lgpFinish .three .main{flex-basis:100%}.lgpHow{grid-template-columns:minmax(0,1fr);gap:8px}.lgpRun{height:120px}.lgpStats>div{min-height:36px}
+ .lgpWon .lgpRecord{display:table;margin:6px auto 0}
+ .lgpTwo{flex-direction:column}
+ .lgpAsk{grid-template-columns:auto minmax(0,1fr)}.lgpAsk .lgpRow{grid-column:1/-1}.lgpAsks{top:60px}
+ .shot .lgpCourt{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){.lgpWin *,.lgpAsks *{animation:none!important}}

@@ -1,0 +1,9 @@
+{
+  "rank": 921,
+  "date": "Build 1223T",
+  "tag": "Fix",
+  "title": "Final scores stay put",
+  "items": [
+    "A site update no longer sets recent final scores back to waiting for a result."
+  ]
+}

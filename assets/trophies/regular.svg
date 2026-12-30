@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Attendance, 25 game days">
+  <defs>
+    <path id="att-card" d="M21 9H79V66a4 4 0 0 0 0 8v15H21V74a4 4 0 0 0 0-8Z"/>
+    <path id="att-25" d="M27 30l4-4h13l4 4v13L37 52v2h4v-3h7v10H27V49l13-10v-6h-5v5h-8ZM52 26h21v7H60v6h9l4 4v14l-4 4H56l-4-4v-7h8v4h5v-9H52Z"/>
+    <pattern id="att-hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M-1 1l2-2M0 4l4-4M3 5l2-2" stroke="#bc341d" stroke-width="1.2"/></pattern>
+  </defs>
+  <g transform="rotate(-16 50 50)">
+    <use href="#att-card" transform="translate(1 2)" fill="#933421" stroke="#933421" stroke-width="2"/>
+    <use href="#att-card" fill="#fff0cb" stroke="#ffedbf" stroke-width="1.5"/>
+    <path d="M23 11h54v11H23z" fill="#c5291e"/>
+    <path d="M25 15h17m16 0h17M25 18h15m20 0h15" fill="none" stroke="#ffb740" stroke-width="1.5"/>
+    <path d="M50 11.3l1.5 3.5 3.9.3-3 2.6.9 3.7-3.3-2-3.3 2 .9-3.7-3-2.6 3.9-.3Z" fill="#ffefcf"/>
+    <path d="M23 23h54v42H23z" fill="#ffbc40"/>
+    <path d="M23 23h54v42H23z" fill="url(#att-hatch)" opacity=".62"/>
+    <path d="M50 23l5 20-5 22-5-22ZM23 27l22 16-22-7Zm0 34 22-18-22 9Zm54-34L55 43l22-7Zm0 34L55 43l22 9Z" fill="#ffd875"/>
+    <use href="#att-25" transform="translate(1 1.8)" fill="#6e1918" stroke="#6e1918" stroke-width="2.8"/>
+    <use href="#att-25" fill="#c5291e" stroke="#fff3cb" stroke-width="2.8" paint-order="stroke"/>
+    <path d="M27 70h46" stroke="#a94727" stroke-width="1.7" stroke-dasharray="3 2"/>
+    <path d="M24 76h4v10h-4zm48 0h4v10h-4z" fill="#cf3124"/>
+    <path d="M31 76v10m3-10v10m7-10v10m3-10v10m5-10v10m7-10v10m6-10v10m7-10v10" stroke="#34191b" stroke-width="1.3"/>
+    <path d="M37.5 76v10m15-10v10m13-10v10" stroke="#34191b" stroke-width="3"/>
+    <path d="M46.5 76v10m12-10v10" stroke="#34191b" stroke-width="2"/>
+  </g>
+</svg>

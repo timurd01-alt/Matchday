@@ -1,0 +1,14 @@
+{
+  "rank": 929,
+  "date": "Build 1224B",
+  "tag": "Fix",
+  "title": "Bigger profile picture, tidier small windows",
+  "items": [
+    "Your profile picture is bigger on your card on computers.",
+    "Where you're from now sits on its own line under your team.",
+    "In a small window, the level box keeps its size and the big line on your card sits beside it.",
+    "On phones, the stars fill out the level box.",
+    "The account panel is solid, so the page no longer shows through it, and its close button stays in view as you scroll.",
+    "Roadmap's at-a-glance strip is back to one row, with the Lounge listed under Recently added."
+  ]
+}

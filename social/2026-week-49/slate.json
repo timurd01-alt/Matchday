@@ -1,0 +1,468 @@
+{
+  "generated_at": "2026-12-02T11:31:40Z",
+  "handoff_generated_at": "2026-12-01T02:15:39.774105+00:00",
+  "week": {
+    "from": "2026-12-02T11:31Z",
+    "to": "2026-12-07T23:59Z",
+    "games_in_window": 282,
+    "picks_in_handoff": 346
+  },
+  "basis": "Opponent-adjusted scoring margin",
+  "ranking_published_on": "2026-11-30",
+  "season": 2026,
+  "top25": [
+    {
+      "rank": 1,
+      "team": "Georgia Bulldogs",
+      "rating": 45.03,
+      "conference": "SEC",
+      "sos": 21.46,
+      "record": "11-1"
+    },
+    {
+      "rank": 2,
+      "team": "Notre Dame Fighting Irish",
+      "rating": 41.67,
+      "conference": "FBS Independents",
+      "sos": 19.09,
+      "record": "11-1"
+    },
+    {
+      "rank": 3,
+      "team": "Ohio State Buckeyes",
+      "rating": 38.67,
+      "conference": "Big Ten",
+      "sos": 24.11,
+      "record": "8-4"
+    },
+    {
+      "rank": 4,
+      "team": "Wake Forest Demon Deacons",
+      "rating": 38.18,
+      "conference": "ACC",
+      "sos": 15.58,
+      "record": "11-1"
+    },
+    {
+      "rank": 5,
+      "team": "Miami Hurricanes",
+      "rating": 37.88,
+      "conference": "ACC",
+      "sos": 19.26,
+      "record": "11-1"
+    },
+    {
+      "rank": 6,
+      "team": "Texas Longhorns",
+      "rating": 36.97,
+      "conference": "SEC",
+      "sos": 25.95,
+      "record": "10-2"
+    },
+    {
+      "rank": 7,
+      "team": "Indiana Hoosiers",
+      "rating": 36.63,
+      "conference": "Big Ten",
+      "sos": 20.21,
+      "record": "10-2"
+    },
+    {
+      "rank": 8,
+      "team": "Utah Utes",
+      "rating": 35.82,
+      "conference": "Big 12",
+      "sos": 19.66,
+      "record": "12-0"
+    },
+    {
+      "rank": 9,
+      "team": "Alabama Crimson Tide",
+      "rating": 35.69,
+      "conference": "SEC",
+      "sos": 22.87,
+      "record": "9-3"
+    },
+    {
+      "rank": 10,
+      "team": "Oregon Ducks",
+      "rating": 35.0,
+      "conference": "Big Ten",
+      "sos": 23.08,
+      "record": "8-4"
+    },
+    {
+      "rank": 11,
+      "team": "Tennessee Volunteers",
+      "rating": 34.52,
+      "conference": "SEC",
+      "sos": 21.79,
+      "record": "10-2"
+    },
+    {
+      "rank": 12,
+      "team": "Iowa Hawkeyes",
+      "rating": 33.45,
+      "conference": "Big Ten",
+      "sos": 20.16,
+      "record": "10-2"
+    },
+    {
+      "rank": 13,
+      "team": "Texas Tech Red Raiders",
+      "rating": 32.9,
+      "conference": "Big 12",
+      "sos": 18.96,
+      "record": "11-1"
+    },
+    {
+      "rank": 14,
+      "team": "LSU Tigers",
+      "rating": 32.75,
+      "conference": "SEC",
+      "sos": 23.86,
+      "record": "7-5"
+    },
+    {
+      "rank": 15,
+      "team": "Ole Miss Rebels",
+      "rating": 32.63,
+      "conference": "SEC",
+      "sos": 23.27,
+      "record": "8-4"
+    },
+    {
+      "rank": 16,
+      "team": "USC Trojans",
+      "rating": 31.43,
+      "conference": "Big Ten",
+      "sos": 24.15,
+      "record": "9-3"
+    },
+    {
+      "rank": 17,
+      "team": "BYU Cougars",
+      "rating": 30.24,
+      "conference": "Big 12",
+      "sos": 20.39,
+      "record": "10-2"
+    },
+    {
+      "rank": 18,
+      "team": "Louisville Cardinals",
+      "rating": 29.66,
+      "conference": "ACC",
+      "sos": 18.5,
+      "record": "8-4"
+    },
+    {
+      "rank": 19,
+      "team": "Arizona Wildcats",
+      "rating": 29.41,
+      "conference": "Big 12",
+      "sos": 19.56,
+      "record": "9-3"
+    },
+    {
+      "rank": 20,
+      "team": "Oklahoma Sooners",
+      "rating": 28.74,
+      "conference": "SEC",
+      "sos": 25.3,
+      "record": "8-4"
+    },
+    {
+      "rank": 21,
+      "team": "Nebraska Cornhuskers",
+      "rating": 27.67,
+      "conference": "Big Ten",
+      "sos": 22.03,
+      "record": "7-5"
+    },
+    {
+      "rank": 22,
+      "team": "Florida Gators",
+      "rating": 27.17,
+      "conference": "SEC",
+      "sos": 24.82,
+      "record": "8-4"
+    },
+    {
+      "rank": 23,
+      "team": "Missouri Tigers",
+      "rating": 27.14,
+      "conference": "SEC",
+      "sos": 23.48,
+      "record": "7-5"
+    },
+    {
+      "rank": 24,
+      "team": "Auburn Tigers",
+      "rating": 27.02,
+      "conference": "SEC",
+      "sos": 22.77,
+      "record": "8-4"
+    },
+    {
+      "rank": 25,
+      "team": "Northwestern Wildcats",
+      "rating": 26.83,
+      "conference": "Big Ten",
+      "sos": 21.57,
+      "record": "7-5"
+    }
+  ],
+  "slate": [
+    {
+      "kickoff": "2026-12-05T21:00:00Z",
+      "day": "Sat",
+      "home": "Georgia Bulldogs",
+      "away": "Texas Longhorns",
+      "home_rank": 1,
+      "away_rank": 6,
+      "pick": "Georgia Bulldogs",
+      "model_pct": 74.9,
+      "market_pct": 75.7,
+      "edge_points": -0.8,
+      "sides": [
+        {
+          "selection": "Georgia Bulldogs",
+          "is_home": true,
+          "model_pct": 74.9
+        },
+        {
+          "selection": "Texas Longhorns",
+          "is_home": false,
+          "model_pct": 25.1
+        }
+      ],
+      "fan_score": 148
+    },
+    {
+      "kickoff": "2026-12-05T17:00:00Z",
+      "day": "Sat",
+      "home": "Miami Hurricanes",
+      "away": "Wake Forest Demon Deacons",
+      "home_rank": 5,
+      "away_rank": 4,
+      "pick": "Miami Hurricanes",
+      "model_pct": 55.8,
+      "market_pct": 60.0,
+      "edge_points": -4.2,
+      "sides": [
+        {
+          "selection": "Miami Hurricanes",
+          "is_home": true,
+          "model_pct": 55.8
+        },
+        {
+          "selection": "Wake Forest Demon Deacons",
+          "is_home": false,
+          "model_pct": 44.2
+        }
+      ],
+      "fan_score": 146
+    },
+    {
+      "kickoff": "2026-12-03T02:15:00Z",
+      "day": "Thu",
+      "home": "Miami Hurricanes",
+      "away": "Alabama Crimson Tide",
+      "home_rank": 5,
+      "away_rank": 9,
+      "pick": "Miami Hurricanes",
+      "model_pct": 69.6,
+      "market_pct": null,
+      "edge_points": null,
+      "sides": [
+        {
+          "selection": "Miami Hurricanes",
+          "is_home": true,
+          "model_pct": 69.6
+        },
+        {
+          "selection": "Alabama Crimson Tide",
+          "is_home": false,
+          "model_pct": 30.4
+        }
+      ],
+      "fan_score": 128
+    },
+    {
+      "kickoff": "2026-12-05T01:00:00Z",
+      "day": "Sat",
+      "home": "Utah Utes",
+      "away": "Texas Tech Red Raiders",
+      "home_rank": 8,
+      "away_rank": 13,
+      "pick": "Utah Utes",
+      "model_pct": 63.3,
+      "market_pct": 56.6,
+      "edge_points": 6.7,
+      "sides": [
+        {
+          "selection": "Utah Utes",
+          "is_home": true,
+          "model_pct": 63.3
+        },
+        {
+          "selection": "Texas Tech Red Raiders",
+          "is_home": false,
+          "model_pct": 36.7
+        }
+      ],
+      "fan_score": 106
+    },
+    {
+      "kickoff": "2026-12-05T21:00:00Z",
+      "day": "Sat",
+      "home": "Oregon Ducks",
+      "away": "USC Trojans",
+      "home_rank": 10,
+      "away_rank": 16,
+      "pick": "USC Trojans",
+      "model_pct": 71.8,
+      "market_pct": null,
+      "edge_points": null,
+      "sides": [
+        {
+          "selection": "Oregon Ducks",
+          "is_home": true,
+          "model_pct": 28.2
+        },
+        {
+          "selection": "USC Trojans",
+          "is_home": false,
+          "model_pct": 71.8
+        }
+      ],
+      "fan_score": 90
+    },
+    {
+      "kickoff": "2026-12-03T01:30:00Z",
+      "day": "Thu",
+      "home": "Nebraska Cornhuskers",
+      "away": "Ohio State Buckeyes",
+      "home_rank": 21,
+      "away_rank": 3,
+      "pick": "Nebraska Cornhuskers",
+      "model_pct": 77.2,
+      "market_pct": null,
+      "edge_points": null,
+      "sides": [
+        {
+          "selection": "Nebraska Cornhuskers",
+          "is_home": true,
+          "model_pct": 77.2
+        },
+        {
+          "selection": "Ohio State Buckeyes",
+          "is_home": false,
+          "model_pct": 22.8
+        }
+      ],
+      "fan_score": 84
+    },
+    {
+      "kickoff": "2026-12-03T00:15:00Z",
+      "day": "Thu",
+      "home": "Notre Dame Fighting Irish",
+      "away": "Vanderbilt Commodores",
+      "home_rank": 2,
+      "away_rank": null,
+      "pick": "Vanderbilt Commodores",
+      "model_pct": 78.1,
+      "market_pct": null,
+      "edge_points": null,
+      "sides": [
+        {
+          "selection": "Notre Dame Fighting Irish",
+          "is_home": true,
+          "model_pct": 21.9
+        },
+        {
+          "selection": "Vanderbilt Commodores",
+          "is_home": false,
+          "model_pct": 78.1
+        }
+      ],
+      "fan_score": 66
+    },
+    {
+      "kickoff": "2026-12-05T19:00:00Z",
+      "day": "Sat",
+      "home": "Notre Dame Fighting Irish",
+      "away": "TCU Horned Frogs",
+      "home_rank": 2,
+      "away_rank": null,
+      "pick": "TCU Horned Frogs",
+      "model_pct": 56.9,
+      "market_pct": null,
+      "edge_points": null,
+      "sides": [
+        {
+          "selection": "Notre Dame Fighting Irish",
+          "is_home": true,
+          "model_pct": 43.1
+        },
+        {
+          "selection": "TCU Horned Frogs",
+          "is_home": false,
+          "model_pct": 56.9
+        }
+      ],
+      "fan_score": 66
+    },
+    {
+      "kickoff": "2026-12-06T17:00:00Z",
+      "day": "Sun",
+      "home": "Ohio State Buckeyes",
+      "away": "Maryland Terrapins",
+      "home_rank": 3,
+      "away_rank": null,
+      "pick": "Ohio State Buckeyes",
+      "model_pct": 64.2,
+      "market_pct": null,
+      "edge_points": null,
+      "sides": [
+        {
+          "selection": "Ohio State Buckeyes",
+          "is_home": true,
+          "model_pct": 64.2
+        },
+        {
+          "selection": "Maryland Terrapins",
+          "is_home": false,
+          "model_pct": 35.8
+        }
+      ],
+      "fan_score": 64
+    },
+    {
+      "kickoff": "2026-12-06T01:00:00Z",
+      "day": "Sun",
+      "home": "UCLA Bruins",
+      "away": "Indiana Hoosiers",
+      "home_rank": null,
+      "away_rank": 7,
+      "pick": "Indiana Hoosiers",
+      "model_pct": 82.7,
+      "market_pct": 82.6,
+      "edge_points": 0.1,
+      "sides": [
+        {
+          "selection": "UCLA Bruins",
+          "is_home": true,
+          "model_pct": 17.3
+        },
+        {
+          "selection": "Indiana Hoosiers",
+          "is_home": false,
+          "model_pct": 82.7
+        }
+      ],
+      "fan_score": 56
+    }
+  ],
+  "upsets": []
+}

@@ -1,0 +1,9 @@
+{
+  "note": "Graded cards whose stored final is wrong. The engine's record is not edited: each entry is applied when the handoff is read, only while the published row still carries the wrong score, and does nothing once the engine regrades the game. 'final' is home score, away score; null means no such game was played and the card is void.",
+  "corrections": [
+    {"sport": "ncaam", "event_name": "Northwestern Wildcats at BYU Cougars", "date": "2026-12-05", "wrong_score": "57–91", "final": [91, 57], "reason": "Score stored the wrong way round (neutral site).", "source": "CollegeBasketballData ncaam-375619", "added": "2026-12-21"},
+    {"sport": "ncaam", "event_name": "Loyola Maryland Greyhounds at Manhattan Jaspers", "date": "2026-12-09", "wrong_score": "0–0", "final": [74, 63], "reason": "Graded on a blank 0–0 final.", "source": "CollegeBasketballData ncaam-375717", "added": "2026-12-21"},
+    {"sport": "ncaam", "event_name": "Air Force Falcons at Pacific Tigers", "date": "2026-11-15", "wrong_score": "0–0", "final": [93, 69], "reason": "Graded on a blank 0–0 final.", "source": "CollegeBasketballData ncaam-378678", "added": "2026-12-21"},
+    {"sport": "ncaam", "event_name": "Pepperdine Waves at Oregon Ducks", "date": "2026-11-15", "wrong_score": "0–0", "final": null, "reason": "Graded on a blank 0–0 final; CollegeBasketballData lists no such game.", "source": "CollegeBasketballData season file", "added": "2026-12-21"}
+  ]
+}

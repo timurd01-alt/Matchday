@@ -1,0 +1,10 @@
+{
+  "rank": 1056,
+  "date": "Build 1230E",
+  "tag": "Improved",
+  "title": "Cleaner game cards, current records",
+  "items": [
+    "Upcoming games now use the same layout as Results: one team per line, with the time on top.",
+    "Every team shows its current record. Schools outside Division I are marked Non-D1."
+  ]
+}

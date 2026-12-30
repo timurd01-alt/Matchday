@@ -1,0 +1,11 @@
+{
+  "rank": 1067,
+  "date": "Build 1232C",
+  "tag": "Fix",
+  "title": "Tidier phone pages and trophies",
+  "items": [
+    "Power ratings: rows no longer show through a thin gap above the header on a phone.",
+    "Pick 'Em: the Submit picks bar sits lower, just above the menu, and is solid.",
+    "Profiles: the trophy window shows only the trophies that fan has earned."
+  ]
+}

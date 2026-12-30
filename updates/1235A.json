@@ -1,0 +1,12 @@
+{
+  "rank": 1088,
+  "date": "Build 1235A",
+  "tag": "Site",
+  "title": "Clearer credits and lighter data files",
+  "items": [
+    "A game's weather now shows its credit, Weather data by Open-Meteo.com, in words on the card.",
+    "The graded record you can download lists each pick, its win chance and whether it won. Final scores stay on the site.",
+    "Upsets show the market's chance only.",
+    "The license file now lists the outside software, typeface and facts the site uses."
+  ]
+}
