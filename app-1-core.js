@@ -3185,7 +3185,7 @@ function liveStatsInner(m){
   const comp=String(m._comp||DATA?.comp_key||'').toLowerCase(),d=LIVE_STATS[liveKey(m)],groups=LIVE_STAT_ROWS[comp];
   const boxes=d&&groups?groups.map(([title,rows])=>{const html=rows.map(r=>liveStatRow(r,d.stats,!!m.live_flip)).join('');
     return html?`<div class="lsBox" role="table" aria-label="${esc(title)}: ${esc(m.home?.name||'Home')} on the left, ${esc(m.away?.name||'Away')} on the right"><h4>${esc(title)}</h4>${html}</div>`:''}).filter(Boolean):[];
-  if(!boxes.length)return '<p class="hint">In play. The score updates every few seconds.</p>';
+  if(!boxes.length)return '<p class="hint">In play. The score updates about once a minute.</p>';
   return `<div class="lsTop"><h3>Live stats</h3><details class="readHelp"><summary aria-label="About these stats">?</summary><p>${LIVE_STAT_HELP[comp]}</p></details></div><div class="lsCols${boxes.length<2?' one':''}">${boxes.join('')}</div>`;
 }
 function liveStatsHTML(m){

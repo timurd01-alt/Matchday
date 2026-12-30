@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1235D",
+  "tag": "Fix",
+  "title": "How fast live scores really are",
+  "items": [
+   "The last note said live scores refresh about every 20 seconds. Our score provider sends new scores about once a minute, so that is how often they change.",
+   "Matchday now checks more often, so a new score shows up here sooner after the provider sends it."
+  ]
+ },
+ {
   "date": "Build 1235C",
   "tag": "Data",
   "title": "Win chances and live scores update faster",
