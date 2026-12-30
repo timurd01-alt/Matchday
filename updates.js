@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1236C",
+  "tag": "Fix",
+  "title": "Locked picks show up on time",
+  "items": [
+   "If you leave a page open, its game cards now change to \"Model · Locked\" within seconds of the lock, or as soon as you come back to the tab."
+  ]
+ },
+ {
   "date": "Build 1236B",
   "tag": "New",
   "title": "See when a pick is locked",

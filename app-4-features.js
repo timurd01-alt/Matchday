@@ -159,6 +159,7 @@ function matchdayLivePickHTML(m){
   }
   const model=Number(p.model_pct);
   const locked=m.status!=='FINISHED'&&!kickoffTimeTbd(m)&&pickLocked(p);
+  if(!locked)awaitLock(p);
   return `<div class="pick matchdayLivePick"><span class="pl">Model${locked?' · Locked':''}</span><span class="pn">${p.pick_name?powerName(p.pick_name):'No pick'}</span><span class="pc">${modelPctLabel(model)}</span>${pickMarginHTML(p)}<span class="pnote">${p.graded===false?`<span title="${esc(p.grading_note||'')}">Not graded · FBS vs FCS</span>`:pastTip?'Pregame prediction':p.model_name==='NCAAM school-results margin model'?'Based on opponent-adjusted school results':locked?'Final since an hour before kickoff':'Updates until an hour before kickoff'}</span></div>`;
 }
 // Game cards give each name about 83px at their narrowest (a 360px card).

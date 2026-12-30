@@ -1,0 +1,9 @@
+{
+  "rank": 1096,
+  "date": "Build 1236C",
+  "tag": "Fix",
+  "title": "Locked picks show up on time",
+  "items": [
+    "If you leave a page open, its game cards now change to \"Model · Locked\" within seconds of the lock, or as soon as you come back to the tab."
+  ]
+}

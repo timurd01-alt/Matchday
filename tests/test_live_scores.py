@@ -120,6 +120,18 @@ class Rules(unittest.TestCase):
         pick={...base,graded:false};assert.equal(locked('17:30:00'),false);
         pick=null;assert.equal(locked('17:30:00'),false);
         pick=base;tbd=true;assert.equal(locked('17:30:00'),false);
+        // An open page changes by itself, but not in the background or under an open window.
+        let drawn=0,open=null;tbd=false;
+        const document={visibilityState:'hidden',querySelector:()=>open,activeElement:null};
+        const renderCurrent=()=>{drawn++;matchdayLivePickHTML({status:'UPCOMING',kickoff:base.kickoff})};
+        const redraws=time=>{clock=at(time);const was=drawn;redrawPicks();return drawn-was};
+        NEXT_LOCK=Infinity;assert.equal(locked('16:55:00'),false);
+        assert.equal(redraws('17:00:05'),0);
+        document.visibilityState='visible';
+        assert.equal(redraws('16:59:55'),0);
+        open={};assert.equal(redraws('17:00:05'),0);
+        open=null;assert.equal(redraws('17:00:10'),1);
+        assert.equal(redraws('17:00:15'),0);
         """ % (code, card)
         subprocess.run(["node", "-e", script], check=True, timeout=20, encoding="utf-8")
 
