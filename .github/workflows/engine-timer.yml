@@ -1,0 +1,54 @@
+# Wakes the engine before each lock, because GitHub's own schedule runs hours late.
+#
+# The `engine-timer` environment holds every run for fifteen minutes before its job starts
+# (a wait timer: no machine runs meanwhile). The job then asks pipeline/engine_timer.py
+# whether a game locks soon, starts the engine if so, refreshes the site if an hour has
+# passed, and starts the next run. The schedule below only restarts a broken chain.
+name: Engine timer
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '9,39 * * * *'
+permissions:
+  contents: read
+  actions: write   # start the next run and the hourly site refresh, in this repository only
+concurrency: {group: engine-timer, cancel-in-progress: false}   # one chain; spare starts replace each other
+jobs:
+  look:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: engine-timer
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Start the next wait
+        run: gh workflow run engine-timer.yml -R "$GITHUB_REPOSITORY" --ref main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            pipeline/engine_timer.py
+            engine_picks.json
+          sparse-checkout-cone-mode: false
+      - name: Does a game lock soon?
+        id: ask
+        run: python3 pipeline/engine_timer.py | tee -a "$GITHUB_OUTPUT"
+      - name: Wake the engine
+        if: steps.ask.outputs.due == 'true'
+        env:
+          KEY: ${{ secrets.ENGINE_TIMER_KEY }}
+          ENGINE: git@github.com:${{ github.repository_owner }}/matchday-terminal-engine.git
+        run: |
+          install -m 700 -d ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          gh api meta --jq '.ssh_keys[]|"github.com "+.' > ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND='ssh -i ~/.ssh/k -o IdentitiesOnly=yes'
+          git init -q --bare e.git && cd e.git
+          git fetch -q --depth 1 --filter=blob:none "$ENGINE" matchday-engine
+          tick=$(git -c user.name=matchday-bot -c user.email=matchday-bot@users.noreply.github.com commit-tree 'FETCH_HEAD^{tree}' -p FETCH_HEAD -m 'Timer')
+          git push -q --force "$ENGINE" "$tick:refs/heads/tick"
+          rm -f ~/.ssh/k; echo 'engine started'
+      - name: Refresh the site once an hour
+        run: |
+          last=$(gh run list -R "$GITHUB_REPOSITORY" -w deploy.yml -L 1 --json createdAt --jq '.[0].createdAt // "2000-01-01T00:00:00Z"')
+          if [ $(( $(date +%s) - $(date -d "$last" +%s) )) -ge 3300 ]; then gh workflow run deploy.yml -R "$GITHUB_REPOSITORY" --ref main; echo refreshed; fi

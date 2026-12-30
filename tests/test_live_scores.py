@@ -55,20 +55,47 @@ class Rules(unittest.TestCase):
         assert.equal(f['cfbd-2'].s,'final'); assert.equal(f['cfbd-3'].p,'HALF');
         assert.deepEqual(shapeBoard('ncaam',{error:1},now).games,{});
         const cap=LIVE_SOURCES.ncaam.dailyCalls, idle={playing:0,nextStart:now+5*3600e3};
-        assert.equal(refreshAfter('ncaam',b,0,now),60000);
-        assert.equal(refreshAfter('ncaam',b,cap*.7,now),120000);
+        assert.equal(refreshAfter('ncaam',b,0,now),20000);
+        assert.equal(refreshAfter('ncaam',b,cap*.7,now),60000);
+        assert.equal(refreshAfter('ncaam',b,cap*.9,now),120000);
         assert.equal(refreshAfter('ncaam',b,cap,now),Infinity);
         assert.equal(refreshAfter('ncaam',idle,0,now),900000);
         assert.equal(refreshAfter('ncaam',{playing:0,nextStart:null},0,now),900000);
-        assert.equal(refreshAfter('ncaam',null,0,now),60000);
+        assert.equal(refreshAfter('ncaam',null,0,now),20000);
         const M=60000, quiet=n=>({playing:0,nextStart:n});
-        assert.equal(boardHolds(b,now,now),20000); assert.equal(boardHolds(null,0,now),20000);
+        assert.equal(boardHolds(b,now,now),8000); assert.equal(boardHolds(null,0,now),8000);
         assert.equal(boardHolds(quiet(null),now,now),10*M); assert.equal(boardHolds(quiet(now+5*M),now,now),3*M);
-        assert.equal(boardHolds(quiet(now+M),now,now),20000); assert.equal(boardHolds(quiet(null),now-12*M,now),3*M);
-        assert.equal(boardHolds(quiet(null),now-16*M,now),20000);
+        assert.equal(boardHolds(quiet(now+M),now,now),8000); assert.equal(boardHolds(quiet(null),now-12*M,now),3*M);
+        assert.equal(boardHolds(quiet(null),now-16*M,now),8000);
         assert.equal(mayCall(null),true); assert.equal(mayCall(900),false); assert.equal(mayCall(29000),true);
         """ % json.dumps((ROOT / "api" / "_live.js").as_uri())
         subprocess.run(["node", "--input-type=module", "-e", script], check=True, timeout=20)
+
+    def test_fresh_picks_are_checked_before_a_page_sees_them(self):
+        script = """
+        import assert from 'node:assert/strict';
+        import { shapePicks } from %s;
+        const ok={id:'0cff87',k:'2027-01-02T18:00:00Z',t:'2027-01-02T16:00:00+00:00',p:'h',m:61.2,s:[61.2,38.8]};
+        assert.deepEqual(shapePicks({picks:[ok,{...ok,id:'<b>'},{...ok,m:100},{...ok,p:'x'},{...ok,s:[61.2]},{...ok,t:'soon'}]}),[ok]);
+        assert.deepEqual(shapePicks(null),[]);
+        """ % json.dumps((ROOT / "api" / "_live.js").as_uri())
+        subprocess.run(["node", "--input-type=module", "-e", script], check=True, timeout=20)
+
+    def test_a_number_made_after_the_lock_never_replaces_the_locked_one(self):
+        code = CORE[CORE.index("const PICK_POLL_MS="):CORE.index("let PICKS_UNSHOWN")]
+        script = """
+        const assert=require('node:assert/strict');
+        const pick=(id)=>({event_id:id,kickoff:'2027-01-02T18:00:00Z',generated_at:'2026-12-30T00:00:00Z',pick:'h',pick_name:'A',model_pct:55,sides:[{selection:'A',is_home:true,model_pct:55},{selection:'B',is_home:false,model_pct:45}]});
+        var MATCHDAY_ENGINE_PICKS=[pick('open'),pick('late')],DATA={matches:[]};
+        %s
+        const row=(id,t)=>({id,t,p:'a',m:52,s:[48,52],x:50,c:[70,71],l:[-1,141]});
+        assert.equal(applyFreshPicks([row('open','2027-01-02T16:59:00Z'),row('late','2027-01-02T17:01:00Z'),row('gone','2027-01-02T16:00:00Z')]),1);
+        const [a,b]=MATCHDAY_ENGINE_PICKS;
+        assert.deepEqual([a.pick,a.pick_name,a.model_pct,a.edge_points,a.sides[0].model_pct],['a','B',52,2,48]);
+        assert.deepEqual([b.pick,b.model_pct],['h',55]);
+        assert.equal(applyFreshPicks([row('open','2027-01-02T16:59:00Z')]),0);
+        """ % code
+        subprocess.run(["node", "-e", script], check=True, timeout=20)
 
     def test_team_stats(self):
         script = """

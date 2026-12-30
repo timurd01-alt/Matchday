@@ -6,10 +6,10 @@
 // Not a public feed. It answers Matchday's own pages only, returns only what a
 // score line shows, and keeps the provider key on the server
 // (docs/PROVIDER_COMPLIANCE.md). Every visitor shares one stored board per
-// sport; at most one request a minute refreshes it. Without CFBD_API_KEY in
+// sport; at most one request every twenty seconds refreshes it. Without CFBD_API_KEY in
 // the Vercel project it answers ok:false and the site shows no live scores.
 import { isTrustedOrigin, newClient, recordAwake, setHeaders } from "./_accounts.js";
-import { boardHolds, LIVE_SOURCES, mayCall, refreshAfter, shapeBoard, TRAIL_KEEP_MS, trailRows } from "./_live.js";
+import { boardHolds, LIVE_SOURCES, mayCall, refreshAfter, shapeBoard, shapePicks, TRAIL_KEEP_MS, trailRows } from "./_live.js";
 import { mayReadStats, shapeStats, STATS_EVERY, statsUrl } from "./_stats.js";
 
 let tableReady;
@@ -169,6 +169,17 @@ async function readStats(db, sport, game) {
   return stored();
 }
 
+// The engine's fresh win chances. Its table is made by the engine; until then, none.
+async function readPicks(db) {
+  try {
+    const row = (await db.query("SELECT body, at FROM live_picks WHERE id=1")).rows[0];
+    return { ok: !!row, at: Number(row?.at || 0), picks: shapePicks(row?.body) };
+  } catch (error) {
+    if (error?.code !== "42P01") throw error; // no such table yet
+    return { ok: false, at: 0, picks: [] };
+  }
+}
+
 const memory = new Map();
 function answer(res, row, until) {
   const seconds = Math.max(1, Math.round((until - Date.now()) / 1000));
@@ -181,6 +192,20 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "GET") return res.status(405).json({ ok: false });
   if (!isTrustedOrigin(String(req.headers.origin || ""))) return res.status(403).json({ ok: false });
+  if (req.query?.picks === "1") {
+    const db = newClient();
+    try {
+      await db.connect();
+      const body = await readPicks(db);
+      res.setHeader("Cache-Control", "public, s-maxage=60");
+      return res.status(200).json(body);
+    } catch (error) {
+      console.error("live picks", error?.message);
+      return res.status(503).json({ ok: false });
+    } finally {
+      await db.end().catch(() => {});
+    }
+  }
   const sport = String(req.query?.sport || "");
   if (!Object.hasOwn(LIVE_SOURCES, sport)) return res.status(400).json({ ok: false });
   const game = String(req.query?.game || "");

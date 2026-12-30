@@ -3118,7 +3118,7 @@ const LEADERBOARD_URL = "https://matchday-lake-omega.vercel.app/api/leaderboard"
 // Nothing polls when no game is in play or the tab is hidden; if the
 // service is down the games simply read as awaiting a result.
 const LIVE_URL="https://matchday-lake-omega.vercel.app/api/live";
-const LIVE_POLL_MS=45000;
+const LIVE_POLL_MS=15000;
 function liveSportsNeeded(now=Date.now()){
   const need=new Set();
   for(const m of (DATA&&DATA.matches)||[]){
@@ -3185,7 +3185,7 @@ function liveStatsInner(m){
   const comp=String(m._comp||DATA?.comp_key||'').toLowerCase(),d=LIVE_STATS[liveKey(m)],groups=LIVE_STAT_ROWS[comp];
   const boxes=d&&groups?groups.map(([title,rows])=>{const html=rows.map(r=>liveStatRow(r,d.stats,!!m.live_flip)).join('');
     return html?`<div class="lsBox" role="table" aria-label="${esc(title)}: ${esc(m.home?.name||'Home')} on the left, ${esc(m.away?.name||'Away')} on the right"><h4>${esc(title)}</h4>${html}</div>`:''}).filter(Boolean):[];
-  if(!boxes.length)return '<p class="hint">In play. The score updates about once a minute.</p>';
+  if(!boxes.length)return '<p class="hint">In play. The score updates every few seconds.</p>';
   return `<div class="lsTop"><h3>Live stats</h3><details class="readHelp"><summary aria-label="About these stats">?</summary><p>${LIVE_STAT_HELP[comp]}</p></details></div><div class="lsCols${boxes.length<2?' one':''}">${boxes.join('')}</div>`;
 }
 function liveStatsHTML(m){
@@ -3235,6 +3235,45 @@ if(LIVE_URL&&typeof window!=='undefined'){
   setTimeout(pollLiveScores,1500);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollLiveScores()});
 }
+// Fresh win chances (2026-12-30). The engine re-reads each game in its last three
+// hours; these replace the numbers the page was built with. One made less than an
+// hour before kickoff is never shown: by then the pick is locked.
+const PICK_POLL_MS=60000,PICK_LOCK_MS=3600e3;
+function applyFreshPicks(rows){
+  const list=typeof MATCHDAY_ENGINE_PICKS!=='undefined'&&Array.isArray(MATCHDAY_ENGINE_PICKS)?MATCHDAY_ENGINE_PICKS:[];
+  const byId=new Map(list.map(p=>[String(p.event_id),p]));let changed=0;
+  for(const r of rows||[]){
+    const p=byId.get(String(r.id)),made=Date.parse(r.t);
+    if(!p||!(made>(Date.parse(p.generated_at)||0))||made>Date.parse(p.kickoff)-PICK_LOCK_MS)continue;
+    const home=(p.sides||[]).find(s=>s.is_home),away=(p.sides||[]).find(s=>!s.is_home);if(!home||!away)continue;
+    if(p.model_pct!==r.m||p.pick!==r.p)changed++;
+    home.model_pct=r.s[0];away.model_pct=r.s[1];
+    p.pick=r.p;p.pick_name=(r.p==='h'?home:away).selection;p.model_pct=r.m;p.generated_at=r.t;
+    p.market_pct=r.x??null;p.edge_points=r.x==null?null:Math.round((r.m-r.x)*10)/10;
+    if(r.c)p.projected_score={...p.projected_score,home:r.c[0],away:r.c[1]};
+    if(r.l)p.model_line={home_margin:r.l[0],total:r.l[1]};
+  }
+  // A scheduled build also hangs the pick on the fixture itself.
+  if(changed&&typeof engineReadFor==='function')for(const m of (DATA&&DATA.matches)||[]){
+    const old=m.engine_pick;if(!old)continue;const now=engineReadFor(m);
+    if(now&&now!==old&&(Date.parse(now.generated_at)||0)>(Date.parse(old.generated_at)||0))m.engine_pick={...old,...now};
+  }
+  return changed;
+}
+let PICKS_UNSHOWN=false;
+async function pollFreshPicks(){
+  if(document.visibilityState==='hidden'||typeof MATCHDAY_ENGINE_PICKS==='undefined')return;
+  const now=Date.now();
+  if(!MATCHDAY_ENGINE_PICKS.some(p=>{const t=Date.parse(p.kickoff);return t>now&&t<now+5*3600e3}))return;
+  try{
+    const r=await fetch(`${LIVE_URL}?picks=1`);if(!r.ok)return;
+    const d=await r.json();
+    // Never redraw under an open window or a half-typed search.
+    if(d?.ok&&applyFreshPicks(d.picks))PICKS_UNSHOWN=true;
+    if(PICKS_UNSHOWN&&!document.querySelector('.modal.show')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')){PICKS_UNSHOWN=false;renderCurrent()}
+  }catch(e){}
+}
+if(LIVE_URL&&typeof window!=='undefined'){setTimeout(pollFreshPicks,2500);setInterval(pollFreshPicks,PICK_POLL_MS)}
 // The device id is a guest's only credential (a recovery code leads to it),
 // so it is drawn from the browser's secure random source (1212B).
 function deviceId(){let id;try{id=localStorage.getItem('matchday.device')}catch(e){}

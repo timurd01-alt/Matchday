@@ -84,8 +84,8 @@ CollegeFootballData's; none of its rows are published.
   scoreboards, on the owner's Tier 2 plan. Section 5 bars operating a "raw feed"
   or "proxy", so the endpoint answers only Matchday's own pages and returns only
   score, period and clock, never the provider's response. Section 4 encourages
-  server-side caching: one stored board per sport, refreshed at most once a
-  minute, with a daily cap and a 5,000-call reserve. The key lives only in the
+  server-side caching: one stored board per sport, refreshed at most every
+  twenty seconds while games are on, with a daily cap and a 5,000-call reserve. The key lives only in the
   Vercel project's `CFBD_API_KEY`. `tests/test_live_scores.py` checks all of it.
 - Live team stats (`api/_stats.js`, 2026-12-23) come from CFBD `/live/plays` and
   CBBD `/games/teams`: a "reasonable portion" of factual data plus rates worked

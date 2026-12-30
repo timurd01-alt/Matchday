@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1235C",
+  "tag": "Data",
+  "title": "Win chances and live scores update faster",
+  "items": [
+   "The model now takes another look at each game shortly before its pick locks, and the site shows the new win chance without waiting for the weekly update.",
+   "Picks still lock an hour before kickoff. A win chance made after that never replaces the locked one.",
+   "Live scores now refresh about every 20 seconds instead of about once a minute, and slow down only on the busiest days."
+  ]
+ },
+ {
   "date": "Build 1235B",
   "tag": "Design",
   "title": "Fifteen trophies redrawn",

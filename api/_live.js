@@ -2,7 +2,7 @@
 // tested without a network or a database.
 //
 // CFBD and CBBD (one shared monthly pool, 30,000 calls on Tier 2) are read at
-// most once a minute per sport for the whole site, never once per visitor.
+// most every twenty seconds per sport for the whole site, never once per visitor.
 export const LIVE_SOURCES = {
   ncaaf: { url: "https://api.collegefootballdata.com/scoreboard?classification=fbs", prefix: "cfbd", dailyCalls: 500 },
   ncaam: { url: "https://api.collegebasketballdata.com/scoreboard", prefix: "cbbd", dailyCalls: 650 },
@@ -69,19 +69,28 @@ export function refreshAfter(sport, board, spentToday, now = Date.now()) {
   if (spentToday >= cap) return Infinity;
   const due = board && (board.playing > 0 || (board.nextStart !== null && board.nextStart <= now + 2 * MINUTE));
   if (board && !due) return 15 * MINUTE;
-  // Past 60% of the day's calls, read every other minute so the late games
-  // are still covered.
-  return spentToday >= cap * 0.6 ? 2 * MINUTE : MINUTE;
+  // Quick while the day is young; past half of its calls once a minute, past 80%
+  // every other minute, so the late games are still covered inside the same cap.
+  return spentToday >= cap * 0.8 ? 2 * MINUTE : spentToday >= cap * 0.5 ? MINUTE : 20000;
 }
 
 // How long an answer may be reused without asking the database (memory and
-// edge). Twenty seconds while anything is on or about to be; with nothing on,
+// edge). Eight seconds while anything is on or about to be; with nothing on,
 // until two minutes before the next start, and never over ten minutes.
 export function boardHolds(board, boardAt, now = Date.now()) {
-  const short = 20000;
+  const short = 8000;
   if (!board || board.playing > 0 || !(now - Number(boardAt) < 15 * MINUTE)) return short;
   const next = board.nextStart === null || board.nextStart === undefined ? Infinity : board.nextStart - 2 * MINUTE - now;
   return Math.max(short, Math.min(10 * MINUTE, 15 * MINUTE - (now - Number(boardAt)), next));
+}
+
+// The engine's newest win chances for the games about to start (cloud/live_picks.py
+// in the private engine writes them). Checked here, so a bad row never reaches a page.
+export function shapePicks(body) {
+  const pct = v => Number.isFinite(v) && v > 0 && v < 100;
+  return (Array.isArray(body?.picks) ? body.picks : []).filter(p =>
+    /^[\w:-]{1,64}$/.test(String(p?.id)) && (p.p === "h" || p.p === "a") && pct(p.m) &&
+    Array.isArray(p.s) && p.s.length === 2 && p.s.every(pct) && Number.isFinite(Date.parse(p.t)) && Number.isFinite(Date.parse(p.k)));
 }
 
 export function mayCall(remaining) {
