@@ -1,0 +1,11 @@
+{
+  "rank": 1089,
+  "date": "Build 1230S1089",
+  "tag": "Data",
+  "title": "The record now leaves out games against lower-division teams",
+  "items": [
+    "Football games against FCS teams no longer count in the record. It read 588–224 (72.4% right, 71.7% expected) and now reads 579–225 (72.0% right, 71.4% expected), with the finals added since. The model went 117–6 on all the games left out this season.",
+    "Basketball games against teams outside Division I no longer count in the record. It read 1953–527 (78.8% right, 79.3% expected) and now reads 1638–534 (75.4% right, 76.6% expected), with the finals added since. The model went 412–3 on all the games left out this season.",
+    "Refreshed the engine publication. Market comparisons use the probabilities frozen before the game; missing historical prices remain unavailable."
+  ]
+}
