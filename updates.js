@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1236P",
+  "tag": "Design",
+  "title": "Account links and trophies, tidied",
+  "items": [
+   "In the account menu, Sign out and Delete account are now small links under Settings.",
+   "Edit profile shows them the same way.",
+   "Trophies on a profile show just their name. The color still tells the sport."
+  ]
+ },
+ {
   "date": "Build 1236O",
   "tag": "Design",
   "title": "Learn, Home and smaller windows, tidied",

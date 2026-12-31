@@ -516,7 +516,7 @@ function profileShownBadges(st){return (st.badgesShown||(st.badges||[]).slice().
 const PROFILE_TROPHY_SPORT={football:'Football',basketball:'Basketball',both:'Both'};
 function profileTrophyHTML(id,on,full=false){
   const {name,desc,sport}=PROFILE_BADGES[id];
-  return `<li class="ts-${sport}${on?'':' off'}" title="${esc(`${name}: ${desc}`)}">${profileBadgeImg(id)}<span><b>${esc(name)}</b><small>${esc(full?desc:PROFILE_TROPHY_SPORT[sport])}</small></span></li>`;
+  return `<li class="ts-${sport}${on?'':' off'}" title="${esc(`${name}: ${desc}`)}">${profileBadgeImg(id)}<span><b>${esc(name)}</b>${full?`<small>${esc(desc)}</small>`:`<span class="srOnly">${PROFILE_TROPHY_SPORT[sport]}</span>`}</span></li>`;
 }
 function caseBadges(p,st,mine){
   const earned=new Set((st.badges||[]).filter(id=>PROFILE_BADGES[id])),shown=profileShownBadges(st);
@@ -1374,7 +1374,7 @@ function profileEditorHTML(base){
 function profileAccountHTML(){
   if(!ACCOUNT.signedIn)return '';
   return `<section class="profAccount" aria-label="Account"><span><b>Account</b> Signed in. Your profile and picks are saved to it.</span>
-    <div class="profBtns"><button type="button" class="profBtn ghost" onclick="signOut()">Sign out</button><button type="button" class="profBtn ghost danger" onclick="deleteAccount()">Delete account</button></div>
+    <div class="acctQuiet"><button type="button" onclick="signOut()">Sign out</button><button type="button" onclick="deleteAccount()">Delete account</button></div>
     ${ACCOUNT_ERROR?`<p class="profErr" role="alert">${esc(ACCOUNT_ERROR)}</p>`:''}</section>`;
 }
 

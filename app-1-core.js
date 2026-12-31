@@ -3480,17 +3480,19 @@ function renderAccountMenu(){
   const label={google:'Google',github:'GitHub'};
   const name=typeof myShownName==='function'?myShownName():(ACCOUNT.signedIn?(ACCOUNT.handle||myHandle()):myHandle());
   const who=ACCOUNT.signedIn
-    ?`<p class="acctState"><b>${esc(name||'Signed in')}</b><small>Signed in · your record is saved to your account</small></p><div class="acctBtns"><button type="button" class="btmbtn" onclick="signOut().then(renderAccountMenu)">Sign out</button><button type="button" class="btmbtn danger" onclick="deleteAccount().then(renderAccountMenu)">Delete account</button></div>${ACCOUNT_ERROR?`<p class="acctErr">${esc(ACCOUNT_ERROR)}</p>`:''}`
+    ?`<p class="acctState"><b>${esc(name||'Signed in')}</b><small>Signed in · your record is saved to your account</small></p>`
     :AUTH_PROVIDERS.length
       ?`<p class="acctState"><b>${esc(name||'Guest')}</b><small>Guest · sign in to keep your profile and picks on any device</small></p><div class="acctBtns">${AUTH_PROVIDERS.map(p=>`<button type="button" class="btmbtn" onclick="signIn(${q(p)})">Continue with ${esc(label[p]||p)}</button>`).join('')}</div>`
       :`<p class="acctState"><b>${esc(name||'Guest')}</b><small>Guest · your teams and picks are saved in this browser</small></p>`;
   const err=SIGNIN_ERROR?`<p class="acctErr">${esc(SIGNIN_ERROR)}</p>`:ACCOUNT_DELETED&&!ACCOUNT.signedIn?'<p class="acctMuted" role="status">Your account was deleted.</p>':'';
+  // Leaving or deleting the account sits last, under Settings (owner, 2026-12-31).
+  const quiet=ACCOUNT.signedIn?`<div class="acctQuiet"><button type="button" onclick="signOut().then(renderAccountMenu)">Sign out</button><button type="button" onclick="deleteAccount().then(renderAccountMenu)">Delete account</button></div>${ACCOUNT_ERROR?`<p class="acctErr" role="alert">${esc(ACCOUNT_ERROR)}</p>`:''}`:'';
   panel.innerHTML=`<div class="acctHead"><span>You</span><button type="button" class="alertCenterClose" onclick="toggleAccountMenu(false)" aria-label="Close your account">&times;</button></div>`
     +`<div class="acctBody"><section class="acctSec">${who}${err}</section>`
     +`<section class="acctSec"><button type="button" class="acctLink" onclick="acctGo(()=>openMyProfile())"><b>Your profile <span class="betaTag" title="Accounts are in beta testing">Beta</span></b><small>Name, avatar, badges and showcases</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>setView('players'))"><b>Fans</b><small>Every Matchday fan</small><span aria-hidden="true">→</span></button><button type="button" class="acctLink" onclick="acctGo(()=>openRecovery())"><b>Recovery code</b><small>Save your profile, or restore it here</small><span aria-hidden="true">→</span></button></section>`
     +`<section class="acctSec"><h3>Your teams</h3><div class="favChips">${chips}</div>${picker}</section>`
     +`<section class="acctSec"><h3>Play</h3>${play}</section>`
-    +`<section class="acctSec"><h3>Settings</h3><label class="profSwitch acctSwitch"><span><b>Censor swearing</b><small>Stars out swearing in Talk and the Lounge. Slurs and hate are always blocked.</small></span><input type="checkbox"${SETTINGS.censor===false?'':' checked'} onchange="setCensor(this.checked)"><i aria-hidden="true"></i></label></section></div>`;
+    +`<section class="acctSec"><h3>Settings</h3><label class="profSwitch acctSwitch"><span><b>Censor swearing</b><small>Stars out swearing in Talk and the Lounge. Slurs and hate are always blocked.</small></span><input type="checkbox"${SETTINGS.censor===false?'':' checked'} onchange="setCensor(this.checked)"><i aria-hidden="true"></i></label>${quiet}</section></div>`;
 }
 function setCensor(on){SETTINGS.censor=!!on;saveSettings();if(VIEW==='talk'&&typeof renderTalk==='function')renderTalk(true);window.MatchdayLounge?.censor()}
 function toggleAccountMenu(force){
