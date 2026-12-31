@@ -9,6 +9,7 @@ window.SYSTEM_UPDATES=[
   "title": "Learn, Home and smaller windows, tidied",
   "items": [
    "Lessons and Findings use the same two menus, and the board takes the full width. The Glossary is smaller.",
+   "Every finding is now one simple drawing that fills its board.",
    "The featured game's court or field is bigger and stays beside the text in a smaller window.",
    "See who's rising shows three teams at one size, and it stays beside the Lounge.",
    "Compare and the rooting guide on Home fill their boxes, and tabs and menus fill their row.",
