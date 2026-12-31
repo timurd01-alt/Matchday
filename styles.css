@@ -5907,7 +5907,7 @@ nav.srOnly:focus-within a{color:var(--text)}
 /* Learn fits one desktop screen (owner, 2026-12-26): each board
    takes the height that is left, down to a small laptop. */
 @media(min-width:1101px){
-  #view-learn{--lnH:clamp(400px,calc(100dvh - 293px),600px)}
+  #view-learn{--lnH:clamp(350px,calc(100dvh - 293px),600px)}
   .lnBoard,.fdBoard{height:var(--lnH);margin-bottom:0}.lnFindHost[aria-busy]{min-height:var(--lnH)}
   .lnBoard{grid-template-columns:344px minmax(0,1fr)}
   .lnMenu,.fdBoard .lnMenu{display:flex;flex-direction:column;min-height:0;padding:14px}
