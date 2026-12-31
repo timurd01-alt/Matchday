@@ -9,6 +9,7 @@
 // (tests/test_profiles.py keeps the two in step). Nothing here is ever drawn
 // without esc().
 
+// The pic- ids name the first set of subjects. Fans have them saved: keep them.
 const PROFILE_AVATARS={
   'mono-lime':{label:'Lime',kind:'mono'},'mono-sky':{label:'Sky',kind:'mono'},'mono-coral':{label:'Coral',kind:'mono'},
   'mono-violet':{label:'Violet',kind:'mono'},'mono-gold':{label:'Gold',kind:'mono'},'mono-mint':{label:'Mint',kind:'mono'},
@@ -18,9 +19,9 @@ const PROFILE_AVATARS={
   'icon-whistle':{label:'Whistle',kind:'icon'},'icon-megaphone':{label:'Megaphone',kind:'icon'},'icon-chart':{label:'Chart',kind:'icon'},
   'mono-red':{label:'Solid red',kind:'mono'},'mono-orange':{label:'Solid orange',kind:'mono'},'mono-blue':{label:'Solid blue',kind:'mono'},
   'mono-pink':{label:'Solid pink',kind:'mono'},'mono-green':{label:'Solid green',kind:'mono'},'mono-white':{label:'Solid white',kind:'mono'},
-  'pic-laces':{label:'Laces',kind:'pic'},'pic-roundball':{label:'Roundball',kind:'pic'},'pic-midfield':{label:'Midfield',kind:'pic'},'pic-centercourt':{label:'Center court',kind:'pic'},
-  'pic-swish':{label:'Swish',kind:'pic'},'pic-uprights':{label:'Uprights',kind:'pic'},'pic-gameclock':{label:'Two seconds left',kind:'pic'},'pic-floodlights':{label:'Floodlights',kind:'pic'},
-  'pic-helmet':{label:'Helmet',kind:'pic'},'pic-jersey':{label:'Jersey',kind:'pic'},'pic-referee':{label:'Referee',kind:'pic'},'pic-playcall':{label:'Play call',kind:'pic'},
+  'pic-laces':{label:'Drumline',kind:'pic'},'pic-roundball':{label:'Tailgate',kind:'pic'},'pic-midfield':{label:'Foam finger',kind:'pic'},'pic-centercourt':{label:'Popcorn',kind:'pic'},
+  'pic-swish':{label:'Cowbell',kind:'pic'},'pic-uprights':{label:'Snow day',kind:'pic'},'pic-gameclock':{label:'Two seconds left',kind:'pic'},'pic-floodlights':{label:'The tunnel',kind:'pic'},
+  'pic-helmet':{label:'Road trip',kind:'pic'},'pic-jersey':{label:'Blimp',kind:'pic'},'pic-referee':{label:'On camera',kind:'pic'},'pic-playcall':{label:'Headset',kind:'pic'},
   'photo':{label:'Your picture',kind:'photo'},
 };
 // Fans' own pictures and photos are off (owner, 2026-12-30): none is offered or
