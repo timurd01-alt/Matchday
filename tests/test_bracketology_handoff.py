@@ -146,8 +146,9 @@ class BracketologyHandoffTests(unittest.TestCase):
         const playIns=fixture.bracket.games.filter(g=>g.round==='FF');
         assert.equal(playIns.length,12);assert.ok(playIns.every(g=>g.region==='Opening Round'&&g.next_game));
         assert.deepEqual(['at_large','auto'].map(k=>fixture.first_four.filter(p=>p.kind===k).length),[6,6]);
-        await api.render(host);assert.match(host.innerHTML,/data-region="Opening Round"/);
-        host.onclick({target:{closest:()=>({dataset:{region:'Opening Round'},hasAttribute:k=>k==='data-region'})}});
+        await api.render(host);assert.match(host.innerHTML,/<option value="Opening Round">/);
+        host.querySelector=()=>null;
+        host.onchange({target:{closest:k=>k==='[data-show]'?{value:'Opening Round'}:null}});
         assert.equal(host.innerHTML.split('class="bkFFGame"').length-1,12);
         assert.equal(host.innerHTML.split('· At-large</h3>').length-1,6);
         assert.equal(host.innerHTML.split('· Auto bids</h3>').length-1,6);
