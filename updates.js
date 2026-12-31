@@ -4,6 +4,18 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1236F",
+  "tag": "Lounge",
+  "title": "Pets are mascots now",
+  "items": [
+   "All 28 pets are now college mascot animals, from bulldogs and tigers to rams, eagles and a longhorn.",
+   "Your mascot wears a jersey in your team's colors.",
+   "Mascots are harder to earn: the first unlocks at level 15, the last at level 100.",
+   "If you already wear a pet, it turned into a mascot and you keep it until you change it.",
+   "Blitz is still the house dog, redrawn to match the fans."
+  ]
+ },
+ {
   "date": "Build 1236E",
   "tag": "New",
   "title": "51 new looks for your profile",

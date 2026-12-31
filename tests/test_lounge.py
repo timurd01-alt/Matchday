@@ -695,6 +695,23 @@ console.log(JSON.stringify({heads,bad:bad.slice(0,5),crossings,chats,undrawn:use
         self.assertIn("y0=Math.max(SY-3,chin+1)", CLIENT)  # a scarf starts under the chin
         self.assertIn("if(at(x,y+1)&&at(x,y))", CLIENT)  # glasses end at the head
 
+    def test_animals_are_drawn_like_the_fans(self):
+        # Owner, 2026-12-30: "change the animals. I think they run on an old version".
+        draw = CLIENT[CLIENT.index("function drawDog("):]
+        self.assertIn("Q=BAR?BAR.cell:FULL", draw[:400])  # the fans' own cell size
+        self.assertNotIn("DOGTOP", CLIENT)
+        # "Make them more mascot related": every pet wears its owner's team colors.
+        self.assertIn("teamCols(dog===pup?me.team:dog.team)||HOUSE", draw)
+        coats = CLIENT[CLIENT.index("const COAT={"):CLIENT.index("/* Animals are built")]
+        kinds = set(re.findall(r'is:"(\w+)"', coats))
+        self.assertIn('bird=["eagle",', CLIENT)
+        self.assertEqual({k for k in kinds if f'kind==="{k}"' not in CLIENT}, {"gator", "eagle"})  # the last one, and the bird the others vary
+
+    def test_mascots_are_hard_to_earn(self):
+        # Owner, 2026-12-30: "harder to attain because the bar will be flooded with animals".
+        levels = [int(n) for n in re.findall(r'"pet:\w+": \{ level: (\d+) \}', SERVER)]
+        self.assertEqual((len(levels), min(levels), max(levels)), (28, 15, 100))
+
     def test_the_wall_flies_every_team_in_the_conference(self):
         self.assertIn("const T=wallTeams()", CLIENT)
         # Standings are this season's; the rankings lagged a realignment (2026-12-21).
