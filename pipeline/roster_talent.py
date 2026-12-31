@@ -90,21 +90,21 @@ def load() -> dict:
 
 
 def refresh(season: int | None = None, adapter=None, scores: dict | None = None,
-            composite_season: int | None = None) -> dict:
+            composite_season: int | None = None, today: dt.date | None = None) -> dict:
     """Fetch once per season; a stored season costs nothing.
 
     `scores` seeds the tiers from an already-licensed saved copy of the
     composite instead of a request (used 2026-09-27, when CFBD's month was
     spent and the engine held the 2025 composite from 2026-09-06).
     """
-    season = season or dt.date.today().year
+    from provider_adapters import CollegeFootballDataAdapter, football_season
+    season = season or football_season(today)
     current = load()
     if scores is None and current.get("season") == season and len(current.get("tiers") or {}) >= MIN_TEAMS:
         print(f"roster talent {season} already stored ({len(current['tiers'])} teams); no request")
         return current
     if scores is None and adapter is None:
         import fetch_data
-        from provider_adapters import CollegeFootballDataAdapter
         adapter = CollegeFootballDataAdapter(fetch_data.CFBD_KEY, today=dt.date(season, 12, 31))
     if scores is None:
         scores = adapter.talent(seasons_back=1)

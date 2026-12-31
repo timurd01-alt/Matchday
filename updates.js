@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1236L",
+  "tag": "Fix",
+  "title": "Football stays on this season through the January games",
+  "items": [
+   "The football schedule, standings and rankings keep reading the 2026 season through the bowls and the Playoff. They would have switched to the empty 2027 season on January 1."
+  ]
+ },
+ {
   "date": "Build 1236K",
   "tag": "Design",
   "title": "One set of tabs and filters on every page",

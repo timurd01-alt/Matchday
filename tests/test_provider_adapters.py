@@ -3,7 +3,7 @@ import unittest
 
 from provider_adapters import (CollegeBasketballDataAdapter,
                                CollegeFootballDataAdapter, ProviderError,
-                               _iso_utc, normalized_score)
+                               _iso_utc, football_season, normalized_score)
 
 
 class ShortCodeTests(unittest.TestCase):
@@ -49,6 +49,29 @@ class CollegeFootballDataTests(unittest.TestCase):
             return [{"season": 2026, "week": 1, "polls": [{"poll": "AP Top 25",
                      "ranks": [{"rank": 1, "school": "Michigan"}]}]}]
         raise AssertionError(url)
+
+    def test_january_asks_for_the_season_that_began_in_august(self):
+        # On January 1 the site would have asked for next season: an empty
+        # schedule, last year's records marked stale and a projected ranking.
+        asked = []
+        def getter(url, headers):
+            asked.append(url)
+            return self.getter(url, headers)
+        adapter = CollegeFootballDataAdapter("shared-key", getter=getter, today=dt.date(2027, 1, 1))
+        self.assertEqual(len(adapter.schedule()), 1)
+        model, tables = adapter.standings()
+        adapter.rankings(tables)
+        self.assertFalse(model["michigan"]["season_stale"])
+        self.assertEqual(len(asked), 3)
+        for url in asked:
+            self.assertIn("year=2026", url)
+
+    def test_football_season_turns_over_in_july(self):
+        for day, season in ((dt.date(2026, 12, 31), 2026), (dt.date(2027, 1, 1), 2026),
+                            (dt.date(2027, 1, 25), 2026), (dt.date(2027, 6, 30), 2026),
+                            (dt.date(2027, 7, 1), 2027)):
+            with self.subTest(day=day):
+                self.assertEqual(football_season(day), season)
 
     def test_schedule_standings_and_rankings_contracts(self):
         adapter = CollegeFootballDataAdapter("shared-key", getter=self.getter,

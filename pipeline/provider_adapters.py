@@ -296,6 +296,13 @@ def blend_season_history(seasons):
     return out
 
 
+def football_season(today=None):
+    """The year a football season is named for. January's bowls and playoff
+    games belong to the season that began the previous August."""
+    today = today or dt.date.today()
+    return today.year if today.month >= 7 else today.year - 1
+
+
 class CollegeFootballDataAdapter:
     BASE = "https://api.collegefootballdata.com"
 
@@ -304,7 +311,7 @@ class CollegeFootballDataAdapter:
             raise ProviderError("missing CFBD_KEY")
         self.key, self.getter = api_key, getter or functools.partial(_get_json, provider="cfbd")
         self.today = today or dt.date.today()
-        self.season = self.today.year
+        self.season = football_season(self.today)
         self._games = []
         self._cached_rankings = None
 

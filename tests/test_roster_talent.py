@@ -1,5 +1,7 @@
 """Roster talent tiers: name matching, tier shares, and the no-request path."""
+import datetime as dt
 import unittest
+from unittest import mock
 
 import roster_talent as rt
 
@@ -36,6 +38,14 @@ class RosterTalentTests(unittest.TestCase):
         stored = rt.load()
         if stored.get("season") and len(stored.get("tiers") or {}) >= rt.MIN_TEAMS:
             self.assertEqual(rt.refresh(season=stored["season"], adapter=Boom()), stored)
+
+    def test_january_still_belongs_to_the_season_that_began_in_august(self):
+        class Boom:
+            def talent(self, **_):
+                raise AssertionError("no request expected")
+        stored = {"season": 2026, "tiers": {f"Team {i}": "Average" for i in range(rt.MIN_TEAMS)}}
+        with mock.patch.object(rt, "load", return_value=stored):
+            self.assertIs(rt.refresh(adapter=Boom(), today=dt.date(2027, 1, 1)), stored)
 
 
 if __name__ == "__main__":
