@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1236N",
+  "tag": "Design",
+  "title": "Fuller team chains and a bigger featured game",
+  "items": [
+   "The team chain in Research, under Just for fun, fills its box for every team. It now reads from top to bottom, one team per row.",
+   "The featured game at the top of Home is bigger on computer screens."
+  ]
+ },
+ {
   "date": "Build 1236M",
   "tag": "Design",
   "title": "Research lists are a little bigger",

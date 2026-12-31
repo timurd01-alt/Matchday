@@ -6107,3 +6107,10 @@ nav.srOnly:focus-within a{color:var(--text)}
   :is(#f1#f1,.teamsSearch) input,:is(#f1#f1,.playersSearch,.lnSearch){width:100%;height:44px;font-size:16px}
   .fBar>:is(.teamsSearch,.playersSearch){flex:1 1 100%}
 }
+/* The featured game fills its side, down to the dots (owner, 2026-12-31). A long
+   matchup keeps the smaller title, so it never runs into them. */
+@media(min-width:1181px){
+  #view-home .spotSlide{grid-template-columns:minmax(0,720px) minmax(0,1fr)}
+  #view-home .spotCopy .spotKicker{font-size:13px}#view-home .spotCopy .spotTitle:not(.spotLong){font-size:62px;margin:20px 0}
+  #view-home .spotCopy .spotLead{font-size:18px;margin-bottom:22px}#view-home .spotCopy .spotBtn{min-height:48px;padding:0 20px;font-size:16px}
+}

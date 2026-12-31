@@ -85,9 +85,9 @@ function rsGfxChain(D,half){
   for(let t=team;D.next.get(t);t=D.next.get(t))steps.push([t,...D.beat.get(t).get(D.next.get(t))]);
   const n=steps.length+1,fill=c=>c-(n-1)%c,
     // The last tile stretches over whatever its row has left.
-    tile=(name,text,end='')=>`<li class="rrTile${end}" style="--c:${rrColor(name).bg}${end?`;--s5:${n<5?1:fill(5)};--s4:${n<5?1:fill(4)};--s3:${fill(3)};--s2:${fill(2)}`:''}"><div>${rrMark(name)}${rrName(name)}</div><span>${text}</span></li>`;
+    tile=(name,text,end='')=>`<li class="rrTile${end}" style="--c:${rrColor(name).bg}${end?`;--s5:${n<5?1:fill(5)};--s4:${n<5?1:fill(4)};--s2:${fill(2)}`:''}"><div>${rrMark(name)}${rrName(name)}</div><span>${text}</span></li>`;
   return `<section class="rrBox rrBig" data-gfx-block="chain"><div class="rrPick"><h3>${rrN(team)} can say they're better than ${rrN(D.top)}</h3>${rsGfxSelect('chain','Team to start the chain from',options,team)}</div>`
-    +`<ol class="rrTiles rrChain${half?' rrHalf':''}" data-n="${Math.min(n,5)}">${steps.map(([t,w,l])=>tile(t,`beat <b class="rrNw">${w}–${l}</b> <i aria-hidden="true">→</i>`)).join('')}${tile(D.top,'Our No. 1',' rrEnd')}</ol></section>`;
+    +`<ol class="rrTiles rrChain${half?` rrRows${n>6?' rrSlim':''}`:''}" data-n="${Math.min(n,5)}">${steps.map(([t,w,l])=>tile(t,`beat <b class="rrNw">${w}–${l}</b> <i aria-hidden="true">${half?'↓':'→'}</i>`)).join('')}${tile(D.top,'Our No. 1',' rrEnd')}</ol></section>`;
 }
 function rsGfxCircle(D){
   const v=rsTeamFilterValue(),only=v.startsWith('conf:')?v.slice(5):'';

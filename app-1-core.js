@@ -1450,7 +1450,7 @@ function spotlightOpenGame(d,pick=false){
   })();
 }
 function spotlightSlideHTML(s,i,n){
-  return `<div class="spotCopy"><p class="spotKicker">${s.kicker}</p><h2 class="spotTitle">${s.title}</h2><p class="spotLead">${s.lead}</p>
+  return `<div class="spotCopy"><p class="spotKicker">${s.kicker}</p><h2 class="spotTitle${s.title.replace(/<[^>]*>/g,'').length>46?' spotLong':''}">${s.title}</h2><p class="spotLead">${s.lead}</p>
     <div class="spotActions">${s.actions.map(([label,view],k)=>`<button type="button" class="spotBtn${k?' ghost':''}" ${s.game?`${spotGameAttrs(s.game)} onclick="spotlightOpenGame(this.dataset${k?',true':''})"`:`onclick="spotlightGo('${s.sport}','${view}')"`}>${esc(label)}${k?'':' <span aria-hidden="true">→</span>'}</button>`).join('')}</div></div>${s.panel}`;
 }
 const SPOT_H1=`<h1 class="srOnly">Matchday Terminal, a free hobby project about college football and men's college basketball: predictions, research and Pick 'Em</h1>`;

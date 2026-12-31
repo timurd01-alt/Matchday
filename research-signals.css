@@ -115,7 +115,6 @@
 }
 @media(min-width:701px){
   .rrRw{min-height:48px}.rrHd{min-height:112px;padding:14px 22px;gap:10px}.rrTile{min-height:104px;padding:14px 16px}
-  .rrChain.rrHalf[data-n]{grid-template-columns:repeat(3,minmax(0,1fr))}.rrHalf .rrEnd{grid-column:span var(--s3)}
   .rsGfxName{font-size:15px}.rsGfxAxis{font-size:14px}
   .rsLead,.rsCb{gap:0}.rsLeadTop{align-items:flex-start;flex-direction:column}.rsLeadPick{margin:16px 0}
   .rsLeadCols{flex:1;grid-template-columns:auto minmax(0,1fr);gap:16px 26px}.rsLeadCols svg{grid-column:2;grid-row:1/3}.rsLeadNum{align-self:end;width:185px}.rsLeadDots{align-self:start}.rsLeadNum strong{font-size:84px}.rsLeadNum b{font-size:18px}
@@ -127,3 +126,7 @@
   .rrUd .rrMv{grid-template-columns:46px minmax(0,1fr) auto;font-size:21px}.rrUd .rrMv .rrMk{zoom:1.21}.rrUd .rrMv em{font-size:30px}.rrUd h4{font-size:17.5px}
   .rrRow[data-n="3"] .rrLn:not(.rrLb2){grid-template-columns:20px 42px minmax(0,1fr) auto;font-size:21px}.rrRow[data-n="3"] .rrLn:not(.rrLb2) .rrMk{zoom:1.23}.rrRow[data-n="3"] .rrLn:not(.rrLb2) em{font-size:28px}
 }
+/* Beside a chart, a team chain reads down the box, one team per row; a long one is slimmer. */
+.rrTiles.rrChain.rrRows[data-n]{grid-template-columns:minmax(0,1fr)}.rrRows .rrTile{grid-column:auto;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;min-height:56px;padding:8px 16px}
+@media(min-width:701px){.rrRows .rrTile{min-height:60px;padding:8px 22px}.rrRows .rrTile div{gap:14px;font-size:21px}.rrRows .rrTile .rrMk{zoom:1.2}.rrRows .rrTile span{font-size:19px}
+  .rrRows.rrSlim{gap:6px}.rrSlim .rrTile{min-height:42px;padding:3px 18px;border-radius:9px}.rrSlim .rrTile div{gap:12px;font-size:18px}.rrSlim .rrTile .rrMk{zoom:.84}.rrSlim .rrTile span{font-size:17px}}
