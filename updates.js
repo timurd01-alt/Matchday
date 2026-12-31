@@ -8,9 +8,10 @@ window.SYSTEM_UPDATES=[
   "tag": "Design",
   "title": "Learn, Home and smaller windows, tidied",
   "items": [
-   "Findings uses the same folding menu as Lessons, and the Glossary is smaller.",
-   "The featured game stays beside its court or field in a smaller window, and tabs and menus fill their row.",
-   "Compare, See who's rising and the rooting guide on Home fill their boxes.",
+   "Lessons and Findings use the same two menus, and the board takes the full width. The Glossary is smaller.",
+   "The featured game's court or field is bigger and stays beside the text in a smaller window.",
+   "See who's rising shows three teams at one size, and it stays beside the Lounge.",
+   "Compare and the rooting guide on Home fill their boxes, and tabs and menus fill their row.",
    "Bracketology drops its two footnotes. Learn explains what the odds assume."
   ]
  },

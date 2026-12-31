@@ -74,11 +74,10 @@ function homeDebateNext(){HOME_DEBATE='';HOME_DEBATE_ERR='';homeRepaint('jtDebat
 function homeRiserTile(){
   // The season's three biggest climbers in Matchday's rankings.
   const [top,...rest]=rsMoversData()?.climbers||[];if(!top)return '';
-  const gain=r=>`<u aria-label="up ${Number(r.movement_since_preseason)} places">↑${Number(r.movement_since_preseason)}</u>`;
+  const gain=r=>`<u aria-label="up ${Number(r.movement_since_preseason)} places"><s aria-hidden="true">↑</s>${Number(r.movement_since_preseason)}</u>`;
   const path=r=>`#${Number(r.preseason_rank)} <i aria-label="to">→</i> <em>#${Number(r.rank)}</em>`;
   return homeTile('jtRise',"See who's rising",'homeOpenRisers()',
-    `<div class="jtRiser">${homeMark(top.name)}<span><b>${esc(homeShort(top.name))}</b><small>Preseason ${path(top)}</small></span>${gain(top)}</div>${rest.length?`<ul class="jtMore">${rest.map(r=>`<li>${homeMark(r.name)}<b>${esc(homeShort(r.name))}</b><small>${path(r)}</small>${gain(r)}</li>`).join('')}</ul>`:''}`)
-    .replace('class="jt jtRise"',`class="jt jtRise" style="--c:${teamRowColour(top.name)}"`);
+    `<ul class="jrRows">${[top,...rest].map(r=>`<li>${homeMark(r.name)}<span><b>${esc(homeShort(r.name))}</b><small>${path(r)}</small></span>${gain(r)}</li>`).join('')}</ul>`);
 }
 // The topic is put in place before Research shows. Expiring the page instead
 // showed the old topic first and then built the whole page again (1227P).

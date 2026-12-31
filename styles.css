@@ -5611,21 +5611,7 @@ nav.srOnly:focus-within a{color:var(--text)}
 .jtAfter{display:flex;justify-content:space-between;gap:10px}
 .jtAfter button{min-height:28px;padding:0;border:0;background:none;color:var(--signal);font:var(--fw-bold) var(--fs-md)/1 var(--mono)}
 /* See who's rising */
-.jtRise{grid-column:span 5;min-height:236px;background:radial-gradient(100% 130% at 100% 0,var(--c) 0,color-mix(in srgb,var(--c) 34%,#10151d) 48%,#10151d 88%)}
-.jtRiser{display:flex;align-items:center;gap:13px;min-width:0}
-.jtRiser .jtMark{width:54px;height:54px;font-size:16px}
-.jtRiser b{min-width:0;font:var(--fw-bold) 21px/1.1 var(--sans)}
-.jtRiser u{margin-left:auto;text-decoration:none;white-space:nowrap;letter-spacing:-.05em;font:var(--fw-bold) 46px/1 var(--mono);color:#3ddc84}
-.jtRiser>span:nth-child(2){display:grid;gap:7px;min-width:0}
-.jtRise small{white-space:nowrap;font:var(--fw-bold) 16px/1 var(--mono);color:#dcd6d2}
-.jtRise em{font-style:normal;color:#3ddc84}.jtRise small i{font-style:normal;color:#b9b2ae}
-.jtMore{margin:auto 0 0;padding:5px 0 0;list-style:none;border-top:1px solid #ffffff24}
-.jtMore li{display:grid;grid-template-columns:30px minmax(0,1fr) auto 62px;align-items:center;gap:11px;min-height:37px}
-.jtMore li+li{border-top:1px solid #ffffff14}
-.jtMore .jtMark{width:30px;height:30px;font-size:9px}
-.jtMore b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--fw-bold) 16px/1.1 var(--sans)}
-.jtMore small{font-size:14px}
-.jtMore u{text-align:right;text-decoration:none;font:var(--fw-bold) 21px/1 var(--mono);letter-spacing:-.04em;color:#3ddc84}
+.jtRise{grid-column:span 5;min-height:236px}
 /* Compare any two teams */
 .jtTeams{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;overflow:hidden;border-radius:14px}
 .jtTeams>div{display:flex;align-items:center;gap:10px;height:62px;padding:0 13px;background:var(--c)}
@@ -5716,9 +5702,8 @@ nav.srOnly:focus-within a{color:var(--text)}
 .homePickBtns button[aria-pressed="true"]{border-color:var(--signal);background:var(--signal);color:#0b0f06}
 .homePickBtns button:disabled{opacity:.6;cursor:default}
 @media(min-width:701px) and (max-width:1099px){
-  .jt,.jtDebate,.jtRise{grid-column:span 6}
-  .jtLounge,.jp.noRise .jtDebate{grid-column:1/-1;grid-row:auto;min-height:420px}
-  .jp.noRise .jtDebate{min-height:236px}
+  /* The debate and the risers stay beside the Lounge, so it never fills the screen. */
+  .jt{grid-column:span 6}.jtLounge{grid-column:span 6;min-height:0}.jtDebate,.jtRise{grid-column:span 6}
   .jtFan{grid-column:1/-1;min-height:0}.jtStats{grid-template-columns:repeat(6,auto)}
 }
 @media(max-width:700px){
@@ -5727,9 +5712,6 @@ nav.srOnly:focus-within a{color:var(--text)}
   .jt,.jtLounge,.jtDebate,.jtRise,.jp.noRise .jtDebate{grid-column:1/-1;grid-row:auto;min-height:0;padding:16px}
   .jtLounge{min-height:330px}.jtLounge h3{font-size:var(--fs-5xl)}
   .jtLounge p{max-width:calc(100% - 150px)}.jtSeat{right:14px;bottom:16px;padding:0 16px}
-  .jtRiser b{font-size:18px}.jtRiser u{font-size:40px}.jtRiser small{font-size:12.5px;letter-spacing:-.03em}
-  .jtMore li{grid-template-columns:28px minmax(0,1fr) auto 50px;gap:8px}
-  .jtMore .jtMark{width:28px;height:28px}.jtMore b{font-size:15px}.jtMore small{font-size:12.5px;letter-spacing:-.03em}.jtMore u{font-size:19px}
 }
 /* Last week's boxes: the detail follows its number instead of the far edge. */
 #view-home .homeWeekRecord .homeTileRow>p{flex:1 1 7em;margin:0;text-align:left}
@@ -5843,14 +5825,9 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-home .ysA .ysTiles .ysTile{background:none;border:0;border-radius:0}
   #view-home .ysA .ysTiles .ysTile+.ysTile{border-top:1px solid #222c3a}
 }
-/* Learn: the board (owner, 2026-12-23). Lessons listed on the left, the picked one
-   drawn on the right over a faint floor: yard lines, or a court for basketball. */
-.lnBoard{display:grid;grid-template-columns:322px minmax(0,1fr);margin-bottom:32px;border:1px solid #263244;border-radius:14px;overflow:hidden;background:#0c1118;scroll-margin-top:80px}
-.lnMenu{padding:24px 18px;border-right:1px solid #263244;background:#0a0e14}
-.lnMenu h3{margin:20px 12px 7px;font:700 14px/1 var(--sans);color:var(--signal)}.lnMenu h3:first-child{margin-top:4px}
-.lnMenu button{display:block;width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:10px;background:none;color:#dbe2ea;text-align:left;font:700 16px/1.25 var(--sans);cursor:pointer}
-.lnMenu button:hover{background:#151d28}.lnMenu button[aria-current]{background:var(--signal);color:#0a0e14}
-.lnPick{display:none}
+/* Learn: the board (owner, 2026-12-23). The picked lesson is
+   drawn over a faint floor: yard lines, or a court for basketball. */
+.lnBoard{display:grid;margin-bottom:32px;border:1px solid #263244;border-radius:14px;overflow:hidden;background:#0c1118;scroll-margin-top:80px}
 .lnStage{display:flex;flex-direction:column;min-width:0;padding:36px 44px 26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 640' preserveAspectRatio='xMidYMid slice' fill='none' stroke='%23fff' stroke-opacity='.042' stroke-width='3'%3E%3Cpath d='M50 0V640M150 0V640M250 0V640M350 0V640M450 0V640M550 0V640M650 0V640M750 0V640M850 0V640M950 0V640'/%3E%3Cpath stroke-width='14' stroke-dasharray='3 17' d='M0 214H1000M0 426H1000'/%3E%3C/svg%3E") center/cover,linear-gradient(140deg,#16202c,#0b1017 65%)}
 .lnStage.hoops{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 640' preserveAspectRatio='xMidYMid slice' fill='none' stroke='%23fff' stroke-opacity='.042' stroke-width='3'%3E%3Cpath d='M500 0V640M0 215H175V425H0M1000 215H825V425H1000M0 60H60C330 130 330 510 60 580H0M1000 60H940C670 130 670 510 940 580H1000'/%3E%3Ccircle cx='500' cy='320' r='88'/%3E%3C/svg%3E"),linear-gradient(140deg,#16202c,#0b1017 65%)}
 .lnStage h2{margin:0;font:800 54px/1 var(--display);color:#fff}
@@ -5860,14 +5837,10 @@ nav.srOnly:focus-within a{color:var(--text)}
 .lnFoot{display:flex;align-items:center;gap:12px;min-height:46px}.lnFoot>span{margin-right:auto;font:600 15px/1 var(--sans);color:#a9b5c3}
 .lnStep{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 24px;border:1px solid var(--signal);border-radius:26px;background:var(--signal);color:#0a0e14;font:700 16px/1.1 var(--sans);text-decoration:none;cursor:pointer}
 .lnStep.ghost{background:#0c1118;border-color:#37465a;color:#fff}.lnStep.ghost:hover{border-color:#6b7d95}
-:is(.lnTabs button,.lnMenu button,.lnPick,.lnStep):focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media(max-width:1100px){.lnBoard{grid-template-columns:250px minmax(0,1fr)}.lnMenu{padding:20px 10px}.lnStage{padding:28px 28px 22px}.lnStage h2{font-size:44px}.lnStage p{font-size:18px}.lnStep{padding:0 18px}.lnNextWord{display:none}}
+:is(.lnTabs button,.lnStep):focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:1100px){.lnStage{padding:28px 28px 22px}.lnStage h2{font-size:44px}.lnStage p{font-size:18px}.lnStep{padding:0 18px}.lnNextWord{display:none}}
 @media(max-width:700px){
   .lnBoard{display:block}
-  .lnPick{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 28px);min-height:48px;margin:14px 14px 0;padding:0 16px;border:1px solid #37465a;border-radius:14px;background:#121a24;color:#fff;font:700 16px/1 var(--sans);cursor:pointer}
-  .lnPick::after{content:"";width:9px;height:9px;margin-top:-5px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.picking .lnPick::after{margin-top:5px;transform:rotate(225deg)}
-  .lnMenu{display:none;border:0;padding:14px}.picking .lnMenu{display:block}.picking .lnStage{display:none}
-  .lnMenu button{min-height:44px;font-size:17px}
   .lnStage{padding:20px 16px 16px}.lnStage h2{font-size:34px}.lnStage p{min-height:0;margin-top:10px;font-size:16.5px}.lnArt{padding:20px 0}.lnFoot{flex-wrap:wrap;gap:10px}.lnFoot>span{flex:1 0 auto}.lnFoot :is([data-step="back"]~.lnStep.ghost,[data-step="back"]~.lnStep.onward){flex:1 0 100%}
 }
 /* Findings on the same board: the list, then the picked one with its chart. */
@@ -5909,28 +5882,11 @@ nav.srOnly:focus-within a{color:var(--text)}
 .glTerms button:focus-visible{outline:2px solid #fff;outline-offset:2px}.glNone{margin:0;color:#c5ced9;font:500 16px/1.4 var(--sans)}
 @media(max-width:1100px){.glTerms{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.glTerms{grid-template-columns:minmax(0,1fr);padding:16px 10px}.glTerms section{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:0 4px}.glTerms :is(h3,.glPick){grid-column:1/-1}.glTerms button{min-height:44px;font-size:16px}.glPick{margin:4px 0 8px;padding:14px 16px;border-radius:14px}.glPick h2{display:none}.glPick p{margin:0;min-height:0;font-size:16.5px}#view-learn .lnSearch{max-width:none}}
-/* The lesson list: one topic open at a time, the rest by name only
-   (owner, 2026-12-28: twelve lessons at once was crammed). */
-.lnMenu:is(#lnMenu,#fdMenu){padding:10px 16px}
-.lnTopic{position:relative;display:flex;flex-direction:column;justify-content:center;padding:14px 0;border-bottom:1px solid #1f2937}.lnTopic:last-child{border-bottom:0}
-.lnMenu:is(#lnMenu,#fdMenu) h3{margin:0}.lnMenu:is(#lnMenu,#fdMenu) h3 button{display:flex;align-items:center;justify-content:space-between;min-height:34px;max-height:none;padding:0 12px;border-radius:10px;color:#fff;font:700 17px/1.2 var(--sans)}
-.lnMenu:is(#lnMenu,#fdMenu) h3 button:hover{background:none;color:var(--signal)}
-.lnMenu:is(#lnMenu,#fdMenu) h3 button::before{content:"";position:absolute;inset:0;z-index:1}.lnTopic.open h3 button::before{display:none}
-.lnMenu:is(#lnMenu,#fdMenu) h3 button::after{content:"";flex:none;width:8px;height:8px;margin-top:-4px;border:solid #8d9bab;border-width:0 2px 2px 0;transform:rotate(45deg)}.lnTopic.open h3 button::after{margin-top:4px!important;transform:rotate(225deg)!important}
-.lnTopic>div{display:none;padding-top:6px}.lnTopic.open>div{display:block}
-.lnMenu:is(#lnMenu,#fdMenu) :is([data-lesson],[data-finding]){min-height:44px;max-height:none;padding:0 12px;color:#d5dde6;font:600 15.5px/1.2 var(--sans)}.lnMenu:is(#lnMenu,#fdMenu) :is([data-lesson],[data-finding])[aria-current]{color:#0a0e14}
-@media(max-width:700px){.lnMenu:is(#lnMenu,#fdMenu){padding:6px 14px 14px}.lnMenu:is(#lnMenu,#fdMenu) h3 button{min-height:44px}.lnMenu:is(#lnMenu,#fdMenu) :is([data-lesson],[data-finding]){min-height:46px;font-size:16.5px}}
-@media(min-width:1101px){.lnTopic{flex:1 1 auto;padding:4px 0}}
-@media(min-width:1101px) and (max-height:800px){.lnMenu:is(#lnMenu,#fdMenu){padding:4px 14px}.lnMenu:is(#lnMenu,#fdMenu) :is([data-lesson],[data-finding]){min-height:40px}}
 /* Learn fits one desktop screen (owner, 2026-12-26): each board
    takes the height that is left, down to a small laptop. */
 @media(min-width:1101px){
-  #view-learn{--lnH:clamp(400px,calc(100dvh - 293px),600px)}
+  #view-learn{--lnH:clamp(350px,calc(100dvh - 293px),600px)}
   .lnBoard,.fdBoard{height:var(--lnH);margin-bottom:0}.lnFindHost[aria-busy]{min-height:var(--lnH)}
-  .lnBoard{grid-template-columns:344px minmax(0,1fr)}
-  .lnMenu,.fdBoard .lnMenu{display:flex;flex-direction:column;min-height:0;padding:14px}
-  .lnMenu h3{margin:8px 12px 4px;font-size:13px}.lnMenu h3:first-child{margin-top:2px}
-  .lnMenu button,.fdBoard .lnMenu button{flex:1 1 0;min-height:24px;max-height:46px;padding:0 12px;line-height:1.15}.lnMenu button{font-size:15px}
   .lnStage{min-height:0;padding:24px 34px 18px}
   .lnStage h2{font-size:42px}.lnStage p{margin-top:8px;min-height:4.5em;font-size:17.5px;line-height:1.5}
   .lnArt{min-height:0;padding:6px 0 10px;grid-template-rows:minmax(0,1fr)}.lnDraw{height:100%;max-height:none}
@@ -5948,7 +5904,6 @@ nav.srOnly:focus-within a{color:var(--text)}
 /* The 24px floor keeps every row a fair target on the shortest laptops. */
 @media(min-width:1101px) and (max-height:800px){
   .lnStage{padding:18px 28px 12px}.lnStage h2{font-size:34px}.lnStage p{font-size:16px}.fdStage h2{font-size:30px}
-  .lnMenu,.fdBoard .lnMenu{padding:8px 12px}.lnMenu h3{margin:5px 12px 2px}
   .fdFacts{gap:8px;padding-top:10px}.fdFacts div{padding:8px 14px}.fdFacts b{font-size:19px}.fdFacts span{margin-top:3px;font-size:13.5px}
   .fdStage .fdCap{margin-top:10px}.fdKey{margin-top:10px}.fdCols,.fdPairs{height:min(250px,calc(100dvh - 470px))}
   .fdRows.fdRows{gap:12px}.fdRows.fdRows span{font-size:17px}.fdRows.fdRows b{font-size:26px}.fdRows.fdRows u{height:14px}.fdRows.fdRows:not(:has(>:nth-child(3))) u{height:22px}
@@ -6047,8 +6002,6 @@ nav.srOnly:focus-within a{color:var(--text)}
   .homePickBtns button,.jtVote button{min-height:38px;font-size:14px}
   .jp{gap:14px}.jt{min-height:0;padding:16px;gap:12px}.jtLounge{min-height:380px}.jtDebate,.jtRise{min-height:180px}
   .jtSeat{min-height:38px;padding:0 18px;right:16px;bottom:16px}.jtDebate .jtCard strong{min-height:0}
-  .jtRiser .jtMark{width:42px;height:42px;font-size:13px}.jtRiser b{font-size:17px}.jtRiser u{font-size:32px}.jtRise small{font-size:13px}
-  .jtMore li{min-height:32px}.jtMore .jtMark{width:24px;height:24px;font-size:8px}.jtMore b{font-size:14px}.jtMore u{font-size:17px}
   .jtTeams>div{height:48px}.jtTeams strong{font-size:22px}.jtTeams em{font-size:24px}.jtTeams em small{font-size:14px}.jtTeams select{height:32px}
   .jtMargin b,.jtWho b,.jtStats b,.jtWho .jtLevel{font-size:17px}
   .jtWho .profAv{flex-basis:50px;width:50px;height:50px;--av:50px}.jtWho .profAvMono{font-size:20px}.jtWho .jtLevel{flex-basis:42px;height:42px}
@@ -6112,18 +6065,13 @@ nav.srOnly:focus-within a{color:var(--text)}
 /* Home's Compare and Who's rising fill their boxes (owner, 2026-12-31). */
 .jtTeams{flex:1;grid-auto-rows:minmax(48px,1fr)}#view-home .jtTeams>div{height:auto}
 #view-home .jt .jtMargin{margin:0;align-items:center;padding-top:12px;border-top:1px solid #263244;font:var(--fw-medium) 14.5px/1.2 var(--sans)}#view-home .jt .jtMargin b{font-size:23px}
-.jtMore{flex:1;display:flex;flex-direction:column}.jtMore li{flex:1}
 @media(max-width:1400px){
-  /* Too narrow for one line: the move sits under the name, so no name is cut. */
-  #view-home .jtMore li{grid-template-columns:32px minmax(0,1fr) auto;gap:3px 11px;padding:7px 0;align-content:center}
-  #view-home .jtMore .jtMark{grid-row:1/3;width:32px;height:32px;font-size:10px}#view-home .jtMore b{grid-column:2;font-size:15px}
-  #view-home .jtMore small{grid-column:2;grid-row:2;font-size:12.5px}#view-home .jtMore u{grid-column:3;grid-row:1/3;font-size:23px}
 }
 /* A smaller window keeps the featured game beside its court (owner, 2026-12-31). */
 @media(min-width:701px) and (max-width:960px){
-  #view-home :is(.spotHero,.spotSlide),#view-home .spotWaiting .spotHero{min-height:330px}
-  #view-home .spotSlide{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:24px 0 52px}
-  #view-home .spotTitle{font-size:clamp(30px,4.3vw,40px);margin:14px 0}#view-home .spotDots{bottom:18px}
+  #view-home :is(.spotHero,.spotSlide),#view-home .spotWaiting .spotHero{min-height:300px}
+  #view-home .spotSlide{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:24px}
+  #view-home .spotTitle{font-size:clamp(28px,3.5vw,34px);margin:12px 0}#view-home .spotDots{bottom:18px}
   #view-home .spotCopy .spotActions{gap:10px}#view-home .spotCopy .spotBtn{min-height:42px;padding:0 13px;font-size:13px}
 }
 /* Tabs that need two lines stand three to a line, edge to edge. */
@@ -6151,11 +6099,56 @@ nav.srOnly:focus-within a{color:var(--text)}
 .rgGroup li:has(.rgBar){grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) 4.4em}.rgGroup li:has(.rgBar) strong{text-align:right}
 .rgBar{display:block;height:10px;border-radius:5px;background:#17212d;overflow:hidden}.rgBar i{display:block;height:100%;border-radius:5px;background:var(--win)}
 @media(max-width:700px){.rgGroup li:has(.rgBar){grid-template-columns:auto minmax(0,1fr) auto}.rgGroup .rgBar{grid-column:1/-1;height:6px}.rgGroup li:has(.rgBar) strong{grid-column:3;grid-row:1}}
-/* Learn in a smaller window: the menu folds into one button, so nothing sits empty beside a tall lesson (2026-12-31). */
-@media(min-width:701px) and (max-width:1100px){
-  .lnBoard{display:block}
-  .lnPick{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 28px);min-height:48px;margin:14px 14px 0;padding:0 16px;border:1px solid #37465a;border-radius:14px;background:#121a24;color:#fff;font:700 16px/1 var(--sans);cursor:pointer}
-  .lnPick::after{content:"";width:9px;height:9px;margin-top:-5px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.picking .lnPick::after{margin-top:5px;transform:rotate(225deg)}
-  .lnMenu{display:none;border:0;padding:14px}.picking .lnMenu{display:block}.picking .lnStage{display:none}
-  .fdFacts{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Learn: the site's own menus above a full-width board (owner, 2026-12-31). */
+.lnBoard.lnBoard{display:block}
+.lnBar .fPick:last-child select{width:320px}
+@media(min-width:1101px){.lnBoard>.lnStage{height:100%;box-sizing:border-box}
+  /* The menus share the tabs' line, as in Research. */
+  .lnBar{position:relative;z-index:1;width:max-content;margin:-55px 0 19px auto}}
+@media(min-width:701px) and (max-width:1100px){.fdFacts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.lnBar .fPick.fPick{flex:1 1 100%}.lnBar .fPick:last-child select{width:100%}}
+/* The field or court fills its side of the featured game, level with the dots
+   (owner, 2026-12-31: no empty strip under it). Only the text leaves them room. */
+@media(min-width:701px){
+  #view-home .spotSlide{padding:22px 0}#view-home .spotCopy{padding-bottom:40px}
+  #view-home .spotPanel.spotCourt{width:100%;max-width:640px;justify-self:end}
 }
+@media(min-width:961px) and (max-width:1400px){
+  #view-home :is(.spotHero,.spotSlide),#view-home .spotWaiting .spotHero{min-height:350px}
+  #view-home .spotSlide{grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:28px}
+  #view-home .spotCopy .spotTitle.spotTitle:not(.spotLong){font-size:clamp(38px,4vw,54px);margin:16px 0}
+}
+@media(min-width:1401px){#view-home .spotSlide{grid-template-columns:minmax(0,1fr) minmax(0,640px)}}
+/* Findings: the chart and its facts use the whole board, top to bottom. */
+@media(min-width:1101px){
+  .fdArt{justify-content:stretch}.fdArt>:first-child{flex:1 1 0;min-height:0;height:auto}
+  .fdRows.fdRows{align-content:space-evenly;gap:0}.fdRows.fdRows>div{gap:12px 16px}.fdRows.fdRows u{height:clamp(12px,calc(7.3vh - 34px),36px)}.fdRows.fdRows:has(>:nth-child(4)) u{height:clamp(8px,calc(4.6vh - 22px),22px)}
+  .fdSquares{grid-auto-rows:minmax(0,1fr)}.fdSquares.fdSquares div{min-height:0}
+  .fdSteps li{align-content:center}.fdRange{align-content:space-evenly}
+  .fdFacts{align-content:stretch;grid-auto-rows:minmax(0,1fr)}.fdFacts div{display:flex;flex-direction:column;justify-content:center}
+}
+/* See who's rising: three equal rows, none smaller than another
+   (owner, 2026-12-31: the second and third team were unreadable). */
+.jrRows{flex:1;display:grid;grid-auto-rows:minmax(0,1fr);margin:0;padding:0;list-style:none}
+.jrRows li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;min-height:60px}
+.jrRows li+li{border-top:1px solid #ffffff17}
+.jrRows .jtMark{width:44px;height:44px;font-size:13px}
+.jrRows span{display:grid;gap:6px;min-width:0}
+.jrRows b{font:700 19px/1.1 var(--sans);color:#fff}
+.jrRows small{font:600 14px/1 var(--mono);color:#b9c3cf;white-space:nowrap}.jrRows small :is(i,em){font-style:normal}.jrRows small em{color:#fff}
+.jrRows u{font:800 34px/1 var(--display);text-decoration:none;color:#3ddc84}
+.jrRows u s{margin-right:3px;font:700 .72em/1 var(--sans);text-decoration:none;vertical-align:.1em}
+@media(max-width:1099px){.jrRows li{grid-template-columns:38px minmax(0,1fr) auto;gap:11px}.jrRows .jtMark{width:38px;height:38px;font-size:11px}.jrRows b{font-size:17px}.jrRows small{font-size:13px}.jrRows u{font-size:29px}}
+/* Every featured panel has the court's shape, so the slides keep one height. */
+@media(min-width:701px){
+  #view-home .spotPanel.spotSeedPanel{display:flex;flex-direction:column;width:100%;max-width:640px;aspect-ratio:690/380;justify-self:end}
+  #view-home .spotSeedPanel .spotPanelHead{padding:clamp(8px,1.2vw,18px) 18px clamp(7px,1vw,14px)}
+  #view-home .spotSeedPanel .spotSeeds{flex:1;min-height:0}#view-home .spotSeedPanel .spotSeed{height:auto;min-height:0;padding-bottom:3cqi}
+}
+@media(min-width:701px) and (max-width:820px){
+  #view-home .spotSlide{gap:18px}#view-home .spotCopy .spotTitle.spotTitle{font-size:27px;margin:10px 0}
+  #view-home .spotCopy .spotLead{font-size:14px;margin-bottom:12px}#view-home .spotCopy .spotActions{flex-wrap:nowrap;gap:8px}#view-home .spotCopy .spotBtn{padding:0 9px;font-size:11.5px;white-space:nowrap}
+}
+@media(min-width:961px) and (max-width:1180px){#view-home :is(.spotHero,.spotSlide),#view-home .spotWaiting .spotHero{min-height:306px}}
+@media(min-width:701px) and (max-width:820px){#view-home :is(.spotHero,.spotSlide),#view-home .spotWaiting .spotHero{min-height:244px}}
+@media(min-width:1101px) and (max-height:700px){.fdStage .fdArt{padding-top:6px}.fdRows.fdRows>div{gap:5px 16px}.fdRows.fdRows b{font-size:22px}.fdRange.fdRange{gap:6px}.fdRange.fdRange u{height:24px}.fdRange.fdRange i{top:7px}.fdRange.fdRange em{top:0}.fdRange.fdRange div{gap:6px}.fdRange.fdRange div span{font-size:15px}}
