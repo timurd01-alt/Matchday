@@ -313,7 +313,7 @@
   window.__learnLink={get:()=>TAB!=='lessons'?{tab:TAB}:LESSON===ORDER[0]?{}:{lesson:LESSON},
     set:p=>{if(p.get('finding'))return;TAB=['findings','glossary'].includes(p.get('tab'))?p.get('tab'):'lessons';const l=lesson(p.get('lesson'))?p.get('lesson'):ORDER[0];if(l!==LESSON){LESSON=l;PART=0}}};
   window.__learnTab=t=>{TAB=t;linkView();renderLearn();document.querySelector(`#view-learn [data-tab="${t}"]`)?.focus({preventScroll:true})};
-  PHONE.addEventListener?.('change',()=>{paintBoard();paintTerm();if(FINDINGS?.length)paintFinding()});
+  PHONE.addEventListener?.('change',()=>{paintBoard();paintTerm()});
 
   let OPEN=null,lastFocus=null;
   const showSheet=(id,html)=>{
@@ -351,46 +351,29 @@
      the right with its chart. Words, numbers and charts come from each article's
      `board`; the two charts about our own record read the live Scorecard. */
   const FIND_GROUPS=[['Basketball',f=>f.sport==='Basketball'],['Football',f=>f.sport==='Football'],['Do it yourself',f=>f.sport==='Both sports']];
-  const FC={green:GREEN,red:RED,soft:SOFT,lime:LIME};
-  // A share of 100: the outline is the whole, the fill is the part.
-  const shares=(items,cap)=>ph=>{const n=items.length,W=ph?620:960,ls=Math.min(...items.map(it=>ph?fit(it.l,30,440):fit(it.l,34,270)));
-    if(ph)return svg(W,44+n*96,tx(10,28,cap,26,SOFT,'start')+items.map((it,i)=>{const y=44+i*96;
-      return tx(10,y+30,it.l,ls,INK,'start')+tx(610,y+32,it.v,36,it.c||LIME,'end')+stroke(`M10 ${y+84}L11 ${y+45}L610 ${y+44}L609 ${y+83}Z`,'#46556a',3)+sketch(10,y+44,Math.max(10,it.p*6),40,it.c||LIME)}).join(''));
-    const rh=290/n,bh=Math.min(92,rh*.7);
-    return svg(W,340,tx(300,30,cap,26,SOFT,'start')+items.map((it,i)=>{const y=48+i*rh+(rh-bh)/2,mid=y+bh/2;
-      return tx(280,mid+10,it.l,ls,INK,'end')+stroke(`M300 ${y+bh}L301 ${y+1}L810 ${y}L809 ${y+bh-1}Z`,'#46556a',3)+sketch(300,y,Math.max(10,it.p*5.1),bh,it.c||LIME)+tx(830,mid+15,it.v,46,it.c||LIME,'start')}).join(''))};
+  const FC={green:GREEN,red:RED,soft:'#7d8b9c'};
+  const fdRows=items=>`<div class="fdRows">${items.map(([l,v,p,c])=>`<div><span>${esc(l)}</span><b>${esc(v)}</b><u><i style="width:${Math.max(2,p)}%;background:${FC[c]||LIME}"></i></u></div>`).join('')}</div>`;
   const FIND_CHART={
-    rows:c=>rows(c.items.map(([l,v,p,k])=>({l,v,p,c:FC[k]})),{cap:c.cap}),
-    share:c=>shares(c.items.map(([l,v,p,k])=>({l,v,p,c:FC[k]})),c.cap),
-    cols:c=>cols(c.items.map(([l,v,p,k])=>({l,v,p,c:FC[k]}))),
-    flow:c=>boxes(c.items.map(([b,s,k])=>({b,s,c:FC[k]})),c.items.slice(1).map(()=>'→')),
-    // One cause, and what it does and does not change.
-    fork:c=>ph=>{const box=(x,y,w,h,b,t,k,bs)=>stroke(`M${x} ${y+h}L${x+2} ${y+1}L${x+w} ${y}L${x+w-1} ${y+h-2}Z`,k)+tx(x+w/2,y+h/2+(t?-4:bs*.34),b,bs,k)+(t?tx(x+w/2,y+h/2+34,t,28,SOFT):'');
-      return ph?svg(620,462,box(8,4,604,96,c.from,'',INK,42)+arrow(160,128,1)+arrow(460,128,1)+c.to.map(([b,t,k],i)=>box(8+i*308,156,296,150,b,t,FC[k],38)).join('')).replace('0 0 620 462','0 0 620 310')
-        :svg(960,340,box(4,84,380,172,c.from,'',INK,56)+stroke('M404 150L462 96M444 95L462 96L458 114M404 190L462 244M444 245L462 244L458 226',LIME)+c.to.map(([b,t,k],i)=>box(484,12+i*164,472,152,b,t,FC[k],52)).join(''))},
-    squares:c=>ph=>{const n=ph?2:5,w=ph?296:180,h=ph?84:158,g=ph?16:13,ls=Math.min(...c.items.map(([l])=>fit(l,32,w-10)));
-      return svg(ph?620:960,Math.ceil(c.items.length/n)*(h+g)+4,c.items.map(([l,v],i)=>{const x=6+(i%n)*(w+g),y=4+Math.floor(i/n)*(h+g),bad=v==='worse',k=bad?RED:'#8a98a9';
-        return stroke(`M${x} ${y+h}L${x+1} ${y+1}L${x+w} ${y}L${x+w-1} ${y+h-1}Z`,k,4)+tx(x+w/2,y+h/2-3,l,ls,INK)+tx(x+w/2,y+h/2+30,bad?'Made it worse':'No help',25,bad?RED:SOFT)}).join(''))},
-    // What we said beside what happened, for each group of picks.
-    pairs:()=>{const b=card()?.by_confidence||[];return b.length?ph=>{const W=ph?620:960,st=(W-40)/b.length,bw=Math.min(74,st*.4),top=ph?230:226,base=ph?330:292;
-      return svg(W,base+44,tx(30,28,'We said',27,SOFT,'start')+tx(150,28,'They won',27,GREEN,'start')+stroke(`M20 ${base}H${W-20}`,INK,5)+b.map((x,i)=>{const m=20+st*(i+.5),one=(p,l,k)=>sketch(l,base-p/100*top,bw,p/100*top-2,k)+tx(l+bw/2,base-p/100*top-10,Math.round(p),ph?25:30,k);
-        return one(x.expected_hit_rate_pct,m-bw-3,SOFT)+one(x.hit_rate_pct,m+3,GREEN)+tx(m,base+36,x.band,fit(x.band,27,st-4),SOFT)}).join(''))}:null},
-    market:c=>{const v=card()?.versus_market||{},r=(l,b,k)=>b?.picks?{l,v:`${Math.round(b.hit_rate_pct)}%`,p:b.hit_rate_pct,c:k}:null,both=[r('We agreed',v.agreed_with_market,GREEN),r('We disagreed',v.disagreed_with_market,RED)].filter(Boolean);return both.length?shares(both,c.cap):null},
-    // A 10-point favorite: the share of the curve past zero is the win chance.
-    bell:()=>ph=>{const W=ph?620:960,base=ph?300:296,k=ph?7:11,at=m=>W/2+(m-10)*k,y=m=>base-(ph?200:236)*Math.exp(-(((m-10)/10.6)**2)/2),run=(a,b)=>{let o='';for(let m=a;m<=b;m+=1)o+=`L${at(m).toFixed(1)} ${y(m).toFixed(1)}`;return o};
-      return svg(W,base+44,`<path d="M${at(-30)} ${base}${run(-30,0)}L${at(0)} ${base}Z" fill="${RED}" fill-opacity=".32"/><path d="M${at(0)} ${base}${run(0,50)}L${at(50)} ${base}Z" fill="${GREEN}" fill-opacity=".32"/>`
-        +stroke('M'+run(-30,0).slice(1),RED)+stroke('M'+run(0,50).slice(1),GREEN)+stroke(`M20 ${base}H${W-20}`,INK,5)+stroke(`M${at(0)} ${base}V${y(0)}`,INK,4)
-        +tx(at(11),base-84,'83%',ph?56:72,GREEN)+tx(at(11),base-46,'wins',30,INK)+tx(at(ph?-20:-19),base-104,'17%',ph?44:54,RED)+tx(at(ph?-20:-19),base-70,'loses',30,INK)+tx(at(0),base+36,'Tie game',26,SOFT))},
+    rows:c=>fdRows(c.items),
+    cols:c=>`<div class="fdCols">${c.items.map(([l,v,p,k])=>`<div><i style="height:${p}%;background:${FC[k]||LIME}"><b>${esc(v)}</b></i><span>${esc(l)}</span></div>`).join('')}</div>`,
+    squares:c=>`<div class="fdSquares">${c.items.map(([l,v])=>`<div class="${v==='worse'?'bad':''}"><b>${esc(l)}</b><span>${v==='worse'?'Made it worse':'No help'}</span></div>`).join('')}</div>`,
+    range:c=>{const at=v=>50+50*v/c.max;return `<div class="fdRange"><p><span>Helped</span><span>Hurt</span></p>${c.items.map(([l,lo,mid,hi])=>`<div><u><s></s><i style="left:${at(lo)}%;width:${at(hi)-at(lo)}%"></i><em style="left:${at(mid)}%"></em></u><span>${esc(l)}</span></div>`).join('')}</div>`},
+    pairs:()=>{const b=card()?.by_confidence||[];return b.length?`<div class="fdPairs">${b.map(x=>`<div><u><i style="height:${x.expected_hit_rate_pct}%"><b>${Math.round(x.expected_hit_rate_pct)}</b></i><i class="won" style="height:${x.hit_rate_pct}%"><b>${Math.round(x.hit_rate_pct)}</b></i></u><span>${esc(x.band)}</span></div>`).join('')}</div>`:''},
+    market:()=>{const v=card()?.versus_market||{},r=(l,b,c)=>b?.picks?[l,rec(b),b.hit_rate_pct,c]:null,rowsOf=[r('We agreed',v.agreed_with_market,'green'),r('We disagreed',v.disagreed_with_market,'red')].filter(Boolean);return rowsOf.length?fdRows(rowsOf):''},
+    steps:c=>`<ol class="fdSteps">${c.items.map(([b,t],i)=>`<li><i>${i+1}</i><b>${esc(b)}</b><span>${esc(t)}</span></li>`).join('')}</ol>`,
+    bell:()=>{const pts=[];for(let x=0;x<=600;x+=6)pts.push([x,176-160*Math.exp(-(((x-330)/115)**2)/2)]);const at=q=>q.map(([x,y])=>`${x} ${y.toFixed(1)}`).join('L'),z=222;
+      return `<svg class="fdBell" viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true"><path d="M0 178L${at(pts.filter(q=>q[0]<=z))}L${z} 178Z" fill="#44546a"/><path d="M${z} 178L${at(pts.filter(q=>q[0]>=z))}L600 178Z" fill="${GREEN}"/></svg><div class="fdKey"><span><i></i>Loses</span><span><i class="won"></i>Wins</span></div>`},
   };
   let FINDING='';
   const picked=()=>FINDINGS.find(f=>f.id===FINDING)||FINDINGS[0];
   function findingStage(f){
-    const c=f.board?.chart,draw=c&&FIND_CHART[c.kind]?.(c);
-    return `<h2>${esc(f.title)}</h2><p>${esc(f.hook)}</p><div class="lnArt">${draw?draw(PHONE.matches):''}</div>
-      <div class="lnFoot"><span>${esc(f.board?.basis||'')}</span><button type="button" class="lnStep ghost" onclick="window.__findingShare('${f.id}')"><span role="status">Share</span></button><button type="button" class="lnStep" onclick="window.__findingOpen('${f.id}')">${f.sport==='Both sports'?'Read the guide':'Read the full study'}</button></div>`;
+    const c=f.board?.chart,art=c&&FIND_CHART[c.kind]?FIND_CHART[c.kind](c):'',key=c?.kind==='pairs'?'<div class="fdKey"><span><i></i>We said</span><span><i class="won"></i>They won</span></div>':'';
+    return `<small class="fdSport">${esc(f.sport)}</small><h2>${esc(f.title)}</h2><p>${esc(f.hook)}</p><div class="fdArt">${art}${art?key:''}${art&&c.cap&&!key?`<p class="fdCap">${esc(c.cap)}</p>`:''}</div>
+      <div class="fdFacts">${(f.board?.facts||[]).map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('')}</div>
+      <div class="fdFoot"><button type="button" class="lnStep" onclick="window.__findingOpen('${f.id}')">${f.sport==='Both sports'?'Read the guide':'Read the full study'}</button><button type="button" class="lnStep ghost" onclick="window.__findingShare('${f.id}')"><span role="status">Share</span></button></div>`;
   }
   const findingGroups=()=>FIND_GROUPS.map(([h,is])=>[h,FINDINGS.filter(is).map(f=>[f.id,f.title])]).filter(([,items])=>items.length);
-  const findingBoard=()=>`<div class="fBar lnBar" id="fdBar" role="group" aria-label="Pick a finding"></div><div class="lnBoard" id="fdBoard"><section class="lnStage" id="fdStage" aria-live="polite"></section></div>`;
+  const findingBoard=()=>`<div class="fBar lnBar" id="fdBar" role="group" aria-label="Pick a finding"></div><div class="lnBoard fdBoard" id="fdBoard"><section class="lnStage fdStage" id="fdStage" aria-live="polite"></section></div>`;
   function paintFinding(){
     const board=document.getElementById('fdBoard');if(!board)return;const f=picked(),stage=document.getElementById('fdStage');
     document.getElementById('fdBar').innerHTML=pickBar('fdPick',findingGroups(),f.id,'Finding','window.__findingPick');

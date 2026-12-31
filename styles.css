@@ -5844,8 +5844,31 @@ nav.srOnly:focus-within a{color:var(--text)}
   .lnStage{padding:20px 16px 16px}.lnStage h2{font-size:34px}.lnStage p{min-height:0;margin-top:10px;font-size:16.5px}.lnArt{padding:20px 0}.lnFoot{flex-wrap:wrap;gap:10px}.lnFoot>span{flex:1 0 auto}.lnFoot :is([data-step="back"]~.lnStep.ghost,[data-step="back"]~.lnStep.onward){flex:1 0 100%}
 }
 /* Findings on the same board: the list, then the picked one with its chart. */
-.lnFindHost[aria-busy]{min-height:560px}.fdNone{padding:24px;font:500 17px/1.5 var(--sans);color:#c5ced9}
+.lnFindHost[aria-busy]{min-height:760px}.fdNone{padding:24px;font:500 17px/1.5 var(--sans);color:#c5ced9}
+.fdSport{font:700 15px/1 var(--sans);color:var(--signal)}.fdStage h2{margin-top:10px}.fdStage{min-height:710px}.fdStage>p{min-height:0}
+.fdArt{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:300px;padding:26px 0}.fdStage .fdCap{min-height:0;margin:18px 0 0;font:600 15px/1.2 var(--sans);color:#a9b5c3}
+.fdRows{display:grid;gap:24px}.fdRows>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 16px;align-items:baseline}.fdRows span{font:700 19px/1.1 var(--sans);color:#fff}.fdRows b{font:800 36px/1 var(--display);color:#fff}
+.fdRows u{grid-column:1/-1;height:20px;border-radius:10px;background:#1f2937;overflow:hidden;text-decoration:none}.fdRows u i{display:block;height:100%;border-radius:10px}
+.fdRows:has(>:nth-child(4)){gap:13px}.fdRows:has(>:nth-child(4))>div{gap:5px 16px}.fdRows:has(>:nth-child(4)) b{font-size:27px}.fdRows:has(>:nth-child(4)) u{height:14px}
+.fdRows:not(:has(>:nth-child(3))){gap:34px}.fdRows:not(:has(>:nth-child(3))) span{font-size:23px}.fdRows:not(:has(>:nth-child(3))) b{font-size:50px}.fdRows:not(:has(>:nth-child(3))) u{height:32px;border-radius:14px}.fdRows:not(:has(>:nth-child(3))) u i{border-radius:14px}
+.fdCols,.fdPairs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:22px;height:250px}.fdCols>div,.fdPairs>div{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:11px;align-items:end;text-align:center}
+.fdCols i,.fdPairs i{display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;border-radius:10px 10px 4px 4px;font-style:normal}.fdCols b{font:800 36px/1 var(--display);color:#07130c}.fdCols span,.fdPairs span{font:600 16px/1 var(--sans);color:#d5dde6}
+.fdPairs u{display:flex;gap:5px;align-items:flex-end;height:100%;text-decoration:none}.fdPairs i{flex:1;background:#44546a}.fdPairs i.won{background:#2fb76b}.fdPairs b{font:800 25px/1 var(--display);color:#fff}.fdPairs .won b{color:#07130c}
+.fdKey{display:flex;gap:22px;margin-top:18px}.fdKey span{display:flex;align-items:center;gap:8px;font:600 15px/1 var(--sans);color:#d5dde6}.fdKey i{width:14px;height:14px;border-radius:4px;background:#44546a}.fdKey i.won{background:#2fb76b}
+.fdSquares{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.fdSquares div{display:grid;gap:8px;align-content:center;min-height:118px;padding:12px;border-radius:14px;background:#253243;text-align:center}.fdSquares .bad{background:#ff5d6c}.fdSquares b{font:800 23px/1.05 var(--display);color:#fff}.fdSquares span{font:600 14px/1.1 var(--sans);color:#c5ced9}.fdSquares .bad :is(b,span){color:#1c0509}
+.fdRange{display:grid;gap:26px}.fdRange p{display:flex;justify-content:space-between;min-height:0;max-width:none;margin:0 0 -12px;font:700 17px/1 var(--sans)}.fdStage .fdRange p span:first-child{color:#43cf82}.fdStage .fdRange p span:last-child{color:#ff7482}.fdRange div{display:grid;gap:11px}.fdRange div span{font:700 18px/1.1 var(--sans);color:#fff}
+.fdRange u{position:relative;height:42px;border-radius:14px;background:linear-gradient(90deg,#17452f,#18212d 50%,#4b2029);text-decoration:none}.fdRange s{position:absolute;left:calc(50% - 1.5px);top:-5px;bottom:-5px;width:3px;background:#fff}.fdRange i{position:absolute;top:16px;height:10px;border-radius:5px;background:#93a1b2}.fdRange em{position:absolute;top:9px;width:24px;height:24px;transform:translateX(-50%);border-radius:50%;background:var(--signal)}
+.fdSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}.fdSteps li{display:grid;gap:12px;justify-items:center;padding:36px 12px;border-radius:14px;background:#18222f;text-align:center}.fdSteps i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--signal);font:800 34px/1 var(--display);color:#0a0e14}.fdSteps b{font:800 32px/1 var(--display);color:#fff}.fdSteps span{font:500 16px/1.2 var(--sans);color:#c5ced9}
+.fdBell{display:block;width:100%;height:215px}
+.fdFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.fdFacts div{padding:18px 20px;border-radius:14px;background:#121b26}.fdFacts b{display:block;font:800 26px/1 var(--display);color:#fff}.fdFacts span{display:block;margin-top:8px;font:500 15.5px/1.4 var(--sans);color:#c5ced9}
+.fdFoot{display:flex;gap:12px;margin-top:22px}
+@media(max-width:1300px){.fdStage{min-height:760px}.fdStage h2{font-size:40px}}
+@media(max-width:1100px){/* Side by side the three facts were three words wide: here each is a row. */.fdStage{min-height:0}.fdArt{min-height:0}.fdFacts{grid-template-columns:minmax(0,1fr);gap:10px}.fdStage h2{font-size:40px}.fdFacts b{font-size:22px}.fdFacts div{padding:14px}.fdSquares{gap:8px}.fdSquares b{font-size:19px}}
 @media(max-width:700px){
+  .fdStage{min-height:0}.fdStage h2{font-size:34px}.fdArt{min-height:0;padding:22px 0}.fdRows.fdRows{gap:18px}.fdRows:not(:has(>:nth-child(3))) span{font-size:18px}.fdRows:not(:has(>:nth-child(3))) b{font-size:34px}.fdRows:not(:has(>:nth-child(3))) u{height:20px}.fdRows span{font-size:16.5px}.fdRows b{font-size:27px}.fdRows u{height:15px}.fdCols,.fdPairs{gap:9px;height:210px}.fdCols b{font-size:25px}.fdCols span,.fdPairs span{font-size:13px}.fdPairs{gap:7px}.fdPairs u{gap:2px}.fdPairs b{font-size:17px}
+  .fdSquares{grid-template-columns:repeat(2,minmax(0,1fr))}.fdSquares div{min-height:70px;gap:5px}.fdRange u{height:34px}.fdRange i{top:12px}.fdRange em{top:5px}.fdRange div span{font-size:16px}
+  .fdSteps{grid-template-columns:1fr;gap:10px}.fdSteps li{grid-template-columns:46px auto 1fr;align-items:center;justify-items:start;padding:14px 16px;text-align:left}.fdSteps i{width:46px;height:46px;font-size:25px}.fdSteps b{font-size:25px}.fdBell{height:150px}
+  .fdFacts{grid-template-columns:1fr;gap:10px}.fdFoot .lnStep{flex:1;padding:0 12px}
 }
 #view-learn .lnSearch{margin:0;min-height:44px;padding:0 18px;border-color:#37465a;border-radius:23px;background:#0c1118;font-size:var(--fs-lg)}
 /* Glossary: the picked meaning on top, every term below it by topic. */
@@ -5862,8 +5885,8 @@ nav.srOnly:focus-within a{color:var(--text)}
 /* Learn fits one desktop screen (owner, 2026-12-26): each board
    takes the height that is left, down to a small laptop. */
 @media(min-width:1101px){
-  #view-learn{--lnH:clamp(350px,calc(100dvh - 293px),680px)}
-  .lnBoard{height:var(--lnH);margin-bottom:0}.lnFindHost[aria-busy]{min-height:var(--lnH)}
+  #view-learn{--lnH:clamp(350px,calc(100dvh - 293px),600px)}
+  .lnBoard,.fdBoard{height:var(--lnH);margin-bottom:0}.lnFindHost[aria-busy]{min-height:var(--lnH)}
   .lnStage{min-height:0;padding:24px 34px 18px}
   .lnStage h2{font-size:42px}.lnStage p{margin-top:8px;min-height:4.5em;font-size:17.5px;line-height:1.5}
   .lnArt{min-height:0;padding:6px 0 10px;grid-template-rows:minmax(0,1fr)}.lnDraw{height:100%;max-height:none}
@@ -5871,10 +5894,21 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-learn .lnFindings{margin:0}
   /* Glossary: the search sits inside the meaning's box, on the right. */
   .gl>.lnSearch,.gl>.glPick{grid-area:1/1}.gl>.lnSearch{z-index:1;width:290px;justify-self:end;align-self:center;margin-right:28px!important}.gl>.glPick{padding-right:360px}
+  /* Findings: the chart on the left, its three facts stacked on the right. */
+  .fdStage{display:grid;grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr) 270px;column-gap:28px;min-height:0}
+  .fdStage h2{margin-top:6px;font-size:36px}.fdStage>p{grid-column:1/-1;min-height:0}
+  .fdStage>.fdSport,.fdStage>h2{grid-column:1}.fdFoot{grid-area:1/2/3/3;align-self:center;justify-content:flex-end;margin:0}.fdFoot .lnStep{padding:0 16px;font-size:15px;white-space:nowrap}
+  .fdArt{min-height:0;padding:14px 0 0}.fdFacts{grid-template-columns:minmax(0,1fr);align-content:center;gap:10px;padding-top:14px}
+  .fdFacts div{padding:12px 16px}.fdFacts b{font-size:22px}.fdFacts span{margin-top:5px;font-size:14.5px;line-height:1.3}
 }
 /* The 24px floor keeps every row a fair target on the shortest laptops. */
 @media(min-width:1101px) and (max-height:800px){
-  .lnStage{padding:18px 28px 12px}.lnStage h2{font-size:34px}.lnStage p{font-size:16px}
+  .lnStage{padding:18px 28px 12px}.lnStage h2{font-size:34px}.lnStage p{font-size:16px}.fdStage h2{font-size:30px}
+  .fdFacts{gap:8px;padding-top:10px}.fdFacts div{padding:8px 14px}.fdFacts b{font-size:19px}.fdFacts span{margin-top:3px;font-size:13.5px}
+  .fdStage .fdCap{margin-top:10px}.fdKey{margin-top:10px}.fdCols,.fdPairs{height:min(250px,calc(100dvh - 470px))}
+  .fdRows.fdRows{gap:12px}.fdRows.fdRows span{font-size:17px}.fdRows.fdRows b{font-size:26px}.fdRows.fdRows u{height:14px}
+  .fdSquares{gap:8px}.fdSquares div{min-height:62px;padding:8px}.fdSquares b{font-size:19px}.fdRange{gap:14px}.fdRange u{height:30px}.fdRange i{top:10px}.fdRange em{top:3px}
+  .fdSteps li{padding:18px 10px}.fdBell{height:min(215px,calc(100dvh - 490px))}
   .glPick{padding:16px 24px}.glPick h2{font-size:30px}.glPick p{margin-top:6px;font-size:16.5px}.glTerms{padding:12px 14px}.glTerms button{min-height:30px;padding:4px 10px}
 }
 /* Workshop: what the site is with the idea form, and the short roadmap. */
@@ -6071,6 +6105,7 @@ nav.srOnly:focus-within a{color:var(--text)}
 @media(min-width:1101px){.lnBoard>.lnStage{height:100%;box-sizing:border-box}
   /* The menus share the tabs' line, as in Research. */
   .lnBar{position:relative;z-index:1;width:max-content;margin:-55px 0 19px auto}}
+@media(min-width:701px) and (max-width:1100px){.fdFacts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.lnBar .fPick.fPick{flex:1 1 100%}.lnBar .fPick:last-child select{width:100%}}
 /* The field or court fills its side of the featured game, level with the dots
    (owner, 2026-12-31: no empty strip under it). Only the text leaves them room. */
@@ -6084,6 +6119,13 @@ nav.srOnly:focus-within a{color:var(--text)}
   #view-home .spotCopy .spotTitle.spotTitle:not(.spotLong){font-size:clamp(38px,4vw,54px);margin:16px 0}
 }
 @media(min-width:1401px){#view-home .spotSlide{grid-template-columns:minmax(0,1fr) minmax(0,640px)}}
+/* Findings: the chart and its facts use the whole board, top to bottom. */
+@media(min-width:1101px){
+  .fdArt{justify-content:stretch}.fdArt>:first-child{flex:1 1 0;min-height:0;height:auto}
+  .fdSquares{grid-auto-rows:minmax(0,1fr)}.fdSquares.fdSquares div{min-height:0}
+  .fdSteps li{align-content:center}
+  .fdFacts{align-content:stretch;grid-auto-rows:minmax(0,1fr)}.fdFacts div{display:flex;flex-direction:column;justify-content:center}
+}
 /* See who's rising: three equal rows, none smaller than another
    (owner, 2026-12-31: the second and third team were unreadable). */
 .jrRows{flex:1;display:grid;grid-auto-rows:minmax(0,1fr);margin:0;padding:0;list-style:none}
@@ -6108,14 +6150,23 @@ nav.srOnly:focus-within a{color:var(--text)}
 }
 @media(min-width:961px) and (max-width:1180px){#view-home :is(.spotHero,.spotSlide),#view-home .spotWaiting .spotHero{min-height:306px}}
 @media(min-width:701px) and (max-width:820px){#view-home :is(.spotHero,.spotSlide),#view-home .spotWaiting .spotHero{min-height:244px}}
-/* A finding is one sentence, so its drawing starts sooner. */
-#fdStage>p{min-height:0}
-/* A short laptop screen: words on the left, the drawing full height on the right. */
-@media(min-width:1101px) and (max-height:800px){
-  .lnStage.lnStage{display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,34%) minmax(0,1fr);column-gap:32px;padding:22px 28px}
-  .lnStage.lnStage>:is(h2,p,.lnFoot){grid-column:1}.lnStage.lnStage>p{min-height:0}
-  .lnStage>.lnArt{grid-area:1/2/4/3;padding:0}.lnStage>.lnFoot{align-self:end;flex-wrap:wrap}.lnStage>.lnFoot>span{flex:1 0 100%;margin:0 0 4px}
+/* Findings spacing: a bar's name sits on its bar, and the drawing grows to fill the room it has. */
+.fdRange div span{order:-1}.fdRange p{order:1;margin:0}
+.fdRange i,.fdRange em{top:50%;transform:translateY(-50%)}.fdRange em{transform:translate(-50%,-50%)}
+@media(min-width:1101px){
+  .fdArt{container-type:size;padding-top:20px}.fdFacts{padding-top:20px}.fdStage .fdCap,.fdStage .fdKey{margin-top:16px}
+  .fdRows.fdRows{--n:3;--lab:46px;align-content:space-evenly;gap:0}
+  .fdRows.fdRows>div{gap:10px 16px}
+  .fdRows.fdRows u{height:clamp(10px,calc((100cqh - 34px)/var(--n)*.84 - var(--lab)),84px);border-radius:14px}.fdRows.fdRows u i{border-radius:14px}
+  .fdRows.fdRows span{font-size:22px}.fdRows.fdRows:has(>:nth-child(4)){--n:4;--lab:38px}.fdRows.fdRows:has(>:nth-child(4)) b{font-size:28px}
+  .fdRows.fdRows:not(:has(>:nth-child(3))){--n:2;--lab:60px}.fdRows.fdRows:not(:has(>:nth-child(3))) span{font-size:25px}
+  .fdRange.fdRange{align-content:space-evenly;gap:0}.fdStage .fdRange p{min-height:0}.fdRange.fdRange div{gap:10px}.fdRange.fdRange div span{font-size:22px}
+  .fdRange.fdRange u{height:clamp(24px,calc((100cqh - 66px)/2*.84 - 36px),84px)}.fdRange.fdRange i{top:50%;height:14px;border-radius:7px}.fdRange.fdRange em{top:50%;width:34px;height:34px}
+  .fdSteps li{gap:clamp(6px,3cqh,16px)}.fdSteps i{width:clamp(48px,25cqh,104px);height:clamp(48px,25cqh,104px);font-size:clamp(28px,14cqh,56px)}.fdSteps b{font-size:clamp(28px,12cqh,50px)}.fdSteps span{font-size:clamp(15px,5.4cqh,23px)}
+  .fdSquares.fdSquares b{font-size:clamp(20px,6cqh,29px)}.fdSquares.fdSquares span{font-size:clamp(14px,3.8cqh,18px)}
+  .fdCols b{font-size:clamp(30px,11cqh,52px)}.fdPairs b{font-size:clamp(22px,7cqh,34px)}
 }
-@media(min-width:1101px) and (min-height:720px) and (max-height:800px){
-  .lnStage.lnStage h2{font-size:44px;line-height:1.08}.lnStage.lnStage>p{font-size:20px;line-height:1.5;margin-top:12px}
-}
+@media(min-width:1101px) and (min-height:860px){.fdStage.fdStage{grid-template-columns:minmax(0,1fr) 300px}.fdFacts.fdFacts b{font-size:27px}.fdFacts.fdFacts span{margin-top:7px;font-size:18px;line-height:1.35}}
+@media(min-width:1101px) and (max-height:800px){.fdRows.fdRows.fdRows{--lab:32px}.fdRows.fdRows.fdRows>div{gap:5px 16px}.fdRows.fdRows.fdRows:not(:has(>:nth-child(3))){--lab:39px}.fdRows.fdRows.fdRows:not(:has(>:nth-child(3))) b{font-size:34px}}
+@media(min-width:1101px) and (max-height:700px){.fdStage>.fdArt,.fdStage>.fdFacts{padding-top:10px}.fdStage .fdCap,.fdStage .fdKey{margin-top:8px}.fdRows.fdRows.fdRows{--lab:27px}.fdRows.fdRows.fdRows b{font-size:22px}.fdRows.fdRows.fdRows:has(>:nth-child(4)){--lab:26px}.fdRange.fdRange div{gap:6px}.fdRange.fdRange div span{font-size:17px}.fdRange.fdRange em{width:26px;height:26px}}
+@media(min-width:1101px) and (min-height:860px){.fdStage .fdRange p{margin-top:-22px}}

@@ -62,8 +62,8 @@
    "date": "2026-12-04",
    "board": {
     "chart": {
-     "kind": "share",
-     "cap": "How much of it carried over",
+     "kind": "rows",
+     "cap": "How much carried over, from 0 to 100%",
      "items": [
       [
        "Close-game record",
@@ -82,7 +82,20 @@
       ]
      ]
     },
-    "basis": "5,750 games, 2025-26 season"
+    "facts": [
+     [
+      "5,750 games",
+      "The full 2025-26 men's season"
+     ],
+     [
+      "How we tested",
+      "Measured each half on its own, then compared the two"
+     ],
+     [
+      "What it means",
+      "A 7–1 record in close games says little about the next one"
+     ]
+    ]
    }
   },
   {
@@ -193,7 +206,7 @@
    "date": "2026-12-04",
    "board": {
     "chart": {
-     "kind": "share",
+     "kind": "rows",
      "cap": "How often that team won its next game",
      "items": [
       [
@@ -210,7 +223,20 @@
       ]
      ]
     },
-    "basis": "604 games, 2026 season"
+    "facts": [
+     [
+      "604 games",
+      "2026 football, from September 20 on"
+     ],
+     [
+      "How we tested",
+      "Used only the games each team had already played"
+     ],
+     [
+      "What it means",
+      "A team living on turnovers is likely to slow down"
+     ]
+    ]
    }
   },
   {
@@ -372,7 +398,20 @@
       ]
      ]
     },
-    "basis": "586 picks, 2026 season"
+    "facts": [
+     [
+      "586 picks",
+      "2026 football, 286,387 plays"
+     ],
+     [
+      "How we tested",
+      "Learned before October 20, scored on the picks after"
+     ],
+     [
+      "What it means",
+      "A good rating already knows what these stats say"
+     ]
+    ]
    }
   },
   {
@@ -383,22 +422,38 @@
    "summary": "Does tempo help predict college football winners? Tested on 349 locked 2026 picks and 1,473 games from 2023 to 2026: no improvement, and the margins got worse.",
    "board": {
     "chart": {
-     "kind": "fork",
-     "from": "Playing fast",
-     "to": [
+     "kind": "range",
+     "cap": "Did pace change our picks?",
+     "max": 2.6,
+     "items": [
       [
-       "More points",
-       "Yes, for both teams",
-       "green"
+       "The faster team",
+       -1.44,
+       -0.05,
+       1.76
       ],
       [
-       "More wins",
-       "No",
-       "red"
+       "A fast game for the better team",
+       -0.19,
+       1.11,
+       2.39
       ]
      ]
     },
-    "basis": "1,473 games, 2023 to 2026"
+    "facts": [
+     [
+      "349 picks",
+      "Late-season 2026 football, after learning on 195"
+     ],
+     [
+      "Four seasons too",
+      "1,473 games from 2023 to 2026 said the same"
+     ],
+     [
+      "What it means",
+      "Pace shapes the total score, not who wins"
+     ]
+    ]
    },
    "sections": [
     [
@@ -473,20 +528,38 @@
    "summary": "3,138 college football games from 2023 to 2026: wind, rain and snow did not help forecast the winner once team strength was known.",
    "board": {
     "chart": {
-     "kind": "flow",
+     "kind": "range",
+     "cap": "Did the weather change our picks?",
+     "max": 1.3,
      "items": [
       [
-       "Wind, rain or snow",
-       "on game day"
+       "Wind",
+       -0.9,
+       -0.1,
+       0.7
       ],
       [
-       "No difference",
-       "Favorites won as often as we expected",
-       "lime"
+       "Rain or snow",
+       -0.1,
+       0,
+       0.1
       ]
      ]
     },
-    "basis": "3,138 games, 2023 to 2026"
+    "facts": [
+     [
+      "3,138 games",
+      "Four football seasons, 2023 to 2026"
+     ],
+     [
+      "How we tested",
+      "Learned on past seasons, scored on the next one"
+     ],
+     [
+      "What it means",
+      "A windy day is no reason to pick the underdog"
+     ]
+    ]
    },
    "sections": [
     [
@@ -562,33 +635,46 @@
    "board": {
     "chart": {
      "kind": "cols",
-     "cap": "Points our forecast missed by",
+     "cap": "How far off our forecast was, in points",
      "items": [
       [
        "0–2 games",
-       "13.1 points",
+       "13.1",
        100,
        "red"
       ],
       [
        "3–5 games",
-       "10.8 points",
+       "10.8",
        82
       ],
       [
        "6–8 games",
-       "10.2 points",
+       "10.2",
        78
       ],
       [
        "9 or more",
-       "9.2 points",
+       "9.2",
        70,
        "green"
       ]
      ]
     },
-    "basis": "1,680 games, 2026-27 season"
+    "facts": [
+     [
+      "1,680 games",
+      "November 2 to December 12, 2026"
+     ],
+     [
+      "How we tested",
+      "Compared our forecast margin with the real one"
+     ],
+     [
+      "What it means",
+      "Give November ratings time before you trust them"
+     ]
+    ]
    },
    "sections": [
     [
@@ -676,9 +762,23 @@
    "summary": "A calibration check on Matchday's 800 locked 2026 college football picks: in every ten-point band, the picks won within about three points of the stated chance.",
    "board": {
     "chart": {
-     "kind": "pairs"
+     "kind": "pairs",
+     "cap": "What we said, and how often they won"
     },
-    "basis": "Every graded 2026 football pick"
+    "facts": [
+     [
+      "800 picks",
+      "Every graded 2026 football pick"
+     ],
+     [
+      "How we tested",
+      "Grouped picks by the chance we gave, then counted wins"
+     ],
+     [
+      "What it means",
+      "When we say 70%, expect three losses in ten"
+     ]
+    ]
    },
    "sections": [
     [
@@ -775,9 +875,22 @@
    "board": {
     "chart": {
      "kind": "market",
-     "cap": "How often our pick won"
+     "cap": "Our football record this season"
     },
-    "basis": "Every graded 2026 football pick"
+    "facts": [
+     [
+      "The honest test",
+      "Agreeing with a favorite proves nothing"
+     ],
+     [
+      "How we tested",
+      "Compared each locked pick with the market's favorite"
+     ],
+     [
+      "What it means",
+      "The market knew something we did not"
+     ]
+    ]
    },
    "sections": [
     [
@@ -972,7 +1085,7 @@
    "board": {
     "chart": {
      "kind": "rows",
-     "cap": "Points better than an average team",
+     "cap": "Points better than an average team, 2025-26 men's season",
      "items": [
       [
        "Michigan",
@@ -996,7 +1109,20 @@
       ]
      ]
     },
-    "basis": "2025-26 men's basketball"
+    "facts": [
+     [
+      "What you need",
+      "Every final score from one season"
+     ],
+     [
+      "The code",
+      "About thirty lines of Python, all on the page"
+     ],
+     [
+      "What you get",
+      "A ranking you can check against the results"
+     ]
+    ]
    }
   },
   {
@@ -1156,9 +1282,23 @@
    "date": "2026-12-04",
    "board": {
     "chart": {
-     "kind": "bell"
+     "kind": "bell",
+     "cap": "Favored by 10 points in basketball: wins 83% of the time"
     },
-    "basis": "Favored by 10 points in basketball"
+    "facts": [
+     [
+      "One number",
+      "How far real scores land from the forecast"
+     ],
+     [
+      "The step",
+      "The share of outcomes where the favorite still wins"
+     ],
+     [
+      "Then check it",
+      "Do the 70% picks win 70% of the time?"
+     ]
+    ]
    }
   },
   {
@@ -1240,7 +1380,7 @@
    "date": "2026-12-04",
    "board": {
     "chart": {
-     "kind": "flow",
+     "kind": "steps",
      "items": [
       [
        "Lock it",
@@ -1248,16 +1388,28 @@
       ],
       [
        "Play it",
-       "change nothing"
+       "and change nothing"
       ],
       [
        "Grade it",
-       "wins and misses",
-       "lime"
+       "wins and misses"
       ]
      ]
     },
-    "basis": "The rule behind every Matchday pick"
+    "facts": [
+     [
+      "Never peek",
+      "Use only what was known before the game"
+     ],
+     [
+      "Score the chances",
+      "Not just how many picks won"
+     ],
+     [
+      "Expect to be fooled",
+      "Most patterns vanish on new games"
+     ]
+    ]
    }
   }
  ]
