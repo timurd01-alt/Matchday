@@ -341,7 +341,6 @@
    and the spinning frame turns on its own layer, so scrolling never repaints
    the stars or the glow; animations pause while the card is off screen. */
 .prof:not(:has(.profSheetBack)){contain:paint;transform:translateZ(0)}
-.pf-neon{isolation:isolate}
 .pf-neon::before{will-change:transform}
 .prof.offscreen .pf-neon::before,.prof.offscreen .pf-holo{animation-play-state:paused}
 /* Private profile (1218B): the switch sits just above the save bar. */
@@ -885,3 +884,29 @@ button.fpPlate{cursor:pointer}button.fpPlate:hover{filter:brightness(1.12)}
   .fpTrophies:not(.all) small{display:none}
   .fpTrophies:not(.all) li{padding-inline:0}.fpTrophies:not(.all) b{font-size:11px}
 }
+
+/* ---- More looks (2026-12-30) --------------------------------------------------
+   Solid picture colors, drawn pictures, and borders and glows with a shape of
+   their own (profile-grounds.js). */
+.av-red .profAvFace{background:#d7263d;color:#fff}
+.av-orange .profAvFace{background:#ff8c1a;color:#1c0f02}
+.av-blue .profAvFace{background:#1f5fe0;color:#fff}
+.av-pink .profAvFace{background:#ff6fb5;color:#2b0719}
+.av-green .profAvFace{background:#1c8f4a;color:#fff}
+.av-white .profAvFace{background:#f4f6f7;color:#10151a}
+.profAvPic{display:block;width:100%;height:100%}
+.fpTop,.pkArt,.pkTry{isolation:isolate}
+.profAv.bd{padding:calc(var(--av)*.0667);border-radius:0;background:none}
+.profAv.bd .profAvFace{border-radius:0}
+.bdArt{position:absolute;inset:0;width:100%;height:100%}
+.auArt{position:absolute;z-index:-1;inset:-13.33%;width:126.67%;height:126.67%}
+.nc-blue{--glow:47,107,255;--dim:#0d2154;--hi:#2f6bff;--tip:#d3e0ff}
+.pf-neon.nc-sunset{--rim:linear-gradient(#ffc83d,#ff6a3d 45%,#e8379b);box-shadow:0 0 14px rgba(255,106,61,.5)}
+.pf-neon.nc-flag{--rim:linear-gradient(90deg,#ff2f45 33%,#fff 33% 67%,#2f6bff 67%);box-shadow:0 0 14px rgba(255,255,255,.35)}
+.profGlowDot.nc-sunset{background:linear-gradient(#ffc83d,#ff6a3d 45%,#e8379b);box-shadow:0 0 10px rgba(255,106,61,.5)}
+.profGlowDot.nc-flag{background:linear-gradient(90deg,#ff2f45 33%,#fff 33% 67%,#2f6bff 67%);box-shadow:0 0 10px rgba(255,255,255,.35)}
+/* Samples big enough to tell one from the next. */
+.pkTile:has(.profAv)>.pkArt{height:78px}
+.pkTile .profAv{--av:62px}
+.pkGrid.of-avatar{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:760px){.pkGrid.of-avatar{grid-template-columns:repeat(3,minmax(0,1fr))}}

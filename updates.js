@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1236E",
+  "tag": "New",
+  "title": "51 new looks for your profile",
+  "items": [
+   "Eighteen more pictures to choose from, all free: six solid colors and twelve drawings, from football laces to a play board. The helmet, jersey and center court wear your team's colors.",
+   "Fourteen more borders and seven more glows to earn, each with a shape of its own. Edit profile shows what every one takes.",
+   "Twelve more backdrop colors, all free, including pairs like orange and blue."
+  ]
+ },
+ {
   "date": "Build 1236D",
   "tag": "Lounge",
   "title": "Items stay in hand and accessories fit",

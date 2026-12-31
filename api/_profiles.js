@@ -25,12 +25,18 @@ export const AVATARS = [
   "team",
   "icon-football", "icon-basketball", "icon-trophy", "icon-flame", "icon-crown",
   "icon-star", "icon-whistle", "icon-megaphone", "icon-chart",
+  // More ready-made pictures, all free (owner, 2026-12-30).
+  "mono-red", "mono-orange", "mono-blue", "mono-pink", "mono-green", "mono-white",
+  "pic-laces", "pic-roundball", "pic-midfield", "pic-centercourt", "pic-swish", "pic-uprights",
+  "pic-gameclock", "pic-floodlights", "pic-helmet", "pic-jersey", "pic-referee", "pic-playcall",
   "photo",
 ];
 export const FRAMES = ["none", "lime", "gold", "ice", "ember", "neon", "pixel",
   "silver", "bronze", "carbon", "ruby", "emerald", "holo",
   // Borders with a shape of their own (Build 1229V).
-  "football", "basketball", "crest", "ticket", "goalposts", "backboard", "jumbotron", "stadium", "laurel", "ring"];
+  "football", "basketball", "crest", "ticket", "goalposts", "backboard", "jumbotron", "stadium", "laurel", "ring",
+  // Borders with a pattern of their own (owner, 2026-12-30).
+  "corners", "stripes", "hashmarks", "pennants", "letterman", "marquee", "whistle", "checkers", "net", "rope", "steel"];
 // Fans' own pictures and photos (owner, 2026-12-30: off). While `open` is false
 // the server refuses every new one, the founder's too, and shows nobody one that
 // is already stored; removing, reporting and reviewing still work, and nothing
@@ -44,7 +50,8 @@ export const shownAvatar = (avatar, picture) => avatar === "photo" && !picture ?
 // Extras on the fan card (Build 1229V): a glow behind the picture and a style
 // for the name. All of them are earned. Stored in one column as
 // "aura|ink|spot"; the spot is what fills the big spot on the page.
-export const AURAS = ["none", "team", "pulse", "stardust", "comet", "lightning", "fire"];
+export const AURAS = ["none", "team", "pulse", "stardust", "comet", "lightning", "fire",
+  "sunburst", "halftone", "echo", "homeaway", "aurora", "pixels", "confetti"];
 export const INKS = ["none", "stitched", "neon", "chrome", "ice", "fire", "foil"];
 // The big spot (owner, 2026-12-25): empty is the pinned game, a badge id is
 // that trophy. The longest set of three fits the column's 40 characters.
@@ -68,14 +75,15 @@ export function spotLocked(extras, stored, badges) {
 // The neon frame glows in a colour the player picks; lime is plain "neon".
 // Stored in the frame column as "neon-<colour>" (fits its 16 characters).
 export const NEON_COLORS = ["sky", "coral", "violet", "gold", "mint", "rainbow",
-  "orange", "pink", "crimson", "teal", "white"];
+  "orange", "pink", "crimson", "teal", "white", "blue", "sunset", "flag"];
 const ALL_FRAMES = [...FRAMES, ...NEON_COLORS.map(c => `neon-${c}`)];
 // "team" paints the profile in the favourite team's colours, with a banner
 // (Build 1215G); without a team it falls back to the terminal look.
 // Plain colors, all of them free (owner, 2026-12-26: "just make some basic for
 // now and all available"). The ids are older than the colors, so what a fan
 // already wears stays close.
-export const BACKDROPS = ["terminal", "frost", "night", "alpine", "playbook", "gridiron", "hardwood", "sunset", "finallap", "flowstate", "team"];
+export const BACKDROPS = ["terminal", "frost", "night", "alpine", "playbook", "gridiron", "hardwood", "sunset", "finallap", "flowstate",
+  "gold", "pink", "lime", "maroon", "aqua", "white", "orangeblue", "purplegold", "greengold", "redblack", "crimsoncream", "navyred", "team"];
 // Rewards (Build 1216ZO, owner 2026-12-16: "unlockable things ... reaching a
 // level, or being like 60% correct on picks"). A key is "frame:<id>",
 // "glow:<colour>" or "backdrop:<id>"; anything not listed is free. A rate
@@ -123,6 +131,28 @@ export const UNLOCKS = {
   "ink:ice": { rate: 60, picks: 100 },
   "ink:fire": { streak: 16 },
   "ink:foil": { rate: 65, picks: 150 },
+  // The looks of 2026-12-30: set above what any fan had that day.
+  "glow:blue": { level: 9 },
+  "glow:sunset": { level: 16 },
+  "glow:flag": { level: 28 },
+  "frame:corners": { level: 8 },
+  "frame:stripes": { level: 15 },
+  "frame:hashmarks": { sport: { ncaaf: 100 } },
+  "frame:pennants": { level: 22 },
+  "frame:letterman": { level: 30 },
+  "frame:marquee": { badges: 20 },
+  "frame:whistle": { streak: 13 },
+  "frame:checkers": { both: 75 },
+  "frame:net": { sport: { ncaam: 100 } },
+  "frame:rope": { days: 180 },
+  "frame:steel": { level: 35 },
+  "aura:echo": { level: 9 },
+  "aura:halftone": { level: 14 },
+  "aura:homeaway": { level: 24 },
+  "aura:aurora": { level: 40 },
+  "aura:pixels": { badges: 25 },
+  "aura:sunburst": { streak: 15 },
+  "aura:confetti": { both: 125 },
 };
 export function unlockKeys(frame, backdrop, extras) {
   const f = String(frame || "none"), m = /^neon-([a-z]+)$/.exec(f);
@@ -147,7 +177,7 @@ export function lockedReason(key, stats, rules = UNLOCKS) {
     return `Have ${rule.both} graded picks in each sport to unlock this.`;
   }
   if (rule.streak && (Number(stats?.bestRun) || 0) < rule.streak) return `Get ${rule.streak} picks right in a row to unlock this.`;
-  if (rule.badges && (stats?.badges || []).length < rule.badges) return `Earn ${rule.badges} badges to unlock this.`;
+  if (rule.badges && (stats?.badges || []).length < rule.badges) return `Earn ${rule.badges} trophies to unlock this.`;
   if (rule.days) {
     const since = Number(stats?.createdAt) || Date.now();
     if (Date.now() - since < rule.days * 86400000) return `Be a member for ${rule.days} days to unlock this.`;

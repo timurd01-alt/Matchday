@@ -40,6 +40,13 @@ def _client_keys_upper(name):
     return re.findall(r"(?:^|[{,])([A-Z]{2}):", body)
 
 
+def _drawn(const):
+    """Ids drawn in one of profile-grounds.js's art tables."""
+    art = (ROOT / "profile-grounds.js").read_text(encoding="utf-8")
+    body = art[art.index(f"const {const}={{"):]
+    return re.findall(r"^  (\w+):\(\)=>", body[:body.index("\n};")], re.M)
+
+
 class SharedListsTests(unittest.TestCase):
     def test_browser_and_server_offer_the_same_choices(self):
         pairs = {
@@ -71,7 +78,8 @@ class ExtrasTests(unittest.TestCase):
     """
     CSS = (ROOT / "profile.css").read_text(encoding="utf-8")
 
-    EARNED = ("silver", "bronze", "carbon", "ruby", "emerald", "holo", "ember", "pixel", "football", "basketball", "crest", "ticket", "goalposts", "backboard", "jumbotron", "stadium", "laurel", "ring")
+    EARNED = ("silver", "bronze", "carbon", "ruby", "emerald", "holo", "ember", "pixel", "football", "basketball", "crest", "ticket", "goalposts", "backboard", "jumbotron", "stadium", "laurel", "ring",
+              "corners", "stripes", "hashmarks", "pennants", "letterman", "marquee", "whistle", "checkers", "net", "rope", "steel")
 
     def test_every_extra_and_newer_border_must_be_earned(self):
         rules = PROFILES[PROFILES.index("export const UNLOCKS = {"):]
@@ -79,7 +87,7 @@ class ExtrasTests(unittest.TestCase):
         items = [f"frame:{f}" for f in self.EARNED]
         for kind, name in (("aura", "AURAS"), ("ink", "INKS")):
             items += [f"{kind}:{i}" for i in _server_list(name) if i != "none"]
-        self.assertEqual(len(items), 30)
+        self.assertEqual(len(items), 48)
         for item in items:
             self.assertIn(f'"{item}": {{', rules)
 
@@ -89,10 +97,24 @@ class ExtrasTests(unittest.TestCase):
         self.assertIn("parsed.fields.extras ?? current.extras);", api)
 
     def test_every_choice_has_its_look(self):
+        drawn = {"pf": _drawn("BORDERS"), "au": _drawn("GLOWS")}
         for prefix, name in (("pf", "FRAMES"), ("au", "AURAS"), ("ink", "INKS")):
             for i in _server_list(name):
                 if i != "none":
-                    self.assertRegex(self.CSS, rf"\.{prefix}-{i}\b")
+                    self.assertTrue(re.search(rf"\.{prefix}-{i}\b", self.CSS) or i in drawn.get(prefix, ()), i)
+
+    def test_drawn_looks_match_the_lists(self):
+        """The drawn pictures, borders and glows (2026-12-30) each have a drawing and a name."""
+        code = "globalThis.window={};" + (ROOT / "profile-grounds.js").read_text(encoding="utf-8")
+        for const in ("PICTURES", "BORDERS", "GLOWS"):
+            self.assertIn(f"Object.keys({const})", code)
+        self.assertEqual(["pic-" + i for i in _drawn("PICTURES")], [a for a in _server_list("AVATARS") if a.startswith("pic-")])
+        self.assertTrue(set(_drawn("BORDERS")) <= set(_server_list("FRAMES")))
+        self.assertTrue(set(_drawn("GLOWS")) <= set(_server_list("AURAS")))
+        # Every value has to fit its column.
+        self.assertLessEqual(max(map(len, _server_list("AVATARS"))), 24)
+        self.assertLessEqual(max(map(len, _server_list("BACKDROPS"))), 16)
+        self.assertLessEqual(max(len("neon-" + c) for c in _server_list("NEON_COLORS")), 16)
 
 
 class OwnReadLimitTests(unittest.TestCase):
@@ -372,7 +394,7 @@ class BackdropTests(unittest.TestCase):
 
     def test_every_backdrop_is_drawn_and_free(self):
         art = (ROOT / "profile-grounds.js").read_text(encoding="utf-8")
-        body = re.search(r"const GROUNDS=\{(.*?)\};", art).group(1)
+        body = re.search(r"const GROUNDS=\{(.*?)\};", art, re.S).group(1)
         self.assertEqual(sorted(re.findall(r"(\w+):\[", body)), sorted(_server_list("BACKDROPS")))
         self.assertNotIn("backdrop:", PROFILES[PROFILES.index("export const UNLOCKS = {"):PROFILES.index("export function parseProfileEdit")].split("\n};")[0])
         self.assertNotIn("'backdrop:", CLIENT[CLIENT.index("const PROFILE_UNLOCKS="):CLIENT.index("const PROFILE_BACKDROPS=")].split("\n// Short label")[0])

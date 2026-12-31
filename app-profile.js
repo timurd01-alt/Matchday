@@ -16,6 +16,11 @@ const PROFILE_AVATARS={
   'icon-football':{label:'Football',kind:'icon'},'icon-basketball':{label:'Basketball',kind:'icon'},'icon-trophy':{label:'Trophy',kind:'icon'},
   'icon-flame':{label:'Flame',kind:'icon'},'icon-crown':{label:'Crown',kind:'icon'},'icon-star':{label:'Star',kind:'icon'},
   'icon-whistle':{label:'Whistle',kind:'icon'},'icon-megaphone':{label:'Megaphone',kind:'icon'},'icon-chart':{label:'Chart',kind:'icon'},
+  'mono-red':{label:'Solid red',kind:'mono'},'mono-orange':{label:'Solid orange',kind:'mono'},'mono-blue':{label:'Solid blue',kind:'mono'},
+  'mono-pink':{label:'Solid pink',kind:'mono'},'mono-green':{label:'Solid green',kind:'mono'},'mono-white':{label:'Solid white',kind:'mono'},
+  'pic-laces':{label:'Laces',kind:'pic'},'pic-roundball':{label:'Roundball',kind:'pic'},'pic-midfield':{label:'Midfield',kind:'pic'},'pic-centercourt':{label:'Center court',kind:'pic'},
+  'pic-swish':{label:'Swish',kind:'pic'},'pic-uprights':{label:'Uprights',kind:'pic'},'pic-gameclock':{label:'Two seconds left',kind:'pic'},'pic-floodlights':{label:'Floodlights',kind:'pic'},
+  'pic-helmet':{label:'Helmet',kind:'pic'},'pic-jersey':{label:'Jersey',kind:'pic'},'pic-referee':{label:'Referee',kind:'pic'},'pic-playcall':{label:'Play call',kind:'pic'},
   'photo':{label:'Your picture',kind:'photo'},
 };
 // Fans' own pictures and photos are off (owner, 2026-12-30): none is offered or
@@ -25,15 +30,18 @@ const PROFILE_UPLOADS_OPEN=false;
 const PROFILE_ART_AVATARS=Object.fromEntries(Object.entries(PROFILE_AVATARS).filter(([id])=>id!=='photo'));
 const PROFILE_FRAMES={none:'No border',lime:'Lime',gold:'Gold',ice:'Ice',ember:'Ember',neon:'Neon',pixel:'Pixel',
   silver:'Silver',bronze:'Bronze',carbon:'Carbon',ruby:'Ruby',emerald:'Emerald',holo:'Holo',
-  football:'Football',basketball:'Basketball',crest:'Team colors',ticket:'Ticket',goalposts:'Goalposts',backboard:'Backboard',jumbotron:'Jumbotron',stadium:'Stadium',laurel:'Laurel',ring:'Championship Ring'};
+  football:'Football',basketball:'Basketball',crest:'Team colors',ticket:'Ticket',goalposts:'Goalposts',backboard:'Backboard',jumbotron:'Jumbotron',stadium:'Stadium',laurel:'Laurel',ring:'Championship Ring',
+  corners:'Corners',stripes:'Three Stripes',hashmarks:'Hash Marks',pennants:'Pennants',letterman:'Letter Jacket',marquee:'Marquee',whistle:'Referee',checkers:'Checkerboard',net:'Rim and Net',rope:'Gold Rope',steel:'Steel Plate'};
 // Extras on the fan card (Build 1229V), all earned. Same lists as AURAS
 // and INKS in api/_profiles.js.
-const PROFILE_AURAS={none:'No glow',team:'Team Aura',pulse:'Crowd Pulse',stardust:'Stardust',comet:'Comet',lightning:'Lightning',fire:'On Fire'};
+const PROFILE_AURAS={none:'No glow',team:'Team Aura',pulse:'Crowd Pulse',stardust:'Stardust',comet:'Comet',lightning:'Lightning',fire:'On Fire',
+  sunburst:'Sunburst',halftone:'Halftone',echo:'Echo',homeaway:'Home and Away',aurora:'Aurora',pixels:'Pixels',confetti:'Confetti'};
 const PROFILE_INKS={none:'Plain',stitched:'Stitched',neon:'Neon Sign',chrome:'Chrome',ice:'Ice Cold',fire:'On Fire',foil:'Gold Foil'};
 // The neon frame's glow colour is the player's pick; lime is plain 'neon',
 // the rest are stored as 'neon-<colour>'. Must match NEON_COLORS on the server.
 const PROFILE_NEON_COLORS={lime:'Lime',sky:'Sky',coral:'Coral',violet:'Violet',gold:'Gold',mint:'Mint',rainbow:'Rainbow',
-  orange:'Orange',pink:'Pink',crimson:'Crimson',teal:'Teal',white:'White'};
+  orange:'Orange',pink:'Pink',crimson:'Crimson',teal:'Teal',white:'White',
+  blue:'Blue',sunset:'Sunset',flag:'Red, white, blue'};
 // Rewards (Build 1216ZO): same table and rule as UNLOCKS in api/_profiles.js,
 // which is the one that counts. Anything not listed is free.
 const PROFILE_RATE_MIN=25;
@@ -44,7 +52,10 @@ const PROFILE_UNLOCKS={'frame:silver':{level:1},'frame:bronze':{level:2},'frame:
   'frame:ember':{level:4},'frame:pixel':{level:7},'glow:violet':{level:4},'glow:gold':{level:7},
   'frame:football':{sport:{ncaaf:75}},'frame:basketball':{sport:{ncaam:75}},'frame:crest':{level:10},'frame:ticket':{level:12},'frame:goalposts':{sport:{ncaaf:150}},'frame:backboard':{sport:{ncaam:150}},'frame:jumbotron':{both:100},'frame:stadium':{level:25},'frame:laurel':{rate:60,picks:150},'frame:ring':{both:250,rate:60,streak:15},
   'aura:team':{level:8},'aura:pulse':{feat:'rally-cry'},'aura:stardust':{level:20},'aura:comet':{streak:14},'aura:lightning':{rate:60,picks:200},'aura:fire':{streak:18},
-  'ink:stitched':{level:10},'ink:neon':{feat:'halftime-show'},'ink:chrome':{level:18},'ink:ice':{rate:60,picks:100},'ink:fire':{streak:16},'ink:foil':{rate:65,picks:150}};
+  'ink:stitched':{level:10},'ink:neon':{feat:'halftime-show'},'ink:chrome':{level:18},'ink:ice':{rate:60,picks:100},'ink:fire':{streak:16},'ink:foil':{rate:65,picks:150},
+  'glow:blue':{level:9},'glow:sunset':{level:16},'glow:flag':{level:28},
+  'frame:corners':{level:8},'frame:stripes':{level:15},'frame:hashmarks':{sport:{ncaaf:100}},'frame:pennants':{level:22},'frame:letterman':{level:30},'frame:marquee':{badges:20},'frame:whistle':{streak:13},'frame:checkers':{both:75},'frame:net':{sport:{ncaam:100}},'frame:rope':{days:180},'frame:steel':{level:35},
+  'aura:echo':{level:9},'aura:halftone':{level:14},'aura:homeaway':{level:24},'aura:aurora':{level:40},'aura:pixels':{badges:25},'aura:sunburst':{streak:15},'aura:confetti':{both:125}};
 // Short label of what still has to happen, or '' when the item is open. What
 // the player already wears stays open.
 function profileLock(key){
@@ -61,8 +72,8 @@ function profileLock(key){
   for(const [k,n] of Object.entries(rule.sport||{}))if(sg(k)<n)return `${n} ${SN[k]} picks`;
   if(rule.both&&(sg('ncaaf')<rule.both||sg('ncaam')<rule.both))return `${rule.both} in each sport`;
   if(rule.streak&&(Number(st.bestRun)||0)<rule.streak)return `${rule.streak} in a row`;
-  if(rule.badges&&(st.badges||[]).length<rule.badges)return `${rule.badges} badges`;
-  if(rule.days&&Date.now()-(Number(st.createdAt)||Date.now())<rule.days*86400000)return `${rule.days} days`;
+  if(rule.badges&&(st.badges||[]).length<rule.badges)return `${rule.badges} trophies`;
+  if(rule.days&&Date.now()-(Number(st.createdAt)||Date.now())<rule.days*86400000)return `${rule.days} days a member`;
   if(rule.bracket&&!st.bracket?.locked)return 'Lock a bracket';
   return '';
 }
@@ -83,7 +94,7 @@ function profileUnlockSteps(key){
   if(r.bracket)add('Bracket locked in',st.bracket?.locked?1:0,1);
   return steps;
 }
-function profileLockTip(key){const r=PROFILE_UNLOCKS[key]||{};return [r.level?`reach level ${r.level}`:'',r.picks?`have ${r.picks} graded picks`:'',...Object.entries(r.sport||{}).map(([k,n])=>`have ${n} graded ${k==='ncaaf'?'football':'basketball'} picks`),r.both?`have ${r.both} graded picks in each sport`:'',r.streak?`get ${r.streak} picks right in a row`:'',r.badges?`earn ${r.badges} badges`:'',r.hits?`get ${r.hits} picks right`:'',r.feat?PROFILE_FEATS[r.feat][1]:'',r.days?`be a member for ${r.days} days`:'',r.bracket?'lock in a bracket':'',r.rate?`get ${r.rate}% of your picks right (at least ${PROFILE_RATE_MIN} graded)`:''].filter(Boolean).join(' and ').replace(/^./,c=>c.toUpperCase())+' to unlock'}
+function profileLockTip(key){const r=PROFILE_UNLOCKS[key]||{};return [r.level?`reach level ${r.level}`:'',r.picks?`have ${r.picks} graded picks`:'',...Object.entries(r.sport||{}).map(([k,n])=>`have ${n} graded ${k==='ncaaf'?'football':'basketball'} picks`),r.both?`have ${r.both} graded picks in each sport`:'',r.streak?`get ${r.streak} picks right in a row`:'',r.badges?`earn ${r.badges} trophies`:'',r.hits?`get ${r.hits} picks right`:'',r.feat?PROFILE_FEATS[r.feat][1]:'',r.days?`be a member for ${r.days} days`:'',r.bracket?'lock in a bracket':'',r.rate?`get ${r.rate}% of your picks right (at least ${PROFILE_RATE_MIN} graded)`:''].filter(Boolean).join(' and ').replace(/^./,c=>c.toUpperCase())+' to unlock'}
 // Team colours for art that takes them; the site's own without a team.
 function profileTeamVars(team){
   const c=team&&typeof teamColors==='function'?teamColors(team):null;
@@ -94,7 +105,8 @@ function profileFrameParts(frame){
   if(m&&PROFILE_NEON_COLORS[m[1]]&&m[1]!=='lime')return {base:'neon',color:m[1]};
   return {base:PROFILE_FRAMES[frame]?frame:'none',color:'lime'};
 }
-const PROFILE_BACKDROPS={terminal:'Black',frost:'Gray',night:'Navy',alpine:'Blue',playbook:'Teal',gridiron:'Green',hardwood:'Brown',sunset:'Orange',finallap:'Red',flowstate:'Purple',team:'Team colors'};
+const PROFILE_BACKDROPS={terminal:'Black',frost:'Gray',night:'Navy',alpine:'Blue',playbook:'Teal',gridiron:'Green',hardwood:'Brown',sunset:'Orange',finallap:'Red',flowstate:'Purple',
+  gold:'Gold',pink:'Pink',lime:'Lime',maroon:'Maroon',aqua:'Aqua',white:'White',orangeblue:'Orange and blue',purplegold:'Purple and gold',greengold:'Green and gold',redblack:'Red and black',crimsoncream:'Crimson and cream',navyred:'Navy and red',team:'Team colors'};
 // Hometown (Build 1216X): a country and, in the US, a state, from lists only.
 // Keep in step with COUNTRIES / US_STATES in api/_profiles.js.
 const PROFILE_COUNTRIES="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
@@ -383,13 +395,15 @@ function profileAvatarHTML(p,size=''){
   if(kind==='photo'&&!photo)return profileAvatarHTML({...p,avatar:'mono-lime'},size);
   if(photo)inner=`<img class="profAvPhoto" src="${esc(photo)}" alt="" decoding="async" loading="lazy">`;
   else if(kind==='team'&&p?.team)inner=teamMark(p.team,'profAvTeam');
+  else if(kind==='pic')inner=PROFILE_ART.picture(avatar.slice(4));
   else if(kind==='icon')inner=profileIconSVG(avatar,'profAvIcon');
   else inner=`<span class="profAvMono">${esc(profileInitials(p?.name))}</span>`;
-  const tone=kind==='mono'?avatar.slice(5):kind==='icon'?'icon':kind==='photo'?'photo':'team';
+  const tone=kind==='mono'?avatar.slice(5):kind==='icon'?'icon':kind==='pic'?'pic':kind==='photo'?'photo':'team';
   // A border is one thin line; a glow is a still light behind it, on the
   // profile itself and its previews only.
   const aura=/^(xl|lg|sm aura)$/.test(size)&&PROFILE_AURAS[p?.aura]&&p.aura!=='none'?` au-${esc(p.aura)}`:'';
-  return `<span class="profAv ${esc(size)} av-${esc(tone)} pf-${esc(frame)}${aura}" style="${profileTeamVars(p?.team)}" aria-hidden="true"><span class="profAvFace">${inner}</span></span>`;
+  const bd=PROFILE_ART.border(fp.base);
+  return `<span class="profAv ${esc(size)} av-${esc(tone)} pf-${esc(frame)}${bd?' bd':''}${aura}" style="${profileTeamVars(p?.team)}" aria-hidden="true">${aura?PROFILE_ART.glow(p.aura):''}${bd}<span class="profAvFace">${inner}</span></span>`;
 }
 // Ranks: every level costs the same 300 XP, and the levels group into 14 ranks
 // on round numbers: one every ten levels to 100, every fifty to 250 (owner,
