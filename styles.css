@@ -4393,10 +4393,10 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
    in the footer below 960px. */
 @media(min-width:701px) and (max-width:960px){body .app .utilLinks{display:none}}
 @media(min-width:701px) and (max-width:820px){body .app .ls-brand{font-size:0;gap:0}body .app .tier2Left{margin-left:20px}}
-@media(min-width:891px) and (max-width:1059px){body .app .sidebar{gap:22px}body .app .sidebar .navbtn{font-size:var(--fs-2xl);letter-spacing:.04em}}
-@media(min-width:801px) and (max-width:890px){body .app .sidebar{gap:18px}body .app .sidebar .navbtn{font-size:var(--fs-xl);letter-spacing:.03em}}
-@media(min-width:731px) and (max-width:800px){body .app .sidebar{gap:16px}body .app .sidebar .navbtn{font-size:var(--fs-lg);letter-spacing:.02em}}
-@media(min-width:701px) and (max-width:730px){body .app .sidebar{gap:14px}body .app .sidebar .navbtn{font-size:var(--fs-md);letter-spacing:.02em}}
+/* The five menu words fit beside the search box at full size down to 821px, and
+   one size down from there; the narrowest windows give up search width, not words. */
+@media(min-width:701px) and (max-width:820px){body .app .sidebar{gap:20px}body .app .sidebar .navbtn{font-size:var(--fs-2xl);letter-spacing:.04em}}
+@media(min-width:701px) and (max-width:720px){body .app{--findW:170px}}
 /* The three blocks under the featured game (1211C): same top, same button,
    buttons on one line at the foot, and the playoff seeds' names in full. */
 

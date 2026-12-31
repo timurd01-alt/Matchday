@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1236I",
+  "tag": "Fix",
+  "title": "The menu stays readable in a smaller window",
+  "items": [
+   "Home, Games, Explore, Community and Workshop keep their full size until the window is quite narrow, and never shrink to tiny text."
+  ]
+ },
+ {
   "date": "Build 1236H",
   "tag": "Improved",
   "title": "Calmer Teams page",
