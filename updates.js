@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1231S1101",
+  "tag": "Data",
+  "title": "Engine publication refreshed",
+  "items": [
+   "Refreshed the engine publication. Market comparisons use the probabilities frozen before the game; missing historical prices remain unavailable."
+  ]
+ },
+ {
   "date": "Build 1236G",
   "tag": "Fix",
   "title": "Standings show every team on your phone",
