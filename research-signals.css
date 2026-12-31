@@ -122,3 +122,8 @@
   .rsLeadDots{grid-template-columns:repeat(10,14px);gap:5px}.rsLeadDots i{width:14px;height:14px}.rsLeadDots .x{border-width:2px}
   .rsCbCols{flex:1;grid-template-columns:minmax(0,1fr);gap:14px}.rsCb ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}.rsCb button{min-height:54px;padding:4px 10px}.rsCb button strong{font-size:27px}.rsCbTop em{font-size:34px}
 }
+/* This week's lists fill their rows (owner, 2026-12-31): a step larger than other lists. */
+@media(min-width:1101px){
+  .rrUd .rrMv{grid-template-columns:46px minmax(0,1fr) auto;font-size:21px}.rrUd .rrMv .rrMk{zoom:1.21}.rrUd .rrMv em{font-size:30px}.rrUd h4{font-size:17.5px}
+  .rrRow[data-n="3"] .rrLn:not(.rrLb2){grid-template-columns:20px 42px minmax(0,1fr) auto;font-size:21px}.rrRow[data-n="3"] .rrLn:not(.rrLb2) .rrMk{zoom:1.23}.rrRow[data-n="3"] .rrLn:not(.rrLb2) em{font-size:28px}
+}
