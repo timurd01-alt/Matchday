@@ -1,6 +1,6 @@
 /* Learn: a board you pick a lesson on, one step at a time.
 
-   Two menus pick a topic and a lesson, the board draws it, and Next
+   The lessons are listed on the board; picking one draws it there, and Next
    goes through its steps. Findings and the glossary are the other two tabs.
    Every live figure comes from data the site already publishes; a missing feed
    leaves its drawing out rather than inventing one. */
@@ -292,21 +292,31 @@
       <div class="lnFoot"><span>Part ${PART+1} of ${n}</span>${PART?'<button type="button" class="lnStep ghost" data-step="back" onclick="window.__learnStep(-1)">Back</button>':''}${open}${!last?'<button type="button" class="lnStep" data-step="next" onclick="window.__learnStep(1)">Next <span aria-hidden="true">→</span></button>'
         :next?`<button type="button" class="lnStep onward" data-step="next" onclick="window.__learnOpen('${next.id}')"><span class="lnNextWord">Next: </span>${esc(next.title)} <span aria-hidden="true">→</span></button>`:''}</div>`;
   }
-  // Lessons and Findings share the site's own menus: a topic, then what it holds.
-  const pickBar=(id,groups,now,label,open)=>{const k=Math.max(0,groups.findIndex(([,items])=>items.some(([x])=>x===now)));
-    return fMenu(id+'Topic','Topic',groups.map(([h,items])=>[items[0][0],h]),groups[k][1][0][0],`${open}(this.value)`,'data-gfx')+fMenu(id,label,groups[k][1],now,`${open}(this.value)`,'data-gfx')};
-  const lessonGroups=GROUPS.map(([h,ids])=>[h,ids.map(id=>[id,lesson(id).title])]);
-  const boardHTML=()=>`<div class="fBar lnBar" id="lnBar" role="group" aria-label="Pick a lesson"></div><div class="lnBoard" id="lnBoard"><section class="lnStage" id="lnStage" aria-live="polite"></section></div>`;
+  // Lessons and Findings share one folding menu: a topic, then what it holds.
+  const topicsHTML=(menu,groups,kind,open)=>groups.map(([h,items],i)=>`<div class="lnTopic"><h3><button type="button" aria-expanded="false" aria-controls="${menu}${i}" onclick="window.__learnTopic('${menu}',${i})">${h}</button></h3><div id="${menu}${i}">${items.map(([id,t])=>`<button type="button" data-${kind}="${id}" onclick="${open}('${id}')">${esc(t)}</button>`).join('')}</div></div>`).join('');
+  const boardHTML=()=>`<div class="lnBoard" id="lnBoard"><button type="button" class="lnPick" aria-expanded="false" aria-controls="lnMenu" onclick="window.__learnPick()"><span></span></button>
+      <nav class="lnMenu" id="lnMenu" aria-label="Lessons">${topicsHTML('lnMenu',GROUPS.map(([h,ids])=>[h,ids.map(id=>[id,lesson(id).title])]),'lesson','window.__learnOpen')}</nav>
+      <section class="lnStage" id="lnStage" aria-live="polite"></section></div>`;
+  // One topic is open at a time.
+  const openTopic=(menu,k)=>document.querySelectorAll(`#${menu} .lnTopic`).forEach((t,i)=>{t.classList.toggle('open',i===k);t.querySelector('h3 button').setAttribute('aria-expanded',String(i===k))});
+  window.__learnTopic=(menu,i)=>openTopic(menu,document.querySelectorAll(`#${menu} .lnTopic`)[i]?.classList.contains('open')?-1:i);
   function paintBoard(){
     const board=document.getElementById('lnBoard');if(!board)return;
-    document.getElementById('lnBar').innerHTML=pickBar('lnPick',lessonGroups,LESSON,'Lesson','window.__learnOpen');
+    openTopic('lnMenu',GROUPS.findIndex(([,ids])=>ids.includes(LESSON)));
     const stage=document.getElementById('lnStage'),step=document.activeElement?.dataset?.step;
     stage.innerHTML=stageHTML();stage.classList.toggle('hoops',HOOPS.has(LESSON));
+    board.querySelectorAll('[data-lesson]').forEach(b=>{if(b.dataset.lesson===LESSON)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+    pickLabel(false);
     // Keep the keyboard on the button that was pressed.
     if(step)(stage.querySelector(`[data-step="${step}"]`)||stage.querySelector('[data-step="next"]'))?.focus({preventScroll:true});
     if(lesson(LESSON).needs==='bracket'&&!BRK)loadBrk().then(d=>{if(d&&lesson(LESSON).needs==='bracket')paintBoard()});
   }
+  function pickLabel(open){
+    const board=document.getElementById('lnBoard'),pick=board?.querySelector('.lnPick');if(!pick)return;
+    board.classList.toggle('picking',open);pick.setAttribute('aria-expanded',String(open));pick.firstElementChild.textContent=open?'Pick a lesson':lesson(LESSON).title;
+  }
   const boardInView=()=>{const b=document.getElementById('lnBoard');if(b&&b.getBoundingClientRect().top<0)b.scrollIntoView({block:'start'})};
+  window.__learnPick=()=>pickLabel(!document.getElementById('lnBoard')?.classList.contains('picking'));
   window.__learnStep=d=>{PART=Math.max(0,Math.min(lesson(LESSON).sections.length-1,PART+d));paintBoard();boardInView()};
   window.__learnOpen=id=>{if(!lesson(id))return;LESSON=id;PART=0;if(TAB!=='lessons'||!document.getElementById('lnBoard')){TAB='lessons';renderLearn()}else paintBoard();boardInView();if(VIEW==='learn')linkView()};
   // The open tab or lesson, for the page's address (app-3-panels.js).
@@ -372,13 +382,21 @@
       <div class="fdFacts">${(f.board?.facts||[]).map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('')}</div>
       <div class="fdFoot"><button type="button" class="lnStep" onclick="window.__findingOpen('${f.id}')">${f.sport==='Both sports'?'Read the guide':'Read the full study'}</button><button type="button" class="lnStep ghost" onclick="window.__findingShare('${f.id}')"><span role="status">Share</span></button></div>`;
   }
-  const findingGroups=()=>FIND_GROUPS.map(([h,is])=>[h,FINDINGS.filter(is).map(f=>[f.id,f.title])]).filter(([,items])=>items.length);
-  const findingBoard=()=>`<div class="fBar lnBar" id="fdBar" role="group" aria-label="Pick a finding"></div><div class="lnBoard fdBoard" id="fdBoard"><section class="lnStage fdStage" id="fdStage" aria-live="polite"></section></div>`;
+  const findingBoard=()=>`<div class="lnBoard fdBoard" id="fdBoard"><button type="button" class="lnPick" aria-expanded="false" aria-controls="fdMenu" onclick="window.__findingMenu()"><span></span></button>
+      <nav class="lnMenu" id="fdMenu" aria-label="Findings">${topicsHTML('fdMenu',FIND_GROUPS.map(([h,is])=>[h,FINDINGS.filter(is).map(f=>[f.id,f.title])]),'finding','window.__findingPick')}</nav>
+      <section class="lnStage fdStage" id="fdStage" aria-live="polite"></section></div>`;
+  function findingMenu(open){
+    const b=document.getElementById('fdBoard'),pick=b?.querySelector('.lnPick');if(!pick)return;
+    b.classList.toggle('picking',open);pick.setAttribute('aria-expanded',String(open));pick.firstElementChild.textContent=open?'Pick a finding':picked().title;
+  }
   function paintFinding(){
     const board=document.getElementById('fdBoard');if(!board)return;const f=picked(),stage=document.getElementById('fdStage');
-    document.getElementById('fdBar').innerHTML=pickBar('fdPick',findingGroups(),f.id,'Finding','window.__findingPick');
+    openTopic('fdMenu',FIND_GROUPS.findIndex(([,is])=>is(f)));
     stage.innerHTML=findingStage(f);stage.classList.toggle('hoops',f.sport==='Basketball');
+    board.querySelectorAll('[data-finding]').forEach(b=>{if(b.dataset.finding===f.id)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+    findingMenu(false);
   }
+  window.__findingMenu=()=>findingMenu(!document.getElementById('fdBoard')?.classList.contains('picking'));
   window.__findingPick=id=>{FINDING=id;paintFinding();const b=document.getElementById('fdBoard');if(b&&b.getBoundingClientRect().top<0)b.scrollIntoView({block:'start'})};
   window.__findingShare=async id=>{
     const f=(FINDINGS||[]).find(x=>x.id===id),say=document.querySelector('#fdStage [role="status"]');if(!f)return;
