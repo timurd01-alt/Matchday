@@ -34,7 +34,7 @@ class HomePageTests(unittest.TestCase):
     def test_every_tile_is_one_button_with_its_controls_above_it(self):
         self.assertIn('<h3><button type="button" class="jtGo"', self.home)
         self.assertIn(".jtGo::after{content:\"\";position:absolute;inset:0;z-index:1", self.css)
-        self.assertIn(".jt :is(select,.jtVote button,.jtAfter button,.jtSite button){position:relative;z-index:2", self.css)
+        self.assertIn(".jt :is(select,.jtVote button,.jtAfter button,.jtSite select){position:relative;z-index:2", self.css)
 
     def test_picks_use_the_one_pick_path(self):
         self.assertIn("onclick=\"pickInGame(", self.home)

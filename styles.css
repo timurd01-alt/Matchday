@@ -2163,18 +2163,12 @@ body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}
 @media(max-width:900px){.commLayout{grid-template-columns:minmax(0,1fr)}}
 /* Talk (Build 1217Q): community debates answered in one tap. Categories on
    the left, topics in the middle (vote in place), activity on the right. */
-.talkLayout{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(260px,330px);gap:clamp(16px,2vw,28px);align-items:start}
-.talkRail{position:sticky;top:0;display:grid;gap:2px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
-.talkRailBtn{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:0 10px;border:0;border-radius:5px;background:none;color:var(--muted);font:var(--fw-semibold) var(--fs-sm)/1.2 var(--sans);text-align:left;cursor:pointer}
-.talkRailBtn small{color:var(--faint);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono)}
-.talkRailBtn:hover{color:var(--text);background:rgba(255,255,255,.03)}
-.talkRailBtn.on{color:var(--text);background:var(--panel2);box-shadow:inset 3px 0 0 var(--signal)}
+.talkLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:clamp(16px,2vw,28px);align-items:start}
 .talkMain{min-width:0}.talkSide{display:grid;gap:22px;min-width:0}
 .talkChips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
 .talkChip{min-height:32px;padding:0 11px;border:1px solid var(--line2);border-radius:999px;background:var(--bg2);color:var(--muted);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);cursor:pointer}
 .talkChip.on{background:var(--signal);border-color:var(--signal);color:var(--bg)}
 .talkList{display:grid;gap:10px;margin-top:12px}
-.talkTagPick{display:flex;align-items:center;gap:10px;margin:12px 0 0}.talkTagPick span{color:var(--faint);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);text-transform:uppercase;letter-spacing:.06em}.talkTagPick select{min-width:220px}
 /* Start a topic window (Build 1217T) */
 .talkModalBack{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,7,10,.72)}
 .talkModal{width:min(1080px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
@@ -2253,7 +2247,7 @@ body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}
 .talkBtn{min-height:44px;padding:0 18px;border:0;border-radius:var(--r);background:var(--signal);color:var(--bg);font:var(--fw-bold) var(--fs-sm)/1 var(--mono);cursor:pointer}
 .talkBtn.wide{width:100%;margin-top:10px}
 .talkBtn:disabled{opacity:.55;cursor:default}
-.talkBtn:focus-visible,.talkVoteBtn:focus-visible,.talkChip:focus-visible,.talkRailBtn:focus-visible,.talkAct:focus-visible,.talkQ:focus-visible,.talkSaveBtn:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.talkBtn:focus-visible,.talkVoteBtn:focus-visible,.talkChip:focus-visible,.talkAct:focus-visible,.talkQ:focus-visible,.talkSaveBtn:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .talkSideText{margin:10px 0 0;color:var(--muted);font-size:var(--fs-sm);line-height:1.45}
 .talkNow{list-style:none;margin:0;padding:0}
 .talkNow li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:var(--fs-sm);line-height:1.45}
@@ -2317,8 +2311,8 @@ body.welcomeOpen{height:auto;min-height:100vh;overflow-y:auto}
 .talkHow{margin:12px 0 0}
 .talkQueue{list-style:none;margin:0;padding:0}.talkQueue li{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
 .talkQueue li>span:first-child{display:grid;gap:3px;font-size:var(--fs-sm)}.talkQueue small{color:var(--faint);font:var(--fw-regular) var(--fs-2xs)/1.3 var(--mono)}
-@media(max-width:1250px){.talkLayout{grid-template-columns:180px minmax(0,1fr)}.talkSide{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
-@media(max-width:760px){.talkLayout{grid-template-columns:minmax(0,1fr)}.talkRail{display:none}.view .talkRailPick{display:block;width:100%;min-height:44px}.talkSide{grid-template-columns:1fr}.talkBar{grid-template-columns:minmax(70px,110px) minmax(0,1fr) 40px}.talkGameRow{grid-template-columns:1fr 1fr}.talkGameRow span:first-child{grid-column:1/-1}}
+@media(max-width:1250px){.talkLayout{grid-template-columns:minmax(0,1fr)}.talkSide{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+@media(max-width:760px){.talkLayout{grid-template-columns:minmax(0,1fr)}.talkSide{grid-template-columns:1fr}.talkBar{grid-template-columns:minmax(70px,110px) minmax(0,1fr) 40px}.talkGameRow{grid-template-columns:1fr 1fr}.talkGameRow span:first-child{grid-column:1/-1}}
 @media(max-width:760px){.commRow{grid-template-columns:minmax(0,1.6fr) 1fr .8fr}.commRow>span:nth-child(3){display:none}.commSubmitBar{bottom:-18px}}
 .commTeams{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.commTeams .teamMark{width:22px;height:22px;flex-basis:22px}.commTeams .teamMark img{width:18px;height:18px}
 .commMore{margin-top:12px}
@@ -3017,10 +3011,6 @@ body{font-variant-numeric:tabular-nums}
 .confScroll .collegeConferenceTable th:nth-child(2),.confScroll .collegeConferenceTable td:nth-child(2){width:11%}
 .confScroll .collegeConferenceTable th:first-child,.confScroll .collegeConferenceTable td:first-child{position:sticky;left:0;z-index:1;min-width:170px;background:var(--panel);box-shadow:1px 0 0 var(--line)}
 .gameFilters{grid-column:1/-1;margin:var(--space-1) 0 var(--space-2)}
-.gameConfPick{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:var(--faint);font:var(--fw-bold) var(--fs-2xs)/1 var(--mono);text-transform:uppercase;letter-spacing:.04em}
-.gameConfPick select{min-height:32px;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:8px;padding:4px 8px;font-size:var(--fs-xs);font-family:var(--mono);text-transform:none}
-/* Nothing slides sideways on a phone: the filters take a second row (owner, 2026-12-28). */
-@media (max-width:640px){.gameConfPick{flex:1 1 100%;margin-left:0}.gameConfPick>span{display:none}.gameConfPick select{flex:1}}
 
 /* The same gold bracket advances left to right in narrower windows. */
 .cfpCompact{display:none}
@@ -3032,7 +3022,6 @@ body{font-variant-numeric:tabular-nums}
 }
 
 @media(max-width:700px){.cfpCompact>svg{min-width:1000px}}
-@media (min-width:641px) and (max-width:1280px){.gameConfPick{margin-left:0}}
 /* Half-screen windows: the strip keeps Next and Updated readable and drops
    the tagline and build label, which were cutting both off. */
 @media(max-width:1280px){#strip .ls-extra{display:none}#strip .ls-next{flex:0 0 auto;max-width:40%}}
@@ -3668,10 +3657,6 @@ span.rsSignal,:is(#view-score,#view-news,#view-teams) span.rsSignal,.scGap .scUn
 /* The week on Home (Build 1120A): "Last week" and "Games that matter". */
 .homeWeek{margin:0 0 30px;border-top:1px solid var(--line)}
 .homeWeekHead{padding:4px 2px 0}
-.homeWeekTabs{display:flex;flex-wrap:wrap;gap:4px 22px}
-.homeWeekTabs button{min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font:var(--fw-bold) var(--fs-xs)/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;cursor:pointer}
-.homeWeekTabs button:hover{color:var(--text)}
-.homeWeekTabs button[aria-selected="true"]{color:var(--signal);border-bottom-color:var(--signal)}
 .homeWeekTabs button:focus-visible,.homeWeek .gamesTextLink:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
 #view-home .homeWeekMeta>small{font-size:var(--fs-xs)}
 .homeWeekMeta{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;justify-content:flex-end}
@@ -3817,8 +3802,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
   .homeStakesGrid:not(.n1)>.homeStakesGame:last-child:nth-child(even){grid-column:1/-1}}
 @media(max-width:640px){
   .homeWeekHead{flex-wrap:wrap;gap:0 12px}
-  .homeWeekTabs{flex-wrap:nowrap;gap:18px;width:100%}
-  .homeWeekTabs button{white-space:nowrap}
   .homeWeekMeta{width:100%;justify-content:flex-start;gap:0 18px}
   #view-home .homeWeekMeta>small{margin-right:auto}
   .homeWeekMovers{grid-template-columns:1fr}
@@ -4009,7 +3992,6 @@ button.homeStakesGame:hover{background:rgba(255,255,255,.018)}
 .teamsTools input,.teamsTools select{min-height:38px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);border-radius:8px;padding:4px 10px;font-family:var(--sans);font-size:var(--fs-md)}
 .teamsTools input{width:min(320px,100%)}
 .teamsTools input:focus-visible,.teamsTools select:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
-.teamsSort{display:flex;gap:6px}
 /* Teams list: dark cards with a thin line in the team's colour (owner, 2026-12-31).
    A colour block on every card tired the eyes with 365 of them on one page. */
 .teamsGrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:10px}
@@ -4941,7 +4923,6 @@ nav.srOnly:focus-within a{color:var(--text)}
 .view :is(select,input[type=search],input[type=text]):not([class^=lg]){min-height:38px;border-radius:var(--r2)}
 /* Smaller boxes, and boxes inside a box. */
 .view :is(.tpStat,.tpScoutCard,.teamChip,.rsShot,.rsCompare,.playerCard,.playerMe,.playersTools,.bowlCard,.talkVoteBtn,.talkBtn,.talkInput,.rsMoreBtn,.rsQuadMore,.actionbtn,.commSubmit,.bowlMore){border-radius:var(--r2)}
-.view .talkRailBtn{border-radius:8px}
 .view .tpStat,.view .bowlCard,.view .tpScoutCard{background:var(--panel)}
 /* Research: the team filter and Methodology share one row. */
 #view-news .rsBlock{scroll-margin-top:16px}
@@ -4989,7 +4970,6 @@ nav.srOnly:focus-within a{color:var(--text)}
 /* The ratings filter sits on the title's row, and under it on a phone. */
 .view [data-ranking-section="power"]{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .view [data-ranking-section="power"] .pageTag{float:none;margin:0 0 0 auto}
-#view-groups .rsTeamFilter{letter-spacing:0;text-transform:none}
 :is(#view-groups .powerTable,#view-standings .collegeConferenceTable) tbody tr{--tagc:color-mix(in srgb,var(--c) 84%,#0c1118);--cardTag:linear-gradient(90deg,var(--tagc) var(--tag),var(--card) var(--tag))}
 :is(#view-groups .powerTable,#view-standings .collegeConferenceTable) tbody td{box-sizing:border-box;height:56px;padding-top:0;padding-bottom:0;border:solid var(--line);border-width:1px 0;background:var(--card);box-shadow:none;color:#fff;font-size:15px}
 :is(#view-groups .powerTable,#view-standings .collegeConferenceTable) tbody td:last-child{border-right-width:1px;border-radius:0 12px 12px 0;padding-right:18px}
@@ -5271,8 +5251,11 @@ nav.srOnly:focus-within a{color:var(--text)}
 #view-matches .gameSplit .gameTime{font-size:14px}
 /* The model line runs edge to edge: team left, chance right. */
 #view-matches .gameSplit .pick{margin:0 -14px -7px;padding:7px 14px;gap:7px;border-width:1px 0 0;border-radius:0}
-#view-matches .gameSplit .pick .pn{flex:1 1 0;min-width:0}
-#view-matches .gameSplit .pick .pl{font-size:11px}
+/* One line for the pick and one height for a row of cards, so the green strips line up. */
+#view-matches .gameSplit .pick .pn{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#view-matches .gameSplit .pick{flex-wrap:nowrap;white-space:nowrap}
+#view-matches .gameSplit{align-self:stretch;display:flex;flex-direction:column}#view-matches .gameSplit>.head{flex:1;display:flex;flex-direction:column}#view-matches .gameSplit>.head>.pick:last-child{margin-top:auto}
+#view-matches .gameSplit .pick .pl{font-size:11px;letter-spacing:.02em}
 #view-matches .gameSplit .pick .pn{font-size:13px}
 #view-matches .gameSplit .pick .nick{display:none}
 #view-matches .gameSplit .pick .pc{font-size:13px}
@@ -5593,8 +5576,8 @@ nav.srOnly:focus-within a{color:var(--text)}
 .jtGo{padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}
 .jtGo::after{content:"";position:absolute;inset:0;z-index:1;border-radius:14px}
 .jtGo:focus-visible{outline:0}.jtGo:focus-visible::after{outline:2px solid var(--signal);outline-offset:-3px}
-.jt :is(select,.jtVote button,.jtAfter button,.jtSite button){position:relative;z-index:2;cursor:pointer;touch-action:manipulation}
-.jt :is(select,.jtVote button,.jtAfter button,.jtSite button):focus-visible,.homePickBtns button:focus-visible,.spotCardOpen:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.jt :is(select,.jtVote button,.jtAfter button,.jtSite select){position:relative;z-index:2;cursor:pointer;touch-action:manipulation}
+.jt :is(select,.jtVote button,.jtAfter button,.jtSite select):focus-visible,.homePickBtns button:focus-visible,.spotCardOpen:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .jt select{appearance:none;min-width:0;background:#05070b73 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center/11px;border:1px solid #ffffff45;border-radius:10px;color:#fff;font:var(--fw-semibold) var(--fs-lg)/1.2 var(--sans);text-overflow:ellipsis}
 .jt select option{background:#0c1118;color:#fff}
 .jtMark{flex:0 0 auto;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 1.5px #ffffff38;font:var(--fw-bold) 9px/1 var(--mono);font-style:normal}
@@ -5649,9 +5632,6 @@ nav.srOnly:focus-within a{color:var(--text)}
 .jtTeams strong{flex:0 0 62px;font:var(--fw-heavy) 29px/1 var(--display)}
 .jtTeams select{flex:1;height:38px;padding:0 28px 0 11px}
 .jtTeams em{flex:0 0 58px;text-align:right;font:var(--fw-heavy) 32px/1 var(--display);font-style:normal}.jtTeams em small{font-size:18px}
-.jtSite{display:grid;grid-template-columns:1fr 1fr 1fr;padding:4px;border:1px solid #2b3849;border-radius:999px}
-.jtSite button{min-height:32px;padding:0 4px;border:0;border-radius:999px;background:none;color:#a3b0c0;font:var(--fw-semibold) var(--fs-base)/1 var(--mono);white-space:nowrap}
-.jtSite button[aria-pressed="true"]{background:var(--signal);color:#0b0f06}
 .jt .jtMargin{margin:auto 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:var(--fw-semibold) var(--fs-md)/1 var(--mono);color:#93a0b0}
 .jtMargin b{font:var(--fw-bold) 21px/1 var(--display);color:#fff}
 /* Follow the playoff, or the bracket */
@@ -5811,9 +5791,6 @@ nav.srOnly:focus-within a{color:var(--text)}
 .cmpMid strong{font:800 70px/1 var(--display);color:var(--signal)}.cmpMid strong small{font:inherit}
 .cmpMid span,.cmpMid b{font:700 16px/1.2 var(--sans);color:#fff}
 .cmpSplit{display:flex;gap:4px;height:10px}.cmpSplit i{background:var(--c)}.cmpSplit i:last-child{flex:1}
-.cmpSite{display:flex;width:min(520px,calc(100% - 32px));margin:18px auto 4px;padding:5px;border:1px solid #2f3c4d;border-radius:30px;background:#0a0e14}
-.cmpSite button{flex:1 1 0;min-width:0;min-height:40px;padding:4px 8px;border:0;border-radius:24px;background:none;color:#a9b5c3;font:700 14px/1.15 var(--mono);cursor:pointer}
-.cmpSite button:hover{color:#fff}.cmpSite button[aria-pressed="true"]{background:var(--signal);color:#0a0e14}
 .cmpCard :is(select,button):focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .cmpRows{list-style:none;margin:0;padding:8px 28px 12px}
 .cmpRows li{display:grid;grid-template-columns:130px minmax(0,1fr) 190px minmax(0,1fr) 130px;align-items:center;gap:16px;min-height:48px;border-bottom:1px solid #1c2632}
@@ -5868,9 +5845,6 @@ nav.srOnly:focus-within a{color:var(--text)}
 }
 /* Learn: the board (owner, 2026-12-23). Lessons listed on the left, the picked one
    drawn on the right over a faint floor: yard lines, or a court for basketball. */
-.lnTabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
-.lnTabs button{min-height:44px;padding:0 22px;border:1px solid #2c3949;border-radius:26px;background:none;color:#fff;font:700 15px/1 var(--sans);cursor:pointer}
-.lnTabs button:hover{border-color:#52637a}.lnTabs button[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:#0a0e14}
 .lnBoard{display:grid;grid-template-columns:322px minmax(0,1fr);margin-bottom:32px;border:1px solid #263244;border-radius:14px;overflow:hidden;background:#0c1118;scroll-margin-top:80px}
 .lnMenu{padding:24px 18px;border-right:1px solid #263244;background:#0a0e14}
 .lnMenu h3{margin:20px 12px 7px;font:700 14px/1 var(--sans);color:var(--signal)}.lnMenu h3:first-child{margin-top:4px}
@@ -5889,7 +5863,7 @@ nav.srOnly:focus-within a{color:var(--text)}
 :is(.lnTabs button,.lnMenu button,.lnPick,.lnStep):focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:1100px){.lnBoard{grid-template-columns:250px minmax(0,1fr)}.lnMenu{padding:20px 10px}.lnStage{padding:28px 28px 22px}.lnStage h2{font-size:44px}.lnStage p{font-size:18px}.lnStep{padding:0 18px}.lnNextWord{display:none}}
 @media(max-width:700px){
-  .lnTabs button{padding:0 17px}.lnBoard{display:block}
+  .lnBoard{display:block}
   .lnPick{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 28px);min-height:48px;margin:14px 14px 0;padding:0 16px;border:1px solid #37465a;border-radius:14px;background:#121a24;color:#fff;font:700 16px/1 var(--sans);cursor:pointer}
   .lnPick::after{content:"";width:9px;height:9px;margin-top:-5px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.picking .lnPick::after{margin-top:5px;transform:rotate(225deg)}
   .lnMenu{display:none;border:0;padding:14px}.picking .lnMenu{display:block}.picking .lnStage{display:none}
@@ -5953,11 +5927,10 @@ nav.srOnly:focus-within a{color:var(--text)}
 @media(max-width:700px){#lnMenu{padding:6px 14px 14px}#lnMenu h3 button{min-height:44px}#lnMenu [data-lesson]{min-height:46px;font-size:16.5px}}
 @media(min-width:1101px){.lnTopic{flex:1 1 auto;padding:4px 0}}
 @media(min-width:1101px) and (max-height:800px){#lnMenu{padding:4px 14px}.lnTopic p{display:none}#lnMenu [data-lesson]{min-height:40px}}
-/* Learn fits one desktop screen (owner, 2026-12-26): the tabs share the title's
-   row and each board takes the height that is left, down to a small laptop. */
+/* Learn fits one desktop screen (owner, 2026-12-26): each board
+   takes the height that is left, down to a small laptop. */
 @media(min-width:1101px){
-  #view-learn{--lnH:clamp(400px,calc(100dvh - 242px),600px)}
-  #view-learn .lnTabs{justify-content:flex-end;margin:-51px 0 16px}#view-learn .lnTabs button{min-height:40px;padding:0 20px}
+  #view-learn{--lnH:clamp(400px,calc(100dvh - 293px),600px)}
   .lnBoard,.fdBoard{height:var(--lnH);margin-bottom:0}.lnFindHost[aria-busy]{min-height:var(--lnH)}
   .lnBoard{grid-template-columns:290px minmax(0,1fr)}.fdBoard{grid-template-columns:390px minmax(0,1fr)}.fdBoard .lnMenu button{font-size:14.5px}.fdBoard .lnMenu small{font-size:12.5px}
   .lnMenu,.fdBoard .lnMenu{display:flex;flex-direction:column;min-height:0;padding:14px}
@@ -6031,10 +6004,10 @@ nav.srOnly:focus-within a{color:var(--text)}
 /* ---- One tidy-up (1233A) ---------------------------------------------------
    Plain type on what people press and read; the label font stays on column
    heads, labels over a number and the numbers themselves. */
-.view :is(.chip,.lbTab,.rsFilterChip,.gameConfPick select,.talkBtn,.commSubmit),.view:is(#view-score,#view-news,#view-teams) .rsFilterChip,.modelToolbar .chip .count{font-family:var(--sans);letter-spacing:0}
-.view :is(.chip,.lbTab,.rsFilterChip,.gameConfPick select),.view:is(#view-score,#view-news,#view-teams) .rsFilterChip{font-size:var(--fs-sm)}
+.view :is(.chip,.lbTab,.rsFilterChip,.talkBtn,.commSubmit),.view:is(#view-score,#view-news,#view-teams) .rsFilterChip,.modelToolbar .chip .count{font-family:var(--sans);letter-spacing:0}
+.view :is(.chip,.lbTab,.rsFilterChip),.view:is(#view-score,#view-news,#view-teams) .rsFilterChip{font-size:var(--fs-sm)}
 .view :is(.chip,.lbTab,.rsFilterChip),.view:is(#view-score,#view-news,#view-teams) .rsFilterChip{font-weight:var(--fw-semibold)}
-.view .gameConfPick>span,.view .pageTag,.view .commHead>span,.view .talkCat,.view .talkFormat,.view .talkTopicFoot,.view .talkTagPick>span,.view .rsAside{font-family:var(--sans);font-size:var(--fs-xs);letter-spacing:0;text-transform:none}
+.view .pageTag,.view .commHead>span,.view .talkCat,.view .talkFormat,.view .talkTopicFoot,.view .rsAside{font-family:var(--sans);font-size:var(--fs-xs);letter-spacing:0;text-transform:none}
 .view .teamHead .pageTag{font-size:var(--fs-sm)}
 .view .talkTopic .talkTopicFoot :is(.gamesTextLink,.talkSaveBtn){font-family:var(--sans)!important}
 .view .boardHorizon span{font-family:var(--sans);font-size:var(--fs-sm);letter-spacing:0;text-transform:none}
@@ -6043,7 +6016,6 @@ nav.srOnly:focus-within a{color:var(--text)}
 .listMore{display:block;width:100%;min-height:44px;margin-top:12px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--panel);color:var(--text);font:var(--fw-semibold) var(--fs-md)/1 var(--sans);cursor:pointer}
 .listMore[hidden]{display:none}
 .listMore:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
-@media(min-width:761px){.view .talkRailPick{display:none}}
 /* Standings fit a tablet whole. */
 @media(min-width:641px) and (max-width:1100px){
   #view-standings .confScroll .collegeConferenceTable{min-width:0}
@@ -6065,4 +6037,73 @@ nav.srOnly:focus-within a{color:var(--text)}
   .rsBlock .teamTableWrap .pollTable.teamGames :is(th,td){padding-left:2px;padding-right:2px;font-size:var(--fs-2xs);letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
   .rsBlock .teamTableWrap .pollTable.teamGames :is(th,td):nth-child(2){width:36%}
   .rsBlock .teamTableWrap .pollTable.teamGames .tmOpp,.rsBlock .teamTableWrap .pollTable.teamGames .teamLink{font-size:var(--fs-xs)}
+}
+/* Home and Workshop at the size of the other pages (owner, 2026-12-31: "everything
+   is so massive"). Only the large steps come down, inside these boxes; small
+   text, page titles and phones keep their sizes. */
+@media(min-width:761px){
+  #view-home :is(.spot,.spotFeat,.jp,.homeWeek,.hpk),#view-workshop>:not(.vhead){--fs-xl:14.5px;--fs-2xl:16px;--fs-3xl:18px;--fs-4xl:19px;--fs-5xl:22px;--fs-6xl:28px}
+  #view-home :is(.spotHero,.spotSlide),#view-home .spotWaiting .spotHero{min-height:396px}
+  #view-home .spotSlide{padding-bottom:44px}#view-home .spotPanel.spotCourt{max-width:560px}#view-home .spotDots{bottom:30px}
+  #view-home .spotBtn{min-height:40px;padding:0 16px}#view-home .spotLead{margin-bottom:18px}
+  #view-home .spotFeatHead h2,#view-workshop .wsH{font-size:22px}
+  #view-home .spotSplit{height:70px}#view-home .spotSplit i{font-size:min(38px,14cqi)}
+  #view-home .spotCardBody{padding:12px 14px;gap:10px}#view-home .spotCardPick i{font-size:16px}
+  .homePickBtns button,.jtVote button{min-height:38px;font-size:14px}
+  .jp{gap:14px}.jt{min-height:0;padding:16px;gap:12px}.jtLounge{min-height:380px}.jtDebate,.jtRise{min-height:180px}
+  .jtSeat{min-height:38px;padding:0 18px;right:16px;bottom:16px}.jtDebate .jtCard strong{min-height:0}
+  .jtRiser .jtMark{width:42px;height:42px;font-size:13px}.jtRiser b{font-size:17px}.jtRiser u{font-size:32px}.jtRise small{font-size:13px}
+  .jtMore li{min-height:32px}.jtMore .jtMark{width:24px;height:24px;font-size:8px}.jtMore b{font-size:14px}.jtMore u{font-size:17px}
+  .jtTeams>div{height:48px}.jtTeams strong{font-size:22px}.jtTeams em{font-size:24px}.jtTeams em small{font-size:14px}.jtTeams select{height:32px}
+  .jtMargin b,.jtWho b,.jtStats b,.jtWho .jtLevel{font-size:17px}
+  .jtWho .profAv{flex-basis:50px;width:50px;height:50px;--av:50px}.jtWho .profAvMono{font-size:20px}.jtWho .jtLevel{flex-basis:42px;height:42px}
+  .jtFanCard{padding:12px 14px;gap:12px}.jtGame>div{height:28px}
+  .wvHero{padding:18px;gap:24px}.vtForm{gap:9px;padding:14px 18px}.vtIn{min-height:38px;margin-top:5px;padding:8px 12px}.wvSay p{margin-top:10px}#view-workshop>*+*{margin-top:22px}
+  .wsBtn,.vtBtn{min-height:38px}.wsLabText{padding:14px 18px}.wsLab .wsLabPic{flex-basis:172px}.wsMiniGame{min-height:92px}.wsSw button{width:34px;height:34px}
+}
+/* ---- One set of tabs and filters (owner, 2026-12-31) -------------------------
+   Underlined tabs change the section. Labeled menus (fMenu) narrow or sort the
+   list, never pills. Lime always means "on". Every page takes its look from here; #f1 only
+   lifts these above the older per-page rules and the stylesheets loaded later. */
+:is(#f1#f1,.subnav,.homeWeekTabs,.rsTopics,.lnTabs,.bkTabs,.cfpxSwitch,.pkTabs){display:flex;flex-wrap:wrap;gap:0 24px;margin:0 0 16px;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;overflow:visible}
+:is(#f1#f1,.subnav,.homeWeekTabs,.rsTopics,.lnTabs,.bkTabs,.cfpxSwitch,.pkTabs)>button{flex:0 0 auto;width:auto;max-width:none;min-height:42px;margin:0 0 -1px;padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);font:var(--fw-semibold) 14px/1 var(--sans);letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer}
+:is(#f1#f1,.subnav,.homeWeekTabs,.rsTopics,.lnTabs,.bkTabs,.cfpxSwitch,.pkTabs)>button:hover{color:var(--text)}
+:is(#f1#f1,.subnav,.homeWeekTabs,.rsTopics,.lnTabs,.bkTabs,.cfpxSwitch,.pkTabs)>button:is([aria-pressed="true"],[aria-selected="true"]){border-bottom-color:var(--signal);background:none;color:var(--signal)}
+:is(#f1#f1,.subnav,.homeWeekTabs,.rsTopics,.lnTabs,.bkTabs,.cfpxSwitch,.pkTabs)>button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+:is(#f1#f1,.subnav)[hidden],:is(#f1#f1,.subnav)>button[hidden]{display:none}
+:is(#f1#f1,.homeWeekTabs,.rsTopBar .rsTopics){margin:0;border-bottom:0}
+:is(#f1#f1,.pkTabs){padding:0 16px}
+.rsTopBar{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+
+.fBar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:0 0 16px}.gameFilters{grid-column:1/-1}
+.fPick{display:inline-flex;align-items:center;gap:8px;min-width:0}
+:is(#f1#f1,.fPick)>span{flex:none;color:var(--muted);font:var(--fw-medium) 13px/1 var(--sans);letter-spacing:0;text-transform:none}
+:is(#f1#f1,.fPick) select,:is(#f1#f1,.favAdd){flex:0 1 auto;width:auto;min-width:132px;max-width:100%;height:36px;min-height:36px;margin:0;padding:0 34px 0 12px;border:1px solid var(--line2);border-radius:10px;appearance:none;background:var(--bg2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center/11px;color:var(--text);font:var(--fw-semibold) 13px/1.2 var(--sans);letter-spacing:0;text-transform:none;text-overflow:ellipsis;cursor:pointer}
+:is(#f1#f1,.fPick) select:hover,:is(#f1#f1,.favAdd):hover{border-color:var(--signal)}
+/* The first option is the normal view, so any other choice shows as on. */
+:is(#f1#f1,.fPick) select:not([data-gfx]):has(>option:checked:not(:first-child),optgroup>option:checked){border-color:var(--signal);color:var(--signal)}
+:is(#f1#f1,.fPick) select:disabled{border-color:var(--line2);color:var(--muted);opacity:.45;cursor:default}
+:is(#f1#f1,.fPick) select:focus-visible,:is(#f1#f1,.favAdd):focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+:is(#f1#f1,.fPick) option{background:var(--bg2);color:var(--text)}
+:is(#f1#f1,.teamsSearch) input,:is(#f1#f1,.playersSearch,.lnSearch){height:36px;min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2);color:var(--text);font:var(--fw-regular) 14px/1.2 var(--sans)}
+/* Buttons beside a menu share its shape. */
+:is(#f1#f1,.bkFullBar,.bkAsOf) button{min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2);color:var(--text);font:var(--fw-semibold) 13px/1 var(--sans);letter-spacing:0;text-transform:none}
+:is(#f1#f1,.bkFullBar,.bkAsOf) button:hover{border-color:var(--signal)}
+/* Research boxes are drawn at .8; their menus keep the full size. */
+.rrRow .fPick{flex:none}@media(min-width:701px){.rrRow .fPick{zoom:1.25}}.rrBox>.fPick{margin:10px 0 12px}
+.commHead .fPick{margin-left:auto}.talkFilters,.talkTakeBar{margin:12px 0 0}
+:is(#f1#f1,.cmpSite){display:flex;justify-content:center;width:auto;margin:14px auto 0;padding:0;border:0;background:none}
+:is(#f1#f1,.jtSite){display:block;padding:0;border:0;background:none}.jtSite .fPick{display:flex}:is(#f1#f1,.jtSite) select{flex:1}
+@media(max-width:760px),(pointer:coarse){
+  :is(#f1#f1,.subnav,.homeWeekTabs,.rsTopics,.lnTabs,.bkTabs,.cfpxSwitch,.pkTabs)>button,:is(#f1#f1,.bkFullBar,.bkAsOf) button{min-height:44px}
+  :is(#f1#f1,.fPick) select,:is(#f1#f1,.favAdd){height:44px}
+}
+@media(max-width:760px){
+  :is(#f1#f1,.subnav,.homeWeekTabs,.rsTopics,.lnTabs,.bkTabs,.cfpxSwitch,.pkTabs){gap:0 20px}
+  .rsTopBar{display:block;border:0}:is(#f1#f1,.rsTopBar) .rsTopics{border-bottom:1px solid var(--line)}.rsTopBar>.fPick{display:flex;margin-top:12px}
+  /* Two menus to a row, each label above its menu. */
+  .fBar{gap:12px 10px}.fBar .fPick{display:grid;flex:1 1 calc(50% - 5px);gap:6px}
+  :is(#f1#f1,.fPick) select,:is(#f1#f1,.favAdd){flex:1 1 auto;width:100%;min-width:0;font-size:16px}.commHead .fPick select{width:auto}
+  :is(#f1#f1,.teamsSearch) input,:is(#f1#f1,.playersSearch,.lnSearch){width:100%;height:44px;font-size:16px}
+  .fBar>:is(.teamsSearch,.playersSearch){flex:1 1 100%}
 }

@@ -32,6 +32,8 @@ function rrRow(...cells){
   const c=cells.filter(x=>x[1]);
   return c.length?`<div class="rrRow" data-n="${c.length}" style="--c:${c.map(x=>`minmax(0,${x[0]}fr)`).join(' ')}">${c.map(x=>x[1]).join('')}</div>`:'';
 }
+// Two boxes on top of each other, as tall together as the chart beside them.
+const rrStack=(a,b)=>a&&b?`<div class="rrStack">${a}${b}</div>`:a||b;
 /* "See all": the rows are only built when the window opens. */
 const RR_ALL=new Map();let RR_SEQ=0;
 function rrAll(label,title,cols,rows){
@@ -62,16 +64,16 @@ const rrList=rows=>`<ol class="rrL">${rows.join('')}</ol>`;
 const rrVs=(label,v,mkt)=>`<div class="rrM"><span>${label}</span>${rrFill(v,mkt?'grey':'')}<em>${Math.min(99.9,v).toFixed(1)}%</em></div>`;
 const rrHd=(label,name,val,foot='')=>`<div class="rrHd" style="--c:${rrColor(name).bg}"><div class="rrHt"><h3>${label}</h3>${foot}</div><div>${rrMark(name,50)}<strong>${rrN(name)}</strong><em>${val}</em></div></div>`;
 // A leader in its team's colour, then the next four.
-function rrLead(label,rows,val,share,cols,size){
+function rrLead(label,rows,val,share,cols,size,show=5){
   // size: the number behind each row, for a card wide enough to carry a bar.
   const most=size&&rows.length?Math.max(...rows.slice(0,5).map(size)):0;
   if(!rows.length)return rrWait(label);
-  return `<section class="rrCard">${rrHd(label,rows[0].name,val(rows[0]),rrFoot(rrMore(rows,5,label,cols||[rrNo,rrTeam,['',val]]),share))}<div class="rrRest"><ol class="rrL">${rows.slice(1,5).map((r,i)=>`<li class="rrLn${most?' rrLb2':''}"><s>${i+2}</s>${rrMark(r.name,34)}${rrName(r.name)}${most?rrFill(100*size(r)/most):''}<em>${val(r)}</em></li>`).join('')}</ol></div></section>`;
+  return `<section class="rrCard">${rrHd(label,rows[0].name,val(rows[0]),rrFoot(rrMore(rows,show,label,cols||[rrNo,rrTeam,['',val]]),share))}<div class="rrRest"><ol class="rrL">${rows.slice(1,show).map((r,i)=>`<li class="rrLn${most?' rrLb2':''}"><s>${i+2}</s>${rrMark(r.name,34)}${rrName(r.name)}${most?rrFill(100*size(r)/most):''}<em>${val(r)}</em></li>`).join('')}</ol></div></section>`;
 }
 /* Named teams are badges, nudged apart; everyone else is a dot. Each mark
    carries the values rsScatterPoint shows on hover or tap. */
 function rrChart(pts,o){
-  const ph=RR_PHONE.matches,mid=!ph&&RR_MID.matches,W=ph?340:mid?1040:1400,H=ph?318:mid?352:384,r=ph?14:mid?16:19,L=ph?32:50,R=ph?10:16,T=28,B=ph?46:52;
+  const ph=RR_PHONE.matches,mid=!ph&&RR_MID.matches,W=ph?340:mid?590:760,H=ph?318:(mid?390:430)+(o.more||0),r=ph?14:mid?16:18,L=ph?32:50,R=ph?10:16,T=28,B=ph?46:52;
   const span=k=>{const v=pts.map(p=>p[k]).concat(k==='y'&&o.zero?[0]:[],o.zone?[o.zone[k]]:[]),a=Math.min(...v),b=Math.max(...v),m=(b-a)*.06||1;return [a-m,b+m]};
   const [x0,x1]=span('x'),[y0,y1]=span('y'),X=v=>L+(W-L-R)*(v-x0)/(x1-x0),Y=v=>H-B-(H-B-T)*(v-y0)/(y1-y0);
   const at=pts.map(p=>({p,x:X(p.x),y:Y(p.y),on:o.named.has(p.name)})),B2=at.filter(q=>q.on),gap=r*2+2;
@@ -84,11 +86,11 @@ function rrChart(pts,o){
   const ticks=(a,b,n)=>{const w=b-a,p=10**Math.floor(Math.log10(w/n)),off=k=>Math.abs(w/k-n),s=[1,2,5,10].map(k=>k*p).sort((c,d)=>off(c)-off(d))[0],out=[];for(let i=Math.ceil(a/s);i*s<=b;i++)out.push(+(i*s).toFixed(6));return out};
   const say=(v,fmt)=>fmt?fmt(v):String(v).replace('-','−');
   const nums=ticks(y0,y1,ph?4:5).filter(v=>Y(v)>T+4).map(v=>`<path class="rrGrid" d="M${L} ${f(Y(v))}H${W-R}"/><text class="rrNum" x="${L-7}" y="${f(Y(v)+(ph?4:5))}" text-anchor="end">${say(v,o.fy)}</text>`).join('')
-    +ticks(x0,x1,ph?5:9).filter(v=>X(v)>L+8&&X(v)<W-R-8).map(v=>`<path class="rrGrid" d="M${f(X(v))} ${T}V${H-B}"/><text class="rrNum" x="${f(X(v))}" y="${H-B+(ph?15:19)}" text-anchor="middle">${say(v,o.fx)}</text>`).join('');
+    +ticks(x0,x1,ph?5:mid?5:7).filter(v=>X(v)>L+8&&X(v)<W-R-8).map(v=>`<path class="rrGrid" d="M${f(X(v))} ${T}V${H-B}"/><text class="rrNum" x="${f(X(v))}" y="${H-B+(ph?15:19)}" text-anchor="middle">${say(v,o.fx)}</text>`).join('');
   const zone=o.zone?`<rect class="rrZone" x="${f(X(o.zone.x))}" y="${T}" width="${f(W-R-X(o.zone.x))}" height="${f(Math.max(0,Y(o.zone.y)-T))}" rx="8"/>`:'';
   const zero=o.zero?`<path class="rrZero" d="M${L} ${f(Y(0))}H${W-R}"/>`:'';
   return `<svg class="rsScatter rrCh" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">${nums}${zone}<path class="rrAx" d="M${L} ${T}V${H-B}H${W-R}"/>${zero}`
-    +at.filter(q=>!q.on).map(q=>`<circle class="rrPt" cx="${f(q.x)}" cy="${f(q.y)}" r="${ph?3:4.5}" ${info(q.p)}/>`).join('')
+    +at.filter(q=>!q.on).map(q=>`<circle class="rrPt" cx="${f(q.x)}" cy="${f(q.y)}" r="${ph?3:4}" ${info(q.p)}/>`).join('')
     +B2.sort((a,b)=>(b.p.row?.rank||999)-(a.p.row?.rank||999)).map(q=>{const c=rrColor(q.p.name),t=teamLetters(q.p.name),s=r*(t.length>3?.54:.64);
       return `<g><circle class="rrDisc" cx="${f(q.x)}" cy="${f(q.y)}" r="${r}" fill="${c.bg}" stroke="${c.ring}"/><text class="rrTx" x="${f(q.x)}" y="${f(q.y+s*.36)}" font-size="${f(s)}" fill="${c.fg}">${esc(t)}</text><circle class="rrHit" style="r:${r}px" cx="${f(q.x)}" cy="${f(q.y)}" r="${r}" ${info(q.p)}/></g>`}).join('')
     +`<text class="rrLb" x="${ph?2:L}" y="18">${o.top}</text>${o.bot?`<text class="rrLb" x="${L+10}" y="${H-B-9}">${o.bot}</text>`:''}${o.left&&!ph?`<text class="rrLb" x="${L}" y="${H-6}">${o.left}</text>`:''}<text class="rrLb" x="${W-R}" y="${H-6}" text-anchor="end">${o.right}</text></svg>`;
@@ -176,7 +178,7 @@ function rrStrengthChart(){
   const where=conf?'in '+rrGroup():v.startsWith('tier:')?`of ${rrGroup()}'s best ${Math.min(25,T.length)}`:`in the top ${Math.min(25,T.length)}`;
   const title=T.length<2?`${rrN(easy.name)} is ${rrOrd(easy.rank)}`:easy.rank<=10?`${rrN(easy.name)} is ${rrOrd(easy.rank)}, but on the easiest schedule ${where}`:`${rrN(easy.name)} has the easiest schedule ${where}`;
   const pts=T.slice(0,25).map(r=>({name:r.name,row:r,x:Number(r.sos),y:Number(r.rating),data:`data-rating="${Number(r.rating).toFixed(1)}" data-sos="${Number(r.sos).toFixed(1)}"`}));
-  const chart={named:rrTopNames(pts,25),top:'↑ Better team',left:'← Easier',right:'Harder schedule →',label:'Team rating against schedule strength'};
+  const chart={named:rrTopNames(pts,25),top:'↑ Better team',left:'← Easier',right:'Harder schedule →',label:'Team rating against schedule strength',more:currentSportKey()==='ncaam'?44:0};
   rrShare('rating',{title:T.length<2?title:`${rrN(easy.name)} has the easiest schedule`,cap:T.length>1&&!rsTeamFilterOn()?'Our top 25':'',lead:easy.name,chart:[pts,chart],stars:[easy.name,hard.name]});
   return rrSplit(`<h3>${title}</h3><div class="rrTwo">${T.length>1?rrWho(hard.name,rrN(hard.name),'Hardest schedule '+where):''}${rrWho(easy.name,rrN(easy.name),T.length>1?'Easiest schedule '+where:'Rating '+Number(easy.rating).toFixed(1))}</div>`
     +rrFoot(rrMore(T,1,'Rating and schedule',[rrRank,rrTeam,['Rating',r=>Number(r.rating).toFixed(1)],['Schedule',r=>Number(r.sos).toFixed(1)]]).replace(/See all (\d+)/,'See all $1 teams'),'rating'),
@@ -242,21 +244,22 @@ function rrVoters(){
     rrFoot(rrMore(T,5,'Voters and Matchday',[rrTeam,['Voters',ap],['Matchday',r=>rrOrd(r.pr)],['Apart',r=>r.ap?Math.abs(r.gap):'–']]),G.length>=10?'pollGap':''));
 }
 // No poll on file: the three lists share one row.
-function rrStrengthLists(){
-  const a=[4,rrSchedules()],b=[4,rrConferences()],c=[4,rrBigWins()],d=rrVoters();
-  return d?rrRow(a,b)+rrRow(c,[4,d]):rrRow(a,b,c);
+function rrStrengthLists(football){
+  const a=football?[4,'']:[4,rrSchedules()],b=[4,rrConferences()],c=[4,rrBigWins()],d=rrVoters();
+  return d&&!football?rrRow(a,b)+rrRow(c,[4,d]):rrRow(a,b,c,[4,d]);
 }
-const rrStrength=football=>rrRow([12,rrStrengthChart()])+(football?'':rrRow([12,rrZone()]))+rrStrengthLists();
+const rrStrength=football=>rrRow([6,rrStrengthChart()],[6,football?rrSchedules():rrZone()])+rrStrengthLists(football);
 
 /* Playing style */
-// Two lists off one measure, best and worst, that never share a team.
+// Two lists off one measure, best and worst, that never share a team. Three
+// rows each, so the pair stands beside the topic's chart.
 function rrEnds(rows,val,o){
-  if(!rows.length)return rrRow([12,rrWait(o.none)]);
+  if(!rows.length)return rrWait(o.none);
   const s=rows.slice().sort(o.sort),k=Math.min(5,Math.ceil(s.length/2)),lo=s.slice(k).reverse().slice(0,k),cols=[rrNo,rrTeam].concat(o.cols),num=r=>rrPct(val(r)),g=rrGroup();
-  const box=(title,list,tone,share,all)=>rrBox(title,o.cap,rrList(list.map(r=>rrLine(r.name,num(r),100*val(r),tone))),rrFoot(rrMore(all,5,o.title,cols),share));
+  const box=(title,list,tone,share,all)=>rrBox(title,o.cap,rrList(list.map(r=>rrLine(r.name,num(r),100*val(r),tone))),rrFoot(rrMore(all,3,o.title,cols),share));
   const line=tone=>r=>({name:r.name,value:num(r),frac:val(r),tone});
   if(o.share)rrShare(o.share,{title:`${rrN(s[0].name)} stops the most plays`,cap:o.cap,lead:s[0].name,lists:[{label:'The most',rows:s.slice(0,k).map(line('win'))},{label:'The fewest',rows:lo.map(line('loss'))}]});
-  return rrRow([6,box(o.best(rrN(s[0].name),g),s.slice(0,k),'win',o.share,s)],[6,lo.length?box(o.worst(rrN(lo[0].name),g),lo,'loss','',s):'']);
+  return rrStack(box(o.best(rrN(s[0].name),g),s.slice(0,Math.min(k,3)),'win',o.share,s),lo.length?box(o.worst(rrN(lo[0].name),g),lo.slice(0,3),'loss','',s):'');
 }
 const rrBy=(rows,f)=>rows.filter(r=>f(r)!=null&&Number.isFinite(Number(f(r)))).sort((a,b)=>f(b)-f(a));
 function rrStyleFootball(){
@@ -271,8 +274,8 @@ function rrStyleFootball(){
       rrChart(pts,chart),'efficiency');
   }else lead=rrWait('Offenses that work');
   const card=(label,f,val)=>[3,rrLead(label,rrBy(P,f),r=>val(f(r)))],one=v=>Number(v).toFixed(0),pc=v=>rrPct(v);
-  return rrRow([12,lead])+rrEnds(F?.rows||[],r=>r.stop,{none:'Defenses that stop plays',title:'Share of plays stopped',cap:'Share of plays stopped',share:'defence',sort:(a,b)=>b.stop-a.stop||a.v-b.v,cols:[['Stopped',r=>rrPct(r.stop,1)],['Points allowed per play',r=>rsSigned(r.v,2)]],
-      best:(n,w)=>w?`${n} stops the most plays in ${w}`:`${n} stops more plays than anyone`,worst:(n,w)=>`${n} stops the fewest${w?' in '+w:''}`})
+  return rrRow([6,lead],[6,rrEnds(F?.rows||[],r=>r.stop,{none:'Defenses that stop plays',title:'Share of plays stopped',cap:'Share of plays stopped',share:'defence',sort:(a,b)=>b.stop-a.stop||a.v-b.v,cols:[['Stopped',r=>rrPct(r.stop,1)],['Points allowed per play',r=>rsSigned(r.v,2)]],
+      best:(n,w)=>w?`${n} stops the most plays in ${w}`:`${n} stops more plays than anyone`,worst:(n,w)=>`${n} stops the fewest${w?' in '+w:''}`})])
     +rrRow(card('Fastest: plays a game',t=>t.snaps_per_game,one),card('Throws the most on early downs',t=>t.style.early_down_pass_rate,pc),card('Goes for it most on 4th down',t=>t.style.fourth_down_go_rate,pc),card('Most big plays',t=>t.style.explosive_rate,pc));
 }
 function rrStyleHoops(){
@@ -288,8 +291,8 @@ function rrStyleHoops(){
       rrChart(pts,chart));
   }else lead=rrWait('Offense and defense');
   const card=(label,f,val=v=>rrPct(v))=>[3,rrLead(label,rrBy(P,f),r=>val(f(r)))];
-  return rrRow([12,lead])+rrEnds(P.filter(t=>t.def_efg!=null),t=>t.def_efg,{none:'Teams that are hard to shoot on',title:'Shooting allowed',cap:'Opponents\' shooting, with threes worth more',sort:(a,b)=>a.def_efg-b.def_efg,cols:[['Shooting allowed',t=>rrPct(t.def_efg,1)],['Takeaways',t=>rrPct(t.def_tov_rate,1)],['Games',t=>t.games]],
-      best:(n,w)=>`${n} is the hardest team to shoot on${w?' in '+w:''}`,worst:(n,w)=>`${n} is the easiest to shoot on${w?' in '+w:''}`})
+  return rrRow([6,lead],[6,rrEnds(P.filter(t=>t.def_efg!=null),t=>t.def_efg,{none:'Teams that are hard to shoot on',title:'Shooting allowed',cap:'Opponents\' shooting, with threes worth more',sort:(a,b)=>a.def_efg-b.def_efg,cols:[['Shooting allowed',t=>rrPct(t.def_efg,1)],['Takeaways',t=>rrPct(t.def_tov_rate,1)],['Games',t=>t.games]],
+      best:(n,w)=>`${n} is the hardest team to shoot on${w?' in '+w:''}`,worst:(n,w)=>`${n} is the easiest to shoot on${w?' in '+w:''}`})])
     +rrRow(card('Fastest: possessions a game',t=>t.tempo,v=>Number(v).toFixed(0)),card('Best shooting',t=>t.efg),card('Takes the ball away most',t=>t.def_tov_rate),card('Best on the defensive boards',t=>t.def_orb_rate==null?null:1-t.def_orb_rate));
 }
 const rrStyle=football=>(football?rrStyleFootball():rrStyleHoops())+rsGraphics('twins');
@@ -314,7 +317,7 @@ function rrLucky(){
     rrShare('luck',{title:`${rrN(A.name)} is the luckiest team`,cap:'Wins above or below what their scores say',lead:A.name,
       lists:[{label:'Extra wins',rows:T.filter(t=>t.luck>0).slice(0,5).map(line)},{label:'Missing wins',rows:T.filter(t=>t.luck<0).reverse().slice(0,5).map(line)}]});
   }
-  return rrRow([6,rrLead('Luckiest: extra wins',T.filter(t=>t.luck>0),val,T.length>=10?'luck':'',cols,t=>Math.abs(t.luck))],[6,rrLead('Unluckiest: missing wins',T.filter(t=>t.luck<0).reverse(),val,'',cols,t=>Math.abs(t.luck))]);
+  return rrStack(rrLead('Luckiest: extra wins',T.filter(t=>t.luck>0),val,T.length>=10?'luck':'',cols,t=>Math.abs(t.luck),3),rrLead('Unluckiest: missing wins',T.filter(t=>t.luck<0).reverse(),val,'',cols,t=>Math.abs(t.luck),3));
 }
 function rrClose(){
   const D=rsResumeData(),T=(D?.teams||[]).filter(t=>t.cw+t.cl>0).sort((a,b)=>(b.cw-b.cl)-(a.cw-a.cl)||b.cw-a.cw||a.rank-b.rank);if(!T.length)return rrWait('Close games');
@@ -331,7 +334,7 @@ function rrSteady(){
     rrShare('consistency',{title:`${rrN(A.name)} is the steadiest team`,cap:'Points off our forecast'+(rsTeamFilterOn()?'':', our top 40'),lead:A.name,lists:[{label:'Steadiest',rows:T.slice(0,5).map(line)},{label:'Wildest',rows:T.slice(-5).reverse().map(line)}]})}
   return rrBox(title,cap,rrList(show.map(bar)),rrFoot(rrMore(T,6,'Steady and wild',[rrNo,rrTeam,rrRank,['Points off',t=>'±'+t.swing.toFixed(1)]]),n>=10&&!rsTeamFilterOn()?'consistency':''));
 }
-const rrLuck=()=>rrRow([12,rrLuckChart()])+rrLucky()+rrRow([6,rrClose()],[6,rrSteady()]);
+const rrLuck=()=>rrRow([6,rrLuckChart()],[6,rrLucky()])+rrRow([6,rrClose()],[6,rrSteady()]);
 
 // Charts are drawn for the screen they are on; crossing a limit draws them again.
 [RR_PHONE,RR_MID].forEach(q=>q.addEventListener?.('change',()=>{if(VIEW==='news')rsResearchRedraw()}));

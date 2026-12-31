@@ -452,7 +452,7 @@ function renderCommunity(fromFetch){if(!fromFetch&&COMM_FLASH_SHOWN){COMM_FLASH=
   h+=`</section><aside class="commSide">`;
   // Top fans (Build 1229M): five, and your own place when it is further down.
   const period=lbPeriod()==='week'?'week':'all';
-  h+=`<section class="commBox" aria-labelledby="commBoardTitle"><div class="commHead"><h2 id="commBoardTitle">Top fans</h2><div class="lbTabs" role="group" aria-label="Top fans"><button type="button" class="lbTab ${period==='week'?'on':''}" aria-pressed="${period==='week'}" onclick="setLbPeriod('week')">This week</button><button type="button" class="lbTab ${period==='all'?'on':''}" aria-pressed="${period==='all'}" onclick="setLbPeriod('all')">Season</button></div></div>`;
+  h+=`<section class="commBox" aria-labelledby="commBoardTitle"><div class="commHead"><h2 id="commBoardTitle">Top fans</h2>${fMenu('lbPeriod','Show',[['all','Season'],['week','This week']],period,'setLbPeriod(this.value)')}</div>`;
   if(!LEADERBOARD_URL)h+=`<div class="empty">Coming soon.</div>`;
   else if(COMM_BOARD===null)h+=`<div class="empty">Loading…</div>`;
   else if(!COMM_BOARD.length)h+=`<div class="empty">${period==='week'?'No graded picks this week yet.':'No graded picks yet this season.'}</div>`;
@@ -1585,10 +1585,10 @@ function rsTeamFilterLabel(){
 function rsTeamFilterMenu(football,off,v=rsTeamFilterValue(),label='Filter teams across Research',set='rsTeamFilterSet'){
   const opt=(val,label)=>`<option value="${esc(val)}"${v===val?' selected':''}>${esc(label)}</option>`;
   const confs=[...new Set((collegeRankingTable()?.rankings||[]).map(r=>r.conference).filter(Boolean))].sort();
-  return `<select class="rsTeamFilter" aria-label="${label}"${v==='all'||off?'':' data-on="1"'}${off?' disabled':''} onchange="${set}(this.value)">${opt('all','All teams')}`
+  return `<label class="fPick"><span>Teams</span><select class="rsTeamFilter" aria-label="${label}"${off?' disabled':''} onchange="${set}(this.value)">${opt('all','All teams')}`
     +`<optgroup label="By rating">${opt('top:25','Top 25')}${opt('top:50','Top 50')}${football?'':opt('top:100','Top 100')}</optgroup>`
     +(football?`<optgroup label="By level">${opt('tier:power','Power Four')}${opt('tier:g5','Group of Five')}</optgroup>`:'')
-    +(confs.length?`<optgroup label="By conference">${confs.map(c=>opt('conf:'+c,c)).join('')}</optgroup>`:'')+`</select>`;
+    +(confs.length?`<optgroup label="By conference">${confs.map(c=>opt('conf:'+c,c)).join('')}</optgroup>`:'')+`</select></label>`;
 }
 function rsTeamFilterSet(v){
   RS_TEAM_FILTER={sport:currentSportKey(),v:v||'all'};linkView();

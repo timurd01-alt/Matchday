@@ -4,6 +4,26 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1236K",
+  "tag": "Design",
+  "title": "One set of tabs and filters on every page",
+  "items": [
+   "Underlined tabs open a different section. Labeled menus narrow or sort the list you are looking at. The bubbles are gone.",
+   "Every menu says what it does, and turns lime when a filter is on.",
+   "The same tabs and menus are used on Home, Games, Research, Rankings, Teams, Standings, Learn, Bracketology, the Playoff, Talk and Fans."
+  ]
+ },
+ {
+  "date": "Build 1236J",
+  "tag": "Design",
+  "title": "Research, Home and Workshop are easier to take in",
+  "items": [
+   "Research charts are about half as wide and sit two to a row, so you can see more at once.",
+   "Text, boxes and buttons on Home, Research and Workshop now match the size of the other pages.",
+   "Game cards in a row are the same height, even when a team has a long name."
+  ]
+ },
+ {
   "date": "Build 1236I",
   "tag": "Fix",
   "title": "The menu stays readable in a smaller window",

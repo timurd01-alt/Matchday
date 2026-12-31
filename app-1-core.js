@@ -2538,17 +2538,20 @@ function gameMatchesFilter(m,f){
   return true;
 }
 function setGameFilter(patch){GAME_FILTER={...GAME_FILTER,...patch};MATCH_VISIBLE=FIXTURE_PAGE_SIZE;renderMatches();linkView()}
+// The one filter control (owner, 2026-12-31): a labeled menu, never pills. The
+// first option is the normal view; the menu turns lime on any other.
+function fMenu(key,label,options,value,onchange,attrs=''){
+  return `<label class="fPick"><span>${esc(label)}</span><select data-f="${key}" ${attrs} onchange="${onchange};fKeep('${key}')">${options.map(([v,text])=>`<option value="${esc(v)}"${String(v)===String(value)?' selected':''}>${esc(text)}</option>`).join('')}</select></label>`;
+}
+// A choice can redraw its page: keep the keyboard on the menu.
+function fKeep(key){[...document.querySelectorAll(`[data-f="${key}"]`)].find(x=>x.offsetParent)?.focus({preventScroll:true})}
 function gameFilterBarHTML(active){
   const confs=[...new Set(active.flatMap(m=>[gameConference(m.home),gameConference(m.away)]).filter(Boolean))].sort();
   if(GAME_FILTER.conf&&!confs.includes(GAME_FILTER.conf))GAME_FILTER.conf='';
   const kinds=[['all','All games'],['top25','Top 25'],['ranked','Ranked vs ranked'],['conf','Conference games'],['nonconf','Non-conference']];
-  const chips=kinds.map(([k,label])=>{
-    const n=active.filter(m=>gameMatchesFilter(m,{...GAME_FILTER,kind:k})).length;
-    const on=GAME_FILTER.kind===k;
-    return `<button type="button" class="chip ${on?'on':''}" aria-pressed="${on}" onclick="setGameFilter({kind:'${k}'})">${label}<span class="count">${n}</span></button>`;
-  }).join('');
-  const select=confs.length?`<label class="gameConfPick"><span>Conference</span><select onchange="setGameFilter({conf:this.value})"><option value="">All conferences</option>${confs.map(c=>`<option value="${esc(c)}" ${c===GAME_FILTER.conf?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`:'';
-  return `<div class="modelToolbar gameFilters" role="group" aria-label="Filter games">${chips}${select}</div>`;
+  const shown=kinds.map(([k,label])=>[k,`${label} (${active.filter(m=>gameMatchesFilter(m,{...GAME_FILTER,kind:k})).length})`]);
+  const select=confs.length?fMenu('gameConf','Conference',[['','All conferences'],...confs.map(c=>[c,c])],GAME_FILTER.conf||'','setGameFilter({conf:this.value})'):'';
+  return `<div class="fBar gameFilters" role="group" aria-label="Filter games">${select}${fMenu('gameKind','Show',shown,GAME_FILTER.kind,'setGameFilter({kind:this.value})')}</div>`;
 }
 let boardTipTimer;
 function scheduleBoardChange(matches){

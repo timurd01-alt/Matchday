@@ -33,7 +33,7 @@ class ResearchGraphics(unittest.TestCase):
         body = self.views[self.views.index("const topics={"):self.views.index("const label=RS_TOPICS")]
         for call in ("rrWeek(football)", "matchupBlockHTML()", "rrStrength(football)", "rrStyle(football)", "rrLuck()", "rsGraphics('fun')"):
             self.assertIn(call, body)
-        for panel in ("rsGfxChain(D)", "rsGfxCircle(D)", "rsGfxScores(D,", "rsGfxWeather()", "rsGfxTwins(D)"):
+        for panel in ("rsGfxChain(D)", "rsGfxCircle(D)", "rsGfxScores(D)", "rsGfxWeather()", "rsGfxTwins(D)"):
             self.assertIn(panel, self.src)
 
     def test_a_bigger_lead_is_never_less_safe(self):

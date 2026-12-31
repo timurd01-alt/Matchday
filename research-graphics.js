@@ -67,10 +67,10 @@ function rsGfxData(){
   return D;
 }
 function rsGfxSelect(kind,label,options,value){
-  return `<select class="rrSel" data-gfx="${kind}" aria-label="${esc(label)}" onchange="rsGfxSet(this)">${options.map(n=>`<option value="${esc(n)}"${n===value?' selected':''}>${esc(rsShortName(n))}</option>`).join('')}</select>`;
+  return `<label class="fPick"><span>Team</span><select data-gfx="${kind}" aria-label="${esc(label)}" onchange="rsGfxSet(this)">${options.map(n=>`<option value="${esc(n)}"${n===value?' selected':''}>${esc(rsShortName(n))}</option>`).join('')}</select></label>`;
 }
-function rrChips(kind,label,options,value){
-  return `<div class="rrChips" role="group" aria-label="${label}">${options.map(([v,text])=>`<button type="button" data-gfx="${kind}" data-value="${esc(v)}" aria-pressed="${v===value}" onclick="rsGfxSet(this)">${text}</button>`).join('')}</div>`;
+function rrMenu(kind,label,options,value){
+  return `<label class="fPick"><span>${label}</span><select data-gfx="${kind}" onchange="rsGfxSet(this)">${options.map(([v,text])=>`<option value="${esc(v)}"${v===value?' selected':''}>${text}</option>`).join('')}</select></label>`;
 }
 function rsGfxPicked(kind,options,fallback){
   const v=RS_GFX_STATE[currentSportKey()]?.[kind];
@@ -78,16 +78,16 @@ function rsGfxPicked(kind,options,fallback){
 }
 function rsGfxTeams(names){return names.filter(rsTeamOK).sort((a,b)=>rsShortName(a).localeCompare(rsShortName(b)))}
 
-function rsGfxChain(D){
+function rsGfxChain(D,half){
   const linked=D.ranked.map(r=>r.name).filter(n=>n!==D.top&&D.next.has(n)),options=rsGfxTeams(linked);
   if(!options.length)return '';
   const team=rsGfxPicked('chain',options,linked[linked.length-1]),steps=[];
   for(let t=team;D.next.get(t);t=D.next.get(t))steps.push([t,...D.beat.get(t).get(D.next.get(t))]);
   const n=steps.length+1,fill=c=>c-(n-1)%c,
     // The last tile stretches over whatever its row has left.
-    tile=(name,text,end='')=>`<li class="rrTile${end}" style="--c:${rrColor(name).bg}${end?`;--s5:${n<5?1:fill(5)};--s4:${n<5?1:fill(4)};--s2:${fill(2)}`:''}"><div>${rrMark(name)}${rrName(name)}</div><span>${text}</span></li>`;
+    tile=(name,text,end='')=>`<li class="rrTile${end}" style="--c:${rrColor(name).bg}${end?`;--s5:${n<5?1:fill(5)};--s4:${n<5?1:fill(4)};--s3:${fill(3)};--s2:${fill(2)}`:''}"><div>${rrMark(name)}${rrName(name)}</div><span>${text}</span></li>`;
   return `<section class="rrBox rrBig" data-gfx-block="chain"><div class="rrPick"><h3>${rrN(team)} can say they're better than ${rrN(D.top)}</h3>${rsGfxSelect('chain','Team to start the chain from',options,team)}</div>`
-    +`<ol class="rrTiles rrChain" data-n="${Math.min(n,5)}">${steps.map(([t,w,l])=>tile(t,`beat <b class="rrNw">${w}–${l}</b> <i aria-hidden="true">→</i>`)).join('')}${tile(D.top,'Our No. 1',' rrEnd')}</ol></section>`;
+    +`<ol class="rrTiles rrChain${half?' rrHalf':''}" data-n="${Math.min(n,5)}">${steps.map(([t,w,l])=>tile(t,`beat <b class="rrNw">${w}–${l}</b> <i aria-hidden="true">→</i>`)).join('')}${tile(D.top,'Our No. 1',' rrEnd')}</ol></section>`;
 }
 function rsGfxCircle(D){
   const v=rsTeamFilterValue(),only=v.startsWith('conf:')?v.slice(5):'';
@@ -95,7 +95,7 @@ function rsGfxCircle(D){
   if(!loops.length)return '';
   const names=loops.map(c=>c.conf),conf=names.includes(RS_GFX_STATE[D.sport].loop)?RS_GFX_STATE[D.sport].loop:names[0];
   // Phones get a smaller ring and two-line names, so the text stays readable.
-  const tall=RS_TALL.matches,R=tall?116:182,Ry=tall?116:226,cx=tall?200:300,cy=tall?170:290,dot=tall?12:13,off=tall?16:20;
+  const tall=RS_TALL.matches,R=tall?116:255,Ry=tall?116:158,cx=tall?200:380,cy=tall?170:205,dot=tall?12:13,off=tall?16:20;
   const loop=loops.find(c=>c.conf===conf).loop,n=loop.length;
   const at=i=>{const a=i/n*2*Math.PI-Math.PI/2;return [cx+R*Math.cos(a),cy+Ry*Math.sin(a),a]};
   const label=(name,x,y,side)=>{
@@ -113,11 +113,11 @@ function rsGfxCircle(D){
   });
   const short=esc(rrConfName(conf));
   return `<section class="rrBox" data-gfx-block="loop"><h3>All ${n} ${short} teams beat the next one, all the way around</h3>`
-    +(names.length>1?rrChips('loop','Conference',names.map(c=>[c,esc(rrConfName(c))]),conf):'')
-    +`<div class="rsGfxPlot"><svg viewBox="${tall?'-8 14 416 312':'-6 24 612 534'}" role="img" aria-label="${esc(conf)}: ${n} teams, each beat the next"><defs><marker id="rsLoopTip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="rsLoopTip" d="M0 0L8 4L0 8z"/></marker></defs>${lines}${teams}<text class="rsLoopMid" x="${cx}" y="${cy+2}" text-anchor="middle">${short}</text><text class="rsGfxAxis" x="${cx}" y="${cy+24}" text-anchor="middle">${n} teams, one loop</text></svg></div>`
+    +(names.length>1?rrMenu('loop','Conference',names.map(c=>[c,esc(rrConfName(c))]),conf):'')
+    +`<div class="rsGfxPlot"><svg viewBox="${tall?'-8 14 416 312':'-20 8 800 392'}" role="img" aria-label="${esc(conf)}: ${n} teams, each beat the next"><defs><marker id="rsLoopTip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="rsLoopTip" d="M0 0L8 4L0 8z"/></marker></defs>${lines}${teams}<text class="rsLoopMid" x="${cx}" y="${cy+2}" text-anchor="middle">${short}</text><text class="rsGfxAxis" x="${cx}" y="${cy+24}" text-anchor="middle">${n} teams, one loop</text></svg></div>`
     +`<ol class="srOnly">${list.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></section>`;
 }
-function rsGfxScores(D,full){
+function rsGfxScores(D){
   const on=rsTeamFilterOn(),games=on?D.games.filter(g=>(g.win&&rsTeamOK(g.win))||(g.lose&&rsTeamOK(g.lose))):D.games;
   if(!games.length)return '';
   const seen=new Map();
@@ -128,7 +128,7 @@ function rsGfxScores(D,full){
   const hoops=D.sport==='ncaam',q=(vals,p)=>vals.slice().sort((a,b)=>a-b)[Math.min(vals.length-1,Math.floor(vals.length*p))];
   const x0=hoops?Math.floor(q(games.map(g=>g.ws),.005)/10)*10:0,x1=Math.ceil((q(games.map(g=>g.ws),.99)+1)/10)*10;
   const y0=hoops?Math.floor(q(games.map(g=>g.ls),.005)/10)*10:0,y1=Math.ceil((q(games.map(g=>g.ls),.995)+1)/10)*10;
-  const W=full&&!RS_TALL.matches?1140:560,H=446,L=40,B=40,T=22,sx=(W-L-4)/(x1-x0),sy=(H-B-T)/(y1-y0),X=v=>L+(v-x0)*sx,Y=v=>H-B-(v-y0+1)*sy;
+  const W=RS_TALL.matches?560:760,H=RS_TALL.matches?446:392,L=40,B=40,T=22,sx=(W-L-4)/(x1-x0),sy=(H-B-T)/(y1-y0),X=v=>L+(v-x0)*sx,Y=v=>H-B-(v-y0+1)*sy;
   let g='';
   for(let v=x0;v<x1;v+=10)g+=`<text class="rsGfxAxis" x="${(X(v)+sx/2).toFixed(1)}" y="${H-B+16}" text-anchor="middle">${v}</text>`;
   for(let v=y0;v<y1;v+=10)g+=`<text class="rsGfxAxis" x="${L-7}" y="${(Y(v)+sy/2+4).toFixed(1)}" text-anchor="end">${v}</text>`;
@@ -154,7 +154,7 @@ function rsGfxComebackLoad(){
   fetch('research_comebacks.json',{cache:'no-cache'}).then(r=>r.ok?r.json():false).catch(()=>false).then(d=>{RS_GFX_COMEBACKS=d||false;rsGfxRedraw()});
 }
 function rsGfxComebackLine(r,sport){
-  const tall=RS_TALL.matches,W=720,H=330,pts=r.path,end=pts[pts.length-1][0],top=Math.max(6,...pts.map(p=>p[1])),low=-r.down;
+  const tall=RS_TALL.matches,W=720,H=tall?330:240,pts=r.path,end=pts[pts.length-1][0],top=Math.max(6,...pts.map(p=>p[1])),low=-r.down;
   const X=t=>12+t/end*(W-24),Y=m=>22+(top-m)/(top-low)*(H-52-(tall?44:36)),f=v=>v.toFixed(1),zero=f(Y(0));
   // A curve that never swings past a score: flat where the margin turns.
   const P=pts.map(([t,m])=>[X(t),Y(m)]),S=P.slice(1).map((q,i)=>(q[1]-P[i][1])/Math.max(.01,q[0]-P[i][0]));
@@ -198,7 +198,7 @@ function rsGfxWeather(){
   const tab=tabs.find(t=>t[0]===RS_GFX_STATE.ncaaf.weather)||tabs[0];
   const day=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
   const side=(g,home)=>{const won=home?g.hs>g.as:g.as>g.hs,t=`${esc(home?g.home:g.away)} ${home?g.hs:g.as}`;return won?`<b>${t}</b>`:t};
-  const list=tab?`<section class="rrBox" data-gfx-block="weather"><h3>${tab[3](d[tab[0]][0])} at ${esc(d[tab[0]][0].home)}</h3>${rrChips('weather','Weather',tabs.map(t=>[t[0],t[1]]),tab[0])}`
+  const list=tab?`<section class="rrBox" data-gfx-block="weather"><h3>${tab[3](d[tab[0]][0])} at ${esc(d[tab[0]][0].home)}</h3>${rrMenu('weather','Weather',tabs.map(t=>[t[0],t[1]]),tab[0])}`
     +`<ol class="rrL">${d[tab[0]].slice(0,6).map(g=>`<li class="rrWx"><em>${tab[2](g)}</em><span>${side(g,false)} at ${side(g,true)}</span><small>${day(g.date)}</small></li>`).join('')}</ol></section>`:'';
   const B=d.bands.filter(b=>b.points!=null);if(B.length<2)return [list,''];
   const max=Math.max(...B.map(b=>b.points)),less=Math.round(B[0].points-B[B.length-1].points);
@@ -249,12 +249,12 @@ const RS_LEAD={
 function rsGfxLead(){
   const sport=currentSportKey(),L=RS_LEAD[sport],pick=RS_GFX_STATE[sport]?.lead||{};if(!L)return '';
   const at=L.at[pick.at]?pick.at:'half',n=pick.n||(sport==='ncaaf'?7:10),[,when,pct,teams]=L.at[at];
-  const held=Math.min(99,Math.round(pct[n-1])),v=pct[n-1],W=620,H=RS_TALL.matches?300:270,B=RS_TALL.matches?44:34;
+  const held=Math.min(99,Math.round(pct[n-1])),v=pct[n-1],W=RS_TALL.matches?620:RR_MID.matches?340:540,H=RS_TALL.matches?300:350,B=RS_TALL.matches?44:34;
   const X=i=>(48+(i-1)/24*(W-64)).toFixed(1),Y=p=>(H-B-(p-50)/50*(H-B-26)).toFixed(1);
   const line=pct.map((p,i)=>`${i?'L':'M'}${X(i+1)} ${Y(p)}`).join('');
   const title=at==='any'?`Lead by ${n} at any point and you win ${held}% of the time`:`${[8,11,18].includes(n)?'An':'A'} ${n}-point lead ${when} holds up ${held}% of the time`;
   const who=at==='any'?`${n} or more`:n===1?'1 or 2':`${n-1} to ${n+1}`;
-  return `<section class="rrBox rrBig rsLead" data-gfx-block="lead"><div class="rsLeadTop"><h3>${title}</h3><div class="rrChips" role="group" aria-label="When in the game">${Object.entries(L.at).map(([k,m])=>`<button type="button" data-lead-at="${k}" aria-pressed="${k===at}" onclick="rsGfxLeadSet({at:'${k}'})">${m[0]}</button>`).join('')}</div></div>`
+  return `<section class="rrBox rrBig rsLead" data-gfx-block="lead"><div class="rsLeadTop"><h3>${title}</h3>${fMenu('leadAt','When',Object.entries(L.at).map(([k,m])=>[k,m[0]]),at,'rsGfxLeadSet({at:this.value})','data-gfx="leadAt"')}</div>`
     +`<div class="rsLeadPick"><button type="button" aria-label="One point less" onclick="rsGfxLeadSet({step:-1})">−</button><input type="range" min="1" max="25" value="${n}" style="--p:${(n-1)/24*100}%" aria-label="Points ahead" aria-valuetext="${n} point${n===1?'':'s'} ahead" oninput="rsGfxLeadSet({n:Number(this.value)})"><button type="button" aria-label="One point more" onclick="rsGfxLeadSet({step:1})">+</button></div>`
     +`<div class="rsLeadCols"><div class="rsLeadNum"><strong>${held}%</strong><b>${100-held} in 100 still lose</b><span>${teams[n-1].toLocaleString('en-US')} teams led by ${who}, ${L.since}</span></div>`
     +`<div class="rsLeadDots" role="img" aria-label="${held} of 100 leads held">${Array.from({length:100},(_,i)=>i<held?'<i></i>':'<i class="x"></i>').join('')}</div>`
@@ -270,15 +270,14 @@ function rsGfxLeadSet({at,n,step}){
   for(const q of ['h3','.rsLeadCols'])box.querySelector(q).replaceWith(t.content.querySelector(q));
   const fresh=t.content.querySelector('input');
   input.value=next;input.style.setProperty('--p',fresh.style.getPropertyValue('--p'));input.setAttribute('aria-valuetext',fresh.getAttribute('aria-valuetext'));
-  box.querySelectorAll('[data-lead-at]').forEach(b=>b.setAttribute('aria-pressed',t.content.querySelector(`[data-lead-at="${b.dataset.leadAt}"]`).getAttribute('aria-pressed')));
 }
 // part: 'fun' (lead, comebacks, chain, loop, scores, weather) or 'twins'.
 function rsGraphics(part){
-  const D=rsGfxData(),lead=part==='fun'?rrRow([12,rsGfxLead()])+rrRow([12,rsGfxComeback()]):'';
+  const D=rsGfxData(),lead=part==='fun'?rrRow([6,rsGfxLead()],[6,rsGfxComeback()]):'';
   if(!D)return lead?`<div class="rsGfx" data-part="${part}">${lead}</div>`:'';
-  // The score grid takes the whole row when no conference has a loop to sit beside it.
+  // The score grid sits beside a conference's loop, or the win chain when there is none.
   const loop=part==='fun'?rsGfxCircle(D):'',[games,wind]=part==='fun'&&D.sport==='ncaaf'?rsGfxWeather():['',''];
-  const body=part==='twins'?rrRow([12,rsGfxTwins(D)]):lead+rrRow([12,rsGfxChain(D)])+rrRow([6,loop],[6,rsGfxScores(D,!loop)])+rrRow([7,games],[5,wind]);
+  const body=part==='twins'?rrRow([12,rsGfxTwins(D)]):lead+(loop?rrRow([12,rsGfxChain(D)])+rrRow([6,loop],[6,rsGfxScores(D)]):rrRow([6,rsGfxChain(D,true)],[6,rsGfxScores(D)]))+rrRow([7,games],[5,wind]);
   return body?`<div class="rsGfx" data-part="${part}">${body}</div>`:'';
 }
 function rsGfxRedraw(){

@@ -549,15 +549,13 @@ function matchupBlockHTML(){
   const select=(which,sel)=>`<select data-mu="${which}" aria-label="${which==='a'?'First':'Second'} team" onchange="_matchupChange(this)">${alpha.map(r=>`<option value="${esc(r.name)}"${r.name===sel.name?' selected':''}>${esc(short(r.name))} (#${r.rank})</option>`).join('')}</select>`;
   const letters=n=>typeof teamLetters==='function'?teamLetters(n):n;
   const side=(r,cls)=>`<div class="cmpSide ${cls}" style="--c:${teamRowColour(r.name)}"><strong aria-hidden="true">${esc(letters(r.name))}</strong>${select(cls==='isA'?'a':'b',r)}</div>`;
-  const siteBtn=(v,label)=>`<button type="button" data-mu-site="${v}" aria-pressed="${site===v}" onclick="_matchupSite(${v})">${label}</button>`;
-  // Phones show the school's letters: "At Florida International" has no room.
-  const at=n=>`At <span class="cmpLong">${esc(short(n))}</span><span class="cmpAbbr" aria-hidden="true">${esc(letters(n))}</span>`,bar=n=>typeof compareBarColour==='function'?compareBarColour(n):teamRowColour(n);
+  const bar=n=>typeof compareBarColour==='function'?compareBarColour(n):teamRowColour(n);
   const fav=Math.abs(margin)<0.05?'Even':`${esc(short(margin>0?a.name:b.name))} by ${Math.abs(margin).toFixed(1)}`,first=pa>=.5;
   const more=(part)=>typeof compareMoreHTML==='function'?compareMoreHTML(part,t,a,b):'';
   return `<section class="matchup" aria-labelledby="matchup-title"><div class="matchupHead"><div class="seclbl" id="matchup-title">Compare two teams</div>${typeof rsShareBtn==='function'?rsShareBtn('matchup'):''}</div>`
     +`<div class="cmpCard"><div class="cmpTop">${side(a,'isA')}<div class="cmpMid"><span>${esc(short(first?a.name:b.name))} to win</span><strong>${esc(pct(first?pa:1-pa))}<small>%</small></strong><b>${fav}</b></div>${side(b,'isB')}</div>`
     +`<div class="cmpSplit" aria-hidden="true"><i style="--c:${bar(a.name)};width:${(pa*100).toFixed(1)}%"></i><i style="--c:${bar(b.name)}"></i></div>`
-    +`<div class="cmpSite" role="group" aria-label="Where the game is played">${siteBtn(1,at(a.name))}${siteBtn(0,'Neutral')}${siteBtn(-1,at(b.name))}</div>${more('table')}</div>${more('rest')}`
+    +`<div class="cmpSite">${fMenu('cmpSite','Played at',[[0,'Neutral site'],[1,short(a.name)],[-1,short(b.name)]],site,'_matchupSite(Number(this.value))')}</div>${more('table')}</div>${more('rest')}`
     +`</section>`;
 }
 // The rating rows of a two-team share image, from the published rankings:

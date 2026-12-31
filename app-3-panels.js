@@ -1181,8 +1181,8 @@ const LINK_VIEWS={
   teams:{get:()=>window.TEAM_SLUG?{}:{conf:TEAM_LIST.conf,sort:TEAM_LIST.sort==='rank'?'rank':''},
     set:p=>{if(!window.TEAM_SLUG)Object.assign(TEAM_LIST,{conf:linkConf(p),sort:p.get('sort')==='rank'?'rank':'az'})}},
   // Saved topics are the reader's own, so that list is never put in a link.
-  talk:{get:()=>({board:['all','saved'].includes(TALK_BOARD)?'':TALK_BOARD,sort:TALK_SORT==='active'?'':TALK_SORT}),
-    set:p=>{TALK_BOARD=linkOne(p.get('board'),Object.keys(TALK_BOARD_LABELS),'all');TALK_SORT=linkOne(p.get('sort'),['popular','new','fans','open'],'active')}},
+  talk:{get:()=>({board:['all','saved'].includes(TALK_BOARD)?'':TALK_BOARD,sort:TALK_SORT==='active'?'':TALK_SORT,show:TALK_SHOW==='all'?'':TALK_SHOW}),
+    set:p=>{TALK_BOARD=linkOne(p.get('board'),Object.keys(TALK_BOARD_LABELS),'all');TALK_SORT=linkOne(p.get('sort'),['popular','new'],'active');TALK_SHOW=linkOne(p.get('show')||p.get('sort'),['fans','open'],'all')}},
   learn:{get:()=>window.__learnLink?.get()||{},set:p=>window.__learnLink?.set(p)},
 };
 function linkState(v){try{return LINK_VIEWS[v]?.get()||{}}catch(e){return {}}}
@@ -2249,7 +2249,7 @@ renderGroups=function(){
   else{
     const confs=conferenceTables.map(t=>t.querySelector('.groupHead')?.textContent.trim()).filter(Boolean);
     if(STANDINGS_FILTER.conf&&!confs.includes(STANDINGS_FILTER.conf))STANDINGS_FILTER.conf='';
-    standingsHost.querySelector('.scMethod').insertAdjacentHTML('afterend',`<div class="teamsTools standingsTools"><label class="teamsSearch"><span class="srOnly">Find a team</span><input type="search" placeholder="Find a team" value="${esc(STANDINGS_FILTER.q)}" oninput="standingsFilter('q',this.value)" autocomplete="off"></label><label><span class="srOnly">Conference</span><select onchange="standingsFilter('conf',this.value)"><option value="">All conferences</option>${confs.map(c=>`<option value="${esc(c)}"${c===STANDINGS_FILTER.conf?' selected':''}>${esc(c)}</option>`).join('')}</select></label></div>`);
+    standingsHost.querySelector('.scMethod').insertAdjacentHTML('afterend',`<div class="teamsTools fBar standingsTools"><label class="teamsSearch"><span class="srOnly">Find a team</span><input type="search" placeholder="Find a team" value="${esc(STANDINGS_FILTER.q)}" oninput="standingsFilter('q',this.value)" autocomplete="off"></label><label class="fPick"><span>Conference</span><select onchange="standingsFilter('conf',this.value)"><option value="">All conferences</option>${confs.map(c=>`<option value="${esc(c)}"${c===STANDINGS_FILTER.conf?' selected':''}>${esc(c)}</option>`).join('')}</select></label></div>`);
     standingsHost.insertAdjacentHTML('beforeend','<p class="empty standingsNone" hidden>No team matches.</p>');
     standingsApplyFilter();
   }

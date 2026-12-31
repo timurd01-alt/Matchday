@@ -134,7 +134,7 @@ class TypedTextTests(unittest.TestCase):
         topics = section(BOARD, "async function debateTopics", "\n}\n")
         self.assertIn("AS week", topics)
         self.assertIn("Date.now() - 7 * 86400000", topics)
-        self.assertIn("tab('popular','Popular')", CLIENT)
+        self.assertIn("['popular','Popular']", CLIENT)
         self.assertIn("(b.week||0)-(a.week||0)", CLIENT)
 
     def test_any_fan_can_start_a_topic(self):

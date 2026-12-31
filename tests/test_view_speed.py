@@ -39,7 +39,7 @@ class ViewSpeedTests(unittest.TestCase):
         page = read("app-3-panels.js")
         head = re.search(r"standingsHost\.innerHTML='(.*)';", page).group(1)
         self.assertIn('class="scMethod"', head)
-        self.assertIn("standingsHost.querySelector('.scMethod').insertAdjacentHTML('afterend',`<div class=\"teamsTools standingsTools\">", page)
+        self.assertIn("standingsHost.querySelector('.scMethod').insertAdjacentHTML('afterend',`<div class=\"teamsTools fBar standingsTools\">", page)
 
 
 if __name__ == "__main__":

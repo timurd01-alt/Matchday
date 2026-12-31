@@ -4,23 +4,11 @@
 
 /* Research topics (1223Y): one open at a time. */
 /* One bar (owner, 2026-12-23): the topics, then one menu for which teams. */
-#view-news .rsTopBar{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:6px;border:1px solid #263244;border-radius:16px;background:#0c1118}
-#view-news .rsTopics{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-#view-news .rsTopics button{min-height:44px;padding:0 6px;border:0;border-radius:10px;background:none;color:#dbe2ea;font:800 21px/1 var(--display);cursor:pointer}
-#view-news .rsTopics button:hover{background:#17212d}
-#view-news .rsTopics button[aria-pressed="true"]{background:var(--signal);color:#0a0e14}
-:is(#view-news .rsTopics button,.rsTeamFilter):focus-visible{outline:2px solid #fff;outline-offset:2px}
-:is(#view-news,#view-groups) .rsTeamFilter{flex:none;width:190px;height:44px;padding:0 36px 0 14px;border:1px solid #37465a;border-radius:12px;appearance:none;background:#121a24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center/12px;color:#fff;font:700 15px/1 var(--sans);text-overflow:ellipsis;cursor:pointer}
-:is(#view-news,#view-groups) .rsTeamFilter:hover{border-color:#6b7d95}:is(#view-news,#view-groups) .rsTeamFilter[data-on]{border-color:var(--signal)}
-:is(#view-news,#view-groups) .rsTeamFilter:disabled{opacity:.45;cursor:default}
 #view-news .rsTopBar+.rsPart{margin-top:0}
-@media(max-width:1100px){#view-news .rsTopics button{font-size:18px}:is(#view-news,#view-groups) .rsTeamFilter{width:170px}}
-@media(max-width:700px){#view-news .rsTopBar{display:block;margin-bottom:16px}#view-news .rsTopics{grid-template-columns:repeat(3,minmax(0,1fr))}#view-news .rsTopics button{min-height:46px}:is(#view-news,#view-groups) .rsTeamFilter{width:100%;height:44px;margin-top:8px;font-size:16px}}
-@media(min-width:701px){#view-groups .rsTeamFilter{width:300px}}
 
 /* Research panels (research-read.js): the heading is the finding. */
-/* zoom brings the panels to the type sizes the owner picked: 17px lists, 25px titles. */
-.rrRow{zoom:.94;display:grid;grid-template-columns:var(--c);gap:16px}.rrRow+.rrRow,.rrRow+.rsGfx{margin-top:16px}
+/* zoom brings the panels to the sizes of the other pages: 15px lists, 21px titles (owner, 2026-12-31). */
+.rrRow{zoom:.8;display:grid;grid-template-columns:var(--c);gap:16px}.rrRow+.rrRow,.rrRow+.rsGfx{margin-top:16px}
 .rrBox,.rrCard{display:flex;flex-direction:column;min-width:0;border:1px solid #263244;border-radius:16px;background:#0c1118;color:#fff;font-family:var(--sans)}
 .rrBox{padding:24px 26px}.rrCard{overflow:hidden}
 .rrBox h3{margin:0;font:800 27px/1.12 var(--display);color:#fff;text-wrap:balance}.rrBig h3{font-size:30px}
@@ -42,7 +30,7 @@
 .rrBar{display:flex;align-items:center;justify-content:space-between;gap:4px 16px;margin:4px 0 12px}.rrBar .rrCap{margin:0}.rrBar+.rrL{margin-top:0!important}
 .rrAll{min-height:32px;padding:0;border:0;background:none;color:var(--signal);font:700 16px/1.2 var(--sans);text-align:left;cursor:pointer}.rrAll:hover{text-decoration:underline;text-underline-offset:4px}
 .view .rrFoot .rsShareBtn{zoom:1.15;min-height:28px;margin:0;padding:0 11px}.view .rrHt :is(.rrAll,.rsShareBtn){color:#fff}.view .rrHt .rsShareBtn{border-color:#ffffff80}
-:is(.rrAll,.rrQ,.rrChips button,.rrSel):focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
+:is(.rrAll,.rrQ):focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
 .rrSplit{gap:18px}.rrSay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center}.rrSay>*{grid-column:1/-1;margin:0}.rrSay>h3{grid-area:1/1}.rrSay>.rrFoot{grid-area:1/2}.rrSay>h3+.rrCap{margin-top:-6px}
 .rrTwo{display:flex;flex-wrap:wrap;gap:12px 40px}.rrTwo div{display:flex;align-items:center;gap:14px;font-size:18px}.rrTwo small{display:block;margin-top:2px;color:#a9b5c3;font-size:15px}
 .rrCh{display:block;overflow:visible;font-family:var(--sans)}.rrAx{fill:none;stroke:#2c3949;stroke-width:2}.rrZero{stroke:#46566a;stroke-width:2;stroke-dasharray:6 6}.rrZone{fill:var(--signal);fill-opacity:.09;stroke:var(--signal);stroke-opacity:.4}
@@ -67,15 +55,13 @@
 .rrTile em{font:800 38px/1 var(--display)}.rrTile div{display:flex;align-items:center;gap:10px;min-width:0;font-size:18px;font-weight:700}.rrTile span{color:#dbe2ea;font-size:16px}.rrTile i{font-style:normal}.rrNw{white-space:nowrap}
 .rrChain{margin-top:20px}.rrChain[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}.rrChain[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}.rrChain[data-n="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}.rrEnd{grid-column:span var(--s5);border:2px solid var(--signal)}.rrLong{overflow-wrap:normal!important}
 .rrPick{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
-.rrSel{flex:none;width:230px;height:46px;padding:0 40px 0 16px;border:1px solid #37465a;border-radius:12px;appearance:none;background:#121a24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center/13px;color:#fff;font:700 16px/1 var(--sans);text-overflow:ellipsis;cursor:pointer}
-.rrChips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.rrChips button{min-height:40px;padding:0 16px;border:0;border-radius:10px;background:#121a24;color:#fff;font:700 15px/1 var(--sans);cursor:pointer}.rrChips button:hover{background:#1a2533}.rrChips button[aria-pressed="true"]{background:var(--signal);color:#0a0e14}
 .rrTw{margin:18px 0 0;padding:0;list-style:none}.rrTw li{display:grid;grid-template-columns:180px 60px minmax(0,1fr) 60px;align-items:center;gap:14px;min-height:62px;border-top:1px solid #1c2633;font-size:18px}.rrTw li:last-child{min-height:56px}:is(.rrDg,.rrRc):last-child{padding-bottom:0}.rrTw small{color:#a9b5c3;font-size:15px}.rrTw small:last-child{text-align:right}
 .rrTw div{position:relative;height:42px}.rrTw div::before{content:"";position:absolute;left:0;right:0;top:19px;height:4px;border-radius:2px;background:#263244}.rrTw div span{position:absolute;top:2px;transform:translateX(-50%)}
 .rrWx{flex:1;display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center;min-height:58px;border-top:1px solid #1c2633;font-size:18px}.rrWx em{font:800 28px/1 var(--display)}.rrWx span{color:#a9b5c3}.rrWx span b{color:#fff}.rrWx small{color:#a9b5c3;font-size:16px}
 .rrSw{position:relative;height:14px;border-radius:7px;background:#17212d}.rrSw i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--signal)}.rrSw::after{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:2px;background:#8492a4}
 .rrTable table{width:100%;border-collapse:collapse;color:#fff;font:400 16px/1.25 var(--sans);font-variant-numeric:tabular-nums}.rrTable th{position:sticky;top:-8px;z-index:1;padding:12px 8px;background:var(--panel);color:#a9b5c3;font-size:14px;font-weight:600;text-align:right}.rrTable td{padding:8px;border-top:1px solid #1c2633;text-align:right}.rrTable .rrLeft{text-align:left}.rrTm{display:flex;align-items:center;gap:10px}
 /* Is this lead safe? (research-graphics.js) */
-.rsLeadTop{display:flex;align-items:center;justify-content:space-between;gap:14px 24px}.rsLeadTop .rrChips{flex:none;margin:0}
+.rsLeadTop{display:flex;align-items:center;justify-content:space-between;gap:14px 24px}
 .rsLeadPick{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:16px;align-items:center;margin:20px 0}
 .rsLeadPick button{height:52px;border:1px solid #37465a;border-radius:12px;background:#121a24;color:#fff;font:700 26px/1 var(--sans);cursor:pointer}.rsLeadPick button:hover{background:#1a2533}
 .rsLeadPick input{appearance:none;width:100%;height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:pan-y}
@@ -104,7 +90,7 @@
   .rrRw{grid-template-columns:34px 104px minmax(0,1fr) 54px;gap:10px;min-height:52px;font-size:16px}.rrRw.rrNc{grid-template-columns:124px minmax(0,1fr) 56px}.rrRw.rrPl{grid-template-columns:38px minmax(0,1fr) 62px 72px}
   .rrBox.rrGame{grid-template-columns:minmax(0,1fr);gap:18px;padding:20px 16px}.rrBox.rrGame h3{font-size:36px}.rrSays p{font-size:16px}.rrGhost{right:-8px;top:-10px;bottom:auto;font-size:150px}.rrNums div{flex:1;min-width:0;padding:14px 16px}.rrNums em{font-size:42px}.rrM{grid-template-columns:80px minmax(0,1fr) 70px;gap:10px;font-size:16px}.rrM em{font-size:27px}.rrRest{padding:4px 16px 18px}.rrHd{padding:18px 16px}
   .rrTiles,.rrTiles:not(.rrChain):not([data-n="1"]),.rrTiles.rrChain[data-n]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rrTile{min-height:112px;padding:12px}.rrEnd{grid-column:span var(--s2)}.rrTile div{gap:7px;font-size:14.5px}.rrTile .rrLong{font-size:13px}.rrTile .rrMk{width:28px!important;height:28px!important;font-size:9px!important}.rrTile span{font-size:15px}
-  .rrPick{display:block}.rrSel{width:100%;height:50px;margin-top:12px;font-size:18.5px}.rrTw li{grid-template-columns:1fr 1fr;gap:0 10px;padding:12px 0}.rrTw b{grid-column:1/-1}.rrTw div{grid-column:1/-1;order:3;margin:0 10px}.rrWx{grid-template-columns:76px minmax(0,1fr);padding:8px 0;font-size:16px}.rrWx small{display:none}.rrLb{font-size:13px}.rrNum{font-size:11px}.rrTable table{font-size:15px}.rrTable :is(td,th){padding:8px 5px}
+  .rrPick{display:block}.rrPick .fPick{display:flex;margin-top:12px}.rrTw li{grid-template-columns:1fr 1fr;gap:0 10px;padding:12px 0}.rrTw b{grid-column:1/-1}.rrTw div{grid-column:1/-1;order:3;margin:0 10px}.rrWx{grid-template-columns:76px minmax(0,1fr);padding:8px 0;font-size:16px}.rrWx small{display:none}.rrLb{font-size:13px}.rrNum{font-size:11px}.rrTable table{font-size:15px}.rrTable :is(td,th){padding:8px 5px}
   #view-news :is(.rrBox,.rrCard){content-visibility:auto;contain-intrinsic-size:auto 480px}}
 @media(max-width:600px){.rsLoopMid{font-size:20px}.rsGfxAxis{font-size:15px}.rsLoopMid+.rsGfxAxis{font-size:12px}}
 /* The season's biggest comebacks */
@@ -119,3 +105,20 @@
 @media(max-width:1280px){.rsCbCols{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}.rsCb button{grid-template-columns:46px 38px minmax(0,1fr) auto;gap:9px;padding:6px 8px}}
 @media(max-width:1140px){.rsCbCols{grid-template-columns:minmax(0,1fr)}.rsCb ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}}
 @media(max-width:700px){.rsCb ol{grid-template-columns:minmax(0,1fr)}.rsCb text{font-size:24px}.rsCb .rsCbDown{font-size:26px}.rsCbTop{gap:10px;font-size:17px}.rsCbTop em{font-size:34px}}
+/* Research at the size of the other pages: charts stand two to a row. */
+.rrStack{display:flex;flex-direction:column;gap:16px;min-width:0}.rrStack>*{flex:1}
+.rrBig h3{font-size:27px}.rrPt{opacity:.6}.rrSplit{justify-content:space-between}
+@media(min-width:761px){
+  #view-news .cmpSide{padding:14px 20px;gap:18px}#view-news .cmpSide strong{font-size:52px}#view-news .cmpSide select{height:38px;font-size:14px}#view-news .cmpMid strong{font-size:44px}#view-news .cmpMid :is(span,b){font-size:14px}
+  #view-news .cmpRows li{min-height:40px}#view-news .cmpRows b{font-size:19px}#view-news .cmpRows b small{font-size:12px}#view-news .cmpRows li>span{font-size:14px}
+  #view-news .cmpEdgeHead{margin:20px 0 12px;font-size:21px}#view-news .cmpEdges>div,#view-news .cmpBox{padding:14px 18px}#view-news .cmpEdges strong{font-size:21px;margin:7px 0}#view-news .cmpEdges p{font-size:14px}#view-news .cmpPair>b{font-size:26px}#view-news .cmpPair{font-size:14px}#view-news .cmpPair .homeYourForm i{width:28px;height:28px;font-size:12px}
+}
+@media(min-width:701px){
+  .rrRw{min-height:48px}.rrHd{min-height:112px;padding:14px 22px;gap:10px}.rrTile{min-height:104px;padding:14px 16px}
+  .rrChain.rrHalf[data-n]{grid-template-columns:repeat(3,minmax(0,1fr))}.rrHalf .rrEnd{grid-column:span var(--s3)}
+  .rsGfxName{font-size:15px}.rsGfxAxis{font-size:14px}
+  .rsLead,.rsCb{gap:0}.rsLeadTop{align-items:flex-start;flex-direction:column}.rsLeadPick{margin:16px 0}
+  .rsLeadCols{flex:1;grid-template-columns:auto minmax(0,1fr);gap:16px 26px}.rsLeadCols svg{grid-column:2;grid-row:1/3}.rsLeadNum{align-self:end;width:185px}.rsLeadDots{align-self:start}.rsLeadNum strong{font-size:84px}.rsLeadNum b{font-size:18px}
+  .rsLeadDots{grid-template-columns:repeat(10,14px);gap:5px}.rsLeadDots i{width:14px;height:14px}.rsLeadDots .x{border-width:2px}
+  .rsCbCols{flex:1;grid-template-columns:minmax(0,1fr);gap:14px}.rsCb ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}.rsCb button{min-height:54px;padding:4px 10px}.rsCb button strong{font-size:27px}.rsCbTop em{font-size:34px}
+}

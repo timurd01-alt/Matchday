@@ -1749,13 +1749,13 @@ function renderPlayers(fromFetch){
   const host=$('#view-players');if(!host)return;
   if(!fromFetch){loadPlayers();loadFanBoard(fansPeriod())}
   if(!PROFILE_ME&&!PROFILE_LOADING)loadProfileQuietly();
-  const me=PROFILE_ME,sortBtn=(id,label)=>`<button type="button" class="lbTab${PLAYERS_SORT===id?' on':''}" aria-pressed="${PLAYERS_SORT===id}" onclick="setPlayersSort('${id}')">${esc(label)}</button>`;
+  const me=PROFILE_ME;
   let h=`<div class="vhead">Fans${ACCOUNTS_BETA_TAG}</div>`;
   h+=`<div class="playersTop">`;
   h+=me
     ?`<button type="button" class="playerMe" onclick="openMyProfile()">${profileAvatarHTML(me,'md')}<span class="playerWho"><small>You</small><b>${esc(me.name)}</b></span>${profileLevelBadge(me.stats?.level?.level||0)}<span class="playerMeGo">Your profile →</span></button>`
     :`<button type="button" class="playerMe" onclick="openMyProfile()"><span class="playerWho"><small>You</small><b>${esc(myShownName()||'Guest')}</b></span><span class="playerMeGo">Your profile →</span></button>`;
-  h+=`<div class="playersTools"><input type="search" class="playersSearch" placeholder="Search fans or teams" aria-label="Search fans" value="${esc(PLAYERS_QUERY)}" oninput="setPlayersQuery(this.value)"><div class="lbTabs" role="group" aria-label="Sort fans">${sortBtn('season','Season')}${sortBtn('week','This week')}${sortBtn('level','Level')}${sortBtn('new','Newest')}</div><span id="playersCount" class="playersCount"></span></div></div>`;
+  h+=`<div class="playersTools fBar"><input type="search" class="playersSearch" placeholder="Search fans or teams" aria-label="Search fans" value="${esc(PLAYERS_QUERY)}" oninput="setPlayersQuery(this.value)">${fMenu('fansSort','Sort by',[['season','Season'],['week','This week'],['level','Level'],['new','Newest']],PLAYERS_SORT,'setPlayersSort(this.value)')}<span id="playersCount" class="playersCount"></span></div></div>`;
   if(!LEADERBOARD_URL)h+=`<div class="empty">Community is unavailable right now.</div>`;
   else h+=`<div id="fansBoard"></div>`;
   host.innerHTML=h;

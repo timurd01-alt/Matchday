@@ -308,8 +308,7 @@ function rsShareOpen(btn){
   const canFiles=typeof navigator.canShare==='function'&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]});
   const canCopy=typeof ClipboardItem!=='undefined'&&!!navigator.clipboard?.write;
   // A chart has one shape, so it has no shapes to pick from.
-  wrap.innerHTML=(K.wide?'':`<div class="rsShareShapes" role="group" aria-label="Image shape">`
-    +RS_SHARE_SHAPES.map(([key,label],i)=>`<button type="button" class="rsFilterChip" data-shape="${key}" aria-pressed="${i===0}">${label}</button>`).join('')+`</div>`)
+  wrap.innerHTML=(K.wide?'':`<div class="fBar rsShareShapes"><label class="fPick"><span>Image shape</span><select data-shape>${RS_SHARE_SHAPES.map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label></div>`)
     +`<div class="rsSharePreview"><img alt="" hidden><span class="rsShareWait">Drawing the image…</span></div>`
     +`<div class="rsShareActions">${canFiles?'<button type="button" class="rsShareAct rsSharePrimary" data-act="share" disabled>Share</button>':''}`
     +`<button type="button" class="rsShareAct${canFiles?'':' rsSharePrimary'}" data-act="download" disabled>Download PNG</button>`
@@ -334,10 +333,7 @@ function rsShareOpen(btn){
       acts.forEach(a=>a.disabled=false);
     }catch(e){console.error(e);if(rev===state.rev){status.textContent='Could not make the image. Try again.';wait.hidden=true}}
   };
-  wrap.querySelectorAll('[data-shape]').forEach(b=>b.addEventListener('click',()=>{
-    wrap.querySelectorAll('[data-shape]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-    state.shape=b.dataset.shape;draw();
-  }));
+  wrap.querySelector('[data-shape]')?.addEventListener('change',e=>{state.shape=e.target.value;draw()});
   acts.forEach(a=>a.addEventListener('click',()=>rsShareAct(a.dataset.act,state,status)));
   draw();
 }

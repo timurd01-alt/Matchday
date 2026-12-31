@@ -133,12 +133,11 @@ function teamsListHTML(table){
   const sorted=rows.slice().sort(TEAM_LIST.sort==='rank'?(a,b)=>a.rank-b.rank:(a,b)=>a.name.localeCompare(b.name));
   const chips=sorted.map(r=>{const rec=teamCurrentRecord(r),conf=r.conference||'';
     return `<li data-name="${esc(r.name.toLowerCase())}" data-conf="${esc(conf)}"><button type="button" class="teamChip" style="--line-c:${teamLineColour(r.name)}" title="${esc(r.name)} · ${esc(conf)}" data-team="${esc(r.name)}" onclick="openTeamPage(this.dataset.team)"><span class="teamChipText"><span class="teamChipName">${esc(r.name)}</span><span class="teamChipMeta">${[teamsConfShort(conf),rec].filter(Boolean).map(esc).join(' · ')}</span></span><span class="teamChipRank"><small>Rank</small> <b>${r.rank}</b></span></button></li>`}).join('');
-  const sortBtn=(v,label)=>`<button type="button" class="rsFilterChip" aria-pressed="${TEAM_LIST.sort===v}" onclick="teamsSort('${v}')">${label}</button>`;
   return `<div class="vhead pageHead">Teams<small class="pageTag">${rows.length} rated ${sport.toLowerCase()} teams${table.published_on?` · edition ${esc(table.published_on)}`:''}</small></div>
-    <div class="teamsTools">
+    <div class="teamsTools fBar">
       <label class="teamsSearch"><span class="srOnly">Find a team</span><input type="search" placeholder="Find a team" value="${esc(TEAM_LIST.q)}" oninput="teamsFilter('q',this.value)" autocomplete="off"></label>
-      <label><span class="srOnly">Conference</span><select onchange="teamsFilter('conf',this.value)"><option value="">All conferences</option>${confs.map(c=>`<option value="${esc(c)}"${c===TEAM_LIST.conf?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
-      <div class="teamsSort" role="group" aria-label="Order">${sortBtn('az','A–Z')}${sortBtn('rank','By rank')}</div>
+      <label class="fPick"><span>Conference</span><select onchange="teamsFilter('conf',this.value)"><option value="">All conferences</option>${confs.map(c=>`<option value="${esc(c)}"${c===TEAM_LIST.conf?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
+      ${fMenu('teamsSort','Sort by',[['az','A–Z'],['rank','Rank']],TEAM_LIST.sort,'teamsSort(this.value)')}
     </div>
     <ul class="teamsGrid">${chips}</ul><button type="button" class="listMore" onclick="teamsMore()" hidden></button><p class="empty teamsNone" hidden>No team matches.</p>`;
 }
@@ -671,7 +670,7 @@ function teamPageHTML(row,table){
   const back=TEAM_FROM_APP||(history.state?.i||0)>0?'Back':'All teams';
   const conf=row.conference?`${esc(row.conference)} · `:'';
   const page=TEAM_PAGE_PATHS[currentSportKey()]?`/${TEAM_PAGE_PATHS[currentSportKey()]}/teams/${teamPageSlug(name)}/`:'';
-  return `<div class="teamNav"><button type="button" class="rsFilterChip teamBack" onclick="teamBack()"><span aria-hidden="true">←</span> ${back}</button>${teamFollowHTML(name)}</div>
+  return `<div class="teamNav"><button type="button" class="gamesTextLink teamBack" onclick="teamBack()"><span aria-hidden="true">←</span> ${back}</button>${teamFollowHTML(name)}</div>
     <div class="vhead pageHead teamHead" style="--c:${(teamColors(name)||{bg:'#2f3b4c'}).bg}"><span class="teamHeadName">${esc(name)}</span><span class="teamHeadLetters" aria-hidden="true">${esc(teamLetters(name))}</span><small class="pageTag">${conf}${esc(teamSeasonLabel(table.season))} team rating</small></div>
     <section class="collegeResearch teamPage">${parts.map((x,i)=>part(String(i+1).padStart(2,'0'),x[0],x[1])).join('')}
     ${teamExplainHTML(name,row,total)}

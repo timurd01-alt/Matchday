@@ -99,9 +99,8 @@ function homeCompareTile(){
   const pa=matchupWinProb(t.key,Number(a.rating),Number(b.rating),site),margin=matchupMargin(t.key,Number(a.rating),Number(b.rating),site);
   const pct=p=>p>=.995?'>99':p<.005?'<1':String(Math.round(p*100)),alpha=t.rows.slice().sort((x,y)=>homeShort(x.name).localeCompare(homeShort(y.name)));
   const row=(r,p,k)=>`<div style="--c:${teamRowColour(r.name)}"><strong aria-hidden="true">${esc(teamLetters(r.name))}</strong><select data-mu="${k}" aria-label="${k==='a'?'First':'Second'} team" onchange="_matchupChange(this)">${alpha.map(x=>`<option value="${esc(x.name)}"${x.name===r.name?' selected':''}>${esc(homeShort(x.name))} (#${x.rank})</option>`).join('')}</select><em>${esc(pct(p))}<small>%</small></em></div>`;
-  const at=(v,label)=>`<button type="button" data-mu-site="${v}" aria-pressed="${site===v}" onclick="_matchupSite(${v})">${esc(label)}</button>`;
   return homeTile('jtCompare','Compare any two teams','homeOpenCompare()',
-    `<div class="jtTeams">${row(a,pa,'a')}${row(b,1-pa,'b')}</div><div class="jtSite" role="group" aria-label="Where the game is played">${at(1,'At '+teamLetters(a.name))}${at(0,'Neutral')}${at(-1,'At '+teamLetters(b.name))}</div><p class="jtMargin">Projected margin <b>${Math.abs(margin)<.05?'Even':`${esc(homeShort(margin>0?a.name:b.name))} by ${Math.abs(margin).toFixed(1)}`}</b></p>`);
+    `<div class="jtTeams">${row(a,pa,'a')}${row(b,1-pa,'b')}</div><div class="jtSite">${fMenu('jtSite','Played at',[[0,'Neutral site'],[1,homeShort(a.name)],[-1,homeShort(b.name)]],site,'_matchupSite(Number(this.value))')}</div><p class="jtMargin">Projected margin <b>${Math.abs(margin)<.05?'Even':`${esc(homeShort(margin>0?a.name:b.name))} by ${Math.abs(margin).toFixed(1)}`}</b></p>`);
 }
 
 // ---- Follow the playoff / the bracket: two games that feed one, as the bracket draws them.

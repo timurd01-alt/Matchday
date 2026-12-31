@@ -104,7 +104,12 @@ window.MatchdayBracketology=(()=>{
   function picker(d){
     const tournaments=(d.conferences||[]).filter(c=>c.tournament?.games?.length);
     if(!tournaments.length)return '';
-    return `<div class="bkPicker"><label for="bk-which">Bracketology</label><select id="bk-which" data-which><option value=""${state.conf?'':' selected'}>NCAA Tournament</option>${tournaments.map(c=>`<option value="${h(c.conference)}"${state.conf===c.conference?' selected':''}>${h(c.conference.replace(/ Conference$/,''))} Tournament</option>`).join('')}</select></div>`;
+    return `<label class="fPick"><span>Tournament</span><select data-which><option value=""${state.conf?'':' selected'}>NCAA Tournament</option>${tournaments.map(c=>`<option value="${h(c.conference)}"${state.conf===c.conference?' selected':''}>${h(c.conference.replace(/ Conference$/,''))} Tournament</option>`).join('')}</select></label>`;
+  }
+  // One menu for a region or the whole bracket.
+  function regionMenu(d){
+    const regions=(d.regions.length?d.regions:[null]).map(r=>[r??'',r??'Playoff']);
+    return `<label class="fPick"><span>Show</span><select data-show>${[...regions,['full','Full bracket']].map(([v,l])=>`<option value="${h(v)}"${(v==='full'?state.full:!state.full&&v===(state.region??''))?' selected':''}>${h(l)}</option>`).join('')}</select></label>`;
   }
   function conferenceGames(d){return (d.conferences||[]).find(c=>c.conference===state.conf)?.tournament?.games||[]}
   function conferenceBracket(d,c){
@@ -125,13 +130,13 @@ window.MatchdayBracketology=(()=>{
     return `<p class="bkHint">${h(T.format.size)} teams, seeded by projected conference finish from this season’s results, in ${learned}. Later rounds show each slot’s likeliest team. Select a school for its résumé.</p><div class="bkBracketFrame" role="region" tabindex="0" aria-label="${h(short)} tournament bracket, scroll horizontally"><div class="bkBracketColumns">${columns.map(col=>`<section class="bkRound"><h3>${h(col.label)}</h3><div class="bkGames">${col.games.map(card).join('')}</div></section>`).join('')}${favourites.length?`<section class="bkRound bkRegionOdds"><h3>Title favourites</h3><div class="bkSupport"><p class="bkHint">Chance to win the ${h(short)} tournament and its automatic bid.</p>${favourites.map(([key,v])=>`<div class="bkConferenceTeam">${teamButton(key)}<span>${odds(v.title)}</span></div>`).join('')}</div></section>`:''}</div></div>`;
   }
   function bracket(d){
-    if(state.conf){const c=(d.conferences||[]).find(x=>x.conference===state.conf);if(c)return picker(d)+conferenceBracket(d,c);state.conf=''}
-    return picker(d)+ncaaBracket(d);
+    if(state.conf){const c=(d.conferences||[]).find(x=>x.conference===state.conf);if(c)return `<div class="fBar">${picker(d)}</div>`+conferenceBracket(d,c);state.conf=''}
+    return ncaaBracket(d);
   }
   function ncaaBracket(d){
     if(state.full)return fullBracket(d);
     const games=d.bracket.games.filter(g=>(g.region??null)===state.region);
-    const nav=`<nav class="bkRegions" aria-label="Bracket region"><button type="button" data-full="true" aria-pressed="false">Full bracket</button>${(d.regions.length?d.regions:[null]).map(r=>`<button type="button" data-region="${h(r??'')}" aria-pressed="${r===state.region}">${h(r??'Playoff')}</button>`).join('')}</nav>`;
+    const nav=`<div class="fBar">${picker(d)}${regionMenu(d)}</div>`;
     const final=games.find(g=>g.round==='F'&&!g.next_game),semis=final?games.filter(g=>g.next_game===final.id).sort((a,b)=>a.id.localeCompare(b.id)):[];
     if(final&&semis.length===2&&games.length===3)return nav+national(d,final,semis);
     if(games.length&&games.every(g=>g.round==='FF'))return nav+playIns(d,games);
@@ -218,7 +223,7 @@ window.MatchdayBracketology=(()=>{
     games.filter(g=>!positions.has(g.id)).forEach(g=>place(g,0));
     const height=Math.max(...cursors)+40,width=center*2+170,z=state.zoom??1,finalPos=final&&positions.get(final.id);
     const sim=simulatedRun(d);
-    return `<nav class="bkRegions" aria-label="Bracket layout"><button type="button" data-full="false" aria-pressed="false">By region</button><button type="button" data-full="true" aria-pressed="true">Full bracket</button>${sim?`<span class="bkSimNote">${sim.of?`One of ${h(sim.of.toLocaleString('en-US'))} simulated tournaments`:'One simulated tournament'}</span>`:''}<button type="button" data-scroll="-1" aria-label="Scroll bracket left">←</button><button type="button" data-scroll="1" aria-label="Scroll bracket right">→</button><span class="bkZoomControls" role="group" aria-label="Zoom"><button type="button" data-zoom="-1" aria-label="Zoom out"${z<=.4?' disabled':''}>−</button><button type="button" data-zoom="fit">Fit</button><button type="button" data-zoom="1" aria-label="Zoom in"${z>=1?' disabled':''}>+</button><output aria-live="polite">${Math.round(z*100)}%</output></span></nav><div class="bkTopScroll" aria-hidden="true"><div style="width:${Math.ceil(width*z)}px"></div></div><div class="bkBracketFrame bkFullFrame" tabindex="0" role="region" aria-label="Full bracket, scroll horizontally"><div class="bkZoomBox" style="width:${Math.ceil(width*z)}px;height:${Math.ceil(height*z)}px"><div class="bkBracketColumns bkFullBoard" style="width:${width}px;height:${height}px;transform:scale(${z})">${finalPos?`<div class="bkFullTrophy" style="left:${finalPos.x}px;top:${Math.max(0,finalPos.y-190)}px">${championHead}${sim&&sim.winners.get(final.id)?`<div class="bkSimChamp">${teamButton(sim.winners.get(final.id),'','',true)}</div>`:''}</div>`:''}${games.map(g=>{const p=positions.get(g.id);return `<div class="bkFullPosition ${g===final?'bkFullFinal':''}" style="left:${p.x}px;top:${p.y}px">${sim?simCard(g,d,sim,g===final?'Title game':''):gameCard(g,d,'mini',g===final?'Title game':'')}</div>`}).join('')}</div></div></div>`;
+    return `<div class="fBar bkFullBar">${picker(d)}${regionMenu(d)}${sim?`<span class="bkSimNote">${sim.of?`One of ${h(sim.of.toLocaleString('en-US'))} simulated tournaments`:'One simulated tournament'}</span>`:''}<button type="button" data-scroll="-1" aria-label="Scroll bracket left">←</button><button type="button" data-scroll="1" aria-label="Scroll bracket right">→</button><span class="bkZoomControls" role="group" aria-label="Zoom"><button type="button" data-zoom="-1" aria-label="Zoom out"${z<=.4?' disabled':''}>−</button><button type="button" data-zoom="fit">Fit</button><button type="button" data-zoom="1" aria-label="Zoom in"${z>=1?' disabled':''}>+</button><output aria-live="polite">${Math.round(z*100)}%</output></span></div><div class="bkTopScroll" aria-hidden="true"><div style="width:${Math.ceil(width*z)}px"></div></div><div class="bkBracketFrame bkFullFrame" tabindex="0" role="region" aria-label="Full bracket, scroll horizontally"><div class="bkZoomBox" style="width:${Math.ceil(width*z)}px;height:${Math.ceil(height*z)}px"><div class="bkBracketColumns bkFullBoard" style="width:${width}px;height:${height}px;transform:scale(${z})">${finalPos?`<div class="bkFullTrophy" style="left:${finalPos.x}px;top:${Math.max(0,finalPos.y-190)}px">${championHead}${sim&&sim.winners.get(final.id)?`<div class="bkSimChamp">${teamButton(sim.winners.get(final.id),'','',true)}</div>`:''}</div>`:''}${games.map(g=>{const p=positions.get(g.id);return `<div class="bkFullPosition ${g===final?'bkFullFinal':''}" style="left:${p.x}px;top:${p.y}px">${sim?simCard(g,d,sim,g===final?'Title game':''):gameCard(g,d,'mini',g===final?'Title game':'')}</div>`}).join('')}</div></div></div>`;
   }
   function connectBracket(host,d){
     const board=host.querySelector('.bkBracketColumns');if(!board)return;
@@ -298,19 +303,18 @@ window.MatchdayBracketology=(()=>{
 connectBracket(host,d);if(typeof ResizeObserver!=='undefined'){state.observer=new ResizeObserver(()=>{board.querySelector('.bkConnections')?.remove();connectBracket(host,d)});state.observer.observe(board)}});
     const topScroll=host.querySelector('.bkTopScroll'),fullFrame=host.querySelector('.bkFullFrame');
     if(topScroll&&fullFrame){topScroll.onscroll=()=>{if(fullFrame.scrollLeft!==topScroll.scrollLeft)fullFrame.scrollLeft=topScroll.scrollLeft};fullFrame.onscroll=()=>{if(topScroll.scrollLeft!==fullFrame.scrollLeft)topScroll.scrollLeft=fullFrame.scrollLeft}}
-    host.onchange=event=>{const select=event.target.closest('[data-which]');if(!select)return;state.conf=select.value;state.full=false;draw(host);host.querySelector('[data-which]')?.focus()};
+    host.onchange=event=>{const show=event.target.closest('[data-show]');if(show){state.full=show.value==='full';if(!state.full)state.region=show.value||null;draw(host);host.querySelector('[data-show]')?.focus();return}
+      const select=event.target.closest('[data-which]');if(!select)return;state.conf=select.value;state.full=false;draw(host);host.querySelector('[data-which]')?.focus()};
     host.onclick=event=>{
       if(expired()){document.getElementById('bk-resume')?.close();draw(host);return}
       const button=event.target.closest('button');if(!button)return;
       if(button.dataset.team){state.opener=button;resume(button.dataset.team)}
       else if(button.dataset.tab){state.tab=button.dataset.tab;draw(host);host.querySelector(`[data-tab="${state.tab}"]`)?.focus()}
-      else if(button.hasAttribute('data-full')){state.full=button.dataset.full==='true';draw(host);host.querySelector(`[data-full="${state.full}"]`)?.focus()}
       else if(button.hasAttribute('data-zoom')){
         const frame=host.querySelector('.bkBracketFrame'),board=host.querySelector('.bkFullBoard');
         state.zoom=button.dataset.zoom==='fit'&&frame&&board?Math.max(.4,Math.min(1,(frame.clientWidth-8)/board.offsetWidth)):Math.max(.4,Math.min(1,Math.round(((state.zoom??1)+Number(button.dataset.zoom)*.15)*100)/100));
         draw(host);host.querySelector(`[data-zoom="${button.dataset.zoom}"]`)?.focus()}
       else if(button.hasAttribute('data-scroll')){const frame=host.querySelector('.bkBracketFrame');frame.scrollBy({left:Number(button.dataset.scroll)*frame.clientWidth*.75,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
-      else if(button.hasAttribute('data-region')){state.region=button.dataset.region||null;draw(host);Array.from(host.querySelectorAll('[data-region]')).find(b=>b.dataset.region===state.region)?.focus()}
       else if(button.hasAttribute('data-compare')){state.compare=!state.compare;draw(host);host.querySelector('[data-compare]')?.focus()}
     };
   }
