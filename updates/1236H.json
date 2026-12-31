@@ -1,0 +1,10 @@
+{
+ "rank": 1102,
+ "date": "Build 1236H",
+ "tag": "Improved",
+ "title": "Calmer Teams page",
+ "items": [
+  "Each team is now a dark card with a thin line in its color, a bigger name and its rank on the right.",
+  "Conferences use the names fans know, so nothing is cut off."
+ ]
+}

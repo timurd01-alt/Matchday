@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1236H",
+  "tag": "Improved",
+  "title": "Calmer Teams page",
+  "items": [
+   "Each team is now a dark card with a thin line in its color, a bigger name and its rank on the right.",
+   "Conferences use the names fans know, so nothing is cut off."
+  ]
+ },
+ {
   "date": "Build 1231S1101",
   "tag": "Data",
   "title": "Engine publication refreshed",

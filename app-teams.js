@@ -120,6 +120,10 @@ const tmLesson=(id,text)=>`<button type="button" class="teamLink teamLesson" onc
 function teamSeasonLabel(season){const s=Number(season);return currentSportKey()==='ncaam'&&s?`${s-1}-${String(s).slice(2)}`:String(season||'')}
 
 /* ---- the list ------------------------------------------------------------- */
+// The name fans use, so a card never cuts a conference off. The full name stays
+// in the filter and in the card's title.
+const TEAMS_CONF_SHORT={'Southeastern Conference':'SEC','Atlantic Coast Conference':'ACC','Southwestern Athletic Conference':'SWAC','Mid-Eastern Athletic Conference':'MEAC','Mid-American Conference':'MAC','Mid-American':'MAC','American Athletic':'American','FBS Independents':'Independent','Coastal Athletic Association':'CAA'};
+function teamsConfShort(name){return TEAMS_CONF_SHORT[name]||String(name||'').replace(/ (Conference|League)$/,'')}
 function teamsListHTML(table){
   const rows=(table?.rankings||[]).filter(r=>r.name);
   const sport=currentSportKey()==='ncaam'?'Basketball':'Football';
@@ -127,7 +131,8 @@ function teamsListHTML(table){
   const confs=[...new Set(rows.map(r=>r.conference).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   if(TEAM_LIST.conf&&!confs.includes(TEAM_LIST.conf))TEAM_LIST.conf='';
   const sorted=rows.slice().sort(TEAM_LIST.sort==='rank'?(a,b)=>a.rank-b.rank:(a,b)=>a.name.localeCompare(b.name));
-  const chips=sorted.map(r=>`<li data-name="${esc(r.name.toLowerCase())}" data-conf="${esc(r.conference||'')}"><button type="button" class="teamChip" title="${esc(r.name)} · ${esc(r.conference||'')}" data-team="${esc(r.name)}" onclick="openTeamPage(this.dataset.team)">${teamMark(r.name)}<span class="teamChipText"><span class="teamChipName">${esc(r.name)}</span><span class="teamChipMeta">#${r.rank} · ${esc(r.conference||'')}${teamCurrentRecord(r)?` · ${esc(teamCurrentRecord(r))}`:''}</span></span></button></li>`).join('');
+  const chips=sorted.map(r=>{const rec=teamCurrentRecord(r),conf=r.conference||'';
+    return `<li data-name="${esc(r.name.toLowerCase())}" data-conf="${esc(conf)}"><button type="button" class="teamChip" style="--line-c:${teamLineColour(r.name)}" title="${esc(r.name)} · ${esc(conf)}" data-team="${esc(r.name)}" onclick="openTeamPage(this.dataset.team)"><span class="teamChipText"><span class="teamChipName">${esc(r.name)}</span><span class="teamChipMeta">${[teamsConfShort(conf),rec].filter(Boolean).map(esc).join(' · ')}</span></span><span class="teamChipRank"><small>Rank</small> <b>${r.rank}</b></span></button></li>`}).join('');
   const sortBtn=(v,label)=>`<button type="button" class="rsFilterChip" aria-pressed="${TEAM_LIST.sort===v}" onclick="teamsSort('${v}')">${label}</button>`;
   return `<div class="vhead pageHead">Teams<small class="pageTag">${rows.length} rated ${sport.toLowerCase()} teams${table.published_on?` · edition ${esc(table.published_on)}`:''}</small></div>
     <div class="teamsTools">
