@@ -33,7 +33,8 @@ class PhoneFitTests(unittest.TestCase):
 
     def test_a_search_or_conference_is_never_cut_short(self):
         self.assertIn("LIST_PHONE.matches&&!q&&!TEAM_LIST.conf?TEAMS_SHOWN:Infinity", read("app-teams.js"))
-        self.assertIn("LIST_PHONE.matches&&!q&&!STANDINGS_FILTER.conf", PANELS)
+        # Standings show every team of every conference: no button (owner, 2026-12-31).
+        self.assertNotIn("standingsOpen", PANELS)
 
 
 class FanShareTests(unittest.TestCase):

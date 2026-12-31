@@ -1879,30 +1879,21 @@ function renderStandings(){renderGroups()}
 // typing keeps focus.
 let STANDINGS_FILTER={q:'',conf:''};
 function standingsFilter(k,v){STANDINGS_FILTER[k]=String(v||'');standingsApplyFilter();linkView()}
-// A phone shows the top five of each conference and opens one at a time; a
-// search or a picked conference shows every row it found (1233A).
-const LIST_PHONE=matchMedia('(max-width:640px)'),STANDINGS_OPEN=new Set();
-const standingsKey=conf=>currentSportKey()+'|'+conf;
-function standingsOpen(button){const w=button.closest('.tablewrap');STANDINGS_OPEN.add(standingsKey(w.querySelector('.groupHead')?.textContent.trim()||''));const first=w.querySelector('tbody tr[hidden] .gteam');standingsApplyFilter();first?.focus({preventScroll:true})}
+// Every conference shows its whole table, on a phone too: no button to open the
+// rest (owner, 2026-12-31).
+const LIST_PHONE=matchMedia('(max-width:640px)');
 function standingsApplyFilter(){
   const host=$('#view-standings');if(!host)return;
   const q=STANDINGS_FILTER.q.trim().toLowerCase();let shown=0;
   host.querySelectorAll('.tablewrap').forEach(w=>{
     const conf=w.querySelector('.groupHead')?.textContent.trim()||'';
     let rows=0;const all=[...w.querySelectorAll('tbody tr')];
-    // Fewer than three rows would hide behind the button: then show them all.
-    const max=LIST_PHONE.matches&&!q&&!STANDINGS_FILTER.conf&&all.length>7&&!STANDINGS_OPEN.has(standingsKey(conf))?5:Infinity;
-    all.forEach(tr=>{const name=(tr.querySelector('.gteam')?.dataset.team||tr.textContent).toLowerCase(),on=(!q||name.includes(q))&&rows<max;tr.hidden=!on;if(on)rows++});
-    let more=w.querySelector(':scope>.listMore');
-    if(max===Infinity)more?.remove();
-    else if(!more){w.insertAdjacentHTML('beforeend','<button type="button" class="listMore" onclick="standingsOpen(this)"></button>');more=w.lastElementChild}
-    if(max!==Infinity)more.textContent=`Show all ${all.length}`;
+    all.forEach(tr=>{const name=(tr.querySelector('.gteam')?.dataset.team||tr.textContent).toLowerCase(),on=!q||name.includes(q);tr.hidden=!on;if(on)rows++});
     const on=(!STANDINGS_FILTER.conf||conf===STANDINGS_FILTER.conf)&&rows>0;w.hidden=!on;if(on)shown++;
     w.style.setProperty('--rows',rows);
   });
   const none=host.querySelector('.standingsNone');if(none)none.hidden=shown>0;
 }
-LIST_PHONE.addEventListener?.('change',()=>standingsApplyFilter());
 function basketballAverageCells(){
   const teams=new Map(),aliases=new Map();
   const games=typeof MATCHDAY_BASKETBALL_BOX_TOTALS==='undefined'?{}:MATCHDAY_BASKETBALL_BOX_TOTALS.box_averages||{};
