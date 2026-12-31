@@ -6151,3 +6151,11 @@ nav.srOnly:focus-within a{color:var(--text)}
 .rgGroup li:has(.rgBar){grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) 4.4em}.rgGroup li:has(.rgBar) strong{text-align:right}
 .rgBar{display:block;height:10px;border-radius:5px;background:#17212d;overflow:hidden}.rgBar i{display:block;height:100%;border-radius:5px;background:var(--win)}
 @media(max-width:700px){.rgGroup li:has(.rgBar){grid-template-columns:auto minmax(0,1fr) auto}.rgGroup .rgBar{grid-column:1/-1;height:6px}.rgGroup li:has(.rgBar) strong{grid-column:3;grid-row:1}}
+/* Learn in a smaller window: the menu folds into one button, so nothing sits empty beside a tall lesson (2026-12-31). */
+@media(min-width:701px) and (max-width:1100px){
+  .lnBoard{display:block}
+  .lnPick{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 28px);min-height:48px;margin:14px 14px 0;padding:0 16px;border:1px solid #37465a;border-radius:14px;background:#121a24;color:#fff;font:700 16px/1 var(--sans);cursor:pointer}
+  .lnPick::after{content:"";width:9px;height:9px;margin-top:-5px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.picking .lnPick::after{margin-top:5px;transform:rotate(225deg)}
+  .lnMenu{display:none;border:0;padding:14px}.picking .lnMenu{display:block}.picking .lnStage{display:none}
+  .fdFacts{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
