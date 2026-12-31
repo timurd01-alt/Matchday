@@ -90,7 +90,8 @@
       ['The field','The 2027 tournament has 76 teams: every conference tournament champion, plus the best of the rest. Twelve play-in games, the Opening Round, cut it to 64.'],
       ['Seeds','The committee seeds teams 1 to 16 in each of four regions, and the best play the worst first. A seed is an opinion on Selection Sunday, so the rating is often the better guide to a single game.'],
       ['Upsets are normal','The middle of the bracket is where seeds mislead most. A bracket with no first-round upsets is almost certainly wrong somewhere.'],
-      ['Picking for a pool','In most pools each round is worth double the last, so the champion pick decides the most points. In a big pool, a less popular team with a close chance can pay off, because fewer people share it.']]},
+      ['Picking for a pool','In most pools each round is worth double the last, so the champion pick decides the most points. In a big pool, a less popular team with a close chance can pay off, because fewer people share it.'],
+      ['Reading our odds','Odds to make the field, and to get each seed, cover the whole season. Round and title odds are for the bracket as drawn, so they assume the team is in it.']]},
     {id:'conftourney',title:'Conference tournaments',hook:'One automatic bid per conference, and rarely a sure thing who takes it.',needs:'bracket',sections:[
       ['The idea','Every Division I conference sends the winner of its tournament to the NCAA field. Win three or four games in a few days and a team is in, whatever its record before that week.'],
       ['Why favorites lose','A conference tournament is a short bracket, often on back-to-back days. A 75% favorite in each of three games wins all three only about 42% of the time.'],
@@ -290,15 +291,17 @@
       <div class="lnFoot"><span>Part ${PART+1} of ${n}</span>${PART?'<button type="button" class="lnStep ghost" data-step="back" onclick="window.__learnStep(-1)">Back</button>':''}${open}${!last?'<button type="button" class="lnStep" data-step="next" onclick="window.__learnStep(1)">Next <span aria-hidden="true">→</span></button>'
         :next?`<button type="button" class="lnStep onward" data-step="next" onclick="window.__learnOpen('${next.id}')"><span class="lnNextWord">Next: </span>${esc(next.title)} <span aria-hidden="true">→</span></button>`:''}</div>`;
   }
+  // Lessons and Findings share one folding menu: a topic, then what it holds.
+  const topicsHTML=(menu,groups,kind,open)=>groups.map(([h,items],i)=>`<div class="lnTopic"><h3><button type="button" aria-expanded="false" aria-controls="${menu}${i}" onclick="window.__learnTopic('${menu}',${i})">${h}</button></h3><div id="${menu}${i}">${items.map(([id,t])=>`<button type="button" data-${kind}="${id}" onclick="${open}('${id}')">${esc(t)}</button>`).join('')}</div></div>`).join('');
   const boardHTML=()=>`<div class="lnBoard" id="lnBoard"><button type="button" class="lnPick" aria-expanded="false" aria-controls="lnMenu" onclick="window.__learnPick()"><span></span></button>
-      <nav class="lnMenu" id="lnMenu" aria-label="Lessons">${GROUPS.map(([h,ids],i)=>`<div class="lnTopic"><h3><button type="button" aria-expanded="false" aria-controls="lnTopic${i}" onclick="window.__learnTopic(${i})">${h}</button></h3><p aria-hidden="true">${ids.map(id=>esc(lesson(id).title)).join(', ')}</p><div id="lnTopic${i}">${ids.map(id=>`<button type="button" data-lesson="${id}" onclick="window.__learnOpen('${id}')">${esc(lesson(id).title)}</button>`).join('')}</div></div>`).join('')}</nav>
+      <nav class="lnMenu" id="lnMenu" aria-label="Lessons">${topicsHTML('lnMenu',GROUPS.map(([h,ids])=>[h,ids.map(id=>[id,lesson(id).title])]),'lesson','window.__learnOpen')}</nav>
       <section class="lnStage" id="lnStage" aria-live="polite"></section></div>`;
-  // One topic is open at a time; the others show what is inside them.
-  const openTopic=k=>document.querySelectorAll('#lnMenu .lnTopic').forEach((t,i)=>{t.classList.toggle('open',i===k);t.querySelector('h3 button').setAttribute('aria-expanded',String(i===k))});
-  window.__learnTopic=i=>openTopic(document.querySelectorAll('#lnMenu .lnTopic')[i]?.classList.contains('open')?-1:i);
+  // One topic is open at a time.
+  const openTopic=(menu,k)=>document.querySelectorAll(`#${menu} .lnTopic`).forEach((t,i)=>{t.classList.toggle('open',i===k);t.querySelector('h3 button').setAttribute('aria-expanded',String(i===k))});
+  window.__learnTopic=(menu,i)=>openTopic(menu,document.querySelectorAll(`#${menu} .lnTopic`)[i]?.classList.contains('open')?-1:i);
   function paintBoard(){
     const board=document.getElementById('lnBoard');if(!board)return;
-    openTopic(GROUPS.findIndex(([,ids])=>ids.includes(LESSON)));
+    openTopic('lnMenu',GROUPS.findIndex(([,ids])=>ids.includes(LESSON)));
     const stage=document.getElementById('lnStage'),step=document.activeElement?.dataset?.step;
     stage.innerHTML=stageHTML();stage.classList.toggle('hoops',HOOPS.has(LESSON));
     board.querySelectorAll('[data-lesson]').forEach(b=>{if(b.dataset.lesson===LESSON)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
@@ -356,7 +359,7 @@
   /* The board (owner picked it 2026-12-24): findings on the left, the picked one on
      the right with its chart. Words, numbers and charts come from each article's
      `board`; the two charts about our own record read the live Scorecard. */
-  const FIND_GROUPS=[['What we found',f=>f.sport!=='Both sports'],['Do it yourself',f=>f.sport==='Both sports']];
+  const FIND_GROUPS=[['Basketball',f=>f.sport==='Basketball'],['Football',f=>f.sport==='Football'],['Do it yourself',f=>f.sport==='Both sports']];
   const FC={green:GREEN,red:RED,soft:'#7d8b9c'};
   const fdRows=items=>`<div class="fdRows">${items.map(([l,v,p,c])=>`<div><span>${esc(l)}</span><b>${esc(v)}</b><u><i style="width:${Math.max(2,p)}%;background:${FC[c]||LIME}"></i></u></div>`).join('')}</div>`;
   const FIND_CHART={
@@ -379,7 +382,7 @@
       <div class="fdFoot"><button type="button" class="lnStep" onclick="window.__findingOpen('${f.id}')">${f.sport==='Both sports'?'Read the guide':'Read the full study'}</button><button type="button" class="lnStep ghost" onclick="window.__findingShare('${f.id}')"><span role="status">Share</span></button></div>`;
   }
   const findingBoard=()=>`<div class="lnBoard fdBoard" id="fdBoard"><button type="button" class="lnPick" aria-expanded="false" aria-controls="fdMenu" onclick="window.__findingMenu()"><span></span></button>
-      <nav class="lnMenu" id="fdMenu" aria-label="Findings">${FIND_GROUPS.map(([h,is])=>`<h3>${h}</h3>${FINDINGS.filter(is).map(f=>`<button type="button" data-finding="${f.id}" onclick="window.__findingPick('${f.id}')"><span>${esc(f.title)}</span>${f.sport==='Both sports'?'':`<small>${esc(f.sport)}</small>`}</button>`).join('')}`).join('')}</nav>
+      <nav class="lnMenu" id="fdMenu" aria-label="Findings">${topicsHTML('fdMenu',FIND_GROUPS.map(([h,is])=>[h,FINDINGS.filter(is).map(f=>[f.id,f.title])]),'finding','window.__findingPick')}</nav>
       <section class="lnStage fdStage" id="fdStage" aria-live="polite"></section></div>`;
   function findingMenu(open){
     const b=document.getElementById('fdBoard'),pick=b?.querySelector('.lnPick');if(!pick)return;
@@ -387,6 +390,7 @@
   }
   function paintFinding(){
     const board=document.getElementById('fdBoard');if(!board)return;const f=picked(),stage=document.getElementById('fdStage');
+    openTopic('fdMenu',FIND_GROUPS.findIndex(([,is])=>is(f)));
     stage.innerHTML=findingStage(f);stage.classList.toggle('hoops',f.sport==='Basketball');
     board.querySelectorAll('[data-finding]').forEach(b=>{if(b.dataset.finding===f.id)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
     findingMenu(false);

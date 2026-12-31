@@ -2321,9 +2321,10 @@ function homeRooting2HTML(key,data,name){
     const foe=against(g),c=chanceOf(g,me.team_name),head=`Beat ${short(foe)}`;if(seen.has(head))continue;seen.add(head);
     rows.push({kind:'own',mark:foe,head,sub:`${day(g.kickoff)} · ${same(g.home,me.team_name)?'home':'away'}`,num:c==null?'':modelPctLabel(c)});
   }
+  const bar=num=>{const p=/^\D?([\d.]+)%$/.exec(num);return p?`<i class="rgBar" aria-hidden="true"><i style="width:${p[1]}%"></i></i>`:''};
   const groups=[['swing','This week','Odds in the field: if it goes the other way → your way'],['past','Teams you beat','Their chance to win'],['bubble','Bubble','Chance the bubble team loses'],['next','Teams you play next','Their chance to win'],['own','Your games','Your chance to win']]
     .map(([k,t,n])=>{const rs=rows.filter(r=>r.kind===k);if(!rs.length)return '';
-      return `<div class="rgGroup" style="--rows:${rs.length}"><div class="rgGroupHead"><em>${t}</em><small>${n}</small></div><ul>${rs.map(r=>`<li><span class="rgMark">${teamMark(r.mark)}</span><span class="rgText"><b>${r.head}</b><small>${r.sub}</small></span><strong>${r.num}</strong></li>`).join('')}</ul></div>`}).join('');
+      return `<div class="rgGroup" style="--rows:${rs.length}"><div class="rgGroupHead"><em>${t}</em><small>${n}</small></div><ul>${rs.map(r=>`<li><span class="rgMark">${teamMark(r.mark)}</span><span class="rgText"><b>${r.head}</b><small>${r.sub}</small></span>${bar(r.num)}<strong>${r.num}</strong></li>`).join('')}</ul></div>`}).join('');
   const root=`<div class="rgRoot"><div class="rgPicHead"><em>Root for</em></div>${groups||`<p class="rgNone">No games this week change ${short(name)}'s picture.</p>`}</div>`;
   return `<div class="rgPanel">${picture}${root}</div>`;
 }

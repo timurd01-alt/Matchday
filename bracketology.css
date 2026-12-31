@@ -12,7 +12,7 @@
 .bkTabs button,.bkRegions button,.bkAsOf button,.bkUnavailable button{min-height:44px;padding:10px 15px;color:var(--muted);background:var(--bg2);border:1px solid var(--line2);border-radius:6px;font-size:var(--fs-base);font-weight:var(--fw-semibold)}
 .bkTabs button[aria-pressed="true"],.bkRegions button[aria-pressed="true"]{color:var(--text);border-color:var(--signal);background:color-mix(in srgb,var(--signal) 10%,transparent)}
 .bkRegions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.bkRegions button{padding:8px 12px}
-.bkHint,.bkSource{color:var(--muted);font-size:var(--fs-md);line-height:1.6}.bkSource{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
+.bkHint{color:var(--muted);font-size:var(--fs-md);line-height:1.6}
 .bkBracketFrame{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;padding:8px 8px 20px;border:0;border-radius:0;background:transparent;scrollbar-color:var(--signal) var(--bg2)}
 .bkBracketColumns{display:flex;gap:32px;width:max-content;min-width:100%;padding:12px}
 .bkRound{width:280px;display:flex;flex-direction:column;flex-shrink:0}.bkRound h3,.bkRegionOdds>h3{font:var(--fw-semibold) var(--fs-md) var(--mono);color:var(--signal);letter-spacing:.05em;margin:0 0 20px}
@@ -81,8 +81,7 @@
 .bkAsOf{font-size:12px;margin-bottom:14px;gap:8px}
 .bkTabs{padding-bottom:10px;margin-bottom:14px;gap:5px}
 .bkTabs button,.bkRegions button,.bkAsOf button{font-size:12px;padding:6px 10px;min-height:36px}
-.bkRegions{gap:5px;margin-bottom:10px}.bkHint,.bkSource{font-size:12px;line-height:1.5}
-.bkSource{margin-top:16px;padding-top:10px}
+.bkRegions{gap:5px;margin-bottom:10px}.bkHint{font-size:12px;line-height:1.5}
 .bkBracketFrame{padding:4px 4px 14px}.bkBracketColumns{gap:28px;padding:6px}.bkFullBoard{padding:0}
 .bkRound{width:220px}.bkRound h3,.bkRegionOdds>h3{font-size:12px;margin-bottom:12px}.bkGames{gap:14px}
 .bkGameMeta{padding:5px 7px;font-size:10px;line-height:14px}

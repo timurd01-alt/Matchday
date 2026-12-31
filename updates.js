@@ -4,6 +4,17 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 1236O",
+  "tag": "Design",
+  "title": "Learn, Home and smaller windows, tidied",
+  "items": [
+   "Findings uses the same folding menu as Lessons, and the Glossary is smaller.",
+   "The featured game stays beside its court or field in a smaller window, and tabs and menus fill their row.",
+   "Compare, See who's rising and the rooting guide on Home fill their boxes.",
+   "Bracketology drops its two footnotes. Learn explains what the odds assume."
+  ]
+ },
+ {
   "date": "Build 1236N",
   "tag": "Design",
   "title": "Fuller team chains and a bigger featured game",
