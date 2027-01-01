@@ -9,7 +9,7 @@ import json
 import os
 from pathlib import Path
 
-from provider_adapters import CollegeBasketballDataAdapter, CollegeFootballDataAdapter, normalized_score
+from provider_adapters import CollegeBasketballDataAdapter, CollegeFootballDataAdapter, ensure_quota, normalized_score
 import engine_handoff
 import licensed_sources
 import provider_quota
@@ -252,7 +252,8 @@ def refresh(sport, data, now):
         # Tier 1, as the /games read below is (provider_adapters.ENDPOINT_TIERS).
         # Untiered, this counted as background data and the day's allowance
         # refused final scores (2026-12-21). The reserve still applies.
-        provider_quota.check(name, tier=1)
+        # It reads the real balance, free, when a new month has hidden it.
+        ensure_quota(name, {"Authorization": f"Bearer {key}", "User-Agent": "Matchday/1.0"}, tier=1)
     if sport == "ncaam":
         adapter = CollegeBasketballDataAdapter(key, today=now.date())
         params = {"season": adapter.season,

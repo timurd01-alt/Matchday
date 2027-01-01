@@ -56,7 +56,7 @@ STATE_FILE = "provider_quota_state.json"
 BOOTSTRAP_ENV = "MATCHDAY_QUOTA_ALLOW_BOOTSTRAP"
 FAIL_CLOSED_WITHOUT_STATE = {"cfbd", "odds_api"}
 FREE_PROBE_COOLDOWN_HOURS = 6
-FREE_PROBE_PROVIDERS = {"cfbd", "odds_api"}
+FREE_PROBE_PROVIDERS = {"cfbd", "cbbd", "odds_api"}
 
 # A provider's tracked remaining budget can be low without this run ever
 # having asked it for anything -- that alone doesn't mean output degraded
@@ -366,7 +366,7 @@ def record_response(provider, headers, body=None, state_path=None, url=None):
 def claim_free_probe(provider, state_path=None):
     """Claim a provider-documented zero-credit quota receipt refresh.
 
-    Only The Odds API currently has such an endpoint.  The claim is persisted
+    CFBD, CBBD and The Odds API have such an endpoint.  The claim is persisted
     before HTTP so parallel competition jobs and a genuinely exhausted account
     cannot turn a free status check into an unbounded polling loop.
     """

@@ -3,7 +3,7 @@
 # The `engine-timer` environment holds every run for fifteen minutes before its job starts
 # (a wait timer: no machine runs meanwhile). The job then asks pipeline/engine_timer.py
 # whether a game locks soon, starts the engine if so, refreshes the site if an hour has
-# passed, and starts the next run. The schedule below only restarts a broken chain.
+# passed, repairs what it can (pipeline/self_repair.py), and starts the next run. The schedule below only restarts a broken chain.
 name: Engine timer
 on:
   workflow_dispatch:
@@ -12,6 +12,7 @@ on:
 permissions:
   contents: read
   actions: write   # start the next run and the hourly site refresh, in this repository only
+  issues: write    # "Matchday needs a hand", when a repair was not enough
 concurrency: {group: engine-timer, cancel-in-progress: false}   # one chain; spare starts replace each other
 jobs:
   look:
@@ -29,6 +30,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             pipeline/engine_timer.py
+            pipeline/self_repair.py
             engine_picks.json
           sparse-checkout-cone-mode: false
       - name: Does a game lock soon?
@@ -52,3 +54,8 @@ jobs:
         run: |
           last=$(gh run list -R "$GITHUB_REPOSITORY" -w deploy.yml -L 1 --json createdAt --jq '.[0].createdAt // "2000-01-01T00:00:00Z"')
           if [ $(( $(date +%s) - $(date -d "$last" +%s) )) -ge 3300 ]; then gh workflow run deploy.yml -R "$GITHUB_REPOSITORY" --ref main; echo refreshed; fi
+      # Never fails the timer: the picks matter more than the repairs.
+      - name: Repair what failed
+        if: always()
+        continue-on-error: true
+        run: python3 pipeline/self_repair.py

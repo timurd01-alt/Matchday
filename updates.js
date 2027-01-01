@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 0101B",
+  "tag": "Fix",
+  "title": "Final scores arrive again, and the site repairs itself",
+  "items": [
+   "Basketball scores stopped arriving when the month changed. They are read again, and a new month can no longer block them.",
+   "When a score is missing or an update fails, the site now tries again on its own within minutes."
+  ]
+ },
+ {
   "date": "Build 0101A",
   "tag": "Design",
   "title": "Eleven new profile pictures",

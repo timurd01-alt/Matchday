@@ -24,11 +24,14 @@ class ProviderError(RuntimeError):
 
 
 CFBD_FREE_QUOTA_URL = "https://api.collegefootballdata.com/info"
+CBBD_FREE_QUOTA_URL = "https://api.collegebasketballdata.com/info"
+FREE_QUOTA_URLS = {"cfbd": CFBD_FREE_QUOTA_URL, "cbbd": CBBD_FREE_QUOTA_URL}
 
 
-def _refresh_cfbd_quota_free(headers, timeout=25):
-    """Reconcile CFBD quota state through its documented zero-call endpoint."""
-    req = urllib.request.Request(CFBD_FREE_QUOTA_URL, headers=headers or {})
+def _refresh_quota_free(provider, headers, timeout=25):
+    """Read the provider's real balance through its documented zero-call endpoint."""
+    url = FREE_QUOTA_URLS[provider]
+    req = urllib.request.Request(url, headers=headers or {})
     with urllib.request.urlopen(req, timeout=timeout) as response:
         body = response.read()
         try:
@@ -42,8 +45,25 @@ def _refresh_cfbd_quota_free(headers, timeout=25):
                 quota_headers["x-calllimit-remaining"] = str(remaining)
         # Labelled explicitly: a zero-cost probe still belongs in the spend
         # breakdown, or the accounting quietly under-reports the month.
-        provider_quota.record_response("cfbd", quota_headers,
-                                       url="https://api.collegefootballdata.com/info")
+        provider_quota.record_response(provider, quota_headers, url=url)
+
+
+def ensure_quota(provider, headers=None, tier=None, timeout=25):
+    """provider_quota.check(), which reads the real balance before giving up.
+
+    Each month starts with a balance nobody has seen yet, and only an answer from
+    the provider can show it. Until 2027-01-01 basketball had no free way to ask:
+    confirmed_finals' own check used up the one permitted try, the read behind it
+    was then refused, and no basketball final arrived all day. The reserve and
+    the daily allowance still decide; this only makes sure they judge a real number.
+    """
+    try:
+        provider_quota.check(provider, tier=tier)
+    except provider_quota.QuotaExceededError:
+        if provider not in FREE_QUOTA_URLS or not provider_quota.claim_free_probe(provider):
+            raise
+        _refresh_quota_free(provider, headers or {}, timeout)
+        provider_quota.check(provider, tier=tier)
 
 
 # Budget tier by endpoint for the shared CFBD/CBBD pool (quota_budget.json):
@@ -73,22 +93,14 @@ def _get_json(url, headers=None, timeout=25, provider=None, tier=None):
         if tier is None:
             tier = endpoint_tier(url) if provider in ("cfbd", "cbbd") else None
         try:
-            provider_quota.check(provider, tier=tier)
-        except provider_quota.QuotaExceededError as exc:
-            if provider == "cfbd" and provider_quota.claim_free_probe(provider):
-                try:
-                    _refresh_cfbd_quota_free(headers or {}, timeout)
-                    provider_quota.check(provider, tier=tier)
-                except Exception as refresh_exc:
-                    provider_quota.record_block(provider)
-                    raise ProviderError(str(refresh_exc)) from refresh_exc
-            else:
-                # Surface as the same ProviderError every existing caller already
-                # falls back gracefully on -- a pre-flight refusal should look
-                # exactly like any other provider failure to code that never
-                # needs to know the difference.
-                provider_quota.record_block(provider)
-                raise ProviderError(str(exc)) from exc
+            ensure_quota(provider, headers, tier, timeout)
+        except Exception as exc:
+            # Surface as the same ProviderError every existing caller already
+            # falls back gracefully on -- a pre-flight refusal should look
+            # exactly like any other provider failure to code that never
+            # needs to know the difference.
+            provider_quota.record_block(provider)
+            raise ProviderError(str(exc)) from exc
     req = urllib.request.Request(url, headers=headers or {"User-Agent": "Matchday/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:

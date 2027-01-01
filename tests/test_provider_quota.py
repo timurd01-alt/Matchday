@@ -12,6 +12,7 @@ import json
 import os
 import tempfile
 import unittest
+import unittest.mock
 
 import provider_quota as pq
 
@@ -350,6 +351,41 @@ class ProviderAdaptersWiringTests(unittest.TestCase):
             pa._get_json("https://api.collegefootballdata.com/games",
                          headers={"Authorization": "Bearer test"}, provider="cfbd")
         self.assertEqual(called, [pa.CFBD_FREE_QUOTA_URL])
+
+    def test_a_new_month_is_read_free_even_after_the_one_try_is_used(self):
+        """January 2027: a check before the read used up the permitted try, and
+        basketball stayed refused with 29,838 of 30,000 calls left."""
+        import provider_adapters as pa
+        _ignore_pace(self)
+        december = datetime.datetime(2026, 12, 31, 23, tzinfo=datetime.timezone.utc)
+        january = datetime.datetime(2027, 1, 1, 1, tzinfo=datetime.timezone.utc)
+        for provider, url in pa.FREE_QUOTA_URLS.items():
+            with self.subTest(provider), unittest.mock.patch.object(pq, "_now", return_value=december):
+                pq.record_response(provider, {"X-CallLimit-Remaining": "12000"})
+            called = []
+
+            class Response:
+                headers = {"X-CallLimit-Remaining": "29838"}
+                def __enter__(self):
+                    return self
+                def __exit__(self, *_):
+                    return False
+                def read(self):
+                    return b"[]"
+
+            def answer(request, timeout=25):
+                called.append(request.full_url)
+                return Response()
+
+            games = url.replace("/info", "/games")
+            with unittest.mock.patch.object(pq, "_now", return_value=january), \
+                    unittest.mock.patch.object(pa.urllib.request, "urlopen", answer):
+                pa.ensure_quota(provider, tier=1)
+                self.assertEqual(called, [])
+                self.assertEqual(pa._get_json(games, provider=provider), [])
+                self.assertEqual(called, [url, games])
+                pa._get_json(games, provider=provider)
+                self.assertEqual(called, [url, games, games])
 
     def test_get_json_without_provider_is_completely_untracked(self):
         """Existing callers/tests that never pass provider= keep working
