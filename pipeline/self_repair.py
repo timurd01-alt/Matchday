@@ -86,10 +86,15 @@ def decide(refresh, finals, kind):
     return start, problems
 
 
+def just_locked(kickoffs, now):
+    """Locks of the last half hour. None means there is no look to check, so the database is left asleep:
+    asking it every quarter hour, day and night, would use over half of its free hours."""
+    return [k - engine_timer.LOCK for k in kickoffs if now - JUST_LOCKED <= k - engine_timer.LOCK <= now]
+
+
 def missed_look(kickoffs, sent, now):
     """Problems: games locked in the last half hour, but the fresh win chances are older."""
-    locks = [k - engine_timer.LOCK for k in kickoffs]
-    late = [lock for lock in locks if now - JUST_LOCKED <= lock <= now and sent < lock - SAME_LOOK]
+    late = [lock for lock in just_locked(kickoffs, now) if sent < lock - SAME_LOOK]
     return [f"{len(late)} game(s) locked without the engine's last look."] if late else []
 
 
@@ -115,12 +120,14 @@ def main(dry=False):
     refresh, finals = runs(REFRESH), runs(FINALS)
     start, problems = decide(refresh, finals, kind)
     try:
-        ask = urllib.request.Request(LIVE, headers={"Origin": ORIGIN, "User-Agent": "matchday-self-repair"})
-        with urllib.request.urlopen(ask, timeout=20) as answer:
-            live = json.load(answer)
-        if live.get("ok"):
-            sent = dt.datetime.fromtimestamp(live["at"] / 1000, dt.timezone.utc)
-            problems += missed_look(engine_timer.kickoffs(), sent, dt.datetime.now(dt.timezone.utc))
+        now, games = dt.datetime.now(dt.timezone.utc), engine_timer.kickoffs()
+        if just_locked(games, now):
+            ask = urllib.request.Request(LIVE, headers={"Origin": ORIGIN, "User-Agent": "matchday-self-repair"})
+            with urllib.request.urlopen(ask, timeout=20) as answer:
+                live = json.load(answer)
+            if live.get("ok"):
+                sent = dt.datetime.fromtimestamp(live["at"] / 1000, dt.timezone.utc)
+                problems += missed_look(games, sent, now)
     except Exception as exc:  # the site check already reports a service that is down
         print(f"fresh win chances not checked: {type(exc).__name__}")
     for name in start:

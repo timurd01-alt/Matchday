@@ -9,7 +9,7 @@
 // sport; at most one request every twenty seconds refreshes it. Without CFBD_API_KEY in
 // the Vercel project it answers ok:false and the site shows no live scores.
 import { isTrustedOrigin, newClient, recordAwake, setHeaders } from "./_accounts.js";
-import { boardHolds, LIVE_SOURCES, mayCall, refreshAfter, shapeBoard, shapePicks, TRAIL_KEEP_MS, trailRows } from "./_live.js";
+import { boardHolds, LIVE_SOURCES, mayCall, picksHold, refreshAfter, shapeBoard, shapePicks, TRAIL_KEEP_MS, trailRows } from "./_live.js";
 import { mayReadStats, shapeStats, STATS_EVERY, statsUrl } from "./_stats.js";
 
 let tableReady;
@@ -224,20 +224,23 @@ export default async function handler(req, res) {
   }
 }
 
-// Two minutes from memory: the engine sends new numbers at most every quarter hour,
-// and asking the database more often only keeps it awake.
-const PICKS_HOLD = 120;
+// From memory until the engine could have sent something new (picksHold): asking the
+// database more often only keeps it awake.
+function sendPicks(res, { body, until }) {
+  res.setHeader("Cache-Control", `public, s-maxage=${Math.max(1, Math.round((until - Date.now()) / 1000))}`);
+  return res.status(200).json(body);
+}
 async function answerPicks(res) {
-  res.setHeader("Cache-Control", `public, s-maxage=${PICKS_HOLD}`);
   const kept = memory.get("picks");
-  if (kept && Date.now() < kept.until) return res.status(200).json(kept.body);
+  if (kept && Date.now() < kept.until) return sendPicks(res, kept);
   const db = newClient();
   try {
     await db.connect();
     await recordAwake(db);
     const body = await readPicks(db);
-    memory.set("picks", { body, until: Date.now() + PICKS_HOLD * 1000 });
-    return res.status(200).json(body);
+    const fresh = { body, until: Date.now() + picksHold(body.picks, body.at) };
+    memory.set("picks", fresh);
+    return sendPicks(res, fresh);
   } catch (error) {
     console.error("live picks", error?.message);
     res.setHeader("Cache-Control", "no-store");

@@ -81,6 +81,40 @@ class Rules(unittest.TestCase):
         """ % json.dumps((ROOT / "api" / "_live.js").as_uri())
         subprocess.run(["node", "--input-type=module", "-e", script], check=True, timeout=20)
 
+    def test_the_database_sleeps_until_a_win_chance_can_change(self):
+        script = """
+        import assert from 'node:assert/strict';
+        import { picksHold } from %s;
+        const M=60000, now=Date.parse('2027-01-02T12:00:00Z');
+        // `lock` and `sent` are minutes from now; a game starts an hour after its lock.
+        const hold=(locks,sent)=>picksHold(locks.map(l=>({k:new Date(now+(l+60)*M).toISOString()})),now+sent*M,now)/M;
+        assert.equal(hold([],-60),15);
+        assert.equal(hold([300],-60),15);      // nothing soon
+        assert.equal(hold([30],-60),9);        // wakes as the look comes due
+        assert.equal(hold([15],-60),2);        // due and not in yet
+        assert.equal(hold([1],-60),2);
+        assert.equal(hold([15],-3),15);        // the look is in
+        assert.equal(hold([-5],-60),15);       // locked: nothing more can change
+        assert.equal(hold([15,26],-3),5);      // the next lock needs its own look
+        """ % json.dumps((ROOT / "api" / "_live.js").as_uri())
+        subprocess.run(["node", "--input-type=module", "-e", script], check=True, timeout=20)
+        self.assertIn("picksHold(body.picks, body.at)", LIVE)
+
+    def test_a_page_stops_asking_once_every_game_is_locked(self):
+        code = CORE[CORE.index("let PICKS_ASKED="):CORE.index("async function pollFreshPicks")]
+        script = """
+        const assert=require('node:assert/strict');const PICK_LOCK_MS=3600e3;
+        %s
+        const at=s=>Date.parse('2027-01-02T'+s+':00Z'),games=[{kickoff:'2027-01-02T18:00:00Z'}];
+        assert.equal(freshPicksDue(games,0,at('12:30')),false);          // over five hours away
+        assert.equal(freshPicksDue(games,0,at('17:30')),true);           // opened after the lock: ask once
+        assert.equal(freshPicksDue(games,at('17:30'),at('17:32')),false);
+        assert.equal(freshPicksDue(games,at('16:50'),at('16:52')),true); // still open
+        assert.equal(freshPicksDue(games,at('16:50'),at('17:40')),true); // asleep through the lock
+        assert.equal(freshPicksDue(games,0,at('18:01')),false);
+        """ % code
+        subprocess.run(["node", "-e", script], check=True, timeout=20)
+
     def test_a_number_made_after_the_lock_never_replaces_the_locked_one(self):
         code = CORE[CORE.index("const PICK_POLL_MS="):CORE.index("let PICKS_UNSHOWN")]
         script = """

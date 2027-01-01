@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 0101C",
+  "tag": "Fix",
+  "title": "A lighter load on the fans' database",
+  "items": [
+   "Win chances still update before each lock, but pages now ask for them only when a number could have changed.",
+   "This leaves more room in the free plan for profiles, Pick 'Em, Talk and live scores."
+  ]
+ },
+ {
   "date": "Build 0101B",
   "tag": "Fix",
   "title": "Final scores arrive again, and the site repairs itself",

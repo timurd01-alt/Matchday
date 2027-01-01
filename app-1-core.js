@@ -3282,14 +3282,21 @@ function redrawPicks(){
   if(!PICKS_UNSHOWN||document.querySelector('.modal.show')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;
   PICKS_UNSHOWN=false;NEXT_LOCK=Infinity;renderCurrent();
 }
+// Ask only when a number could have changed since this page last asked: a game within five
+// hours whose lock has not passed, or passed since (three minutes' grace for the last look).
+// A page that asks for nothing new keeps the free database awake.
+let PICKS_ASKED=0;
+function freshPicksDue(list,asked,now=Date.now()){
+  return list.some(p=>{const t=Date.parse(p.kickoff);return t>now&&t<now+5*3600e3&&t-PICK_LOCK_MS+180e3>asked});
+}
 async function pollFreshPicks(){
   if(document.visibilityState==='hidden'||typeof MATCHDAY_ENGINE_PICKS==='undefined')return;
   const now=Date.now();
-  if(!MATCHDAY_ENGINE_PICKS.some(p=>{const t=Date.parse(p.kickoff);return t>now&&t<now+5*3600e3}))return;
+  if(!freshPicksDue(MATCHDAY_ENGINE_PICKS,PICKS_ASKED,now))return;
   try{
     const r=await fetch(`${LIVE_URL}?picks=1`);if(!r.ok)return;
     const d=await r.json();
-    if(d?.ok&&applyFreshPicks(d.picks))PICKS_UNSHOWN=true;
+    if(d?.ok){PICKS_ASKED=now;if(applyFreshPicks(d.picks))PICKS_UNSHOWN=true}
     redrawPicks();
   }catch(e){}
 }

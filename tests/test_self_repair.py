@@ -73,6 +73,19 @@ class Repair(unittest.TestCase):
         self.assertEqual(len(sr.missed_look(kickoff, now - minutes(120), now)), 1)
         self.assertEqual(sr.missed_look([now + minutes(300)], now - minutes(600), now), [])
 
+    def test_it_leaves_the_database_asleep_when_nothing_just_locked(self):
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        now = dt.datetime.now(dt.timezone.utc)
+        for lock_minutes_ago, asked in ((-90, 0), (10, 1), (45, 0)):
+            games = [now + dt.timedelta(minutes=60 - lock_minutes_ago)]
+            with patch.dict("os.environ", {"GITHUB_REPOSITORY": "x/y"}), patch.object(sr, "gh", return_value="[]"), \
+                    patch.object(sr.engine_timer, "kickoffs", return_value=games), \
+                    patch.object(sr.urllib.request, "urlopen", side_effect=OSError) as ask, redirect_stdout(io.StringIO()):
+                sr.main(dry=True)
+            self.assertEqual(ask.call_count, asked, lock_minutes_ago)
+
     def test_the_timer_runs_it_and_cannot_be_stopped_by_it(self):
         step = FLOW[FLOW.index("Repair what failed"):]
         self.assertIn("python3 pipeline/self_repair.py", step)

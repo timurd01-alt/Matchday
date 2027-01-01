@@ -93,6 +93,22 @@ export function shapePicks(body) {
     Array.isArray(p.s) && p.s.length === 2 && p.s.every(pct) && Number.isFinite(Date.parse(p.t)) && Number.isFinite(Date.parse(p.k)));
 }
 
+// How long those win chances may be reused without asking the database, which sleeps (and
+// stops using the free plan's hours) only after five quiet minutes. The engine looks 4 to 21
+// minutes before a lock (pipeline/engine_timer.py), and its list names every game of the next
+// day, so: two minutes while a lock's look is due and not in yet, else until the next one is,
+// and never over fifteen minutes (it also looks once an hour before a day's first locks).
+const LOOK = 21 * MINUTE, LOCK = 60 * MINUTE;
+export function picksHold(picks, at, now = Date.now()) {
+  const short = 2 * MINUTE, long = 15 * MINUTE;
+  let next = Infinity;
+  for (const p of picks || []) {
+    const lock = Date.parse(p.k) - LOCK;
+    if (lock > now && lock > Number(at) + LOOK && lock < next) next = lock;
+  }
+  return Math.max(short, Math.min(long, next - LOOK - now));
+}
+
 export function mayCall(remaining) {
   return remaining === null || remaining === undefined || Number(remaining) > LIVE_RESERVE;
 }
