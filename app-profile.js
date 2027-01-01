@@ -19,16 +19,20 @@ const PROFILE_AVATARS={
   'icon-whistle':{label:'Whistle',kind:'icon'},'icon-megaphone':{label:'Megaphone',kind:'icon'},'icon-chart':{label:'Chart',kind:'icon'},
   'mono-red':{label:'Solid red',kind:'mono'},'mono-orange':{label:'Solid orange',kind:'mono'},'mono-blue':{label:'Solid blue',kind:'mono'},
   'mono-pink':{label:'Solid pink',kind:'mono'},'mono-green':{label:'Solid green',kind:'mono'},'mono-white':{label:'Solid white',kind:'mono'},
-  'pic-laces':{label:'Drumline',kind:'pic'},'pic-roundball':{label:'Tailgate',kind:'pic'},'pic-midfield':{label:'Foam finger',kind:'pic'},'pic-centercourt':{label:'Popcorn',kind:'pic'},
-  'pic-swish':{label:'Cowbell',kind:'pic'},'pic-uprights':{label:'Snow day',kind:'pic'},'pic-gameclock':{label:'Two seconds left',kind:'pic'},'pic-floodlights':{label:'The tunnel',kind:'pic'},
-  'pic-helmet':{label:'Road trip',kind:'pic'},'pic-jersey':{label:'Blimp',kind:'pic'},'pic-referee':{label:'On camera',kind:'pic'},'pic-playcall':{label:'Headset',kind:'pic'},
+  'pic-blackout':{label:'Blackout',kind:'pic'},'pic-streetball':{label:'Streetball',kind:'pic'},'pic-yardline':{label:'On the line',kind:'pic'},'pic-midfield':{label:'Foam finger',kind:'pic'},
+  'pic-laces':{label:'Drumline',kind:'pic'},'pic-swish':{label:'Cowbell',kind:'pic'},'pic-gameclock':{label:'The 40',kind:'pic'},'pic-megaphone':{label:'Cheer megaphone',kind:'pic'},
+  'pic-referee':{label:'On camera',kind:'pic'},'pic-cooler':{label:'Sideline cooler',kind:'pic'},'pic-roundball':{label:'Tailgate',kind:'pic'},
+  'pic-centercourt':{label:'Popcorn',kind:'pic'},'pic-uprights':{label:'Snow day',kind:'pic'},'pic-floodlights':{label:'The tunnel',kind:'pic'},
+  'pic-helmet':{label:'Road trip',kind:'pic'},'pic-jersey':{label:'Blimp',kind:'pic'},'pic-playcall':{label:'Headset',kind:'pic'},
   'photo':{label:'Your picture',kind:'photo'},
 };
 // Fans' own pictures and photos are off (owner, 2026-12-30): none is offered or
 // drawn. The server decides (FAN_UPLOADS in api/_profiles.js); change both.
 const PROFILE_UPLOADS_OPEN=false;
-// The art avatars offered in the picker; "Your picture" has its own field.
-const PROFILE_ART_AVATARS=Object.fromEntries(Object.entries(PROFILE_AVATARS).filter(([id])=>id!=='photo'));
+// The art avatars offered in the picker; "Your picture" has its own field. A
+// retired picture shows only to a fan who already wears it.
+const PROFILE_RETIRED=['pic-centercourt','pic-uprights','pic-floodlights','pic-helmet','pic-jersey','pic-playcall'];
+const profileArtAvatars=worn=>Object.fromEntries(Object.entries(PROFILE_AVATARS).filter(([id])=>id!=='photo'&&(!PROFILE_RETIRED.includes(id)||worn.includes(id))));
 const PROFILE_FRAMES={none:'No border',lime:'Lime',gold:'Gold',ice:'Ice',ember:'Ember',neon:'Neon',pixel:'Pixel',
   silver:'Silver',bronze:'Bronze',carbon:'Carbon',ruby:'Ruby',emerald:'Emerald',holo:'Holo',
   football:'Football',basketball:'Basketball',crest:'Team colors',ticket:'Ticket',goalposts:'Goalposts',backboard:'Backboard',jumbotron:'Jumbotron',stadium:'Stadium',laurel:'Laurel',ring:'Championship Ring',
@@ -1206,7 +1210,7 @@ function profileLookHTML(base,preview){
   const e=PROFILE_EDIT,fp=profileFrameParts(e.frame),has=!!(base.pictureData||base.picture);
   const av=(over,size='sm')=>profileAvatarHTML({...preview,aura:'none',...over},size);
   const look={
-    avatar:{o:has?{photo:1,...PROFILE_ART_AVATARS}:PROFILE_ART_AVATARS,c:e.avatar,label:id=>PROFILE_AVATARS[id]?.label||'Your picture',html:id=>av({avatar:id,frame:'none'})},
+    avatar:{o:{...(has?{photo:1}:{}),...profileArtAvatars([e.avatar,base.avatar])},c:e.avatar,label:id=>PROFILE_AVATARS[id]?.label||'Your picture',html:id=>av({avatar:id,frame:'none'})},
     frame:{o:PROFILE_FRAMES,c:fp.base,label:id=>PROFILE_FRAMES[id],html:id=>av({frame:id==='neon'&&fp.base==='neon'?e.frame:id})},
     neonColor:{o:PROFILE_NEON_COLORS,c:fp.base==='neon'?fp.color:'',label:id=>PROFILE_NEON_COLORS[id]||'Off',html:id=>`<span class="profGlowDot nc-${esc(id||'off')}"></span>`},
     aura:{o:PROFILE_AURAS,c:e.aura,label:id=>PROFILE_AURAS[id],html:id=>av({aura:id},'sm aura')},

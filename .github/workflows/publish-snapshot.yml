@@ -182,6 +182,8 @@ jobs:
           cp assets/trophies/*.svg _site/assets/trophies/
           mkdir -p _site/assets/lounge
           cp assets/lounge/*.webp _site/assets/lounge/
+          mkdir -p _site/assets/pictures
+          cp assets/pictures/*.webp _site/assets/pictures/
           mkdir -p _site/assets/nsfw/model
           cp assets/nsfw/nsfwjs.min.js assets/nsfw/LICENSE.txt assets/nsfw/LICENSE-APACHE.txt _site/assets/nsfw/
           cp assets/nsfw/model/model.json assets/nsfw/model/group1-shard1of1.bin _site/assets/nsfw/model/

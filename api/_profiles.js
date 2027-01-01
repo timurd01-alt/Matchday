@@ -27,8 +27,10 @@ export const AVATARS = [
   "icon-star", "icon-whistle", "icon-megaphone", "icon-chart",
   // More ready-made pictures, all free (owner, 2026-12-30).
   "mono-red", "mono-orange", "mono-blue", "mono-pink", "mono-green", "mono-white",
-  "pic-laces", "pic-roundball", "pic-midfield", "pic-centercourt", "pic-swish", "pic-uprights",
-  "pic-gameclock", "pic-floodlights", "pic-helmet", "pic-jersey", "pic-referee", "pic-playcall",
+  "pic-blackout", "pic-streetball", "pic-yardline", "pic-midfield", "pic-laces", "pic-swish",
+  "pic-gameclock", "pic-megaphone", "pic-referee", "pic-cooler", "pic-roundball",
+  // Retired 2027-01-01: not offered any more, but fans who wear one keep it.
+  "pic-centercourt", "pic-uprights", "pic-floodlights", "pic-helmet", "pic-jersey", "pic-playcall",
   "photo",
 ];
 export const FRAMES = ["none", "lime", "gold", "ice", "ember", "neon", "pixel",

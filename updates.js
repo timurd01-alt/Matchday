@@ -4,6 +4,16 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 0101A",
+  "tag": "Design",
+  "title": "Eleven new profile pictures",
+  "items": [
+   "New pictures to choose from: Blackout, Streetball, On the line, Foam finger, Drumline, Cowbell, The 40, Cheer megaphone, On camera, Sideline cooler and Tailgate.",
+   "Popcorn, Snow day, The tunnel, Road trip, Blimp and Headset can no longer be picked. If you already wear one, you keep it.",
+   "If you wore Drumline, Tailgate, Foam finger, Cowbell, Two seconds left or On camera, you now have the new version."
+  ]
+ },
+ {
   "date": "Build 0101S1112",
   "tag": "Data",
   "title": "Engine publication refreshed",

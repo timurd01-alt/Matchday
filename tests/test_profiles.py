@@ -108,7 +108,17 @@ class ExtrasTests(unittest.TestCase):
         code = "globalThis.window={};" + (ROOT / "profile-grounds.js").read_text(encoding="utf-8")
         for const in ("PICTURES", "BORDERS", "GLOWS"):
             self.assertIn(f"Object.keys({const})", code)
-        self.assertEqual(["pic-" + i for i in _drawn("PICTURES")], [a for a in _server_list("AVATARS") if a.startswith("pic-")])
+        art = (ROOT / "profile-grounds.js").read_text(encoding="utf-8")
+        files = dict(re.findall(r"(\w+):'([\w-]+)'", art[art.index("const PICTURE_FILES={"):art.index("function picture(")]))
+        retired = set(re.findall(r"'pic-(\w+)'", re.search(r"const PROFILE_RETIRED=\[(.*?)\]", CLIENT)[1]))
+        offered = set(re.findall(r"'pic-(\w+)':\{label:", CLIENT)) - retired
+        self.assertEqual(offered, set(files))
+        # A fan who wears a retired picture keeps it.
+        self.assertEqual(retired, set(_drawn("PICTURES")))
+        self.assertEqual({"pic-" + i for i in offered | retired}, {a for a in _server_list("AVATARS") if a.startswith("pic-")})
+        self.assertEqual({f + ".webp" for f in files.values()}, {p.name for p in (ROOT / "assets" / "pictures").iterdir()})
+        for flow in ("deploy.yml", "publish-snapshot.yml"):
+            self.assertIn("cp assets/pictures/*.webp _site/assets/pictures/", (ROOT / ".github" / "workflows" / flow).read_text(encoding="utf-8"))
         self.assertTrue(set(_drawn("BORDERS")) <= set(_server_list("FRAMES")))
         self.assertTrue(set(_drawn("GLOWS")) <= set(_server_list("AURAS")))
         # Every value has to fit its column.
