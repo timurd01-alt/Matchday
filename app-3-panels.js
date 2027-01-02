@@ -567,10 +567,19 @@ function applyCurrentCfbSnapshot(payload){
   payload.cfb_result_records=Object.fromEntries(
     [...resultRecords].map(([key,rec])=>[key,{pld:rec.pld,w:rec.w,l:rec.l,record:`${rec.w}-${rec.l}`}])
   );
+  // The record with the most games wins. The ranking rows are as old as the last weekly
+  // update and the results list holds only the newest finals, so on 2027-01-02 both
+  // trailed the feed for 18 teams: Utah read 13-0 at 14-0, North Dakota State 6-3 at 10-3.
+  const feedIsNewer=(team,played)=>!team.season_stale&&team.w!=null&&team.l!=null&&Number(team.pld)>played;
   (payload.matches||[]).forEach(m=>['home','away'].forEach(side=>{
     const team=m[side];if(!team?.name)return;
     const row=rankFor(team.name),latest=completedRecord(row?.name||team.name,Number(row?.season_games)||0);
     if(!row&&!latest)return;
+    if(feedIsNewer(team,latest?.pld??(Number(row?.season_games)||0))){
+      if(row?.rank<=25)team.model_rank=row.rank;
+      if(!team.form)team.form=latest?.form||String(row?.recent_form||'').slice(-5);
+      return;
+    }
     const w=latest?.w??(Number(row?.wins)||0),l=latest?.l??(Number(row?.losses)||0),played=latest?.pld??(Number(row?.season_games)||(w+l));
     Object.assign(team,{w,l,d:latest?.d||0,pld:played,record:`${w}-${l}`,win_pct:played?w/played:0,
       form:latest?.form||String(row?.recent_form||team.form||'').slice(-5),season_stale:false,
@@ -615,6 +624,8 @@ function applyCurrentCfbSnapshot(payload){
       const ranked=externalRating(team.name);
       // Prefer the ranking row's own record: it is regenerated with the
       // ratings and covers every rated team, where the hand list covers 16.
+      if(feedIsNewer(team,Number(current?.pld)||0))return {...team,pos:index+1,rating:ranked?.rating??null,external_rank:ranked?.rank??null,
+        form:team.form||current?.form||'',record:team.record||`${team.w}-${team.l}`};
       return {...team,pos:index+1,rating:ranked?.rating??null,external_rank:ranked?.rank??null,pld:current?.pld||0,w:current?.w||0,d:current?.d||0,l:current?.l||0,
         gf:current?.gf||0,ga:current?.ga||0,gd:current?.gd||0,pts:current?.pts||0,
         form:current?.form||'',record:current?.record||'0-0'};
@@ -1524,13 +1535,16 @@ function teamCurrentRecord(row){
   if(TEAM_RECORD_INDEX?.tables!==tables||TEAM_RECORD_INDEX.length!==tables.length){
     const rows=tables.filter(g=>!isPollTable(g)&&g.table_type!=='power_ratings').flatMap(g=>g.teams||[]).filter(t=>t.record);
     const exact=new Map();rows.forEach(t=>{const key=teamKey(t.name);if(!exact.has(key))exact.set(key,t)});
-    TEAM_RECORD_INDEX={tables,length:tables.length,exact,fuzzy:bbNameFinder(rows,t=>t.name)};
+    const rated=new Map();rows.forEach(t=>{const r=teamRatedRow(t.name,DATA.comp_key,t.record);if(r&&!rated.has(r))rated.set(r,t)});
+    TEAM_RECORD_INDEX={tables,length:tables.length,rated,exact,fuzzy:bbNameFinder(rows,t=>t.name)};
   }
   const games=r=>String(r||'').split(/[-–]/).reduce((n,x)=>n+(Number(x)||0),0),own=row.record||'';
   const done=DATA.cfb_result_records?.[teamKey(row.name)];
-  const now=done&&done.pld>=(Number(row.season_games)||0)?done.record
-    :(TEAM_RECORD_INDEX.exact.get(teamKey(row.name))||TEAM_RECORD_INDEX.fuzzy(row.name))?.record;
-  return now&&games(now)>=games(own)?now:own;
+  const index=TEAM_RECORD_INDEX,near=index.exact.get(teamKey(row.name))||index.rated.get(row)||index.fuzzy(row.name);
+  // A near name already taken by another ranked team is not this one: "Kansas City Roos" is not Kansas.
+  const taken=near&&near!==index.exact.get(teamKey(row.name))&&index.rated.get(row)!==near&&teamRatedRow(near.name,DATA.comp_key,near.record);
+  const table=taken?null:near?.record;
+  return [done?.record,table].reduce((best,now)=>now&&games(now)>=games(best)?now:best,own);
 }
 // A team's record on an upcoming game. A fixture carries the record from the day
 // it was fetched, so one team read 11-1 on one card and 12-1 on the next: the

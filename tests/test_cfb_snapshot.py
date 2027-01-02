@@ -50,6 +50,18 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertIn("completedRecord(r.name,played)", panels)
         self.assertIn("const current=recordFor(team.name)", panels)
 
+    def test_the_record_with_the_most_games_wins(self):
+        # 2027-01-02: 18 teams read a game or more behind, because older sources replaced the feed's record.
+        panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
+        rule = panels[panels.index("const feedIsNewer="):].split("\n", 1)[0]
+        self.assertIn("Number(team.pld)>played", rule)
+        self.assertIn("!team.season_stale", rule)
+        self.assertIn("if(feedIsNewer(team,latest?.pld??(Number(row?.season_games)||0)))", panels)
+        self.assertIn("if(feedIsNewer(team,Number(current?.pld)||0))return", panels)
+        # Rankings too: football stopped at the older list, and Kansas City was looked up as Kansas.
+        self.assertIn("return [done?.record,table].reduce(", panels)
+        self.assertIn("index.rated.get(row)||index.fuzzy(row.name)", panels)
+
     def test_advanced_profile_sits_inside_the_head_to_head(self):
         panels = (ROOT / "app-3-panels.js").read_text(encoding="utf-8")
         signals = (ROOT / "research-signals.js").read_text(encoding="utf-8")

@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 0101E",
+  "tag": "Fix",
+  "title": "Team records are up to date",
+  "items": [
+   "Football tables and game pages were missing recent results for 18 teams. Utah now reads 14-0 and North Dakota State 10-3.",
+   "Game cards on Home show each team's latest record in both sports."
+  ]
+ },
+ {
   "date": "Build 0101D",
   "tag": "Fix",
   "title": "Games that matter fills its box",

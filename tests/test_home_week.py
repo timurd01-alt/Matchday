@@ -147,7 +147,7 @@ class HomeWeekTests(unittest.TestCase):
 
     def test_an_unranked_team_still_shows_its_record(self):
         stories = _section(self.week, "function homeGameStories(", "function homePickStories(")
-        self.assertIn("record:row?.record||teamRecordText(", stories)
+        self.assertIn("record:newer?teamRecordText(side):row?.record", stories)
 
     def test_games_that_matter_mixes_story_types(self):
         # Every card used to be a playoff label; stories now vary and are capped.

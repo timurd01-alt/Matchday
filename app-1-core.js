@@ -1779,8 +1779,13 @@ function homeGameStories(sport,extra){
   const rowOf=name=>table?.rankings?.find(r=>homeSame(r.name||r.team_name,name))||null;
   const nm=n=>esc(homeShort(n));
   return homeStakesGames().map(p=>{
-    // A team our ratings leave out (new to the division) still has a record on its fixture.
-    const match=homeFindMatch(p),teams=[p.home,p.away].map(name=>{const row=rowOf(name);return {name,row,rank:poll.rankOf(name),pct:homeSidePct(p,name),record:row?.record||teamRecordText([match?.home,match?.away].find(t=>t&&homeSame(t.name,name))),wins:homeNum(row?.wins),losses:homeNum(row?.losses),streak:homeStreakOf(row)}});
+    // The fixture's record once it counts more games: rankings are a week old by Sunday,
+    // and leave out a team that is new to the division.
+    const match=homeFindMatch(p),teams=[p.home,p.away].map(name=>{
+      const row=rowOf(name),side=[match?.home,match?.away].find(t=>t&&homeSame(t.name,name));
+      const newer=side&&!side.season_stale&&side.w!=null&&side.l!=null&&Number(side.pld)>(homeNum(row?.wins)||0)+(homeNum(row?.losses)||0);
+      return {name,row,rank:poll.rankOf(name),pct:homeSidePct(p,name),record:newer?teamRecordText(side):row?.record||'',
+        wins:homeNum(newer?side.w:row?.wins),losses:homeNum(newer?side.l:row?.losses),streak:homeStreakOf(row)}});
     const stories=[...(extra?extra(p,teams):[])];
     // Coin flips, streaks and market splits are everywhere; prefer games
     // between teams our own ratings put near the top.
