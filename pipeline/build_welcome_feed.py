@@ -134,7 +134,9 @@ def build(now=None):
     tables = _logo_tables()
     picks_doc = _load("engine_picks.json") or {}
     # The same picks the app shows: one held back there is not featured here.
-    engine_handoff.hold_back(picks_doc, (_load("data_ncaaf.json") or {}).get("matches"))
+    football = (_load("data_ncaaf.json") or {}).get("matches")
+    engine_handoff.hold_back(picks_doc, football)
+    engine_handoff.follow_schedule(picks_doc, football)
     # The same corrected grades the Scorecard shows.
     scorecard_corrections.apply(picks_doc, str(ROOT / scorecard_corrections.DEFAULT_PATH))
     ap = {"ncaam": _poll_ranks(_load("ap_poll_ncaam_snapshot.json")),

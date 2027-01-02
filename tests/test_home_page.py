@@ -13,6 +13,17 @@ class HomePageTests(unittest.TestCase):
         cls.core = (ROOT / "app-1-core.js").read_text(encoding="utf-8")
         cls.css = (ROOT / "styles.css").read_text(encoding="utf-8")
 
+    def test_the_banner_reads_the_same_pick_as_the_cards(self):
+        root = __import__("pathlib").Path(__file__).resolve().parent.parent
+        core = (root / "app-1-core.js").read_text(encoding="utf-8")
+        for slide in ("f.game_of_the_week", "feat"):
+            self.assertIn(f"out.push(spotGameSlide(spotGameNow({slide}),", core)
+        now = core[core.index("function spotGameNow("):core.index("function spotlightSlides(")]
+        self.assertIn("kickoff:p.kickoff", now)
+        self.assertIn("model_pct:p.model_pct", now)
+        feed = (root / "pipeline" / "build_welcome_feed.py").read_text(encoding="utf-8")
+        self.assertIn("engine_handoff.follow_schedule(picks_doc, football)", feed)
+
     def test_the_file_is_loaded_and_published(self):
         self.assertIn("'app-home.js'", (ROOT / "index.html").read_text(encoding="utf-8"))
         for name in ("deploy.yml", "publish-snapshot.yml"):

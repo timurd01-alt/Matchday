@@ -1389,6 +1389,17 @@ function spotGameSlide(g,kicker){
     actions:[['Open the game','matches'],['Make your pick','pick']],game:g,
     panel:g.market_pct!=null?spotCourtHTML(first,second,'vs',g.sport,`${first.short} vs ${second.short}`):spotCourtHTML(g.away,g.home,spotAt(g),g.sport,`${g.away.short} ${spotAt(g)} ${g.home.short}`)};
 }
+// The feed is written when the site is built; the cards below read the live pick. One
+// game must not show two chances, two start times or two records (50.1% over 52.5%, 2027-01-02).
+function spotGameNow(g){
+  const list=typeof MATCHDAY_ENGINE_PICKS!=='undefined'&&Array.isArray(MATCHDAY_ENGINE_PICKS)?MATCHDAY_ENGINE_PICKS:[];
+  const p=list.find(x=>x.sport===g.sport&&x.home===g.home.name&&x.away===g.away.name&&x.model_pct!=null&&Math.abs(Date.parse(x.kickoff)-Date.parse(g.kickoff))<3*864e5);
+  if(!p)return g;
+  const m=DATA&&currentSportKey()===g.sport?homeFindMatch(p):null,games=r=>String(r||'').split(/[-–]/).reduce((n,x)=>n+(Number(x)||0),0);
+  const team=t=>{const side=[m?.home,m?.away].find(x=>x&&homeSame(x.name,t.name)),now=side?teamRecordText(side):'';return games(now)>games(t.record)?{...t,record:now}:t};
+  return {...g,kickoff:p.kickoff,home:team(g.home),away:team(g.away),pick:(p.pick==='h'?g.home:g.away).short,
+    model_pct:p.model_pct,...(g.market_pct!=null&&p.market_pct!=null?{market_pct:p.market_pct}:{})};
+}
 function spotlightSlides(f){
   const out=[];if(!f)return out;
   const here=currentSportKey()==='ncaam'?'ncaam':'ncaaf';
@@ -1403,9 +1414,9 @@ function spotlightSlides(f){
         ${spotColumns(top,t=>t.short===cfp.model_champion?`Model's pick`:`${t.seed} seed`,t=>t.short===cfp.model_champion?' champ':'')}
         ${rest.length?`<div class="spotPanelHead"><span>First round</span><small>Seeds 5–${n}</small></div><div class="spotRest" style="--n:${rest.length}">${rest.map(t=>`<span title="${esc(t.seed)} ${esc(t.short)}" style="--a:${spotColour(t)}">${esc(teamLetters(t.name||t.short))}</span>`).join('')}</div>`:''}</div>`});
   }
-  if(f.game_of_the_week)out.push(spotGameSlide(f.game_of_the_week,'Game of the week'));
+  if(f.game_of_the_week)out.push(spotGameSlide(spotGameNow(f.game_of_the_week),'Game of the week'));
   const feat=(f.featured||[]).find(g=>g.sport===here&&Date.parse(g.kickoff)>Date.now())||(f.featured||[])[0];
-  if(feat)out.push(spotGameSlide(feat,'Featured game'));
+  if(feat)out.push(spotGameSlide(spotGameNow(feat),'Featured game'));
   const bk=f.bracketology;
   if(bk&&(bk.one_seeds||[]).length){
     out.push({sport:'ncaam',kicker:`Bracketology · updated ${spotDay(bk.as_of)}`,

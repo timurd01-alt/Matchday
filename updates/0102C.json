@@ -1,0 +1,9 @@
+{
+ "rank": 1121,
+ "date": "Build 0102C",
+ "tag": "Fix",
+ "title": "Home's top banner matches its cards",
+ "items": [
+  "The big game at the top of Home now shows the same win chance, start time and team records as the cards below it."
+ ]
+}
