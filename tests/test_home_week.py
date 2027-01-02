@@ -137,6 +137,18 @@ class HomeWeekTests(unittest.TestCase):
         picker = _section(self.week, "function homePickStories(", "function homeFootballStakes(")
         self.assertIn("teams:g.teams.map(", picker)
 
+    def test_five_games_leave_no_empty_cell(self):
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn(".homeStakesGrid.n5{grid-template-columns:repeat(6,minmax(0,1fr))}", css)
+        self.assertIn(".homeStakesGrid.n5>.homeStakesGame:nth-child(n+4){grid-column:span 3}", css)
+        # Two columns: a lone last card is odd in a plain list, even under the full-width first row.
+        self.assertIn(":first-child:not(.homeYourChanged)~.homeStakesGame:last-child:nth-child(odd)", css)
+        self.assertIn(".homeYourChanged:first-child~.homeStakesGame:last-child:nth-child(even)", css)
+
+    def test_an_unranked_team_still_shows_its_record(self):
+        stories = _section(self.week, "function homeGameStories(", "function homePickStories(")
+        self.assertIn("record:row?.record||teamRecordText(", stories)
+
     def test_games_that_matter_mixes_story_types(self):
         # Every card used to be a playoff label; stories now vary and are capped.
         stories = _section(self.week, "const HOME_RIVALRIES=", "function homeFootballStakes(")

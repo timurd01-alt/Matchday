@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 0101D",
+  "tag": "Fix",
+  "title": "Games that matter fills its box",
+  "items": [
+   "With five games left to show, the second row no longer has an empty space or a broken line.",
+   "A team outside our rankings, such as North Dakota State, now shows its record."
+  ]
+ },
+ {
   "date": "Build 0101C",
   "tag": "Fix",
   "title": "A lighter load on the fans' database",

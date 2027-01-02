@@ -1779,7 +1779,8 @@ function homeGameStories(sport,extra){
   const rowOf=name=>table?.rankings?.find(r=>homeSame(r.name||r.team_name,name))||null;
   const nm=n=>esc(homeShort(n));
   return homeStakesGames().map(p=>{
-    const teams=[p.home,p.away].map(name=>{const row=rowOf(name);return {name,row,rank:poll.rankOf(name),pct:homeSidePct(p,name),record:row?.record||'',wins:homeNum(row?.wins),losses:homeNum(row?.losses),streak:homeStreakOf(row)}});
+    // A team our ratings leave out (new to the division) still has a record on its fixture.
+    const match=homeFindMatch(p),teams=[p.home,p.away].map(name=>{const row=rowOf(name);return {name,row,rank:poll.rankOf(name),pct:homeSidePct(p,name),record:row?.record||teamRecordText([match?.home,match?.away].find(t=>t&&homeSame(t.name,name))),wins:homeNum(row?.wins),losses:homeNum(row?.losses),streak:homeStreakOf(row)}});
     const stories=[...(extra?extra(p,teams):[])];
     // Coin flips, streaks and market splits are everywhere; prefer games
     // between teams our own ratings put near the top.
@@ -1895,7 +1896,7 @@ function homeStakesRowsHTML(result){
   return homeStakesGridOpen(shown.length)+shown.map(r=>homeStakesCardHTML({...r,quiet:true})).join('')+`</div>`;
 }
 // Columns follow the count so the boxed grid never has an empty cell: four
-// cards are two by two, five leave the last card spanning two cells.
+// cards are two by two; five are three, then two sharing a row (.n5 in styles.css).
 function homeStakesGridOpen(n){
   const cols=n===4?2:Math.max(1,Math.min(3,n));
   return `<div class="homeStakesGrid n${n}" style="--c:${cols}">`;
