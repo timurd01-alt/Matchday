@@ -53080,13 +53080,13 @@
           "rule": "The scorecard freezes 60 minutes before kickoff. It stores the newest forecast generated at or before that moment, alongside the market price as it stood then, and is never rewritten afterwards."
         },
         "totals": {
-          "locked_events": 819,
-          "duplicate_cards_not_counted": 199,
+          "locked_events": 815,
+          "duplicate_cards_not_counted": 203,
           "fbs_versus_fcs_not_counted": 246,
           "lower_division_games_not_counted": 123,
-          "locked_selections": 1638,
+          "locked_selections": 1630,
           "graded_selections": 1628,
-          "awaiting_result": 10
+          "awaiting_result": 2
         },
         "record": {
           "picks": 814,
@@ -53299,17 +53299,6 @@
           }
         ],
         "recent": [
-          {
-            "event_name": "Boise State Broncos at Wake Forest Demon Deacons",
-            "sport": "ncaaf",
-            "starts_at": "2027-01-02T01:00:00Z",
-            "selection": "Wake Forest Demon Deacons",
-            "probability_pct": 88.8,
-            "market_probability_pct": 79.7,
-            "forecast_generated_at": "2026-12-22T03:29:47.312166+00:00",
-            "result": "pending",
-            "score": null
-          },
           {
             "event_name": "BYU Cougars at Georgia Bulldogs",
             "sport": "ncaaf",
@@ -62500,7 +62489,7 @@
         ],
         "reportable": true,
         "minimum_picks_to_read": 50,
-        "refreshed_at": "2027-01-02T01:14:15.046986+00:00"
+        "refreshed_at": "2027-01-02T14:09:29.568746+00:00"
       },
       "ncaam": {
         "available": true,
@@ -62509,21 +62498,21 @@
           "rule": "The scorecard freezes 60 minutes before kickoff. It stores the newest forecast generated at or before that moment, alongside the market price as it stood then, and is never rewritten afterwards."
         },
         "totals": {
-          "locked_events": 2269,
+          "locked_events": 2270,
           "duplicate_cards_not_counted": 64,
           "fbs_versus_fcs_not_counted": 0,
           "lower_division_games_not_counted": 432,
-          "locked_selections": 4538,
-          "graded_selections": 4532,
+          "locked_selections": 4540,
+          "graded_selections": 4534,
           "awaiting_result": 6
         },
         "record": {
-          "picks": 2266,
-          "wins": 1705,
+          "picks": 2267,
+          "wins": 1706,
           "losses": 561,
-          "hit_rate_pct": 75.2,
+          "hit_rate_pct": 75.3,
           "expected_hit_rate_pct": 76.3,
-          "calibration_gap_points": -1.1,
+          "calibration_gap_points": -1.0,
           "confidence_interval_pct": [
             73.4,
             77.0
@@ -62538,25 +62527,25 @@
           "division_unknown_still_counted": []
         },
         "versus_market": {
-          "graded_priced_selections": 2418,
+          "graded_priced_selections": 2420,
           "beat_market_pct": 45.0,
           "beat_market": {
-            "picks": 2418,
-            "wins": 1088,
+            "picks": 2420,
+            "wins": 1090,
             "losses": 1330,
             "ties": 0,
             "hit_rate_pct": 45.0,
             "expected_hit_rate_pct": 50.0,
             "calibration_gap_points": -5.0,
             "confidence_interval_pct": [
-              43.0,
+              43.1,
               47.0
             ],
             "basis": "Brier score on the same selection, model versus the no-vig price at the lock deadline. A tie counts as not beating it."
           },
           "agreed_with_market": {
-            "picks": 1148,
-            "wins": 886,
+            "picks": 1149,
+            "wins": 887,
             "losses": 262,
             "hit_rate_pct": 77.2,
             "expected_hit_rate_pct": 77.2,
@@ -62589,7 +62578,7 @@
             30.0,
             50.0
           ],
-          "mean_divergence_points": 5.9,
+          "mean_divergence_points": 5.8,
           "outright_disagreements": {
             "picks": 112,
             "wins": 52,
@@ -62707,8 +62696,8 @@
           },
           {
             "band": "70–80%",
-            "picks": 359,
-            "hit_rate_pct": 71.0,
+            "picks": 360,
+            "hit_rate_pct": 71.1,
             "expected_hit_rate_pct": 75.2,
             "calibration_gap_points": -4.1
           },
@@ -62729,6 +62718,17 @@
         ],
         "recent": [
           {
+            "event_name": "Maryland Eastern Shore Hawks at Morgan State Bears",
+            "sport": "ncaam",
+            "starts_at": "2027-01-02T05:00Z",
+            "selection": "Morgan State Bears",
+            "probability_pct": 75.0,
+            "market_probability_pct": null,
+            "forecast_generated_at": "2027-01-02T03:42:37.386995+00:00",
+            "result": "pending",
+            "score": null
+          },
+          {
             "event_name": "Fairfield Stags at Rider Broncs",
             "sport": "ncaam",
             "starts_at": "2027-01-02T00:00:00Z",
@@ -62736,8 +62736,8 @@
             "probability_pct": 79.8,
             "market_probability_pct": 79.1,
             "forecast_generated_at": "2027-01-01T22:48:10.578794+00:00",
-            "result": "pending",
-            "score": null
+            "result": "win",
+            "score": "67–87"
           },
           {
             "event_name": "UIC Flames at Belmont Bruins",
@@ -88212,7 +88212,7 @@
         ],
         "reportable": true,
         "minimum_picks_to_read": 50,
-        "refreshed_at": "2027-01-02T01:14:21.737084+00:00"
+        "refreshed_at": "2027-01-02T14:09:35.215592+00:00"
       }
     },
     "caveat": "A hit rate alone overstates this. The cards are mostly heavy favourites, so the model expects to win nearly all of them: read hit_rate_pct next to expected_hit_rate_pct, and read beat_market_pct, which has been below 50%. Never render the hit rate on its own.",
