@@ -1,6 +1,6 @@
 import sqlite3,json,csv,time
 t=time.time()
-c=sqlite3.connect("file:C:/Platform26Data/platform26.sqlite3?mode=ro",uri=True,timeout=5)
+c=sqlite3.connect("file:C:/MatchdayEngineData/matchday_engine.sqlite3?mode=ro",uri=True,timeout=5)
 w=csv.writer(open("plays_2026.csv","w",newline="",encoding="utf-8"))
 w.writerow(["game","drive","n","off","def","home","period","offscore","defscore","ytg","down","dist","gain","type","ppa","scoring","broken"])
 n=0

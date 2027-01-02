@@ -81,7 +81,7 @@ class LoadTests(unittest.TestCase):
 
     def test_the_renamed_engine_source_loads(self):
         # The PC still exports under the engine's old name.
-        self.assertIsNotNone(engine_handoff.load(self.write(document(source="platform26"))))
+        self.assertIsNotNone(engine_handoff.load(self.write(document(source="matchday_engine"))))
 
     def test_an_unknown_source_is_refused(self):
         with self.assertRaises(engine_handoff.HandoffError):

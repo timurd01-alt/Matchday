@@ -31,11 +31,11 @@ I confirmed 11.5 on this week's picks: `home_margin / Phi^-1(p)` = 11.3-11.6.
   2026-11-01 to 12-07, of which 401 are priced. They come from the registered
   experiment's own cohort query, widened to the whole season. Earlier locks lack the
   margin receipt.
-- **Scorecard:** 1,753 graded cards from `platform26_picks.json` on origin/main. The
+- **Scorecard:** 1,753 graded cards from `engine_picks.json` on origin/main. The
   margin is implied from the probability (exact only between 0.5% and 99.5%).
   Games played come from `archive/games/ncaam/2026-27.csv`. 50 cards whose score
   orientation could not be confirmed were dropped, and 113 lack a games-played match.
-- **History:** the 2026-11-10 walk-forward rows (`Platform 26 docs/research/
+- **History:** the 2026-11-10 walk-forward rows (`Matchday Terminal Engine docs/research/
   2026-11-10-hoops-home-sigma.rows.json`), 2024-25 and 2025-26. Roster adjustments
   are off in those rows; production has them on.
 
@@ -130,11 +130,11 @@ the ratings do not:
 
 ## Reproduce
 
-1. `git show origin/main:platform26_picks.json > picks.json`.
+1. `git show origin/main:engine_picks.json > picks.json`.
 2. `git show origin/main:archive/games/ncaam/2026-27.csv > ncaam2627.csv`, one
    directory above the scripts.
 3. `python live_rows.py picks.json ncaam2627.csv live_rows.json`.
-4. From `Desktop\Platform26`: `python extract_locks.py lock_rows.json`.
+4. From `Desktop\MatchdayEngine`: `python extract_locks.py lock_rows.json`.
 5. `diag.py live_rows.json`.
 6. `fit_test.py <history rows> lock_rows.json`.
 7. `where.py <history rows>`.
@@ -143,5 +143,5 @@ the ratings do not:
    efficiency tier.
 
 The registered experiment's own check:
-`python -m scripts.ncaam_early_season_experiment --db C:/Platform26Data/platform26.sqlite3`
+`python -m scripts.ncaam_early_season_experiment --db C:/MatchdayEngineData/matchday_engine.sqlite3`
 (run 2026-12-09T17:33Z).

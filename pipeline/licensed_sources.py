@@ -30,7 +30,7 @@ import re
 
 LICENSED = re.compile(
     r"collegefootballdata|collegebasketballdata|\bcfbd\b|\bcbbd\b|the[ -]odds[ -]api|odds_api|"
-    r"open-meteo|wikipedia|selection committee|matchday|platform ?26|trdlab|\bmodel\b",
+    r"open-meteo|wikipedia|selection committee|matchday|\bmodel\b",
     re.IGNORECASE)
 LICENSED_ID_PREFIXES = ("cfbd-", "cbbd-")
 GAME_FIELDS_DROPPED = ("live_id", "live_flip", "minute", "watch", "watch_source", "boxscore", "playerStats")

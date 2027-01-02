@@ -1,5 +1,5 @@
 import sqlite3,json
-c=sqlite3.connect("file:C:/Platform26Data/platform26.sqlite3?mode=ro",uri=True,timeout=5)
+c=sqlite3.connect("file:C:/MatchdayEngineData/matchday_engine.sqlite3?mode=ro",uri=True,timeout=5)
 p=c.execute("select payload_json from raw_snapshots where id=85901").fetchone()[0]
 d=json.loads(p); data=d.get("data",d) if isinstance(d,dict) else d
 if isinstance(data,dict): data=next(v for v in data.values() if isinstance(v,list))

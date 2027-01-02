@@ -29,11 +29,11 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-ENGINE = Path.home() / "Desktop" / "Platform26"
+ENGINE = Path.home() / "Desktop" / "MatchdayEngine"
 sys.path.insert(0, str(ENGINE))
-from platform26.ncaaf_preseason import _matcher  # noqa: E402
+from matchday_engine.ncaaf_preseason import _matcher  # noqa: E402
 
-OUT = Path(os.environ.get("OUT", r"C:/Platform26Data/research/2026-12-08-cfb-season-review"))
+OUT = Path(os.environ.get("OUT", r"C:/MatchdayEngineData/research/2026-12-08-cfb-season-review"))
 SEASONS = (2023, 2024, 2025, 2026)
 SIGMA = 17.0
 B = 2000
@@ -196,7 +196,7 @@ for lo, hi in ((0, 7), (7, 14), (14, 21), (21, 28), (28, 99)):
 
 print("\n## A5. P4 vs G5 and conferences\n")
 conf_of = {}
-db = sqlite3.connect("file:C:/Platform26Data/platform26.sqlite3?mode=ro", uri=True)
+db = sqlite3.connect("file:C:/MatchdayEngineData/matchday_engine.sqlite3?mode=ro", uri=True)
 for s in SEASONS:
     row = db.execute("SELECT payload_json FROM raw_snapshots WHERE endpoint_key=? AND length(payload_json)>10 "
                      "ORDER BY fetched_at DESC LIMIT 1", (f"returning:production:{s}",)).fetchone()

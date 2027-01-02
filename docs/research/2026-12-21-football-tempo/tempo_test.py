@@ -1,6 +1,6 @@
 """Does tempo improve football winner forecasts? Read-only; no API calls.
 
-usage: python tempo_test.py <engine db> <platform26_picks.json>
+usage: python tempo_test.py <engine db> <engine_picks.json>
 Fixed before running: two terms, one split each, no tuning.
   diff    home tempo minus away tempo (does a fast team beat its forecast?)
   stretch combined tempo x forecast strength (more snaps should help favourites)

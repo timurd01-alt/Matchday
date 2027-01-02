@@ -7,7 +7,7 @@ Owner question: "Why is MSU so low on bracketology?"
   plus the three previous committed builds of that file (git history).
 - LegacyFeed public schedule for team 127 (Michigan State), used to check that the
   engine has every game. It has all seven: 6-1, nothing missing.
-- Engine code: `Platform26/platform26/hoops/bracketology.py` (field order),
+- Engine code: `MatchdayEngine/matchday_engine/hoops/bracketology.py` (field order),
   `committee.py` (résumé features), `simulate.py` (`blended_power`).
 
 ## MSU across builds

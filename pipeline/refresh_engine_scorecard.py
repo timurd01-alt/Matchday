@@ -175,7 +175,7 @@ def main():
     parser.add_argument('--sport', choices=('ncaaf', 'ncaam'), default='ncaam')
     parser.add_argument('--handoff', type=Path, default=Path('engine_picks.json'))
     args = parser.parse_args()
-    original = json.loads(engine_handoff.current_path(args.handoff).read_text(encoding='utf-8-sig'))
+    original = json.loads(args.handoff.read_text(encoding='utf-8-sig'))
     exported = read_engine(args.engine, args.sport)
     now = datetime.now(timezone.utc)
     if exported['sports'][args.sport].get('available'):

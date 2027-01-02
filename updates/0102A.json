@@ -1,0 +1,10 @@
+{
+ "rank": 1119,
+ "date": "Build 0102A",
+ "tag": "Change",
+ "title": "Old names cleared out",
+ "items": [
+  "Older update notes now simply say \"the engine\", so one name is used everywhere.",
+  "Removed a second copy of the picks file that nothing reads any more. Picks, percentages and records are unchanged."
+ ]
+}

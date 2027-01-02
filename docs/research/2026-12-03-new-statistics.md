@@ -87,7 +87,7 @@ Not worth building as team rankings: consistency, home-court strength and rest. 
 - Still open, left as listed: CBBD has Pacific at Omaha's Las Vegas event and at UC Davis 90 minutes apart on Nov 27, and Bethesda at Southern Utah and at Pepperdine 30 minutes apart on Nov 8. One listing in each pair is wrong, and nothing on hand says which.
 
 ## Caveats
-- The basketball reliability tests use last season's in-sample margin ratings, not Platform 26's ratings.
+- The basketball reliability tests use last season's in-sample margin ratings, not Matchday Terminal Engine's ratings.
 - The neutral-site detection is a heuristic.
 - The football talent tiers come from the 2025 composite.
 

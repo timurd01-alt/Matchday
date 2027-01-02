@@ -68,7 +68,7 @@ fixes for each over 2023-26.
   - the change in distance to the closing spread.
   Intervals are 95%, from 2,000 bootstrap draws of (season, game-date) blocks.
 - **Outputs:** the per-game rows and full outputs carry market prices. They are
-  kept in `C:\Platform26Data\research\2026-12-08-cfb-season-review\`.
+  kept in `C:\MatchdayEngineData\research\2026-12-08-cfb-season-review\`.
 
 ## 1. Are the 2026 weaknesses recurring?
 
@@ -190,7 +190,7 @@ By season, the bundle's Brier change was +0.0003, −0.0006, −0.0005 and −0.
 which is Brier or log loss over all games.
 
 **Registered: `ncaaf-margin-terms-v1`** (engine commit 9d4913d,
-`scripts/ncaaf_margin_terms_experiment.py`, copied into `Desktop\Platform26`).
+`scripts/ncaaf_margin_terms_experiment.py`, copied into `Desktop\MatchdayEngine`).
 QBR, home and FCS each improve the big-disagreement games, move the forecast
 toward the closing line in every held-out season, and are mildly better
 overall. The terms are:
@@ -206,7 +206,7 @@ overall. The terms are:
 | Single arms | reported, never a verdict |
 
 It reads only the immutable locks, so no ledger or scheduled task is needed.
-Status: `python -m scripts.ncaaf_margin_terms_experiment --db C:\Platform26Data\platform26.sqlite3 --out C:\Platform26Data\ncaaf-margin-terms-experiment`.
+Status: `python -m scripts.ncaaf_margin_terms_experiment --db C:\MatchdayEngineData\matchday_engine.sqlite3 --out C:\MatchdayEngineData\ncaaf-margin-terms-experiment`.
 
 The exploratory score on the 197 clean 2026 locks since 10-27 (the first locks
 that record the QB inputs) is bundle Brier −0.0039 (−0.0078 to −0.0011). Those

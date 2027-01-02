@@ -1,4 +1,4 @@
-"""Inputs for the week-2 scripts, read-only from the engine DB. Run from Desktop\\Platform26.
+"""Inputs for the week-2 scripts, read-only from the engine DB. Run from Desktop\\MatchdayEngine.
 
     python extract.py gen.json ratings.json
 
@@ -10,7 +10,7 @@ import json
 import sqlite3
 import sys
 
-c = sqlite3.connect("file:C:/Platform26Data/platform26.sqlite3?mode=ro", uri=True, timeout=30)
+c = sqlite3.connect("file:C:/MatchdayEngineData/matchday_engine.sqlite3?mode=ro", uri=True, timeout=30)
 locks = [{"home": r[0], "away": r[1], "day": r[2], "gen": r[3], "locked": r[4], "mkt": r[5],
           "m": (json.loads(r[6] or "{}").get("forecast") or {}).get("predicted_margin")}
          for r in c.execute("""SELECT home_name, away_name, substr(starts_at,1,10), forecast_generated_at,

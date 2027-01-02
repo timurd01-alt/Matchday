@@ -8,7 +8,6 @@ import json
 import pathlib
 import unittest
 
-import engine_handoff
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 JS = (ROOT / "app-teams.js").read_text(encoding="utf-8")
@@ -33,7 +32,7 @@ class PlayStyleTests(unittest.TestCase):
         self.assertIn("f&&f.rank<r.rank?fewest(f):most(r)", self.block())
 
     def test_published_teams_carry_every_field(self):
-        picks = json.loads(engine_handoff.current_path(ROOT / "engine_picks.json").read_text(encoding="utf-8"))
+        picks = json.loads((ROOT / "engine_picks.json").read_text(encoding="utf-8"))
         teams = picks["team_profiles"]["ncaaf"]["teams"]
         styled = {n: t["style"] for n, t in teams.items() if "style" in t}
         if not styled:

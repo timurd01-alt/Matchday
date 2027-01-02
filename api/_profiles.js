@@ -999,7 +999,7 @@ export function pickChance(match, pick) {
   if (pick !== "h" && pick !== "a") return null;
   // pick_pct is on every upcoming game the model has read (see
   // pipeline/build_public_payload.py); engine_pick only on some.
-  const sides = (match?.engine_pick ?? match?.platform26_pick)?.sides;
+  const sides = match?.engine_pick?.sides;
   const raw = match?.pick_pct?.[pick]
     ?? (Array.isArray(sides) ? sides.find(s => !!s?.is_home === (pick === "h"))?.model_pct : null);
   const pct = raw == null ? NaN : Number(raw);
@@ -1009,10 +1009,8 @@ export function pickChance(match, pick) {
 // Picks made before the chance was saved get it from the graded scorecard in
 // the published snapshot: same teams, kickoff within a day and a half.
 export function scorecardChances(snapshotText) {
-  // The API and the site deploy separately, so the snapshot may still carry
-  // the names used before Build 1234B.
-  const label = ["MATCHDAY_ENGINE_SCORECARD=", "MATCHDAY_PLATFORM26_SCORECARD="].find(l => snapshotText.includes(l));
-  if (!label) return [];
+  const label = "MATCHDAY_ENGINE_SCORECARD=";
+  if (!snapshotText.includes(label)) return [];
   const start = snapshotText.indexOf(label) + label.length, end = snapshotText.indexOf("\n", start);
   let card;
   try { card = JSON.parse(snapshotText.slice(start, end).replace(/;\s*$/, "")); } catch (_) { return []; }

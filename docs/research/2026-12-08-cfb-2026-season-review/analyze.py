@@ -20,11 +20,11 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-ENGINE = Path.home() / "Desktop" / "Platform26"
+ENGINE = Path.home() / "Desktop" / "MatchdayEngine"
 sys.path.insert(0, str(ENGINE))
-from platform26.scorecard import _names_agree  # noqa: E402
+from matchday_engine.scorecard import _names_agree  # noqa: E402
 
-OUT = Path(os.environ.get("OUT", r"C:/Platform26Data/research/2026-12-08-cfb-season-review"))
+OUT = Path(os.environ.get("OUT", r"C:/MatchdayEngineData/research/2026-12-08-cfb-season-review"))
 R = json.load(open(OUT / "rows.json"))
 B = 4000
 SEED = 20261208

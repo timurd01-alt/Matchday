@@ -33,15 +33,15 @@ from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
 
-ENGINE = Path.home() / "Desktop" / "Platform26"
+ENGINE = Path.home() / "Desktop" / "MatchdayEngine"
 sys.path.insert(0, str(ENGINE))
 
-from platform26 import ncaaf_divisions, ncaaf_preseason, poll, returning_production  # noqa: E402
-from platform26.cli import settings  # noqa: E402
-from platform26.db import Database  # noqa: E402
-from platform26.hoops import ratings as R  # noqa: E402
+from matchday_engine import ncaaf_divisions, ncaaf_preseason, poll, returning_production  # noqa: E402
+from matchday_engine.cli import settings  # noqa: E402
+from matchday_engine.db import Database  # noqa: E402
+from matchday_engine.hoops import ratings as R  # noqa: E402
 
-OUT = Path(os.environ.get("OUT", r"C:/Platform26Data/research/2026-12-08-cfb-season-review"))
+OUT = Path(os.environ.get("OUT", r"C:/MatchdayEngineData/research/2026-12-08-cfb-season-review"))
 OUT.mkdir(parents=True, exist_ok=True)
 
 
@@ -75,7 +75,7 @@ for module, name in ((returning_production, "production_by_team"),
         return _cache[key]
     setattr(module, name, cached)
 
-from platform26 import forecasting, qb_adjust  # noqa: E402
+from matchday_engine import forecasting, qb_adjust  # noqa: E402
 
 PROJECTIONS = {"teamrankings", "numberfire", "accuscore"}
 
@@ -164,7 +164,7 @@ def season_rows(db, results, season, lines, meta):
 
 
 def main():
-    db = ReadOnlyDatabase(Path(os.environ.get("PLATFORM26_DB", r"C:/Platform26Data/platform26.sqlite3")))
+    db = ReadOnlyDatabase(Path(os.environ.get("MATCHDAY_ENGINE_DB", r"C:/MatchdayEngineData/matchday_engine.sqlite3")))
     results = poll._all_results(db, "ncaaf")
     lines, meta = closing_lines(db)
     (OUT / "results_all.json").write_text(json.dumps(

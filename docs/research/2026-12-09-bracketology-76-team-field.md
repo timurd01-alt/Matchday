@@ -141,6 +141,6 @@ glossary now describe the Opening Round. The preview fixture is a 76-team field.
 ```
 # engine repository, read-only database
 python docs/research/2026-12-09-bracketology-76-team-field.py 2026-12-09
-python -m platform26 hoops committee-backtest
+python -m matchday_engine hoops committee-backtest
 python -m unittest tests.test_bracketology_76
 ```

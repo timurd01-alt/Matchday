@@ -1,6 +1,6 @@
-# Sunday ship: refresh Platform 26, then publish its handoff to Matchday.
+# Sunday ship: refresh Matchday Terminal Engine, then publish its handoff to Matchday.
 #
-# Runs on the owner's machine because Platform 26 (and its SQLite database)
+# Runs on the owner's machine because Matchday Terminal Engine (and its SQLite database)
 # lives here, not in GitHub. Order matters and is fixed:
 #
 #   1. refresh run     results, play-by-play, EPA, ratings, settle, power poll
@@ -8,7 +8,7 @@
 #   3. upset settle    grade last week's upset card
 #   4. upset publish   record the coming week's card (--as-of next Monday,
 #                      because Sunday is still the outgoing ISO week)
-#   5. matchday export write platform26_picks.json (copied to Matchday as platform26_picks.json)
+#   5. matchday export write engine_picks.json (copied to Matchday as engine_picks.json)
 #   6. ship            validate + rebuild the snapshot + full test suite in a
 #                      private worktree off origin/main, then push to main.
 #                      The push triggers deploy.yml, which publishes the site.
@@ -17,16 +17,16 @@
 # .worktrees/sunday-ship, reset to origin/main each run. If anything fails
 # before the push, nothing is published and the last good site stays up.
 # The owner's ballot is published here only when the owner has written this
-# week's file (Desktop buttons "Edit My Ballot - ..."): Platform26/ballots/<ncaaf|ncaam>/<Sunday>.txt.
+# week's file (Desktop buttons "Edit My Ballot - ..."): MatchdayEngine/ballots/<ncaaf|ncaam>/<Sunday>.txt.
 # No file means last week's ballot stays up; nothing is ever invented.
 param(
-    [string]$Platform26 = '',
+    [string]$MatchdayEngine = '',
     [string]$PythonPath = (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'),
     [ValidateSet('both','ncaaf','ncaam')][string]$Sport = 'both',
     [switch]$NoPush,
     # Publish the poller's graded cards without rerunning weekly ratings.
     [switch]$ScorecardOnly,
-    # Ship the handoff already on disk; skip the Platform 26 refresh.
+    # Ship the handoff already on disk; skip the Matchday Terminal Engine refresh.
     [switch]$SkipRefresh,
     # Run even if this week was already shipped (the desktop button uses this).
     [switch]$Force,
@@ -34,7 +34,7 @@ param(
     [ValidateRange(0,21)][int]$ForecastDays = 0
 )
 . (Join-Path $PSScriptRoot 'engine_paths.ps1')
-$Platform26 = Resolve-Platform26Root -Root $Platform26
+$MatchdayEngine = Resolve-EngineRoot -Root $MatchdayEngine
 if ($ScorecardOnly -and $Sport -eq 'both') { throw '-ScorecardOnly requires -Sport ncaam or ncaaf' }
 $ErrorActionPreference = 'Stop'
 $env:PYTHONIOENCODING = 'utf-8'
@@ -92,7 +92,7 @@ function RunForecastSlate([string]$sportKey) {
         if ($days -le 0) { Say "current week ended; skipping $sportKey forecast slate"; return }
     }
     $horizon = $days.ToString([Globalization.CultureInfo]::InvariantCulture)
-    Run "$sportKey forecast slate" $Platform26 $PythonPath @('-m','platform26','forecast','slate','--sport',$sportKey,'--days',$horizon) -Soft
+    Run "$sportKey forecast slate" $MatchdayEngine $PythonPath @('-m','matchday_engine','forecast','slate','--sport',$sportKey,'--days',$horizon) -Soft
 }
 
 # The five-minute data task writes the same SQLite file; two writers at once
@@ -108,7 +108,7 @@ if (-not $ScorecardOnly -and -not $Force -and -not $SkipRefresh -and (Test-Path 
 }
 
 if ($Sport -ne 'both') {
-    $env:PLATFORM26_SPORTS = $Sport
+    $env:MATCHDAY_ENGINE_SPORTS = $Sport
     $marker = Join-Path $logDir "last-shipped-$Sport.txt"
 }
 # The manual buttons and scheduled ship share the same publication worktree.
@@ -116,7 +116,7 @@ try {
     $shipLock = [IO.File]::Open((Join-Path $logDir 'ship.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
 } catch { throw 'Another Matchday update is running, or the update lock is inaccessible.' }
 try {
-$poller = Resolve-Platform26RefreshTask
+$poller = Resolve-EngineRefreshTask
 $pollerPaused = $false
 try {
     if (-not $ScorecardOnly -and -not $SkipRefresh -and (Get-ScheduledTask -TaskName $poller -ErrorAction SilentlyContinue)) {
@@ -126,7 +126,7 @@ try {
         Start-Sleep -Seconds 5
     }
 
-    if ($ScorecardOnly) { Say 'reading graded cards from the poller; no weekly refresh' } elseif ($SkipRefresh) { Say 'skipping Platform 26 refresh (-SkipRefresh)' } else {
+    if ($ScorecardOnly) { Say 'reading graded cards from the poller; no weekly refresh' } elseif ($SkipRefresh) { Say 'skipping Matchday Terminal Engine refresh (-SkipRefresh)' } else {
         # refresh exits 1 when a backlog remains (e.g. a late game with no
         # play-by-play yet); that is reported, not fatal.
         # The five-minute poller is paused for the run, and it is what fetches
@@ -135,11 +135,11 @@ try {
         # off LegacyFeed (2026-12-03) a forced cycle also reads CBBD's results and
         # box scores, the rest of the season's schedule and the week's lines,
         # and promotes them and CFBD's games and plays into the live tables.
-        Run 'fetch finals' $Platform26 $PythonPath @('-m','platform26','once','--force') -Soft
-        Run 'refresh run' $Platform26 $PythonPath @('-m','platform26','refresh','run','--handoff=') -Soft
+        Run 'fetch finals' $MatchdayEngine $PythonPath @('-m','matchday_engine','once','--force') -Soft
+        Run 'refresh run' $MatchdayEngine $PythonPath @('-m','matchday_engine','refresh','run','--handoff=') -Soft
         # Refresh already grades completed games. Report any remaining backlog
         # once so missing finals do not restart the fetch and grading steps.
-        Run 'pending check' $Platform26 $PythonPath @('-m','platform26','forecast','pending') -Soft
+        Run 'pending check' $MatchdayEngine $PythonPath @('-m','matchday_engine','forecast','pending') -Soft
         if ($Sport -ne 'ncaam') {
         RunForecastSlate 'ncaaf'
         }
@@ -151,32 +151,32 @@ try {
         # them -- until CBBD's take over at the next preseason; LegacyFeed's roster,
         # results, box-score and schedule reads stopped with the switch.
         $hoopsSeason = if ((Get-Date).Month -ge 7) { (Get-Date).Year + 1 } else { (Get-Date).Year }
-        Run 'basketball ratings' $Platform26 $PythonPath @('-m','platform26','hoops','rate','--league','ncaam','--project','--season',"$hoopsSeason") -Soft
-        Run 'basketball Top 25' $Platform26 $PythonPath @('-m','platform26','poll','publish','--sport','ncaam') -Soft
+        Run 'basketball ratings' $MatchdayEngine $PythonPath @('-m','matchday_engine','hoops','rate','--league','ncaam','--project','--season',"$hoopsSeason") -Soft
+        Run 'basketball Top 25' $MatchdayEngine $PythonPath @('-m','matchday_engine','poll','publish','--sport','ncaam') -Soft
         RunForecastSlate 'ncaam'
         # Bracketology: the field projected over the rest of the season's
         # schedule (read weekly from CBBD by the cycle), with last week's file
         # kept for movement arrows.
-        $bkOut = Join-Path $Platform26 'output\bracketology_ncaam.json'
-        $bkPrev = Join-Path $Platform26 'output\bracketology_ncaam.previous.json'
+        $bkOut = Join-Path $MatchdayEngine 'output\bracketology_ncaam.json'
+        $bkPrev = Join-Path $MatchdayEngine 'output\bracketology_ncaam.previous.json'
         if (Test-Path $bkOut) { Copy-Item -Force $bkOut $bkPrev }
-        $bkArgs = @('-m','platform26','hoops','bracketology','--season',"$hoopsSeason",'--out',$bkOut)
+        $bkArgs = @('-m','matchday_engine','hoops','bracketology','--season',"$hoopsSeason",'--out',$bkOut)
         if (Test-Path $bkPrev) { $bkArgs += @('--previous',$bkPrev) }
-        Run 'basketball bracketology' $Platform26 $PythonPath $bkArgs -Soft
+        Run 'basketball bracketology' $MatchdayEngine $PythonPath $bkArgs -Soft
         }
-        Run 'upset settle' $Platform26 $PythonPath @('-m','platform26','upset','settle') -Soft
-        Run "upset publish (as of $asOf)" $Platform26 $PythonPath @('-m','platform26','upset','publish','--as-of',$asOf) -Soft
+        Run 'upset settle' $MatchdayEngine $PythonPath @('-m','matchday_engine','upset','settle') -Soft
+        Run "upset publish (as of $asOf)" $MatchdayEngine $PythonPath @('-m','matchday_engine','upset','publish','--as-of',$asOf) -Soft
         # The owner's ballots, dated this week's Sunday, for each sport being
         # shipped that has one written (Desktop "Edit My Ballot" buttons).
         $ballotDay = (Get-Date).Date.AddDays(-[int](Get-Date).DayOfWeek).ToString('yyyy-MM-dd')
         foreach ($ballotSport in @('ncaaf','ncaam')) {
             if ($Sport -ne 'both' -and $Sport -ne $ballotSport) { continue }
-            $ballotFile = Join-Path $Platform26 (Join-Path 'ballots' (Join-Path $ballotSport "$ballotDay.txt"))
+            $ballotFile = Join-Path $MatchdayEngine (Join-Path 'ballots' (Join-Path $ballotSport "$ballotDay.txt"))
             if (Test-Path $ballotFile) {
-                Run "$ballotSport ballot publish ($ballotDay)" $Platform26 $PythonPath @('-m','platform26','ballot','publish',$ballotFile,'--sport',$ballotSport,'--date',$ballotDay) -Soft
+                Run "$ballotSport ballot publish ($ballotDay)" $MatchdayEngine $PythonPath @('-m','matchday_engine','ballot','publish',$ballotFile,'--sport',$ballotSport,'--date',$ballotDay) -Soft
             } else { Say "   no $ballotSport ballot file for $ballotDay; last week's ballot stays up" }
         }
-        Run 'matchday export' $Platform26 $PythonPath @('-m','platform26','matchday','export','--sport','ncaaf','--sport','ncaam','--out','platform26_picks.json')
+        Run 'matchday export' $MatchdayEngine $PythonPath @('-m','matchday_engine','matchday','export','--sport','ncaaf','--sport','ncaam','--out','engine_picks.json')
     }
 } finally {
     if ($pollerPaused) { Enable-ScheduledTask -TaskName $poller | Out-Null }
@@ -203,16 +203,16 @@ try {
     git clean -q -f -- updates
     if ($LASTEXITCODE -ne 0) { throw 'Could not clear leftover release notes' }
     if ($ScorecardOnly) {
-        Run 'refresh engine scorecard' $tree $PythonPath @('pipeline/refresh_engine_scorecard.py','--engine',$Platform26,'--sport',$Sport)
+        Run 'refresh engine scorecard' $tree $PythonPath @('pipeline/refresh_engine_scorecard.py','--engine',$MatchdayEngine,'--sport',$Sport)
     } elseif ($Sport -eq 'both') {
-        Copy-Item -Force (Join-Path $Platform26 'platform26_picks.json') (Join-Path $tree 'platform26_picks.json')
+        Copy-Item -Force (Join-Path $MatchdayEngine 'engine_picks.json') (Join-Path $tree 'engine_picks.json')
     } else {
-        Run 'merge selected sport into published handoff' $tree $PythonPath @((Join-Path $PSScriptRoot 'merge_sport.py'), $Sport, (Join-Path $Platform26 'platform26_picks.json'), (Join-Path $tree 'platform26_picks.json'))
+        Run 'merge selected sport into published handoff' $tree $PythonPath @((Join-Path $PSScriptRoot 'merge_sport.py'), $Sport, (Join-Path $MatchdayEngine 'engine_picks.json'), (Join-Path $tree 'engine_picks.json'))
     }
-    $bk = Join-Path $Platform26 'output\bracketology_ncaam.json'
+    $bk = Join-Path $MatchdayEngine 'output\bracketology_ncaam.json'
     if (-not $ScorecardOnly -and $Sport -ne 'ncaaf' -and (Test-Path $bk)) { Copy-Item -Force $bk (Join-Path $tree 'bracketology_ncaam.json') }
 
-    Run 'validate handoff' $tree $PythonPath @('-c', "import sys; sys.path.insert(0, 'pipeline'); import platform26_handoff as h, json, sys; d=json.load(open('platform26_picks.json',encoding='utf-8')); v=d.get('handoff_version'); sys.exit(0 if v in h.SUPPORTED_VERSIONS else 'unsupported handoff_version %r' % v)")
+    Run 'validate handoff' $tree $PythonPath @('-c', "import sys; sys.path.insert(0, 'pipeline'); import engine_handoff as h, json, sys; d=json.load(open('engine_picks.json',encoding='utf-8')); v=d.get('handoff_version'); sys.exit(0 if v in h.SUPPORTED_VERSIONS else 'unsupported handoff_version %r' % v)")
     # Stop before publishing if this week's picks fell sharply against what is live.
     if (-not $ScorecardOnly) {
     Run 'check pick coverage' $tree $PythonPath @('pipeline/check_pick_coverage.py')
@@ -225,14 +225,14 @@ try {
     } else {
         Run 'rebuild snapshot + AP poll' $tree $PythonPath @('pipeline/build_cfb_snapshot.py')
     }
-    git diff --quiet -- platform26_picks.json matchday-cfb-snapshot.js ap_poll_snapshot.json bracketology_ncaam.json
+    git diff --quiet -- engine_picks.json matchday-cfb-snapshot.js ap_poll_snapshot.json bracketology_ncaam.json
     if ($LASTEXITCODE -eq 1) {
         Run 'shipment release note' $tree $PythonPath @('pipeline/write_ship_release.py')
         Run 'rebuild release notes' $tree $PythonPath @('pipeline/build_updates.py')
     } elseif ($LASTEXITCODE -ne 0) { throw 'Could not inspect shipment changes' }
     Run 'test suite' $tree $PythonPath @('-m','unittest','discover','-p','test_*.py')
 
-    git add -- platform26_picks.json matchday-cfb-snapshot.js pregame_picks.json updates updates.js
+    git add -- engine_picks.json matchday-cfb-snapshot.js pregame_picks.json updates updates.js
     if ($LASTEXITCODE -ne 0) { throw 'Could not stage shipment' }
     if (Test-Path ap_poll_snapshot.json) { git add -- ap_poll_snapshot.json; if ($LASTEXITCODE -ne 0) { throw 'Could not stage AP snapshot' } }
     if (Test-Path bracketology_ncaam.json) { git add -- bracketology_ncaam.json; if ($LASTEXITCODE -ne 0) { throw 'Could not stage bracketology' } }

@@ -62,7 +62,7 @@ the PC to what is unavoidable.
 5. **Restore the database.** Upload the compacted backup, restore it, run
    `PRAGMA quick_check`, and compare row counts per table with the PC's copy.
 6. **Port the scheduled jobs.** Windows Task Scheduler becomes systemd timers:
-   - the poller (`python -m platform26 once`, every 5 minutes)
+   - the poller (`python -m matchday_engine once`, every 5 minutes)
    - the daily basketball scorecard
    - the weekly ships (`automation/sunday_ship.ps1`: run it under PowerShell
      for Linux, or port it to a shell script; decide at the time)

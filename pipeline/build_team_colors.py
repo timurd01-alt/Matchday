@@ -20,7 +20,6 @@ import re
 import sys
 from pathlib import Path
 
-import engine_handoff
 import sealed_results
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -145,7 +144,7 @@ def basketball_names():
     """Full names from the engine's handoff, school names from the published schedule."""
     full, schools = set(), set()
     try:
-        doc = sealed_results.unseal(json.loads(engine_handoff.current_path(ROOT / "engine_picks.json").read_text(encoding="utf-8")))
+        doc = sealed_results.unseal(json.loads((ROOT / "engine_picks.json").read_text(encoding="utf-8")))
     except (OSError, ValueError):
         doc = {}
     for row in (doc.get("fixtures") or []) + (doc.get("picks") or []) + (doc.get("results") or []):

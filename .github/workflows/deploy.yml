@@ -272,13 +272,6 @@ jobs:
         continue-on-error: true
         run: python pipeline/archive_backfill.py --source handoff
 
-      # The owner's PC still ships under the handoff's old name. Every reader
-      # already uses whichever file is newer; this keeps the new one level.
-      - name: Take in a ship that arrived under the old file name
-        if: github.event_name != 'push'
-        continue-on-error: true
-        run: python pipeline/engine_handoff.py
-
       - name: Commit durable generated files back to the repo
         if: github.event_name != 'push'
         # market_snapshot_ledger.jsonl is committed rather than cached because

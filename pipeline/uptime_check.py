@@ -43,7 +43,7 @@ def _api_ok(body):
 # `usage` does; `providers` answers without it since 2026-12-22.
 CHECKS = [
     ("Website", f"{SITE}/", _text_contains("Matchday")),
-    ("Picks and ratings data", f"{SITE}/matchday-cfb-snapshot.js", _text_contains("MATCHDAY_ENGINE_SCORECARD", "MATCHDAY_PLATFORM26_SCORECARD")),
+    ("Picks and ratings data", f"{SITE}/matchday-cfb-snapshot.js", _text_contains("MATCHDAY_ENGINE_SCORECARD")),
     ("Community API and database", f"{API}/api/leaderboard?action=usage", _api_ok),
 ]
 

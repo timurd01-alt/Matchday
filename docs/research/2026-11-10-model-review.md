@@ -5,7 +5,7 @@ Question: is the model sound, and where is it weakest? This follows the 2026-11-
 ## Data
 | Source | What it gave |
 |---|---|
-| `platform26_picks.json` scorecard on origin/main @ `7e6beb0` | 585 graded CFB picks (08-29 to 11-08) and 513 graded NCAAM picks (11-01 to 11-10) |
+| `engine_picks.json` scorecard on origin/main @ `7e6beb0` | 585 graded CFB picks (08-29 to 11-08) and 513 graded NCAAM picks (11-01 to 11-10) |
 | Engine database, read-only: `scorecard_locks` joined to `scorecard_results` | One row per game, home side. 667 CFB games on the adjusted-margin model and 555 NCAAM games. The stored model-only probability and the market at forecast time exist for 294 CFB games, all from 09-27 on |
 | Engine `docs/research/2026-11-09-ncaaf-margin-calibration.rows.json` | 6,567 walk-forward CFB projections, 2022-25 |
 

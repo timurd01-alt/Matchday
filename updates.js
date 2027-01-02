@@ -4,6 +4,15 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 0102A",
+  "tag": "Change",
+  "title": "Old names cleared out",
+  "items": [
+   "Older update notes now simply say \"the engine\", so one name is used everywhere.",
+   "Removed a second copy of the picks file that nothing reads any more. Picks, percentages and records are unchanged."
+  ]
+ },
+ {
   "date": "Build 0102S1118",
   "tag": "Data",
   "title": "Engine publication refreshed",
@@ -5560,9 +5569,9 @@ window.SYSTEM_UPDATES=[
  {
   "date": "Build 1029T",
   "tag": "Update",
-  "title": "TRDLab engine naming",
+  "title": "Prediction engine naming",
   "items": [
-   "Renamed the prediction engine references, handoff files and integration to TRDLab.",
+   "Renamed the prediction engine references, handoff files and integration.",
    "Updated the website, automation and setup instructions to use the same engine name."
   ]
  },
@@ -5645,7 +5654,7 @@ window.SYSTEM_UPDATES=[
   "title": "Update Top 25 ballot and AP poll; clear scorecard labels",
   "items": [
    "Remove the duplicate Expected label above scorecard range markers so it no longer crowds the numbers in a narrow window.",
-   "Remove the retired matchup calculator, its bracket simulator and unused old scorecard panels. Sigma Lab remains the only prediction engine.",
+   "Remove the retired matchup calculator, its bracket simulator and unused old scorecard panels. The engine remains the only source of predictions.",
    "Publish the October 25 owner ballot in its supplied order.",
    "Refresh the AP Top 25, preserving the published tie at No. 20 instead of keeping last week’s poll."
   ]
@@ -6626,7 +6635,7 @@ window.SYSTEM_UPDATES=[
   "tag": "Fix",
   "title": "Sunday update runs the refresh it was skipping",
   "items": [
-   "The weekly Bet Better refresh had been failing on Windows before doing any work, so results and ratings were not updated; it now runs.",
+   "The weekly engine refresh had been failing on Windows before doing any work, so results and ratings were not updated; it now runs.",
    "The weekly forecast step covers football only for now, which cuts it from hours to about 40 minutes."
   ]
  },
@@ -6686,7 +6695,7 @@ window.SYSTEM_UPDATES=[
   "tag": "New",
   "title": "Projected score in the expanded view",
   "items": [
-   "Each upcoming football game now shows Bet Better’s projected final score at the bottom of its expanded view, e.g. Miami 35 · Clemson 17.",
+   "Each upcoming football game now shows the engine’s projected final score at the bottom of its expanded view, e.g. Miami 35 · Clemson 17.",
    "The score is the median of simulated games, snapped to scores teams actually finish on, and always agrees with the pick.",
    "The Matchday in public section is removed from Research."
   ]
@@ -6835,7 +6844,7 @@ window.SYSTEM_UPDATES=[
   "tag": "Change",
   "title": "Sacramento State vs UMass read shown again",
   "items": [
-   "The Bet Better model read for Sacramento State vs UMass is back on the site, shown exactly as the model produced it.",
+   "The engine's read for Sacramento State vs UMass is back on the site, shown exactly as the model produced it.",
    "The withheld-reads list stays available but is now empty."
   ]
  },
@@ -6844,8 +6853,8 @@ window.SYSTEM_UPDATES=[
   "tag": "Fix",
   "title": "Sacramento State vs UMass read withheld",
   "items": [
-   "The Bet Better model read for Sacramento State vs UMass (75.6% Sacramento State) is withheld from the site. It conflicts with Matchday's own ratings and Sacramento State's first-season FBS results, and appears to count FCS results as FBS strength.",
-   "Withheld reads are listed with their reason in betbetter_withheld.json. A withheld game shows no model read rather than an edited number.",
+   "The engine's read for Sacramento State vs UMass (75.6% Sacramento State) is withheld from the site. It conflicts with Matchday's own ratings and Sacramento State's first-season FBS results, and appears to count FCS results as FBS strength.",
+   "Withheld reads are listed with their reason in engine_withheld.json. A withheld game shows no model read rather than an edited number.",
    "The model fix for teams moving from FCS to FBS is in progress."
   ]
  },
@@ -7016,7 +7025,7 @@ window.SYSTEM_UPDATES=[
   "title": "Clearer brackets, ready for the model",
   "items": [
    "CFP keeps its dark-and-gold bracket with larger school logos, shorter names and readable phone rounds.",
-   "Basketball bracketology reads the Bet Better handoff: bracket, bubble, team résumés, seed list, conference bids, tournament odds and eliminations.",
+   "Basketball bracketology reads the engine handoff: bracket, bubble, team résumés, seed list, conference bids, tournament odds and eliminations.",
    "Missing or stale handoffs show a clear unavailable state. Preview data stays local; no browser prediction formula substitutes for the model."
   ]
  },
@@ -7345,9 +7354,9 @@ window.SYSTEM_UPDATES=[
  {
   "date": "Build 0925Z",
   "tag": "Fix",
-  "title": "Game recaps use Bet Better's pick, plus layout fixes",
+  "title": "Game recaps use the engine's pick, plus layout fixes",
   "items": [
-   "The Final summary on a finished game now shows Bet Better's locked pick, not the retired in-house model, and drops the season-only rows so it is about the game itself.",
+   "The Final summary on a finished game now shows the engine's locked pick, not the retired in-house model, and drops the season-only rows so it is about the game itself.",
    "Team form shows one badge per result, and the team logo has room beside the name.",
    "Methodology on the Scorecard fills the row in two columns, and the wide Rating vs schedule chart no longer leaves empty space below it."
   ]
@@ -8190,7 +8199,7 @@ window.SYSTEM_UPDATES=[
    "Remove the repeated sport name beside Matchday Terminal in the top strip.",
    "Project the CFP using the 2026-27 automatic-bid and seeding rules, with AP order as a provisional ranking input and unranked champions included.",
    "Feature a competitive poll matchup rather than a near-certain mismatch in the weekly pick card.",
-   "Match UMass to Massachusetts so the Sacramento State game displays its existing Bet Better forecast."
+   "Match UMass to Massachusetts so the Sacramento State game displays its existing engine forecast."
   ]
  },
  {
@@ -8217,7 +8226,7 @@ window.SYSTEM_UPDATES=[
   "items": [
    "Make the welcome screen exit immediately and independently of the larger app scripts so visitors are not trapped while the site loads.",
    "Begin refreshing available game odds 24 hours before kickoff instead of three hours before.",
-   "When the separate odds feed has no quote, show the dated market probability already included in the Bet Better forecast rather than an empty Market panel."
+   "When the separate odds feed has no quote, show the dated market probability already included in the engine forecast rather than an empty Market panel."
   ]
  },
  {
@@ -8245,7 +8254,7 @@ window.SYSTEM_UPDATES=[
   "title": "Smaller mobile data payloads",
   "items": [
    "Remove duplicated scorecard evidence snapshots from the browser payload while retaining the displayed scorecard summary.",
-   "Avoid publishing NCAAF Bet Better picks twice when the same handoff is already loaded by the page.",
+   "Avoid publishing NCAAF engine picks twice when the same handoff is already loaded by the page.",
    "Minify public competition JSON to reduce download and parsing work on phones."
   ]
  },
@@ -8265,7 +8274,7 @@ window.SYSTEM_UPDATES=[
   "title": "Clearer welcome and Community probabilities",
   "items": [
    "Keep the welcome headline within small screens and align the help panel with the main action.",
-   "Use the newest Bet Better read in Community and match probabilities to team names even if fixture order differs.",
+   "Use the newest engine read in Community and match probabilities to team names even if fixture order differs.",
    "Remove the internal commit number from the top strip, use consistent typography, and cap displayed forecast certainty at 99.9%.",
    "Show more conference context, give team names more room, and replace the repeated matchup metrics with a short takeaway."
   ]
@@ -8276,7 +8285,7 @@ window.SYSTEM_UPDATES=[
   "title": "Consistent welcome and community reads",
   "items": [
    "Matched the Upset Watch and weekly-preview accents on the welcome page, with an opaque card background.",
-   "Show Bet Better's live team probabilities in Community and remove Today's call.",
+   "Show the engine's live team probabilities in Community and remove Today's call.",
    "Made the expanded both-sides read compact, with its caveat under help, and cap displayed model certainty at 99.9%.",
    "Corrected Florida Atlantic and Georgia Southern logos and collapsed alias duplicates such as FAU versus UL Monroe."
   ]
@@ -8351,12 +8360,12 @@ window.SYSTEM_UPDATES=[
  {
   "date": "Build 0921F",
   "tag": "Fix",
-  "title": "Home comparisons now use the full Bet Better handoff",
+  "title": "Home comparisons now use the full engine handoff",
   "items": [
-   "Filled the Home model-versus-market summary and featured game from Bet Better's current aggregate market probabilities and probability-point differences.",
-   "The featured game now follows Bet Better's best-matchup selection, which favors two strong, closely rated teams instead of the earliest game.",
+   "Filled the Home model-versus-market summary and featured game from the engine's current aggregate market probabilities and probability-point differences.",
+   "The featured game now follows the engine's best-matchup selection, which favors two strong, closely rated teams instead of the earliest game.",
    "Removed the upset-pick fallback from Home; Upsets of the Week remains in Research only.",
-   "Published only the public handoff and generated site data, with no private Bet Better engine, database, book prices, or credentials."
+   "Published only the public handoff and generated site data, with no private engine, database, book prices, or credentials."
   ]
  },
  {
@@ -8376,7 +8385,7 @@ window.SYSTEM_UPDATES=[
   "items": [
    "Removed the separate Upsets of the Week card from Home while keeping it in Research.",
    "The existing Home model-versus-market area now uses the published priced gaps when Matchday's own market feed has no comparisons, including its overview count.",
-   "These are probability disagreements for editorial context, not betting recommendations; no private Bet Better engine or operational data was published."
+   "These are probability disagreements for editorial context, not betting recommendations; no private engine or operational data was published."
   ]
  },
  {
@@ -8393,9 +8402,9 @@ window.SYSTEM_UPDATES=[
   "tag": "Fix",
   "title": "Week 39 upset card added to Home",
   "items": [
-   "The Matchday Home page now renders the current Bet Better upset-of-the-week card directly below the featured game.",
+   "The Matchday Home page now renders the current engine upset-of-the-week card directly below the featured game.",
    "The card remains visible when Matchday's own fixture or market feed is empty because it is populated from the viewer-safe NCAAF snapshot.",
-   "No private Bet Better engine, database, credentials or operational source is included."
+   "No private engine, database, credentials or operational source is included."
   ]
  },
  {
@@ -8443,9 +8452,9 @@ window.SYSTEM_UPDATES=[
   "tag": "Fix",
   "title": "Week 39 upset cards are now visible",
   "items": [
-   "Rebuilt Matchday's public NCAAF snapshot from the Sunday Bet Better handoff so the priced Week 39 upset cards render on the live site.",
+   "Rebuilt Matchday's public NCAAF snapshot from the Sunday engine handoff so the priced Week 39 upset cards render on the live site.",
    "The public card now leads with Texas A&M over LSU, followed by Vanderbilt over Auburn and Cincinnati over Kansas State.",
-   "This remains a viewer-safe data release; no Bet Better engine, database, credentials, tests or implementation source were published."
+   "This remains a viewer-safe data release; no engine, database, credentials, tests or implementation source were published."
   ]
  },
  {
@@ -8454,8 +8463,8 @@ window.SYSTEM_UPDATES=[
   "title": "Sunday upset prices published",
   "items": [
    "Replaced the temporary model-only Week 39 fallback with the refreshed priced card led by Texas A&M over LSU.",
-   "Published updated NCAAF forecasts, ratings, schedules, expanded-view records and the Week 39 upset scorecard from Bet Better's viewer-safe handoff.",
-   "The release contains Matchday-facing data and release metadata only; Bet Better's private engine and operational data remain private."
+   "Published updated NCAAF forecasts, ratings, schedules, expanded-view records and the Week 39 upset scorecard from the engine's viewer-safe handoff.",
+   "The release contains Matchday-facing data and release metadata only; the private engine and operational data remain private."
   ]
  },
  {
@@ -8534,9 +8543,9 @@ window.SYSTEM_UPDATES=[
   "tag": "Pick",
   "title": "Week 39 upset watch selected",
   "items": [
-   "Vanderbilt over Auburn is the Week 39 editorial upset watch, with a 61.9% Bet Better model probability.",
+   "Vanderbilt over Auburn is the Week 39 editorial upset watch, with a 61.9% engine model probability.",
    "No Week 39 market price was available at publication, so the card shows no market probability, price or claimed edge.",
-   "This publication updates Matchday-facing data only; the private Bet Better engine remains local."
+   "This publication updates Matchday-facing data only; the private engine remains local."
   ]
  },
  {
@@ -8544,9 +8553,9 @@ window.SYSTEM_UPDATES=[
   "tag": "Data",
   "title": "Ratings, records and CFP projection refreshed",
   "items": [
-   "The latest Bet Better ratings, 71 next-week forecasts, scorecard, and Matchday handoff were refreshed for September 20.",
+   "The latest engine ratings, 71 next-week forecasts, scorecard, and Matchday handoff were refreshed for September 20.",
    "The AP Poll and generated CFP projection were rebuilt from the refreshed data.",
-   "This release contains Matchday-facing data only; the private Bet Better engine remains local."
+   "This release contains Matchday-facing data only; the private engine remains local."
   ]
  },
  {
@@ -8603,8 +8612,8 @@ window.SYSTEM_UPDATES=[
   "title": "Predictions and AP Poll refreshed",
   "items": [
    "Restored predictions for games where a sportsbook supplied only one side of the market, including Michigan–UTEP; the public handoff still contains model probabilities only.",
-   "The current slate now has a prediction for every game Bet Better modeled.",
-   "Replaced the persistent fallback-snapshot warning with the actual Bet Better prediction-sync time when that newer handoff has repaired the board.",
+   "The current slate now has a prediction for every game the engine modeled.",
+   "Replaced the persistent fallback-snapshot warning with the actual engine prediction-sync time when that newer handoff has repaired the board.",
    "Updated the AP Top 25 independently of the model power ratings and made the CFP projection follow the current AP Poll.",
    "Pending games no longer appear as losses in Recent graded cards; only settled wins and losses are shown."
   ]
@@ -8634,7 +8643,7 @@ window.SYSTEM_UPDATES=[
   "tag": "Data",
   "title": "Current college slate predictions filled",
   "items": [
-   "Ran Bet Better's current-window forecast pass and expanded the live prediction-only handoff from 127 to 192 modeled fixtures.",
+   "Ran the engine's current-window forecast pass and expanded the live prediction-only handoff from 127 to 192 modeled fixtures.",
    "Filled the previously blank current-week cards, including Ohio State–Kent State, Penn State–Buffalo, Iowa State–Bowling Green, and Texas State–North Texas.",
    "Kept sportsbook prices, book counts, and model-versus-market edges out of the public handoff."
   ]
@@ -8644,7 +8653,7 @@ window.SYSTEM_UPDATES=[
   "tag": "Fix",
   "title": "Complete prediction-only college slate",
   "items": [
-   "Expanded the Bet Better handoff from priced games to every modeled college fixture, increasing the current slate from 24 to 127 predictions.",
+   "Expanded the engine handoff from priced games to every modeled college fixture, increasing the current slate from 24 to 127 predictions.",
    "Kept sportsbook prices, book counts, and model-versus-market edges internal; Matchday receives and displays model predictions only.",
    "Matched fixtures even when providers reverse the home and away designation for the same teams and kickoff."
   ]
@@ -8652,11 +8661,11 @@ window.SYSTEM_UPDATES=[
  {
   "date": "Build 0918B",
   "tag": "Data",
-  "title": "Bet Better slate refreshed",
+  "title": "Engine slate refreshed",
   "items": [
-   "Refreshed Matchday from Bet Better's latest handoff with 24 live college-football predictions and zero eligible games omitted.",
+   "Refreshed Matchday from the engine's latest handoff with 24 live college-football predictions and zero eligible games omitted.",
    "Updated the supporting schedule to 624 upcoming fixtures and 186 settled results.",
-   "Kept quota-paced college-football data in its correct paced state while Bet Better continues supplying every settled score."
+   "Kept quota-paced college-football data in its correct paced state while the engine continues supplying every settled score."
   ]
  },
  {

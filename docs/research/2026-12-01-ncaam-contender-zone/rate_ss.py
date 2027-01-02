@@ -1,6 +1,6 @@
 """Matchday's own NCAAM efficiency ratings as of each Selection Sunday, 2022-2026.
 
-Uses the engine's own solver (platform26.hoops.ratings.rate_efficiency) on the
+Uses the engine's own solver (matchday_engine.hoops.ratings.rate_efficiency) on the
 read-only extract, D1-vs-D1 box scores played before Selection Sunday only, so
 nothing from the tournament (or conference tournaments after the bracket) leaks.
 No preseason prior: by mid-March teams have ~32 games and the prior has faded.
@@ -9,8 +9,8 @@ import json, sys, statistics as st
 from collections import defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path.home() / "Desktop" / "Platform26"))
-from platform26.hoops import ratings as R  # noqa: E402
+sys.path.insert(0, str(Path.home() / "Desktop" / "MatchdayEngine"))
+from matchday_engine.hoops import ratings as R  # noqa: E402
 
 HERE = Path(__file__).parent
 X = json.loads((HERE / "extract.json").read_text())

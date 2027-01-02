@@ -229,7 +229,7 @@ def source_handoff() -> list[dict[str, Any]]:
     """
     import engine_handoff as handoff
 
-    path = handoff.current_path()
+    path = handoff.DEFAULT_HANDOFF_PATH
     document = sealed_results.unseal(_load_json(Path(path)))
     if not isinstance(document, dict):
         print("  - no handoff present; skipping")

@@ -7,10 +7,10 @@
 # One team per line, best first, 25 lines.
 param([ValidateSet('ncaaf','ncaam')][string]$Sport = 'ncaaf')
 . (Join-Path $PSScriptRoot 'engine_paths.ps1')
-$Platform26 = Resolve-Platform26Root
+$MatchdayEngine = Resolve-EngineRoot
 $py = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
 $label = if ($Sport -eq 'ncaam') { 'Basketball' } else { 'College Football' }
-$dir = Join-Path $Platform26 "ballots\$Sport"
+$dir = Join-Path $MatchdayEngine "ballots\$Sport"
 New-Item -ItemType Directory -Force $dir | Out-Null
 $sunday = (Get-Date).Date.AddDays(-[int](Get-Date).DayOfWeek).ToString('yyyy-MM-dd')
 $file = Join-Path $dir "$sunday.txt"
@@ -19,8 +19,8 @@ if (-not (Test-Path $file)) {
         Sort-Object BaseName | Select-Object -Last 1
     if ($last) { Copy-Item $last.FullName $file; Write-Host "Started this week's $label ballot from $($last.BaseName)." }
     else {
-        Push-Location $Platform26
-        & $py -m platform26 ballot scorecard $file --sport $Sport --limit 60 | Out-Null
+        Push-Location $MatchdayEngine
+        & $py -m matchday_engine ballot scorecard $file --sport $Sport --limit 60 | Out-Null
         Pop-Location
         if (-not (Test-Path $file)) { Set-Content -Path $file -Value '' -Encoding utf8 }
         Write-Host "Started a blank $label ballot, with every team's resume listed above it."
@@ -29,6 +29,6 @@ if (-not (Test-Path $file)) {
 Write-Host "Editing $file"
 Write-Host "One team per line, best first, 25 teams. Save and close Notepad, then press Update Matchday - $label."
 Start-Process notepad.exe -ArgumentList "`"$file`"" -Wait
-Push-Location $Platform26
-& $py -m platform26 ballot check $file --sport $Sport
+Push-Location $MatchdayEngine
+& $py -m matchday_engine ballot check $file --sport $Sport
 Pop-Location

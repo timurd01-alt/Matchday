@@ -10,7 +10,6 @@ import os
 from pathlib import Path
 
 from provider_adapters import CollegeBasketballDataAdapter, CollegeFootballDataAdapter, ensure_quota, normalized_score
-import engine_handoff
 import licensed_sources
 import provider_quota
 
@@ -79,7 +78,7 @@ PICKS = Path("engine_picks.json")
 def last_pick(sport, path=None):
     """Kickoff of the furthest published pick for a sport, None without one."""
     try:
-        picks = json.loads(engine_handoff.current_path(path or PICKS).read_text(encoding="utf-8"))["picks"]
+        picks = json.loads((path or PICKS).read_text(encoding="utf-8"))["picks"]
     except (OSError, ValueError, KeyError, TypeError):
         return None
     times = [start(p) for p in picks if isinstance(p, dict) and p.get("sport") == sport]

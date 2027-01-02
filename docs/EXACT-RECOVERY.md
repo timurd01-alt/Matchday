@@ -1,5 +1,7 @@
 # Recover the same Matchday and engine data
 
+> The engine is now the Matchday Terminal Engine. The earlier names below are the real names of files and folders inside saved backups, so they stay as they are.
+
 > Renamed 2026-12-27: backups made before that date use `TRDLab` / `trdlab` in the file and folder names below.
 > The engine is now called the Matchday Terminal Engine. The commands, files and folders below keep their names on the PC (`platform26`) until those are changed there.
 

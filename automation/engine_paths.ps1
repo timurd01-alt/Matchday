@@ -1,8 +1,7 @@
-# Resolve the Platform 26 engine folder and its poller task (the Sigma Lab and Bet
-# Better names were retired on 2026-11-14).
+# Resolve the Matchday Terminal Engine folder and its poller task.
 # Dot-source this file; loading it performs no work and changes no scheduled jobs.
 
-function Resolve-Platform26Root {
+function Resolve-EngineRoot {
     [CmdletBinding()]
     param(
         [string]$Root = '',
@@ -11,26 +10,26 @@ function Resolve-Platform26Root {
 
     if ($Root) {
         if (-not (Test-Path -LiteralPath $Root -PathType Container)) {
-            throw "Platform 26 engine folder does not exist: $Root"
+            throw "Matchday Terminal Engine folder does not exist: $Root"
         }
         return (Resolve-Path -LiteralPath $Root).Path
     }
 
-    foreach ($name in @('Platform26')) {
+    foreach ($name in @('MatchdayEngine')) {
         $candidate = Join-Path $DesktopPath $name
         if (Test-Path -LiteralPath $candidate -PathType Container) {
             return (Resolve-Path -LiteralPath $candidate).Path
         }
     }
-    throw "Platform 26 engine folder was not found on $DesktopPath. Pass its location explicitly."
+    throw "Matchday Terminal Engine folder was not found on $DesktopPath. Pass its location explicitly."
 }
 
-function Resolve-Platform26RefreshTask {
+function Resolve-EngineRefreshTask {
     [CmdletBinding()]
     param()
 
     $names = @(
-        'Platform 26 Personal Data Refresh'
+        'Matchday Terminal Engine Personal Data Refresh'
     )
     if (Get-Command Get-ScheduledTask -ErrorAction SilentlyContinue) {
         foreach ($name in $names) {

@@ -258,7 +258,6 @@ def load_handoff_results(path: pathlib.Path = HANDOFF_PATH) -> tuple[list[dict],
     and may simply not have run -- so this returns an empty list and lets the
     caller report the absence as its own finding.
     """
-    path = engine_handoff.current_path(path)
     if not path.exists():
         return [], None
     try:
@@ -450,7 +449,7 @@ def inspect_patch_layer(
     the handoff is called stale.
     """
     snapshot = root / SNAPSHOT_PATH.name
-    handoff = engine_handoff.current_path(root / HANDOFF_PATH.name)
+    handoff = root / HANDOFF_PATH.name
     finding: dict[str, Any] = {"component": "cfb_snapshot", "state": "ok", "problems": []}
 
     finding["handoff_generated_at"] = handoff_generated.isoformat() if handoff_generated else None

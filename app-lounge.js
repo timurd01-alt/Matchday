@@ -4,9 +4,6 @@
 // pressed Join Lounge and have not left, and Sully, Dot, Blitz and the walkers outside are
 // scenery that never speaks for a fan. The game, topics, leaders and team
 // flags come from the same data the rest of the site shows.
-// A tab opened before Build 1234B loads this file with the names used until then.
-// Removable a week after that build is live.
-if(typeof MATCHDAY_ENGINE_PICKS==='undefined'&&typeof MATCHDAY_PLATFORM26_PICKS!=='undefined')Object.assign(window,{MATCHDAY_ENGINE_PICKS:MATCHDAY_PLATFORM26_PICKS,MATCHDAY_ENGINE_FIXTURES:MATCHDAY_PLATFORM26_FIXTURES,MATCHDAY_ENGINE_RESULTS:MATCHDAY_PLATFORM26_RESULTS,MATCHDAY_ENGINE_SCORECARD:MATCHDAY_PLATFORM26_SCORECARD,MATCHDAY_ENGINE_GAME_OF_THE_WEEK:MATCHDAY_PLATFORM26_GAME_OF_THE_WEEK,MATCHDAY_ENGINE_NCAAM_PROFILES:MATCHDAY_PLATFORM26_NCAAM_PROFILES,MATCHDAY_ENGINE_TEAM_PROFILES:MATCHDAY_PLATFORM26_TEAM_PROFILES});
 (()=>{
 'use strict';
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;

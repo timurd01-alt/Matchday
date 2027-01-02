@@ -4,9 +4,9 @@ was made by procedures that have since been fixed."""
 import json, math, os, random, statistics, sys
 from collections import defaultdict
 from pathlib import Path
-sys.path.insert(0, str(Path.home() / "Desktop" / "Platform26"))
-from platform26.scorecard import _names_agree
-OUT = Path(os.environ.get("OUT", r"C:/Platform26Data/research/2026-12-08-cfb-season-review"))
+sys.path.insert(0, str(Path.home() / "Desktop" / "MatchdayEngine"))
+from matchday_engine.scorecard import _names_agree
+OUT = Path(os.environ.get("OUT", r"C:/MatchdayEngineData/research/2026-12-08-cfb-season-review"))
 Phi = lambda z: 0.5 * (1 + math.erf(z / math.sqrt(2)))
 live = json.load(open(OUT / "rows.json"))
 rep = json.load(open(OUT / "replay_2026.json"))

@@ -29,9 +29,9 @@ Nov 16.
   pending and named in the ship log; publication is refused only when overdue
   cards exceed `max(10, 10% of the week's graded cards)`. A dead poller is
   still caught separately by the 24h event-feed freshness check.
-- Engine (`Platform26`, `platform26/engine.py`): `board_days()` returns the US
+- Engine (`MatchdayEngine`, `matchday_engine/engine.py`): `board_days()` returns the US
   date(s) a tip can be filed under (tip -4h and -10h, Eastern summer to
   Hawaii); `_frozen_days` uses it.
 - One-off: re-pulled the free LegacyFeed NCAAM boards for Nov 12-22 with the poller
   paused, which settled the stuck cards. Rows touched were backed up to
-  `C:\Platform26Data\backup-2026-11-23-scorecard-rows.json`.
+  `C:\MatchdayEngineData\backup-2026-11-23-scorecard-rows.json`.

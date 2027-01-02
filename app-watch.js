@@ -11,9 +11,6 @@
 //   fans' picks      Pick 'Em; the pick made here is a Pick 'Em pick
 //   people, chat     the Lounge's presence and chat, in a room named by the game
 // What has no source is not shown. There is no live win chance, by rule.
-// A tab opened before Build 1234B loads this file with the names used until then.
-// Removable a week after that build is live.
-if(typeof MATCHDAY_ENGINE_GENERATED_AT==='undefined'&&typeof MATCHDAY_PLATFORM26_GENERATED_AT!=='undefined')Object.assign(window,{engineReadFor:platform26ReadFor,engineForecastNumbers:platform26ForecastNumbers,MATCHDAY_ENGINE_GENERATED_AT:MATCHDAY_PLATFORM26_GENERATED_AT,MATCHDAY_ENGINE_NCAAM_PROFILES:MATCHDAY_PLATFORM26_NCAAM_PROFILES,MATCHDAY_ENGINE_TEAM_PROFILES:MATCHDAY_PLATFORM26_TEAM_PROFILES});
 (()=>{
 'use strict';
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null&&text!=='')e.textContent=text;return e};

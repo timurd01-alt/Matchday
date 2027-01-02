@@ -5,7 +5,7 @@ Owner asked for schemes and identity on team pages (2026-12-04). Named schemes
 play-by-play does carry is play type, down, distance, yards gained and EPA, so
 the page reads tendencies and run/pass efficiency instead.
 
-## Definitions (engine `platform26/football_style.py`)
+## Definitions (engine `matchday_engine/football_style.py`)
 
 - Garbage time excluded (28/24/21/16-point leads by quarter, the engine's flag).
 - Early-down pass rate: passes (incl. sacks, interceptions) on 1st/2nd down,

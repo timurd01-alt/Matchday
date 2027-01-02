@@ -107,7 +107,7 @@ def create(destination, desktop, main_db):
         manifest.write_text(json.dumps(report, indent=2), encoding='utf-8')
     save()
     try:
-        for name in ('matchday', 'Platform26'):
+        for name in ('matchday', 'MatchdayEngine'):
             project = desktop / name
             label = name.replace(' ', '-')
             bundle = root / (label + '.bundle')
@@ -124,7 +124,7 @@ def create(destination, desktop, main_db):
             with zipfile.ZipFile(archive) as z:
                 if z.testzip() is not None:
                     raise ValueError('Engine archive CRC failed')
-        for label, database in [('platform26-main', main_db), ('platform26-local', desktop/'Platform26/data/betbetter.sqlite3'),
+        for label, database in [('matchday_engine-main', main_db), ('matchday_engine-local', desktop/'MatchdayEngine/data/betbetter.sqlite3'),
                                 ('matchday', desktop/'matchday/data/betbetter.sqlite3')]:
             if database.is_file():
                 report['model_state'][label] = export_state(database, root/'state'/(label+'.sqlite3'))
@@ -136,7 +136,7 @@ def create(destination, desktop, main_db):
         for name in ('BACKUP-PLAN-NOTES.md',):
             guide = Path(__file__).resolve().parent.parent/'docs'/name
             if not guide.exists():
-                guide = desktop/'Platform26'/name
+                guide = desktop/'MatchdayEngine'/name
             if guide.exists():
                 shutil.copy2(guide, root/name)
         for path in sorted(root.rglob('*')):
@@ -177,7 +177,7 @@ if __name__ == '__main__':
     make = commands.add_parser('create')
     make.add_argument('--destination', type=Path, required=True)
     make.add_argument('--desktop', type=Path, default=Path.home()/'Desktop')
-    make.add_argument('--main-db', type=Path, default=Path('C:/Platform26Data/platform26.sqlite3'))
+    make.add_argument('--main-db', type=Path, default=Path('C:/MatchdayEngineData/matchday_engine.sqlite3'))
     recover = commands.add_parser('restore')
     recover.add_argument('--state', type=Path, required=True)
     recover.add_argument('--output', type=Path, required=True)

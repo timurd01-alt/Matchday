@@ -53,15 +53,6 @@ def public_payload(payload: dict, competition: str) -> dict:
     # Season player leaders: no page shows them, so they are not published.
     payload.pop("leaders", None)
 
-    # A payload cached or published before Build 1234B uses the old key.
-    payload.pop("platform26_handoff", None)
-    for match in payload.get("matches") or []:
-        if isinstance(match, dict) and "platform26_pick" in match:
-            old = match.pop("platform26_pick")
-            if isinstance(old, dict) and "engine" in old:
-                old["engine"] = "matchday"
-            match.setdefault("engine_pick", old)
-
     # The shared snapshot currently carries the engine's NCAAF picks. NCAAM must
     # retain any attached picks until its handoff is added to that snapshot.
     if competition.lower() == "ncaaf":

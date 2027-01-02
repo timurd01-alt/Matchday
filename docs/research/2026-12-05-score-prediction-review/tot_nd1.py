@@ -30,7 +30,7 @@ early = [r for r in f if r['pred_total_raw'] is None and r['date'] >= '2026-09-2
 cmp("before engine calibration: display vs stored", early, lambda r: r['pred_total'], lambda r: r['display'], act)
 
 # ---- Basketball: games against non-Division I opponents
-c = sqlite3.connect('file:C:/Platform26Data/platform26.sqlite3?mode=ro', uri=True)
+c = sqlite3.connect('file:C:/MatchdayEngineData/matchday_engine.sqlite3?mode=ro', uri=True)
 d1 = {t for (t,) in c.execute("SELECT team_id FROM hoops_team_conferences WHERE season=2027")}
 ids = {g: (h, a) for g, h, a in c.execute("SELECT game_id, home_id, away_id FROM hoops_games WHERE season=2027")}
 m = sorted(json.load(open('rows_ncaam.json')), key=lambda r: r['starts_at'])

@@ -12,7 +12,7 @@ DATABASE_URL. Until 2026-12-19 nothing copied it anywhere: the engine backups
 The connection string comes from the DATABASE_URL environment variable, else
 from DATABASE_URL in config_keys.py at the repository root (local, gitignored).
 Backups hold fans' personal data, so they are written outside this public
-repository, to Desktop\\Platform26\\data\\accounts-backups, and never committed.
+repository, to Desktop\\MatchdayEngine\\data\\accounts-backups, and never committed.
 The newest KEEP files are kept.
 
 Taking a backup only reads: one READ ONLY transaction, so every table is
@@ -39,7 +39,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_DIR = Path.home() / "Desktop" / "Platform26" / "data" / "accounts-backups"
+DEFAULT_DIR = Path.home() / "Desktop" / "MatchdayEngine" / "data" / "accounts-backups"
 KEEP = 30
 FORMAT = "matchday-accounts-backup/1"
 NAME_RE = re.compile(r"^[a-z_][a-z0-9_]*$")

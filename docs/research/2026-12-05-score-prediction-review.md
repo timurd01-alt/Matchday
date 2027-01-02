@@ -127,7 +127,7 @@ when the model knows least about a team.
 
 ## Applied: the non-Division I correction (basketball)
 
-New engine module `platform26/hoops/non_d1_offset.py`, called from
+New engine module `matchday_engine/hoops/non_d1_offset.py`, called from
 `forecasting.ncaam_shadow_forecast`.
 
 - For a game between a Division I team and a non-Division I school, the margin
@@ -163,7 +163,7 @@ The engine script `scripts/ncaam_total_level_experiment.py` was registered
   It therefore counts as a hypothesis, not evidence, which is why it is
   registered rather than applied.
 - **Status today:** collecting, 0 games. It needs no scheduled task:
-  `python -m scripts.ncaam_total_level_experiment --db C:/Platform26Data/platform26.sqlite3`.
+  `python -m scripts.ncaam_total_level_experiment --db C:/MatchdayEngineData/matchday_engine.sqlite3`.
 - The existing `ncaam-early-season-calibration-v1` stands at 503 of 600 games,
   with Brier +0.0033 (interval −0.0016 to +0.0092). It is slightly worse than
   production so far.

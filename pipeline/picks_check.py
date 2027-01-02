@@ -34,10 +34,7 @@ TEAM_GAMES = 4           # finals against rated teams before a team is judged
 
 def _const(source: str, name: str):
     """One `const NAME=<json>;` out of the published snapshot."""
-    # The site may still serve the names used before Build 1234B (until its next
-    # deploy), so either spelling answers.
-    old = name.replace("MATCHDAY_ENGINE_", "MATCHDAY_PLATFORM26_")
-    found = re.search(rf"const {name}=", source) or re.search(rf"const {old}=", source)
+    found = re.search(rf"const {name}=", source)
     return json.JSONDecoder().raw_decode(source, found.end())[0] if found else None
 
 

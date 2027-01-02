@@ -10,8 +10,8 @@ link beside it.
 
 Method (`line_movement.py`):
 
-- Rows: graded scorecard picks (`platform26_picks.json`) that carry
-  `forecast_generated_at`. The engine exports it as of Platform 26 commit 9055aac.
+- Rows: graded scorecard picks (`engine_picks.json`) that carry
+  `forecast_generated_at`. The engine exports it as of Matchday Terminal Engine commit 9055aac.
 - Prices: moneyline no-vig probabilities from `market_snapshot_ledger.jsonl`.
 - Matching: competition, kickoff within 18 hours, and both names compatible in
   either orientation. The match must be unique.
@@ -55,7 +55,7 @@ Causes found:
 
 Fix, in three layers:
 
-1. Engine (`platform26/scorecard.py`, Platform 26 commit 376c864): `one_card_per_game`
+1. Engine (`matchday_engine/scorecard.py`, Matchday Terminal Engine commit 376c864): `one_card_per_game`
    also joins two graded rows within 90 minutes when a name-compatible team
    scored the same points against an opponent who scored the same. A shared
    first word alone never joins rows: Florida and Florida Atlantic stay apart.

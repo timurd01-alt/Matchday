@@ -12,7 +12,7 @@ Utah" was Utah Tech.
 
 **Cause.** `source_handoff()` mapped each handoff name ("Texas Southern Tigers") to
 the *longest pipeline name that is a character prefix of it*
-(`platform26_handoff._compatible`). The pipeline's name list (`data_ncaaf.json` plus
+(`engine_handoff._compatible`). The pipeline's name list (`data_ncaaf.json` plus
 archive names) holds FBS schools only, so for an FCS team the longest prefix was the
 FBS school sharing its first word. The mascot was meant to be the only thing
 dropped, but nothing checked that the remainder was a mascot.
@@ -26,7 +26,7 @@ looks, while a guessed one records a game that never happened. A name with no fi
 pipeline name keeps its full handoff form, as before.
 
 **Repair.** `python archive_repair.py names --handoff <2026-10-21 handoff> --handoff
-platform26_picks.json`. The 10-21 handoff (`git show 4024eac:betbetter_picks.json`) is the
+engine_picks.json`. The 10-21 handoff (`git show 4024eac:betbetter_picks.json`) is the
 exact input that seeded the rows. The current handoff no longer carries 85 of the
 early games, and where both carry a game they agree. 473 rows checked, **15
 corrected, 0 skipped, 0 score changes** (diffed column by column against the pre-repair
@@ -99,7 +99,7 @@ under CBBD ids, which is the gap the handoff backfill was papering over.
   games as FINISHED 0-0, and once archived, a placeholder blocks the real score as
   a "revision". Widening the hook to the whole season would have let more in.
 
-**Repair.** `python archive_repair.py foreign-ids --handoff platform26_picks.json`
+**Repair.** `python archive_repair.py foreign-ids --handoff engine_picks.json`
 removed the **523** handoff-id rows. **308** had a CBBD twin; **215** had none (the
 games the 40-game window missed). Each removed row is logged in full in
 `archive/corrections.jsonl` (`kind: foreign_id_row_removed`, with `pipeline_twin`),

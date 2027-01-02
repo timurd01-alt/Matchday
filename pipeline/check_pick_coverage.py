@@ -14,7 +14,6 @@ import pathlib
 import subprocess
 import sys
 
-import engine_handoff
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAX_DROP = 0.30          # lose more than 30% of this week's picks -> refuse
@@ -54,10 +53,9 @@ def committed(name: str) -> bytes | None:
 
 
 def main() -> int:
-    new = json.loads(engine_handoff.current_path(ROOT / "engine_picks.json").read_text(encoding="utf-8"))
-    now_live, old_name = committed("engine_picks.json"), committed(engine_handoff.OLD_HANDOFF_PATH)
+    new = json.loads((ROOT / "engine_picks.json").read_text(encoding="utf-8"))
     try:
-        live = json.loads((old_name if engine_handoff.old_is_newer(now_live, old_name) else now_live).decode("utf-8-sig"))
+        live = json.loads(committed("engine_picks.json").decode("utf-8-sig"))
     except (AttributeError, ValueError):
         live = None
     ok, message = check(new, live, dt.datetime.now(dt.timezone.utc))

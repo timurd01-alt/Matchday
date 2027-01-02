@@ -6,12 +6,12 @@ import json, sqlite3, sys, statistics
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-ENGINE = Path.home() / "Desktop" / "Platform26"
+ENGINE = Path.home() / "Desktop" / "MatchdayEngine"
 sys.path.insert(0, str(ENGINE))
-from platform26.scorecard import _names_agree  # noqa: E402
+from matchday_engine.scorecard import _names_agree  # noqa: E402
 
 OUT = Path(__file__).parent
-c = sqlite3.connect("file:C:/Platform26Data/platform26.sqlite3?mode=ro", uri=True)
+c = sqlite3.connect("file:C:/MatchdayEngineData/matchday_engine.sqlite3?mode=ro", uri=True)
 c.row_factory = sqlite3.Row
 
 PROJECTIONS = {"teamrankings", "numberfire", "accuscore"}  # services, not books

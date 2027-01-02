@@ -12,8 +12,8 @@ from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
 
-sys.path.insert(0, str(Path.home() / "Desktop" / "Platform26"))
-from platform26.hoops import ratings as R  # noqa: E402
+sys.path.insert(0, str(Path.home() / "Desktop" / "MatchdayEngine"))
+from matchday_engine.hoops import ratings as R  # noqa: E402
 
 HERE = Path(__file__).parent
 X = json.loads((HERE / "extract.json").read_text())

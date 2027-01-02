@@ -5,7 +5,7 @@ Date: 2026-11-06 · Question: how good is the model, judged the way it is meant 
 ## Data
 | Source | What it gave |
 |---|---|
-| `platform26_picks.json` → `scorecard.sports.<sport>.recent` (origin/main @ `1312f98`) | 520 graded CFB events (2026-08-29 → 11-01), 221 graded NCAAM events (season opened 2026-11-02). Published pick probability plus the no-vig market price at the 60-minute lock. |
+| `engine_picks.json` → `scorecard.sports.<sport>.recent` (origin/main @ `1312f98`) | 520 graded CFB events (2026-08-29 → 11-01), 221 graded NCAAM events (season opened 2026-11-02). Published pick probability plus the no-vig market price at the 60-minute lock. |
 | `market_snapshot_ledger.jsonl` (origin/main) | NCAAF/NCAAM moneyline snapshots, used for closing-line movement. NCAAF snapshots run only from about 2026-10-20 → 10-31, so the CLV sample is small. |
 
 There was no `clv_report.json`, `market_benchmark_report.json` or `promotion_readiness.json` on main, so every number below was recomputed here from the two files above.
@@ -76,7 +76,7 @@ Basketball: 154 of 229 graded picks have no price. Football: 45 of 522.
 Football coverage is about 95% and the missing games are scattered, so it is a minor gap.
 
 ## Follow-up 2: the 85 CFB games with a 10+ point gap
-Method: the same priced rows as above. The published gap is ≥10 points, and the median raw-model gap is 26 points. Matchups are tagged with conferences from the live feed. Season-to-date margins come from `platform26_picks.json → results` (600 CFB finals, 09-04 → 10-31). Some raw back-outs exceed 100%, so the blend is not purely linear at the extremes (probably clamped).
+Method: the same priced rows as above. The published gap is ≥10 points, and the median raw-model gap is 26 points. Matchups are tagged with conferences from the live feed. Season-to-date margins come from `engine_picks.json → results` (600 CFB finals, 09-04 → 10-31). Some raw back-outs exceed 100%, so the blend is not purely linear at the extremes (probably clamped).
 
 | Split (big-gap games only) | n | Won | Model | Market | Actual |
 |---|---|---|---|---|---|
@@ -98,4 +98,4 @@ Method: the same priced rows as above. The published gap is ≥10 points, and th
 - In big-gap games after 1–2 weeks, season form sided with the market in 20 of 34.
 - Worst examples: North Texas @ Texas State (model 83, market 43, lost), Ole Miss @ Florida (69 vs 38, lost 52–28), Vanderbilt @ Auburn (62 vs 24, lost), Texas A&M @ LSU (61 vs 26, lost 35–6) and Old Dominion @ Virginia Tech (50 vs 11, lost).
 
-**Where the fix lives.** The pick engine (Platform 26, outside this repo; see `automation/engine_paths.ps1`) should drop its preseason prior faster once real games exist. Test that walk-forward on the 2026 September slate, and judge it on disagreement Brier and CLV, not hit rate. Quarterback and availability changes could not be tested: `qb_availability_snapshot.json` keeps only the current state, so there is no history to check.
+**Where the fix lives.** The pick engine (Matchday Terminal Engine, outside this repo; see `automation/engine_paths.ps1`) should drop its preseason prior faster once real games exist. Test that walk-forward on the 2026 September slate, and judge it on disagreement Brier and CLV, not hit rate. Quarterback and availability changes could not be tested: `qb_availability_snapshot.json` keeps only the current state, so there is no history to check.

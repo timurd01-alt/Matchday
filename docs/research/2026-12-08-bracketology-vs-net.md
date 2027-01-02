@@ -7,7 +7,7 @@ rankings? They also have MSU as an 8 seed."
 - `bracketology_ncaam.json` on origin/main, build `ncaam-2026-27-2026-12-07-28cd1a06`.
 - NCAA NET, "Through Games Dec. 07 2026", read from LegacyBoard via the legacy-board relay.
   Used only for this comparison; nothing from it is stored or published.
-- Engine code: `Platform26/platform26/hoops/resume.py`, `committee.py`, `bracketology.py`.
+- Engine code: `MatchdayEngine/matchday_engine/hoops/resume.py`, `committee.py`, `bracketology.py`.
 
 ## Is the NET an input?
 No. Nothing in the engine reads the NET. The field is built from:

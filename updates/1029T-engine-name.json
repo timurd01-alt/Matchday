@@ -2,9 +2,9 @@
   "rank": 533,
   "date": "Build 1029T",
   "tag": "Update",
-  "title": "TRDLab engine naming",
+  "title": "Prediction engine naming",
   "items": [
-    "Renamed the prediction engine references, handoff files and integration to TRDLab.",
+    "Renamed the prediction engine references, handoff files and integration.",
     "Updated the website, automation and setup instructions to use the same engine name."
   ]
 }

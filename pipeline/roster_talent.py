@@ -26,7 +26,6 @@ import json
 import pathlib
 import sys
 
-import engine_handoff
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "roster_talent.json"
@@ -63,7 +62,7 @@ def match(short: str, full_names: list[str]) -> str | None:
 
 
 def fbs_names() -> list[str]:
-    handoff = json.loads(engine_handoff.current_path(ROOT / "engine_picks.json").read_text(encoding="utf-8"))
+    handoff = json.loads((ROOT / "engine_picks.json").read_text(encoding="utf-8"))
     rows = ((handoff.get("rankings") or {}).get("ncaaf") or {}).get("rankings") or []
     return [row["team_name"] for row in rows if row.get("team_name")]
 

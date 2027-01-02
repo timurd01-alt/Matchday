@@ -48,7 +48,7 @@ extract. `ncaam_advanced_metrics.py` (`MAPPING_VERIFIED = False`) was not used.
 ## Method
 
 1. **Ratings as of Selection Sunday.** For each season I ran the engine's own
-   solver (`platform26.hoops.ratings.rate_efficiency`, NCAAM half-life, no prior) on
+   solver (`matchday_engine.hoops.ratings.rate_efficiency`, NCAAM half-life, no prior) on
    D1-vs-D1 games played before Selection Sunday. Nothing from the tournament,
    and nothing after the bracket was set, enters the fit.
 2. **Missing box scores.** With November–December boxes missing in 2022–24, the

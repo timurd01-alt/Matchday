@@ -28,7 +28,6 @@ It stamps `official_publication_eligible: False` on every pick it attaches.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import os
@@ -72,20 +71,15 @@ import sealed_results
 SUPPORTED_VERSIONS = frozenset({1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11})
 
 DEFAULT_HANDOFF_PATH = "engine_picks.json"
-# The name the owner's PC still ships under; see "The changeover" below.
-OLD_HANDOFF_PATH = "platform26_picks.json"
 ENGINE_SOURCE = "matchday-engine"
-# Compared without punctuation. The later ones are the engine's earlier names,
-# which the PC's exports and older copies of the file still carry.
-ENGINE_SOURCES = frozenset({"matchdayengine", "matchdayterminalengine",
-                            "platform26", "trdlab", "sigmalab", "betbetter"})
+# Compared without punctuation.
+ENGINE_SOURCES = frozenset({"matchdayengine", "matchdayterminalengine"})
 
 # Reads the owner has reviewed and withheld from display. Each entry names one
 # fixture and why; a withheld game shows no engine read at all rather than
 # a number Matchday believes is wrong. Nothing here edits a probability: the
 # engine's number is either shown as the engine produced it or not shown.
 DEFAULT_WITHHELD_PATH = "engine_withheld.json"
-OLD_WITHHELD_PATH = "platform26_withheld.json"
 
 # The one basis this reader accepts. If the engine ever sends frozen cards they
 # will arrive under a different basis, and that path has to be written
@@ -204,61 +198,8 @@ class HandoffError(ValueError):
     """The document exists but cannot be trusted."""
 
 
-# ---------------------------------------------------------------- The changeover
-# The file was platform26_picks.json until Build 1234B, and the PC's ship scripts
-# still copy, merge, stage and commit it under that name. So both names stay in
-# the repository, and every reader asks `current_path` which one is newer.
-#
-# Dates cannot answer that: a scorecard-only ship keeps the export's date, and a
-# second ship of one export repeats it. Instead the new file records which copy of
-# the old one it already holds (TAKEN_IN). Any other old file arrived since, by
-# a ship, and is the newer of the two. A new file without that record was written
-# by a ship that knows the new name, and there the later export wins.
-#
-# The PC keeps the old name until an online engine replaces it. Once that engine
-# ships engine_picks.json and the PC has stopped, delete platform26_picks.json,
-# pipeline/platform26_handoff.py and this section.
-TAKEN_IN = "old_name_copy"
-
-
 def known_source(document: dict[str, Any]) -> bool:
     return re.sub(r"[^a-z0-9]", "", str(document.get("source")).lower()) in ENGINE_SOURCES
-
-
-def _digest(data: bytes) -> str:
-    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
-
-
-def old_is_newer(new: bytes | None, old: bytes | None) -> bool:
-    """Whether the old-named file holds the later ship. Takes the files' bytes."""
-    if old is None or new is None:
-        return old is not None
-    try:
-        document = json.loads(new.decode("utf-8-sig"))
-        if document.get(TAKEN_IN):
-            return document[TAKEN_IN] != _digest(old)
-        made = [datetime.fromisoformat(str(d.get("generated_at")).replace("Z", "+00:00"))
-                for d in (document, json.loads(old.decode("utf-8-sig")))]
-        return made[1] > made[0]
-    except (ValueError, TypeError, AttributeError):
-        return False
-
-
-def _bytes(path: str) -> bytes | None:
-    try:
-        with open(path, "rb") as handle:
-            return handle.read()
-    except FileNotFoundError:
-        return None
-
-
-def current_path(path=DEFAULT_HANDOFF_PATH):
-    """The handoff to read: `path`, or the old-named file beside it when that is newer."""
-    folder, name = os.path.split(str(path))
-    old = os.path.join(folder, OLD_HANDOFF_PATH)
-    if name != DEFAULT_HANDOFF_PATH or not os.path.exists(old):
-        return path
-    return type(path)(old) if old_is_newer(_bytes(str(path)), _bytes(old)) else path
 
 
 def _write(path: str, document: dict[str, Any]) -> None:
@@ -268,37 +209,9 @@ def _write(path: str, document: dict[str, Any]) -> None:
 
 
 def save(document: dict[str, Any], path: str = DEFAULT_HANDOFF_PATH) -> None:
-    """Write an updated handoff, under the old name too while that file exists.
-
-    The PC's script commits only the old file. A script that commits only the new
-    one works as well: the record still names the old copy in the repository.
-    """
+    """Write an updated handoff."""
     sealed_results.drop_bookmaker_fields(document)
-    old = os.path.join(os.path.dirname(path), OLD_HANDOFF_PATH)
-    held = _bytes(old) if os.path.basename(path) == DEFAULT_HANDOFF_PATH else None
-    if held is not None:
-        _write(old, {k: v for k, v in document.items() if k != TAKEN_IN})
-        document = {**document, TAKEN_IN: _digest(held)}
     _write(path, {**document, "source": ENGINE_SOURCE})
-
-
-def take_in_old(folder: str = ".") -> bool:
-    """Copy a ship that arrived under the old name into engine_picks.json.
-
-    deploy.yml runs this hourly and commits the result, so the new file is never
-    a week behind when the PC's scripts start merging into it.
-    """
-    path = os.path.join(folder, DEFAULT_HANDOFF_PATH)
-    held = _bytes(os.path.join(folder, OLD_HANDOFF_PATH))
-    if not old_is_newer(_bytes(path), held):
-        return False
-    document = json.loads(held.decode("utf-8-sig"))
-    if not known_source(document):
-        raise HandoffError(f"{OLD_HANDOFF_PATH} is not an engine handoff")
-    sealed_results.drop_bookmaker_fields(document)
-    sealed_results.seal(document)  # never a plain list of games in a public file
-    _write(path, {**document, "source": ENGINE_SOURCE, TAKEN_IN: _digest(held)})
-    return True
 
 
 def load_withheld(path: str = DEFAULT_WITHHELD_PATH) -> list[dict[str, Any]]:
@@ -307,13 +220,6 @@ def load_withheld(path: str = DEFAULT_WITHHELD_PATH) -> list[dict[str, Any]]:
     A malformed file raises: silently ignoring it would put back on the site
     exactly the reads someone decided to take down.
     """
-    folder, name = os.path.split(path)
-    if name == DEFAULT_WITHHELD_PATH:  # an entry added under the old name still counts
-        return _withheld_in(path) + _withheld_in(os.path.join(folder, OLD_WITHHELD_PATH))
-    return _withheld_in(path)
-
-
-def _withheld_in(path: str) -> list[dict[str, Any]]:
     if not os.path.exists(path):
         return []
     try:
@@ -354,7 +260,6 @@ def load(path: str = DEFAULT_HANDOFF_PATH,
     A file that exists but is malformed raises, because silently continuing
     with no picks would look identical to the engine having nothing to say.
     """
-    path = current_path(path)
     if not os.path.exists(path):
         return None
     try:
@@ -725,8 +630,3 @@ def attach_from_file(matches: list[dict[str, Any]] | None,
         "generated_at": document.get("generated_at"),
         "reason": None,
     }
-
-
-if __name__ == "__main__":
-    print("took in the ship that arrived under the old file name" if take_in_old()
-          else "engine_picks.json already holds the latest ship")

@@ -339,20 +339,10 @@ def published_results() -> str:
     request = urllib.request.Request(PUBLISHED, headers={"User-Agent": "Matchday/1.0"})
     with urllib.request.urlopen(request, timeout=30) as response:
         text = response.read().decode("utf-8")
-    found = re.search(r"^  const MATCHDAY_(?:ENGINE|PLATFORM26)_RESULTS=(\[.+\]);$", text, re.MULTILINE)
+    found = re.search(r"^  const MATCHDAY_ENGINE_RESULTS=(\[.+\]);$", text, re.MULTILINE)
     if not found or not json.loads(found[1]):
         raise ValueError("no engine results here or on the site")
     return found[1]
-
-
-# A browser can hold scripts cached before Build 1234B, which ask for these by the
-# names used until then. The page reloads itself onto a new build, so this can go
-# a week after that build is live.
-OLD_NAMES = "  Object.assign(globalThis,{" + ",".join(
-    f"MATCHDAY_PLATFORM26_{name}:MATCHDAY_ENGINE_{name}" for name in (
-        "GENERATED_AT", "RESULTS", "FIXTURES", "GAME_OF_THE_WEEK", "NCAAM_PROFILES", "TEAM_PROFILES",
-        "UPSETS", "BALLOT", "BALLOT_NCAAM", "UPSET", "USER_PICKS", "SCORECARD", "PICKS", "HELD",
-        "SPORTS", "EDGE_WARNING")) + "});"
 
 
 def plain_words(block: str) -> str:
@@ -586,7 +576,6 @@ def build(path: pathlib.Path = SNAPSHOT, ledger: pathlib.Path | None = None) -> 
                                ensure_ascii=False) + ";")
 
     blocks = [plain_words(block) for block in blocks]
-    blocks.append(OLD_NAMES)
 
     text = path.read_text(encoding="utf-8")
     start, stop = text.index(BEGIN), text.index(END)
@@ -612,9 +601,8 @@ def build_scorecard(path: pathlib.Path = SNAPSHOT) -> str:
 if __name__ == "__main__":
     # A ship runs this between writing the handoff and committing it.
     if os.environ.get("MATCHDAY_SITE_BUILD") != "1":
-        # The old name too: that is the file the PC's ship commits.
-        for name in (engine_handoff.DEFAULT_HANDOFF_PATH, engine_handoff.OLD_HANDOFF_PATH):
-            if os.path.exists(name) and sealed_results.seal_file(pathlib.Path(name)):
-                print("engine handoff made ready for the public repository:", name)
+        name = engine_handoff.DEFAULT_HANDOFF_PATH
+        if os.path.exists(name) and sealed_results.seal_file(pathlib.Path(name)):
+            print("engine handoff made ready for the public repository:", name)
     print(build_scorecard() if '--scorecard-only' in sys.argv else build(ledger=team_percentages.LEDGER))
     sys.exit(0)

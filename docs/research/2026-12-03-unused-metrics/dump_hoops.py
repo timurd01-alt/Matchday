@@ -1,5 +1,5 @@
 import sqlite3,csv
-c=sqlite3.connect("file:C:/Platform26Data/platform26.sqlite3?mode=ro",uri=True,timeout=5)
+c=sqlite3.connect("file:C:/MatchdayEngineData/matchday_engine.sqlite3?mode=ro",uri=True,timeout=5)
 names={}
 for gid,hid,hn,aid,an in c.execute("select game_id,home_id,home_name,away_id,away_name from hoops_games_cfbd"):
     names[str(hid)]=hn; names[str(aid)]=an

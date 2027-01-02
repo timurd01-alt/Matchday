@@ -3,7 +3,6 @@ import json
 import unittest
 
 import build_cfb_snapshot
-import engine_handoff
 import sealed_results
 
 
@@ -35,7 +34,7 @@ class CurrentCfbSnapshotTests(unittest.TestCase):
         self.assertIn('.powerTable.hasMove th:nth-child(3),.powerTable.hasMove td:nth-child(3){display:table-cell', styles)
 
     def test_completed_nonconference_results_reconcile_records(self):
-        handoff = json.loads(engine_handoff.current_path(ROOT / "engine_picks.json").read_text(encoding="utf-8"))
+        handoff = json.loads((ROOT / "engine_picks.json").read_text(encoding="utf-8"))
         # The handoff keeps only the newest 600 football results, so any one
         # team's early non-conference games age out by late November -- this
         # used to name Michigan State's September loss and failed the

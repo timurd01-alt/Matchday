@@ -15,9 +15,9 @@
 ## Method
 
 - **Rows:** the read-only weekly replay of today's football model (`2026-12-09-cfb-weakness-followup/replay.py`), bowls and CFP games of 2022-25. That gives 174 games; 167 have both quarterbacks identified, and all 167 have a closing line. 2021 can't be replayed because there's no 2020 season for its preseason prior.
-- **Regular starter and bowl passer:** same definitions as the production QB term (`platform26/qb_adjust.py`). The regular starter is the season's most frequent main passer (most attempts, at least 10) before the bowl. The bowl passer is the main passer in the bowl's box score. This uses no provider calls. Script: `bowl_qb.py`.
+- **Regular starter and bowl passer:** same definitions as the production QB term (`matchday_engine/qb_adjust.py`). The regular starter is the season's most frequent main passer (most attempts, at least 10) before the bowl. The bowl passer is the main passer in the bowl's box score. This uses no provider calls. Script: `bowl_qb.py`.
 - **Scoring:** model-only probability Phi(margin/17) against the closing line (sigma 13.75, as fitted in the 12-09 follow-up). Brier differences carry 95% CIs from a season+date block bootstrap (4,000 draws). Each term is fitted on three seasons and applied to the fourth.
-- **Scripts:** `ceiling.py` (stage 1) and `pregame.py` (stage 2). Their per-game outputs carry closing lines, so they stay in `C:\Platform26Data\research\2026-12-08-cfb-season-review\` (`bowl_qb.json`, `bowl_ceiling_out.md`, `bowl_pregame_out.md`).
+- **Scripts:** `ceiling.py` (stage 1) and `pregame.py` (stage 2). Their per-game outputs carry closing lines, so they stay in `C:\MatchdayEngineData\research\2026-12-08-cfb-season-review\` (`bowl_qb.json`, `bowl_ceiling_out.md`, `bowl_pregame_out.md`).
 
 ## How often the starter misses a bowl
 
@@ -73,7 +73,7 @@ Both make the forecast worse. They are dropped, not sealed.
 
 ## Side lead, untested: the QB-change term in the regular season
 
-The same replay, fitted in-sample on 2022-25 regular-season games where one side carries the change flag (559 games), puts the flag's weight at −0.89 home points per away flag. Production uses +1.2, the opposite sign. Its original fit (`platform26/qb_adjust.py` docstring) was leave-one-season-out on 512 change games and showed a small gain.
+The same replay, fitted in-sample on 2022-25 regular-season games where one side carries the change flag (559 games), puts the flag's weight at −0.89 home points per away flag. Production uses +1.2, the opposite sign. Its original fit (`matchday_engine/qb_adjust.py` docstring) was leave-one-season-out on 512 change games and showed a small gain.
 
 This is an in-sample number on today's replayed model, not a result. It needs its own out-of-sample test before anyone reads anything into it.
 

@@ -196,9 +196,8 @@ def check(doc: dict, now: dt.datetime, sports: set[str] | None = None) -> tuple[
 
 def main() -> int:
     doc = sealed_results.unseal(json.loads(
-        engine_handoff.current_path(ROOT / "engine_picks.json").read_text(encoding="utf-8")))
-    # The PC's ship script still sets the old name.
-    sports = os.environ.get("MATCHDAY_ENGINE_SPORTS") or os.environ.get("PLATFORM26_SPORTS") or ""
+        (ROOT / "engine_picks.json").read_text(encoding="utf-8")))
+    sports = os.environ.get("MATCHDAY_ENGINE_SPORTS") or ""
     shipped = {s.strip() for s in sports.split(",") if s.strip()}
     ok, lines = check(doc, dt.datetime.now(dt.timezone.utc), shipped or None)
     for line in lines:

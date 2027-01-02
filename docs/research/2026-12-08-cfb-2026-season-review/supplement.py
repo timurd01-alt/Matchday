@@ -23,10 +23,10 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-os.environ.setdefault("OUT", r"C:/Platform26Data/research/2026-12-08-cfb-season-review")
-ENGINE = Path.home() / "Desktop" / "Platform26"
+os.environ.setdefault("OUT", r"C:/MatchdayEngineData/research/2026-12-08-cfb-season-review")
+ENGINE = Path.home() / "Desktop" / "MatchdayEngine"
 sys.path.insert(0, str(ENGINE))
-from platform26.scorecard import _names_agree  # noqa: E402
+from matchday_engine.scorecard import _names_agree  # noqa: E402
 
 OUT = Path(os.environ["OUT"])
 R = json.load(open(OUT / "rows.json"))
@@ -180,8 +180,8 @@ for f in (0.5, 0.0):
 # coach rows carry each current coach's hire date, which is enough to say who
 # was in his first season in 2026 (hired 2025-11-01 or later).
 import sqlite3  # noqa: E402
-from platform26.ncaaf_preseason import _matcher  # noqa: E402
-c = sqlite3.connect("file:C:/Platform26Data/platform26.sqlite3?mode=ro", uri=True)
+from matchday_engine.ncaaf_preseason import _matcher  # noqa: E402
+c = sqlite3.connect("file:C:/MatchdayEngineData/matchday_engine.sqlite3?mode=ro", uri=True)
 first = {}
 for (p,) in c.execute("SELECT payload_json FROM football_coaches_cfbd WHERE season=2026"):
     d = json.loads(p)

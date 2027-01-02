@@ -54,7 +54,7 @@ dropped.
 
 ## Sources and method
 
-- **Record:** `platform26_picks.json` on origin/main (handoff generated
+- **Record:** `engine_picks.json` on origin/main (handoff generated
   2026-12-07T18:05Z), `scorecard.sports.ncaaf.recent`. It holds 786 graded
   picks (2 awaiting results are excluded). These are the cards the scorecard
   counts: duplicate cards and FBS-vs-FCS games are already removed. Every pick
@@ -93,7 +93,7 @@ dropped.
   `extract.py`, then `analyze.py`, then `supplement.py`, all from the repo
   root. The per-game rows and full outputs carry market prices, so they are
   written outside the public repo, to
-  `C:\Platform26Data\research\2026-12-08-cfb-season-review\`.
+  `C:\MatchdayEngineData\research\2026-12-08-cfb-season-review\`.
 
 ## 1. Record against the market
 

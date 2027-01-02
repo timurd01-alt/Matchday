@@ -41,7 +41,7 @@ DEBATE_QUESTION_MAX = 90
 
 
 def _load(name):
-    path = engine_handoff.current_path(ROOT / name)
+    path = ROOT / name
     if not path.exists():
         return None
     try:

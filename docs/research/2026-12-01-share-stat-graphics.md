@@ -29,7 +29,7 @@ hold, with three rules on what goes into the image.
 | Matchday's own engine (power rating, SoS, probabilities, graded picks) | Everything in parts 01–04 except the two below | Ours. Fine. |
 | The Odds API (terms last updated 2026-08-31, read 2026-12-01) | One aggregate no-vig market % and the gap | Permitted as a *derived value* ("Calculating and displaying values you derive from our data"). Prohibited: repackaging data as a standalone product/feed or "downloadable files" meant as a raw-data source. Images/social not addressed. One derived number next to our own is on the permitted side. Attribution not required. |
 | LegacyFeed public facts | Final scores (Longshots card) | Public fact under the 2026-09-23 owner rule. Fine. |
-| Bet Better figures derived from LegacyFeed play-by-play | Efficiency scatter, Defense (EPA, success/stop rate) | Allowed on Matchday by the 2026-09-23 owner decision (derived figures only, no bulk). A shareable image spreads them further than the site, still derived, still not bulk. Owner's call; flagged, not blocked. |
+| Matchday Terminal Engine figures derived from LegacyFeed play-by-play | Efficiency scatter, Defense (EPA, success/stop rate) | Allowed on Matchday by the 2026-09-23 owner decision (derived figures only, no bulk). A shareable image spreads them further than the site, still derived, still not bulk. Owner's call; flagged, not blocked. |
 | School marks (`klunn91/team-logos`) | Logos on cards | Already used in our editorial social graphics; identification only, schools own them, no endorsement implied. Fine at identification size. |
 
 Rules for every card, from the above:
@@ -52,8 +52,8 @@ Rules for every card, from the above:
 | Toughest schedules | Top 10 list | own SoS | Yes |
 | Conference landscape | Ranked conferences, strongest / most balanced | own rating | Yes |
 | Rating vs schedule scatter | Chart redrawn on canvas, three labelled teams | own | Yes (chart card) |
-| Efficiency scatter | Chart card | Bet Better from LegacyFeed pbp | Owner's call |
-| Defense against a real zero | Best/worst 8 bars | Bet Better from LegacyFeed pbp | Owner's call |
+| Efficiency scatter | Chart card | Matchday Terminal Engine from LegacyFeed pbp | Owner's call |
+| Defense against a real zero | Best/worst 8 bars | Matchday Terminal Engine from LegacyFeed pbp | Owner's call |
 | Track record | W–L, split with/against Matchday, form strip | owner's picks + results | Yes |
 
 NCAAM shows fewer panels (no Longshots, no profiles yet); the same cards apply

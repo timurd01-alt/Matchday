@@ -1,6 +1,6 @@
 # Games graded twice on the public scorecard (2026-12-03)
 
-**Status:** installed 2026-12-03 (engine main `cf3c2d7`, copied into `Desktop\Platform26`;
+**Status:** installed 2026-12-03 (engine main `cf3c2d7`, copied into `Desktop\MatchdayEngine`;
 the replaced file was identical to engine main `8c86fcc`). The public record
 corrects at the next scorecard export. Release note 1203K.
 **Found by:** the new `record.csv` download (Build 1203H), which lists every
@@ -17,7 +17,7 @@ record, the calibration bands and the agreement split.
 | Football | 6 | 2–4 | 575–222 (72.1%) | 573–218 (72.4%) |
 | Basketball | 58 | 44–14 | 1303–359 (78.4%) | 1259–345 (78.5%) |
 
-Measured on `platform26_picks.json` → `scorecard.sports.*.recent` on origin/main,
+Measured on `engine_picks.json` → `scorecard.sports.*.recent` on origin/main,
 2026-12-03. Every pair has the identical final score, so none is two real games.
 
 In two football pairs the copies picked **opposite** teams
@@ -30,7 +30,7 @@ removed, but the record is published as one locked card per game, and it is not.
 ## Why it happens
 
 The engine already removes duplicate copies at counting time
-(`platform26/scorecard.py`, `one_card_per_game`, used by `performance()`), and
+(`matchday_engine/scorecard.py`, `one_card_per_game`, used by `performance()`), and
 blocks a second lock before it is written (`_counted_twin`). Both rely on
 `same_game`, which required:
 
@@ -80,7 +80,7 @@ sportsbook card first, because it carries the market price.
 
 ## After install
 
-1. Done 2026-12-03: pushed to engine main and copied into `Desktop\Platform26`. From
+1. Done 2026-12-03: pushed to engine main and copied into `Desktop\MatchdayEngine`. From
    the same locks the live folder now counts 903 NCAAF and 1,628 NCAAM events
    (was 911 and 1,692).
 2. The public record corrects at the next scorecard export: the Sunday ship for

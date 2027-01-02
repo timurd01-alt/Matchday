@@ -1,11 +1,11 @@
 """Bowl QB availability, 2021-25: regular starter going in vs who actually played.
 
-Read-only. Same definitions as the production QB term (platform26/qb_adjust.py):
+Read-only. Same definitions as the production QB term (matchday_engine/qb_adjust.py):
 the regular starter is the season's most frequent main passer (most attempts,
 >= 10) over games before the bowl; the bowl's main passer is found the same way
 from that game's box score. Writes bowl_qb.json next to the replay rows.
 
-    python bowl_qb.py            (PLATFORM26_DB overrides the database path)
+    python bowl_qb.py            (MATCHDAY_ENGINE_DB overrides the database path)
 """
 from __future__ import annotations
 
@@ -15,15 +15,15 @@ import os
 import sys
 from pathlib import Path
 
-ENGINE = Path.home() / "Desktop" / "Platform26"
+ENGINE = Path.home() / "Desktop" / "MatchdayEngine"
 sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "2026-12-09-cfb-weakness-followup"))
 
 from replay import ReadOnlyDatabase  # noqa: E402
-from platform26 import qb_adjust  # noqa: E402
+from matchday_engine import qb_adjust  # noqa: E402
 
-DATA = Path(r"C:/Platform26Data/research/2026-12-08-cfb-season-review")
-DB = Path(os.environ.get("PLATFORM26_DB", r"C:/Platform26Data/platform26.sqlite3"))
+DATA = Path(r"C:/MatchdayEngineData/research/2026-12-08-cfb-season-review")
+DB = Path(os.environ.get("MATCHDAY_ENGINE_DB", r"C:/MatchdayEngineData/matchday_engine.sqlite3"))
 SEASONS = (2021, 2022, 2023, 2024, 2025)
 
 

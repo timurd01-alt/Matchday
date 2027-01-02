@@ -384,8 +384,6 @@ assert.equal(p.pickChance({pick_pct:{h:58.2,a:41.8}},'a'),41.8); assert.equal(p.
 assert.equal(p.pickChance({},'h'),null); assert.equal(p.pickChance(m,'d'),null);
 const text='x\n  const MATCHDAY_ENGINE_SCORECARD={"sports":{"ncaaf":{"recent":[{"event_name":"Army Black Knights at Navy Midshipmen","starts_at":"2026-12-12T20:00:00Z","selection":"Navy Midshipmen","probability_pct":56}]}}};\n';
 const games=p.scorecardChances(text); assert.equal(games.length,1);
-assert.equal(p.scorecardChances(text.replace('_ENGINE_','_PLATFORM26_')).length,1); // the site's names before Build 1234B
-assert.equal(p.pickChance({platform26_pick:m.engine_pick},'h'),99);
 const row={comp:'ncaaf',home:'Navy',away:'Army',kickoff:Date.parse('2026-12-12T20:00:00Z'),pick:'h'};
 assert.equal(p.chanceFromScorecard(row,games),56);
 assert.equal(p.chanceFromScorecard({...row,pick:'a'},games),44);

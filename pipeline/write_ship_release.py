@@ -38,16 +38,14 @@ def record_rule_notes(old, new):
 
 def _handoffs():
     """(the published handoff, this shipment's); None where one cannot be read."""
-    found = []
-    for name in ('engine_picks.json', 'platform26_picks.json'):
-        try:
-            new = json.loads(Path(name).read_text(encoding='utf-8-sig'))
-            old = subprocess.run(['git', 'show', 'HEAD:' + name], capture_output=True, check=True).stdout
-            found.append((json.loads(old.decode('utf-8-sig')), new))
-        except (OSError, ValueError, subprocess.CalledProcessError):
-            continue
-    # The PC's older name can sit beside the new one: the file that changed ships.
-    return next((pair for pair in found if pair[0] != pair[1]), (None, None))
+    name = 'engine_picks.json'
+    try:
+        new = json.loads(Path(name).read_text(encoding='utf-8-sig'))
+        old = subprocess.run(['git', 'show', 'HEAD:' + name], capture_output=True, check=True).stdout
+        old = json.loads(old.decode('utf-8-sig'))
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return None, None
+    return (old, new) if old != new else (None, None)
 
 
 def main():

@@ -24,7 +24,7 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-DATA = Path(r"C:/Platform26Data/research/2026-12-08-cfb-season-review")
+DATA = Path(r"C:/MatchdayEngineData/research/2026-12-08-cfb-season-review")
 SEASONS = (2022, 2023, 2024, 2025)
 SIGMA, MKT_SIGMA, B, SEED = 17.0, 13.75, 4000, 20261210
 QB_CHANGE_PTS = -1.2

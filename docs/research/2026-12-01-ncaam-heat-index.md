@@ -86,7 +86,7 @@ possessions near 68, that is about one point a game for the hottest gaps.
   significant in squared error suggests the NCAAM half-life might be slightly
   too long. Under the significant-or-research rule, the MSE interval excludes
   zero but the MAE interval does not. Any half-life change should be its own
-  walk-forward test in Platform 26, not inferred from this chart.
+  walk-forward test in Matchday Terminal Engine, not inferred from this chart.
 
 ## Reproduce
 

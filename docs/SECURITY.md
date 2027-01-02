@@ -39,7 +39,7 @@ Run it every single time before publishing. It changes nothing — it only check
 - **Community accounts database.** Everything fans make (accounts, profiles,
   pictures, picks, brackets, debates) lives in the Vercel API's Postgres.
   `python scripts/backup_accounts_db.py` copies it to
-  `Desktop\Platform26\data\accounts-backups` (newest 30 kept, never in git: it is
+  `Desktop\MatchdayEngine\data\accounts-backups` (newest 30 kept, never in git: it is
   fans' personal data). It needs `DATABASE_URL` in `config_keys.py`, copied from
   the Vercel project's environment variables, and `pip install pg8000`. The
   "Matchday Accounts Backup" scheduled task runs it daily.

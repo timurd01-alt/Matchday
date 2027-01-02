@@ -10,8 +10,8 @@ challenger framework. Which of those are realistic, and which already exist?
 |---|---|
 | The review (pasted by the owner) | Claims and recommendations |
 | matchdayterminal.com `roadmap.html`, `qa.html` | Live copy, fetched 2026-11-23 |
-| `origin/main` @ `42d680b`, `platform26_picks.json` scorecard | Graded record: 672 priced football picks, 294 priced basketball picks |
-| Platform 26 @ `5773fc9` | `platform26/hoops/*`, `scripts/`, `docs/research/2026-10-18-*` |
+| `origin/main` @ `42d680b`, `engine_picks.json` scorecard | Graded record: 672 priced football picks, 294 priced basketball picks |
+| Matchday Terminal Engine @ `5773fc9` | `matchday_engine/hoops/*`, `scripts/`, `docs/research/2026-10-18-*` |
 
 ## Claims checked
 | Review says | Finding |

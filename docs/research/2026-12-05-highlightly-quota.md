@@ -94,7 +94,7 @@ the live window (first tip to last tip + 2.5 h):
 - **Terms §6.1/§6.2, compliance review done 2026-12-05** (`docs/PROVIDER_COMPLIANCE.md`): storing
   privately and displaying on our pages is allowed. Supplying the data "raw or transformed" through a file
   export, download or dataset is not, and **the repo is PUBLIC**. So Highlightly box rows go to private
-  storage (Platform 26's database or a gitignored path), **never `archive/box/` in git**. Downloads and CSVs
+  storage (Matchday Terminal Engine's database or a gitignored path), **never `archive/box/` in git**. Downloads and CSVs
   carry no Highlightly per-game fields, and page payloads stay sized to what a page shows.
 - One account and one key only: a second free account to double the quota counts as circumventing limits (§7).
 - Keep raw payloads out of GitHub Actions logs (public on this repo).

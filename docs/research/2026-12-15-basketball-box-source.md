@@ -11,7 +11,7 @@ Open-Meteo, Wikipedia. Of these only CBBD carries basketball box detail.
   call, so a whole season costs a handful of calls from the shared
   1,000-call CFBD/CBBD pool (344 left on 2026-12-15 per the free `/info` read).
 - The engine already makes that call in every weekly run
-  (`Desktop\Platform26\platform26\hoops\cbbd_games.py`, `fetch()` and `parse_boxes()`),
+  (`Desktop\MatchdayEngine\matchday_engine\hoops\cbbd_games.py`, `fetch()` and `parse_boxes()`),
   maps `fieldGoals.made/attempted`, `freeThrows`, `rebounds`, `turnovers.total`
   into `hoops_team_box`, and computes possessions. The basketball rating already
   solves on those possessions. The mapping is verified there (`compare()`

@@ -6,7 +6,7 @@ metrics (`/wepa/team/season`), weather (`/games/weather`), the live scoreboard a
 football live play-by-play.
 
 **Result: nothing passed, so no pick changed.** Script:
-`Platform26/docs/research/2026-12-21-tier2-metrics.py`. The six tests were fixed before
+`MatchdayEngine/docs/research/2026-12-21-tier2-metrics.py`. The six tests were fixed before
 any result was seen; each term was fitted on earlier seasons and scored on the next
 (2023-26), with 95% intervals from resampling whole weeks. Negative = better.
 

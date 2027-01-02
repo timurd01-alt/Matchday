@@ -72,7 +72,7 @@ Common complaints: names scroll away from the numbers, tables that scroll separa
 
 ### Opportunities, in order of evidence
 1. **One sentence of "why" next to every rating and every change.** For example: "Up 2.1: beat Texas by 14 when the model expected a 3-point loss." Put a résumé figure (record, strength of record) next to the power rating and label the rating "how good, not how deserving", so a 3-4 team above an 8-0 team reads as intended rather than as a bug. This answers complaint 1 directly and builds on the 11-16 recommendation that game pages say why.
-2. **Show how much preseason is left.** Something like "62% results, 38% preseason expectation", falling over the season. It answers complaints 2 and 3 honestly, including Matchday's own September problem. It needs the engine to expose the prior weight; check Platform 26 before promising it.
+2. **Show how much preseason is left.** Something like "62% results, 38% preseason expectation", falling over the season. It answers complaints 2 and 3 honestly, including Matchday's own September problem. It needs the engine to expose the prior weight; check Matchday Terminal Engine before promising it.
 3. **Make the record the headline.** Fans' strongest trust signal is a complete, dated, uneditable record, and Matchday already has one. Ideas: a weekly "what we got wrong" section on Home on Sundays, the downloadable CSV, and third-party tracking (from the 11-16 note).
 4. **A relevance mode, not more data.** "Your team this week": its game, the two or three other games that affect it, and one line on what changed. This addresses the overload complaint with the least new interface, and it is the earlier "rooting guide" idea with evidence behind it.
 5. **A method page in plain words.** What goes in (results, margin, opponent, preseason inputs), what doesn't (other sites' power ratings, per `own-ratings-only`), and how the record is kept. It answers complaint 2 without publishing the engine.
@@ -95,7 +95,7 @@ The owner pasted this report into the session the same day. Its sources are IBM,
 
 **Why its main thesis doesn't fit Matchday:**
 - **Scope.** Most segment rows cover soccer, F1, NFL, NBA, MLB, tennis and golf, all of which Matchday removed on 2026-09-13 (`AGENTS.md`).
-- **Data.** Matchday has no live feed. Data refreshes hourly (`deploy.yml`), finals arrive through the Platform 26 poller, LegacyFeed supplies final scores only, and CFBD gives about 1,000 calls a month. A live timeline, spoiler delay, in-game alerts, live catch-up, fantasy and highlights all need licensed real-time data or video rights. The report says as much for the NFL (Genius Sports is the exclusive distributor) and rates video as "very high" rights complexity.
+- **Data.** Matchday has no live feed. Data refreshes hourly (`deploy.yml`), finals arrive through the Matchday Terminal Engine poller, LegacyFeed supplies final scores only, and CFBD gives about 1,000 calls a month. A live timeline, spoiler delay, in-game alerts, live catch-up, fantasy and highlights all need licensed real-time data or video rights. The report says as much for the NFL (Genius Sports is the exclusive distributor) and rates video as "very high" rights complexity.
 - **Positioning.** A free research site with no social push (`fan-research-positioning`). Pick 'Em already reads as empty (11-11 review), so live game rooms would look emptier still.
 
 **What carries over, at a weekly pace instead of a live one:**
@@ -117,4 +117,4 @@ The owner pasted this report into the session the same day. Its sources are IBM,
 - **Phone tables (complaint 8).** Checked at 375px on 2026-11-20: the phone power table shows rank, move, team, rating and record. The 11-11 finding (every number hidden) no longer applies.
 - **Already done elsewhere today:** the Sunday recap and "Games that matter" (Builds 1120A to 1120C) cover opportunity 3 and the report's "catch me up" and "attention routing".
 - **Opportunity 4 (Build 1120F).** Home's week section has a third tab, *Your team*: for each followed team, what changed (results with the locked-pick chance, rating move), its next games with model and market chances, and up to three games to watch (CFP neighbours within three places, then the conference teams just ahead once conference play starts). The default tab is unchanged.
-- **Not started:** the preseason share (opportunity 2, needs the prior weight from Platform 26).
+- **Not started:** the preseason share (opportunity 2, needs the prior weight from Matchday Terminal Engine).

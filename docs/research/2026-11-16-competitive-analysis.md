@@ -45,7 +45,7 @@ Not reached: cfb-graphs.com (connection refused), kfordratings.com (empty page),
 3. **No method on show.** The ratings come from a private engine. KenPom and Torvik earned trust by publishing how the number is made.
 4. **No distribution.** No social account, by choice. Nothing replaces it yet.
 5. **Pick 'Em looks empty.** One player on the leaderboard; most rows read "no picks yet".
-6. **Weight.** The football snapshot script is 2.4 MB, `platform26_picks.json` 2.8 MB, `styles.css` 387 KB.
+6. **Weight.** The football snapshot script is 2.4 MB, `engine_picks.json` 2.8 MB, `styles.css` 387 KB.
 
 ## The field
 

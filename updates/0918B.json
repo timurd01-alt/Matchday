@@ -2,10 +2,10 @@
   "rank": 193,
   "date": "Build 0918B",
   "tag": "Data",
-  "title": "Bet Better slate refreshed",
+  "title": "Engine slate refreshed",
   "items": [
-    "Refreshed Matchday from Bet Better's latest handoff with 24 live college-football predictions and zero eligible games omitted.",
+    "Refreshed Matchday from the engine's latest handoff with 24 live college-football predictions and zero eligible games omitted.",
     "Updated the supporting schedule to 624 upcoming fixtures and 186 settled results.",
-    "Kept quota-paced college-football data in its correct paced state while Bet Better continues supplying every settled score."
+    "Kept quota-paced college-football data in its correct paced state while the engine continues supplying every settled score."
   ]
 }

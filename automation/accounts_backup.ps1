@@ -2,7 +2,7 @@
 #
 # Runs scripts/backup_accounts_db.py from the "Matchday Accounts Backup"
 # scheduled task through conhost --headless, so no window appears. Backups go
-# to Desktop\Platform26\data\accounts-backups. Needs DATABASE_URL in
+# to Desktop\MatchdayEngine\data\accounts-backups. Needs DATABASE_URL in
 # config_keys.py. Log: automation\logs\accounts_backup.log
 $repo = Split-Path $PSScriptRoot -Parent
 $log = Join-Path $PSScriptRoot 'logs\accounts_backup.log'

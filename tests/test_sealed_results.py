@@ -19,14 +19,10 @@ class Committed(unittest.TestCase):
     def test_no_results_in_the_committed_files(self):
         # Also what stops a ship that skipped the sealing step: it runs this
         # suite before it commits.
-        # The PC commits the old name, so it has to be sealed as well.
-        for name in ("engine_picks.json", engine_handoff.OLD_HANDOFF_PATH):
-            if not (ROOT / name).exists():
-                continue
-            handoff = json.loads((ROOT / name).read_text(encoding="utf-8"))
-            self.assertEqual(handoff["results"], [], name)
-            self.assertGreater(len(handoff["results_sealed"]), 1000, name)
-            self.assertFalse(sealed_results.drop_bookmaker_fields(handoff), name)
+        handoff = json.loads((ROOT / "engine_picks.json").read_text(encoding="utf-8"))
+        self.assertEqual(handoff["results"], [])
+        self.assertGreater(len(handoff["results_sealed"]), 1000)
+        self.assertFalse(sealed_results.drop_bookmaker_fields(handoff))
         if os.environ.get("MATCHDAY_SITE_BUILD") != "1":
             snapshot = (ROOT / "matchday-cfb-snapshot.js").read_text(encoding="utf-8")
             self.assertRegex(snapshot, r"(?m)^  const MATCHDAY_ENGINE_RESULTS=\[\];$")
@@ -60,17 +56,15 @@ class BookmakerFields(unittest.TestCase):
         def carries(path):
             return sealed_results.drop_bookmaker_fields(json.loads(path.read_text(encoding="utf-8")))
         with tempfile.TemporaryDirectory() as folder:
-            new, old = (pathlib.Path(folder) / n for n in (engine_handoff.DEFAULT_HANDOFF_PATH, engine_handoff.OLD_HANDOFF_PATH))
-            ship = {"handoff_version": 11, "source": "platform26", "picks": [], "results": [], **self.RAW}
-            old.write_text(json.dumps(ship), encoding="utf-8")
+            new = pathlib.Path(folder) / engine_handoff.DEFAULT_HANDOFF_PATH
+            ship = {"handoff_version": 11, "source": "matchday_engine", "picks": [], "results": [], **self.RAW}
+            new.write_text(json.dumps(ship), encoding="utf-8")
             self.assertFalse(sealed_results.drop_bookmaker_fields(engine_handoff.load(str(new))))  # what the site is built from
-            self.assertTrue(engine_handoff.take_in_old(folder))
+            self.assertTrue(sealed_results.seal_file(new))  # the step a ship runs before it commits
             self.assertFalse(carries(new))
-            self.assertTrue(sealed_results.seal_file(old))  # the step a ship runs before it commits
-            self.assertFalse(carries(old))
-            self.assertFalse(sealed_results.seal_file(old))
+            self.assertFalse(sealed_results.seal_file(new))
             engine_handoff.save(json.loads(json.dumps(ship)), str(new))
-            self.assertFalse(carries(new) or carries(old))
+            self.assertFalse(carries(new))
 
     def test_the_site_neither_carries_nor_shows_them(self):
         for name in ("matchday-cfb-snapshot.js", "app-2-views.js"):
@@ -109,8 +103,6 @@ class Fallback(unittest.TestCase):
             reply.__enter__.return_value.read.return_value = text.encode()
             return mock.patch("urllib.request.urlopen", return_value=reply)
         with site('x\n  const MATCHDAY_ENGINE_RESULTS=[{"home":"A"}];\ny'):
-            self.assertEqual(build_cfb_snapshot.published_results(), '[{"home":"A"}]')
-        with site('  const MATCHDAY_PLATFORM26_RESULTS=[{"home":"A"}];'):  # until the next deploy
             self.assertEqual(build_cfb_snapshot.published_results(), '[{"home":"A"}]')
         with site("  const MATCHDAY_ENGINE_RESULTS=[];"), self.assertRaises(ValueError):
             build_cfb_snapshot.published_results()

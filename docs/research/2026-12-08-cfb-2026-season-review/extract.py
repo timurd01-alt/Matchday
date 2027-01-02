@@ -1,7 +1,7 @@
 """One row per graded 2026 college football scorecard pick, with everything the
 season review tests.
 
-The record itself is the public one: `platform26_picks.json` on origin/main,
+The record itself is the public one: `engine_picks.json` on origin/main,
 `scorecard.sports.ncaaf.recent` (run from the repo root of an origin/main
 checkout). Every other column is joined to it from the engine database, opened
 read-only:
@@ -15,7 +15,7 @@ read-only:
 - `team_conferences`, `poll_rankings` (our own Top 25), and the CFBD talent and
   returning-production snapshots.
 
-Writes rows.json to OUT (default C:/Platform26Data/research/2026-12-08-cfb-season-review),
+Writes rows.json to OUT (default C:/MatchdayEngineData/research/2026-12-08-cfb-season-review),
 outside the public repository: the rows carry market prices.
 """
 import json
@@ -27,17 +27,17 @@ import sys
 from datetime import datetime, timedelta, date
 from pathlib import Path
 
-ENGINE = Path.home() / "Desktop" / "Platform26"
+ENGINE = Path.home() / "Desktop" / "MatchdayEngine"
 sys.path.insert(0, str(ENGINE))
-from platform26.scorecard import _names_agree  # noqa: E402
-from platform26.ncaaf_preseason import _matcher  # noqa: E402
+from matchday_engine.scorecard import _names_agree  # noqa: E402
+from matchday_engine.ncaaf_preseason import _matcher  # noqa: E402
 
-OUT = Path(os.environ.get("OUT", r"C:/Platform26Data/research/2026-12-08-cfb-season-review"))
+OUT = Path(os.environ.get("OUT", r"C:/MatchdayEngineData/research/2026-12-08-cfb-season-review"))
 OUT.mkdir(parents=True, exist_ok=True)
-c = sqlite3.connect("file:C:/Platform26Data/platform26.sqlite3?mode=ro", uri=True)
+c = sqlite3.connect("file:C:/MatchdayEngineData/matchday_engine.sqlite3?mode=ro", uri=True)
 c.row_factory = sqlite3.Row
 
-pub = json.load(open("platform26_picks.json", encoding="utf-8"))
+pub = json.load(open("engine_picks.json", encoding="utf-8"))
 recent = [r for r in pub["scorecard"]["sports"]["ncaaf"]["recent"] if r.get("result") in ("win", "loss")]
 results = {str(r["event_id"]): r for r in pub["results"] if r.get("sport") == "ncaaf"}
 
@@ -145,7 +145,7 @@ def conf_name(team):
     hit = [n for n in conf if _names_agree(n, team, strict=True)]
     if len(hit) == 1:
         return hit[0]
-    from platform26.teams import fold
+    from matchday_engine.teams import fold
     f = fold(team)
     hit = [n for n in conf if fold(n) == f or fold(n).startswith(f + " ")]
     return hit[0] if len(hit) == 1 else None

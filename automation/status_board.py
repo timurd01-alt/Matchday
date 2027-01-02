@@ -7,7 +7,7 @@ page. It gathers, in parallel:
   - the live site's data freshness (matchdayterminal.com data_<sport>.json)
   - GitHub: the deploy workflow's runs, and the last ship / daily-scorecard
     commits of the engine's picks file (gh CLI, already signed in on this PC)
-  - Windows: the Matchday/Platform26 scheduled tasks, unexpected shutdowns in the
+  - Windows: the Matchday scheduled tasks, unexpected shutdowns in the
     last 7 days, free space on C: (one PowerShell call)
   - the engine database's last write, the newest ship logs, this week's ballot
 
@@ -34,14 +34,14 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 HOME = Path(os.environ.get("USERPROFILE") or Path.home())
 DESKTOP = HOME / "Desktop"
-PLATFORM26 = Path(os.environ.get("PLATFORM26_ROOT") or DESKTOP / "Platform26")
+MATCHDAY_ENGINE = Path(os.environ.get("MATCHDAY_ENGINE_ROOT") or DESKTOP / "MatchdayEngine")
 PUBLISHER = HOME / "Matchday Publisher"
 SITE = "https://matchdayterminal.com"
 OUT = REPO / "automation" / "logs" / "status-board.html"
 
 LEVELS = ("bad", "warn", "ok", "info")
 # Disabled on purpose; reporting them as "turned off" every time is noise.
-RETIRED_TASKS = {"Platform 26 QB Injury Experiment", "Platform 26 Weekly Top 25"}
+RETIRED_TASKS = {"Matchday Terminal Engine QB Injury Experiment", "Matchday Terminal Engine Weekly Top 25"}
 # Windows Task Scheduler result codes, in plain words.
 TASK_RESULTS = {
     0: "finished OK",
@@ -205,7 +205,7 @@ def deploy_checks(slug: str) -> list[Check]:
 
 def handoff_checks(slug: str, today: datetime) -> list[Check]:
     # Newest first. The PC ships the file under its old name.
-    commits = [c for name in ("engine_picks.json", "platform26_picks.json")
+    commits = [c for name in ("engine_picks.json",)
                for c in json.loads(run(["gh", "api", f"repos/{slug}/commits?path={name}&per_page=40"]))]
     found: dict[str, datetime] = {}
     for c in commits:
@@ -236,7 +236,7 @@ def github_checks() -> list[Check]:
 PS_SCRIPT = r"""
 $ErrorActionPreference = 'SilentlyContinue'
 function T($d) { if ($d -and $d.Year -gt 2000) { $d.ToString('o') } else { $null } }
-$tasks = @(Get-ScheduledTask | Where-Object { $_.TaskName -match 'Platform 26|Matchday' } | ForEach-Object {
+$tasks = @(Get-ScheduledTask | Where-Object { $_.TaskName -match 'Matchday' } | ForEach-Object {
     $i = $_ | Get-ScheduledTaskInfo
     [ordered]@{ name = $_.TaskName; state = [string]$_.State; last = (T $i.LastRunTime);
                 result = [int64]$i.LastTaskResult; next = (T $i.NextRunTime) } })
@@ -292,13 +292,13 @@ def windows_checks() -> list[Check]:
 # ------------------------------------------------------------------ engine
 
 def engine_db_path() -> Path:
-    env = PLATFORM26 / ".env"
+    env = MATCHDAY_ENGINE / ".env"
     if env.exists():
         for line in env.read_text(encoding="utf-8", errors="replace").splitlines():
             key, _, value = line.partition("=")
-            if key.strip() == "PLATFORM26_DB" and value.strip():
+            if key.strip() == "MATCHDAY_ENGINE_DB" and value.strip():
                 return Path(value.strip().strip('"'))
-    return Path(r"C:\Platform26Data\platform26.sqlite3")
+    return Path(r"C:\MatchdayEngineData\matchday_engine.sqlite3")
 
 
 def engine_checks() -> list[Check]:
@@ -385,7 +385,7 @@ def ballot_checks() -> list[Check]:
     sunday = (today - timedelta(days=(today.weekday() + 1) % 7)).date()
     checks = []
     for sport, label in SPORTS:
-        folder = PLATFORM26 / "ballots" / sport
+        folder = MATCHDAY_ENGINE / "ballots" / sport
         target = folder / f"{sunday.isoformat()}.txt"
         if target.exists():
             checks.append(Check("Publishing", f"{label} ballot", "ok",
