@@ -487,6 +487,40 @@ def rankings(document: dict[str, Any] | None, sport: str) -> dict[str, Any]:
     return entry
 
 
+def follow_schedule(document: dict[str, Any], football: list[dict[str, Any]] | None) -> int:
+    """Give each football pick its fixture's start time, and say how many moved.
+
+    A pick keeps the kickoff of the weekly update, and the lock, Home and Pick 'Em
+    all count from it, so a game that moved since then locked at the wrong hour
+    (the Rose Bowl, 2027-01-02). Football only, both full names, one fixture.
+    """
+    ranked = ((document.get("rankings") or {}).get("ncaaf") or {}).get("rankings") or []
+    picks = [pick for pick in document.get("picks") or [] if pick.get("sport") == "ncaaf"]
+    names = sorted({str(row.get("name") or row.get("team_name")) for row in ranked}
+                   | {str(pick.get(side)) for pick in picks for side in ("home", "away")})
+    fixtures = []
+    for game in football or []:
+        when = _moment(game.get("kickoff"))
+        pair = frozenset(_full_name(game.get(side), names) for side in ("home", "away"))
+        if when and len(pair) == 2 and None not in pair and str(game.get("status") or "").upper() == ATTACHABLE_STATUS:
+            fixtures.append((when, pair, game["kickoff"]))
+    moved = 0
+    for pick in picks:
+        old = _moment(pick.get("kickoff"))
+        if not old:
+            continue
+        fits = [(when, text) for when, pair, text in fixtures if pair == {pick.get("home"), pick.get("away")}
+                and abs(when - old) <= timedelta(days=_ONE_GAME_DAYS)]
+        if len(fits) == 1 and fits[0][0] != old:
+            pick["kickoff"] = fits[0][0].strftime("%Y-%m-%dT%H:%M:%SZ")
+            moved += 1
+            # The featured game is a copy of a pick, so it moves with it.
+            featured = (document.get("game_of_the_week") or {}).get("game")
+            if isinstance(featured, dict) and featured.get("event_id") == pick.get("event_id"):
+                featured["kickoff"] = pick["kickoff"]
+    return moved
+
+
 def index(document: dict[str, Any] | None) -> dict[str, list[dict[str, Any]]]:
     """Picks bucketed by kickoff day.
 

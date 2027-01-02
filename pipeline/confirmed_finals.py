@@ -179,6 +179,38 @@ def add_upcoming(data, rows, sport, now):
     return added
 
 
+def move_kickoffs(data, rows, sport, now):
+    """Give a listed game the provider's new start time.
+
+    Times came in with a game and never changed again: on 2027-01-02 the Rose Bowl
+    still read Friday 7 PM after it had moved to Saturday 3 PM, so its pick looked
+    locked and Pick 'Em closed a day early. Exact id and both names, as for finals."""
+    prefix = "cfbd" if sport == "ncaaf" else "cbbd"
+    by_id = {f"{prefix}-{r['id']}": r for r in rows or [] if isinstance(r, dict) and r.get("id")}
+    moved = 0
+    for game in data["matches"]:
+        row, old = by_id.get(game.get("id")), start(game)
+        if not row or not old or game.get("status") != "UPCOMING" or row.get("completed") is True:
+            continue
+        if str(row.get("status")).lower() == "final" or row.get("startTimeTBD") or row.get("startTimeTbd"):
+            continue
+        if any(not row.get(side + "Team") or row[side + "Team"] !=
+               (game.get(side) or {}).get("name") for side in ("home", "away")):
+            continue
+        try:
+            new = datetime.fromisoformat(str(row.get("startDate")).replace("Z", "+00:00")).astimezone(UTC)
+        except ValueError:
+            continue
+        if new == old or new <= now:
+            continue
+        game["kickoff"] = new.strftime("%Y-%m-%dT%H:%M:%SZ")
+        moved += 1
+    if moved:
+        data["matches"].sort(key=lambda g: g.get("kickoff") or "")
+        print(f"{sport}: {moved} game(s) moved to a new start time")
+    return moved
+
+
 def add_bowl_finals(data, rows, now):
     """Add finished bowls the football file no longer lists.
 
@@ -277,7 +309,7 @@ def refresh(sport, data, now):
     added = add_upcoming(data, rows, sport, now)
     if added:
         print(f"{sport}: {added} upcoming game(s) added from {source}")
-    return merge_finals(due, rows, sport, now) + linked + added
+    return merge_finals(due, rows, sport, now) + linked + added + move_kickoffs(data, rows, sport, now)
 
 
 def main():
@@ -298,7 +330,7 @@ def main():
             settled = merge_finals(data["matches"], rows, sport, now) + add_bowl_finals(data, rows, now)
             if settled:
                 print(f"{sport}: {settled} bowl final(s) added from the saved postseason rows")
-            changed += settled
+            changed += settled + move_kickoffs(data, rows, sport, now)
         trimmed = trim_to_horizon(data, sport, now)
         if trimmed:
             print(f"{sport}: {trimmed} game(s) past this week's slate held back until their picks")

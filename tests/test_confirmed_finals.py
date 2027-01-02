@@ -35,6 +35,19 @@ class FinalTests(unittest.TestCase):
         self.assertEqual(self.merge(homePoints=91), 0)
         self.assertEqual(self.game["score"]["home"], 82)
 
+    def test_a_listed_game_follows_its_new_start_time(self):
+        game = dict(self.game, id="cfbd-12", kickoff="2026-12-13T21:00:00Z")
+        row = dict(id=12, completed=False, homeTeam="A", awayTeam="B", startDate="2026-12-14T21:00:00.000Z")
+        move = lambda **changes: finals.move_kickoffs({"matches": [game]}, [dict(row, **changes)], "ncaaf", self.now)
+        for changes in (dict(awayTeam="C"), dict(id=13), dict(completed=True), dict(startTimeTBD=True),
+                        dict(startDate=None), dict(startDate="2026-12-13T20:00:00Z")):
+            self.assertEqual(move(**changes), 0, changes)
+        self.assertEqual(move(), 1)
+        self.assertEqual(game["kickoff"], "2026-12-14T21:00:00Z")
+        self.assertEqual(move(), 0)
+        game["status"] = "FINISHED"
+        self.assertEqual(move(startDate="2026-12-15T21:00:00Z"), 0)
+
     def test_football_shutout(self):
         self.game["id"] = "cfbd-12"
         row = dict(self.row, completed=True, homePoints=0)

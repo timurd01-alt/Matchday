@@ -4,6 +4,14 @@
    hand; regenerate it instead. */
 window.SYSTEM_UPDATES=[
  {
+  "date": "Build 0102B",
+  "tag": "Fix",
+  "title": "Moved games show their new time",
+  "items": [
+   "When a football game's start time changes, every page now follows it. Texas vs Wake Forest reads Saturday 3 PM Central, and Pick 'Em stays open for it until then."
+  ]
+ },
+ {
   "date": "Build 0102A",
   "tag": "Change",
   "title": "Old names cleared out",

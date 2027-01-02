@@ -9,6 +9,7 @@ never reach a fixture whose result is already known.
 import json
 import os
 import tempfile
+import pathlib
 import unittest
 
 import engine_handoff
@@ -242,6 +243,37 @@ class PublicationTests(unittest.TestCase):
         engine_handoff.attach(matches, document())
         self.assertIs(
             matches[0]["engine_pick"]["official_publication_eligible"], False)
+
+
+class MovedKickoffs(unittest.TestCase):
+    """2027-01-02: the Rose Bowl moved a day, and its pick still locked on Friday evening."""
+
+    def moved(self, *fixtures, sport="ncaaf"):
+        pick = {"sport": sport, "event_id": "x", "home": "Wake Forest Demon Deacons", "away": "Texas Longhorns",
+                "kickoff": "2027-01-02T01:00:00Z"}
+        other = dict(pick, event_id="y", home="Texas Tech Red Raiders", away="Iowa Hawkeyes")
+        document = {"picks": [pick, other], "game_of_the_week": {"game": {"event_id": "x", "kickoff": pick["kickoff"]}}}
+        count = engine_handoff.follow_schedule(document, [
+            {"home": {"name": home}, "away": {"name": away}, "kickoff": kickoff, "status": status}
+            for home, away, kickoff, status in fixtures])
+        return count, pick["kickoff"], document["game_of_the_week"]["game"]["kickoff"], other["kickoff"]
+
+    def test_a_pick_and_the_featured_game_follow_the_schedule(self):
+        new, old = "2027-01-02T21:00:00Z", "2027-01-02T01:00:00Z"
+        self.assertEqual(self.moved(("Wake Forest", "Texas", new, "UPCOMING")), (1, new, new, old))
+        self.assertEqual(self.moved(("Texas", "Wake Forest", new, "UPCOMING"))[0], 1)
+
+    def test_a_doubtful_fixture_moves_nothing(self):
+        new = "2027-01-02T21:00:00Z"
+        for fixtures in ([("Wake Forest", "Boise State", new, "UPCOMING")], [("Wake Forest", "Texas", new, "FINISHED")],
+                         [("Wake Forest", "Texas", "2027-01-09T21:00:00Z", "UPCOMING")], [],
+                         [("Wake Forest", "Texas", new, "UPCOMING"), ("Wake Forest", "Texas", "2027-01-03T21:00:00Z", "UPCOMING")]):
+            self.assertEqual(self.moved(*fixtures)[0], 0, fixtures)
+        self.assertEqual(self.moved(("Wake Forest", "Texas", new, "UPCOMING"), sport="ncaam")[0], 0)
+
+    def test_the_snapshot_build_follows_the_schedule(self):
+        source = (pathlib.Path(__file__).resolve().parent.parent / "pipeline" / "build_cfb_snapshot.py").read_text(encoding="utf-8")
+        self.assertIn("engine_handoff.follow_schedule(document, football)", source)
 
 
 if __name__ == "__main__":

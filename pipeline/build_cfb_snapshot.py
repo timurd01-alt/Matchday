@@ -354,7 +354,9 @@ def build(path: pathlib.Path = SNAPSHOT, ledger: pathlib.Path | None = None) -> 
     document = engine_handoff.load()
     if not document:
         raise SystemExit("no engine handoff found; nothing regenerated")
-    engine_handoff.hold_back(document, _stored(DATA_FOOTBALL).get("matches"))
+    football = _stored(DATA_FOOTBALL).get("matches")
+    engine_handoff.hold_back(document, football)
+    engine_handoff.follow_schedule(document, football)
     if ledger:
         # The next handoff drops these once they kick off; the team pages keep them.
         team_percentages.remember(document.get("picks"), datetime.now(timezone.utc), ledger)
